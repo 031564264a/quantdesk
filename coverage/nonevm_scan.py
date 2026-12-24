@@ -48,11 +48,33 @@ def multi(pairs):
     return {"pools": len(pairs), "pools_with_liquidity": live, "pairs": len(g), "pairs_multi_pool": sum(1 for v in g.values() if v >= 2)}
 
 
+NEAR_RPC = ["https://free.rpc.fastnear.com", "https://near.drpc.org", "https://rpc.shitzuapes.xyz", "https://rpc.mainnet.near.org"]
+
+
 def near_view(account, method, args=None):
+    """NEAR の契約の view 関数を呼ぶ。接続先を順に回す（公式の接続先は回数制限が厳しい）。"""
     a = base64.b64encode(json.dumps(args or {}).encode()).decode()
-    j = post("https://rpc.mainnet.near.org", {"jsonrpc": "2.0", "id": 1, "method": "query", "params": {
-        "request_type": "call_function", "finality": "final", "account_id": account, "method_name": method, "args_base64": a}})
-    return json.loads(bytes(j["result"]["result"]).decode())
+    last = None
+    for i in range(len(NEAR_RPC) * 2):
+        url = NEAR_RPC[(near_view.n + i) % len(NEAR_RPC)]
+        try:
+            j = post(url, {"jsonrpc": "2.0", "id": 1, "method": "query", "params": {
+                "request_type": "call_function", "finality": "final", "account_id": account, "method_name": method, "args_base64": a}}, timeout=20)
+            if "result" in j and "result" in j["result"]:
+                near_view.n += 1
+                return json.loads(bytes(j["result"]["result"]).decode())
+            last = RuntimeError(str(j.get("error") or j["result"].get("error"))[:120])
+            if "result" in j:           # 契約が返したエラー（接続先のせいではない）
+                raise last
+        except RuntimeError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(0.5)
+    raise last
+
+
+near_view.n = 0
 
 
 # ---- 読み口（1 つずつ：何を読むか・どこを呼ぶか・読めた数）----
@@ -255,6 +277,64 @@ def r_starknet():
     return {"markets": None, "note": f"Starknet の JSON-RPC（starknet_call・starknet_getEvents）。ブロック {j['result']}"}
 
 
+def cnt(url, pick=None, method="get", body=None, timeout=90):
+    """一覧を返す読み口：件数だけ数える。pick＝一覧の入っている鍵（無ければ応答そのもの）。"""
+    def f():
+        j = get(url, timeout=timeout) if method == "get" else post(url, body or {}, timeout=timeout)
+        rows = j
+        for k in (pick or []):
+            rows = rows[k]
+        return {"markets": rows if isinstance(rows, int) else len(rows)}
+    return f
+
+
+def r_quote(url, key, note, body=None):
+    """見積もりを返す読み口：値が返るかだけ確かめる（試算に使えるか）。"""
+    def f():
+        j = post(url, body) if body else get(url)
+        v = j
+        for k in key:
+            v = v[k]
+        return {"markets": None, "sim_available": bool(v), "note": note}
+    return f
+
+
+USDC_ST = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+STRK_ETH, STRK_USDC = "0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7", "0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8"
+MORE = [
+    ("sui", "Aftermath", "dex", "池の一覧", "https://aftermath.finance/api/pools", cnt("https://aftermath.finance/api/pools", method="post")),
+    ("sui", "Bluefin（現物）", "dex", "池の一覧", "https://swap.api.sui-prod.bluefin.io/api/v1/pools/info", cnt("https://swap.api.sui-prod.bluefin.io/api/v1/pools/info")),
+    ("sui", "Momentum", "dex", "池の一覧", "https://api.mmt.finance/pools/v3", cnt("https://api.mmt.finance/pools/v3", ["data"])),
+    ("aptos", "Thala", "dex", "池の一覧", "https://app.thala.fi/api/liquidity-pools", cnt("https://app.thala.fi/api/liquidity-pools", ["data"])),
+    ("starknet", "AVNU", "sim", "swap の見積もり（経路つき）", "https://starknet.api.avnu.fi/swap/v2/quotes",
+     r_quote(f"https://starknet.api.avnu.fi/swap/v2/quotes?sellTokenAddress={STRK_ETH}&buyTokenAddress={STRK_USDC}&sellAmount=0x2386f26fc10000", [0, "buyAmount"],
+             "複数の DEX をまたぐ見積もり。DEX の一覧は /swap/v2/sources")),
+    ("starknet", "Ekubo の見積もり", "sim", "swap の見積もり（Ekubo の池）", "https://prod-api-quoter.ekubo.org/{chain}/{amount}/{tokenA}/{tokenB}",
+     r_quote(f"https://prod-api-quoter.ekubo.org/23448594291968334/10000000000000000/{STRK_ETH}/{STRK_USDC}", ["total_calculated"], "Ekubo の池だけの見積もり")),
+    ("cardano", "Minswap の見積もり", "sim", "swap の見積もり（複数の DEX）", "https://agg-api.minswap.org/aggregator/estimate",
+     r_quote("https://agg-api.minswap.org/aggregator/estimate", ["amount_out"], "Cardano の DEX をまたぐ見積もり",
+             {"token_in": "lovelace", "token_out": "29d222ce763455e3d7a09a665ce554f00ac89d2e99a1a83d267170c64d494e", "amount": "1000000", "slippage": 0.5})),
+    ("cardano", "DexHunter", "dex", "組ごとの池（DEX 別）", "https://api-us.dexhunterv3.app/stats/pools/ADA/{token}",
+     cnt("https://api-us.dexhunterv3.app/stats/pools/ADA/29d222ce763455e3d7a09a665ce554f00ac89d2e99a1a83d267170c64d494e")),
+    ("stellar", "Stellar の経路の見積もり", "sim", "台帳の経路（板とプール）", "https://horizon.stellar.org/paths/strict-send",
+     r_quote(f"https://horizon.stellar.org/paths/strict-send?source_asset_type=native&source_amount=10&destination_assets=USDC:{USDC_ST}", ["_embedded", "records"],
+             "板と流動性プールをまたぐ経路と受け取る量が返る")),
+    ("xrpl", "XRPL の板", "orderbook", "台帳の板（book_offers）", "https://xrplcluster.com book_offers",
+     r_quote("https://xrplcluster.com", ["result", "offers"], "AMM（amm_info）と板（book_offers）の両方を同じ接続先で読める",
+             {"method": "book_offers", "params": [{"taker_gets": {"currency": "XRP"}, "taker_pays": {"currency": "USD", "issuer": "rhub8VRN55s94qWKDv6jmDy1pUykJzF3wq"}, "limit": 1}]})),
+    ("algorand", "Pact", "dex", "池の数", "https://api.pact.fi/api/pools", cnt("https://api.pact.fi/api/pools?limit=1", ["count"])),
+    ("algorand", "Vestige（複数の DEX）", "dex", "池の数", "https://api.vestigelabs.org/pools", cnt("https://api.vestigelabs.org/pools?network_id=0&limit=1", ["count"])),
+    ("multiversx", "AshSwap aggregator（複数の DEX）", "dex", "池の一覧", "https://aggregator.ashswap.io/pools", cnt("https://aggregator.ashswap.io/pools")),
+    ("cosmos:mayachain-mainnet-v1", "Maya", "dex", "池の一覧", "https://mayanode.mayachain.info/mayachain/pools", cnt("https://mayanode.mayachain.info/mayachain/pools")),
+    ("cosmos:neutron-1", "Astroport（Neutron）", "dex", "池の一覧", "https://app.astroport.fi/api/pools?chainId=neutron-1", cnt("https://app.astroport.fi/api/pools?chainId=neutron-1")),
+    ("cosmos:phoenix-1", "Astroport（Terra）", "dex", "池の一覧", "https://app.astroport.fi/api/pools?chainId=phoenix-1", cnt("https://app.astroport.fi/api/pools?chainId=phoenix-1")),
+    ("cosmos:injective-1", "Astroport（Injective）", "dex", "池の一覧", "https://app.astroport.fi/api/pools?chainId=injective-1", cnt("https://app.astroport.fi/api/pools?chainId=injective-1")),
+    ("cosmos:pacific-1", "Astroport（Sei）", "dex", "池の一覧", "https://app.astroport.fi/api/pools?chainId=pacific-1", cnt("https://app.astroport.fi/api/pools?chainId=pacific-1")),
+    ("polkadot:hydration", "Hydration RPC", "node", "ノードの RPC（Substrate）", "https://hydration-rpc.n.dwellir.com",
+     r_quote("https://hydration-rpc.n.dwellir.com", ["result"], "Substrate の RPC（state_call・state_getStorage）。池の読み取りは未実装",
+             {"jsonrpc": "2.0", "id": 1, "method": "system_chain", "params": []})),
+]
+
 # (チェーン, 名前, 種類, 何を読むか, 呼ぶ先, 関数)
 READERS = [
     ("solana", "Raydium", "dex", "池の一覧", "https://api-v3.raydium.io/pools/info/list", r_raydium),
@@ -302,7 +382,7 @@ def run_readers():
             o["state"], o["error"] = "failed", f"{type(e).__name__}: {str(e)[:140]}"
         return o
     with ThreadPoolExecutor(8) as ex:
-        return list(ex.map(one, READERS))
+        return list(ex.map(one, READERS + MORE))
 
 
 # ---- Cosmos 系：全チェーンの REST にモジュールの道を当てる ----
@@ -405,7 +485,7 @@ def main():
         out["readers"] = run_readers()
         save("nonevm_scan.json", out)
         for r in out["readers"]:
-            print(f"  {r['chain']:22} {r['name']:24} {r['kind']:9} {r['state']:7}", {k: r[k] for k in ("markets", "pools", "pools_with_liquidity", "pairs_multi_pool", "sub_markets", "at_least", "error") if r.get(k) is not None}, flush=True)
+            print(f"  {r['chain']:22} {r['name']:24} {r['kind']:9} {r['state']:7}", {k: r[k] for k in ("markets", "pools", "pools_with_liquidity", "pairs_multi_pool", "sub_markets", "at_least", "sim_available", "error") if r.get(k) is not None}, flush=True)
     if what in ("cosmos", "all"):
         out["cosmos"] = run_cosmos()
         save("nonevm_scan.json", out)

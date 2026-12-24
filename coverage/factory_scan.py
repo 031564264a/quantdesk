@@ -15,40 +15,12 @@ from concurrent.futures import ThreadPoolExecutor
 from common import Evm, RpcError, addr_word, ev, load, now, pad_addr, pad_int, save, sel, try_call, word
 import enum_scan as E
 
-MC3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
+MC3 = E.MC3
 MAX_V2 = 6000        # 1 つの工場で読む池の数（番号の若い順。古い池ほど主要な組が多い）
 FEES = (100, 500, 2500, 3000, 10000)
-BATCH = 150
 
 
-def mc(evm, calls):
-    """Multicall3.aggregate3。calls=[(to, data)]。返り値 [戻り値の hex か None]。"""
-    out = []
-    for i in range(0, len(calls), BATCH):
-        part = calls[i:i + BATCH]
-        heads, tails, off = [], [], 32 * len(part)
-        for to, data in part:
-            b = data[2:]
-            body = pad_addr(to) + pad_int(1) + pad_int(96) + pad_int(len(b) // 2) + b.ljust((len(b) + 63) // 64 * 64, "0")
-            heads.append(pad_int(off))
-            tails.append(body)
-            off += len(body) // 2
-        data = "0x82ad56cb" + pad_int(32) + pad_int(len(part)) + "".join(heads) + "".join(tails)
-        try:
-            r = evm.call("eth_call", [{"to": MC3, "data": data}, "latest"])
-        except RpcError:
-            out += [None] * len(part)
-            continue
-        h = r[2:]
-        base = 64 * 2      # 配列の要素の先頭（offset と長さの後ろ）
-        n = int(h[64:128], 16)
-        for j in range(n):
-            o = int(h[base + 64 * j: base + 64 * (j + 1)], 16) * 2 + base
-            okf = int(h[o:o + 64], 16)
-            ln = int(h[o + 128:o + 192], 16)
-            out.append("0x" + h[o + 192:o + 192 + ln * 2] if okf and ln else None)
-        out += [None] * (len(part) - n)
-    return out
+mc = E.mc
 
 
 def scan_chain(c, conn, cands, sec):

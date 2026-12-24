@@ -1,0 +1,225 @@
+{
+ "note": "非 EVM の貸付・無期限で、だれが清算を実行できるかを公式の文書・公式のコードで調べた結果（2026-12-24、調査役が読んだ報告）。試算はしていない。verdict：permissionless＝文書がだれでもと明記／permissionless_unconfirmed＝そう読めるが確認しきれていない／keeper_auction＝keeper と競売／restricted＝プロトコルだけ／not_found＝記述なし",
+ "protocols": [
+  {
+   "protocol": "Kamino Lend",
+   "chain": "solana",
+   "verdict": "permissionless_unconfirmed",
+   "entry": "liquidate_obligation_and_redeem_reserve_collateral",
+   "source": "https://github.com/Kamino-Finance/klend/blob/master/programs/klend/src/handlers/handler_liquidate_obligation_and_redeem_reserve_collateral.rs",
+   "detail": "コードでは清算者の署名に制約が無いが、PermissionedOp::LIQUIDATE の確認があり、市場ごとの権限の切り替えを否定できていない",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Save（旧 Solend）",
+   "chain": "solana",
+   "verdict": "permissionless",
+   "entry": null,
+   "source": "https://docs.save.finance/developers/liquidators",
+   "detail": "文書に「だれでも清算者になれる」",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "marginfi（P0）",
+   "chain": "solana",
+   "verdict": "permissionless",
+   "entry": "lending_account_liquidate",
+   "source": "https://docs.0.xyz/llms.mdx/guides/liquidating-accounts",
+   "detail": "文書に「だれにでも開かれている」。自分の口座に担保が要る",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Drift",
+   "chain": "solana",
+   "verdict": "permissionless_unconfirmed",
+   "entry": "liquidate_perp / liquidate_spot ほか",
+   "source": "https://docs.velocity.exchange/developers/trading-automation/keeper-bots/liquidation-bot",
+   "detail": "docs.drift.trade が別の名前の文書へ転送される。同じプログラムかは未確認",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "NAVI",
+   "chain": "sui",
+   "verdict": "permissionless",
+   "entry": "execute_liquidation",
+   "source": "https://naviprotocol.gitbook.io/navi-protocol-docs/developers-docs/liquidation-execution-guide.md",
+   "detail": "文書に「だれでも execute_liquidation を呼べる」。返す資産を持つこと",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Suilend",
+   "chain": "sui",
+   "verdict": "not_found",
+   "entry": null,
+   "source": "https://docs.suilend.fi/security/liquidations.md",
+   "detail": "「第三者の清算者」とだけ書かれている",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Scallop",
+   "chain": "sui",
+   "verdict": "permissionless",
+   "entry": "liquidate::liquidate",
+   "source": "https://docs.scallop.io/integrations/contract-integration/liquidation-function.md",
+   "detail": "文書に「不健全ならだれでも清算できる」。同じ取引でオラクルを更新",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Vesu",
+   "chain": "starknet",
+   "verdict": "permissionless",
+   "entry": "liquidate_position",
+   "source": "https://docs.vesu.xyz/developers/liquidation-bot",
+   "detail": "文書に「清算は許可不要」。フラッシュローンの周辺契約あり",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Burrow",
+   "chain": "near",
+   "verdict": "permissionless",
+   "entry": "清算の action",
+   "source": "https://raw.githubusercontent.com/NearDeFi/burrowland/main/README.md",
+   "detail": "README に「だれでも返済して担保を取れる」",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Kava CDP",
+   "chain": "cosmos:kava_2222-10",
+   "verdict": "keeper_auction",
+   "entry": "MsgLiquidate（cdp）",
+   "source": "https://docs.kava.io/docs/cosmos/modules/cdp/messages",
+   "detail": "keeper が清算を起こし、担保は競売。だれが keeper になれるかは文書に無い",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Kava Lend（Hard）",
+   "chain": "cosmos:kava_2222-10",
+   "verdict": "keeper_auction",
+   "entry": "MsgLiquidate（hard）",
+   "source": "https://docs.kava.io/docs/cosmos/modules/hard/messages",
+   "detail": "送った keeper に報酬。預かりは競売",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Injective（無期限）",
+   "chain": "cosmos:injective-1",
+   "verdict": "permissionless",
+   "entry": "MsgLiquidatePosition",
+   "source": "https://docs.injective.network/defi/trading/margin-performing-liquidations",
+   "detail": "文書に「どの参加者でも清算できる」。建玉を丸ごと引き受ける資金が要る",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "dYdX v4",
+   "chain": "cosmos:dydx-mainnet-1",
+   "verdict": "restricted",
+   "entry": null,
+   "source": "https://docs.dydx.xyz/concepts/trading/liquidations",
+   "detail": "清算はプロトコルのエンジンが自動で行う",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Hyperliquid",
+   "chain": "hyperliquid",
+   "verdict": "restricted",
+   "entry": null,
+   "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations",
+   "detail": "プロトコルが成行で閉じ、残りは清算の金庫（HLP）。外からは板の相手になるだけ",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Mars",
+   "chain": "cosmos:osmosis-1",
+   "verdict": "permissionless_unconfirmed",
+   "entry": "Credit Manager 経由",
+   "source": "https://docs.marsprotocol.io/docs/learn/mars-v2/liquidations",
+   "detail": "ページを直接読めず、検索の抜粋だけ",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Umee / UX",
+   "chain": "cosmos",
+   "verdict": "permissionless",
+   "entry": "MsgLiquidate / MsgLeveragedLiquidate",
+   "source": "https://pkg.go.dev/github.com/umee-network/umee/v6/x/leverage",
+   "detail": "モジュールの README。清算者自身が健全であること",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "JustLend",
+   "chain": "tron",
+   "verdict": "permissionless",
+   "entry": "liquidateBorrow",
+   "source": "https://docs.justlend.org/getting_started/concepts/liquidations",
+   "detail": "文書に「どの参加者でも清算を始められる」。報酬 8%",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "EVAA",
+   "chain": "ton",
+   "verdict": "not_found",
+   "entry": null,
+   "source": "https://evaa.gitbook.io/intro/details-of-protocol/liquidation",
+   "detail": "「第三者の清算者」とだけ。公開の bot のリポジトリあり",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Echelon",
+   "chain": "aptos",
+   "verdict": "permissionless_unconfirmed",
+   "entry": "liquidate<CoinType>",
+   "source": "https://docs.echelon.market/echelon/integrations/running-a-liquidator-bot.md",
+   "detail": "関数は公開されているが「だれでも」の文は無い",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Aries",
+   "chain": "aptos",
+   "verdict": "not_found",
+   "entry": null,
+   "source": "https://docs.ariesmarkets.xyz/aries-markets/protocol-parameters/lending-and-borrowing/liquidation.md",
+   "detail": "だれが呼べるかの記述なし",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Folks Finance",
+   "chain": "algorand",
+   "verdict": "not_found",
+   "entry": null,
+   "source": "https://docs.folks.finance/architecture/liquidation",
+   "detail": "「第三者」とだけ",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  },
+  {
+   "protocol": "Liqwid",
+   "chain": "cardano",
+   "verdict": "permissionless",
+   "entry": null,
+   "source": "https://liqwid-labs.gitbook.io/liqwid-docs/liquidations",
+   "detail": "文書に「どの利用者でも清算を始められる」",
+   "basis": "official_spec",
+   "checked": "2026-12-24"
+  }
+ ]
+}

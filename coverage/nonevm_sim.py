@@ -135,9 +135,149 @@ def solana(limit):
         res.append(row)
     return {"at": now(), "raydium_pairs_read": len(R), "orca_pairs_read": len(O), "candidates_both_dex": len(both), "candidates_with_hub": len(hub),
             "examined": len(res), "can": sum(1 for r in res if r["status"] == "can"), "cannot": sum(1 for r in res if r["status"] == "cannot"),
+            "undetermined": sum(1 for r in res if r["status"] == "undetermined"),
             "unexamined": len(both) - len(res),
             "note": "Raydium・Orca とも残高の多い順に 1 万件ずつ読んだ中での組。試算は SOL・USDC・USDT が片方の組だけ",
             "evidence": [ev("conn_test", "Raydium・Orca の池の一覧 API"), ev("simulation", "Jupiter の見積もり（dexes で DEX を 1 つに絞り、直接の経路だけ、両方向）")],
+            "pairs": res}
+
+
+def near():
+    """NEAR の Ref Finance：契約の view（get_pools・get_return）だけで、池の列挙と池ごとの見積もりができる。"""
+    from nonevm_scan import near_view
+    REF = "v2.ref-finance.near"
+    n = near_view(REF, "get_number_of_pools")
+
+    def page(i):
+        for _ in range(3):
+            try:
+                return i, near_view(REF, "get_pools", {"from_index": i, "limit": 100})
+            except Exception:  # noqa: BLE001
+                time.sleep(2)
+        return i, []
+    with ThreadPoolExecutor(6) as ex:
+        pages = dict(ex.map(page, range(0, n, 100)))
+    pools = []
+    for i in sorted(pages):
+        for j, p in enumerate(pages[i]):
+            t, a = p.get("token_account_ids") or [], p.get("amounts") or []
+            if len(t) == 2 and len(a) == 2 and int(a[0]) > 10000 and int(a[1]) > 10000:
+                pools.append((i + j, t[0], t[1], int(a[0]), int(a[1]), p.get("pool_kind")))
+    g = {}
+    for p in pools:
+        g.setdefault(tuple(sorted((p[1], p[2]))), []).append(p)
+    cands = [(k, v) for k, v in g.items() if len(v) >= 2]
+
+    def est(pid, tin, amt, tout):
+        try:
+            return int(near_view(REF, "get_return", {"pool_id": pid, "token_in": tin, "amount_in": str(amt), "token_out": tout})), None
+        except Exception as e:  # noqa: BLE001
+            return 0, str(e)[:60]
+
+    def one(kv):
+        (ta, tb), ps = kv
+        okp, errs = [], []
+        for p in sorted(ps, key=lambda x: -x[3] * x[4])[:5]:
+            ra, rb = (p[3], p[4]) if p[1] == ta else (p[4], p[3])
+            o1, e1 = est(p[0], ta, max(1, ra // 10000), tb)
+            o2, e2 = est(p[0], tb, max(1, rb // 10000), ta)
+            if o1 > 0 and o2 > 0:
+                okp.append(p[0])
+            else:
+                errs.append(e1 or e2 or "0 が返った")
+            if len(okp) >= 2:
+                break
+        return {"pair": [ta, tb], "pools": [p[0] for p in ps], "ok_pools": okp, "status": "can" if len(okp) >= 2 else "cannot", "error": errs[:1]}
+    with ThreadPoolExecutor(6) as ex:
+        res = list(ex.map(one, cands))
+    return {"at": now(), "pools_total": n, "pools_read": sum(len(v) for v in pages.values()), "pools_with_liquidity": len(pools),
+            "candidates": len(cands), "examined": len(res), "can": sum(1 for r in res if r["status"] == "can"),
+            "cannot": sum(1 for r in res if r["status"] == "cannot"),
+            "evidence": [ev("onchain_state", "NEAR RPC call_function v2.ref-finance.near get_pools"),
+                         ev("simulation", "同じ契約の get_return（池を指定した見積もり）を両方向")],
+            "pairs": res}
+
+
+def ton_raw(friendly):
+    """TON の番地（EQ… の形）→ 0:hex の形。"""
+    import base64
+    b = base64.urlsafe_b64decode(friendly + "=" * (-len(friendly) % 4))
+    wc = b[1] if b[1] < 128 else b[1] - 256
+    return f"{wc}:{b[2:34].hex()}"
+
+
+def ton_status(a, b, c, d, errs):
+    """接続の失敗・読めない応答（例外の名前だけが残る）は「できない」ではなく「判定がつかない」。"""
+    if min(a, b, c, d) > 0:
+        return "can"
+    return "undetermined" if any(e and e.endswith(("Error", "Timeout", "Exception")) for e in errs) else "cannot"
+
+
+def ton(limit):
+    """TON：STON.fi と DeDust の両方に TON との池がある jetton について、両方の DEX の見積もり API で往復を試算する。"""
+    TON_ST = "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c"
+    st = requests.get("https://api.ston.fi/v1/pools", timeout=120, headers=H).json()["pool_list"]
+    dd = requests.get("https://api.dedust.io/v2/pools", timeout=180, headers=H).json()
+    S, D = {}, {}
+    for p in st:
+        a, b = p.get("token0_address"), p.get("token1_address")
+        if TON_ST in (a, b) and int(p.get("reserve0") or 0) > 0 and int(p.get("reserve1") or 0) > 0:
+            j = b if a == TON_ST else a
+            r = int(p["reserve0"] if a == TON_ST else p["reserve1"])
+            try:
+                k = ton_raw(j)
+            except Exception:  # noqa: BLE001
+                continue
+            if r > S.get(k, (0, None))[0]:
+                S[k] = (r, j)
+    for p in dd:
+        a = p.get("assets") or []
+        rs = p.get("reserves") or []
+        if len(a) == 2 and len(rs) == 2 and {x.get("type") for x in a} == {"native", "jetton"}:
+            i = 0 if a[0]["type"] == "native" else 1
+            try:
+                k = ton_raw(a[1 - i]["address"])
+            except Exception:  # noqa: BLE001
+                continue
+            if int(rs[i]) > D.get(k, 0) and int(rs[1 - i]) > 0:
+                D[k] = int(rs[i])
+    both = sorted(((min(S[k][0], D[k]), k) for k in S if k in D), reverse=True)
+
+    def ston(offer, ask, units):
+        try:
+            j = requests.post("https://api.ston.fi/v1/swap/simulate", params={"offer_address": offer, "ask_address": ask, "units": units,
+                              "slippage_tolerance": "0.01"}, timeout=20, headers=H).json()
+            if not isinstance(j, dict):
+                return 0, str(j)[:60]
+            return int(j.get("ask_units") or 0), (None if j.get("ask_units") else str(j)[:60])
+        except Exception as e:  # noqa: BLE001
+            return 0, type(e).__name__
+
+    def dedust(frm, to, amt):
+        try:
+            j = requests.post("https://api.dedust.io/v2/routing/plan", json={"from": frm, "to": to, "amount": str(amt)}, timeout=20, headers=H).json()
+            direct = [r for r in j if isinstance(r, list) and len(r) == 1]      # 池 1 つだけの経路
+            return (int(direct[0][0]["amountOut"]) if direct else 0), (None if direct else "直接の池の経路が返らない")
+        except Exception as e:  # noqa: BLE001
+            return 0, type(e).__name__
+    res = []
+    for liq, k in both[:limit]:
+        AMT = max(1_000_000, liq // 1000)      # 入れる量＝少ない方の池の TON の残高の 0.1%（最低 0.001 TON）
+        js = S[k][1]
+        a, e1 = ston(TON_ST, js, AMT)
+        b, e2 = ston(js, TON_ST, a) if a else (0, e1)
+        c, e3 = dedust("native", "jetton:" + k, AMT)
+        d, e4 = dedust("jetton:" + k, "native", c) if c else (0, e3)
+        res.append({"jetton": k, "ton_liq_min": liq, "stonfi": {"ok": a > 0 and b > 0, "error": e1 or e2},
+                    "dedust": {"ok": c > 0 and d > 0, "error": e3 or e4},
+                    "status": ton_status(a, b, c, d, [e1, e2, e3, e4])})
+        time.sleep(0.4)
+    return {"at": now(), "stonfi_ton_pools": len(S), "dedust_ton_pools": len(D), "candidates_both_dex": len(both), "examined": len(res),
+            "can": sum(1 for r in res if r["status"] == "can"), "cannot": sum(1 for r in res if r["status"] == "cannot"),
+            "undetermined": sum(1 for r in res if r["status"] == "undetermined"),
+            "unexamined": len(both) - len(res), "note": "入れる量は少ない方の池の TON の残高の 0.1%",
+            "evidence": [ev("conn_test", "STON.fi・DeDust の池の一覧 API"),
+                         ev("simulation", "STON.fi の /v1/swap/simulate と DeDust の /v2/routing/plan（池 1 つの経路）を両方向")],
             "pairs": res}
 
 
@@ -148,7 +288,15 @@ def main():
         out["osmosis"] = osmosis()
         save("nonevm_sim.json", out)
         print("osmosis", {k: v for k, v in out["osmosis"].items() if k not in ("pairs", "evidence")}, flush=True)
-    if what in ("solana", "all"):
+    if what in ("near", "all"):
+        out["near"] = near()
+        save("nonevm_sim.json", out)
+        print("near", {k: v for k, v in out["near"].items() if k not in ("pairs", "evidence")}, flush=True)
+    if what in ("ton", "all"):
+        out["ton"] = ton(int(sys.argv[2]) if len(sys.argv) > 2 else 100000)
+        save("nonevm_sim.json", out)
+        print("ton", {k: v for k, v in out["ton"].items() if k not in ("pairs", "evidence")}, flush=True)
+    if what in ("solana",):
         out["solana"] = solana(int(sys.argv[2]) if len(sys.argv) > 2 else 150)
         save("nonevm_sim.json", out)
         print("solana", {k: v for k, v in out["solana"].items() if k not in ("pairs", "evidence")}, flush=True)

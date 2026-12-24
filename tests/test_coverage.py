@@ -125,3 +125,15 @@ def test_nonevm_multi_counts_only_pools_with_liquidity():
     import nonevm_scan as N
     r = N.multi([("a", "b", True), ("b", "a", True), ("a", "c", True), ("a", "c", False), ("x", None, True)])
     assert r == {"pools": 5, "pools_with_liquidity": 3, "pairs": 2, "pairs_multi_pool": 1}
+
+
+def test_merge_chain_failed_read_keeps_old_result():
+    import enum_scan as E
+    arb = {"examined": 2, "can": 1, "pairs": [{"id": "p1"}]}
+    old = {"state": "scanned", "liq_markets": [{"contract": "0xA", "status": "can"}], "arb": arb}
+    new = {"state": "scanned", "liq_markets": [{"contract": "0xa", "status": "unexplored"}, {"contract": "0xb", "status": "can"}],
+           "arb": {"examined": 1, "can": 1, "pairs": [{"id": "p2"}]}}
+    r = E.merge_chain(old, new)
+    assert sorted(m["status"] for m in r["liq_markets"]) == ["can", "can"]
+    assert r["arb"]["can"] == 2 and r["arb"]["examined"] == 2
+    assert E.merge_chain(old, {"state": "scan_error"})["liq_markets"] == old["liq_markets"]

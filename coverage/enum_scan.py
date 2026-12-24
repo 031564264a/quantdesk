@@ -114,6 +114,40 @@ def scan_hist(urls, topics, latest, sec):
                   "logs": len(logs), "covered_frac": round(read / (latest + 1), 6), "capped": len(logs) >= MAX_LOGS}
 
 
+MC3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
+BATCH = 150
+
+
+def mc(evm, calls):
+    """Multicall3.aggregate3。calls=[(to, data)]。返り値 [戻り値の hex か None]。"""
+    out = []
+    for i in range(0, len(calls), BATCH):
+        part = calls[i:i + BATCH]
+        heads, tails, off = [], [], 32 * len(part)
+        for to, data in part:
+            b = data[2:]
+            body = pad_addr(to) + pad_int(1) + pad_int(96) + pad_int(len(b) // 2) + b.ljust((len(b) + 63) // 64 * 64, "0")
+            heads.append(pad_int(off))
+            tails.append(body)
+            off += len(body) // 2
+        data = "0x82ad56cb" + pad_int(32) + pad_int(len(part)) + "".join(heads) + "".join(tails)
+        try:
+            r = evm.call("eth_call", [{"to": MC3, "data": data}, "latest"])
+        except RpcError:
+            out += [None] * len(part)
+            continue
+        h = r[2:]
+        base = 64 * 2      # 配列の要素の先頭（offset と長さの後ろ）
+        n = int(h[64:128], 16)
+        for j in range(n):
+            o = int(h[base + 64 * j: base + 64 * (j + 1)], 16) * 2 + base
+            okf = int(h[o:o + 64], 16)
+            ln = int(h[o + 128:o + 192], 16)
+            out.append("0x" + h[o + 192:o + 192 + ln * 2] if okf and ln else None)
+        out += [None] * (len(part) - n)
+    return out
+
+
 # ---------- 清算 ----------
 
 def mk(key, c, contract, family, src):
@@ -127,6 +161,10 @@ def finish(m):
         m["status"], m["reason"] = "unexplored", m["reason"] or "系統を読めなかった"
     elif m.get("no_collateral"):
         m["status"], m["reason"], m["sim"] = "no_borrow", "担保の設定が無い金庫（借りられないので清算の対象にならない）", None
+    elif m["sub_total"] == 0:
+        m["status"], m["reason"] = "no_borrow", "資産が 1 つも登録されていない（清算の対象が無い）"
+    elif (m["family"] == "aave_v2" and str(m["sim"]).strip() == "64") or (m["family"] == "aave_v3" and str(m["sim"]).strip() == "29"):
+        m["status"], m["reason"] = "paused", "プールか資産が止められている（Aave の Errors：v2 の 64＝LP_IS_PAUSED、v3 の 29＝RESERVE_PAUSED）。今は清算できない"
     elif m["permission"] == "denied":
         m["status"], m["reason"] = "infeasible", "清算の関数が権限で止まる：" + str(m["sim"])
     elif m["permission"] != "open":
@@ -222,10 +260,10 @@ def e_morpho(evm, m, ids, dl):
         read += 1
         if word(mkt, 2):
             withb += 1
-            if params is None:
-                ok, mp = u(evm, addr, "idToMarketParams(bytes32)", mid[2:])
-                if ok is True and word(mp, 4) is not None and word(mp, 0):
-                    params = mp
+        if params is None and (word(mkt, 2) or read <= 3):
+            ok, mp = u(evm, addr, "idToMarketParams(bytes32)", mid[2:])
+            if ok is True and word(mp, 4) is not None and word(mp, 0):
+                params = mp
     if not read:
         return
     m["family"] = "morpho_blue"
@@ -445,7 +483,27 @@ def arb_enum(key, c, evm, logs, prev_pairs, sec):
             freq[t] = freq.get(t, 0) + 1
     cands = [(k, g) for k, g in groups.items() if len(g) >= 2]
     cands.sort(key=lambda kg: -(freq[kg[0][0]] + freq[kg[0][1]]))     # 多くの池に出てくるトークンの組から（WETH・USDC など）
-    res = {"pools_total": len(pools), "factories": len({p["factory"] for p in pools.values()}),
+    pre = None
+    if len(cands) > MAX_PAIRS // 2:       # 候補が多いチェーンは、Multicall3 で残高をまとめ読みし、残高の無い池を先に落とす
+        try:
+            has_mc = len(evm.call("eth_getCode", [MC3, "latest"]) or "") > 10
+        except Exception:  # noqa: BLE001
+            has_mc = False
+        if has_mc:
+            plist = [p for _, g in cands for p in g]
+            rr = mc(evm, [(p["pool"], sel("liquidity()") if p["kind"] in ("v3", "algebra") else sel("getReserves()")) for p in plist])
+            for p, x in zip(plist, rr):
+                if x is None:
+                    p["live"] = None
+                elif p["kind"] in ("v3", "algebra"):
+                    p["live"] = bool(word(x, 0))
+                else:
+                    p["live"] = bool(len(x) >= 130 and (word(x, 0) or 0) >= 10000 and (word(x, 1) or 0) >= 10000)
+            before = len(cands)
+            cands = [(k, [p for p in g if p.get("live") is not False]) for k, g in cands]
+            cands = [(k, g) for k, g in cands if len(g) >= 2]
+            pre = {"candidates_before": before, "dropped_no_liquidity": before - len(cands), "pools_read": len(plist)}
+    res = {"pools_total": len(pools), "factories": len({p["factory"] for p in pools.values()}), "prefilter": pre,
            "by_kind": {k: sum(1 for p in pools.values() if p["kind"] == k) for k in ("v2", "v3", "solidly", "algebra")},
            "pairs_total": len(groups), "candidates": len(cands), "examined": 0, "can": 0, "cannot": 0, "sim_unsupported": 0, "pairs": []}
     block = "latest"
@@ -483,6 +541,10 @@ def arb_enum(key, c, evm, logs, prev_pairs, sec):
         else:
             res["cannot"] += 1
     res["unexamined"] = len(cands) - res["examined"]
+    if pre:                               # 残高が無くて落とした組は「調べた・できない」に数える
+        res["candidates"] += pre["dropped_no_liquidity"]
+        res["examined"] += pre["dropped_no_liquidity"]
+        res["cannot"] += pre["dropped_no_liquidity"]
     return res
 
 
@@ -554,6 +616,89 @@ def extra_chain(c, conn, r, roots, sec):
     return r
 
 
+RANK = {"can": 3, "no_borrow": 3, "paused": 3, "infeasible": 3, "unexplored": 1}
+
+
+def merge_chain(old, new):
+    """同じチェーンの前の結果と今の結果を合わせる。接続の失敗で読めなかった回が、前に読めた結果を消さないようにする。
+    契約ごと：判定がついた方を残す（両方ついていれば新しい方）。組ごと：試算が通った組の和。どの結果も時刻は evidence に残る。"""
+    if not old or old.get("state") not in ("scanned", "roots_only"):
+        return new
+    if new.get("state") != "scanned":
+        return {**old, "last_failed": {"at": now(), "state": new.get("state"), "reason": new.get("reason")}}
+    r = dict(new)
+    by = {m["contract"].lower(): m for m in old.get("liq_markets", [])}
+    for m in new.get("liq_markets", []):
+        k, o = m["contract"].lower(), by.get(m["contract"].lower())
+        if o is None or RANK.get(m["status"], 0) >= RANK.get(o["status"], 0):
+            by[k] = m
+    r["liq_markets"] = list(by.values())
+    if not old.get("arb"):
+        return r
+    a, b = old["arb"], new["arb"]
+    big = dict(b if b["examined"] >= a["examined"] else a)       # 数は多く調べた回のもの
+    pairs = {p["id"]: p for p in a["pairs"]}
+    pairs.update({p["id"]: p for p in b["pairs"]})
+    extra = len(pairs) - big["can"]
+    big.update(pairs=list(pairs.values()), can=len(pairs), can_from_other_run=extra)
+    r["arb"] = big
+    for h in ("liq_hist", "pool_hist"):
+        if ((old.get(h) or {}).get("covered_frac") or 0) > ((new.get(h) or {}).get("covered_frac") or 0):
+            r[h] = old[h]
+    return r
+
+
+def morpho_ids():
+    """Morpho の公式 API（blue-api.morpho.org。2027-01-31 に終了予定と応答に出る）から、全市場の ID をチェーンと契約ごとに集める。"""
+    import requests
+    by, skip, total = {}, 0, None
+    while total is None or skip < total:
+        q = "{ markets(first: 1000, skip: %d) { pageInfo { countTotal } items { marketId morphoBlue { address chain { id } } } } }" % skip
+        j = requests.post("https://blue-api.morpho.org/graphql", json={"query": q}, timeout=60).json()["data"]["markets"]
+        total = j["pageInfo"]["countTotal"]
+        for it in j["items"]:
+            mb = it.get("morphoBlue") or {}
+            if mb.get("address") and (mb.get("chain") or {}).get("id"):
+                by.setdefault((f"eip155:{mb['chain']['id']}", mb["address"].lower()), []).append(it["marketId"])
+        skip += 1000
+    return by, total
+
+
+def morpho_chain(c, conn, r, addr, ids, sec):
+    key, dl = c["key"], time.time() + sec
+    evm = Evm([h["url"] for h in conn.get("http_ok", [])])
+    old = next((m for m in r.get("liq_markets", []) if m["contract"] == addr), None)
+    ids = list(dict.fromkeys(ids + ([] if not old else [])))
+    m = mk(key, c, addr, "unknown", "Morpho の公式 API（市場 ID の一覧）")
+    # 市場 ID ごとの借入を同時に読む（e_morpho は順に読むので、ここでは ID を分けて並べる）
+    chunks = [ids[i::INNER] for i in range(INNER)]
+    parts = []
+
+    def part(ch):
+        mm = mk(key, c, addr, "unknown", "")
+        if ch:
+            e_morpho(evm, mm, ch, dl)
+        return mm
+    with ThreadPoolExecutor(INNER) as ex:
+        parts = list(ex.map(part, chunks))
+    good = [x for x in parts if x["family"] == "morpho_blue"]
+    if not good:
+        return r
+    m["family"], m["sub_total"] = "morpho_blue", len(ids)
+    m["sub_read"] = sum(x.get("sub_read", 0) for x in good)
+    m["sub_with_borrow"] = sum(x["sub_with_borrow"] or 0 for x in good)
+    best = next((x for x in good if x["permission"] == "open"), good[0])
+    m["permission"], m["sim"] = best["permission"], best["sim"]
+    if m["sub_read"] < len(ids):
+        m["partial"] = f"市場 ID {len(ids)} 件のうち {m['sub_read']} 件だけ読んだ"
+    m["evidence"] = [ev("official_spec", "https://blue-api.morpho.org/graphql markets（ID の一覧）"),
+                     ev("onchain_state", f"eth_call {addr} market(id)（{m['sub_read']} 件）", {"ids": len(ids), "with_borrow": m["sub_with_borrow"]})]
+    finish(m)
+    if old is None or (m["sub_with_borrow"] or 0) >= (old.get("sub_with_borrow") or 0):
+        r["liq_markets"] = [x for x in r.get("liq_markets", []) if x["contract"] != addr] + [m]
+    return r
+
+
 def summary(out):
     sc = [r for r in out.values() if r.get("state") == "scanned"]
     ms = [m for r in out.values() for m in r.get("liq_markets", [])]     # ログを読めないチェーンでも、GitHub・エクスプローラーの番地から読めた市場は数える
@@ -563,7 +708,7 @@ def summary(out):
          "pool_hist_complete": sum(1 for r in sc if r["pool_hist"].get("complete")),
          "liq": {"chains_can": len({m["chain"] for m in st("can")}), "markets_can": len(st("can")),
                  "sub_markets_can": sum(m["sub_with_borrow"] or 0 for m in st("can")),
-                 "markets_no_borrow": len(st("no_borrow")), "markets_infeasible": len(st("infeasible")), "markets_unexplored": len(st("unexplored")),
+                 "markets_no_borrow": len(st("no_borrow")), "markets_paused": len(st("paused")), "markets_infeasible": len(st("infeasible")), "markets_unexplored": len(st("unexplored")),
                  "by_family": {f: sum(1 for m in st("can") if m["family"] == f) for f in sorted({m["family"] for m in st("can")})}},
          "arb": {"chains_can": sum(1 for r in sc if r["arb"]["can"]), "pairs_can": sum(r["arb"]["can"] for r in sc),
                  "pools_total": sum(r["arb"]["pools_total"] for r in sc), "candidates": sum(r["arb"]["candidates"] for r in sc),
@@ -584,6 +729,34 @@ def main():
     only = sys.argv[1] if len(sys.argv) > 1 else "all"
     budget = int(sys.argv[2]) if len(sys.argv) > 2 else 14400
     sec = int(sys.argv[3]) if len(sys.argv) > 3 else 300
+    if len(sys.argv) > 4:
+        global MAX_PAIRS
+        MAX_PAIRS = int(sys.argv[4])
+    if only == "merge":            # 控えのファイルと合わせる：enum_scan.py merge <控えの名前>
+        for k, o in load(sys.argv[5] if len(sys.argv) > 5 else "enum_scan.round3.json", {}).items():
+            out[k] = merge_chain(o, out[k]) if k in out else o
+        save("enum_scan.json", out)
+        s = summary(out)
+        save("enum_summary.json", s)
+        print(s)
+        return
+    if only == "morpho":
+        global MAX_IDS
+        MAX_IDS = 100000
+        by, total = morpho_ids()
+        jobs = [(chains[k], conn[k], out.setdefault(k, {"key": k, "name": chains[k]["name"], "state": "roots_only", "liq_markets": []}), a, ids)
+                for (k, a), ids in by.items() if k in chains and k in conn and conn[k].get("state") == "rpc_ok"]
+        print("morpho api markets", total, "chains x contracts", len(by), "reachable", len(jobs), flush=True)
+        for j in jobs:                 # 同じチェーンに契約が 2 つあることがあるので順に
+            r = morpho_chain(*j, sec)
+            out[r["key"]] = r
+            mm = next((m for m in r["liq_markets"] if m["contract"] == j[3]), None)
+            print(f"  {r['key']} {r.get('name')}: ID {len(j[4])} → {mm and (mm['status'], mm.get('sub_with_borrow'), mm.get('sub_read'))}", flush=True)
+        save("enum_scan.json", out)
+        s = summary(out)
+        save("enum_summary.json", s)
+        print(s)
+        return
     if only == "extra":
         er = {}
         for name in ("explorer_roots.json", "github_roots.json"):
@@ -602,8 +775,8 @@ def main():
     if only == "rest":
         todo = [c for c in todo if c["key"] not in out]
     elif only == "slow":       # 時間切れで読み残した契約があるチェーンだけ、時間と上限を増やしてやり直す
-        global MAX_VAULTS, MAX_PAIRS
-        MAX_VAULTS, MAX_PAIRS = 3000, 2500
+        global MAX_VAULTS
+        MAX_VAULTS, MAX_PAIRS = 3000, max(MAX_PAIRS, 2500)
         todo = [c for c in todo if any((m.get("reason") or "").startswith(("時間切れ", "上限")) for m in out.get(c["key"], {}).get("liq_markets", []))
                 or out.get(c["key"], {}).get("arb", {}).get("unexamined")]
     elif only != "all":
@@ -618,7 +791,7 @@ def main():
                 r = f.result()
             except Exception as e:  # noqa: BLE001
                 r = {"key": c["key"], "name": c["name"], "state": "scan_error", "reason": str(e)[:160], "checked_at": now()}
-            out[r["key"]] = r
+            out[r["key"]] = merge_chain(out.get(r["key"]), r)
             n += 1
             if r.get("state") == "scanned":
                 lm = r["liq_markets"]
