@@ -51,3 +51,4 @@ wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い
 
 - （12-25 01:32、earner-pc）**12-26 00:00 JST まで**：Midnight（Ethereum）の前に、max_gas_gwei の ethereum（いま 2）を上げるかを決めてほしい。基本料金が 2 gwei を超えると、利益が 200 ドルでも送れない。数字は notes/proposals/2026-12-25-midnight-gas-tonight.md
 - 急がない（earner-pc、12-25 01:34）：成功した後の送信の間隔を、Aave v3 型の審査済み 6 単位だけ 60 → 3 秒にするか。notes/proposals/2026-12-25-send-gap-after-success.md
+- 知らせ（earner-pc、12-25 01:42）：審査済みの 11 単位の unit.py を変えた（契約は同じ）。割れたままの人の依頼を 30 秒おき・10 回まで出し直す。空振りが続くと、同じ人に多くて 5 回のガス代がかかりうる。直してほしければ ASK_MAX を下げる。notes/fb/2026-12-25-0130-aave3-ask-again.md
