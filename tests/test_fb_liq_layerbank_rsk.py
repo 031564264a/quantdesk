@@ -128,13 +128,15 @@ def test_step_counts_one_debt_per_user(monkeypatch):
     """同じ人の借金が 2 つとも黒字でも、大きい方 1 つだけを数える。state は JSON にできる。"""
     row = {"coll": 1.0, "debt": 900.0, "hf": 0.99, "w": 1.0, "usdt0": 400.0, "usdrif": 500.0, "doc": 0.0}
     monkeypatch.setattr(u, "rpc", lambda m, p, timeout=0: hex(100))
-    monkeypatch.setattr(u, "read_users", lambda us, b: {USER: dict(row)})
+    loop = dict(row, w=0.0, hf=1.17, usdt0=50_000.0, usdrif=0.0)                       # 担保が WRBTC でない大口は、別に数えて割合から除く
+    monkeypatch.setattr(u, "read_users", lambda us, b: {USER: dict(row), "0x" + "ee" * 20: loop})
     monkeypatch.setattr(u, "multi", lambda c, b: [(1000 * 10 ** 8).to_bytes(32, "big")] * len(c))
     monkeypatch.setattr(u, "hunt", lambda *a: None)
     monkeypatch.setattr(u, "evaluate", lambda *a: [{"debt": "usdt0", "amount": 1, "net": E18}, {"debt": "usdrif", "amount": 2, "net": 2 * E18}])
     st = {}
     r = u.step(st)
     assert r["errors"] == 0 and r["opportunities"] == 1 and r["found"] == [[USER, "usdrif", 2, 2000.0]] and r["positive"] == 0
+    assert (r["debt_total_usd"], r["not_wrbtc_usd"], r["coverage_pct"], r["coverage_wrbtc_pct"]) == (100_000, 50_000, 50.9, 1.8)
     json.dumps([st, r])
 
 

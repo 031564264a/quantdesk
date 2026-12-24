@@ -25,13 +25,13 @@ Rootstock のノードは eth_getLogs を出さない。借金の合計（scaled
 tests/test_fb_liq_layerbank_rsk.py 13 本。anvil で 3 つの通貨とも、試算の利益と本当の取引で owner に入る額が 1 wei も違わない・下限に 1 wei 足りなければ取り消し・owner 以外は不可・残りが出る量は取り消し。
 
 ## 次の回の最初に見るもの
-1. 成績表 fb_liq_layerbank_rsk：errors・sec・hunt（leaves・empty・unread）・coverage_pct・nearest。coverage_pct が 1 日たっても 50 未満なら、HUNT_USD を下げるか、受領書で口座が見つからない理由（empty）を見る。
+1. 成績表 fb_liq_layerbank_rsk：errors・sec・hunt（leaves・empty・unread）・coverage_wrbtc_pct・nearest。coverage_wrbtc_pct が 1 日たっても 50 未満なら、HUNT_USD を下げるか、受領書で口座が見つからない理由（empty）を見る。
 2. 本番の壁は fb_arb_moc_rsk と同じ（proposals/2026-12-24-rsk-moc-live）。2 本で同じ用意を使える。
 3. 値段の更新（RedStone）を自分の取引に入れる形は、9468084 の勝者がやっている。まだ調べていない。
 
 ## 09:38 追記：いまの借り手の一部と、値段の更新
 - PC から単位の hunt を直近 約 5.3 万ブロック（9469100〜9522400、途中まで）に当てると、口座 2 人・借金 54.6 万ドル＝全体 106.3 万ドルの **51.4%** が見つかった（ブロック 9522530）。
 - 大きい 1 人 0xb371b55749c18ad86e2250efe5270b1a51409898（借金 53.7 万ドル・健全度 1.168）は、**USDT0 を預けて USDT0 を借りている**（担保 68.2 万 USDT0）。値段では割れない。利息でも 1 日 0.0001 しか下がらず、割れるのは 4 年以上先の計算。**狙う対象ではない。**
-- だから coverage_pct は、この人の分（約 50%）を除いて読む。値段で割れうる側の借金は 約 52 万ドルで、見つけたのはまだ 0.9 万ドル（0x92e0a48e…、健全度 1.65）だけ。
+- だから、この人の分を除いた割合 coverage_wrbtc_pct を足した（09:46）。coverage_pct だけだと 51.4% に見えるが、こちらは 約 1.7%。値段で割れうる側の借金は 約 52 万ドルで、見つけたのはまだ 0.9 万ドル（0x92e0a48e…、健全度 1.65）だけ。
 - 値段の更新：0x24c8964338deb5204b096039147b8e8c3aea42cc の updateDataFeedsValuesPartial(bytes32[])＝0xb7a16251。RedStone の署名 3 つ付きの値段を渡す。9468084 の勝者は、自分の契約から同じ署名つきの値段を渡して更新し、同じ取引で清算した（calldata の末尾に RedStone の印）＝決まった係でなくても更新できる。
 - 額の大きい分はこの形でないと取れない。本物の署名つきの値段をそのまま出すだけで値段を曲げるものではないが、CLAUDE.md 3 の「オラクル操作」に当たらないかは**オーナーか判定役の確認が要る**。まだ作っていない。

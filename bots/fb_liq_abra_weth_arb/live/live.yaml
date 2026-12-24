@@ -1,0 +1,7 @@
+# 12-24 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：AbraWethLiquidator。SushiSwap v2 の組から MIM を先に受け取り、公開の liquidate で借金を返し、担保の WETH で代金を払い、残りの WETH を owner へ。
+# 元手・フラッシュローン・外への承認の残りは無い（MIM の承認は使い切る額だけ）。払えない・利益が minProfit 未満・MIM が残るときは取り消し。宛先は決まった番地だけ。
+guarantor: atomic_revert
+entry: liquidate
+contract: AbraWethLiquidator
+chains: [arbitrum]

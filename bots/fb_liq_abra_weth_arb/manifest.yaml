@@ -1,0 +1,24 @@
+name: fb_liq_abra_weth_arb
+author: earner-pc/opus-5.6
+type: liquidation            # Abracadabra（WETH 担保）。返す通貨 MIM が市場で約 0.016 ドルなので、担保がほぼ丸ごと残る
+template: none
+chain: arbitrum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 署名の鍵を持たない。送信しない（送るのは live/ai_live.py だけ）
+guarantor: atomic_revert     # 元手なし。払えない・利益不足・MIM が残るときは取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日に固まる（約 33 日で大きいのは 2 件）, counterpart: 借り手, competition: 速さの勝負（割れた次のブロックで取られた）, capital: なし}
+earner_evidence: >
+  0x72678c748883c55e031b463fe8d17f5a9d18f4cd012715bfeaa1825f53106dee（+7.953136 WETH）、0x2d5db6ec5f730216b76dd706e7f47b105ce1d167cf441748a12ee6f781311399（+3.270304 WETH）。
+  送り主 0xeef29cb278c36aa87e83c53402fade7ba6468b5b。どちらも 2026-12-05。notes/earners/2026-12-24-arbitrum-abracadabra-cheap-mim-liquidation.md
+simulates: >
+  AbraWethLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は WETH の増分。
+unverified: >
+  割れた次のブロックで先に入れるか。MIM の売り場（SushiSwap v2 の組）が、そのときまで今の深さで残っているか。
+expectation:
+  expected: "ETH が 1,225 ドルより上の間は機会 0（異常ではない）。1,000 で 35 人・約 2.4 WETH、800 で 65 人・約 83 WETH が割れる計算"
+  good_signs: ["watching が 200 前後で続く", "割れたときに sim_positive_step が 1 以上"]
+  bad_signs: ["lost_race だけが増える", "PoolTooSmall・Leftover が出る（MIM の売り場が変わった）"]
+  compare: ["過去の再現：ブロック 530442443 で 7.953136 WETH、530452830 で 3.270304 WETH"]

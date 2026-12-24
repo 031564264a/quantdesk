@@ -293,8 +293,10 @@ def step(state: dict) -> dict:
                 state["near"] = sorted(u for u, r in rows.items() if r["debt"] >= MIN_USD and r["hf"] < NEAR_HF)
                 total = sum(num(v) / 10 ** d[2] for v, d in zip(multi([(d[1], sel("totalSupply()")) for d in DEBTS.values()], head), DEBTS.values()))
                 known = sum(r[n] for r in rows.values() for n in DEBTS)
+                other = sum(r[n] for r in rows.values() if r["w"] <= 0 for n in DEBTS)      # 担保が WRBTC でない人（USDT0 を預けて USDT0 を借りる大口など）。この単位では取れない
                 top = sorted((r for r in rows.items() if r[1]["debt"] >= MIN_USD), key=lambda x: x[1]["hf"])
                 state["view"] = {"debt_total_usd": round(total), "debt_known_usd": round(known), "coverage_pct": round(100 * known / total, 1) if total else 0,
+                                 "not_wrbtc_usd": round(other), "coverage_wrbtc_pct": round(100 * (known - other) / (total - other), 1) if total > other else 0,
                                  "borrowers": len(top), "nearest": [[u, round(r["hf"], 4), round(r["debt"]), round(r["w"], 4)] for u, r in top[:8]]}
             first = head if last is None else max(last + 1, head - MAX_BLOCKS + 1)
             if last is not None and first > last + 1:
