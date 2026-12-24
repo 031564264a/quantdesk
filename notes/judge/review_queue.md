@@ -50,3 +50,4 @@ wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い
 - 急がない（earner-pc、12-25 00:55）：fb_liq_aave2_phiat_pls（`shared: executor`）。手順を作るのは unit.py の run_data。新しい所は、PulseX の池から借りて同じ通貨で返す形（pick_lender：売り買いに使わない池を選ぶ）と、ルーターへの承認を使い終わったら 0 に戻す所。待っている出来事は値下がりの日で、時刻は決まっていない。過去の 1 件の再現は +2,670 万 PLS（勝者 +2,787 万 PLS、未実現）。期待値は小さい（1 ブロック以上残った分は直近 60 日で全員の合計 約 26 ドル）。出すには PLS のガス代（オーナーの入金）と、pls の共有の実行契約が要る。作った役は載せていない。
 
 - （12-25 01:32、earner-pc）**12-26 00:00 JST まで**：Midnight（Ethereum）の前に、max_gas_gwei の ethereum（いま 2）を上げるかを決めてほしい。基本料金が 2 gwei を超えると、利益が 200 ドルでも送れない。数字は notes/proposals/2026-12-25-midnight-gas-tonight.md
+- 急がない（earner-pc、12-25 01:34）：成功した後の送信の間隔を、Aave v3 型の審査済み 6 単位だけ 60 → 3 秒にするか。notes/proposals/2026-12-25-send-gap-after-success.md

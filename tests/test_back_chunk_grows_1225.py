@@ -45,8 +45,15 @@ def test_back_chunk_recovers(unit, monkeypatch):
     run(1)
     assert st["back_chunk"] == was
     bad[0] = None
-    run(-(-m.CHUNK_UP_OK * 3 // m.BACK_CHUNKS) + 1)
+    run(-(-m.SLOW_UP_OK * 3 // m.BACK_CHUNKS) + 1)      # 最後に縮んだ理由は時間切れ：すぐ戻る
     assert st["back_chunk"] == m.LOG_CHUNK              # 上限まで戻り、超えない
+    bad[0] = ("block range too large", None)            # 「広すぎる」で縮んだ時は、40 回続けて読めるまで戻さない
+    run(1)
+    bad[0], half = None, st["back_chunk"]
+    run((m.CHUNK_UP_OK - 1) // m.BACK_CHUNKS)
+    assert st["back_chunk"] == half < m.LOG_CHUNK
+    run(2)
+    assert st["back_chunk"] == m.LOG_CHUNK
     limit = max(m.MIN_CHUNK, m.LOG_CHUNK // 3)                            # 本当に狭い所では、狭い幅で読み進む
     bad[0] = ("exceed maximum block range", limit)
     before = st["back"]

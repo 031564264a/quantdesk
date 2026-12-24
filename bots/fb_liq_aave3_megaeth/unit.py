@@ -89,6 +89,7 @@ ROUTES_TTL = 6 * 3600
 VENUES_TTL = 24 * 3600
 MIN_CHUNK = 500
 CHUNK_UP_OK = 40          # 古い側がこの回数続けて読めたら、縮んだ幅を 2 倍に戻す（12-25：fb_liq_aave3_main_eth で断り 3 回のあと 2,000 → 250 に縮んだまま、さかのぼりが 8 分の 1 の速さだった。P139 の写し）
+SLOW_UP_OK = 4            # 時間切れで縮んだ時は、この回数で 2 倍に戻す（12-25：混雑の時間切れでも 40 回待つと、Ethereum で 2,000 → 500 に縮んだまま戻れなかった）
 BACK_TIMEOUT = 10         # さかのぼりの 1 回の待ち（30 秒の時間切れの間、割れた人を見られない。時間切れでも幅を縮める）
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで
 FWD_CHUNKS = 3
@@ -650,13 +651,13 @@ def scan(state, head, res):
             k = rpc_kind(e)
             fail(res, k, "logs_back:" + str(e)[:120])
             if k == "rpc_range" or "timed out" in str(e).lower():
-                state["back_chunk"], state["back_ok"] = max(MIN_CHUNK, width // 2), 0
+                state["back_chunk"], state["back_ok"], state["back_up"] = max(MIN_CHUNK, width // 2), 0, CHUNK_UP_OK if k == "rpc_range" else SLOW_UP_OK
             break
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
         state["back_ok"] = state.get("back_ok", 0) + 1
-        if state["back_ok"] >= CHUNK_UP_OK and width < LOG_CHUNK:
+        if state["back_ok"] >= state.get("back_up", SLOW_UP_OK) and width < LOG_CHUNK:
             state["back_chunk"], state["back_ok"] = min(LOG_CHUNK, width * 2), 0
     if len(known) > MAX_BORROWERS:
         state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
