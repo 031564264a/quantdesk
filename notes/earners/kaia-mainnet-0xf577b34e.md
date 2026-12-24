@@ -1,7 +1,7 @@
-# kaia-mainnet 0xf577b34ef80368291cf9810d10f80e2209bfd9f4（scout: u_scout_tx_earners、2026-12-24 13:07 JST 更新）
+# kaia-mainnet 0xf577b34ef80368291cf9810d10f80e2209bfd9f4（scout: u_scout_tx_earners、2026-12-24 13:37 JST 更新）
 
 - 手口：selector 0xce17ae3e（全取引の流し見で検出）（呼び出し先 0xe0fbb27d0e7f3a397a67a9d4864d4f4dd7cf8cb9）
-- 直近24時間：22 回、推定利益 479.91 ドル、平均ガス代 0.0046 ドル
+- 直近24時間：25 回、推定利益 490.04 ドル、平均ガス代 0.0041 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x83cc9b962ad6e879db28121a0c3f1b4de7b6b23f8b5ef6f9f0fc1c369101dc44, 0x76625c8ae80160197315e31a44a5daf7ef4df46ee9d563210c69e700a5675936, 0xc40f4bc20b130bc116826f6baaaeb3cf207916008930427e382bede5a6568730, 0xef55c96871667b9e1ce37a94d0218963aed34636886c6ca0036b499d090d88e2, 0xdaf0d24c8d3d9f2792f300b2ccc97cfeb5fbbc9afcdce23c3ee075607fb18933
+- 証拠の取引：0xef55c96871667b9e1ce37a94d0218963aed34636886c6ca0036b499d090d88e2, 0xdaf0d24c8d3d9f2792f300b2ccc97cfeb5fbbc9afcdce23c3ee075607fb18933, 0x14d9eefa1445aba55a4296889b5b1029728621827d14a33f6b0aa4b7b7fe39ce, 0x60b80f8ee9b2ae0dfb76de812ada3b9f0690589ef9cb8ac81d144dae304e8430, 0x233354c02b9c2ef37a7eb93a0eba096488d4cb9ed72173c1f42b23d45024bfce
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

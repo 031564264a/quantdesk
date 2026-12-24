@@ -1,7 +1,7 @@
-# bsc 0x9999b0cdd35d7f3b281ba02efc0d228486940515（scout: ds_scout_dex_swap_bnb、2026-12-24 11:52 JST 更新）
+# bsc 0x9999b0cdd35d7f3b281ba02efc0d228486940515（scout: ds_scout_thin_backrun_bsc、2026-12-24 13:37 JST 更新）
 
-- 手口：同一 tx で複数プールを跨ぐ Uniswap v3 型スワップ。tx 前後の WBNB/USDT/USDC 純増（実 Transfer 集計、実測ガス差引後）がプラスの送信者（アトミック裁定/MEV の疑い）（呼び出し先 0x9999b0cdd35d7f3b281ba02efc0d228486940515）
-- 直近24時間：7 回、推定利益 1.9323 ドル、平均ガス代 0.0 ドル
+- 手口：thin-pool backrun: 同一ブロック内で同じ PancakeSwap V2 系プールに反対方向の Swap（歪み直後の逆張り）（呼び出し先 0x9999b0cdd35d7f3b281ba02efc0d228486940515）
+- 直近24時間：3 回、推定利益 0.0612 ドル、平均ガス代 0.003408 ドル
 - 速さ勝負：yes
-- 証拠の取引：0xba870ec029b085d91f0ef524f2c88ba40db3c80e8058172bee2b788cac5e5841, 0x0ab8d2adafe131e6f957ed54e3135c9a31b0d8547efdca2317c2c4426df5ae02, 0x2e01c510a04c912d3f575c7103a9253a39f1ae63f94d7e27e1c948f56cb2c186
-- 出典：scout 単位 ds_scout_dex_swap_bnb の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x8c4c6f3ca744df90e8dd2d151c4eeb477eb5d69b0b617c1d3219f5d9a98ff40a, 0x51b56a0b8a0e291456e92f413603a0e9eedf00289fe40badcc752c7d5478e62e, 0x86338645e7209cfc11d5d531fd26217a1091dba47941ed9558385f05eeb52bb5
+- 出典：scout 単位 ds_scout_thin_backrun_bsc の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
