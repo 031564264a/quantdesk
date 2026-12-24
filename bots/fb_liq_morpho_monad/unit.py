@@ -40,7 +40,9 @@ RELAY = "http://127.0.0.1:8545/paper/monad"
 # ---------- 市場の設定（12-24、中継の research レーンで確かめた：idToMarketParams が下の 2 市場で USDC・担保・オラクル・LLTV を返す） ----------
 MORPHO = "0xd5d960e8c380b724a48ac59e2dff1b2cb4a1eaee"
 USDC = "0x754704bc059f8c67012fed69bc8a327a5aafb603"
-STABLE_DEC = {USDC: 6}        # 借金を 1 枚 = 1 ドルで数えてよい貸す通貨。ほかの通貨の市場は hf だけ見て、借金のドルには数えない
+AUSD = "0x00000000efe302beaa2b3e6e1b18d08d69a9012a"   # Agora のドル（12-24 12:07、公開ノードで symbol()＝AUSD・decimals()＝6 を確かめた）
+STABLE_DEC = {USDC: 6, AUSD: 6}   # 借金を 1 枚 = 1 ドルで数えてよい貸す通貨。ほかの通貨の市場は hf だけ見て、借金のドルには数えない
+# 12-24 12:07：AUSD を足した。前は AUSD 建ての 2 市場（借金 8,621,777＋2,322,794 枚）がドルに数えられず、借り手 6 人のうち 5 人が unpriced だった
 EVIDENCE_TX = "0x1096d07374eecd705c464ad7f0bf97598e5a4aafcbe411837a1dbe0fd1e7d8ea"
 EARNER = "0xce6b76eb09571147bfc033ae97f895874f53f510"
 # 種：12-05 に清算があった市場（id の全体は受領書の Liquidate の印）と、その借り手
