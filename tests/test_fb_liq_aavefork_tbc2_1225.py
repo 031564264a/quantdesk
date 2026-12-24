@@ -148,10 +148,19 @@ class Chain:
 
     def deploy(self, evm, types=(), args=()):
         h = self.rpc("eth_sendTransaction", [{"from": self.me, "gas": hex(8_000_000), "data": "0x" + evm["bytecode"]["object"] + encode(list(types), list(args)).hex()}])
-        return self.rpc("eth_getTransactionReceipt", [h])["contractAddress"].lower()
+        return self.receipt(h)["contractAddress"].lower()
+
+    def receipt(self, h):
+        """取引がブロックに入るまで待つ（PC が混んでいると、送った直後はまだ受領書が無い）。"""
+        for _ in range(200):
+            r = self.rpc("eth_getTransactionReceipt", [h])
+            if r:
+                return r
+            time.sleep(0.05)
+        raise AssertionError("受領書が出ない")
 
     def send(self, to, data):
-        self.rpc("eth_sendTransaction", [{"from": self.me, "to": to, "gas": hex(3_000_000), "data": "0x" + data.hex()}])
+        self.receipt(self.rpc("eth_sendTransaction", [{"from": self.me, "to": to, "gas": hex(3_000_000), "data": "0x" + data.hex()}]))
 
 
 @pytest.fixture(scope="module")

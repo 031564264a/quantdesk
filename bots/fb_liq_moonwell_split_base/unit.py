@@ -206,18 +206,20 @@ SIZES = ((1, 1), (1, 2), (1, 5), (1, 10))
 SIM_GAS = 3_000_000          # 12-18：試算 1 回のガス上限（中継の既定 1,000 万で「重すぎる」と断られていた。清算＋換金は 100 万前後）
 REDEEM_BLOCK_SEC = 1800      # 12-18：担保の引き出し（redeem）が失敗した市場は 30 分外し、別の担保の市場で試す   # 返済額：上限の全部・半分・2 割・1 割（12-17 小口を足す）
 # これ未満の返済は塵として試算しない。12-23 監査 c：0.5 → 0.25。本番に出てから、相手 0x82732709 が mEURC の分配口を 0.31〜0.56 ドルの返済で 14 回取り、
-# こちらは 0.5 ドルたまるのを待っていた。依頼を出す条件（ガス代の 2.5 倍、INTENT_MARGIN）は変えていないので、合わない小口は出さない
+# こちらは 0.5 ドルたまるのを待っていた。依頼を出す条件（INTENT_MARGIN）は変えていないので、合わない小口は出さない
 MIN_REPAY_USD = 0.25
-MARGIN_GROW = 1.2         # 「プラスだが送る下限（INTENT_MARGIN）に届かない」と分かった組は、分配後の現金がこの倍になるまで試算し直さない
+THIN_SLACK = 1.02         # 「プラスだが送る下限（INTENT_MARGIN）に届かない」と分かった組は、下限に届く見込みの現金（thin_need）のこの倍になるまで試算し直さない
 CAND_BUDGET_SEC = 30      # 読み終わってから試算に必ず残す秒数
 STEP_BUDGET_SEC = 50      # 12-19 22:45：150 → 50。成績表で 1 回 152.66 秒（間隔 60 秒・依頼の寿命 90 秒）。古い試算の依頼を出さないよう 1 回を間隔の中に収める
 SKIP_DUST_SEC = 1800      # 塵の借り手を次に見るまで（分配口に手数料がたまれば取れる額が増えるので短め）
 SKIP_FAIL_SEC = 1800      # 試算が全部リバート・ガス後マイナスだった借り手を次に見るまで
 GAS_FALLBACK = 900_000    # eth_estimateGas が使えないときの見積もり
-L1_FEE_USD = 0.001        # L1 に載せる分。12-22：0.02 → 0.001（自分の受領書 6 件の最大は約 0.000015 ドル）。送る下限は INTENT_MARGIN（L2 のガス代の 2.5 倍）が決める
+L1_FEE_USD = 0.001        # L1 に載せる分。12-22：0.02 → 0.001（自分の受領書 6 件の最大は約 0.000015 ドル）。送る下限は INTENT_MARGIN が決める
 # 12-19 22:45 本番の依頼（intents）。送る係（live/ai_live.py）は「ガス上限 1.2 倍 × 手数料の上限（base の 2 倍＋tip）」のガス代を
 # 受け取りが超えるときだけ送る。試算の利益が「L2 のガス代（L1 の見積もりを除く）のこの倍数」に届かない小口は、依頼を出さず intent_held に数えるだけ
-INTENT_MARGIN = 2.5
+# 12-25：2.5 → 1.8。2.5 は、送る係が手数料の上限（基本料金の 2 倍）で費用を数えていた時の値。12-23 から送る係は、赤字に見えるときは払う上限を下げて送る
+# （下限は ガス 1.2 倍 × 基本料金 1.125 倍 ÷ 0.95 ＝ 約 1.42 倍）。契約に渡す下限（ガス代の 1.5 倍）より上に置く。notes/fb/2026-12-25-0458-moonwell-split-thin.md
+INTENT_MARGIN = 1.8
 INTENT_REPEAT_SEC = 600   # 同じ借り手・同じ形の依頼を出し直すまで（状況が変わればすぐ出す）
 # 12-19 23:45：依頼は「速い回」でだけ出す。送る係は成績表の last_ok（＝回の始まりの時刻）から 90 秒を超えた依頼を黙って捨て、成績表のファイルは 60 秒に 1 回しか
 # 書かれない（runner/runner.py）。1 回 68〜79 秒かかるこの単位の依頼は、見える前に必ず 90 秒を超えていた（23:02 JST 版：last_ok から書き出しまで 97 秒）。
@@ -919,13 +921,29 @@ def gas_of(data):
         return GAS_FALLBACK, "fallback"
 
 
-def release_cash_wait(state, skip, res):
+def thin_entry(cash, p_usd, cost_usd, gas_price):
+    """送る下限に届かなかった組の覚え：[下限に届く見込みの現金, その時のガスの値段]。利益は取れる現金にほぼ比例する（返済額が現金で決まるため）。"""
+    need = INTENT_MARGIN * max(0.0, cost_usd - L1_FEE_USD)
+    return [int(cash * need / p_usd * THIN_SLACK) if p_usd > 0 else int(cash * 2), int(gas_price)]
+
+
+def thin_need(entry, gas_price):
+    """いまのガスの値段で、送る下限に届く見込みの現金。12-25：前は「その時の現金の 1.2 倍」を 1 つの数で覚えたまま消さず、
+    ガスが高い時に覚えた線が、安くなった後も残っていた（取り逃し 10 件の理由 margin_wait）。前の形（数 1 つ）は捨てる。"""
+    if not isinstance(entry, (list, tuple)) or len(entry) != 2 or entry[1] <= 0:
+        return 0
+    return int(entry[0] * gas_price / entry[1])
+
+
+def release_cash_wait(state, skip, res, gas_price=0):
     """現金不足で塵になった借り手は、split() のあとの現金で MIN_REPAY_USD の返済ができるようになったら、飛ばすのをやめる。
     12-23 監査 c：前は「今の現金（split() の前）が、覚えた現金（split() の後）より 0.5 ドル増えたら」で比べていて、ほぼ成り立たず 30 分の時間切れまで待っていた。"""
     cw = {b: v for b, v in state.get("cash_wait", {}).items() if b in skip}
     state["cash_wait"] = cw
     n, sc = 0, state.get("split_cash", {})
-    for b, (m, floor, price) in list(cw.items()):      # floor：分配後の現金がこれを超えるまでは待つ（最小単位）
+    for b, (m, floor, price, *gas0) in list(cw.items()):      # floor：分配後の現金がこれを超えるまでは待つ（最小単位）
+        if gas0 and gas_price > 0:                     # 送る下限で待っている分は、いまのガスの値段で線を引き直す
+            floor = thin_need([floor, gas0[0]], gas_price)
         cash = sc.get(m, [0, 0])[1]
         if cash > floor and usd(cash, price) * 0.98 * 0.998 * 1e18 / max(state["inc"], 10 ** 18) >= MIN_REPAY_USD:
             skip.pop(b, None)
@@ -1065,7 +1083,7 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in short_set}
     state["skip"] = skip
     split_ms = split_cash(state, res)   # split() で現金が増える市場（借り手がいない回も測る：手数料のたまる速さを成績に残す）
-    release_cash_wait(state, skip, res)
+    release_cash_wait(state, skip, res, gas_price)
     res["left_to_base"] = 0
     todo = [(b, sf) for b, sf in short if b not in skip][:MAX_CANDIDATES] if split_ms else []
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが長い回に、試算の前で時間切れにしない。持ち時間を 150 → 50 に縮めた分の守り）
@@ -1107,12 +1125,12 @@ def _step(state, res):
                 state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], pair["cash"], pair["coll_price"]]
             continue
         thin = state.setdefault("thin", {}).get(pair["m_coll"] + pair["m_debt"], 0)
-        if pair.get("cash_capped") and pair["cash"] < thin:
+        if pair.get("cash_capped") and pair["cash"] < thin_need(thin, gas_price):
             # 同じ組（担保・借入の市場）を別の借り手で試し、今の現金では送る下限に届かないと分かっている。取れる額は現金で決まるので同じ答えになる
             fail(res, "dust_skipped")
             note_verdict(state, borrower, "margin_wait", head, pair)
             skip[borrower] = t0 + SKIP_DUST_SEC
-            state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], thin, pair["coll_price"]]
+            state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], thin[0], pair["coll_price"], thin[1]]
             continue
         if eth_usd <= 0:
             fail(res, "price_unreliable", "ETH の価格が取れない")
@@ -1200,9 +1218,9 @@ def _step(state, res):
         if held == "debt_not_cash":        # 借りる通貨が送る係の換金できるお金に無い。待っても変わらないので、毎回試算しない
             skip[borrower] = t0 + SKIP_OTHER_SEC
         if held == "margin" and pair.get("cash_capped"):
-            thin = state["thin"][pair["m_coll"] + pair["m_debt"]] = int(pair["cash"] * MARGIN_GROW)
+            thin = state["thin"][pair["m_coll"] + pair["m_debt"]] = thin_entry(pair["cash"], p_usd, cost, gas_price)
             skip[borrower] = t0 + SKIP_DUST_SEC
-            state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], thin, pair["coll_price"]]
+            state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], thin[0], pair["coll_price"], thin[1]]
         if borrower not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[borrower] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1

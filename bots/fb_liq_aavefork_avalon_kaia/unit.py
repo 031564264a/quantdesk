@@ -638,7 +638,7 @@ def look(state, res, name, pool, head, t0, near):
             fail(res, row["result"])
             res["candidates"].append(row)
             continue
-        data = build(state, pool, best["plan"], *pair, user, best["amount"], max(1, best["profit"] // 2), me)
+        data = build(state, pool, best["plan"], *pair, user, best["amount"], min_profit(best, 0.0), me)      # ガス代を見積もる前なので 0。送る依頼は下で実際のガス代の 1.5 倍も守る
         gas = gas_of(data, me) if best["profit"] > 0 else GAS_FALLBACK
         cost = gas * gwei / 1e18 * native + L1_FEE_USD
         net = best["usd"] - cost

@@ -90,11 +90,11 @@ def test_gives_up_when_no_progress(tmp_path, rr):
 
 
 def test_time_limit_per_request(tmp_path, rr, monkeypatch):
-    monkeypatch.setattr(rr, "PER_REQUEST_SEC", 0.2)
+    monkeypatch.setattr(rr, "PER_REQUEST_SEC", 2.0)      # 12-25：0.2 秒では、PC が混むと速い方の依頼も時間切れになった（遅さと上限を同じ比で 10 倍に）
 
     def post(url, body):
         if body["params"][0]["fromBlock"] != "0x63":
-            time.sleep(0.05)
+            time.sleep(0.5)
         return {"result": []}
     write(tmp_path, "a-big", logs(60))
     write(tmp_path, "b-bigger", [logs(99)[98]] * 61)

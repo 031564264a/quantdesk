@@ -602,3 +602,35 @@ def test_recording_does_not_change_intents(monkeypatch):
         out.append([(x.get("intents"), x["fail_kind"], x["opportunities"], x["est_net_usd"], x.get("intent_held"), x["skipped_accounts"]) for x in r]
                    + [sorted(st["skip"])])
     assert out[0] == out[1] and out[0][0][0]
+
+
+def test_thin_line_follows_gas_price_and_is_not_stuck():
+    """12-25：送る下限に届かなかった組の線は、ガスの値段に合わせて動く。前は「その時の現金の 1.2 倍」を消さずに覚え、ガスが安くなった後も止めていた。"""
+    # ガスが高い時（0.0147 gwei・L2 のガス代 0.0314 ドル）に現金 100 万で利益 0.043 ドル → 届く見込みの現金は 1.8 × 0.0314 / 0.043 × 1.02 倍
+    e = u.thin_entry(1_000_000, 0.043, 0.0314 + u.L1_FEE_USD, 14_700_000)
+    assert 1_300_000 < e[0] < 1_400_000 and e[1] == 14_700_000
+    assert u.thin_need(e, 14_700_000) == e[0]
+    assert u.thin_need(e, 6_000_000) < 600_000                 # 0.006 gwei に下がれば、同じ現金で足りる
+    # 前の版が残した形（数 1 つ）と空は、線なしとして測り直す
+    assert u.thin_need(1_200_000, 6_000_000) == 0 and u.thin_need(0, 6_000_000) == 0
+    # 待っている借り手も、いまのガスの値段で見直す
+    state = {"inc": 11 * 10 ** 17, "split_cash": {MUSDC: [10_000, 1_000_000]}, "cash_wait": {BORROWER: [MUSDC, e[0], P_USDC, e[1]]}}
+    skip = {BORROWER: 9e9}
+    u.release_cash_wait(state, skip, {}, 14_700_000)
+    assert BORROWER in skip
+    u.release_cash_wait(state, skip, {}, 6_000_000)
+    assert BORROWER not in skip and BORROWER not in state["cash_wait"]
+
+
+def test_intent_margin_is_above_contract_floor_and_sender_floor():
+    # 送る係は、赤字に見えると払う上限を下げて送る。その下限（ガス 1.2 倍 × 基本料金 1.125 倍 ÷ 0.95）と、契約に渡す下限（ガス代の 1.5 倍）より上
+    assert u.INTENT_MARGIN > 1.2 * 1.125 / 0.95 and u.INTENT_MARGIN > 1.5
+    # 12-25 に確かめた取り逃し 0xe507719d…（相手の受け取り 0.0349 ドル。うちのガス 137 万 × 0.00514 gwei × 1540 ＝ 0.0109 ドル）は依頼になる
+    cost = 1_374_431 * 5_140_000 / 1e18 * 1540 + u.L1_FEE_USD
+    state = {"markets": {MUSDC: u.USDC.lower()}}
+    best = {"src": 0, "route": [(POOL, 0, u.USDC)], "repay": 535_914, "profit": 34_909}
+    it, held = u.intent_for(state, BORROWER, {"m_debt": MUSDC, "m_coll": MCBBTC}, best, 0.0349, cost, 0.0349 - cost, 1000.0)
+    assert held is None and it
+    # 0x08211fae…（受け取り 0.0173 ドル、0.00884 gwei）は出さない（ガス代に負ける）
+    cost = 1_374_431 * 8_840_000 / 1e18 * 1540 + u.L1_FEE_USD
+    assert u.intent_for({"markets": state["markets"]}, BORROWER, {"m_debt": MUSDC, "m_coll": MCBBTC}, best, 0.0173, cost, 0.0, 1000.0) == (None, "margin")
