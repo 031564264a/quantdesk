@@ -1,5 +1,5 @@
 {
- "updated": 1798081457,
+ "updated": 1798081676,
  "cards": [
   {
    "id": "liq_comp2:comp2_ethereum_0x1ebfd3",
@@ -3190,16 +3190,64 @@
    "market": "aave_polygon",
    "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
    "wnative": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
-   "count_24h": 1,
+   "count_24h": 2,
    "net_pos_usd": 0.0,
-   "n_liquidators": 1,
-   "slow_share": null,
+   "n_liquidators": 2,
+   "slow_share": 0.0,
    "liquidators": [
-    "?"
+    "?",
+    "0x10cd76ada91b4cdb07d346bcb8804459dae83451"
    ],
    "evidence": [],
    "attempts": null,
-   "routes": {},
+   "routes": {
+    "0x10cd76ada91b4cdb07d346bcb8804459dae83451": {
+     "n": 1,
+     "contract": "0x10cd76ada91b4cdb07d346bcb8804459dae83451",
+     "selector": "0xd598fc7a",
+     "flash": {
+      "morpho": 1
+     },
+     "pools": {
+      "v3:0x86f1d8390222a3691c28938ec7404a1661e618e0": 1,
+      "v3:0x0a6c4588b7d8bd22cf120283b1fff953420c45f3": 1
+     },
+     "examples": [
+      {
+       "tx": "0x9d23119b3e82ff54987f3ffc0b57921ec8aad4a81a9d49f6f20a1ab4f806109f",
+       "net_usd": -0.0166,
+       "contract": "0x10cd76ada91b4cdb07d346bcb8804459dae83451",
+       "flash": [
+        {
+         "by": "morpho",
+         "lender": "0x1bf0c2541f820e775182832f06c0b7fc27a25f67"
+        }
+       ],
+       "swaps": [
+        {
+         "pool": "0x86f1d8390222a3691c28938ec7404a1661e618e0",
+         "kind": "v3",
+         "in": "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619",
+         "in_amt": "78331069704790",
+         "out": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+         "out_amt": "2123728965663379593"
+        },
+        {
+         "pool": "0x0a6c4588b7d8bd22cf120283b1fff953420c45f3",
+         "kind": "v3",
+         "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+         "in_amt": "2123728965663379593",
+         "out": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+         "out_amt": "120137"
+        }
+       ],
+       "kept": {},
+       "paid": {},
+       "selector": "0xd598fc7a"
+      }
+     ]
+    }
+   },
    "live_allowed": true
   },
   {

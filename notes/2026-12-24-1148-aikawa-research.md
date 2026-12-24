@@ -12,7 +12,7 @@ index.json：chains_done_this_round 445／376（一覧だけのチェーンを�
 ## 深掘りした相手
 | 相手 | 手口 | 測ったこと | 結論 |
 |---|---|---|---|
-| core Colend（Pool 0x0CEa9F0F49F30d376390e480ba32f903B43B19C5） | Aave v3 型の清算（値段は Pyth の押し込み式） | 係の getAssetPrice は今も 1〜100 日前のブロックでも 0x19abf40e（StalePrice）。Pyth 0xA2aa501b… の最後の更新は約 94 日前。借金は USDT 22.1 万・USDC 33.4 万・WCORE 212 万枚。動く担保は WCORE 511 万枚（Sushi V3 の売値 0.0054〜0.0071 USDT で約 2.8 万ドル）。売り先の 4 プールは合わせて約 90 ドル分 | 保留・作らない（一度きりで多くて約 2,000 ドル・未実現、換金の道が細い。protocols/core-colend）。清算の件数は依頼 scout-fable-pc-20261224-1140-colend-core-liq の答え待ち |
+| core Colend（Pool 0x0CEa9F0F49F30d376390e480ba32f903B43B19C5） | Aave v3 型の清算（値段は Pyth の押し込み式） | 係の getAssetPrice は今も 1〜100 日前のブロックでも 0x19abf40e（StalePrice）。Pyth 0xA2aa501b… の最後の更新は約 94 日前。借金は USDT 22.1 万・USDC 33.4 万・WCORE 212 万枚。動く担保は WCORE 511 万枚（Sushi V3 の売値 0.0054〜0.0071 USDT で約 2.8 万ドル）。売り先の 4 プールは合わせて約 90 ドル分 | 保留・作らない（一度きりで多くて約 2,000 ドル・未実現、換金の道が細い。protocols/core-colend）。清算の件数はサーバーの答えで 25 日のうち読めた約 60 万ブロックに 0 件 |
 | ethereum 0x7e79a8173b3f63395d6a59f8ca4af214c29d359b・0x46565eedb0bb948ae787dd105cce300f736da28e | Beefy のまとめ harvest | 受け取り 0.000301 WETH・ガス 0.000297 ETH／受け取りなし・ガス 0.000793 ETH | まねない（ガスと同じ。係の仕事） |
 | base 0xebd78b8dda2c7ce85dcfb3977db7949e9ac4e3e2、ink 0xeb3d4f9bb30e506278c7aa1fc2701a900597de4a | 契約に在庫を置く売り買い | 受領書 6 件とも片道か、出すトークンと受け取るトークンが別 | まねない（元手が要り、1 取引で閉じない） |
 
@@ -35,5 +35,4 @@ index.json：chains_done_this_round 445／376（一覧だけのチェーンを�
 - Pyth の StalePrice() の取り消し 0x19abf40e（イベントではなく、係の読み取りの取り消し。清算 0 件の市場を「止まっている」と見分ける印）。
 
 ## 答え待ち
-- scout-fable-pc-20261224-1140-colend-core-liq（Core の Colend の清算 25 日分）。
 - scout-20261224-0300-fstakerbump-*（5 本、03:00 に出した Tally の Staker 型の心づけ。答えのファイルがまだ無い）。
