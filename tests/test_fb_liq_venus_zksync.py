@@ -536,3 +536,33 @@ def test_unsupported_debt_rows_are_kept_for_the_scoreboard(monkeypatch):
     assert res["fail_kind"] == {"unsupported_debt": 7} and len(rows) == 5
     assert rows[0] == ["0x" + "%040x" % 7, [[zk, 70.0]], [[u.USDC, 300.0]]] and [r[1][0][1] for r in rows] == [70.0, 60.0, 50.0, 40.0, 30.0]
     json.dumps(st)
+
+
+def test_routes_add_a_v3_last_hop_for_usdc_debt(monkeypatch):
+    """12-24：USDC へ売る道が SyncSwap の浅い 1 本だけだった。USDC.e まで SyncSwap → 最後の 1 段を v3 の 0.01% のプールで（ネットワークなし）。"""
+    pools = {(u.WNATIVE, u.USDC): "0x" + "71" * 20, (u.WNATIVE, u.USDCE): "0x" + "72" * 20, (u.WNATIVE, u.USDT): "0x" + "73" * 20,
+             (u.USDT, u.USDCE): "0x" + "74" * 20}
+    asked = []
+
+    def multicall(calls, block="latest"):
+        out = []
+        for to, data in calls:
+            a, b = (x.lower() for x in decode(["address", "address"], data[4:]))
+            asked.append((a, b))
+            p = pools.get((a, b))
+            out.append((True, bytes(12) + bytes.fromhex(p[2:]) if p else bytes(32)))
+        return out
+    monkeypatch.setattr(u, "multicall", multicall)
+    tail, tail2 = u.V3_TAILS[(u.USDCE, u.USDC)], u.V3_TAILS[(u.USDT, u.USDC)]
+    routes = u.routes_for({}, u.WNATIVE, u.USDC, 1000.0)
+    assert len(asked) == len(set(asked))                                   # 同じ組を 2 回聞かない
+    assert routes[0] == [[pools[(u.WNATIVE, u.USDC)], 4, u.USDC]]          # 前からある道はそのまま先頭
+    assert [[pools[(u.WNATIVE, u.USDCE)], 4, u.USDCE], [tail, 0, u.USDC]] in routes
+    assert [[pools[(u.WNATIVE, u.USDT)], 4, u.USDT], [pools[(u.USDT, u.USDCE)], 4, u.USDCE], [tail, 0, u.USDC]] in routes
+    assert [[pools[(u.WNATIVE, u.USDT)], 4, u.USDT], [tail2, 0, u.USDC]] in routes
+    assert all(1 <= len(r) <= 3 and r[-1][2] == u.USDC for r in routes) and len(routes) <= u.MAX_ROUTES   # 契約は 3 段まで
+    assert u.routes_for({}, u.USDCE, u.USDC, 1000.0)[-1] == [[tail, 0, u.USDC]]       # 担保が USDC.e なら v3 の 1 段だけ
+    # 最後の 1 段に使うプールとは別の借りる先が、USDC・USDT のどちらにもある（同じプールからは借りられない）
+    for (a, b), p in u.V3_TAILS.items():
+        assert any(fp != p for fp in u.FLASH_POOLS[b]) and p == p.lower()
+    assert u.routes_for({}, "0x" + "ee" * 20, "0x" + "dd" * 20, 1000.0) == []        # 表に無い通貨は前と同じ

@@ -50,15 +50,29 @@ USDT = "0x493257fd37edb34451f62edf8d2a0c418852ba4c"
 # 借りる先：PancakeSwap v3 の 0.01% のプールの flash（相手と同じ）。借入の資産 → プール
 FLASH_POOLS = {
     USDCE: ("0x3aef05a8e7d7a83f5527eded214e0b24a87d0991", "0x3832fb996c49792e71018f948f5bddd987778424"),   # USDC/USDC.e、USDC.e/USDT
-    USDT: ("0x3832fb996c49792e71018f948f5bddd987778424",),
-    USDC: ("0x3aef05a8e7d7a83f5527eded214e0b24a87d0991",),
-    # 12-24 earner-fable-api：WETH の借金（27.7 万ドル＝全体 53.2 万ドルの 52%）に借りる先が無く、unsupported_debt で見ていなかった。
+    # 12-24 earner-fable-api：USDT・USDC に 2 つ目・3 つ目の借りる先。売る道の最後の 1 段（V3_TAILS）が 1 つ目のプールを使うとき、
+    # 同じプールからは借りられない（鍵が掛かる）。PancakeSwap v3 USDC/USDT 0.01% 0xd05eef37（USDC 2,473・USDT 3,417）、
+    # Uniswap v3 WETH/USDC 0.3% 0xeecb86c3（USDC 10,421）。量は 12-24 09:40 JST の balanceOf。安い順に試し、足りなければ次へ。
+    USDT: ("0x3832fb996c49792e71018f948f5bddd987778424", "0xd05eef3792276e92bb051029dadfc2bf81121692"),
+    USDC: ("0x3aef05a8e7d7a83f5527eded214e0b24a87d0991", "0xd05eef3792276e92bb051029dadfc2bf81121692",
+           "0xeecb86c38c4667b46487255f41c6904df3d76f8f"),
+    # 12-24 earner-fable-api：WETH にも借りる先（今後 WETH を借りる人が出たとき用。いまの WETH の借金 181 枚のうち 180.7 枚は、
+    # 担保が引き出せない 2 口座の不良債権で、追わない。notes/fb/2026-12-24-0945-venus-zksync-weth-flash.md）。
     # 手数料の安い順（額が足りず断られたら次へ）：PancakeSwap v3 WETH/USDC.e 0.01%（8.5 WETH）・同 0.05%（21.7 WETH）・
-    # Uniswap v3 WETH/ZK 0.3%（32.4 WETH）。量は 12-24 09:40 JST の balanceOf。契約は変えない（プールは依頼の中身、
-    # 呼び返しは pancakeV3FlashCallback・uniswapV3FlashCallback の両方を持つ）。売る道は SyncSwap だけなので、借りるプールと重ならない。
+    # Uniswap v3 WETH/ZK 0.3%（32.4 WETH）。契約は変えない（プールは依頼の中身、呼び返しは pancakeV3FlashCallback・uniswapV3FlashCallback の両方を持つ）。
     WNATIVE: ("0x7c0e7d6066af191977a4483b445b5c06fc41ecd6", "0x291d9f9764c72c9ba6ff47b451a9f7885ebf9977",
               "0x3d7264539e6e3f596bb485e3091f3ae02ad01ef8"),
 }
+# 12-24 earner-fable-api：売る道の最後の 1 段に使う PancakeSwap v3 の 0.01% のプール（契約の kind 0。(入れる通貨, 出る通貨) → プール）。
+# 理由：USDC（本当の借金の 55%・46,797 ドル）へ売る道が SyncSwap の WETH/USDC 0x7e30d17c しか無く、500 ドルで −24.7%・2,000 ドルで −56.5%
+# （getAmountOut）。報奨は 10% なので、USDC の借金の清算は割れても必ず赤字と出ていた。USDC.e までは SyncSwap が深く（8,000 ドルで −0.9%）、
+# USDC.e → USDC はこのプールで 15,000 ドルまで −0.41% 以内（QuoterV2 0x3d146fce… の quoteExactInputSingle）。
+V3_TAILS = {
+    (USDCE, USDC): "0x3aef05a8e7d7a83f5527eded214e0b24a87d0991", (USDC, USDCE): "0x3aef05a8e7d7a83f5527eded214e0b24a87d0991",
+    (USDCE, USDT): "0x3832fb996c49792e71018f948f5bddd987778424", (USDT, USDCE): "0x3832fb996c49792e71018f948f5bddd987778424",
+    (USDT, USDC): "0xd05eef3792276e92bb051029dadfc2bf81121692", (USDC, USDT): "0xd05eef3792276e92bb051029dadfc2bf81121692",
+}
+MAX_ROUTES = 8
 SYNC_FACTORY = "0xf2dad89f2788a8cd54625c60b55cd3d2d0aca7cb"   # SyncSwap の Classic の工場（getPool(WETH,USDC.e) = 0x80115c70 を確かめた）
 MIDS = (WNATIVE, USDCE, USDT)                                # 2 段のルートの中継
 MULTICALL3 = "0xF9cda624FBC7e059355ce98a31693d299FaCd963"    # zkSync Era の Multicall3（ほかのチェーンと番地が違う）
@@ -314,23 +328,28 @@ def read_prices(state, block="latest"):
 
 
 def routes_for(state, coll, debt, now):
-    """担保の資産 → 借入の資産の道（SyncSwap の Classic。直と、WETH・USDC.e・USDT を挟む 2 段）。同じ資産なら空の道 1 本。"""
+    """担保の資産 → 借入の資産の道。SyncSwap の Classic（直と、WETH・USDC.e・USDT を挟む 2 段）と、
+    その最後に v3 の 0.01% のプールを 1 段足したもの（V3_TAILS。例：WETH → USDC.e（SyncSwap）→ USDC（v3））。同じ資産なら空の道 1 本。"""
     if coll == debt:
         return [[]]
     key = coll + "|" + debt
     c = state.setdefault("routes", {}).get(key)
     if c and now - c["t"] < ROUTES_TTL:
         return c["r"]
-    mids = [x for x in MIDS if x not in (coll, debt)]
-    qs = [(coll, debt)] + [p for x in mids for p in ((coll, x), (x, debt))]
+    tails = [(x, p) for (x, y), p in V3_TAILS.items() if y == debt]
+    ends = [debt] + [x for x, _ in tails if x != coll]
+    qs = sorted({q for b in ends for q in [(coll, b)] + [e for x in MIDS if x not in (coll, b) for e in ((coll, x), (x, b))]})
     ret = multicall([(SYNC_FACTORY, S_SYNCPOOL + encode(["address", "address"], list(q))) for q in qs])
     pool = {q: word_addr(r[1]) for q, r in zip(qs, ret) if r[0] and len(r[1]) >= 32 and word_int(r[1]) != 0}
-    routes = []
-    if (coll, debt) in pool:
-        routes.append([[pool[(coll, debt)], 4, debt]])
-    for x in mids:
-        if (coll, x) in pool and (x, debt) in pool:
-            routes.append([[pool[(coll, x)], 4, x], [pool[(x, debt)], 4, debt]])
+
+    def sync_routes(a, b):
+        out = [[[pool[(a, b)], 4, b]]] if (a, b) in pool else []
+        return out + [[[pool[(a, x)], 4, x], [pool[(x, b)], 4, b]] for x in MIDS if x not in (a, b) and (a, x) in pool and (x, b) in pool]
+
+    routes = sync_routes(coll, debt)
+    for x, p in tails:
+        routes += [[[p, 0, debt]]] if x == coll else [r + [[p, 0, debt]] for r in sync_routes(coll, x)]
+    routes = routes[:MAX_ROUTES]
     state["routes"][key] = {"t": now, "r": routes}
     return routes
 
