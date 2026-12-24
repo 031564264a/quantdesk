@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "Sushi の BentoBox から作られた Kashi の組の一覧（放置された借りを数えるため）",
- "answered_at": "2026-12-24 09:41:50 JST",
+ "answered_at": "2026-12-24 10:09:53 JST",
  "lane": "research",
  "calls": [
   {
@@ -20,10 +20,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 5000,
+   "chunks": 3,
+   "chunk_blocks": 4000,
    "failed_from_block": "0xe38230",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -37,11 +37,11 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 7,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xe779d0",
+   "failed_from_block": "0xe78970",
    "max_calls": 30
   },
   {
@@ -56,12 +56,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 5000,
+   "chunks": 5,
+   "chunk_blocks": 4000,
    "failed_from_block": "0xeb36d8",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -115,9 +118,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xf66df0",
+   "failed_from_block": "0xf68178",
    "max_calls": 300
   },
   {
@@ -249,9 +252,9 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x11121e0",
    "max_calls": 300
@@ -268,9 +271,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 4000,
    "failed_from_block": "0x11511b0",
    "max_calls": 30
@@ -287,11 +293,14 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x118c300",
+   "failed_from_block": "0x118d688",
    "max_calls": 300
   },
   {
@@ -344,12 +353,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x12434b0",
-   "max_calls": 300
+   "chunks": 5,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1246b60",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -363,9 +375,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1280540",
    "max_calls": 300
@@ -382,9 +397,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x12bd5d0",
    "max_calls": 300
@@ -403,9 +421,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x12fa660",
+   "failed_from_block": "0x12fb9e8",
    "max_calls": 300
   },
   {
@@ -542,6 +560,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 24,
- "busy": 3
+ "incomplete": 21,
+ "busy": 2
 }
