@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-24 22:21:24 JST",
+ "answered_at": "2026-12-24 23:06:18 JST",
  "lane": "research",
  "calls": [
   {
@@ -624,11 +624,11 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 19,
+   "chunks": 22,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2509ef1",
+   "failed_from_block": "0x250b661",
    "max_calls": 30
   },
   {
@@ -689,9 +689,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 10,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x254dce1",
+   "chunks": 27,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x25540e1",
    "max_calls": 30
   },
   {
@@ -706,12 +706,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 19,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2571349",
-   "max_calls": 30
+   "result": [],
+   "chunks": 27,
+   "chunk_blocks": 2000
   },
   {
    "method": "eth_getLogs",
@@ -809,10 +806,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x25d6861",
-   "max_calls": 300
+   "chunks": 2,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x25d7be9",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1088,11 +1085,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 41118051 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2731341",
+   "failed_from_block": "0x2736161",
    "max_calls": 300
   },
   {
@@ -1150,9 +1150,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 14,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2784361",
+   "chunks": 19,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x27849a1",
    "max_calls": 30
   },
   {
@@ -1188,8 +1188,8 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 2000,
+   "chunks": 7,
+   "chunk_blocks": 400,
    "failed_from_block": "0x27ab461",
    "max_calls": 30
   },
@@ -1270,10 +1270,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x280cee1",
-   "max_calls": 300
+   "chunks": 15,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x2812661",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1308,10 +1308,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x2838e01",
-   "max_calls": 300
+   "chunks": 6,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x283efa9",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1326,11 +1326,42 @@
     }
    ],
    "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x28514a1",
-   "max_calls": 300
+   "result_so_far": [
+    {
+     "address": "0x8cd16b62e170ee0ba83d80e1f80e6085367e2aef",
+     "topics": [
+      "0xc36ddf254f2ae7c3a2c82dc525fed9a804cdaf8102b19b3caa5aeda5afcca382",
+      "0x00000000000000000000000069746c3a84e46fef44dc31619ae49ce2e1867a23"
+     ],
+     "data": "0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d3124341918360000000000000000000000000000000000000000000000000b1a2bc2ec500000000000000000000000000000000000000000000000000000016345785d8a000000000000000000000000000000000000000000000000000006f05b59d3b200000000000000000000000000000000000000000000000000000e043da6172500000000000000000000000000000000000000000000000000000e4b4b8af6a70000000000000000000000000000663becd10dae6c4a3dcd89f1d76c1174199639b9",
+     "blockHash": "0x81864e3ea2cbeac6e44eab9dd8a02fb23a8de4969ffab6bfb0a6c71a5d70d3eb",
+     "blockNumber": "0x28516d5",
+     "blockTimestamp": "0x69948a8d",
+     "transactionHash": "0xd80d7fb15db2f48145603fe4ad65e0f70f9ac1b8791daef9a297495e578f8a94",
+     "transactionIndex": "0x54",
+     "logIndex": "0x14f",
+     "removed": false
+    },
+    {
+     "address": "0x8cd16b62e170ee0ba83d80e1f80e6085367e2aef",
+     "topics": [
+      "0xc36ddf254f2ae7c3a2c82dc525fed9a804cdaf8102b19b3caa5aeda5afcca382",
+      "0x000000000000000000000000f239b8c25d87e5d7a3fe446854386a21e9f9528a"
+     ],
+     "data": "0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d3124341918360000000000000000000000000000000000000000000000000b6139a7cbd20000000000000000000000000000000000000000000000000000016345785d8a000000000000000000000000000000000000000000000000000006f05b59d3b200000000000000000000000000000000000000000000000000000e043da6172500000000000000000000000000000000000000000000000000000e4b4b8af6a70000000000000000000000000000663becd10dae6c4a3dcd89f1d76c1174199639b9",
+     "blockHash": "0xf18d1d313585fb5e5e84c4de2dc7dd702acea1cb00bfbe3f9857d8b06fa34627",
+     "blockNumber": "0x285177b",
+     "blockTimestamp": "0x69948bd9",
+     "transactionHash": "0xb28740fde3b705484a1c0afdf1b084c70176edc9fb025f02bdf04399062498c1",
+     "transactionIndex": "0x32",
+     "logIndex": "0x17c",
+     "removed": false
+    }
+   ],
+   "chunks": 4,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x2851951",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2511,6 +2542,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 79,
- "busy": 1
+ "incomplete": 78
 }
