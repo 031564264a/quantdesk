@@ -28,5 +28,5 @@ index.json：chains_done_this_round 437／376（一覧だけのチェーンを�
 
 ## 答え待ち・未確認
 - scout-20261224-0921-torex-base-7d・-arb-20d、0946-degenbox-deploy-ethereum（Ethereum の Cauldron の一覧。kashi-deploy の ethereum・polygon は時間切れで 0 件だったので、これも読めない見込みがある）。
-- Ethereum の Abracadabra：MIM は Ethereum でも 約 0.015 ドル（Curve で 10,000 MIM → 143 3CRV）。担保の実物がある組があれば同じ形。最優先で続ける。
+- Ethereum の Abracadabra：15 組を読み、12 組は箱の実物が 0 か 0 に近い。続ける候補は xSUSHI の 1 組だけ（担保 約 1,886 ドル・借金 7,382 MIM。割れている人に担保が残っているかは未確認。依頼 scout-20261224-0957-abra-xsushi-borrowers-0・-1）。次の回の最初に見る。
 - 台帳に足す署名：古い Cauldron は清算の印を出さない。`LogRepay(address,address,uint256,uint256)` で返した人と借り手が違うものが清算。LiquidityMoved＝0xc8333a73e4a1a16672a2dcb538b636e96b98466bfa9b61307c9860c9a94c608a（優先は低い）。
