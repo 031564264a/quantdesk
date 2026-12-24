@@ -116,3 +116,22 @@ API3 系の Silo（Arbitrum・Optimism）・Fluid（Arbitrum）・Kinza・Benqi�
 1. Sonic の scUSD・scETH：ArbExecuted を 30 日分読み、回数・1 回の利益・相手が 1 者だけかを測る。プラスなら償還の単位を 1 本。
 2. TokenJar（Arbitrum）：1 位の受領書で UNI の出どころ（借りているか・持っているか）を見る。借りられないなら元手が要るので見送り。
 3. Robinhood の Morpho：担保の売り先。
+
+# 追記（12-24 17:00）ほかのサイトと、Morpho の公式の API での確かめ直し
+## 読めなかったサイト
+- EigenPhi（MEV の順位表）：サイトが閉じていて、ブログに転送される。libMEV の API：応答なし（522）。Dune の「arbitrage」の検索はエラー。
+## Morpho の公式の API（api.morpho.org/graphql の marketTransactions、type Liquidation。直近 14 日・全 16 チェーン。差は「今の値段」で数えた見込みで、当時の値段ではない。差が返済の 5 割を超える行は外した）
+| チェーン | 件 | 差（ドル） | 清算者 | 大きい市場 |
+|---|---|---|---|---|
+| Base | 444 | 164,625 | 85 | cbZEC/USDC 78,708・cbBTC/USDC 44,816・cbXRP/USDC 20,736・WETH/USDC 8,395 |
+| HyperEVM | 108 | 100,026 | 21 | kHYPE/WHYPE 82,021（うち 1 件 81,924）・AVLT/USD₮0 17,757（1 者が 52 件） |
+| Ethereum | 146 | 28,681 | 50 | ynETHx/msETH 26,709（72 件） |
+| WorldChain | 443 | 887 | 17 | WLD/USDC 937 |
+| Unichain | 6 | 396 | 4 | wstETH/WETH |
+| Polygon・Monad・Arbitrum・Arc・X Layer・Robinhood・Katana | 49 | 合計 約 216 | — | — |
+- **Robinhood は 14 日で 6 件・3.6 ドル**（NVDA・QQQ の株のトークン）。Dune の 9 月の 8.2 万ドルは今は続いていない → 追わない（上の引き継ぎの 3 番を取り下げ）。
+- AVLT（HyperEVM）と ynETHx（Ethereum）は、稼ぎ手が 12-23 に「担保を現金に戻せない（金庫に現金が無い）」と確かめた市場（notes/fb/2026-12-23-2052…・2125…）。勝者は自分の元手で払って担保を持ち続けている。**閉じ込めの決まりで、うちは送らない。**
+- 残るのは Base（競りの市場）と、HyperEVM の kHYPE/WHYPE（1 件 8.2 万ドル・12-17）。kHYPE は前から「確認は任意」として残っていた項目。
+- cbXRP/USDC（Base、14 日 2.07 万ドル、1 位 0x11E89279… が 10 件で 2.01 万ドル）：うちの本番の道に cbXRP があるかを確かめる（次の作業）。
+## 使い方（稼ぎ手・偵察へ）
+Morpho の清算は、Dune より公式の API のほうが新しい（当日まで）。scratchpad の mrh.py と同じ問い合わせで読める：marketTransactions(where:{type_in:[Liquidation],chainId_in:[…],timestamp_gte:…}) の txHash・market{collateralAsset loanAsset}・data{repaidAssets seizedAssets liquidator}。
