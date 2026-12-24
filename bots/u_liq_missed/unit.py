@@ -580,6 +580,23 @@ def unrealized(e):
     return k is not None and (e.get("net_usd") or 0) > 5 and k < 0.2 * e["net_usd"]
 
 
+def cash_gate(e, block_sec, cache):
+    """12-24（P198 の続き）：Compound v2 型は、担保の市場に現金が無いと引き出せない。割れてはいても、60 秒前の現金が返済額の 2 割に満たなければ
+    「長く残っていた」とは数えない（bucket を cash_wait にする）。
+    見本：Sei の 0x64982256…・0xa223870d…は、割れたまま現金 22・1 最小単位で待っていて、1 万 USDT0 の預け入れと同じブロックの次の順番で取られた。"""
+    if e.get("kind") != "comp2" or not e.get("slow") or not e.get("c_coll") or "cash_before_usd" in e:
+        return
+    chain, u = e["chain"], ctoken_underlying(e["chain"], e["c_coll"], cache)
+    px = (native_usd(chain, cache) or 0) if u is None else llama_usd(chain, u, cache)
+    if px is None:
+        return
+    raw = call(chain, e["c_coll"], sel("getCash()"), e["block"] - max(1, int(round(60 / block_sec))))
+    cash = int.from_bytes(raw[:32], "big") / 10 ** (18 if u is None else decimals(chain, u, cache)) * px
+    e["cash_before_usd"] = round(cash, 4)
+    if cash < 0.2 * (e.get("debt_usd") or 0):
+        e["slow"], e["bucket"] = False, "cash_wait"
+
+
 def catchable(e):
     return bool(e.get("slow")) and not self_funded(e) and not unrealized(e)
 
@@ -703,6 +720,10 @@ def process(src, logs, latest, t0, cache, events, cnt, seen):
                     else:
                         ev["bucket"], vis = "no_health_check", None
                     ev["slow"] = vis is not None and vis >= 60 and ev["net_usd"] > 0
+                    try:
+                        cash_gate(ev, src["block_sec"], cache)
+                    except Exception:  # noqa: BLE001  読めなければ今までどおり（cash_before_usd が無いので次の回に見直す）
+                        pass
                     if catchable(ev):
                         cnt["opps"] += 1
                         cnt["net"] += ev["net_usd"]
@@ -821,6 +842,14 @@ def step(state):
             e["kept_usd"] = kept_usd(e["chain"], e["route"], cache)
         except Exception:  # noqa: BLE001
             e["route"].setdefault("paid", {})
+    for e in [e for e in events if e.get("kind") == "comp2" and e.get("slow") and "cash_before_usd" not in e and e.get("cash_tries", 0) < 3][:5]:
+        if time.time() - t0 > STEP_BUDGET_SEC:
+            break
+        e["cash_tries"] = e.get("cash_tries", 0) + 1
+        try:
+            cash_gate(e, block_sec(e["chain"], cache), cache)
+        except Exception:  # noqa: BLE001
+            pass
     for e in [e for e in events if (e.get("net_usd") or 0) >= 1 and e.get("chain") in BUILDER_PAY_CHAINS and "builder_pay_usd" not in e][:20]:
         if time.time() - t0 > STEP_BUDGET_SEC:
             break
@@ -832,6 +861,7 @@ def step(state):
             "discovered_markets": len(auto), "discover_chains": len(DISCOVER_CHAINS),
             "discover_stats": state.get("dstats", {}),
             "note": "slow_catchable＝清算の60秒以上前から清算できる状態で、ガス後プラスだったもの（数分おきに見る bot でも取れた可能性）。"
+                    "speed の cash_wait＝割れてはいたが担保の市場に現金が無く、入金を待っていたもの（取れた機会に数えない）。"
                     "speed の same_block＝1ブロック前は健全（価格更新と同じブロックで取られた速さ勝負）。"
                     "12-16 14:20：決め打ちの市場に加え、清算イベントの署名（Aave 系・Morpho・Compound v2 系・Compound v3・Euler v2）で "
                     f"{len(DISCOVER_CHAINS)} チェーンの全契約を探す。route＝受領書から読んだ換金ルート（借りた元・スワップの順番と量・残ったトークン）。"}
