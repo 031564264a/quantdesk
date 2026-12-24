@@ -3,7 +3,7 @@
  "chain": "monad",
  "by": "scout-pc",
  "asked": "貸し借りの市場の作成の印を直近 14.0 日",
- "answered_at": "2026-12-24 10:37:49 JST",
+ "answered_at": "2026-12-24 11:03:51 JST",
  "lane": "research",
  "calls": [
   {
@@ -180,12 +180,11 @@
      "toBlock": "0x7e7f457"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 230,
+   "result": [],
+   "chunks": 300,
    "chunk_blocks": 100,
-   "failed_from_block": "0x7e642cd",
-   "max_calls": 300
+   "partial_to_block": "0x7e65e24",
+   "note": "範囲が広すぎるので 300 回（29700 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -241,12 +240,11 @@
      "toBlock": "0x7e3dfe9"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 284,
+   "result": [],
+   "chunks": 300,
    "chunk_blocks": 100,
-   "failed_from_block": "0x7e24ae3",
-   "max_calls": 300
+   "partial_to_block": "0x7e25122",
+   "note": "範囲が広すぎるので 300 回（31600 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -272,9 +270,12 @@
      "toBlock": "0x7e1d5b2"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x7dfcb7c",
    "max_calls": 300
@@ -303,12 +304,11 @@
      "toBlock": "0x7dfcb7b"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 257,
+   "result": [],
+   "chunks": 300,
    "chunk_blocks": 100,
-   "failed_from_block": "0x7de2a59",
-   "max_calls": 300
+   "partial_to_block": "0x7de3b24",
+   "note": "範囲が広すぎるので 300 回（31200 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -394,12 +394,11 @@
      "toBlock": "0x7d9acd6"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 147,
+   "result": [],
+   "chunks": 300,
    "chunk_blocks": 100,
-   "failed_from_block": "0x7d7e1e8",
-   "max_calls": 300
+   "partial_to_block": "0x7d81dab",
+   "note": "範囲が広すぎるので 300 回（31500 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -975,6 +974,5 @@
    "failed_from_block": "0x7b4f55d",
    "max_calls": 300
   }
- ],
- "incomplete": 5
+ ]
 }

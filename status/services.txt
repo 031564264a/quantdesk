@@ -1,10 +1,9 @@
-更新: 2026-12-24 11:01 JST
+更新: 2026-12-24 11:06 JST
 qd-ai-exec.service active
 qd-bot-fast-aave-small.service active
 qd-bot-liq-flash-dryrun.service active
 qd-live-liq-flash-l2.service active
 qd-live-liq-morpho-base.service active
-qd-livestatus.service activating
 qd-notify.service active
 qd-relay.service active
 qd-rpc-requests.service active
@@ -26,20 +25,20 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:           15827        4631        3731           2        7818       11195
-mem qd-ai-exec.service 51MB
+Mem:           15827        4027        4307           2        7848       11800
+mem qd-ai-exec.service 50MB
 mem qd-bot-fast-aave-small.service 33MB
-mem qd-bot-liq-flash-dryrun.service 198MB
-mem qd-live-liq-flash-l2.service 135MB
+mem qd-bot-liq-flash-dryrun.service 203MB
+mem qd-live-liq-flash-l2.service 138MB
 mem qd-live-liq-morpho-base.service 89MB
 mem qd-notify.service 17MB
-mem qd-relay.service 1440MB
-mem qd-rpc-requests.service 198MB
-mem qd-runner-ds.service 189MB
-mem qd-runner-fast.service 781MB
+mem qd-relay.service 781MB
+mem qd-rpc-requests.service 199MB
+mem qd-runner-ds.service 185MB
+mem qd-runner-fast.service 824MB
 mem qd-runner.service 654MB
-mem qd-tx-skim.service 762MB
-loadavg 15.71 18.20 20.95 9/1135 3421213 nproc 4
+mem qd-tx-skim.service 797MB
+loadavg 23.50 29.81 25.89 15/1001 3452928 nproc 4
 weight qd-ai-exec.service 1000
 weight qd-bot-fast-aave-small.service 30
 weight qd-bot-liq-flash-dryrun.service 30
@@ -51,58 +50,59 @@ weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner.service 10
 weight qd-tx-skim.service 10
-cpu qd-ai-exec.service 55s since Thu 2026-12-24 01:38:26 UTC
-cpu qd-bot-fast-aave-small.service 486s since Wed 2026-12-23 17:32:08 UTC
-cpu qd-bot-liq-flash-dryrun.service 409s since Thu 2026-12-24 01:05:29 UTC
-cpu qd-live-liq-flash-l2.service 1749s since Thu 2026-12-24 01:05:27 UTC
-cpu qd-live-liq-morpho-base.service 2696s since Wed 2026-12-23 21:47:15 UTC
+cpu qd-ai-exec.service 11s since Thu 2026-12-24 02:01:58 UTC
+cpu qd-bot-fast-aave-small.service 491s since Wed 2026-12-23 17:32:08 UTC
+cpu qd-bot-liq-flash-dryrun.service 428s since Thu 2026-12-24 01:05:29 UTC
+cpu qd-live-liq-flash-l2.service 1912s since Thu 2026-12-24 01:05:27 UTC
+cpu qd-live-liq-morpho-base.service 2749s since Wed 2026-12-23 21:47:15 UTC
 cpu qd-notify.service 7s since Wed 2026-12-23 17:32:08 UTC
-cpu qd-relay.service 2173s since Thu 2026-12-24 01:25:46 UTC
-cpu qd-rpc-requests.service 3s since Thu 2026-12-24 02:00:20 UTC
-cpu qd-runner-ds.service 2730s since Wed 2026-12-23 23:08:10 UTC
-cpu qd-runner-fast.service 7591s since Wed 2026-12-23 23:08:10 UTC
-cpu qd-runner.service 2091s since Wed 2026-12-23 23:08:09 UTC
-cpu qd-tx-skim.service 5776s since Wed 2026-12-23 17:32:08 UTC
-cpu_pressure some avg10=72.93 avg60=72.75 avg300=71.16 total=19425138780
-proc_stat cpu  7029212 1546062 1462067 1336953 54592 0 261026 375781 0 0
-io_pressure some avg10=0.00 avg60=0.10 avg300=0.14 total=390369276
-mem_pressure some avg10=0.00 avg60=0.03 avg300=0.04 total=201515528
-vmstat pswpin 130518 pswpout 160991 pgmajfault 169146 pgscan_direct 0 oom_kill 0 
+cpu qd-relay.service 112s since Thu 2026-12-24 02:05:09 UTC
+cpu qd-rpc-requests.service 2s since Thu 2026-12-24 02:05:31 UTC
+cpu qd-runner-ds.service 2795s since Wed 2026-12-23 23:08:10 UTC
+cpu qd-runner-fast.service 7813s since Wed 2026-12-23 23:08:10 UTC
+cpu qd-runner.service 2129s since Wed 2026-12-23 23:08:09 UTC
+cpu qd-tx-skim.service 5808s since Wed 2026-12-23 17:32:08 UTC
+cpu_pressure some avg10=81.34 avg60=78.79 avg300=79.82 total=19693928784
+proc_stat cpu  7122014 1557783 1476557 1338471 54627 0 263757 376483 0 0
+io_pressure some avg10=0.01 avg60=0.16 avg300=0.14 total=391303107
+mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=201515528
+vmstat pswpin 136585 pswpout 160991 pgmajfault 170186 pgscan_direct 0 oom_kill 0 
 swap SwapTotal:2097148 SwapFree:1844584 
-ctxt ctxt=621809978 processes=3421579 procs_running=14 procs_blocked=0 
-disk nvme0n1 reads=2328343 read_sectors=29364503 writes=4287970 write_sectors=337309835 io_ms=2409384
-cg qd-ai-exec.service threads=3 cpu_wait_usec=15863189 io_wait_usec=20049 
-cg qd-bot-fast-aave-small.service threads=7 cpu_wait_usec=561293828 io_wait_usec=33549 
-cg qd-bot-liq-flash-dryrun.service threads=21 cpu_wait_usec=376027583 io_wait_usec=131476 
-cg qd-live-liq-flash-l2.service threads=69 cpu_wait_usec=411186243 io_wait_usec=14704 
-cg qd-live-liq-morpho-base.service threads=8 cpu_wait_usec=375024571 io_wait_usec=2036 
-cg qd-notify.service threads=1 cpu_wait_usec=11807608 io_wait_usec=642814 
-cg qd-relay.service threads=572 cpu_wait_usec=771476539 io_wait_usec=30191 
-cg qd-rpc-requests.service threads=50 cpu_wait_usec=1767561 io_wait_usec=0 
-cg qd-runner-ds.service threads=30 cpu_wait_usec=2378870811 io_wait_usec=562788 
-cg qd-runner-fast.service threads=74 cpu_wait_usec=2669784181 io_wait_usec=8405380 
-cg qd-runner.service threads=40 cpu_wait_usec=2552924561 io_wait_usec=884142 
-cg qd-tx-skim.service threads=49 cpu_wait_usec=4947103217 io_wait_usec=432031025 
-runnable 18 python
+ctxt ctxt=627572974 processes=3453291 procs_running=20 procs_blocked=0 
+disk nvme0n1 reads=2330984 read_sectors=29441215 writes=4328643 write_sectors=340528467 io_ms=2422228
+cg qd-ai-exec.service threads=3 cpu_wait_usec=4086125 io_wait_usec=124993 
+cg qd-bot-fast-aave-small.service threads=7 cpu_wait_usec=571365397 io_wait_usec=34306 
+cg qd-bot-liq-flash-dryrun.service threads=32 cpu_wait_usec=397494232 io_wait_usec=143568 
+cg qd-live-liq-flash-l2.service threads=70 cpu_wait_usec=450219079 io_wait_usec=16508 
+cg qd-live-liq-morpho-base.service threads=8 cpu_wait_usec=383662030 io_wait_usec=2036 
+cg qd-notify.service threads=1 cpu_wait_usec=12006547 io_wait_usec=642814 
+cg qd-relay.service threads=435 cpu_wait_usec=37448062 io_wait_usec=43272 
+cg qd-rpc-requests.service threads=43 cpu_wait_usec=1607775 io_wait_usec=0 
+cg qd-runner-ds.service threads=29 cpu_wait_usec=2472209623 io_wait_usec=564312 
+cg qd-runner-fast.service threads=77 cpu_wait_usec=2755567573 io_wait_usec=8633149 
+cg qd-runner.service threads=40 cpu_wait_usec=2656093947 io_wait_usec=922447 
+cg qd-tx-skim.service threads=49 cpu_wait_usec=5043718793 io_wait_usec=432458570 
+runnable 15 python
 runnable 1 ps
 bots_running 2
 -- No entries --
 relay: 0 0 active running 
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:     self.finish_request(request, client_address)
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:     self.RequestHandlerClass(request, client_address, self)
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:     self.handle()
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:   File "/usr/lib/python3.12/http/server.py", line 438, in handle
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:     self.handle_one_request()
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:   File "/usr/lib/python3.12/http/server.py", line 404, in handle_one_request
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:     self.raw_requestline = self.rfile.readline(65537)
-Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
 Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:   File "/usr/lib/python3.12/socket.py", line 707, in readinto
 Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:     return self._sock.recv_into(b)
 Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]:            ^^^^^^^^^^^^^^^^^^^^^^^
 Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]: ConnectionResetError: [Errno 104] Connection reset by peer
 Dec 24 01:59:55 ip-172-31-22-67 start_relay.sh[3100178]: ----------------------------------------
+Dec 24 02:05:08 ip-172-31-22-67 systemd[1]: Stopping qd-relay.service - quantdesk RPC relay...
+Dec 24 02:05:09 ip-172-31-22-67 systemd[1]: qd-relay.service: Deactivated successfully.
+Dec 24 02:05:09 ip-172-31-22-67 systemd[1]: Stopped qd-relay.service - quantdesk RPC relay.
+Dec 24 02:05:09 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 39min 17.353s CPU time, 1.4G memory peak, 0B memory swap peak.
+Dec 24 02:05:09 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
+Dec 24 02:05:16 ip-172-31-22-67 start_relay.sh[3436479]: [relay] keyed providers: added 0/96
+Dec 24 02:05:24 ip-172-31-22-67 start_relay.sh[3437365]: [relay] keyed providers: added 0/22
+Dec 24 02:05:26 ip-172-31-22-67 start_relay.sh[3437361]: [relay] keyed providers: added 0/30
+Dec 24 02:05:26 ip-172-31-22-67 start_relay.sh[3437364]: [relay] keyed providers: added 0/25
+Dec 24 02:05:28 ip-172-31-22-67 start_relay.sh[3437367]: [relay] keyed providers: added 0/19
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-bot-fast-aave-small.service qd-bot-liq-flash-dryrun.service qd-runner-ds.service qd-runner-fast.service qd-runner.service 
+Dec 24 02:05:09 ip-172-31-22-67 bash[3401479]: restarted qd-relay
