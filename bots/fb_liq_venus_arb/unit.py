@@ -121,6 +121,7 @@ MAX_CANDIDATES = 4
 SIZES = ((1, 1), (1, 2), (1, 4), (1, 10))   # 返せる上限（借金の半分・担保で受け取れる分）に対する割合
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
+SIZE_N = 6                # 1 回に大きさ（借金・担保のドル）を見る人数（1 人 1 回の読み取り。小口は 6 時間、読み直しから外す）
 SKIP_FAIL_SEC = 25
 SKIP_NO_ROUTE_SEC = 1800  # 売る道が 1 本も無い借り手を次に見るまで（道の一覧は 6 時間に 1 回しか読み直さない）
 
@@ -455,10 +456,35 @@ def is_empty(b):
 def hot_users(state, n=HOT_N):
     """余裕の小さい人（毎回読む）。塵と分かった人・空の人は外す。"""
     known = state.get("borrowers", {})
+    now = time.time()
     hot = [(a, b) for a, b in known.items() if b.get("liq") is not None and not b.get("dust") and not is_empty(b)
-           and (b.get("short", 0) > 0 or b["liq"] < HOT_LIQ_USD)]
+           and b.get("small", 0) <= now and (b.get("short", 0) > 0 or b["liq"] < HOT_LIQ_USD)]
     hot.sort(key=lambda kv: (0 if kv[1].get("short", 0) > 0 else 1, kv[1]["liq"]))
     return [a for a, _ in hot[:n]]
+
+
+def size_hot(state, res, n=None):
+    """余裕の小さい人のうち、大きさをまだ見ていない人を 1 回に SIZE_N 人だけ読み、小口（借金 MIN_DEBT_USD 未満か、担保 MIN_COLL_USD 未満
+    ＝ liquidateBorrow が断る）に SKIP_DUST_SEC の間の印（small）を付ける。12-25：余裕 500 ドル未満は「小さい口座の全部」に当たり、
+    zkSync では hot が上限の 200 人・余裕が全部 0.00 ドルの小口で埋まっていた（借金の大きい近い人が読み直しに入らない）。付けた数を返す。"""
+    known = state.get("borrowers", {})
+    now = time.time()
+    todo = [a for a in hot_users(state) if known[a].get("sized", 0) + SKIP_DUST_SEC <= now and not known[a].get("short")][:SIZE_N if n is None else n]
+    if not todo:
+        return 0
+    marked = 0
+    try:
+        prices = read_prices(state)
+        for a in todo:
+            pos = positions_of(state, a, prices)
+            debt, coll = sum(q["debt_usd"] for q in pos), sum(q["coll_usd"] for q in pos if q["member"])
+            known[a]["sized"] = int(now)
+            if debt < MIN_DEBT_USD or coll < MIN_COLL_USD:
+                known[a]["small"] = int(now + SKIP_DUST_SEC)
+                marked += 1
+    except Exception as e:  # noqa: BLE001
+        fail(res, rpc_kind(e), "size:" + str(e)[:100])
+    return marked
 
 
 def sweep_users(state):
@@ -665,6 +691,7 @@ def _step(state, res):
     hot = hot_users(state)
     users = list(dict.fromkeys(hot + sweep_users(state)))
     bad = read_liquidity(state, users) if users else []
+    res["sized_small"] = size_hot(state, res)
     eps = state.setdefault("episodes", {})
     for b in [b for b in eps if b not in bad and b in users]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
@@ -693,7 +720,7 @@ def _step(state, res):
     near = sorted((b["liq"], a) for a, b in known.items() if b.get("liq") is not None and not b.get("dust") and not is_empty(b))[:3]
     res.update({
         "head": head, "markets": len(state["market"]["v"]), "borrowers": len(known),
-        "read_once": sum(1 for b in known.values() if b.get("liq") is not None), "empty": sum(1 for b in known.values() if is_empty(b)), "hot": len(hot_users(state)), "polls": polls,
+        "read_once": sum(1 for b in known.values() if b.get("liq") is not None), "empty": sum(1 for b in known.values() if is_empty(b)), "hot": len(hot_users(state)), "small": sum(1 for b in known.values() if b.get("small", 0) > time.time()), "polls": polls,
         "unhealthy_accounts": len(bad), "unsupported": state.get("unsupported", []), "nearest_liq_usd": [[a, round(x, 2)] for x, a in near],
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
                  "chunk": state.get("chunk", LOG_CHUNK)},

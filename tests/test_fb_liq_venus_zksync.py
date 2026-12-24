@@ -575,3 +575,21 @@ def test_empty_accounts_are_not_hot_but_stay_in_the_sweep():
     assert u.hot_users(st) == ["0x" + "c" * 40, "0x" + "b" * 40]
     assert u.is_empty(st["borrowers"]["0x" + "a" * 40]) and not u.is_empty(st["borrowers"]["0x" + "d" * 40])
     assert "0x" + "a" * 40 in u.sweep_users(st)
+
+
+def test_small_accounts_leave_the_hot_list_for_six_hours(monkeypatch):
+    """12-25：余裕は小さいが借金も担保も小口の人は、大きさを 1 度読んだら 6 時間、数秒おきの読み直しから外す。大きい人は残す。"""
+    big, tiny, poor = "0x" + "1" * 40, "0x" + "2" * 40, "0x" + "3" * 40
+    st = {"borrowers": {big: {"liq": 3.0, "short": 0, "t": 1}, tiny: {"liq": 0.01, "short": 0, "t": 1}, poor: {"liq": 0.02, "short": 0, "t": 1}}}
+    pos = {big: [{"debt_usd": 9000.0, "coll_usd": 12000.0, "member": True}], tiny: [{"debt_usd": 1.0, "coll_usd": 500.0, "member": True}],
+           poor: [{"debt_usd": 40.0, "coll_usd": 60.0, "member": True}, {"debt_usd": 0.0, "coll_usd": 900.0, "member": False}]}
+    monkeypatch.setattr(u, "read_prices", lambda state: {})
+    monkeypatch.setattr(u, "positions_of", lambda state, user, prices, block="latest": pos[user])
+    res = {"errors": 0}
+    assert u.size_hot(st, res, n=10) == 2
+    assert u.hot_users(st) == [big]                                   # 借金 1 ドルの人と、担保（使っている分）60 ドルの人は外れる
+    assert st["borrowers"][tiny]["small"] > time.time() + 3600 and "small" not in st["borrowers"][big]
+    assert u.size_hot(st, res, n=10) == 0                             # 見た人は 6 時間は読み直さない
+    st["borrowers"][tiny]["small"] = 1                                # 期限が切れたら戻る
+    assert tiny in u.hot_users(st)
+
