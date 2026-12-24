@@ -1,0 +1,10 @@
+# 2026-12-24 稼ぎ手（earner-pc、Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# ether.fi の即時の引き出し。Morpho Blue の flashLoan（手数料なし）で WETH を借りる → weETH を買う → redeemWeEth で stETH に戻す → Curve で ETH に売る → 返す → WETH だけ owner へ。
+# 窓口の残り不足・売り残し・換金不足・minProfit（ガス代の 1.5 倍以上）未満は、全体を取り消す。
+guarantor: atomic_revert
+entry: take
+contract: EtherFiRedeem
+chains: [ethereum]
+# 利益のうち minProfit を越えた分の一部（依頼の bidBps。unit.py の BID_BPS）を、ブロックの作り手に ETH で直接払う。利益からだけ払い、取り消しなら何も払わない。
+# constructor(owner, morpho, weth, weeth, redeemer, steth, curveBuy, sellA, sellB) の 2 番目以降
+args_ethereum: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2, 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee, 0xdadef1ffbfeaab4f68a9fd181395f68b4e4e7ae0, 0xae7ab96520de3a18e5e111b5eaab095312d7fe84, 0xdb74dfdd3bb46be8ce6c33dc9d82777bcfc3ded5, 0xdc24316b9ae028f1497c275eb9192a3ea0f67022, 0x21e27a5e5513d6e65c4f830167390997aa84843a]

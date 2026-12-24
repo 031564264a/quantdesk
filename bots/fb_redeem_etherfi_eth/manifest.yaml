@@ -1,0 +1,25 @@
+name: fb_redeem_etherfi_eth
+author: earner/opus-5.6
+type: redeem                 # ether.fi の即時の引き出し（weETH → stETH）と市場の値段の差（清算以外）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # フラッシュローン。利益が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 償還と市場の差, continuity: 値下がりの日に固まる, counterpart: protocol, competition: 強い（多くは開いた次のブロックまでに取られる）, capital: なし}
+earner_evidence: >
+  0x4d16ebd8a910425aa05d52385cf4ec3a05e1be30 の 0xc73bbaa2ea7d7c0ff520759d9721850db478b22413c2a4ca74f733aaf40cf64b（ブロック 26559974、残り +0.1704 ETH）、
+  0x1b878f3af0a7420ef87899696caad92e63e5c4ae の 0x7f18de78434ca116aef96d046d9066c862c9ed5a16e7609420c22e1f49acdd6b（26577595、+0.0361 ETH）。
+  19 日で契約 18・残った額 0.424 ETH（notes/earners/2026-12-24-ethereum-etherfi-instant-redeem-arb.md）。
+simulates: >
+  EtherFiRedeem.take(buys, sellBBps, minProfit, bidBps)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は、作り手への払いの後に残る WETH − ガス代。
+unverified: >
+  いまの上限（2 gwei・1 回 5 ドル）に収まり、次のブロックまで残る窓があるか（back が過去の引き出し全部で数える）。本番で先に着けるか。サーバーの中継で動くか。
+expectation:
+  expected: "ふだんは no_opportunity だけ。値下がりの日だけ試算が動く"
+  good_signs: ["errors がほぼ 0", "back の observed_sendable が 1 以上", "race_cum の won_race が増える"]
+  bad_signs: ["skipped_blocks が増える（中継が遅い）", "back の skipped が増える（古い状態が読めない）", "override is not applied が続く"]
+  compare: ["過去の再現：26559882 の終わりで 512 WETH → +0.5106 ETH（ガスの前）、26559883 と 26577594 は黒字なし"]
