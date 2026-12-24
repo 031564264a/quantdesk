@@ -1,0 +1,514 @@
+{
+ "id": "earner-pc-20261225-0237-sendcheck-xdc",
+ "chain": "xdc",
+ "by": "earner-pc",
+ "asked": "XDC の中継の道で、送る直前の閉じ込めの確認（試しに動かす読み取り 3 種）と、単位の試算に使う state override・4,000 ブロックのログが通るか。fb_liq_morpho_xdc の前提。Morpho の番地から 1 USDC を動かす試しだけ（署名・送信なし）",
+ "answered_at": "2026-12-25 02:51:35 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+         "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+         "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "error": {
+    "message": "the method eth_simulateV1 does not exist/is not available",
+    "code": -32601
+   },
+   "ms": 903.7
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "error": {
+    "code": -32601,
+    "message": "the method debug_traceCall does not exist/is not available"
+   },
+   "ms": 1725.5
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest"
+   ],
+   "result": {
+    "accessList": [
+     {
+      "address": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+      "storageKeys": [
+       "0x0000000000000000000000000000000000000000000000000000000000000001",
+       "0x60dabaf71adc6dce62d34930e568749a00cc045ff58e3b8254e5c3ac2ebc40c4",
+       "0x960b1051749987b45b5679007fff577a1c2f763ec21c15a6c5eb193075003785",
+       "0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b",
+       "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3"
+      ]
+     },
+     {
+      "address": "0x9ddb959f04b7075aaccd28e2e5c5c113469c534b",
+      "storageKeys": []
+     }
+    ],
+    "gasUsed": "0xfad3"
+   },
+   "ms": 364.6
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb2b7",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb2b7": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002a",
+   "ms": 135.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "fromBlock": "0x69925e0",
+     "toBlock": "0x699357f"
+    }
+   ],
+   "result": [
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000090ef939fd05703f6e438c13cbde781fbe787c0fd",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000036ff57eef07c46b0f1",
+     "blockNumber": "0x6992a45",
+     "transactionHash": "0xe54929e2f9760ba2e57a10a48ced3f534782a55de0a405a6ea5cec4fd3bdd223",
+     "transactionIndex": "0x0",
+     "blockHash": "0xf0d61faa855187357588e563c024992fc8f93186bec8f6201a5482de3ff1bdf0",
+     "logIndex": "0x0",
+     "removed": false
+    },
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000090ef939fd05703f6e438c13cbde781fbe787c0fd",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000037170f3877f1038d4d",
+     "blockNumber": "0x6992df3",
+     "transactionHash": "0xb1e25785e49c05eef52083f4b652ac5051286eaa0287851866dfc31433092ca1",
+     "transactionIndex": "0x0",
+     "blockHash": "0x626665d18c14c80b021494d194b4ff23d6481b6a9fc78ee4cc70011388d57fb1",
+     "logIndex": "0x0",
+     "removed": false
+    },
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000065d35406ac3999aa906feab2d15c19e8d1121996",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000001a137e5473fc7c00",
+     "blockNumber": "0x6992ec1",
+     "transactionHash": "0x7dfdaed99783912de7033c9f5628633e0f5155a3a13047713104c3535c2d4db0",
+     "transactionIndex": "0x2",
+     "blockHash": "0x7052acbd904717db99a530a7b31f9501b4b55b72f749fe761ff80d323b660255",
+     "logIndex": "0x5",
+     "removed": false
+    },
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000090ef939fd05703f6e438c13cbde781fbe787c0fd",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000038a6473b4bb2787a27",
+     "blockNumber": "0x699310b",
+     "transactionHash": "0x7f3c0bcf2b7b73cb60b4eb85cb05d047621567ccaa98b8ea4e91f549f607054a",
+     "transactionIndex": "0x0",
+     "blockHash": "0x1095c18356bc549aae8fed21084dee946b390f18fcc617ff43ba1540137038ee",
+     "logIndex": "0x0",
+     "removed": false
+    }
+   ],
+   "ms": 361.9
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+         "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+         "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32601,
+    "message": "the method eth_simulateV1 does not exist/is not available"
+   },
+   "ms": 952.7
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "error": {
+    "code": -32601,
+    "message": "the method debug_traceCall does not exist/is not available"
+   },
+   "ms": 1704.2
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest"
+   ],
+   "result": {
+    "accessList": [
+     {
+      "address": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+      "storageKeys": [
+       "0x0000000000000000000000000000000000000000000000000000000000000001",
+       "0x60dabaf71adc6dce62d34930e568749a00cc045ff58e3b8254e5c3ac2ebc40c4",
+       "0x960b1051749987b45b5679007fff577a1c2f763ec21c15a6c5eb193075003785",
+       "0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b",
+       "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3"
+      ]
+     },
+     {
+      "address": "0x9ddb959f04b7075aaccd28e2e5c5c113469c534b",
+      "storageKeys": []
+     }
+    ],
+    "gasUsed": "0xfad3"
+   },
+   "ms": 342.3
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb2b7",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb2b7": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002a",
+   "ms": 296.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "fromBlock": "0x69925e0",
+     "toBlock": "0x699357f"
+    }
+   ],
+   "result": [
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000090ef939fd05703f6e438c13cbde781fbe787c0fd",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000036ff57eef07c46b0f1",
+     "blockNumber": "0x6992a45",
+     "transactionHash": "0xe54929e2f9760ba2e57a10a48ced3f534782a55de0a405a6ea5cec4fd3bdd223",
+     "transactionIndex": "0x0",
+     "blockHash": "0xf0d61faa855187357588e563c024992fc8f93186bec8f6201a5482de3ff1bdf0",
+     "logIndex": "0x0",
+     "removed": false
+    },
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000090ef939fd05703f6e438c13cbde781fbe787c0fd",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000037170f3877f1038d4d",
+     "blockNumber": "0x6992df3",
+     "transactionHash": "0xb1e25785e49c05eef52083f4b652ac5051286eaa0287851866dfc31433092ca1",
+     "transactionIndex": "0x0",
+     "blockHash": "0x626665d18c14c80b021494d194b4ff23d6481b6a9fc78ee4cc70011388d57fb1",
+     "logIndex": "0x0",
+     "removed": false
+    },
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000065d35406ac3999aa906feab2d15c19e8d1121996",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000001a137e5473fc7c00",
+     "blockNumber": "0x6992ec1",
+     "transactionHash": "0x7dfdaed99783912de7033c9f5628633e0f5155a3a13047713104c3535c2d4db0",
+     "transactionIndex": "0x2",
+     "blockHash": "0x7052acbd904717db99a530a7b31f9501b4b55b72f749fe761ff80d323b660255",
+     "logIndex": "0x5",
+     "removed": false
+    },
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000090ef939fd05703f6e438c13cbde781fbe787c0fd",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000038a6473b4bb2787a27",
+     "blockNumber": "0x699310b",
+     "transactionHash": "0x7f3c0bcf2b7b73cb60b4eb85cb05d047621567ccaa98b8ea4e91f549f607054a",
+     "transactionIndex": "0x0",
+     "blockHash": "0x1095c18356bc549aae8fed21084dee946b390f18fcc617ff43ba1540137038ee",
+     "logIndex": "0x0",
+     "removed": false
+    }
+   ],
+   "ms": 316.6
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+         "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+         "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32601,
+    "message": "the method eth_simulateV1 does not exist/is not available"
+   },
+   "ms": 808.0
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "error": {
+    "message": "the method debug_traceCall does not exist/is not available",
+    "code": -32601
+   },
+   "ms": 1631.8
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest"
+   ],
+   "result": {
+    "accessList": [
+     {
+      "address": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+      "storageKeys": [
+       "0x0000000000000000000000000000000000000000000000000000000000000001",
+       "0x60dabaf71adc6dce62d34930e568749a00cc045ff58e3b8254e5c3ac2ebc40c4",
+       "0x960b1051749987b45b5679007fff577a1c2f763ec21c15a6c5eb193075003785",
+       "0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b",
+       "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3"
+      ]
+     },
+     {
+      "address": "0x9ddb959f04b7075aaccd28e2e5c5c113469c534b",
+      "storageKeys": []
+     }
+    ],
+    "gasUsed": "0xfad3"
+   },
+   "ms": 344.5
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb2b7",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb2b7": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002a",
+   "ms": 406.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "fromBlock": "0x69925e0",
+     "toBlock": "0x699357f"
+    }
+   ],
+   "result": [
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000090ef939fd05703f6e438c13cbde781fbe787c0fd",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000036ff57eef07c46b0f1",
+     "blockNumber": "0x6992a45",
+     "transactionHash": "0xe54929e2f9760ba2e57a10a48ced3f534782a55de0a405a6ea5cec4fd3bdd223",
+     "transactionIndex": "0x0",
+     "blockHash": "0xf0d61faa855187357588e563c024992fc8f93186bec8f6201a5482de3ff1bdf0",
+     "logIndex": "0x0",
+     "removed": false
+    },
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000090ef939fd05703f6e438c13cbde781fbe787c0fd",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000037170f3877f1038d4d",
+     "blockNumber": "0x6992df3",
+     "transactionHash": "0xb1e25785e49c05eef52083f4b652ac5051286eaa0287851866dfc31433092ca1",
+     "transactionIndex": "0x0",
+     "blockHash": "0x626665d18c14c80b021494d194b4ff23d6481b6a9fc78ee4cc70011388d57fb1",
+     "logIndex": "0x0",
+     "removed": false
+    },
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000065d35406ac3999aa906feab2d15c19e8d1121996",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000001a137e5473fc7c00",
+     "blockNumber": "0x6992ec1",
+     "transactionHash": "0x7dfdaed99783912de7033c9f5628633e0f5155a3a13047713104c3535c2d4db0",
+     "transactionIndex": "0x2",
+     "blockHash": "0x7052acbd904717db99a530a7b31f9501b4b55b72f749fe761ff80d323b660255",
+     "logIndex": "0x5",
+     "removed": false
+    },
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x00000000000000000000000090ef939fd05703f6e438c13cbde781fbe787c0fd",
+      "0x000000000000000000000000951857744785e80e2de051c32ee7b25f9c458c42"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000038a6473b4bb2787a27",
+     "blockNumber": "0x699310b",
+     "transactionHash": "0x7f3c0bcf2b7b73cb60b4eb85cb05d047621567ccaa98b8ea4e91f549f607054a",
+     "transactionIndex": "0x0",
+     "blockHash": "0x1095c18356bc549aae8fed21084dee946b390f18fcc617ff43ba1540137038ee",
+     "logIndex": "0x0",
+     "removed": false
+    }
+   ],
+   "ms": 560.9
+  }
+ ]
+}

@@ -73,3 +73,5 @@
 | 12-25 | Morpho の清算 | Morpho Blue ＠ XDC | 埋めた：fb_liq_morpho_xdc（earner-pc。大口 1 人 約 13.4 万ドル・健全度 1.153。fb/2026-12-25-0237-fb_liq_morpho_xdc） |
 | 12-25 | Silo の清算 | Silo V1 ＠ Ethereum | 作らない。工場から 1,579 トークンを聞いて 68 個（ledger/ethereum-0x2eaf84b4、12-23）：焦げ付きでない借金は USDC の市場の 3,132 XAI と小口だけ。表の 76,429 ドルとの差は焦げ付き分とみた推定 |
 | 12-25 | Aave v3 型の清算 | HyperYield ＠ Hyperliquid L1 | 作らない（12-25 02:19 に公開ノードで読んだ）。2 つの市場（0xc0fd3f8e…・0x8cc02b04…）の借金は 27,296 ドルと 898 ドル。前者の 98%（26,867 ドル）が WHYPE で、担保も WHYPE 38,028 ドルと wstHYPE 2,246 ドル＝値下がりで割れない |
+| 12-25 | Silo の清算（表に無い） | Silo V3 ＠ XDC | 埋めた：fb_liq_silo3_xdc（earner-pc。3002 番 72,853 USDC。fb/2026-12-25-0248-fb_liq_silo3_xdc）。3007 番（ynRWAx 担保 6,419 USDC）・3008 番（wsrUSD 担保 4,904 USDC）は担保の売り場を読んでいない |
+| 12-25 | Silo の清算（表に無い） | Silo V3 ＠ Sonic | 作らない（今は）。工場 0xf81d90df… の 2 市場とも借金 0.06 ドル以下 |

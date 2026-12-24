@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 01:56:57 JST",
+ "answered_at": "2026-12-25 02:51:37 JST",
  "lane": "research",
  "calls": [
   {
@@ -2457,12 +2457,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 23,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 400,
-   "failed_from_block": "0x1bce048",
-   "max_calls": 30
+   "partial_to_block": "0x1bceb37",
+   "note": "範囲が広すぎるので 30 回（58200 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -2498,7 +2497,10 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [
     {
      "address": "0x8cd16b62e170ee0ba83d80e1f80e6085367e2aef",
@@ -2516,7 +2518,7 @@
      "removed": false
     }
    ],
-   "chunks": 14,
+   "chunks": 15,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1c02690",
    "max_calls": 300
@@ -2577,12 +2579,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1c3a900",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -3894,12 +3893,11 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 26,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 400,
-   "failed_from_block": "0x21f5c00",
-   "max_calls": 30
+   "partial_to_block": "0x21f623f",
+   "note": "範囲が広すぎるので 30 回（11200 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -3923,7 +3921,5 @@
    "failed_from_block": "0x220bd20",
    "max_calls": 300
   }
- ],
- "incomplete": 3,
- "busy": 1
+ ]
 }
