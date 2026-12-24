@@ -129,6 +129,10 @@ BACK_WAIT_SEC = 1800       # 12-23 21:00：中継の提供元は古いログを�
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 25         # 売り場の値段が戻った瞬間に利益が出るので、次の回にはもう一度試す
+# 12-24 13:05：売る道が 1 本も無い組（no_pool）は、道の覚え（ROUTES_TTL）が切れるまで答えが変わらない。25 秒で出し直すと、毎回同じ上位 4 人
+# （うち 3 人は借入が frxUSD で、Sei に売り場が無い）だけを試算し、5 人目より後の割れた人に順番が回らなかった（12:37 の成績表：割れた 6 人・
+# 試算は同じ 4 人・opportunities 5,901・positive 0。notes/fb/2026-12-24-1300-sei-frxusd-monad-strusd.md）。取引所の一覧が読めている時だけ長く休む。
+SKIP_NOPOOL_SEC = 1800
 GAS_FALLBACK = 1_900_000
 
 SESSION = requests.Session()
@@ -903,7 +907,8 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[user] = t0 + SKIP_FAIL_SEC
+            no_pool = bool(reverts) and all(n == "no_pool" for _k, n in reverts) and bool(state.get("venues"))
+            skip[user] = t0 + (SKIP_NOPOOL_SEC if no_pool else SKIP_FAIL_SEC)
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd = paid_usd(best["profit"], best, pair, prices, state["unit"], base_usd)      # 受け取る通貨（USDC）で数える

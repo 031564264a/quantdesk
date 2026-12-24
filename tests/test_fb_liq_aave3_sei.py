@@ -1058,3 +1058,24 @@ def test_back_scan_rests_when_the_provider_has_pruned_old_state(monkeypatch):
     msg[0], st2, res2 = "internal error", {"fwd": 50_000, "back": 40_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
     u.scan(st2, 50_100, res2)
     assert "back_wait" not in st2 and (res2["errors"] or res2["fail_kind"] or res2.get("error_detail"))
+
+
+def test_no_pool_is_held_long_only_when_venues_are_known(monkeypatch):
+    """12-24：売る道が 1 本も無い借り手（借入が frxUSD など）は 30 分休み、試算の枠をほかの割れた人に回す。取引所の一覧が読めていない時は今までどおり 25 秒。"""
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    now = time.time()
+    st = {"routes": {ch.coll + "|" + ch.debt: {"t": now, "r": []}},
+          "venues": {"t": now, "factories": [A(0xFAC)], "factories_v2": [], "fees": [500], "pools": {}}}
+    r = u.step(st)
+    assert r["opportunities"] == 1 and r["fail_kind"] == {"sim_revert_route": 1} and r["revert_detail"] == {"no_pool": 1}, r
+    assert u.SKIP_NOPOOL_SEC - 60 < st["skip"][ch.user] - now <= u.SKIP_NOPOOL_SEC + 60 and u.SKIP_NOPOOL_SEC < u.ROUTES_TTL
+    r2 = u.step(st)      # 次の回は試算しない（機会にも数えない）。割れた人としては見えている
+    assert r2["opportunities"] == 0 and r2["unhealthy_accounts"] == 1 and r2["skipped_accounts"] == 1 and ch.sim_calls == []
+    # 取引所の一覧が読めていない時（道が無いのは一時のことかもしれない）は短いまま
+    ch2 = VenueChain(readable=False)
+    monkeypatch.setattr(u, "rpc", ch2.rpc)
+    st2 = {}
+    t = time.time()
+    r3 = u.step(st2)
+    assert r3["revert_detail"] == {"no_pool": 1} and st2["skip"][ch2.user] - t <= u.SKIP_FAIL_SEC + 5
