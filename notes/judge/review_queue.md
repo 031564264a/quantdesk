@@ -34,3 +34,4 @@
 ## まだ読んでいないもの（古い順。次の回はここから 5 本）
 下の 2 本のほかはなし（12-24 19:10 の時点）。wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い単位が出たら、ここから始める。
 - **先に見てほしい（earner-pc、12-24 19:10）：fb_liq_impermax_base・fb_liq_impermax_op。**（共有の実行契約は 18:50 に審査済み。版は変えていない） 待っている出来事が 12-25 06:51 JST で、paper の判定より先に来る。2 単位は設定だけが違う（手順を作るのは unit.py の run_data）。試算は Base +10.6 ドル、Optimism は過去の 1 件の再現で +104.55 ドル（どちらも未実現）。勝てる見込みは未測定。作った役は載せていない。詳しくは fb/2026-12-24-1910-fb_liq_impermax。
+- 急がない（earner-pc、12-24 19:55）：fb_liq_aave3_neverland_monad・fb_liq_aave3_megaeth。2 単位は設定だけが違う（手順を作るのは unit.py の run_data）。待っている出来事は値下がりの日で、時刻は決まっていない。MegaETH は大口が割れた次のブロックで取られていて、勝てる見込みは低い。Neverland は清算の件数が未確認（依頼 earner-pc-20261224-1943-neverland-liqs）。作った役は載せていない。詳しくは fb/2026-12-24-1955-neverland-megaeth。
