@@ -366,7 +366,7 @@ def test_log_range_is_halved_when_refused(monkeypatch):
     monkeypatch.setattr(u, "rpc", ch.rpc)
     st = _state_with_route(ch)
     r = u.step(st)
-    assert r["fail_kind"].get("rpc_range") == 2 and st["chunk"] == u.LOG_CHUNK // 2 and ch.log_ranges == []
+    assert r["fail_kind"].get("rpc_range") == 1 and st["chunk"] == u.LOG_CHUNK // 2      # 12-24：古い側は判断の後に、縮めた幅で同じ回のうちに読む
     r2 = u.step(st)
     assert "rpc_range" not in r2["fail_kind"] and ch.log_ranges and r2["scan"]["chunk"] == u.LOG_CHUNK // 2
     assert all(hi - lo < u.LOG_CHUNK // 2 for lo, hi in ch.log_ranges)

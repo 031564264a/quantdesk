@@ -73,7 +73,8 @@ NATIVE_USD_FALLBACK = 0.0    # オラクルにネイティブの価格が無い�
 NATIVE_MIN_USD = 50.0        # ネイティブ（ETH）の価格がこれ以下なら読み違いとして数えない
 L1_FEE_USD = 0.0             # Ethereum は L1 そのもの（別に載せる分は無い）
 LOG_CHUNK = 5000             # 1 回の eth_getLogs の幅（断られたら半分にする）
-BACK_MAX = 1_650_000         # さかのぼる上限（約 230 日。v2 は古い借り手が多い）
+BACK_FLOOR = 11_362_000      # さかのぼる下限＝プールができた頃。12-24：前は約 230 日ぶんだけで、それより古い借り手を知らなかった
+#   （1,140 万〜2,230 万ブロックを 2,000 ブロックずつ 29 か所読むと、いまも 5 ドル以上借りている人が 21 人・計 13,106 ドル。うち 4 人は健全度 1.1 未満）
 
 DRY_ADDR = "0x00000000000000000000000000000000000fb2e7"    # 仮の置き場所（契約は未デプロイ）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
@@ -84,9 +85,15 @@ ROUTES_TTL = 6 * 3600
 MIN_CHUNK = 500
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（提供元の遅れで「範囲が先頭を超える」と断られるのを避ける）
 FWD_CHUNKS = 4
-BACK_CHUNKS = 3
+BACK_CHUNKS = 6
+BACK_BUDGET_SEC = 8       # さかのぼりは試算が終わった後に、この秒数まで
+UNREAD_MAX = 1500         # まだ口座を読んでいない人がこれより多い間は、さかのぼりを待つ
+FRESH_PER_RUN = 600       # まだ読んでいない人を 1 回に読む数
+REST_PER_RUN = 300        # 健全度が 1.1 より上の人は、1 回にこの人数ずつ順番に読む
+NEAR_HF = 11 * 10 ** 17   # 健全度がこれ以下の人は毎回読む
+HF_CAP = 10 ** 20
 FWD_START = 7200          # 約 1 日
-MAX_BORROWERS = 4000
+MAX_BORROWERS = 12000     # 借金の残る人だけを持つので、届かない見込み（前は返し終わった人も入れて 4,000 人で切っていた）
 MC_CHUNK = 150
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
 MAX_ROUTES = 6
@@ -427,9 +434,9 @@ def read_prices(state):
     return {a: (word_int(r) if ok and len(r) >= 32 else 0) for a, (ok, r) in zip(assets + extra, res)}
 
 
-def get_logs(frm, to):
+def get_logs(frm, to, topics=None):
     return rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": POOL,
-                                "topics": [LOG_TOPICS]}], 30) or []
+                                "topics": [topics or LOG_TOPICS]}], 30) or []
 
 
 def parse_logs(logs):
@@ -450,8 +457,15 @@ def parse_logs(logs):
     return borrowers, liqs
 
 
+def shrink(state, res, e, where):
+    k = rpc_kind(e)
+    fail(res, k, where + ":" + str(e)[:120])
+    if k == "rpc_range":
+        state["chunk"] = max(MIN_CHUNK, state.get("chunk", LOG_CHUNK) // 2)
+
+
 def scan(state, head, res):
-    """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
+    """新しい側のログを読む（借り手と、見比べに使う清算）。→ 清算の一覧"""
     known = state.setdefault("borrowers", {})
     for u in SEED_USERS:
         known.setdefault(u.lower(), 0)
@@ -459,16 +473,9 @@ def scan(state, head, res):
     if "fwd" not in state:
         state["fwd"] = max(0, tip - FWD_START)
         state["back"] = state["fwd"]
-        state["back_floor"] = max(0, tip - BACK_MAX)
+    state["back_floor"] = min(BACK_FLOOR, state["back"])      # 動いている単位の記憶も、続きから下限まで読む
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
-
-    def shrink(e, where):
-        k = rpc_kind(e)
-        fail(res, k, where + ":" + str(e)[:120])
-        if k == "rpc_range":
-            state["chunk"] = max(MIN_CHUNK, chunk // 2)
-
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
         to = min(frm + chunk - 1, tip)
@@ -477,39 +484,75 @@ def scan(state, head, res):
         try:
             b, liqs = parse_logs(get_logs(frm, to))
         except Exception as e:  # noqa: BLE001
-            shrink(e, "logs_fwd")
+            shrink(state, res, e, "logs_fwd")
             break
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
+    return fresh
+
+
+def unread(state):
+    hfm = state.get("hf", {})
+    return [b for b in state.get("borrowers", {}) if b not in hfm]
+
+
+def scan_back(state, res):
+    """古い側の Borrow のログから借り手を足す。清算の判断が終わった後に、余った時間だけ読む。"""
+    known, t0 = state["borrowers"], time.time()
+    chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     for _ in range(BACK_CHUNKS):
         to = state["back"] - 1
         frm = max(state["back_floor"], to - chunk + 1)
-        if to < frm:
+        if to < frm or time.time() - t0 > BACK_BUDGET_SEC:
+            break
+        if len(unread(state)) > UNREAD_MAX:
+            res["back_wait"] = 1
             break
         try:
-            b, _liqs = parse_logs(get_logs(frm, to))
+            b, _liqs = parse_logs(get_logs(frm, to, [T_BORROW_V2, T_BORROW_V3]))      # 返しただけの人は、その前に必ず借りている
         except Exception as e:  # noqa: BLE001
-            shrink(e, "logs_back")
+            shrink(state, res, e, "logs_back")
             break
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
     if len(known) > MAX_BORROWERS:
         state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
-    return fresh
 
 
 def unhealthy(state):
-    """getUserAccountData で healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。"""
-    bs = list(state.get("borrowers", {}))
-    out = []
-    res = multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in bs])
-    for b, (ok, ret) in zip(bs, res):
-        if ok and len(ret) >= 192:
-            debt, hf = word_int(ret, 1), word_int(ret, 5)
-            if debt > 0 and 0 < hf < 10 ** 18:
-                out.append((b, debt, hf))
+    """getUserAccountData で healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。
+    12-24：前は 4,000 人を毎回全員読んでいた。いまは、健全度 1.1 以下は毎回・まだ読んでいない人は先に・残りは順番に読み、
+    借金の無い人と塵（MIN_DEBT_USD の半分未満）は一覧から外す（また借りれば新しい側のログで戻る）。"""
+    known, hfm = state.setdefault("borrowers", {}), state.setdefault("hf", {})      # hf：借り手 → [借入の合計, 健全度]
+    now, skip, bu, unit = time.time(), state.get("skip", {}), state.get("base_usd") or 0.0, state.get("unit") or 1
+    least = max(1, int(unit * MIN_DEBT_USD * 0.5 / bu)) if bu > 0 else 1
+    near = [b for b, v in hfm.items() if v[1] <= NEAR_HF and skip.get(b, 0) <= now]
+    near_set = set(near)
+    rest = [b for b in hfm if b not in near_set and skip.get(b, 0) <= now]
+    cur = state.get("rest_cur", 0)
+    if cur >= len(rest):
+        cur = 0
+    part, fresh = rest[cur:cur + REST_PER_RUN], unread(state)[:FRESH_PER_RUN]
+    state["rest_cur"] = cur + len(part)
+    seeds = {u.lower() for u in SEED_USERS}
+    read = near + fresh + part
+    for b, (ok, ret) in zip(read, multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in read])):
+        if not (ok and len(ret) >= 192):
+            known[b] = known.pop(b, 0)      # 読めなかった人は列の後ろへ（同じ人で列を詰まらせない）
+            continue
+        debt, hf = word_int(ret, 1), min(word_int(ret, 5), HF_CAP)
+        hfm[b] = [debt, hf]
+        if debt < least and b not in seeds:
+            hfm.pop(b)
+            known.pop(b, None)
+    for b in [b for b in hfm if b not in known]:
+        hfm.pop(b)
+    good = sum(v[0] for v in hfm.values() if v[1] >= 10 ** 18)
+    state["read_stats"] = {"near": len(near), "fresh": len(fresh), "rest": len(part), "known": len(hfm), "unread": len(unread(state)),
+                           "debt_total_usd": round(sum(v[0] for v in hfm.values()) / unit * bu, 2), "debt_healthy_usd": round(good / unit * bu, 2)}
+    out = [(b, v[0], v[1]) for b, v in hfm.items() if v[0] > 0 and 0 < v[1] < 10 ** 18]
     return sorted(out, key=lambda x: -x[1])
 
 
@@ -628,9 +671,11 @@ def _step(state, res):
     for b in [b for b in eps if b not in bad_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     prices, base_usd, native_usd, gas_price = {}, 0.0, 0.0, 0
-    if bad:
+    if bad or not state.get("base_usd"):
         prices = read_prices(state)
         base_usd, native_usd = base_and_native(prices, state["unit"])
+        if base_usd > 0:
+            state["base_usd"] = base_usd       # 次の回の「塵」の線引きと、見ている借金のドルに使う
         gas_price = int(rpc("eth_gasPrice", []), 16)
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
@@ -709,6 +754,8 @@ def _step(state, res):
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
     if not todo:
         fail(res, "no_opportunity")
+    decided = round(time.time() - t0, 2)
+    scan_back(state, res)
     by = state.get("liquidators", {})
     found = {h[0].lower() for c in state.get("routes", {}).values() for r in c["r"] for h in r}
     res.update({
@@ -725,6 +772,7 @@ def _step(state, res):
         "candidates": cands[:5], "revert_detail": revert_detail,
         "revert_totals": dict(sorted(state.get("revert_totals", {}).items(), key=lambda x: -x[1])[:15]),
         "revert_last": state.get("revert_last", []),
+        "read": state.get("read_stats"), "debt_total_usd": (state.get("read_stats") or {}).get("debt_total_usd"), "decide_sec": decided,
         "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 
