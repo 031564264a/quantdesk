@@ -36,5 +36,5 @@
 - **誤り 1**：ノートとコミットに書いた時刻が実際より 2〜4 分先だった（date を見ずに見込みで書いた。ノートの本文は直した。ファイル名 batch-…-0550-…・コミットの「05:40」「05:47」はそのまま）。
 - **誤り 2**：notes 全体への grep を 80 語まとめて流し、2 分で切れて背景に回った（記憶のメモにある失敗の繰り返し）。
 - **誤り 3**：Synthetix の軸の名札は PC のフォルダにだけ置き、git の notes/claims には置かなかった（4 分で終わったが、決まりは両方）。
-- bsc の Homora v1 の oracle（0xc0d0a48f…）をだれが書けるか、Synthetix の貸付が外された時期、ethereum の貸付 1 件ずつ、fuse の受け取りの値段は未確認。
+- bsc の Homora v1 の oracle（0xc0d0a48f…）は関数番号から「持ち主だけが setPrices で書く」形（05:48 に確かめた）。Synthetix の貸付が外された時期、ethereum の貸付 1 件ずつ、fuse の受け取りの値段は未確認。
 - 新しい道具 tools/scout_batch_homora_v1.py は py_compile と実際の読みで確かめた（テストは書いていない）。
