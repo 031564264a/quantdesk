@@ -73,3 +73,15 @@ runs 300 以上で試算のプラスが 0 の fb_* は 94 単位。前回まで�
 
 ## 1A に一番近い候補と足りないもの
 fb_liq_revert_arb・fb_liq_revert_base・fb_liq_abra_weth_arb。足りないのは試算のプラス 1 回（値下がり待ち）。
+
+## 追記：オーナーの答え（12-24、この回の報告の後）
+「利益の一部をブロックの作り手に払う契約を、本番に出してよいですか？ → はい」。上の「決めてほしいこと」の 1 つ目は済み。返事待ちだった 4 単位の契約を読み直した。
+
+| 単位 | 結果 |
+|---|---|
+| fb_liq_midnight_bid_eth | **載せた**。期限（12-26 00:00 JST）に間に合うよう、先に置く一覧（DEPLOY_FIRST）にも入れた |
+| fb_keeper_fxusd_bid_eth・fb_redeem_etherfi_eth | **載せた**。置くのは試算のプラスか依頼が 1 回出た時 |
+| fb_liq_monolith_eth | 載せない。契約に問題は無いが、1 割の勝率だとデプロイ代が戻るまで 約 70〜180 日（30 日の線を超える） |
+
+- 決まりは CLAUDE.md と paper-judge.md に書いた。
+- 次の回に見るもの：status/ai_live.json で fb_liq_midnight_bid_eth が置かれたか（Ethereum の残高が足りないと deposit_needed と出る）。

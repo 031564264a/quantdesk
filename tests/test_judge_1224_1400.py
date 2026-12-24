@@ -56,3 +56,16 @@ def test_savax_narrows_old_reads_after_refusals(monkeypatch):
         m.scan(st, 103_000_100, {"errors": 0, "fail_kind": {}, "error_detail": [], "fail_by_kind": {}})
         clock[0] += m.BACK_REST_SEC + 1
     assert spans == [2500, 1250, 625, 500, 500] and st["back"] == 102_000_000
+
+
+def test_units_that_pay_the_builder_from_profit_are_reviewed_and_private():
+    """12-24 オーナー決定：利益の一部を作り手に払う契約を本番に出してよい。Midnight だけ先に置き、残りはプラスを待つ。"""
+    import json
+    import live.ai_live as al
+    none = {"totals": {"positive_verified": 0}, "latest": {}}
+    reviewed = json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
+    for unit in ("fb_liq_midnight_bid_eth", "fb_keeper_fxusd_bid_eth", "fb_redeem_etherfi_eth"):
+        src = (ROOT / "bots" / unit / "live" / "Contract.sol").read_text(encoding="utf-8")
+        assert unit in reviewed and not al.changed_after_review(unit, src) and al.PRIVATE[unit] == "ethereum"
+        assert al.plus_seen(unit, "ethereum", none) is (unit == "fb_liq_midnight_bid_eth")
+    assert "fb_liq_monolith_eth" not in reviewed

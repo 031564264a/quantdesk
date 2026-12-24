@@ -1061,7 +1061,7 @@ def changed_after_review(unit, src):
 # 開く時刻が前もって決まっていて、プラスを見てから置くと間に合わない単位。審査済みなら先に置く（BURST・PRE_OPEN・early.UNITS も同じ扱い）
 # 12-24 11:00 オーナー決定（「Abracadabra の清算 bot を、試算のプラスを待たずに先にデプロイしてよいですか → いいよ」）：fb_liq_abra_weth_arb だけ。
 # プラスが出るのは値下がりで割れた瞬間（約 0.25 秒）だけなので、待つと最初の 1 回を必ず逃す。審査（ai_reviewed.json）・送る前の守り・金額の上限は変わらない
-DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_liq_abra_weth_arb"}
+DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_liq_abra_weth_arb", "fb_liq_midnight_bid_eth"}      # 最後の 1 つは 12-24 オーナー決定（利益の一部を作り手に払う契約）
 # 12-24 14:00 オーナー指示（「あなたが全て判断してデプロイして」）：審査済みのうち、プラスを待つと最初の 1 回を逃し、デプロイ代が小さく、
 # 判定役の採算に入るものを先に置く（notes/2026-12-24-1400-place-ahead.md）。開く時刻は決まっていないので、runner の間隔（NO_COOL）は変えない。
 # 審査（ai_reviewed.json）・送る前の守り・金額の上限・停止スイッチは変わらない
