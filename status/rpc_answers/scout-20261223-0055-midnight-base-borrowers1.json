@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-24 18:09:55 JST",
+ "answered_at": "2026-12-24 19:29:20 JST",
  "lane": "research",
  "calls": [
   {
@@ -91,7 +91,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 128957.7
   },
   {
    "method": "eth_getLogs",
@@ -106,7 +107,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 44847150, earliest available 61000000"
+   },
+   "ms": 34130.4
   },
   {
    "method": "eth_getLogs",
@@ -121,7 +126,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 44856500, earliest available 61000000"
+   },
+   "ms": 53800.3
   },
   {
    "method": "eth_getLogs",
@@ -701,7 +710,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -746,7 +755,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 100127.1
   },
   {
    "method": "eth_getLogs",
@@ -761,7 +771,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 45032000, earliest available 61000000"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2af2240",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -776,7 +794,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -43619,6 +43637,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 2874,
+ "incomplete": 2869,
  "busy": 1
 }
