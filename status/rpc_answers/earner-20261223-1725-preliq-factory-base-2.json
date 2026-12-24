@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 02:06:29 JST",
+ "answered_at": "2026-12-25 02:57:50 JST",
  "lane": "research",
  "calls": [
   {
@@ -802,9 +802,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 52259122, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 18,
+   "chunks": 19,
    "chunk_blocks": 400,
    "failed_from_block": "0x31d67f2",
    "max_calls": 30
@@ -1063,12 +1066,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 7,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x32feb02",
-   "max_calls": 300
+   "result": [],
+   "chunks": 23,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1098,12 +1098,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 24,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x333f242",
-   "max_calls": 30
+   "partial_to_block": "0x3342121",
+   "note": "範囲が広すぎるので 30 回（96000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1136,7 +1135,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 14,
    "chunk_blocks": 400,
@@ -1253,12 +1252,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x33edf22",
-   "max_calls": 300
+   "chunks": 14,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x33f939a",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1409,12 +1408,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 9,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x34a29c2",
-   "max_calls": 300
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1529,11 +1525,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 8,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x352b542",
+   "failed_from_block": "0x3533dfa",
    "max_calls": 300
   },
   {
@@ -1550,9 +1549,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3543be2",
+   "failed_from_block": "0x35512ba",
    "max_calls": 300
   },
   {
@@ -1569,9 +1568,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x355c282",
+   "failed_from_block": "0x355fd1a",
    "max_calls": 300
   },
   {
@@ -1586,11 +1585,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 56069002, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3574922",
+   "failed_from_block": "0x35783ba",
    "max_calls": 300
   },
   {
@@ -1605,11 +1607,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 12,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x358cfc2",
+   "failed_from_block": "0x359a69a",
    "max_calls": 300
   },
   {
@@ -1626,9 +1628,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x35a5662",
+   "failed_from_block": "0x35a90fa",
    "max_calls": 300
   },
   {
@@ -2582,6 +2584,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 71,
- "busy": 1
+ "incomplete": 64,
+ "busy": 2
 }
