@@ -1,0 +1,154 @@
+{
+ "id": "scout-pc-20261225-0150-morpho-robinhood-markets",
+ "by": "scout-pc",
+ "why": "robinhood の Morpho で直近に清算のあった 3 市場の借金の額・担保・値段の係と、LP の包みの借り手の前の口座。続ける価値（市場の大きさ）を決める。公開ノードは証明書の誤りで読めなかった",
+ "chain": "robinhood",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x5c60e39a449450db3fd05fae5a7c00a46d68eb3679334d3962d1fa978f7138cae8bb1d8a"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x2c3c9157449450db3fd05fae5a7c00a46d68eb3679334d3962d1fa978f7138cae8bb1d8a"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x54d2358f668e1b4247804df878f0dfe3ab50517274a2909feb9b0e281388cddb"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x54d2358f668e1b4247804df878f0dfe3ab50517274a2909feb9b0e281388cddb"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x5c60e39aa9eaf47ea8e5c43ea03da7ecf02c3290fd3e70cfab1514eba226ba21cb1902a9"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x2c3c9157a9eaf47ea8e5c43ea03da7ecf02c3290fd3e70cfab1514eba226ba21cb1902a9"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xd9026b8e5234f5e7e68040132b65152ef8288f98c9c9cc6930de4063bce9f2e5"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xd9026b8e5234f5e7e68040132b65152ef8288f98c9c9cc6930de4063bce9f2e5"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x5c60e39a66306c087add8907752320b309934abcc354d21626de8115c79df49d9c214edc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x2c3c915766306c087add8907752320b309934abcc354d21626de8115c79df49d9c214edc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x1a7e305a2d8ba9a32ff5c905b80cd9bb7a8ee55b1ed28fdea9836e9d6bb0e9a3"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x1a7e305a2d8ba9a32ff5c905b80cd9bb7a8ee55b1ed28fdea9836e9d6bb0e9a3"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x93c52062a9eaf47ea8e5c43ea03da7ecf02c3290fd3e70cfab1514eba226ba21cb1902a900000000000000000000000062a3baaa4f0a4d35c3684f645fdf0ec09b563a7f"
+    },
+    "0x85f62ab"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x93c52062a9eaf47ea8e5c43ea03da7ecf02c3290fd3e70cfab1514eba226ba21cb1902a900000000000000000000000062a3baaa4f0a4d35c3684f645fdf0ec09b563a7f"
+    },
+    "0x85f6054"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x93c52062a9eaf47ea8e5c43ea03da7ecf02c3290fd3e70cfab1514eba226ba21cb1902a900000000000000000000000062a3baaa4f0a4d35c3684f645fdf0ec09b563a7f"
+    },
+    "0x85f4b3c"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x93c52062a9eaf47ea8e5c43ea03da7ecf02c3290fd3e70cfab1514eba226ba21cb1902a900000000000000000000000062a3baaa4f0a4d35c3684f645fdf0ec09b563a7f"
+    },
+    "0x85ed60c"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x93c52062a9eaf47ea8e5c43ea03da7ecf02c3290fd3e70cfab1514eba226ba21cb1902a900000000000000000000000062a3baaa4f0a4d35c3684f645fdf0ec09b563a7f"
+    },
+    "0x859e46c"
+   ]
+  }
+ ]
+}
