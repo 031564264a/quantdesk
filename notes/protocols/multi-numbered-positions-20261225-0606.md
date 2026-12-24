@@ -15,7 +15,7 @@ Rari Fuse・Alpha Homora・bZx は名前の思いつきで見つけた。契約�
 | bsc scientix 0xf1be8ecc990cbcb90e166b71e368299f0116d421 | 16,029 | 借りの残る位置 0 | 取れない（空） |
 | flr Lodestar Protocol 0x9b479f47ef25e0ed2134f38d3c4e1022a8695ed8 | 11 | 開いている 1 件、期限 2027-01-19 | 保留 |
 | polygon altr-lend 0xdc93413cbe690a1643d285c9f075b271372c9b36 | 35 | TVL 0 | 中身は読んでいない |
-| robinhood priors（loanCount 61,237・3,681）・hedgehood（15） | — | この PC から読めないので依頼 scout-pc-20261225-0556-robinhood-loans | 答え待ち（priors は表で「担保なしの貸付」） |
+| robinhood priors（loanCount 61,237・3,681）・hedgehood（15） | — | 依頼 scout-pc-20261225-0556-robinhood-loans の答え（06:07 に読んだ）：priors は 1 件 数ドルの担保なしの貸付で、読めた分に担保の番地は見えない。markDefault(uint256) はあるが報酬は未確認。hedgehood は読めた 8 件（1・3〜7・10・12 番）が全部 空、2・8・9・11・13・14 番は未確認 | 取れない（小さい） |
 | avalanche stabilize・berachain roots・fantom topshelf・sei apollon・mantle airpuff | 1〜18 | 数だけ | 小さい（中身は読んでいない） |
 
 ## 測定 2：止まっている貸し借り（前の回の「次の一手」）
@@ -30,7 +30,7 @@ Rari Fuse・Alpha Homora・bZx は名前の思いつきで見つけた。契約�
 **rsk の Sovryn（約 7,000 ドル）より大きく、再開したら黒字になると言える市場は見つからなかった。**
 
 ## Sovryn の「止まる前の清算者」
-依頼 0531 の答えは 12 区間とも断り（eth_getLogs が使えない・レーンの空きなし）。まねる相手は未確認のまま。
+依頼 0531 の答えは 12 区間とも断り（eth_getLogs が使えない・レーンの空きなし）。06:15 に、昔のブロックの借金の一覧の差から 2 者を見つけた（earners/rsk-0f419603）。
 
 ## 前後
 | 指標 | 前 | 後 |

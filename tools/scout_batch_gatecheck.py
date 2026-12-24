@@ -38,7 +38,7 @@ FIXED = (
     ("Alpha Homora v2 の accrue(WAVAX)（貸し手 Iron Bank の信用枠が 1 で止まっている。通ったら清算できる位置が 29 以上）", "avalanche", "0x376d16C7dE138B01455a51dA79AD65806E9cd694", "0x" + keccak(text="accrue(address)")[:4].hex() + "0" * 24 + "b31f66aa3c1e785363f0875a1b74e27b85fd66c7", "insufficient credit limit"),
     ("Beracana の BERA の金庫の kill（718 番。割れた 16 個・畳む額 約 184 BERA がたまっている。名簿の人だけ）", "berachain", "0x768670bead85b4383940f60afd8492ac76b2ba28", "0x" + keccak(text="kill(uint256)")[:4].hex() + "%064x" % 718, "not liquidator"),
     ("Beracana の NECT の金庫の kill（134 番。割れた 12 個・畳む額 約 1,826 NECT がたまっている。名簿の人だけ）", "berachain", "0x439c84851bb1edd8db3dd94809ebbea6670682f3", "0x" + keccak(text="kill(uint256)")[:4].hex() + "%064x" % 134, "not liquidator"),
-    ("Sovryn の清算（2026-11-01 から停止中。通る・別の断りになったら、たまった借金 14 件＝残り 約 7,000 ドルが開いている）", "rsk", "0x5A0D867e0D70Fcc6Ade25C3F1B89d618b5B4Eaa7", "0x" + keccak(text="liquidate(bytes32,address,uint256)")[:4].hex() + "11d58b3fb62b8f324fe68ecc9cd04c6c1a7dfb93ea2a1558d190c9363a717a8c" + DEAD + "%064x" % 10 ** 18, "Paused"),
+    ("Sovryn の清算（2026-11-01 から停止中。通る・別の断りになったら、たまった借金 14 件が開いている。係の値段で 約 7,000 ドル、止まる前の売り場の深さで取れるのは 約 200 ドル）", "rsk", "0x5A0D867e0D70Fcc6Ade25C3F1B89d618b5B4Eaa7", "0x" + keccak(text="liquidate(bytes32,address,uint256)")[:4].hex() + "11d58b3fb62b8f324fe68ecc9cd04c6c1a7dfb93ea2a1558d190c9363a717a8c" + DEAD + "%064x" % 10 ** 18, "Paused"),
 )
 
 
