@@ -4614,7 +4614,7 @@
   "kind": "aave_auto",
   "addr": "0x2f9bb73a8e98793e26cb2f6c4ad037bdf1c6b269",
   "native": null,
-  "count_24h": 34,
+  "count_24h": 31,
   "net_pos_usd": 0.0,
   "max_net_usd": 0.0,
   "n_liquidators": 1,
@@ -7059,6 +7059,81 @@
       },
       "paid": {},
       "selector": "0xaacd63e4"
+     }
+    ]
+   }
+  },
+  "price_suspect": 0,
+  "score": 0.0,
+  "target": false
+ },
+ {
+  "market": "aave2_polygon",
+  "chain": "polygon",
+  "kind": "aave2",
+  "addr": "0x8dFf5E27EA6b7AC08EbFdf9eB090F32ee9a30fcf",
+  "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
+  "count_24h": 1,
+  "net_pos_usd": 0.0,
+  "max_net_usd": 0.0,
+  "n_liquidators": 1,
+  "slow_share": 0.0,
+  "slow_catchable_net_usd": 0.0,
+  "slow_self_funded_net_usd": null,
+  "slow_unrealized_net_usd": null,
+  "bad_debt": 0,
+  "top_liquidators": [
+   "0x404f0b6046455798e55d99c868d07568c34055ed"
+  ],
+  "evidence": [
+   {
+    "tx": "0x2ffe0e816b8e3c38f7717fdfd274ef23f4bc33af14dd3157fb8d2d5edde7c0f0",
+    "block": 99598624,
+    "liquidator": "0x404f0b6046455798e55d99c868d07568c34055ed",
+    "sender": "0xd825cc80f8a51c19ce411fbffabb79bf8a1ed027",
+    "user": "0x2a816876f1750d88636c678240c5ab049e851e3b",
+    "coll": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+    "debt": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+    "debt_amt": "2048698",
+    "net_usd": 0.0018,
+    "bucket": "same_block",
+    "market_id": null,
+    "c_coll": null,
+    "route": {
+     "contract": "0x404f0b6046455798e55d99c868d07568c34055ed",
+     "flash": [],
+     "swaps": [],
+     "kept": {
+      "0x2791bca1f2de4661ed88a30c99a7a9449aa84174": "102434"
+     },
+     "paid": {},
+     "selector": "0x4c0205ef"
+    },
+    "self_funded": true,
+    "kept_usd": 0.1024,
+    "unrealized": false,
+    "builder_pay_usd": null
+   }
+  ],
+  "routes": {
+   "0x404f0b6046455798e55d99c868d07568c34055ed": {
+    "n": 1,
+    "contract": "0x404f0b6046455798e55d99c868d07568c34055ed",
+    "selector": "0x4c0205ef",
+    "flash": {},
+    "pools": {},
+    "examples": [
+     {
+      "tx": "0x2ffe0e816b8e3c38f7717fdfd274ef23f4bc33af14dd3157fb8d2d5edde7c0f0",
+      "net_usd": 0.0018,
+      "contract": "0x404f0b6046455798e55d99c868d07568c34055ed",
+      "flash": [],
+      "swaps": [],
+      "kept": {
+       "0x2791bca1f2de4661ed88a30c99a7a9449aa84174": "102434"
+      },
+      "paid": {},
+      "selector": "0x4c0205ef"
      }
     ]
    }
