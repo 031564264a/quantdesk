@@ -1,0 +1,63 @@
+{
+ "id": "earner-fable-pc-20261224-1750-tokenjar-robinhood",
+ "by": "earner-fable-pc",
+ "chain": "robinhood",
+ "why": "Robinhood の Uniswap の TokenJar（0x2ac03e14…、Dune の集計 9049936 では 07-01〜11-01 に 1,346 回）の直近の受け取り：先頭のブロックと時刻、受け取り口（releaser()）、壺から出た Transfer（10 万ブロック分）。元手なしの取り手が居るかを受領書で見る前の下調べ",
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "latest",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x87a0e15",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x86acbd5",
+    false
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x2ac03e14cfe755426daaee0a4994184ce81482f8",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2ac03e14cfe755426daaee0a4994184ce81482f8",
+     "data": "0x02691bcb"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x8788775",
+     "toBlock": "0x87a0e15",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x0000000000000000000000002ac03e14cfe755426daaee0a4994184ce81482f8"
+     ]
+    }
+   ]
+  }
+ ]
+}
