@@ -38,3 +38,4 @@
 - **誤り 3**：Synthetix の軸の名札は PC のフォルダにだけ置き、git の notes/claims には置かなかった（4 分で終わったが、決まりは両方）。
 - bsc の Homora v1 の oracle（0xc0d0a48f…）は関数番号から「持ち主だけが setPrices で書く」形（05:48 に確かめた）。Synthetix の貸付が外された時期、ethereum の貸付 1 件ずつ、fuse の受け取りの値段は未確認。
 - 新しい道具 tools/scout_batch_homora_v1.py は py_compile と実際の読みで確かめた（テストは書いていない）。
+- テスト：全体を 05:47〜06:00 に流し、終了コード 0（-x 付き）。ただし notes と道具 1 本の push はテストが終わる前に済ませた（順番が逆。bots・live には触っていない）。
