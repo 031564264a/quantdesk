@@ -36,6 +36,7 @@ def load():
 
 
 u = load()
+SEED_REAL, u.SEED_ACCOUNTS = u.SEED_ACCOUNTS, {}      # 偽のチェーンでは種を入れない（種そのものは test_euler_arb_seed_1224）
 SOLC = tool("solc")
 need_solc = pytest.mark.skipif(not SOLC, reason="solc が無い")
 REQUIRED = ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step", "fail_kind")
