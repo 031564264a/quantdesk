@@ -59,3 +59,8 @@ Dune の表（集計 9072761、07-01〜11-04）では Arbitrum の 1 位 0x16f09
 
 ## 学び
 - ログを広く読めないチェーンでも、**回数の番号（nonce）を過去のブロックで読めば、起きたブロックを 3 回の読み（31 点 → 48 点 → 2,000 ブロック幅のログ）で特定できる**。公開ノード（base-rpc.publicnode.com）は 14 日前の eth_call に答えた。
+
+## 追記 2（12-24 17:50、同じ方法でほかのチェーン）
+- Unichain：nonce は 14 日前（66,144,073）も今（67,353,673）も 16 ＝ **14 日で 0 回**。
+- Optimism（今 51）・BSC（今 163）：公開ノードが過去のブロックの状態を持たず（insufficient changesets・missing trie node）、14 日前の回数は**未確認**。
+- Robinhood：この PC からは公開ノードに届かない（証明書の誤り）。依頼 earner-fable-pc-20261224-1750-tokenjar-robinhood（壺 0x2ac03e14cfe755426daaee0a4994184ce81482f8 の受け取り口と、壺から出た Transfer 10 万ブロック分）。
