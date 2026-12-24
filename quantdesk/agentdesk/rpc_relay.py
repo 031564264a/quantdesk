@@ -133,6 +133,20 @@ QUOTA_MIN_AGE = LATEST_ONLY_AGE + 1      # 1 日の枠切れは一時的な遅�
 ARCHIVE_PLAN_ERR = re.compile(r"archive|only serves recent blocks", re.I)
 OLD_LOGS_MIN_AGE = 128   # これより新しいブロックの断りは一時的なものとみなし、覚えない
 REFUSE_SEC = 3600
+# 12-24 meta（P208）：数の上限も覚える。前は断られるたびに同じ提供元へ送り直していた（relay_stats 16:50 版、中継の起動から約 24 分）：
+#  - 番地の数「A maximum of 10 addresses is allowed」「exceeds the maximum of 10 addresses per request」：polygon_public（Polygon で一番大きい口）の 8,671 回中 297 回の断り
+#  - 引数の数「too many arguments, want at most 3」（時刻の上書き付きの eth_call）：avax_official の 1,549 回中 97 回の断り
+COUNT_ERR = {"addrs": re.compile(r"maximum of (\d+) addresses", re.I), "args": re.compile(r"too many arguments, want at most (\d+)", re.I)}
+
+
+def shape_counts(method, params) -> dict:
+    """要求の「数」：引数の数と、eth_getLogs の番地の数。"""
+    out = {"args": len(params)}
+    if method == "eth_getLogs" and params and isinstance(params[0], dict) and isinstance(params[0].get("address"), list):
+        out["addrs"] = len(params[0]["address"])
+    return out
+
+
 
 METHOD_BLOCK_SEC = 3600
 # 12-22（オーナー「RPC が頻繁に詰まっているので定期的に対策するように」）：詰まりへの自動の対策。
@@ -304,6 +318,7 @@ class Provider:
     too_big: dict = field(default_factory=dict)       # chain -> (413 で断られた一番小さい要求の文字数, 覚えた時刻)
     old_logs: dict = field(default_factory=dict)      # chain（eth_getLogs 以外は「chain|メソッド」） -> (断られた一番新しい古さ（最新から何ブロック前か）, 覚えた時刻)
     no_addr: dict = field(default_factory=dict)       # chain -> 番地の無い eth_getLogs を断った時刻
+    max_count: dict = field(default_factory=dict)     # 「chain|メソッド|addrs か args」 -> (断りの文面にあった上限の数, 覚えた時刻)
     logs_ok: dict = field(default_factory=dict)       # chain -> eth_getLogs で中身のある答えを返した最後の時刻（ログを出せる提供元の証拠）
     # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-keyed-cooldown.md の 1）：冷ましの原因の文面を残す。
     # chainstack_base が plan_limited 1 回で 1 時間外れていたが文面が残っておらず、メソッドだけ外すべきか分からなかった
@@ -638,7 +653,7 @@ class Router:
     def _age_key(chain, method):
         return chain if method == "eth_getLogs" else f"{chain}|{method}"
 
-    def _known_refusers(self, chain, age, no_addr, method="eth_getLogs", size=0) -> set:
+    def _known_refusers(self, chain, age, no_addr, method="eth_getLogs", size=0, counts=None) -> set:
         """この形の要求を 1 時間以内に断った提供元の名前。"""
         now, out, key = self.clock(), set(), self._age_key(chain, method)
         for q in self.on_chain(chain):
@@ -649,9 +664,18 @@ class Router:
                 out.add(q.name)
             if big and size >= big[0] and now - big[1] <= REFUSE_SEC:
                 out.add(q.name)
+            for kind, n in (counts or {}).items():
+                m = q.max_count.get(f"{chain}|{method}|{kind}")
+                if m and n > m[0] and now - m[1] <= REFUSE_SEC:
+                    out.add(q.name)
         return out
 
-    def _learn_refusal(self, p, chain, age, no_addr, msg, method="eth_getLogs", size=0, code=None):
+    def _learn_refusal(self, p, chain, age, no_addr, msg, method="eth_getLogs", size=0, code=None, counts=None):
+        for kind, n in (counts or {}).items():
+            m = COUNT_ERR[kind].search(msg)
+            if m and n > int(m.group(1)):          # 上限の内側なのに断られたときは覚えない（文面と実際が違う）
+                p.max_count[f"{chain}|{method}|{kind}"] = (int(m.group(1)), self.clock())
+                return
         def keep_min(d, key, v):
             o = d.get(key)
             fresh = o and self.clock() - o[1] <= REFUSE_SEC
@@ -773,7 +797,8 @@ class Router:
         with self.lock:
             age, no_addr = self._log_shape(chain, method, params)
             size = len(json.dumps(params))
-            refusers = self._known_refusers(chain, age, no_addr, method, size) - tried
+            counts = shape_counts(method, params)
+            refusers = self._known_refusers(chain, age, no_addr, method, size, counts) - tried
             self.refusal_skips += len(refusers)
             refusers |= self._behind(chain, method) - tried
         tried |= refusers
@@ -885,7 +910,7 @@ class Router:
             if err and (err.get("code") in REQUEST_SHAPE_CODES or REQUEST_SHAPE_ERR.search(str(err.get("message", ""))) or is_slow_error(err, method)):
                 with self.lock:
                     p.errors["request_shape"] += 1
-                    self._learn_refusal(p, chain, age, no_addr, str(err.get("message", "")), method, size, err.get("code"))
+                    self._learn_refusal(p, chain, age, no_addr, str(err.get("message", "")), method, size, err.get("code"), counts)
                     if KEY_CHAIN_ERR.search(str(err.get("message", ""))):
                         p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC
                     note_last_err(p, "request_shape", err, method, self.clock())   # 12-22：bsc_public の 11% がこれ。文面を残す
