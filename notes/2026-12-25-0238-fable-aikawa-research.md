@@ -12,7 +12,7 @@
 ## 深掘り（測った数字）
 | 相手 | 何か | 測った数字 | 14 日の手残り | 判定 |
 |---|---|---|---|---|
-| ethereum Origin の Lido ARM 0x85B78AcA…（例の取引 0xd9c94c9a…、ブロック 26,701,123） | stETH を 0.9985 WETH の定価で買う窓口 | 資産 1,512.8 ETH・すぐ払える WETH 215.37、Curve との差 −6〜−13bp、直近 2.5 日の持ち込み 16 件・最大 0.045 stETH | 勝者なし（直近 2.5 日。14 日分は未確認） | 保留 |
+| ethereum Origin の Lido ARM 0x85B78AcA…（例の取引 0xd9c94c9a…、ブロック 26,701,123） | stETH を 0.9985 WETH の定価で買う窓口 | 資産 1,512.8 ETH・両替に使える WETH 約 45、Curve との差は今 −6〜−13bp。12-04（ブロック 26,552,900〜26,553,300）は +3〜+15bp だったが使える額 0。足された 111 WETH は 260 ブロックで空（CoW の精算 0x859db757…・0xab092dca…、0x8f10b468… の 0xcecc8ff5…） | 勝者なし（直近 2.5 日。14 日分は未確認） | まねない寄りの保留 |
 | ethereum Set の AuctionRebalanceModuleV1 0x59D55D53… | 指数の組み替えの競売 | 直近 11 日のうち読めた 7.2 日分で印 0 件 | 勝者なし（読めた範囲） | 保留（止まっている見込み） |
 | Seamless の LeverageManager（base 0x38Ba21C6…・ethereum 0x5C37EB14…） | レバレッジ・トークンの組み替えの競売 | Base 1 本・1 日 0 件、Ethereum 10 本・2 日で 1 件（組み替えではない） | 未確認 | Base はまねない見込み、Ethereum は保留 |
 | ethereum Usual の USD0++ 0x35D89493… | 下限値での払い戻し | 下限 0.92、市場 0.978 | 機会なし | まねない |
@@ -25,7 +25,7 @@
 
 ## 次に作る上位
 新しく作る候補は無い。保留のまま：
-1. Origin の Lido ARM（Ethereum）：種類＝定価の窓口と DEX の差。1 取引で取り消せる（WETH を借りる → Curve で stETH → 窓口に売る → 返す）。quantdesk に無い。換金＝受け取りは WETH。**作るかは依頼 0221 の答えで「30 日に差がプラスの点が何個あったか」を見てから。**
+1. Origin の Lido ARM（Ethereum）：種類＝定価の窓口と DEX の差。1 取引で取り消せる（WETH を借りる → Curve で stETH → 窓口に売る → 返す）。quantdesk に無い。換金＝受け取りは WETH。**差がプラスの点の数だけでは足りない（12-04 はプラスでも使える額が 0 だった）。依頼 0218 の答えで、持ち込みの大きい取引の送り主に CoW の精算以外がどれだけいるかを見てから。今の見立ては「まねない」。**
 2. Seamless（Ethereum、10 本）の組み替えの競売：依頼 0229 の答えで組み替えの回数を見てから。
 3. etlk の Morpho（前の回からの保留。値段が 3.6% 下がるまで機会なし）。
 台帳に足すべき署名：Seamless の Rebalance 0x111d3eba…（Rebalance(address,address,(uint256,uint256,uint256,uint256),(uint256,uint256,uint256,uint256),(address,uint8,uint256)[]) を計算した値の頭。組の中身は覚えで書いたので、依頼の答えの印と合うか未確認）。
