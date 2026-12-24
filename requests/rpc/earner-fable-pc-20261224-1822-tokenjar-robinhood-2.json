@@ -1,0 +1,16 @@
+{
+ "id": "earner-fable-pc-20261224-1822-tokenjar-robinhood-2",
+ "by": "earner-fable-pc",
+ "chain": "robinhood",
+ "why": "Robinhood の Uniswap の TokenJar（0x2ac03e14…）の受け取り口 0x7a8f74c2…（前の答え 1750-tokenjar-robinhood の releaser()）の直近 14 日の回数を数える。前の依頼は先頭のブロックの見込みが古く（先頭は 0x8ac7870）、ログの区間が外れて 0 件だった。今回は先頭から 20 万ブロック分の「壺から出た Transfer」と、14 日ぶんの時刻の目安のブロック",
+ "calls": [
+  {"method": "eth_blockNumber", "params": []},
+  {"method": "eth_getBlockByNumber", "params": ["0x8ac7870", false]},
+  {"method": "eth_getBlockByNumber", "params": ["0x89d3630", false]},
+  {"method": "eth_getBlockByNumber", "params": ["0x87eb170", false]},
+  {"method": "eth_getCode", "params": ["0x7a8f74c2585f84c781f951b7f2ff21337d5b630b", "latest"]},
+  {"method": "eth_getLogs", "params": [{"fromBlock": "0x8a96b30", "toBlock": "0x8ac7870", "topics": ["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", "0x0000000000000000000000002ac03e14cfe755426daaee0a4994184ce81482f8"]}]},
+  {"method": "eth_getLogs", "params": [{"fromBlock": "0x8a65df0", "toBlock": "0x8a96b2f", "topics": ["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", "0x0000000000000000000000002ac03e14cfe755426daaee0a4994184ce81482f8"]}]},
+  {"method": "eth_getLogs", "params": [{"fromBlock": "0x8a96b30", "toBlock": "0x8ac7870", "address": "0x7a8f74c2585f84c781f951b7f2ff21337d5b630b"}]}
+ ]
+}
