@@ -503,3 +503,29 @@ def test_log_width_comes_back_to_just_under_the_refused_one(monkeypatch):
         u.scan(st, 40_000_000 + u.LOG_LAG, {"fail_kind": {}, "errors": 0})
     late = seen[-12:]
     assert min(late) > 3000 and max(late) <= 3800 and len(set(late)) == 1
+
+
+def test_unsupported_debt_rows_are_kept_for_the_scoreboard(monkeypatch):
+    """道も借りる先も無い借り手は、だれが何を借りているかを借金の大きい順に 5 人まで残す（ネットワークなし）。"""
+    v_eth, v_zk, v_usdc = "0x" + "a1" * 20, "0x" + "a2" * 20, "0x" + "a3" * 20
+    zk = "0x" + "b2" * 20
+    st = {"market": {"t": 0, "oracle": "0x" + "00" * 20, "v": [v_eth, v_zk, v_usdc], "und": {v_eth: u.WNATIVE, v_zk: zk, v_usdc: u.USDC}},
+          "borrowers": {"0x" + "%040x" % i: {} for i in range(1, 8)}}
+    monkeypatch.setattr(u, "read_prices", lambda state, block="latest": {v_eth: 1500 * 10 ** 18, v_zk: 10 ** 17, v_usdc: 10 ** 30})
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: hex(45_250_000))
+    monkeypatch.setattr(u, "routes_for", lambda state, c, d, now: [])
+    monkeypatch.setattr(u, "MAX_CANDIDATES", 10)
+
+    def positions(state, user, prices, block="latest"):
+        n = int(user, 16)
+        return [{"v": v_zk, "asset": zk, "debt": n * 10 ** 20, "price": 10 ** 17, "debt_usd": 10.0 * n, "coll_usd": 0.0, "member": False},
+                {"v": v_usdc, "asset": u.USDC, "debt": 0, "price": 10 ** 30, "debt_usd": 0.0, "coll_usd": 300.0, "member": True},
+                {"v": v_eth, "asset": u.WNATIVE, "debt": 0, "price": 1500 * 10 ** 18, "debt_usd": 0.0, "coll_usd": 0.0, "member": True}]
+    monkeypatch.setattr(u, "positions_of", positions)
+    res = {"opportunities": 0, "errors": 0, "fail_kind": {}, "positive": 0, "est_net_usd": 0.0, "sim_positive_step": 0}
+    now = time.time()
+    assert u.try_users(st, res, list(st["borrowers"]), 1, now, now + 30, [], {}) == 0
+    rows = st["unsupported"]
+    assert res["fail_kind"] == {"unsupported_debt": 7} and len(rows) == 5
+    assert rows[0] == ["0x" + "%040x" % 7, [[zk, 70.0]], [[u.USDC, 300.0]]] and [r[1][0][1] for r in rows] == [70.0, 60.0, 50.0, 40.0, 30.0]
+    json.dumps(st)

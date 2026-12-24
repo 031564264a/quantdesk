@@ -551,12 +551,19 @@ def try_users(state, res, bad, head, t0, deadline, cands, revert_detail):
             fail(res, "price_unreliable", "WETH の値段が取れない")
             continue
         try:
-            pair = pick_pair(positions_of(state, user, prices), sellable=lambda c, d: bool(routes_for(state, c, d, t0)))
+            pos = positions_of(state, user, prices)
+            pair = pick_pair(pos, sellable=lambda c, d: bool(routes_for(state, c, d, t0)))
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
             continue
         if pair is None:
             fail(res, "unsupported_debt", "flash で借りられる借金か、担保が無い")
+            # 12-24：成績表は「割れた人 28・道なし 273 回」なのに、だれが何を借りているかが外から見えなかった。借金の大きい順に 5 人ぶん残す
+            # [借り手, [[借金の資産, ドル]…], [[担保の資産, ドル]…]]。借りる先（FLASH_POOLS）に足す値打ちがあるかを数字で決めるため。
+            row = [user, [[q["asset"], round(q["debt_usd"], 2)] for q in sorted(pos, key=lambda q: -q["debt_usd"]) if q["debt_usd"] >= 0.01][:3],
+                   [[q["asset"], round(q["coll_usd"], 2)] for q in sorted(pos, key=lambda q: -q["coll_usd"]) if q["coll_usd"] >= 0.01 and q["member"]][:3]]
+            keep = [x for x in state.get("unsupported", []) if x[0] != user] + [row]
+            state["unsupported"] = sorted(keep, key=lambda x: -sum(d[1] for d in x[1]))[:5]
             skip[user] = t0 + SKIP_DUST_SEC
             state["borrowers"][user]["dust"] = 1
             continue
@@ -651,7 +658,7 @@ def _step(state, res):
     res.update({
         "head": head, "markets": len(state["market"]["v"]), "borrowers": len(known),
         "read_once": sum(1 for b in known.values() if b.get("liq") is not None), "hot": len(hot_users(state)), "polls": polls,
-        "unhealthy_accounts": len(bad), "nearest_liq_usd": [[a, round(x, 2)] for x, a in near],
+        "unhealthy_accounts": len(bad), "unsupported": state.get("unsupported", []), "nearest_liq_usd": [[a, round(x, 2)] for x, a in near],
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
                  "chunk": state.get("chunk", LOG_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
