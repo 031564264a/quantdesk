@@ -4,7 +4,7 @@
 出どころは DefiLlama の公開の一覧（本家とフォーク）。金額は借入の残高（無ければ預かり）で、**推定の目安**。「単位」は bots/ の名前に型の語とチェーンの語が両方あるかの粗い突き合わせ。
 「見た」＝単位は無いが、type_by_chain_skip.md に理由を書いた行（取り直さない。理由が古くなったら読み直す）。
 稼ぎ手は「単位 無し」の行を、金額の大きい順に 1 行ずつ埋める（同じプロトコルの別のチェーンは同じ unit.py の設定を変えるだけで足りることが多い）。
-合計 377 行、うち単位が無くまだ見ていないのは **83 行**（見て作らないと決めた・保留は 84 行）。
+合計 377 行、うち単位が無くまだ見ていないのは **81 行**（見て作らないと決めた・保留は 86 行）。
 
 ## Aave v3 型の清算（76 行）
 
@@ -45,11 +45,11 @@
 | Mystic Finance Lending | Plume Mainnet | 265,902（預かり） | 見た（12-25 Aave 型ではない） |
 | Aave V3 | Scroll | 176,369 | fb_liq_aave3_scroll、live:liq_flash_l2_aave3_scroll |
 | dTRINITY dLEND | Sonic | 173,027（預かり） | ds_scout_liq_aave_sonic |
-| dTRINITY dLEND | Fraxtal | 150,787（預かり） | **無し** |
+| dTRINITY dLEND | Fraxtal | 150,787（預かり） | 見た（12-25 単位あり） |
 | SakeFinance | Soneium | 106,272 | fb_liq_aavefork_sake_soneium |
 | Colend Protocol | CORE | 93,741（預かり） | 見た（12-25 作らない） |
 | HyperYield | Hyperliquid L1 | 65,479 | **無し** |
-| Amply Finance | Cronos zkEVM | 64,292 | **無し** |
+| Amply Finance | Cronos zkEVM | 64,292 | 見た（12-25 単位あり） |
 | Aave V3 | zkSync Era | 57,588 | fb_liq_aave3_zksync |
 | HyperLend Pooled | Elysium Kinetiq | 57,187 | **無し** |
 | Kaskad | Robinhood Chain | 54,623 | **無し** |
