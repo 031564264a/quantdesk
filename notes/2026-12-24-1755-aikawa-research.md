@@ -21,7 +21,7 @@
 - index.json：chains_done_this_round 495／376（一覧だけのチェーンを含む）、tvl_share_done 1.0、行 18,471、protocols_with_candidates 171。候補の送り主 286 件のうちノートに無いのは 1 件（cap の 0xd2fd4cf9、Pendle の公開ルーターで stcUSD を受け取っただけ。受領書は読んでいない）。
 - この回に契約まで読んだ行 3：Metronome V1（ethereum）、Avantis（base）、RealT RMM（gnosis。表では adapter_unreadable。単位 fb_liq_rmm_gnosis がもうある。直近に読めた範囲で清算 15 取引）。
 - 清算・CDP 以外の約 30 分類で、番地も名前もノートに無い行は 550（TVL 30 万ドル以上）。ほとんどが adapter_unreadable・no_contract_on_chain・no_module。名前だけ見た。
-- Robinhood の LayerBank：Pool 0x433e21dc2bf027910b1635653c2eb630bc7dad43、通貨 8（NVDA・SPY・USDG・WETH・cbBTC・QQQ・SGOV・GLD）。12-05 ごろの 約 40 万ブロックで、チェーン全体の Aave 型の清算は 0 件。借金の額は**未確認**（依頼 scout-pc-20261224-1735-layerbank-robinhood-3 の答え待ち）。
+- Robinhood の LayerBank：Pool 0x433e21dc2bf027910b1635653c2eb630bc7dad43、通貨 8（NVDA・SPY・USDG・WETH・cbBTC・QQQ・SGOV・GLD）。12-05 ごろの 約 40 万ブロックで、チェーン全体の Aave 型の清算は 0 件。借金の額は**未確認**（依頼 1735 は番地の取り違えで読めず、直した依頼 scout-pc-20261224-1758-layerbank-robinhood-4 の答え待ち）。
 
 ## coverage の「今回の 3 枠」（wiki 17:00 の版）
 - まねできる形の相手：None。盲点の契約：None。
