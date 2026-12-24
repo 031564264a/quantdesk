@@ -1145,7 +1145,9 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
             elif changed_after_review(unit, cfg["src"]):
                 report["units"].setdefault(unit, {})[chain] = "契約が審査の後に変わった（審査がもう一度要る）"
                 continue
-            if not plus_seen(unit, chain, b.get(unit) or {}):
+            # 12-24 オーナー指示（「審査が通ったら、paper で利益が出なくてもデプロイしてください」）：審査済みの共有の単位は、プラスを待たずに
+            # そのチェーンの共有の契約を置く（チェーンごとに 1 回だけ。2 本目からはつなぐだけ）。未審査の単位は今までどおり待つ
+            if not (cfg.get("shared") and unit in _reviewed()) and not plus_seen(unit, chain, b.get(unit) or {}):
                 report["units"].setdefault(unit, {})[chain] = "plus_waiting（審査済み。試算のプラスか依頼が 1 回出たら置く）"
                 continue
             if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:

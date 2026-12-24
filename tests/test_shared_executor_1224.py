@@ -131,3 +131,23 @@ def test_contract_behaviour_with_forge(tmp_path):
     (tmp_path / "foundry.toml").write_text('[profile.default]\nsrc = "."\ntest = "test"\nsolc = "0.8.24"\noptimizer = true\n', encoding="utf-8")
     r = subprocess.run([FORGE, "test", "--root", str(tmp_path)], capture_output=True, text=True, timeout=240)
     assert r.returncode == 0 and "9 passed; 0 failed" in r.stdout, r.stdout[-1500:] + r.stderr[-500:]
+
+
+def test_reviewed_shared_unit_deploys_without_paper_plus(tmp_path, monkeypatch):
+    """12-24 オーナー指示：審査が通った共有の単位は、paper のプラスが無くても置く。未審査（プラスだけで関門を通った単位）は依頼かプラスを待つ。"""
+    m = mod()
+    unit(tmp_path, "fb_rev")
+    unit(tmp_path, "fb_new", YAML.replace("[base]", "[celo]"))
+    sent = []
+    for k, v in {"ROOT": tmp_path, "LEDGER": tmp_path / "led.json", "REG": tmp_path / "reg.json", "SHARED_REG": tmp_path / "shared.json",
+                 "ready": lambda r: "k", "load_limits": lambda: {}, "finish": lambda r: r, "native_usd": lambda c: 1000.0,
+                 "board": lambda: {"fb_rev": {}, "fb_new": {}},
+                 "_reviewed": lambda: {m.SHARED_KEY: "sha256:" + sha(), "fb_rev": "ok"},
+                 "gate": lambda u, b: (True, [], {"chains": ["base" if u == "fb_rev" else "celo"], "src": "", "shared": "executor"}),
+                 "fees": lambda c, lim: (10 ** 9, 0, 10 ** 9),
+                 "rpc": lambda c, meth, p: hex(10 ** 5) if meth == "eth_estimateGas" else hex(10 ** 18),
+                 "send_tx": lambda c, *a: sent.append(c) or "0xh",
+                 "wait_receipt": lambda c, h: {"status": "0x1", "contractAddress": "0x" + "44" * 20}}.items():
+        monkeypatch.setattr(m, k, v)
+    rep = m.deploy(compile_fn=lambda *a: ("60", []), signer_cls=lambda k: "s")["units"]
+    assert sent == ["base"] and rep["fb_new"]["celo"].startswith("plus_waiting")
