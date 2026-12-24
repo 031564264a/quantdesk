@@ -36,6 +36,7 @@ FIXED = (
     ("Exactly exaUSDC", "base", "0x61edacb54aa8a689013682529df8914c87692e4b", "0x4914c008" + DEAD + "%064x" % 1 + "0" * 24 + "61edacb54aa8a689013682529df8914c87692e4b", "fa5cd00f"),
     ("Avalon USDa", "ethereum", "0x3f390dd6ef69f68f9877aacc086856a200808693", "0x" + keccak(text="liquidate(address)")[:4].hex() + DEAD, "e2517d3f"),
     ("Alpha Homora v2 の accrue(WAVAX)（貸し手 Iron Bank の信用枠が 1 で止まっている。通ったら清算できる位置が 29 以上）", "avalanche", "0x376d16C7dE138B01455a51dA79AD65806E9cd694", "0x" + keccak(text="accrue(address)")[:4].hex() + "0" * 24 + "b31f66aa3c1e785363f0875a1b74e27b85fd66c7", "insufficient credit limit"),
+    ("Sovryn の清算（2026-11-01 から停止中。通る・別の断りになったら、たまった借金 14 件＝残り 約 7,000 ドルが開いている）", "rsk", "0x5A0D867e0D70Fcc6Ade25C3F1B89d618b5B4Eaa7", "0x" + keccak(text="liquidate(bytes32,address,uint256)")[:4].hex() + "11d58b3fb62b8f324fe68ecc9cd04c6c1a7dfb93ea2a1558d190c9363a717a8c" + DEAD + "%064x" % 10 ** 18, "Paused"),
 )
 
 
