@@ -3,7 +3,7 @@
  "chain": "robinhood",
  "by": "scout-pc",
  "asked": "robinhood の Morpho で、LP の包みを担保にした清算（1 件 約 15 ドル、0xbadfade0…）。市場の番号・借り手・担保の中身・清算の件数を読む",
- "answered_at": "2026-12-25 01:22:06 JST",
+ "answered_at": "2026-12-25 01:36:22 JST",
  "lane": "research",
  "calls": [
   {
@@ -1030,10 +1030,11 @@
     "latest"
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
    },
-   "ms": 10408.5
+   "ms": 1907.1
   },
   {
    "method": "eth_getLogs",
@@ -1095,12 +1096,9 @@
      "toBlock": "0x868ff9b"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 44,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x867ee2c",
-   "max_calls": 300
+   "result": [],
+   "chunks": 58,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1114,8 +1112,7 @@
      "toBlock": "0x86492cb"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
      "topics": [
@@ -1134,10 +1131,8 @@
      "removed": false
     }
    ],
-   "chunks": 42,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x8635a4c",
-   "max_calls": 300
+   "chunks": 58,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1151,12 +1146,27 @@
      "toBlock": "0x86025fb"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x85bb92c",
-   "max_calls": 300
+   "result": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41",
+      "0xa9eaf47ea8e5c43ea03da7ecf02c3290fd3e70cfab1514eba226ba21cb1902a9",
+      "0x000000000000000000000000177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+      "0x00000000000000000000000062a3baaa4f0a4d35c3684f645fdf0ec09b563a7f"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000001d0e0ddbbb8d39b000000000000000000000000000000000000000000001bb565aac4332186bd80000000000000000000000000000000000000000000000004823d8bc3ca90a11200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x85f62ac",
+     "transactionHash": "0xd9026b8e5234f5e7e68040132b65152ef8288f98c9c9cc6930de4063bce9f2e5",
+     "transactionIndex": "0xa",
+     "blockHash": "0x42be9487408d9d173d687089992877080619eb360cc5cd5215034fd7b313e370",
+     "blockTimestamp": "0x0",
+     "logIndex": "0x2c",
+     "removed": false
+    }
+   ],
+   "chunks": 58,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1170,12 +1180,9 @@
      "toBlock": "0x85bb92b"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x8574c5c",
-   "max_calls": 300
+   "result": [],
+   "chunks": 58,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1237,12 +1244,9 @@
      "toBlock": "0x84a05eb"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x845991c",
-   "max_calls": 300
+   "result": [],
+   "chunks": 58,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1256,12 +1260,27 @@
      "toBlock": "0x845991b"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 46,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x844aebc",
-   "max_calls": 300
+   "result": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41",
+      "0x66306c087add8907752320b309934abcc354d21626de8115c79df49d9c214edc",
+      "0x00000000000000000000000073daa71ba3cdcb78af41d33f5c76e1d0f6f68224",
+      "0x000000000000000000000000aaa2cc267cd3747f33984a81a6f28de1d460897a"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000995a5200000000000000000000000000000000000000000000000000000921bd810e14000000000000000000000000000000000000000000000000014ed9bb8c8e1aa100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x8456c4c",
+     "transactionHash": "0x1a7e305a2d8ba9a32ff5c905b80cd9bb7a8ee55b1ed28fdea9836e9d6bb0e9a3",
+     "transactionIndex": "0x15",
+     "blockHash": "0xe92f5f25196880cbdfb8728983830195f8485d3b2d1ed1b4a6447957f5c2cff8",
+     "blockTimestamp": "0x0",
+     "logIndex": "0x112",
+     "removed": false
+    }
+   ],
+   "chunks": 58,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1275,14 +1294,11 @@
      "toBlock": "0x85f62ac"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
+   "result": [],
+   "chunks": 60,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x8521c3c",
-   "max_calls": 300
+   "partial_to_block": "0x856b01b",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   }
- ],
- "incomplete": 7,
- "busy": 1
+ ]
 }
