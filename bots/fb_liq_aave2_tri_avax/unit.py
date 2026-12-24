@@ -115,7 +115,12 @@ HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）�
 BACK_TIMEOUT = 8          # 古い側の eth_getLogs を待つ秒数。12-24 17:31：30 秒の時間切れで 1 回 45.38 秒かかり、割れそうな人を見ない時間ができた（fb_liq_aave2_eth の 12-24 の直しと同じ）
 # 前もって集めた借り手（12-23 監査：ブロック 4600000〜103871269 の Borrow のログを抜けなく読み、いま 5 ドル以上借りている 590 人。
 # 市場の借金 約 1,250,311 ドルの 100.0%。頭の 0x は省く）。この範囲は読み終わっているので、さかのぼりは要らない
-SEED_FROM, SEED_TO = 4600000, 103871269
+BACK_FAIL_MAX = 2         # 古い側の読みが続けてこの回数だめなら、しばらく休む（12-24 18:01：runs 71 のうち 70 回が 8 秒の時間切れ。幅 125 でも通らない＝幅のせいではない）
+BACK_PAUSE_SEC = 600      # 休む長さ。休み明けの 1 回もだめなら倍（上限 BACK_PAUSE_MAX）。休みの間と休み明けの試しは errors に数えず、back_paused に出す
+BACK_PAUSE_MAX = 3600
+# 12-24 18:20：SEED_TO を 103871269 → 103936268 に。公開 RPC（tools/rpc_quick.py）で 103871269〜103936268 を 2 通りに読み、
+# ログは清算 2 件（103881007 の 0x147e5429…・103923352 の 0xfb5ba494…）だけで、どちらの借り手も下の一覧に居た＝足す人は 0 人。
+SEED_FROM, SEED_TO = 4600000, 103936268
 SEED_HEX = """
 fa36b06e5198f07fc1f57b8424273c41390628e4 f84c801ee2d802c5deef39c10b4fd6fc8ea7fc84 bca62dad863d73d99fdb3aa1256207fdc792b1b2 ffce15a71779a72b5f0512401e426d68fba37905
 b58163d9148effedf4ef8517ad1d3251b1ddd837 c7ba73d86568e08a8c4f99cceefea7f9cd760732 b51a26d628892a98ad8f0033b3565863937b74bb ad0bced4330bf3632d3bdc6bba4b9d9d8b238236
@@ -723,13 +728,13 @@ def heavy_due(state):
 def apply_seed(state, known):
     """一覧を 1 回だけ入れ、読み終わっている範囲（SEED_TO まで）はさかのぼらない。"""
     n = len(SEED_HEX)
-    if state.get("seed_n") == n:
+    if state.get("seed_n") == n and state.get("seed_to") == SEED_TO:
         return
     for u in SEED_HEX.split():
         known.setdefault("0x" + u, 0)
     if 0 < SEED_FROM <= state["back_floor"] <= SEED_TO:
         state["back_floor"] = SEED_TO
-    state["seed_n"] = n
+    state["seed_n"], state["seed_to"] = n, SEED_TO
 
 
 def scan(state, head, res):
@@ -750,8 +755,19 @@ def scan(state, head, res):
     def shrink(e, where):
         k = rpc_kind(e)
         fail(res, k, where + ":" + str(e)[:120])
-        if k == "rpc_range" or (where == "logs_back" and "timed out" in str(e).lower()):
-            state["chunk"] = max(MIN_CHUNK, chunk // 2)   # 古い側の時間切れは、幅を半分にして同じ所からやり直す
+        if k == "rpc_range":       # 時間切れでは縮めない（12-24：125 まで縮めても通らず、公開 RPC は 125〜30,062 幅を 1〜2 秒で返した＝幅のせいではない）
+            state["chunk"] = max(MIN_CHUNK, chunk // 2)
+
+    def back_failed(e):
+        """古い側の読みがだめだった。続いたら休む（毎回 BACK_TIMEOUT 秒を捨ててエラーを積まない）。"""
+        n = state["back_fail"] = state.get("back_fail", 0) + 1
+        if n <= BACK_FAIL_MAX:
+            shrink(e, "logs_back")
+        elif rpc_kind(e) == "rpc_range":
+            state["chunk"] = max(MIN_CHUNK, chunk // 2)
+        if n >= BACK_FAIL_MAX:
+            state["back_pause_until"] = time.time() + min(BACK_PAUSE_MAX, BACK_PAUSE_SEC * 2 ** min(n - BACK_FAIL_MAX, 8))
+            state["back_pause_why"] = str(e)[:120]
 
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -767,7 +783,11 @@ def scan(state, head, res):
         fresh += liqs
         state["fwd"] = to + 1
     back_t = time.time()
-    for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
+    heavy = heavy_due(state)
+    left = state.get("back_pause_until", 0) - back_t
+    if left > 0 and state["back"] > state["back_floor"]:
+        heavy = False
+    for _ in range(BACK_CHUNKS if heavy else 0):
         if time.time() - back_t > HEAVY_BUDGET_SEC or len(known) - len(state.get("acct", {})) > UNREAD_MAX:
             break
         to = state["back"] - 1
@@ -777,11 +797,17 @@ def scan(state, head, res):
         try:
             b, _liqs = parse_logs(get_logs(frm, to, BACK_TIMEOUT))
         except Exception as e:  # noqa: BLE001
-            shrink(e, "logs_back")
+            back_failed(e)
             break
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
+        state["back_fail"] = 0
+        state.pop("back_pause_until", None)
+    left = state.get("back_pause_until", 0) - time.time()
+    if left > 0 and state["back"] > state["back_floor"]:
+        res["back_paused"] = {"left_sec": int(left), "fails": state.get("back_fail", 0), "left_blocks": state["back"] - state["back_floor"],
+                              "why": state.get("back_pause_why", "")}
     if len(known) > MAX_BORROWERS:
         state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
     return fresh

@@ -131,9 +131,10 @@ def test_paid_back_borrowers_are_dropped_and_scan_waits(monkeypatch):
     assert len(asked) == 2 * fwd + u.BACK_CHUNKS
 
 
-def test_back_scan_waits_short_and_halves_chunk_on_timeout(monkeypatch):
-    """古い側のログは BACK_TIMEOUT 秒だけ待ち、時間切れなら幅を半分にして同じ所からやり直す（12-24：30 秒待って 1 回 45 秒）。"""
-    waits = []
+def test_back_scan_waits_short_and_pauses_after_repeated_timeouts(monkeypatch):
+    """古い側のログは BACK_TIMEOUT 秒だけ待つ。時間切れが続いたら休み、休みの間は聞かない・errors に数えない
+    （12-24 18:01：runs 71 のうち 70 回が 8 秒の時間切れ。幅を 125 まで縮めても通らなかったので、時間切れでは幅を縮めない）。"""
+    waits, now = [], [1_000_000.0]
 
     def get_logs(a, b, timeout=30):
         waits.append((a, b, timeout))
@@ -142,17 +143,66 @@ def test_back_scan_waits_short_and_halves_chunk_on_timeout(monkeypatch):
         return []
     monkeypatch.setattr(u, "get_logs", get_logs)
     monkeypatch.setattr(u, "SEED_HEX", "")
+    monkeypatch.setattr(u.time, "time", lambda: now[0])
+    st = {"borrowers": {}}
+
+    def run():
+        waits.clear()
+        st["heavy_t"] = 0
+        res = {"fail_kind": {}, "errors": 0}
+        u.scan(st, 10 ** 6, res)
+        return res, [w for w in waits if w[2] != 30]
+    res, back = run()
+    assert len(back) == 1 and back[0][2] == u.BACK_TIMEOUT < 30          # 落ちたらその回はやめる
+    assert st.get("chunk", u.LOG_CHUNK) == u.LOG_CHUNK and st["back"] == back[0][1] + 1   # 幅も位置もそのまま
+    assert res["errors"] == 1 and "back_paused" not in res
+    for n in range(2, u.BACK_FAIL_MAX + 1):
+        res, back2 = run()
+        assert back2 == back and res["errors"] == 1
+    assert res["back_paused"]["fails"] == u.BACK_FAIL_MAX and res["back_paused"]["left_sec"] == u.BACK_PAUSE_SEC
+    assert "timed out" in res["back_paused"]["why"] and res["back_paused"]["left_blocks"] == st["back"] - st["back_floor"]
+    # 休みの間：古い側は聞かない。新しい側は今までどおり。エラーは 0
+    now[0] += 60
+    res, back3 = run()
+    assert back3 == [] and res["errors"] == 0 and res["back_paused"]["left_sec"] == u.BACK_PAUSE_SEC - 60
+    # 休み明け：1 回だけ試す。だめなら errors に数えず、倍の長さ休む
+    now[0] += u.BACK_PAUSE_SEC
+    res, back4 = run()
+    assert len(back4) == 1 and res["errors"] == 0 and res["fail_kind"] == {} and res["back_paused"]["left_sec"] == 2 * u.BACK_PAUSE_SEC
+    for _ in range(12):
+        now[0] += u.BACK_PAUSE_MAX + 1
+        res, _b = run()
+    assert res["errors"] == 0 and res["back_paused"]["left_sec"] == u.BACK_PAUSE_MAX      # 休みは上限まで
+    # 通ったら元に戻る
+    now[0] += u.BACK_PAUSE_MAX + 1
+    monkeypatch.setattr(u, "get_logs", lambda a, b, timeout=30: waits.append((a, b, timeout)) or [])
+    res, back5 = run()
+    assert len(back5) >= 1 and "back_paused" not in res and st["back_fail"] == 0 and st["back"] < back[0][1]
+
+
+def test_back_range_refusal_still_halves_chunk(monkeypatch):
+    def get_logs(a, b, timeout=30):
+        if timeout != 30:
+            raise u.RpcError({"code": -32005, "message": "query returned more than 10000 results; block range too large"})
+        return []
+    monkeypatch.setattr(u, "get_logs", get_logs)
+    monkeypatch.setattr(u, "SEED_HEX", "")
     st, res = {"borrowers": {}}, {"fail_kind": {}, "errors": 0}
     u.scan(st, 10 ** 6, res)
-    back = [w for w in waits if w[2] != 30]
-    assert len(back) == 1 and back[0][2] == u.BACK_TIMEOUT < 30          # 落ちたらその回はやめる
-    assert st["chunk"] == u.LOG_CHUNK // 2 and st["back"] == back[0][1] + 1  # 幅は半分、位置は進めない
-    waits.clear()
-    st["heavy_t"] = 0
-    u.scan(st, 10 ** 6, res)
-    back2 = [w for w in waits if w[2] != 30]
-    assert back2[0][1] == back[0][1] and back2[0][1] - back2[0][0] + 1 == u.LOG_CHUNK // 2
-    assert st["chunk"] == max(u.MIN_CHUNK, u.LOG_CHUNK // 4)
+    assert st["chunk"] == u.LOG_CHUNK // 2 and res["fail_kind"] == {"rpc_range": 1}
+
+
+def test_seed_to_bump_ends_the_back_scan_on_a_running_state(monkeypatch):
+    """SEED_TO を上げた版に入れ替わると、動いている状態（seed_n は同じ）でも back_floor が上がり、古い側を聞かなくなる。"""
+    asked = []
+    monkeypatch.setattr(u, "get_logs", lambda a, b, timeout=30: asked.append((a, b, timeout)) or [])
+    head = u.SEED_TO + 30_000
+    st = {"borrowers": {}, "fwd": head - 10, "back": u.SEED_TO - 5_000, "back_floor": 103871269, "seed_n": len(u.SEED_HEX), "chunk": 125,
+          "back_pause_until": 0}
+    res = {"fail_kind": {}, "errors": 0}
+    u.scan(st, head, res)
+    assert st["back_floor"] == u.SEED_TO and st["seed_to"] == u.SEED_TO
+    assert [a for a in asked if a[2] != 30] == [] and res["errors"] == 0 and "back_paused" not in res
 
 
 def _liq_log(blk, user, liquidator, tx="0x77", coll=A(0xC0), debt=A(0xD0)):
