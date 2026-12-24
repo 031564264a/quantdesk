@@ -3,7 +3,7 @@
  "chain": "bsc",
  "by": "scout-pc",
  "asked": "貸し借りの市場の作成の印を直近 14.0 日",
- "answered_at": "2026-12-24 09:19:34 JST",
+ "answered_at": "2026-12-24 09:51:59 JST",
  "lane": "research",
  "calls": [
   {
@@ -30,11 +30,14 @@
      "toBlock": "0x867f77a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x86699cb",
+   "failed_from_block": "0x866e7eb",
    "max_calls": 300
   },
   {
@@ -61,11 +64,30 @@
      "toBlock": "0x86699ca"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
-   "result_so_far": [],
-   "chunks": 1,
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 140872251 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [
+    {
+     "address": "0x7f53e2755eb3c43824e162f7f6f087832b9c9df6",
+     "topics": [
+      "0x04e664079117e113faa9684bc14aecb41651cbf098b14eda271248c6d0cda57c",
+      "0x000000000000000000000000d84ac26cf46c1e2d8cef5d8f913c901a1dd01283"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b236413f1a8fd4c5d5545ecaac5e64ff686afe4e0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000003ce7c921e2f78a9bca5e959acf4517501f426bfe300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x8657ed5",
+     "transactionHash": "0xc6c08568abd9317786ff21733e3a1c402c086a299a1af2f17854b9fb91878673",
+     "transactionIndex": "0x41",
+     "blockHash": "0xe770bc71adffa97790140b7208cf1eced30136ae266b027ceb88c1faade09438",
+     "blockTimestamp": "0x6b2aad1b",
+     "logIndex": "0x295",
+     "removed": false
+    }
+   ],
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x8653c1b",
+   "failed_from_block": "0x8658a3b",
    "max_calls": 300
   },
   {
@@ -92,11 +114,14 @@
      "toBlock": "0x8653c1a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 140777731 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x863de6b",
+   "failed_from_block": "0x8641903",
    "max_calls": 300
   },
   {
@@ -123,7 +148,10 @@
      "toBlock": "0x863de6a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -154,7 +182,10 @@
      "toBlock": "0x86280ba"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 140588191 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -185,7 +216,10 @@
      "toBlock": "0x861230a"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -250,7 +284,10 @@
      "toBlock": "0x85e67aa"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 140317131 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -281,7 +318,10 @@
      "toBlock": "0x85d09fa"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 140225611 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -312,7 +352,10 @@
      "toBlock": "0x85bac4a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 140137091 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -343,7 +386,10 @@
      "toBlock": "0x85a4e9a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -374,7 +420,10 @@
      "toBlock": "0x858f0ea"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -405,7 +454,10 @@
      "toBlock": "0x857933a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32000,
+    "message": "header not found"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -436,7 +488,10 @@
      "toBlock": "0x856358a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -467,7 +522,10 @@
      "toBlock": "0x854d7da"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 139688491 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -498,7 +556,10 @@
      "toBlock": "0x8537a2a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 139598971 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -529,7 +590,10 @@
      "toBlock": "0x8521c7a"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -560,7 +624,10 @@
      "toBlock": "0x850beca"
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 139419931 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -591,7 +658,10 @@
      "toBlock": "0x84f611a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 139331411 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -622,7 +692,10 @@
      "toBlock": "0x84e036a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32000,
+    "message": "header not found"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -653,7 +726,10 @@
      "toBlock": "0x84ca5ba"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -684,7 +760,10 @@
      "toBlock": "0x84b480a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -715,7 +794,10 @@
      "toBlock": "0x849ea5a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -746,7 +828,10 @@
      "toBlock": "0x8488caa"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 138882811 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -777,7 +862,10 @@
      "toBlock": "0x8472efa"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 138793291 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -808,7 +896,10 @@
      "toBlock": "0x845d14a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 138703771 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -839,7 +930,10 @@
      "toBlock": "0x844739a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -870,7 +964,10 @@
      "toBlock": "0x84315ea"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -901,7 +998,10 @@
      "toBlock": "0x841b83a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -932,14 +1032,15 @@
      "toBlock": "0x8405a8a"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x83efcdb",
    "max_calls": 300
   }
- ],
- "relay_down": 29,
- "incomplete": 29
+ ]
 }
