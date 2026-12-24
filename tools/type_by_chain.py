@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FAMILIES = {
     "Aave v3 型の清算": (["Aave V3"], ["aave3", "aavefork", "aave_", "hyperlend", "lendle", "zerolend", "radiant", "seamless", "spark"]),
     "Aave v2 型の清算": (["Aave V2"], ["aave2", "aavefork", "radiant", "geist", "granary"]),
-    "Compound v2 型の清算": (["Compound V2", "Venus Core Pool"], ["comp2", "venus", "moonwell", "benqi", "sumer", "sonne", "layerbank", "mendi"]),
+    "Compound v2 型の清算": (["Compound V2", "Venus Core Pool"], ["comp2", "capyfi", "venus", "moonwell", "benqi", "sumer", "sonne", "layerbank", "mendi"]),
     "Compound v3（Comet）の清算・買い取り": (["Compound V3"], ["comet", "comp3"]),
     "Morpho の清算": (["Morpho Blue"], ["morpho"]),
     "Euler v2 の清算": (["Euler V2"], ["euler"]),
@@ -37,7 +37,7 @@ FAMILIES = {
 # プロトコルの名前そのものの語。単位の名前にこの語だけが当たるときは、同じ名前のプロトコルの行にだけ数える
 # （12-25 meta：fb_liq_venus_arb が Arbitrum の Compound v2 型の全部の行、fb_keeper_stabilize_avax が Avalanche の Liquity 型の全部の行を「単位あり」にしていた）
 NAMED = {"hyperlend", "lendle", "zerolend", "radiant", "seamless", "spark", "geist", "granary", "venus", "moonwell", "benqi", "sumer", "sonne",
-         "layerbank", "mendi", "liquidloans", "powercity", "nerite", "felix", "quill", "stabilize", "enosys"}
+         "capyfi", "layerbank", "mendi", "liquidloans", "powercity", "nerite", "felix", "quill", "stabilize", "enosys"}
 # 1 本で複数のチェーンを見る単位（名前にチェーンの語が無い）が見ているチェーン。単位の CHAINS・BLOCK_SEC を写した（12-24）
 MULTI = {"keeper_paper_beefy": "arb base op poly sonic linea avax mantle scroll zksync gnosis bsc metis", "fb_keeper_ripcord": "eth base arb",
          "keeper_paper_aura": "arb base op poly gnosis avax"}
@@ -140,6 +140,7 @@ def main():
         P = json.loads(urllib.request.urlopen(req, timeout=120).read())
     name = {str(p.get("id")): p["name"] for p in P}
     U = units()
+    off = {u for u, x in U if x}
     cov = ROOT / "notes" / "coverage"
     files = [f for f in (*sorted((cov / "skip").glob("*.md")), cov / "type_by_chain_skip.md") if f.exists()]
     skips = skipped("\n".join(f.read_text(encoding="utf-8") for f in files), {c for p in P for c in p.get("chains") or []})
@@ -148,7 +149,7 @@ def main():
              "出どころは DefiLlama の公開の一覧（本家とフォーク）。金額は借入の残高（無ければ預かり）で、**推定の目安**。「単位」は bots/ の名前に型の語とチェーンの語が両方あるかの粗い突き合わせ。",
              "「見た」＝単位は無いが、type_by_chain_skip.md に理由を書いた行（取り直さない。理由が古くなったら読み直す）。",
              "稼ぎ手は「単位 無し」の行を、金額の大きい順に 1 行ずつ埋める（同じプロトコルの別のチェーンは同じ unit.py の設定を変えるだけで足りることが多い）。", ""]
-    total = gaps = looked = 0
+    total = gaps = looked = stopped = 0
     for fam, (roots, words) in FAMILIES.items():
         rows = []
         for p in P:
@@ -165,7 +166,7 @@ def main():
                 c = CHAIN.get(ch.lower(), ch.lower().replace(" ", ""))
                 slug = re.sub(r"[^a-z0-9]", "", p["name"].lower().split(" ")[0])
                 fit = [w for w in words if w not in NAMED or w in norm(p["name"])] + [slug]
-                have = [u for u, off in U if any(w in u for w in fit) and re.search(rf"_({'|'.join(sorted({c, ch.lower().replace(' ', '')} | LONG.get(c, set())))})(_|$)", u) or multi_has(u, c, ch)]
+                have = [u for u, off in U if any(w in u for w in fit) and (re.search(rf"_({'|'.join(sorted({c, ch.lower().replace(' ', '')} | LONG.get(c, set())))})(_|$)", u) or multi_has(u, c, ch))]
                 have.sort(key=lambda u: words[0] not in u)      # 型の名前（aave3 など）が入る単位を先に出す（表は 3 つまで）
                 exact = [u for u in have if slug and slug in u]
                 rows.append((usd, p["name"], ch, c, exact or have, bool(ct.get(f"{ch}-borrowed"))))
@@ -176,9 +177,11 @@ def main():
             old = None if have else seen(skips, fam, pn, ch)
             looked += bool(old)
             gaps += not have and not old
-            lines.append(f"| {pn} | {ch} | {usd:,.0f}{'' if borrowed else '（預かり）'} | {'、'.join(have[:3]) if have else f'見た（{old[0]} {old[1]}）' if old else '**無し**'} |")
+            dead = bool(have) and all(u in off for u in have)      # 止めた単位しか無い（12-25：Ethereum の Compound v2 型 約 20 行が、12-18 に止めた 1 本で「単位あり」に見えていた）
+            stopped += dead
+            lines.append(f"| {pn} | {ch} | {usd:,.0f}{'' if borrowed else '（預かり）'} | {('止めた単位だけ：' if dead else '') + '、'.join(sorted(have, key=lambda u: u in off)[:3]) if have else f'見た（{old[0]} {old[1]}）' if old else '**無し**'} |")
         lines.append("")
-    lines.insert(6, f"合計 {total} 行、うち単位が無くまだ見ていないのは **{gaps} 行**（見て作らないと決めた・保留は {looked} 行）。")
+    lines.insert(6, f"合計 {total} 行、うち単位が無くまだ見ていないのは **{gaps} 行**（見て作らないと決めた・保留は {looked} 行）。ほかに、止めた単位しか無い行が {stopped} 行（止めた理由が今も正しいかを、大きい順に読み直す）。")
     out = ROOT / "notes" / "coverage" / "type_by_chain.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

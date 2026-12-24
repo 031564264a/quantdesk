@@ -80,3 +80,37 @@ def test_short_chain_names_of_units(tmp_path, monkeypatch):
     for u in ("fb_liq_comp2_filda_esc", "fb_liq_comp2_filda_btt", "fb_liq_comp2_wanlend_wan"):
         assert (ROOT / "bots" / u / "unit.py").exists()
     assert [m.CHAIN[c] for c in ("elastos", "bittorrent", "wanchain")] == ["esc", "btt", "wan"]
+
+
+def test_multi_unit_of_another_type_is_not_counted(tmp_path, monkeypatch):
+    """12-25：_multi の単位は、型の語が名前に合う時だけ数える（前は、別の型の _multi がチェーン名だけで「単位あり」になり、無しの行が 0 に見えた）。"""
+    m = mod()
+    for u in ("fb_auction_comet_multi", "fb_liq_euler_multi"):
+        (tmp_path / "bots" / u).mkdir(parents=True)
+        (tmp_path / "bots" / u / "unit.py").write_text('C = {"ethereum": 1}', encoding="utf-8")
+    monkeypatch.setattr(m, "ROOT", tmp_path)
+    p = tmp_path / "p.json"
+    p.write_text(json.dumps([{"id": i, "name": n, "chains": ["Ethereum"], "chainTvls": {"Ethereum": 5000}} for i, n in ((1, "Reserve Protocol"), (2, "Euler V2"))]), encoding="utf-8")
+    monkeypatch.setattr(m.sys, "argv", ["x", str(p)])
+    m.main()
+    t = (tmp_path / "notes" / "coverage" / "type_by_chain.md").read_text(encoding="utf-8")
+    assert re.search(r"Reserve Protocol \| Ethereum .*無し", t) and re.search(r"Euler V2 \| Ethereum .*fb_liq_euler_multi", t)
+    assert "まだ見ていないのは **1 行**" in t
+
+
+def test_rows_with_only_stopped_units_are_marked(tmp_path, monkeypatch):
+    """12-25：止めた単位しか無い行は「止めた単位だけ」と出る。動いている単位が 1 本でもあれば出ない。"""
+    m = mod()
+    for u, stop in (("fb_liq_comp2_a_eth", 1), ("fb_liq_comp2_a_base", 1), ("fb_liq_comp2_b_base", 0)):
+        (tmp_path / "bots" / u).mkdir(parents=True)
+        (tmp_path / "bots" / u / "unit.py").write_text("", encoding="utf-8")
+        if stop:
+            (tmp_path / "bots" / u / "DISABLED").write_text("x", encoding="utf-8")
+    monkeypatch.setattr(m, "ROOT", tmp_path)
+    p = tmp_path / "p.json"
+    p.write_text(json.dumps([{"id": 1, "name": "Compound V2", "chains": ["Ethereum", "Base"], "chainTvls": {"Ethereum": 5000, "Base": 5000}}]), encoding="utf-8")
+    monkeypatch.setattr(m.sys, "argv", ["x", str(p)])
+    m.main()
+    t = (tmp_path / "notes" / "coverage" / "type_by_chain.md").read_text(encoding="utf-8")
+    assert "| Ethereum | 5,000（預かり） | 止めた単位だけ：fb_liq_comp2_a_eth |" in t and "| Base | 5,000（預かり） | fb_liq_comp2_b_base、fb_liq_comp2_a_base |" in t
+    assert "止めた単位しか無い行が 1 行" in t

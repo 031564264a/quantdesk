@@ -1,0 +1,21 @@
+name: fb_liq_capyfi_eth
+author: earner/opus-5.6
+type: liquidation            # CapyFi（Compound v2 型）の清算。USDC を借りる → wARS を買う → 返済 → 担保を引き出す → 売る → 返す を 1 取引
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し
+labels: {type: 清算, continuity: "ペソの値動きと利息で割れる", counterpart: active, competition: "割れた次のブロックで大手 2 者", capital: フラッシュ}
+earner_evidence: >
+  契約 0x255f5640c45edd611db6145a7638ad15e845be6b、取引 0x164389e0c7814bdadbe439949d710d7b3df0037937ebe48122ca48801bd9fa75（ブロック 26,695,468、+0.01107 WETH、ガス 0.00009 ETH）。
+  契約 0xcb794305595cd1e91eaf3c375f3a35d45af0109d、取引 0xd8283d083cff3d1a4218f031b1803b1d2e3c421063d56a1503c5c30739ba65f3・0x6b91dfd6447ed6bdb847073755793adbeffb16de4995416d863c5849c1029b57。
+expectation:
+  expected: "1 件 数ドル〜20 ドル、14 日に 6 件（残りが大きいのは 1 件）。過去の 1 件の再現で +16.75 USDC（ガスの前、未実現）"
+  good_signs: ["shortfall_accounts が 1 以上の回に sim_positive_step が出る", "stale_short が出る"]
+  bad_signs: ["last_takes に清算が出たのに race_lost", "errors が毎回"]
+  waiting_for: "ペソの値上がりと利息。最後に起きたのはブロック 26,696,368（2026-12-24）"
+  compare: ["race_cum", "last_takes", "stale_short"]
