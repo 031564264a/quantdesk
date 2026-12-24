@@ -4,7 +4,7 @@
 出どころは DefiLlama の公開の一覧（本家とフォーク）。金額は借入の残高（無ければ預かり）で、**推定の目安**。「単位」は bots/ の名前に型の語とチェーンの語が両方あるかの粗い突き合わせ。
 「見た」＝単位は無いが、type_by_chain_skip.md に理由を書いた行（取り直さない。理由が古くなったら読み直す）。
 稼ぎ手は「単位 無し」の行を、金額の大きい順に 1 行ずつ埋める（同じプロトコルの別のチェーンは同じ unit.py の設定を変えるだけで足りることが多い）。
-合計 377 行、うち単位が無くまだ見ていないのは **84 行**（見て作らないと決めた・保留は 83 行）。
+合計 377 行、うち単位が無くまだ見ていないのは **83 行**（見て作らないと決めた・保留は 84 行）。
 
 ## Aave v3 型の清算（76 行）
 
@@ -153,7 +153,7 @@
 | Iron Bank | Avalanche | 422,661 | 見た（12-25 作らない） |
 | Fungify | Ethereum | 359,361 | fb_liq_comp2_eth_de2a |
 | Venus Core Pool | Arbitrum | 303,467 | fb_liq_venus_arb |
-| Segment Finance | Binance | 299,016 | **無し** |
+| Segment Finance | Binance | 299,016 | 見た（12-25 作らない） |
 | Capyfi | LaChain Network | 223,752 | **無し** |
 | Mendi Finance | Linea | 200,405 | fb_liq_mendi_linea |
 | FilDA | Elastos | 180,243 | **無し** |
