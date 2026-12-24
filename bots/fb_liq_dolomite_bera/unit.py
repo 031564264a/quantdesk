@@ -50,6 +50,9 @@ E18, E36 = 10 ** 18, 10 ** 36
 MIN_NET_USD = 0.05
 MIN_DEBT_USD = 5.0
 HOT_RATIO, WARM_SEC, HOT_MAX = 1.5, 120, 100
+# 12-24（1 分 約 371 回で Berachain の大半だった）：毎ブロック試すのはこの比より低い口座だけ。上の口座は 1 回（約 20 秒）の最初のブロックだけ。
+# 割れるのは約 1.15 から。1.25 から割れるには 2 分の読み直しの間に約 8% 動く必要がある
+EACH_RATIO = 1.25
 GRID, TOP_K, MAX_HELD_USD = 16, 5, 40_000.0                # 返す量を GRID 等分し、上位 TOP_K の売り場に配る。1 回に試す担保の上限（ドル）
 SHRINK, FINE = 8, 4                                        # 最良の量が FINE 目盛り以下なら、そのまわり（1 目盛りなら 1/SHRINK）を細かくしてもう 1 回
 RAKE = 0.9                                                 # 清算の割引のうち、手元に来る分（証拠の取引では 1 割が手数料）。見積もりだけに使い、決めるのは試しの実行
@@ -468,9 +471,10 @@ def warm(state, res):
             lows.append((v[0] / v[1], k, v[1]))
     lows.sort()
     picked = [split(k) for _, k, _ in lows[:HOT_MAX]]
+    ratio = {k: round(r, 4) for r, k, _ in lows[:HOT_MAX]}
     pos = positions(picked)
     px = prices([m for p in pos for m, *_ in p])
-    state["hot"] = [[list(a), o, h, d] for a, p in zip(picked, pos) for o, h, d in pick_pairs(p, px)]
+    state["hot"] = [[list(a), o, h, d, ratio[a[0] + ":" + a[1]]] for a, p in zip(picked, pos) for o, h, d in pick_pairs(p, px)]
     state["warm_t"] = now
     res.update({"debt_usd": round(total), "borrowers": sum(1 for t in state["accts"].values() if t <= now), "low": len(lows),
                 "nearest": [{"account": k[:10], "ratio": round(r, 4), "debt_usd": round(d, 1)} for r, k, d in lows[:4]]})
@@ -520,14 +524,22 @@ def study(state, res, head, eth_usd):
 
 # ---------- 1 回 ----------
 
-def once(state, res, head):
-    """1 ブロック分：近い口座を全部試し、清算できるものを本番と同じ形で動かす。"""
+def due_now(hot, live, full):
+    """このブロックで試す組。full（回の最初のブロック）は全部、ほかは割れそうな口座と、いま割れている口座（live）だけ。"""
+    return [(tuple(r[0]), r[1], r[2], r[3]) for r in hot
+            if full or len(r) < 5 or r[4] < EACH_RATIO or r[0][0] + ":" + r[0][1] in live]
+
+
+def once(state, res, head, full=True):
+    """1 ブロック分：近い口座を試し、清算できるものを本番と同じ形で動かす。"""
     t0 = time.time()
-    hot = [(tuple(a), o, h, d) for a, o, h, d in state.get("hot", [])]
+    live = {e["key"] for e in state.get("episodes", []) if "gone_block" not in e} | set(state.get("open_keys", []))
+    hot = due_now(state.get("hot", []), live, full)
     ask_gas = GAS_POOL.submit(rpc, "eth_gasPrice", [])
     opens, barred = probe(hot) if hot else ([], 0)
     eps = state.setdefault("episodes", [])
     now = {a[0] + ":" + a[1] for a, *_ in opens}
+    state["open_keys"] = sorted(now)
     for e in eps:
         if "gone_block" not in e and e["key"] not in now:
             e["gone_block"] = head
@@ -580,7 +592,8 @@ def _step(state, res):
         warm(state, res)
         state["last_warm"] = {k: res[k] for k in ("debt_usd", "borrowers", "low", "nearest")}
     while True:
-        once(state, res, head)
+        once(state, res, head, full=res["looks"] == 0)
+        res["probed"] = res.get("probed", 0) + res["hot"]        # この回で試した組の数（前は hot × looks）
         res["looks"] += 1
         if res.get("intents"):
             break                                          # 依頼が出たら、すぐ送る係に渡す

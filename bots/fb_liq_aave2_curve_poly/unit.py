@@ -559,6 +559,7 @@ REST_PER_RUN = 90         # それ以外は 1 回にこの人数ずつ順番に�
 VERY_NEAR_HF = 103 * 10 ** 16   # これ以下は毎回、これより上で NEAR_HF 以下は順番読みと同じ回だけ（12-23：498 人を毎回読んで 13.57 秒かかっていた）
 PRICE_IDLE_SEC = 60       # 試す人がいない回に、値段とガス価格を読む間隔（12-23 P179）
 REST_EVERY_SEC = 20       # 12-23：順番読みは 20 秒に 1 回（前は毎回で、口座の読みに 1 回 10.05 秒かかっていた）。ほかの回は割れそうな人だけ
+CONF_CHUNK = 120           # 借り手の設定（getUserConfiguration）のまとめ読みの人数。口座の読みよりずっと軽い（300 人 1 回でも読めた）
 HF_CAP = 10 ** 20         # 借入なしの健全度（2^256−1）は state に入れない
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
 MAX_ROUTES = 6
@@ -1039,6 +1040,23 @@ def read_accts(users):
     return res
 
 
+def fits(conf, reserves):
+    """借り手の設定（1 語）→ この単位が清算できる形か：担保に WBTC か WETH、借入に USDC.e・USDT・DAI があるか。資産の番号が読めていなければ True（読み続ける）。"""
+    ids = {a.lower(): r.get("id") for a, r in reserves.items()}
+    coll, debt = [ids.get(a) for a in COLLS], [ids.get(a) for a in OUTS]
+    if None in coll or None in debt:
+        return True
+    return any(conf >> (2 * i + 1) & 1 for i in coll) and any(conf >> (2 * i) & 1 for i in debt)
+
+
+def read_fit(state, users):
+    """state["fit"][借り手] = 1（清算できる形）か 0。読めなかった人は入れない（今までどおり毎回読む側に残る）。"""
+    fit = state.setdefault("fit", {})
+    for b, (ok, ret) in zip(users, multicall([(POOL, S_USERCONF + addr_word(b)) for b in users], CONF_CHUNK, ACCT_GAS)):
+        if ok and len(ret) >= 32:
+            fit[b] = int(fits(word_int(ret), state.get("reserves") or {}))
+
+
 def unhealthy(state):
     """getUserAccountData で healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。"""
     bs = list(state.get("borrowers", {}))
@@ -1050,6 +1068,12 @@ def unhealthy(state):
     bu = state.get("base_usd") or 0.0
     min_debt = int(state.get("unit", 0) * MIN_DEBT_USD * 0.5 / bu) if bu > 0 else 1
     near = [b for b in bs if b in hfm and hfm[b][0] >= max(1, min_debt) and hfm[b][1] <= NEAR_HF and skip.get(b, 0) <= now]
+    # 12-24（P179）：毎回読むのは、この単位が清算できる形の人だけ。いまの借り手 1,814 人で数えると、near 524 人のうち 71 人だった。
+    # ほかの人は順番読みに残し、そのとき設定も読み直す（あとから WETH を預けた人は一巡で戻る）
+    fit = state.setdefault("fit", {})
+    n_all = len(near)
+    unknown = [b for b in near if b not in fit][:REST_PER_RUN]
+    near = [b for b in near if fit.get(b, 1)]
     near_set = set(near)
     rest = [b for b in bs if b not in near_set and skip.get(b, 0) <= now]
     cur = state.get("rest_cur", 0)
@@ -1070,6 +1094,12 @@ def unhealthy(state):
     for b, (ok, ret) in zip(read, res):
         if ok and len(ret) >= 192:
             hfm[b] = [word_int(ret, 1), min(word_int(ret, 5), HF_CAP)]
+    ask = list(dict.fromkeys(unknown + [b for b in fresh + part if b in hfm and hfm[b][0] > 0]))
+    if ask:
+        try:
+            read_fit(state, ask)
+        except Exception as e:  # noqa: BLE001  読めなくても健全度の見張りは止めない（形が分からない人は毎回読む側のまま）
+            state["fit_err"] = str(e)[:120]
     if len(bs) > PRUNE_OVER:      # 人が増えたら、返し終わった人を外す（また借りれば新しい側のログで戻る）
         for b in [b for b, v in hfm.items() if v[0] == 0 and b not in SEEDS]:
             hfm.pop(b)
@@ -1079,7 +1109,9 @@ def unhealthy(state):
         keep = set(bs)
         for b in [b for b in hfm if b not in keep]:
             hfm.pop(b)
-    state["read_stats"] = {"near": n_near, "read_near": len(near), "rest": len(part), "known": len(hfm), "rest_cur": state["rest_cur"],
+    for b in [b for b in fit if b not in hfm]:
+        fit.pop(b)
+    state["read_stats"] = {"near": n_near, "near_all": n_all, "fit_known": len(fit), "fit_yes": sum(fit.values()), "read_near": len(near), "rest": len(part), "known": len(hfm), "rest_cur": state["rest_cur"],
                            "near_dust": sum(1 for b in bs if b in hfm and 0 < hfm[b][0] < min_debt and hfm[b][1] <= NEAR_HF)}
     unit = state.get("unit") or 1
     state["read_stats"]["debt_total_base"] = round(sum(hfm[b][0] for b in bs if b in hfm) / unit, 4)      # 基準通貨（v2 の Polygon は ETH）
@@ -1438,7 +1470,8 @@ _AT = {"t": None}            # eth_call を、この時刻に進めて読む（N
 def early_near(state):
     """健全度が 1 のすぐ上の人（近い順）。もう割れている人（不良債権など）は、いつもの道に任せる。"""
     least = EARLY_MIN_USD / (state.get("base_usd") or 1e9) * (state.get("unit") or 1)
-    return [b for _, b in sorted((v[1], b) for b, v in state.get("hf", {}).items() if v[0] >= least and 1e18 <= v[1] < EARLY_HF * 1e18)]
+    return [b for _, b in sorted((v[1], b) for b, v in state.get("hf", {}).items() if v[0] >= least and 1e18 <= v[1] < EARLY_HF * 1e18
+                                and state.get("fit", {}).get(b, 1))]
 
 
 def early_hf(users):
