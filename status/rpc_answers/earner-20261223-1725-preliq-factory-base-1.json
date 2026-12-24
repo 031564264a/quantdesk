@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 03:36:22 JST",
+ "answered_at": "2026-12-25 04:17:01 JST",
  "lane": "research",
  "calls": [
   {
@@ -1424,9 +1424,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2869b41",
+   "failed_from_block": "0x286d5d9",
    "max_calls": 300
   },
   {
@@ -1441,11 +1441,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 15,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x28821e1",
+   "failed_from_block": "0x2893351",
    "max_calls": 300
   },
   {
@@ -1460,11 +1460,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x289bc09",
+   "failed_from_block": "0x289e319",
    "max_calls": 300
   },
   {
@@ -2043,11 +2046,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 45457025 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 17,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2b4d731",
+   "failed_from_block": "0x2b59a81",
    "max_calls": 300
   },
   {
@@ -2270,11 +2276,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 46543001 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 14,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2c52ae1",
+   "failed_from_block": "0x2c628c9",
    "max_calls": 300
   },
   {
@@ -2658,5 +2667,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 37
+ "incomplete": 33,
+ "busy": 1
 }
