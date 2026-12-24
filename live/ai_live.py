@@ -1167,7 +1167,8 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                 if not npx:
                     report["units"].setdefault(unit, {})[chain] = "price_unknown（ガス代の通貨の値段が分からない）"
                     continue
-                tried = f"{unit}@{chain}:{hashlib.sha256(code.encode()).hexdigest()[:12]}"
+                # 12-24 meta（P211）：共有の契約は、どの単位から置いても同じ 1 つ。単位の名前で覚えると、失敗した後に次の共有の単位がまた出す
+                tried = f"{SHARED_KEY if cfg.get('shared') else unit}@{chain}:{hashlib.sha256(code.encode()).hexdigest()[:12]}"
                 if tried in today.setdefault("deploy_failed", []):      # 失敗した同じ契約を同期のたびに出し直して残高を使い切らない
                     report["units"].setdefault(unit, {})[chain] = "deploy_failed（同じ契約は今日はもう出さない）"
                     continue

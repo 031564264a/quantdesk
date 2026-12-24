@@ -22,7 +22,19 @@ FAMILIES = {
     "Liquity 型の償還・清算": (["Liquity V1", "Liquity V2"], ["redeem", "liquity", "trove", "bold"]),
     "Dolomite の清算": (["Dolomite"], ["dolomite"]),
     "Fluid の清算": (["Fluid Lending"], ["fluid"]),
+    # 12-24 meta（P212）：表が清算の型だけだと、埋めるほど清算に偏る。いま動いている清算以外の型も同じ表に載せる
+    "金庫の harvest の報酬（Beefy 型）": (["Beefy"], ["beefy"]),
+    "ロックの期限切れの追い出し・報酬の回収（Convex 型）": (["Convex Finance"], ["convex", "vlcvx"]),
+    "報酬の回収（Aura 型）": (["Aura"], ["aura"]),
+    "指数の組み替えの競売（Reserve の Folio）": (["Reserve Protocol"], ["folio"]),
+    "指数の緊急の巻き戻しの報酬（Index Coop の ripcord）": (["Index Coop"], ["ripcord"]),
+    "担保の競売（RAI・HAI 型）": (["Reflexer", "Lets Get HAI"], ["auction_hai"]),
+    "清算の競売の始めと終わりの報酬（Arcadia）": (["Arcadia V2"], ["arcadia"]),
+    "為替プールの補充（Mento v3）": (["Mento V3"], ["mento"]),
 }
+# 1 本で複数のチェーンを見る単位（名前にチェーンの語が無い）が見ているチェーン。単位の CHAINS・BLOCK_SEC を写した（12-24）
+MULTI = {"keeper_paper_beefy": "arb base op poly sonic linea avax mantle scroll zksync gnosis bsc metis", "fb_keeper_ripcord": "eth base arb",
+         "keeper_paper_aura": "arb base op poly gnosis avax"}
 CHAIN = {"binance": "bsc", "zksync era": "zksync", "xdai": "gnosis", "gnosis": "gnosis", "hyperliquid l1": "hyperevm", "avalanche": "avax",
          "arbitrum": "arb", "optimism": "op", "polygon": "poly", "ethereum": "eth", "berachain": "bera", "plume mainnet": "plume",
          "x layer": "xlayer", "world chain": "world", "polygon zkevm": "zkevm", "robinhood chain": "robinhood", "klaytn": "kaia", "op_bnb": "opbnb"}
@@ -36,6 +48,7 @@ def units():
     for d in sorted((ROOT / "bots").glob("*")):
         if (d / "unit.py").exists():
             out.append((d.name, (d / "DISABLED").exists()))
+            out += [(f"{d.name}_{c}", (d / "DISABLED").exists()) for c in MULTI.get(d.name, "").split()]
     # 本番の清算 bot（単位ではない）が見ている所
     out += [("live:liq_flash_l2_aave3_poly", False), ("live:liq_flash_l2_aave3_arb", False), ("live:liq_flash_l2_aave3_base", False),
             ("live:liq_morpho_base", False)]
