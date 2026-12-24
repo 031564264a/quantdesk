@@ -8,10 +8,6 @@ earner.md の優先順 0e：型 × チェーンの表の「HypurrFi Pooled｜Hyp
 うまくいっている印：reserves が 19、accounts_known が増え、hot・nearest・debt_total_usd が出る。清算が出た日に sim_positive_step が 1 以上。
 だめな印：fail_kind に market_config_bad・rpc_range・rpc_denied が毎回。割れた人が居るのに sim_revert_route・sim_revert_swap だけ。race_cum が lost_race だけ。
 待っている出来事：UETH・UBTC・HYPE の値下がり。最後に見えた清算：2026-12-08 23:20 UTC ごろ、ブロック 53,390,042（53,500,000〜54,711,008 は未確認＝依頼 builder-fable-pc-20261225-0150-hypurrfi-liqs の答え待ち。直近 54,711,008〜54,771,008 は 0 件）。次は値下がりの日。一度きり：いいえ。
-  （12-25 04:50 追記、earner-fable-pc）名指しできる出来事：借り手 0xc26b06d76bed92eedc596523bde1f85eb19d9901（E-Mode 1＝担保の割合 95%・報奨 3%。担保 71.56 WHYPE、借入 44.67 wstHYPE＋21.52 WHYPE＝4,172 ドル）の
-  健全度は、wstHYPE の利回りと利息で 7 日に 1.0008433（ブロック 54,180,200）→ 1.0004789（54,782,000）とまっすぐ下がっている。このままなら 1 を割るのはブロック 約 5,557 万（2027-01-03 05 時 JST ごろ）。
-  割れた時の見込み：WHYPE の借入を WHYPE の担保で清算すれば売り場を通らず、返済の 3%（半分なら 約 20 ドル、全部なら 約 40 ドル。プロトコルの取り分は未確認）。成績の nearest の cross_in_sec が残りの秒。
-  12-25 04:50 の変更：best_of が 2 番目の借入（同じ資産の担保があれば売らない組）も試算する／nearest に cross_in_sec を出す。前：この借り手で試す組は wstHYPE だけ（売り場 1 段）→ 後：WHYPE どうしも試す。
 
 まねた相手（この Pool の LiquidationCall のログ 53,000,000〜53,500,000 と受領書を 12-25 01:40 ごろ公開ノードで読んだ）：
   契約 0x680f9ff92cb601d8cfd840d0ccff5d28e492fab7（送り主 0x1fe28f35efcbd751ae6bea1e1be677eafee0f686、関数 0x56d04439。8 件・返済 約 1,531 ドル＝金額で 1 位）
@@ -131,9 +127,6 @@ PROBE = (1, 20)            # 道を比べるときの大きさ
 PROBE2 = (1, 160)
 TOP_ROUTES = 2
 MIN_DEBT_USD = 0.5        # これ未満の借入は塵として試算しない（相手の例は返済 2〜9.4 ドルで +0.02〜0.40 ドル）
-SECOND_DEBT_MIN_SHARE = 0.1   # 2 番目の借入が、いちばん大きい借入の 1 割以上なら試算する（12-25）
-SAME_ASSET_MIN_COVER = 0.5    # 2 番目の借入と同じ資産の担保が、その借入の半分以上あれば、売らない組を先に選ぶ（清算は 1 回に借入の半分まで）
-CROSS_KEEP_SEC = 7 * 86400    # 割れる時刻の見積もり：いちばん古い読みを持っておく長さ
 HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
 # 前もって入れた借り手：12-04〜12-08 に清算された 91 人（頭の 0x は省く。うち 89 人を 12-25 01:45 に読むと、借金が残っていたのは 79 人・合計 約 2,301 ドル）。ほかは単位が自分でさかのぼる。SEED_FROM〜SEED_TO は「読み終わっている範囲」で、0 は「無し」
 SEED_FROM, SEED_TO = 0, 0
@@ -399,20 +392,16 @@ def net_usd(profit_usd, gas, gas_price_wei, native_usd):
     return cost, profit_usd - cost
 
 
-def pick_pair(positions, prices, unit, base_usd, exclude=None, skip_debt=None):
+def pick_pair(positions, prices, unit, base_usd, exclude=None):
     """借り手の建玉から（担保の資産, 借入の資産, 借入の量）を選ぶ。借入はドルで最大、担保はドルで最大。
-    positions：[{"asset", "dec", "coll", "debt"}]
-    skip_debt を渡すと、その資産を除いた借入から選ぶ（2 番目の借入）。このときは、借入と同じ資産の担保があればそれを先に選ぶ（売らずに済む）。"""
+    positions：[{"asset", "dec", "coll", "debt"}]"""
     val = lambda p, k: value_usd(p[k], p["dec"], prices.get(p["asset"], 0), unit, base_usd)  # noqa: E731
-    debts = [p for p in positions if p["debt"] > 0 and prices.get(p["asset"], 0) > 0 and p["asset"] != skip_debt]
+    debts = [p for p in positions if p["debt"] > 0 and prices.get(p["asset"], 0) > 0]
     colls = [p for p in positions if p["coll"] > 0 and prices.get(p["asset"], 0) > 0 and p["asset"] != exclude]
     if not debts or not colls:
         return None
     d = max(debts, key=lambda p: val(p, "debt"))
     c = max(colls, key=lambda p: val(p, "coll"))
-    if skip_debt is not None:
-        same = [p for p in colls if p["asset"] == d["asset"] and val(p, "coll") >= val(d, "debt") * SAME_ASSET_MIN_COVER]
-        c = same[0] if same else c
     return {"coll": c["asset"], "debt": d["asset"], "amount": d["debt"], "debt_dec": d["dec"],
             "debt_usd": round(val(d, "debt"), 6), "coll_usd": round(val(c, "coll"), 6)}
 
@@ -750,24 +739,9 @@ def unhealthy(state, res):
     live = {b: v for b, v in seen.items() if v}
     near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
     res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
-                "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2), **cross_eta(state, b, h, time.time())} for h, b in near]})
-    state["hf_first"] = {b: v for b, v in state.get("hf_first", {}).items() if b in {x for _, x in near}}
+                "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
     fresh = set(hot) | set(todo)
     return sorted(((b, v[0], int(v[1] * 1e18)) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
-
-
-def cross_eta(state, user, hf, now):
-    """健全度が利息や預かり証の利回りでゆっくり下がる人の、1 を割る見込みの時刻（12-25。0xc26b06d7… は 7 日で 1.00084 → 1.00048 とまっすぐ下がっていた）。
-    最初に読んだ値（CROSS_KEEP_SEC より古くなったら取り直す）と今の値を結んだ線で見積もる。上がっている・読みが 10 分未満なら何も返さない。"""
-    first = state.setdefault("hf_first", {})
-    f = first.get(user)
-    if not f or now - f[0] > CROSS_KEEP_SEC:
-        first[user] = [now, hf]
-        return {}
-    dt, dh = now - f[0], f[1] - hf
-    if dt < 600 or dh <= 0 or hf <= 1:
-        return {}
-    return {"cross_in_sec": int((hf - 1) / (dh / dt)), "hf_per_day": round(-dh / dt * 86400, 8)}
 
 
 def positions_of(state, user, block="latest"):
@@ -854,15 +828,7 @@ def best_of(state, user, positions, prices, base_usd, now, deadline, reverts):
     if alt and alt["coll_usd"] >= 0.1 * pair["coll_usd"]:
         b2 = simulate(state, user, alt, now, deadline, reverts)
         if b2 and (best is None or b2["profit"] > best["profit"]):      # 借入の通貨は同じなので、そのまま比べられる
-            pair, best = alt, b2
-    # 12-25：2 番目の借入も試す。いちばん近い借り手 0xc26b06d7…（担保 WHYPE 4,394 ドル、借入 wstHYPE 2,851 ドル＋WHYPE 1,321 ドル）は、
-    # WHYPE を返して WHYPE を受け取れば売り場を通らない。借入の通貨が違うので、受け取る通貨のドルで比べる。
-    second = pick_pair(positions, prices, state["unit"], base_usd, skip_debt=pair["debt"])
-    if second and second["debt"] != pair["debt"] and second["debt_usd"] >= max(MIN_DEBT_USD, SECOND_DEBT_MIN_SHARE * pair["debt_usd"]):
-        b3 = simulate(state, user, second, now, deadline, reverts)
-        usd = lambda pr, b: paid_usd(b["profit"], b, pr, prices, state["unit"], base_usd) if b else float("-inf")  # noqa: E731
-        if b3 and usd(second, b3) > usd(pair, best):
-            return second, b3
+            return alt, b2
     return pair, best
 
 
