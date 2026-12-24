@@ -1,0 +1,32 @@
+name: fb_liq_aavefork_kaskad_igra
+author: builder-fable-pc/fable-5.2
+type: liquidation            # 清算（Aave v3 の形。売り場から先に受け取る → 清算 → 担保で払う を 1 取引、利益不足は取り消し）
+template: none
+chain: igra
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。live/ は付けていない
+guarantor: atomic_revert     # contracts/Liquidator.sol の minProfit に届かなければ全部取り消し（失うのはガス代だけ）。まだ本番には置いていない
+earner_evidence: >
+  清算者の契約 0xe40e7404df8eccc84a83fe0efb6a0c107c9b9500（送り主 0xdabe38180f2c1720e19fb29a1273a0b59b3f4b57）、
+  取引 0x8c232f6c60393bd034a06413a0e8c338701d25940372c50f25e3c74be790e1cb（ブロック 23388121。USDC 109.03 を返して残り 305.73 WiKAS、ガス 3.09 iKAS）。
+  12-04〜12-06 に 16 件（依頼 tbc2-20261224-liqs-igra の答え）。詳しくは unit.py の先頭。
+not_duplicate: >
+  この Pool（0x1fc4f91e…）を見る単位は無い（notes/coverage/type_by_chain_skip.md の Kaskad ＠ Igra の行）。Igra を見る単位も初めて。
+simulates: >
+  contracts/Liquidator.sol を state override で仮の番地に置き、本番で送るのと同じ run(...) を eth_call する。
+unverified: >
+  サーバーの中継（paper/igra）での動作と 1 回の時間、eth_estimateGas の state override、相手より先に出せるか。本番に要る残り（CASH・NATIVE_CG・ガス・審査）は unit.py の先頭。
+expectation:
+  expected: "静かな日は 0。WiKAS の値下がりの日だけ 1 件 4〜7 ドル × 数件〜十数件。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "reserves が 5、with_debt が 1 以上、nearest に 0xd2cfcdcd… が出る"
+    - "割れた人が出たとき sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に rpc_denied が毎回（中継に igra の道が無い）、または market_config_bad"
+    - "割れた人が居るのに sim_revert_swap か sim_revert_protocol だけが続く"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
