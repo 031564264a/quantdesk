@@ -9,6 +9,6 @@
 | 60 秒（いま） | 3・65・130・218 |
 | 3 秒 | 3・11・19・27 |
 
-**案**：SEND_GAP_OK に、審査済みの 6 単位（fb_liq_aave3_avax・aave2v3_avax・aave3_linea・aave3_sei・aave3_xlayer・aave3_zksync）を 3 秒で足す。
+**案**：SEND_GAP_OK に、審査済みの 6 単位（fb_liq_aave3_avax・aave2v3_avax・aave3_linea・aave3_sei・aave3_xlayer・aave3_zksync。moonwell_op・venus_arb・venus_zksync・aave4_op も同じ形）を 3 秒で足す。
 **危険**：取り消しと受領書なしの後は今までどおり 60 秒休むので、空振りのガス代は増えない。1 回 5 ドル・1 日 20 ドルの上限、送る前の試算、閉じ込めの確認も 1 本ごとに同じ。増えるのは、成功が続く時の送信の本数だけ。
 **自分で変えなかった理由**：実資金を送る頻度を上げる変更で、急ぎの出来事も今は無いので、判定役かオーナーの判断を待つ。

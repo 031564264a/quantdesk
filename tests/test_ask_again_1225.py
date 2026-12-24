@@ -76,3 +76,42 @@ def test_asking_stops_and_counts_once(unit, monkeypatch):
             at.append(clock[0])
         clock[0] += 5
     assert len(at) == m.ASK_MAX and min(b - a for a, b in zip(at, at[1:])) >= m.ASK_GAP - 3 and counted == 1
+
+
+MORE = ["fb_liq_" + x for x in ("aave4_arc", "aave4_eth", "aave4_ethena_eth", "aave4_op", "aave4_weeth_eth", "aave4_xaut_eth", "aave3_megaeth",
+                               "aave3_neverland_monad", "venus_arb", "venus_zksync", "moonwell_op", "mendi_linea", "tectonic_cro")]
+
+
+@pytest.mark.parametrize("unit", UNITS + MORE)
+def test_same_part_everywhere(unit):
+    """25 単位の部品（ask_ok）は同じ動き：30 秒おき・10 回まで・機会が終わったら数え直し。試す順は、頼んでいない人が先。"""
+    src = (ROOT / "bots" / unit / "unit.py").read_text(encoding="utf-8")
+    sp = importlib.util.spec_from_file_location("part_" + unit, ROOT / "bots" / unit / "unit.py")
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    st, eps, got = {}, {}, []
+    for t in range(0, 600, 10):
+        if m.ask_ok(st, eps, "a", 1000 + t):
+            got.append(t)
+        eps["a"] = 1
+    assert got == [30 * i for i in range(10)]
+    assert m.ask_ok(st, eps, "b", 1601)                      # 別の人には関係ない
+    eps.pop("a")
+    assert m.ask_ok(st, eps, "a", 1700)                      # いったん直ってまた割れた＝新しい機会
+    assert src.count("ask_ok(state, eps, ") == 2 and src.count("asked.get(") == 2      # 定義と、依頼の前の 1 回／中身と、並べ替え
+
+
+@pytest.mark.parametrize("unit", ["fb_liq_aave3_megaeth", "fb_liq_aave3_neverland_monad"])
+def test_shared_units_reach_everyone(unit, monkeypatch):
+    m, clock, broken = load(unit, monkeypatch)
+    monkeypatch.setattr(m, "executor", lambda: "0x" + "9" * 40)
+    monkeypatch.setattr(m, "run_data", lambda *a, **k: next(x for x in a if x in WHO).encode())
+    st, last, sent = {"borrowers": {}, "reserves": {}, "unit": 10 ** 8, "markets": {}}, 0.0, []
+    for _ in range(60):
+        for it in m.step(st).get("intents") or []:
+            if clock[0] - last >= ai_live.SEND_GAP:
+                last = clock[0]
+                sent.append(bytes.fromhex(it["data"][2:]).decode())
+                broken.remove(sent[-1])
+        clock[0] += 5
+    assert sorted(sent) == WHO

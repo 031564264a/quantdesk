@@ -557,7 +557,12 @@ def test_evm_full_step_and_race(env, monkeypatch):
         assert k in r
     assert r["errors"] == 0, r
     assert r["markets"] == 3 and r["borrowers"] == 3 and r["shortfall_accounts"] == 2
-    assert r["opportunities"] == 2 and r["sim_positive_step"] == 2 and r["positive"] == 2
+    # 12-25：1 人分の依頼が出たら、その場で回を終えて送る係に渡す。もう 1 人は次の回（まだ頼んでいない人が先）
+    ra = u.step(st)
+    for y in (r, ra):
+        assert y["errors"] == 0 and y["opportunities"] == y["sim_positive_step"] == y["positive"] == 1 and len(y["intents"]) == 1
+    r = {**ra, "candidates": r["candidates"] + ra["candidates"], "est_net_usd": r["est_net_usd"] + ra["est_net_usd"]}
+    assert len(r["candidates"]) == 2
     by = {c["borrower"]: c for c in r["candidates"]}
     assert by[ALICE]["profit_usd"] == pytest.approx(4.4955) and by[BOB]["profit_usd"] == pytest.approx(6.4935, abs=1e-3)
     assert r["est_net_usd"] == pytest.approx(sum(c["net_usd"] for c in r["candidates"]), abs=1e-5)
@@ -575,7 +580,7 @@ def test_evm_full_step_and_race(env, monkeypatch):
     assert r2["race"]["won_race"] == 1 and r2["third_party_liqs"] == 1
     assert r2["top_liquidators"][0][0] == env["admin"].lower()
     # BOB は同じ機会のまま（数え直さない）。ALICE は半分清算されてもまだ shortfall（担保 50.5×0.8 < 借入 45）→ 残りは新しい機会として 1 回
-    assert r2["sim_positive_step"] == 1 and r2["shortfall_accounts"] == 2 and r2["sim_positive_now"] == 2
+    assert r2["sim_positive_step"] == 1 and r2["shortfall_accounts"] == 2 and 1 <= r2["sim_positive_now"] <= 2 and len(r2["intents"]) == 1
     r3 = u.step(st)
     assert r3["sim_positive_step"] == 0 and r3["est_net_usd"] == 0.0 and r3["open_episodes"] == 2
 

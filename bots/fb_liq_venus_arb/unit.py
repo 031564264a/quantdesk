@@ -117,6 +117,7 @@ POLL_GAP_SEC = 2.5
 POLL_UNTIL_SEC = 20       # 1 回の中でここまで読み直しを続ける
 MIN_COLL_USD = 100.0      # Comptroller の minLiquidatableCollateral（これ未満は liquidateBorrow が断る）
 MIN_DEBT_USD = 5.0
+ASK_GAP, ASK_MAX = 30, 10  # 割れたままの人の依頼を出し直す間隔（秒）と、同じ機会の回数の上限（空振りのガス代を抑える）
 MAX_CANDIDATES = 4
 SIZES = ((1, 1), (1, 2), (1, 4), (1, 10))   # 返せる上限（借金の半分・担保で受け取れる分）に対する割合
 STEP_BUDGET_SEC = 24
@@ -599,11 +600,26 @@ def judge_races(state, fresh, known_before, res):
     return race
 
 
+def ask_ok(state, eps, user, now):
+    """この借り手の依頼を（もう一度）出すか。12-25：前は同じ機会に 1 回だけだった。送る係は 1 本送ると、同じチェーンの結果待ちと 60 秒の間隔で
+    残りの依頼を捨てるので、同時に割れた 2 人目からは二度と送られなかった（一時的な読み取りの失敗で捨てられた依頼も同じ）。
+    割れたままで試算がプラスの間だけ、ASK_GAP 秒ごとに ASK_MAX 回まで出し直す。送る直前の試算・閉じ込めの確認・間隔・金額の上限は送る係が今までどおり守る。"""
+    asked = state.setdefault("asked", {})
+    for u in [u for u in asked if u not in eps]:      # 終わった機会（と、初めて見る機会）は数え直す
+        asked.pop(u)
+    t, n = asked.get(user, (0, 0))
+    if n >= ASK_MAX or now - t < ASK_GAP:
+        return False
+    asked[user] = [int(now), n + 1]
+    return True
+
+
 def try_users(state, res, bad, head, t0, deadline, cands, revert_detail):
     """shortfall のある人を試算する。ガス後プラスの数を返す。"""
     eps = state.setdefault("episodes", {})
     skip = state.setdefault("skip", {})
-    todo = [a for a in bad if skip.get(a, 0) <= t0][:MAX_CANDIDATES]
+    asked = state.get("asked", {})
+    todo = sorted((a for a in bad if skip.get(a, 0) <= t0), key=lambda a: asked.get(a, [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先
     if not todo:
         return 0
     prices = read_prices(state)
@@ -671,15 +687,18 @@ def try_users(state, res, bad, head, t0, deadline, cands, revert_detail):
             skip[user] = t0 + SKIP_FAIL_SEC
             continue
         positive += 1
-        if user not in eps:      # 同じ借り手の同じ機会は 1 回だけ数え、依頼も 1 回だけ出す（重複はリバートのガス代になる）
+        if ask_ok(state, eps, user, t0):
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル",
                 "data": "0x" + liq_data(best["flash"], pair["v_debt"], pair["v_coll"], user, best["amount"], best["route"],
                                         min_profit_floor(best["profit"], p_usd, cost)).hex()})
+        if user not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[user] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+        if res.get("intents"):      # 12-25：残りの人の試算を待たずに送る係へ渡す（残りは次の回が先に見る）
+            break
     return positive
 
 

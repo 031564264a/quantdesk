@@ -90,6 +90,7 @@ MIN_SWEEP_DEBT_USD = 0.5  # 借金がこれより小さいと分かった人は�
 FWD_START = 3000
 MAX_BORROWERS = 8000
 MC_CHUNK = 100
+ASK_GAP, ASK_MAX = 30, 10  # 割れたままの人の依頼を出し直す間隔（秒）と、同じ機会の回数の上限（空振りのガス代を抑える）
 MAX_CANDIDATES = 5
 MAX_ROUTES = 8
 TOP_ROUTES = 2            # 大きさを変えて試すルートの数
@@ -728,6 +729,20 @@ def judge_races(state, fresh, known_before, res):
     return race
 
 
+def ask_ok(state, eps, user, now):
+    """この借り手の依頼を（もう一度）出すか。12-25：前は同じ機会に 1 回だけだった。送る係は 1 本送ると、同じチェーンの結果待ちと 60 秒の間隔で
+    残りの依頼を捨てるので、同時に割れた 2 人目からは二度と送られなかった（一時的な読み取りの失敗で捨てられた依頼も同じ）。
+    割れたままで試算がプラスの間だけ、ASK_GAP 秒ごとに ASK_MAX 回まで出し直す。送る直前の試算・閉じ込めの確認・間隔・金額の上限は送る係が今までどおり守る。"""
+    asked = state.setdefault("asked", {})
+    for u in [u for u in asked if u not in eps]:      # 終わった機会（と、初めて見る機会）は数え直す
+        asked.pop(u)
+    t, n = asked.get(user, (0, 0))
+    if n >= ASK_MAX or now - t < ASK_GAP:
+        return False
+    asked[user] = [int(now), n + 1]
+    return True
+
+
 def _step(state, res):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
@@ -750,7 +765,8 @@ def _step(state, res):
     gas_price = int(rpc("eth_gasPrice", []), 16) if short else 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in short_set}
     state["skip"] = skip
-    todo = [(b, sf) for b, sf in short if b not in skip][:MAX_CANDIDATES]
+    asked = state.get("asked", {})
+    todo = sorted(((b, sf) for b, sf in short if b not in skip), key=lambda x: asked.get(x[0], [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先
     cands, revert_detail, positive_now = [], {}, 0
     for borrower, sf in todo:
         if time.time() > deadline:
@@ -796,15 +812,19 @@ def _step(state, res):
             skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         positive_now += 1
+        ask_again = ask_ok(state, eps, borrower, t0)      # 下で eps に入れる前に聞く
         if borrower not in eps:      # 同じ借り手の同じ機会は 1 回だけ数え、依頼も 1 回だけ出す
             eps[borrower] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+        if ask_again:
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"{borrower[:10]} 純益 {net:.4f} ドル",
                 "data": "0x" + liq_data(best["flash"], pair["t_debt"], pair["t_coll"], borrower, best["repay"], best["route"],
                                         min_profit_floor(best["profit"], p_usd, cost)).hex()})
+        if res.get("intents"):      # 12-25：残りの人の試算を待たずに送る係へ渡す（残りは次の回が先に見る）
+            break
     if not todo:
         fail(res, "no_opportunity")
     note_debts(state, res, t0)
