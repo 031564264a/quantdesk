@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner-pc",
  "asked": "Avalanche の Abracadabra（WAVAX 担保）の清算の頻度を数える（返済の印。返した人 ≠ 借り手 が清算）。11 月上旬〜12-24 のうち 12-03〜12-08 以外",
- "answered_at": "2026-12-24 13:18:49 JST",
+ "answered_at": "2026-12-24 14:26:50 JST",
  "lane": "research",
  "calls": [
   {
@@ -18,15 +18,12 @@
      "toBlock": "0x5ea6f4f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5e6ece0",
-   "max_calls": 300
+   "chunks": 7,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5e70068",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -40,12 +37,15 @@
      "toBlock": "0x5ee3fdf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 5000,
+   "chunks": 6,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x5eabd70",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -152,9 +152,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5fd8220",
+   "failed_from_block": "0x5fd95a8",
    "max_calls": 300
   },
   {
@@ -174,7 +174,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 9,
    "chunk_blocks": 5000,
    "failed_from_block": "0x601c7e0",
    "max_calls": 300
@@ -196,7 +196,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 5000,
    "failed_from_block": "0x6055dd8",
    "max_calls": 300
@@ -218,7 +218,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 5000,
    "failed_from_block": "0x6092e68",
    "max_calls": 300
@@ -262,9 +262,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x610cf88",
+   "failed_from_block": "0x610e310",
    "max_calls": 300
   },
   {
@@ -279,14 +279,11 @@
      "toBlock": "0x620c18f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 16,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x61d0488",
+   "failed_from_block": "0x61e15f8",
    "max_calls": 300
   },
   {
@@ -303,9 +300,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 31,
+   "chunks": 41,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x6231f08",
+   "failed_from_block": "0x623e258",
    "max_calls": 300
   },
   {
@@ -355,9 +352,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 19,
+   "chunks": 38,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x629d5c8",
+   "failed_from_block": "0x62b48e0",
    "max_calls": 300
   },
   {
@@ -372,11 +369,7 @@
      "toBlock": "0x63003cf"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [
+   "result": [
     {
      "address": "0x3cfed0439ab822530b1ffbd19536d897ef30d2a2",
      "topics": [
@@ -498,10 +491,8 @@
      "removed": false
     }
    ],
-   "chunks": 37,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x62ef260",
-   "max_calls": 300
+   "chunks": 51,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -520,6 +511,6 @@
    "chunk_blocks": 5000
   }
  ],
- "incomplete": 3,
- "busy": 9
+ "incomplete": 4,
+ "busy": 6
 }
