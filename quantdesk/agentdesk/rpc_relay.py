@@ -170,6 +170,15 @@ RARE_MIN_CALLS = 200
 # 本番の第一候補（live の付いた pub_ 以外）を最後に使う。模擬は notes/meta/2026-12-23-1600.md
 RARE_COOLDOWN = 3.0
 UNIT_YIELD_SEC = 60.0
+# 12-25 meta（P224）：一覧の公開ノード（pub_）の毎秒 4 回は、こちらで決めた一律の値。断られれば下がるが、断りが 0 件でも上がらなかった
+# （pub_arbitrum_2 は約 23 分で 4,733 回・429 が 0・枠の 86% を使い、同じ間に unit:arbitrum は 10,276 回寝て待っていた）。
+# 枠を使い切っていて、失敗がほとんど無い間だけ、1 分ごとに 0.5 ずつ、設定の 1.5 倍まで上げる。
+# 断り・時間切れなどの失敗が 1 回でもあれば設定の値へ戻し、6 時間は上げない。QD_RELAY_GROW=1 で前の動き（上げない）に戻る（中継の再起動で効く）
+GROW_MAX = float(os.environ.get("QD_RELAY_GROW", "1.5"))
+GROW_STEP = 0.5
+GROW_MIN_CALLS = 500
+GROW_FULL_SEC = 2.0
+GROW_HOLD_SEC = 6 * 3600.0
 FAIL_ALPHA = 0.05        # 失敗の割合（指数平均）の重み
 FAIL_HALF_SEC = 600.0    # 使われない間は 10 分で半分に忘れる（後回しのまま戻れなくなるのを防ぐ）
 FAIL_DEMOTE = 0.12       # これを超えたら、ほかの提供元より後に使う
@@ -338,9 +347,21 @@ class Provider:
     streak: int = 0              # 続けて失敗した回数（成功で 0）
     fail: float = 0.0            # 失敗の割合（指数平均）
     fail_at: float = 0.0
+    extra: float = 0.0           # 断りの無い公開ノードに足した毎秒の回数（P224）
+    grow_at: float = 0.0         # 最後に足した時刻
+    grow_hold: float = 0.0       # この時刻まで足さない
+    full_at: float = -1e18       # 毎秒の窓が最後にいっぱいだった時刻
 
     def eff_rps(self) -> float:
-        return self.rate_now or self.rps
+        return self.rate_now or self.rps + self.extra
+
+    def grow(self, now: float):
+        """窓がいっぱいで、断りの無い公開ノードの上限を少し上げる。成功したときだけ呼ぶ。"""
+        if (not self.name.startswith("pub_") or self.rate_now or now < self.grow_hold or now - self.grow_at < RATE_UP_SEC
+                or now - self.full_at > GROW_FULL_SEC or self.calls < GROW_MIN_CALLS or self.fail_score(now) > 0.01):
+            return
+        self.extra = max(0.0, min(self.rps * (GROW_MAX - 1), self.extra + GROW_STEP))
+        self.grow_at = now
 
     def fail_score(self, now: float) -> float:
         return self.fail * 0.5 ** (max(0.0, now - self.fail_at) / FAIL_HALF_SEC)
@@ -349,8 +370,11 @@ class Provider:
         self.fail = self.fail_score(now) * (1 - FAIL_ALPHA) + (FAIL_ALPHA if failed else 0.0)
         self.fail_at = now
         if failed:
+            if self.extra:
+                self.extra, self.grow_hold = 0.0, now + GROW_HOLD_SEC
             return
         self.streak = 0
+        self.grow(now)
         if self.rate_now and now - self.rate_at >= RATE_UP_SEC:
             self.rate_now = min(self.rps, self.rate_now + max(0.5, self.rps * 0.1))
             self.rate_at = now
@@ -378,6 +402,8 @@ class Provider:
         """毎秒の窓に空きがあるか。room は本番（live）に残しておく数。"""
         while self.window and now - self.window[0] > 1.0:
             self.window.popleft()
+        if len(self.window) >= self.eff_rps():
+            self.full_at = now
         return len(self.window) < self.eff_rps() - room
 
 
