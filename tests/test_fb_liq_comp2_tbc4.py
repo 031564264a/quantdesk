@@ -164,9 +164,15 @@ def test_log_width_shrinks_on_timeout_and_recovers(u, monkeypatch):
     monkeypatch.setattr(u, "get_logs", logs)
     go = lambda: u.follow(st, {"fail_kind": {}, "errors": 0}, 10 ** 12)  # noqa: E731
     go()
-    assert st["chunk"] == u.LOG_CHUNK // 2 and st["back"] == 10 ** 12      # 読めなかった区間は飛ばさない
+    assert st.get("chunk", u.LOG_CHUNK) == u.LOG_CHUNK      # 1 回だけの時間切れは中継の混雑かもしれないので、幅はそのまま
+    for _ in range(u.SLOW_N - 1):
+        go()
+    assert st["chunk"] == min(u.LOG_CHUNK, max(u.SLOW_MIN, u.LOG_CHUNK // 2)) and st["back"] == 10 ** 12      # 読めなかった区間は飛ばさない
+    for _ in range(60):
+        go()
+    assert st["chunk"] == min(u.LOG_CHUNK, u.SLOW_MIN)      # 時間切れでは、これより狭めない
     bad[0] = False
-    for _ in range(30):
+    for _ in range(80):
         go()
     assert st["chunk"] == u.LOG_CHUNK
 

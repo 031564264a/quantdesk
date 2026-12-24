@@ -85,6 +85,7 @@ MAX_USERS, MAX_TRY, MAX_ROUTES, STEP_BUDGET_SEC = 6, 24, 5, 100
 MARKETS_TTL, ROUTES_TTL, FULL_EVERY_SEC = 6 * 3600, 3 * 3600, 600
 SKIP_DUST_SEC, SKIP_FAIL_SEC, RESEND_SEC = 6 * 3600, 900, 30
 MAX_BORROWERS, MIN_CHUNK, ADDR_PER_CALL = 4000, 50, 10
+SLOW_N, SLOW_MIN = 3, 5_000                                   # ログの時間切れがこの回数続いたら幅を半分に。時間切れでは SLOW_MIN より狭めない
 ACC_CHUNK, CHUNK_UP_OK = 25, 20                               # 口座の健全度は 1 人が重いので少しずつ。ログの幅は、続けて読めた回数がこれに届いたら倍に戻す
 SQRT_MIN, SQRT_MAX = 4295128740, 1461446703485210103287273052203988822378723970341
 SESSION = requests.Session()
@@ -507,13 +508,16 @@ def follow(state, res, head):
                 bad = True
                 fail(res, rpc_kind(e), f"logs_{side}:" + str(e)[:110])
                 state["chunk_ok"] = 0
-                if rpc_kind(e) == "rpc_range" or "timed out" in str(e).lower():      # 時間切れも、幅が広すぎる印
+                state["slow"] = state.get("slow", 0) + 1 if "timed out" in str(e).lower() else 0
+                if rpc_kind(e) == "rpc_range":
                     state["chunk"] = max(MIN_CHUNK, w // 2)
+                elif state["slow"] >= SLOW_N:      # 時間切れは中継の混雑でも出る。続いた時だけ、幅を半分にする（底は SLOW_MIN）
+                    state["chunk"], state["slow"] = min(w, max(SLOW_MIN, w // 2)), 0
                 break
             known += sorted(us - set(known))
             fresh += liqs if side == "fwd" else []
             state[side] = to + 1 if side == "fwd" else frm
-            state["chunk_ok"] = state.get("chunk_ok", 0) + 1
+            state["chunk_ok"], state["slow"] = state.get("chunk_ok", 0) + 1, 0
             if state["chunk_ok"] >= CHUNK_UP_OK and w < LOG_CHUNK:
                 state["chunk"], state["chunk_ok"] = min(LOG_CHUNK, w * 2), 0
     if len(known) > MAX_BORROWERS:

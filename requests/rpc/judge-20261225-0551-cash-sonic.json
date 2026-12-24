@@ -1,0 +1,132 @@
+{
+ "id": "judge-20261225-0551-cash-sonic",
+ "by": "paper-judge",
+ "chain": "sonic",
+ "why": "fb_liq_silo2_sonic：送る係の CASH に足す前の確かめ。wS・USDC・WETH の symbol・decimals と、閉じ込めの確認の読み取り・override が通るか",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x29219dd400f2bf60e5a23d13be72b486d4038894",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x29219dd400f2bf60e5a23d13be72b486d4038894",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x50c42deacd8fc9773493ed674b675be577f2634b",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x50c42deacd8fc9773493ed674b675be577f2634b",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb1e7",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb1e7": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x00000000000000000000000000000000000fb1e7",
+         "to": "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
+         "data": "0x70a0823100000000000000000000000000000000000000000000000000000000000fb1e7"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb1e7",
+     "to": "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
+     "data": "0x70a0823100000000000000000000000000000000000000000000000000000000000fb1e7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb1e7",
+     "to": "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
+     "data": "0x70a0823100000000000000000000000000000000000000000000000000000000000fb1e7"
+    },
+    "latest",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  }
+ ]
+}
