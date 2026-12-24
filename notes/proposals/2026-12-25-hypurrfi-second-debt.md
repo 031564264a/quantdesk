@@ -7,6 +7,11 @@
 - 確かめたこと：テスト 20 → 28 本（anvil の分も通った）。本物のチェーンで、WHYPE どうしの組が Morpho の借り入れ → 承認 → liquidationCall まで進み、Aave の "45"（まだ割れていない）で断られた。
 - 割れる見込み：2027-01-03 05 時 JST ごろ（ブロック 約 5,557 万）。数字は notes/fb/2026-12-25-0450-hypurrfi-second-debt-cross.md。
 - 前後：この借り手で試算する組 1 → 2。試算のプラス 0 → 0（まだ割れていない）。
+- **まねた相手（05:22 追記。この Pool の LiquidationCall のログと受領書）**：相手は「WHYPE を返して WHYPE を受け取る」清算を実際にしている。
+  - 0xebd35bc35ead36c19f016fd346ca19d0a6d2aa46a5587e77c642afc03629efd9（ブロック 53,230,434、契約 0x86885a82046122aa8a7c43f579c3d64d559ee9a3、関数 0x42313c45）：担保 WHYPE・借入 WHYPE、返済 0.87996 → 受け取り 0.93275 WHYPE。契約の残り 0.05280 WHYPE、ガス 382,603。
+  - 0x35655507fdcf9aa3d0576edf8b9b591a9ce28f0a41fb831960534fdfc7a62103（54,518,593、契約 0xbdb5f667a3506f7fdb9992a732b4de96507d8d06、関数 0x8e1d430b）：返済 0.28271 → 受け取り 0.29967 WHYPE。残り 0.01696 WHYPE、ガス 386,721。
+  - 0xbb17affc7ed7b6792c1994076e1dd29a5c5976e82c7f7bf5a446e00ef596b7ec（53,857,288）：担保 WHYPE・借入 wstHYPE（返済 1.6177 → 受け取り 1.7059 WHYPE）＝今の版が試す組。
+  どれも割れたブロックの 0 番目で、利息の件は残りの 73〜85% がガス代（notes/proposals/2026-12-25-hypurrfi-timed.md）。この差分が効くのは、相手が見ていない間に残った件だけ。
 
 ## 差分（git apply で当たる。39b92bd6c の bots/fb_liq_hypurrfi_hyperevm/unit.py と tests/test_fb_liq_hypurrfi_hyperevm.py）
 
