@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Splits の Swapper（割引で売る口）が直近 約 14 日に何回・いくら取られたか（Flash の印）。値段の係が動く口に流れがあるかを決める",
- "answered_at": "2026-12-25 05:26:31 JST",
+ "answered_at": "2026-12-25 06:05:44 JST",
  "lane": "research",
  "calls": [
   {
@@ -77,15 +77,9 @@
      "toBlock": "0x466d8a8"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 14,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4648ad1",
-   "max_calls": 300
+   "result": [],
+   "chunks": 45,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -98,12 +92,27 @@
      "toBlock": "0x4638ce8"
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 12,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4611801",
-   "max_calls": 300
+   "result": [
+    {
+     "address": "0x6917cb568102ab5e440de301a786ee3369343d74",
+     "topics": [
+      "0xfef23321137ceabaf0fdbe385f16b84e03016c14cce2ee4817c580e77397a14d",
+      "0x000000000000000000000000352a3666b27bb09aca7b4a71ed624429b7549551",
+      "0x000000000000000000000000d0647614beb4a003095596826116f43d8461af5e"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000d9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008f07370000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000016166c0fdb9900",
+     "blockHash": "0xca07741a9dc0cf6c3970ee660cf72a33923d40a2b564fbbab9bbe477efabef8a",
+     "blockNumber": "0x4630757",
+     "blockTimestamp": "0x6b29ee79",
+     "transactionHash": "0x4a5f4c5b9ba55e533125226103f9738c2aad8d3748fcf625d27bd66c1716619c",
+     "transactionIndex": "0x14",
+     "logIndex": "0x3c",
+     "removed": false,
+     "blockTimestampMs": "0x1a29bcb88a8"
+    }
+   ],
+   "chunks": 45,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -116,12 +125,9 @@
      "toBlock": "0x4604128"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x45cf569",
-   "max_calls": 300
+   "result": [],
+   "chunks": 44,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -170,10 +176,7 @@
      "toBlock": "0x4565de8"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 5000,
@@ -408,9 +411,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 30,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x42ed0e9",
+   "failed_from_block": "0x4311ad9",
    "max_calls": 300
   },
   {
@@ -426,9 +429,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 24,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x42b8529",
+   "failed_from_block": "0x42d59e9",
    "max_calls": 300
   },
   {
@@ -444,9 +447,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 16,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4283969",
+   "failed_from_block": "0x42971e9",
    "max_calls": 300
   },
   {
@@ -540,6 +543,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 21,
- "busy": 3
+ "incomplete": 21
 }

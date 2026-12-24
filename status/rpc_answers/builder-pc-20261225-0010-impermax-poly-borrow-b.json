@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 05:47:06 JST",
+ "answered_at": "2026-12-25 06:06:43 JST",
  "lane": "research",
  "calls": [
   {
@@ -3415,11 +3415,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x521ef30",
+   "failed_from_block": "0x52202b8",
    "max_calls": 300
   },
   {
@@ -3445,11 +3448,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5268310",
+   "failed_from_block": "0x5269698",
    "max_calls": 300
   },
   {
@@ -3475,11 +3481,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x52b16f0",
+   "failed_from_block": "0x52b2a78",
    "max_calls": 300
   },
   {
@@ -3711,9 +3720,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x54afb00",
+   "failed_from_block": "0x54b0e88",
    "max_calls": 300
   },
   {
@@ -3739,11 +3748,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x54f8ee0",
+   "failed_from_block": "0x54fa268",
    "max_calls": 300
   },
   {
@@ -4213,7 +4222,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 3,
    "chunk_blocks": 4000,
@@ -4243,7 +4252,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 4,
    "chunk_blocks": 4000,
@@ -4273,7 +4282,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 3,
    "chunk_blocks": 4000,
@@ -4305,9 +4314,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5a1f4a0",
+   "failed_from_block": "0x5a20828",
    "max_calls": 300
   },
   {
@@ -4333,9 +4342,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5a68880",
    "max_calls": 300
@@ -4365,10 +4377,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5ab1c60",
-   "max_calls": 300
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5ab4370",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4393,12 +4405,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5afb040",
-   "max_calls": 300
+   "chunks": 4,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5afd750",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4425,9 +4440,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5b44420",
+   "failed_from_block": "0x5b457a8",
    "max_calls": 300
   },
   {
@@ -4821,6 +4836,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 31,
- "busy": 3
+ "incomplete": 28,
+ "busy": 1
 }
