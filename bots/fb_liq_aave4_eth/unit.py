@@ -18,7 +18,7 @@
   4. 健全度が 1 を割った人は、担保（売り場のあるものだけ）× 借金（USDC・USDT・WETH だけ）の組で liquidate(...) を eth_call で試算する。
   5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ。依頼 intents も初めの 1 回だけ）。
   6. 他人の清算と見比べて won_race / lost_race / unknown を数える。
-  7. 担保と借金が同じ通貨の人（利息だけで割れる）は、割れる時刻の見込みを timed に出す。
+  7. 担保と借金が同じ通貨の人（利息だけで割れる）は、割れる時刻の見込みを timed に出す。オーナーが許可した 1 人（TIMED_USER）だけ、割れる直前に時刻つきの依頼を出す。
 見ていないもの：もう 1 つの Spoke 0x973a023a77420ba610f06b3858ad991df6d85a08（借金 約 2,340 万ドル）、USDG・frxUSD・GHO・EURC・WBTC の借金。
 他人の利益は est_net_usd に数えない。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
@@ -104,6 +104,8 @@ HOT_HF, HOT_N, HOT_MIN_USD = 1.10, 300, 30.0
 MIN_DEBT_USD = 30.0          # これ未満の借金は塵として試算しない
 MAX_CANDIDATES, MAX_PAIRS = 5, 3
 SKIP_DUST_SEC, SKIP_FAIL_SEC = 6 * 3600, 120
+TIMED_USER = "0xd185e7fafa5d75c7fcb3ff0844fe4c307d8fd57a"      # 12-24 オーナー許可の 1 件だけ（notes/proposals/2026-12-24-aave4-eth-timed.md）
+PRE_SEC, SIM_AHEAD_SEC = 100, 1200      # 割れる見込みの何秒前から依頼を出すか・試算で進める先（見込みのずれの分）
 DRIFT_HF, DRIFT_N, DRIFT_MIN_SEC = 1.01, 20, 600      # 利息だけで割れる人の見込み：見る健全度の上・人数・下がり方を測る最短の秒数
 DUST_LEFT_USD = 1000.0       # 一部だけ返して残る借金がこれ未満になる額は Spoke が断る（MustNotLeaveDust）
 MAX_BONUS = 1.15             # 残る担保を見積もるときの、取り分の多めの見積もり（上限の値はまだ読んでいない）
@@ -435,16 +437,37 @@ def unhealthy(state, res):
     return sorted(((b, v[0], v[1]) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
 
 
+def timed_intent(state, res, user, eta):
+    """もうすぐ利息で割れる人（12-24 オーナー許可の 1 人だけ）の依頼。割れた後の時刻に進めた試算が通ったときだけ、割れる見込みの時刻（opens_at）を付けて出す。
+    送ってよいか・いつ送るかは、送る係（live/ai_live.py の PRE_OPEN_ONCE）が次のブロックの時刻の試算で決める。成績の positive には数えない。"""
+    if user != TIMED_USER:
+        return
+    state["prices"], state["cash"] = read_prices(state), lender_cash()
+    pairs = [p for p in pairs_of(positions_of(state, user)) if state["reserves"][str(p[0])]["t"] == state["reserves"][str(p[1])]["t"]]
+    if not pairs:
+        return
+    c, d, debt, _cu, _du = pairs[0]
+    amount = debt + debt // 1000 + 1          # 多い分は Spoke が引き取らない
+    src = 0 if amount <= state["cash"].get(state["reserves"][str(d)]["t"], 0) else 3
+    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "gas": hex(SIM_GAS), "data": "0x" + liq_data(src, c, d, user, amount, []).hex()}
+    at = int(max(eta, time.time())) + SIM_AHEAD_SEC
+    profit = int(rpc("eth_call", [tx, "latest", dry_override(), {"time": hex(at)}]), 16)
+    res["timed_sim"] = {"user": user, "at": at, "profit_raw": str(profit)}
+    if profit > 0:
+        res.setdefault("intents", []).append({"chain": CHAIN, "opens_at": int(eta), "why": f"{user[:10]} 利息で割れる（開く前）{profit / 1e18:.5f} WETH",
+                                              "data": "0x" + liq_data(src, c, d, user, amount, [], profit * 9 // 10).hex()})
+
+
 def forecast(state, res, now):
-    """担保と借金が同じ 1 種類の通貨の人は、値段に関係なく利息だけで割れる。割れる時刻を、健全度の下がり方から見積もって残す（依頼は出さない）。
+    """担保と借金が同じ 1 種類の通貨の人は、値段に関係なく利息だけで割れる。割れる時刻を、健全度の下がり方から見積もって残す（依頼を出すのは許可の 1 人だけ。timed_intent）。
     見本：12-24 10:36 の 0xd185e7fa…（WETH 担保・WETH 借金 約 4.1 万ドル、健全度 1.0000748、1 日に 0.0000162 ずつ下がる → 12-29 03:34 JST ごろ）。"""
     rows, old = [], state.get("drift", {})
     near = sorted(((v[1], b, v[0]) for b, v in state.get("acct", {}).items() if v and v[0] >= HOT_MIN_USD and 1 <= v[1] < DRIFT_HF))[:DRIFT_N]
     keep, ids = {}, list(state["reserves"])
     for hf, b, debt in near:
         d = old.get(b)
-        # 返した・足した（健全度が上がった、借金が 1% 以上動いた）、または 1 日たったら、測り始めと中身を読み直す
-        if not d or hf > d["hf"] + 1e-12 or abs(debt - d["debt"]) > 0.01 * d["debt"] or now - d["t"] > 86400:
+        # 返した・足した（健全度が上がった、借金が 1% 以上動いた）、または 1 日たったら（割れるまで約 2 時間を切った人は除く）、測り始めと中身を読み直す
+        if not d or hf > d["hf"] + 1e-12 or abs(debt - d["debt"]) > 0.01 * d["debt"] or (now - d["t"] > 86400 and (hf - 1) > 0.1 * (d["hf"] - hf)):
             st = multicall([(SPOKE, S_STATUS + uid(int(i), b)) for i in ids])
             if not all(ok and len(x) >= 64 for ok, x in st):
                 continue
@@ -456,6 +479,11 @@ def forecast(state, res, now):
             eta = now + (hf - 1) * (now - d["t"]) / (d["hf"] - hf)
             rows.append({"user": b, "token": d["tok"], "debt_usd": round(debt, 2), "hf": round(hf, 9), "eta": int(eta),
                          "eta_jst": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(eta + 9 * 3600))})
+            if eta - now <= PRE_SEC:
+                try:
+                    timed_intent(state, res, b, eta)
+                except Exception as e:  # noqa: BLE001
+                    res["timed_error"] = str(e)[:120]
     state["drift"] = keep
     res["timed"], res["timed_watch"] = sorted(rows, key=lambda x: x["eta"])[:5], sum(1 for d in keep.values() if d["tok"])
 

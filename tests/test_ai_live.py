@@ -379,6 +379,67 @@ def test_pre_open_is_only_for_listed_unit(tmp_path, monkeypatch):
         assert "許していない" in m.pre_open(chain, unit, "0x" + "22" * 20, "0x", at, {})[0]
 
 
+AAVE4, DUE = "fb_liq_aave4_eth", 1798482836          # 2026-12-29 03:33:56 JST（見込み）
+
+
+def _once(tmp_path, monkeypatch, user="d185e7fafa5d75c7fcb3ff0844fe4c307d8fd57a", head_ts=DUE - 1, clock=DUE + 2.0, status="0x1", opens_at=DUE, unit=AAVE4):
+    m = _load(tmp_path, monkeypatch)
+    m.SWITCH.write_text("")
+    (tmp_path / "live" / "limits.yaml").write_text("x_per_tx_usd: 5\nn_daily_loss_usd: 20\nmax_gas_gwei: {ethereum: 2}\n")
+    ctr, sel = "0x" + "22" * 20, m.selector_of(GOOD, "liquidate")
+    m.REG.write_text(json.dumps({unit: {"ethereum": ctr}}))
+    data = sel + "0" * 192 + user.rjust(64, "0") + "00" * 96
+    it = [{"chain": "ethereum", "data": data, "opens_at": opens_at}]
+    monkeypatch.setattr(m, "board", lambda: {unit: {"last_ok": clock - 40, "latest": {"intents": it}}})
+    monkeypatch.setattr(m, "gate", lambda u, b=None: (True, [], {"src": GOOD, "entry": "liquidate"}))
+    monkeypatch.setattr(m, "native_usd", lambda c: 1528.0)
+    monkeypatch.setattr(m, "_token_usd", lambda c, t, k: 1528.0)
+    monkeypatch.setattr(m.time, "time", lambda: clock)
+    monkeypatch.setattr(m, "wait_receipt", lambda *a: None)
+    private, sent = [], []
+    monkeypatch.setattr(m, "private_unit", lambda u, c, s, v, *a: private.append(v["latest"]["intents"]))
+
+    def rpc(chain, method, params, timeout=15):
+        if method == "eth_simulateV1":
+            assert params[0]["blockStateCalls"][0]["blockOverrides"] == {"time": hex(head_ts + 12)}
+            return [{"calls": [{"status": status, "gasUsed": hex(520_000), "logs": [{"address": WETH, "data": hex(8 * 10 ** 17),
+                    "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + m.OWNER[2:].lower()]}]}]}]
+        return {"eth_getBlockByNumber": {"timestamp": hex(head_ts), "baseFeePerGas": hex(10 ** 8)}, "eth_getBalance": hex(3 * 10 ** 15), "eth_call": hex(18)}[method]
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "send_tx", lambda chain, s, to, data, gas, mf, tip: sent.append((to, gas, mf, tip)) or "0xh")
+    return m, m.execute(signer_cls=lambda k: object(), now=clock), sent, private, ctr
+
+
+def test_one_allowed_borrower_is_sent_before_the_opening_block(tmp_path, monkeypatch):
+    """12-24 オーナー許可「はい」：Aave V4 の 1 人だけ。時刻は見込みなので、次のブロックの時刻に進めた試算が通ったときだけ送る。"""
+    m, r, sent, private, ctr = _once(tmp_path, monkeypatch)
+    assert len(sent) == 1 and private == [[]], r
+    to, gas, mf, tip = sent[0]
+    assert to == ctr and gas == 676_000 and gas * mf / 1e18 * 1528 <= 1.0 and tip > 0 and r["sent"][0]["pre_open"] is True
+    for i, kw in enumerate(({"head_ts": DUE - 25, "clock": DUE - 23.0}, {"head_ts": DUE + 300, "clock": DUE + 302.0})):      # 見込みより早くても遅くても、試算が通れば送る
+        d = tmp_path / str(i)
+        d.mkdir()
+        assert len(_once(d, monkeypatch, **kw)[2]) == 1, kw
+
+
+def test_the_permission_covers_only_that_case(tmp_path, monkeypatch):
+    skip = lambda r, u=AAVE4: r["skipped"].get(u + "@ethereum", "")  # noqa: E731
+    for i, (kw, why) in enumerate((({"status": "0x0"}, "取り消し"), ({"clock": DUE - 60.0, "head_ts": DUE - 61}, "まだ開かない"),
+                                   ({"head_ts": DUE + 901, "clock": DUE + 903.0}, "過ぎた"),
+                                   ({"user": "ab" * 20}, ""), ({"opens_at": 1798729200 + 5}, ""), ({"opens_at": str(DUE)}, ""),
+                                   ({"clock": 1798729200 + 2.0, "head_ts": 1798729200}, ""), ({"unit": "cx_other"}, "許していない"))):
+        d = tmp_path / str(i)
+        d.mkdir()
+        m, r, sent, private, _ = _once(d, monkeypatch, **kw)
+        assert sent == [] and why in skip(r, kw.get("unit", AAVE4)), (kw, r)
+        assert all(not x.get("opens_at") for p in private for x in p)              # 時刻つきの依頼は、いつもの道にも渡さない
+    assert list(m.PRE_OPEN_ONCE) == [AAVE4] and m.PRE_OPEN_ONCE[AAVE4]["until"] == 1798729200      # 2027-01-01 00:00 JST
+    monkeypatch.setattr(m.time, "time", lambda: 1798100000.0)
+    assert m.plus_seen(AAVE4, "ethereum", {}) and not m.plus_seen("cx_other", "ethereum", {})
+    monkeypatch.setattr(m.time, "time", lambda: 1798729201.0)
+    assert not m.plus_seen(AAVE4, "ethereum", {})                                   # 期限の後は、いつもの決まり（試算のプラスが先）に戻る
+
+
 RAIN, DAY = "fb_keeper_rain_poly", 1797984000          # 2026-12-23 00:00 UTC
 WPOL = "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270"
 

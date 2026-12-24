@@ -298,6 +298,41 @@ def test_interest_only_borrower_gets_a_crossing_time(monkeypatch):
     json.dumps(st), json.dumps(res)
 
 
+def test_only_the_allowed_borrower_gets_a_timed_intent(monkeypatch):
+    now, E = 1_798_482_770, 10 ** 18
+    st = {"reserves": {"0": {"t": u.WETH, "dec": 18}}, "drift": {}}
+    asked = []
+
+    def rpc(method, params, timeout=20):
+        assert method == "eth_call" and params[2] == u.dry_override()
+        asked.append(int(params[3]["time"], 16))
+        return hex(8 * E // 10)
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setattr(u, "read_prices", lambda s: {"0": 1528.0})
+    monkeypatch.setattr(u, "lender_cash", lambda: {u.WETH: 1000 * E})
+    monkeypatch.setattr(u, "positions_of", lambda s, w: {"colls": [(0, 48630.0)], "debts": [(0, 26 * E, 40846.0)]})
+    for who, left, n in ((u.TIMED_USER, 60, 1), (u.TIMED_USER, 5000, 0), (A(9), 60, 0)):
+        # 1 日で 1.62e-5 下がる人が、あと left 秒で割れるところ
+        slope = 1.62e-5 / 86400
+        st["acct"], st["drift"] = {who: (40846.0, 1 + slope * left)}, {who: {"t": now - 80000, "hf": 1 + slope * (left + 80000), "debt": 40846.0, "tok": u.WETH}}
+        res = {}
+        u.forecast(st, res, now)
+        assert abs(res["timed"][0]["eta"] - now - left) <= 2 and len(res.get("intents", [])) == n and "timed_error" not in res, (who, res)
+        if n:
+            it = res["intents"][0]
+            a = decode(ARGS, bytes.fromhex(it["data"][10:]))
+            assert it["opens_at"] == res["timed"][0]["eta"] and a[:4] == (0, 0, 0, who) and a[4] > 26 * E and a[5] == () and a[6] == 72 * E // 100
+            assert it["data"][10 + 192:10 + 256] == who[2:].rjust(64, "0")          # 送る係が借り手を確かめる場所
+            assert asked[-1] > now + left + 1000
+            json.dumps(res)
+    # 割れる直前には、1 日たっても測り直さない（測り直すと 10 分は時刻が出ない）
+    w = u.TIMED_USER
+    st["acct"], st["drift"] = {w: (40846.0, 1 + 1e-9)}, {w: {"t": now - 90000, "hf": 1.0000168, "debt": 40846.0, "tok": u.WETH}}
+    res = {}
+    u.forecast(st, res, now)
+    assert len(res["intents"]) == 1
+
+
 def test_shallow_pool_shrinks_the_amount(monkeypatch):
     ch = FakeChain()
     ch.debt, ch.coll, ch.depth = {0: 90_000 * USD}, {1: 70 * E18}, 7000 * USD

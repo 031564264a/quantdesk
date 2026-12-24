@@ -1061,7 +1061,7 @@ DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth"}
 def plus_seen(unit, chain, v):
     """この単位を置いてよいか（置く前だけに見る。もう置いた契約の送信は止めない）。12-23 オーナー決定：審査済みでも、試算のプラスか依頼が
     初めて出た時に置く。前は載せるとすぐ置き、本番の損 9.02 ドルのうち 8.48 ドルがデプロイ代だった（notes/proposals/2026-12-23-deploy-cost.md）。"""
-    if unit in DEPLOY_FIRST or unit in BURST or unit in PRE_OPEN or unit in early.UNITS:
+    if unit in DEPLOY_FIRST or unit in BURST or unit in PRE_OPEN or unit in early.UNITS or time.time() < PRE_OPEN_ONCE.get(unit, {}).get("until", 0):
         return True
     if ((v.get("totals") or {}).get("positive_verified") or 0) >= 1:
         return True
@@ -1601,6 +1601,20 @@ def cached_signer(cls, key):
 # 12-23 オーナー許可「この単位だけ、時刻を進めた試算が通れば開く数秒前に送ることを許しますか → 許可します」。
 # ここに書いた単位だけ。単位の依頼（opens_at）だけでは使えない。値は「開く時刻の周期（秒）」で、合わない opens_at は断る。
 PRE_OPEN = {"fb_keeper_vlcvx_kick_eth": 7 * 86400}
+# 12-24 オーナー許可「12-29 に割れる 1 件を、割れる時刻に合わせて送ってよいですか → はい」（notes/proposals/2026-12-24-aave4-eth-timed.md）。
+# この 1 件だけ：単位・借り手・期限（2027-01-01 00:00 JST）が全部合う依頼しか通さない。利息で割れる時刻は前後するので、周期の代わりに
+# 「次のブロックの時刻に進めた試算が通るか」で決める。ほかの借り手に広げるときは、オーナーにもう一度聞く
+PRE_OPEN_ONCE = {"fb_liq_aave4_eth": {"user": "0xd185e7fafa5d75c7fcb3ff0844fe4c307d8fd57a", "until": 1798729200}}
+PRE_ONCE_LATE = 900                          # 見込みの時刻を過ぎても、まだ割れていなければこの秒数まで待つ
+
+
+def once_ok(unit, data, opens_at):
+    """PRE_OPEN_ONCE の許可の中か。借り手は liquidate(uint8,uint256,uint256,address,…) の 4 つ目の引数。"""
+    c = PRE_OPEN_ONCE.get(unit)
+    return bool(c) and type(opens_at) is int and opens_at < c["until"] and time.time() < c["until"] \
+        and data[10 + 64 * 3:10 + 64 * 4].lower() == c["user"][2:].rjust(64, "0")
+
+
 SLOT = {"ethereum": 12}                      # ブロックの時刻の刻み（秒）。固定のチェーンだけ
 PRE_MIN_TIP = 10 ** 7                        # 0.01 gwei も積めないなら送らない
 
@@ -1615,16 +1629,19 @@ def pre_open(chain, unit, to, data, opens_at, limits):
     早く送ると 1 つ前のブロックに入って取り消されるので、時計ではなくブロックの時刻で決める。
     返り値：(理由, gas, max_fee, tip, 費用 USD, 送る期限)。もう開いた後（いつもの道へ）なら None。"""
     no = lambda why: (why, 0, 0, 0, 0.0, 0.0)  # noqa: E731
-    period, slot = PRE_OPEN.get(unit), SLOT.get(chain)
-    if not period or not slot or not isinstance(opens_at, int) or opens_at % period:
+    period, slot, once = PRE_OPEN.get(unit), SLOT.get(chain), once_ok(unit, data, opens_at)
+    if not slot or not once and (not period or not isinstance(opens_at, int) or opens_at % period):
         return no("開く前の送信を許していない単位・チェーン・時刻")
     if time.time() < opens_at - 3 * slot:
         return no("まだ開かない")
     head = rpc(chain, "eth_getBlockByNumber", ["latest", False])
     ts, base = int(head["timestamp"], 16), int(head["baseFeePerGas"], 16)
-    if ts >= opens_at:
+    if once:                                 # 時刻は見込みなので、早くても遅くても、次のブロックの時刻に進めた下の試算が通ったときだけ送る
+        if ts > opens_at + PRE_ONCE_LATE:
+            return no("見込みの時刻を過ぎた。割れた後は、いつもの先に取られても損 0 の道で出す")
+    elif ts >= opens_at:
         return None
-    if ts + slot < opens_at:
+    elif ts + slot < opens_at:
         return no("次のブロックではまだ開かない")
     at, cash = ts + slot, CASH.get(chain) or {}
     _, used = _sim_at(chain, to, data, at)
@@ -2116,7 +2133,7 @@ def execute(signer_cls=KmsSigner, now=None):
     signer = None
     private_settle(today, report, now)
     # 開く時刻が決まっている単位を先に。12-24：その次に、中身のある依頼がある単位を先に（前は台帳の順で、依頼のある単位が後ろだと前の単位の関門の分だけ待った）
-    for unit, chains in sorted(reg.items(), key=lambda x: (x[0] not in PRE_OPEN, not _hot(b, x[0], now))):
+    for unit, chains in sorted(reg.items(), key=lambda x: (x[0] not in PRE_OPEN and x[0] not in PRE_OPEN_ONCE, not _hot(b, x[0], now))):
         v = b.get(unit) or {}
         latest = v.get("latest") or {}
         ok, probs, cfg = gate(unit, b)
@@ -2125,12 +2142,16 @@ def execute(signer_cls=KmsSigner, now=None):
             continue
         if now - float(v.get("last_ok") or 0) > INTENT_MAX_AGE:
             continue
+        its = latest.get("intents") or []
         if unit in PRIVATE:
+            once = [i for i in its if i.get("opens_at") and once_ok(unit, str(i.get("data", "")), i["opens_at"])]      # 12-24 許可の 1 件だけは下の道（開く前）へ
             if _PRIV_SEEN.get(unit) != v.get("last_ok"):      # 同じ回の依頼は 1 度だけ調べる
                 _PRIV_SEEN[unit] = v.get("last_ok")
-                private_unit(unit, chains, selector_of(cfg["src"], cfg["entry"]), v, limits, today, state, lambda: cached_signer(signer_cls, key), report, now)
-            continue
-        its = latest.get("intents") or []
+                rest = {**v, "latest": {**latest, "intents": [i for i in its if not i.get("opens_at")]}}
+                private_unit(unit, chains, selector_of(cfg["src"], cfg["entry"]), rest, limits, today, state, lambda: cached_signer(signer_cls, key), report, now)
+            if not once:
+                continue
+            its = once
         if its:
             note_pickup(unit, v, time.time())
         if unit in early.UNITS:                    # 利息だけで割れる時刻に合わせる依頼（due_at 付き）。12-23 オーナー許可、Aave v2 の 6 単位だけ
