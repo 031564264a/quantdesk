@@ -1,0 +1,22 @@
+name: fb_liq_fluid_poly
+author: builder/opus-5.6
+type: liquidation            # Fluid（Instadapp）の金庫（T1 型）の清算。借りる → 清算 → 売る → 返す を 1 取引
+template: none
+chain: polygon
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Morpho のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（live/Contract.sol の FluidLiquidator）
+labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: active, competition: いる（12-05 は 10 者以上）, capital: フラッシュ}
+earner_evidence: >
+  Fluid の VaultFactory 0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d の金庫。Polygon の 12-05 の値下がりの日、読めた 6 万ブロック（98440000〜98519999 の 4 分の 3）に
+  LogLiquidate が 195 件・金庫 13 個・取り手 10 者以上（TYPE() を持つ別の型を含む）。
+  証拠の取引：0xf71cfd56a76c5244d82ba32ea51360e6778188e1e5b445419dfd165811eb78b1（98486275、WETH/USDC、1,813.32 USDC を返し +65.08 USDC）、
+  0x8a8d932659b5ddb027f5208bc6be97182eac078d95c9e73ff93fda21ca2649a1（98470098、WBTC/USDT、204.89 USDT を返し +12.14 USDT）。ガス代は 0.3〜0.8 POL（約 0.02〜0.06 ドル）。
+expectation:
+  expected: "ふだんの日の件数は未測定。値下がりの日に 100 件以上。"
+  good_signs: ["replay_cum に positive が出る", "positive が 1 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回（state override か multicall が中継を通らない）", "replay_cum が same_block ばかり", "race_cum が lost_race だけ"]
+  compare: ["replay_cum の positive の割合", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]
