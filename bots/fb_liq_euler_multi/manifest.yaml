@@ -1,0 +1,20 @@
+name: fb_liq_euler_multi
+author: earner/opus-5.6
+type: liquidation            # Euler v2 の清算。借りる（か、プールから先に受け取る）→ EVC.batch で清算と返済 → 担保を引き出して売る → 返す を 1 取引
+template: none
+chain: multi                 # avalanche・sonic・bsc・unichain・plasma・linea・berachain
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "値下がりの日と、利息で割れる人", counterpart: active, competition: 少ない, capital: フラッシュ}
+earner_evidence: >
+  元のチェーンの勝者：Base の 0x184bb6e1c473c96808fce4a5754de6b8ad46edad7151c062dc44cde61b808e0d（ブロック 71602192）。
+  Unichain の 0x4fcdc31c95911eedfb8712fcd140ef5f347800637796284ef280c80381c97476（送り主 0xe98daeb477745360ef87bfeae367201289ac57c0、ブロック 65676083、残り 約 6.5 ドル）。
+expectation:
+  expected: "小さい。平時は 0。値下がりの日と、利息で割れた時に 1 件 数ドル〜数十ドル（仮の試算。未実現）"
+  good_signs: ["nearest の先頭が 1 を割った回に opportunities が増え、sim_positive_step が出る"]
+  bad_signs: ["last_takes に他人の清算が出たのに opportunities が 0", "chains のどれかに err が続く"]
+  compare: ["chains の race", "nearest"]
