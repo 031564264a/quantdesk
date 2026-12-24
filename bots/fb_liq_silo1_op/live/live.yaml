@@ -1,0 +1,7 @@
+# 12-24 型 × チェーンの表を埋める役（8 番）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：SiloFlashLiquidator。bots/fb_liq_silo1_all_arb（12-22 に判定役が確かめた版）と 1 字も変わらない。
+# 共有の契約（live/shared/Executor.sol）は使えない：Silo v1 の呼び返し siloLiquidationCallback が表に無い。
+guarantor: atomic_revert
+entry: liquidate
+contract: SiloFlashLiquidator
+chains: [optimism]

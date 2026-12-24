@@ -1,0 +1,27 @@
+name: fb_liq_silo1_op
+author: earner/opus-5.6
+type: liquidation            # Silo v1。借り手が割れると担保の全部が取り手に渡る（借金との差の全部が利益）
+template: none
+chain: optimism
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足・途中の通貨が残るときは取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: まれ（OP の急落の日）, counterpart: 借り手, competition: 未確認, capital: なし}
+earner_evidence: >
+  元のチェーン（Arbitrum）の Silo v1 の flashLiquidate：0xa1cc0df449c068634b125a6a72f486da2e298c000908b197dd58bdec5736e7fe（+319.93 USDC.e）、
+  0xb2d7f6c2870be655ec1818a344f1271cd02bfca145fcfc96923c5279d3488cf0（+51.56 USDC.e、送り主 0xefd516e9653bc000aeee3ba1cce06ad388ff7340）。Optimism での相手は未確認。
+not_duplicate: >
+  fb_liq_silo1_all_arb は Arbitrum、fb_liq_silo1_base は Base。Optimism の Silo v1 を見る単位は無かった。
+simulates: >
+  SiloFlashLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は USDC・USDT・WETH の増分。
+unverified: >
+  借り手の一覧（単位が古い側へさかのぼって埋める）、Optimism での清算の件数と相手、サーバーの中継での動作。
+expectation:
+  expected: "年に数回、1 回 数ドル〜数百ドル。割れる人が居ない間は機会 0（異常ではない）"
+  good_signs: ["watching が増える（さかのぼりが進む）", "割れたときに sim_positive_step が 1 以上"]
+  bad_signs: ["scan.back が動かない", "lost_race だけが増える", "no_route・Leftover が続く（換金の道の誤り）"]
+  waiting_for: "OP・wstETH・ezETH の急落、または WETH の借入の利息で割れること"
+  compare: ["表の Silo V1 ＠ Optimism：単位 無し → 1", "watching：4 組 → "]
