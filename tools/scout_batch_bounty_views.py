@@ -35,11 +35,11 @@ VIEWS = ["zzNoSuchFunctionQd()", "calculateHarvestCakeRewards()", "calculateHarv
          "epochReward()", "settleReward()", "tipJar()", "gasRefund()", "crankReward()", "botReward()", "bountyAmount()", "rewardForCaller()", "callerRewardBps()"]
 SRC = """// SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
-contract P { constructor(address[] memory a, bytes4[] memory s) { unchecked {
+contract P { constructor(address[] memory a, bytes4[] memory s, uint256 k) { unchecked {
  bytes memory o = new bytes(24000); uint256 n;
  for (uint256 i; i < a.length; i++) for (uint256 j; j < s.length; j++) {
   address t = a[i]; bytes4 f = s[j]; uint256 v; bool ok;
-  assembly { mstore(0, f) mstore(0x20, 0) ok := staticcall(60000, t, 0, 4, 0x20, 0x20) if lt(returndatasize(), 32) { ok := 0 } v := mload(0x20) }
+  assembly { mstore(0, f) mstore(4, k) ok := staticcall(60000, t, 0, 36, 0, 0x20) if lt(returndatasize(), 32) { ok := 0 } v := mload(0) }
   if (ok && v != 0 && n < 650) { assembly { let p := add(add(o, 32), mul(n, 36)) mstore(p, shl(240, i)) mstore(add(p, 2), shl(240, j)) mstore(add(p, 4), v) } n++; }
  }
  assembly { mstore(o, mul(n, 36)) }
@@ -80,30 +80,33 @@ def quick(chain, calls):
         os.unlink(fh.name)
 
 
-def decode_hits(res, part):
+def decode_hits(res, part, names=None):
+    names = names or VIEWS
     b = bytes.fromhex(res[2:])
     n = int.from_bytes(b[32:64], "big")
     b = b[64:64 + n]
     out = collections.defaultdict(dict)
     for k in range(0, n, 36):
         i, j, v = int.from_bytes(b[k:k + 2], "big"), int.from_bytes(b[k + 2:k + 4], "big"), int.from_bytes(b[k + 4:k + 36], "big")
-        out[part[i]][VIEWS[j]] = v
+        out[part[i]][names[j]] = v
     return out
 
 
-def scan(chain, addrs, code, size=200):
-    sels = [keccak(text=v)[:4] for v in VIEWS]
+def scan(chain, addrs, code, size=200, names=None, arg=0):
+    """names を渡すと VIEWS の代わりに当てる（先頭は無い名前にする）。arg は 1 つ目の引数（引数なしの関数では無視される）。"""
+    names = names or VIEWS
+    sels = [keccak(text=v)[:4] for v in names]
     hits, unread, err = {}, [], None
     jobs = [addrs[i:i + size] for i in range(0, len(addrs), size)]
     for _round in range(3):
         nxt = []
         for g in range(0, len(jobs), 12):
             grp = jobs[g:g + 12]
-            calls = [{"method": "eth_call", "params": [{"data": "0x" + code + encode(["address[]", "bytes4[]"], [p, sels]).hex()}, "latest"]} for p in grp]
+            calls = [{"method": "eth_call", "params": [{"data": "0x" + code + encode(["address[]", "bytes4[]", "uint256"], [p, sels, arg]).hex()}, "latest"]} for p in grp]
             for p, c in zip(grp, quick(chain, calls)):
                 r = c.get("result")
                 if isinstance(r, str) and len(r) >= 130:
-                    hits.update(decode_hits(r, p))
+                    hits.update(decode_hits(r, p, names))
                 else:
                     err = c.get("error") or r
                     nxt += [p[:len(p) // 2], p[len(p) // 2:]] if len(p) > 1 and _round < 2 else [p]
@@ -111,7 +114,7 @@ def scan(chain, addrs, code, size=200):
         if not jobs:
             break
     unread = sum(len(j) for j in jobs)
-    return {a: h for a, h in hits.items() if VIEWS[0] not in h}, unread, err
+    return {a: h for a, h in hits.items() if names[0] not in h}, unread, err
 
 
 def main():

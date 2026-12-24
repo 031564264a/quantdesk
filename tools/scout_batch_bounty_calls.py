@@ -26,6 +26,13 @@ CALLS = ["harvest()", "harvest(address)", "compound()", "compound(address)", "re
          "earn()", "work()", "poke()", "tend()", "autoCompound()", "harvestAndCompound()", "claimAndCompound()", "compoundRewards()", "doHardWork()",
          "advance()", "advanceEpoch()", "updateEpoch()", "harvestAll()", "convert()", "buyback()", "buyBack()", "notifyRewards()", "distributeFees()",
          "collectFees()", "harvestRewards()", "processRewards()", "settle()", "upkeep()", "keep()", "crank()", "executeEpoch()", "startNextEpoch()", "allocateSeigniorage()"]
+PID_CALLS = ["harvest(uint256)", "earn(uint256)", "compound(uint256)", "earmarkRewards(uint256)", "distribute(uint256)", "work(uint256)", "reinvest(uint256)", "autoCompound(uint256)",
+             "harvestAndCompound(uint256)", "compoundPool(uint256)", "harvestPool(uint256)", "distributeRewards(uint256)", "harvestStrategy(uint256)", "rebalance(uint256)", "claimAndDistribute(uint256)"]
+# 番地を広げる：契約が指す先（戦略・配布の係など）と、一覧の i 番目（金庫・農場）
+LINKS = ["zzNoSuchFunctionQd()", "strategy()", "controller()", "vault()", "farm()", "masterChef()", "masterchef()", "chef()", "staking()", "stakingContract()", "rewardPool()", "distributor()",
+         "feeDistributor()", "rewardsDistributor()", "harvester()", "gauge()", "minter()", "voter()", "booster()", "compounder()", "autoCompounder()", "treasury()", "rewarder()", "feeCollector()", "splitter()"]
+LISTS = ["zzNoSuchFunctionQd()", "allVaults(uint256)", "vaults(uint256)", "vaultAt(uint256)", "strategies(uint256)", "allStrategies(uint256)", "farms(uint256)", "allFarms(uint256)", "pools(uint256)", "vaultList(uint256)",
+         "strategyList(uint256)", "allCompounders(uint256)", "getVault(uint256)", "deployedVaults(uint256)", "allGauges(uint256)", "allSets(uint256)", "stakingPools(uint256)", "poolInfo(uint256)", "poolList(uint256)", "autoCompounders(uint256)"]
 GETTERS = ["token()", "want()", "rewardToken()", "underlying()", "asset()", "cake()", "CAKE()", "reward()", "rewardsToken()", "native()", "output()"]
 MAIN = {"ethereum": "c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 dac17f958d2ee523a2206206994597c13d831ec7 6b175474e89094c44da98b954eedeac495271d0f d533a949740bb3306d119cc777fa900ba034cd52",
         "arbitrum": "82af49447d8a07e3bd95bd0d56f35241523fbab1 af88d065e77c8cc2239327c5edb3a432268e5831 fd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9 912ce59144191c1204e64559fe8253a0e49e6548",
@@ -40,7 +47,7 @@ SRC = """// SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 contract P { receive() external payable {}
  function b(address t) private view returns (uint256 v) { assembly ("memory-safe") { mstore(0, shl(224, 0x70a08231)) mstore(4, address()) let ok := staticcall(60000, t, 0, 36, 0, 32) if and(ok, gt(returndatasize(), 31)) { v := mload(0) } } }
- constructor(address[] memory a, bytes4[] memory s, address[] memory m, bytes4[] memory g) { unchecked {
+ constructor(address[] memory a, bytes4[] memory s, address[] memory m, bytes4[] memory g, uint256 w) { unchecked {
  bytes memory o = new bytes(20000); uint256 n; uint256 L = m.length + g.length;
  address[] memory k = new address[](L); uint256[] memory p = new uint256[](L);
  for (uint256 q; q < m.length; q++) { k[q] = m[q]; }
@@ -49,7 +56,7 @@ contract P { receive() external payable {}
   for (uint256 q; q < L; q++) p[q] = k[q] == address(0) ? 0 : b(k[q]);
   uint256 e = address(this).balance;
   for (uint256 j; j < s.length; j++) { bytes4 f = s[j]; bool ok; uint256 u = gasleft();
-   assembly ("memory-safe") { mstore(0, f) mstore(4, address()) ok := call(3000000, t, 0, 0, 36, 0, 0) } u -= gasleft();
+   assembly ("memory-safe") { mstore(0, f) mstore(4, w) if iszero(not(w)) { mstore(4, address()) } ok := call(3000000, t, 0, 0, 36, 0, 0) } u -= gasleft();
    if (!ok || u < 9000) continue;
    if (address(this).balance > e) { put(o, n++, i, j, address(0), address(this).balance - e, u); } e = address(this).balance;
    for (uint256 q; q < L; q++) { if (k[q] == address(0)) continue; uint256 v = b(k[q]); if (v > p[q] && n < 220) put(o, n++, i, j, k[q], v - p[q], u); p[q] = v; } } }
@@ -57,19 +64,21 @@ contract P { receive() external payable {}
  function put(bytes memory o, uint256 n, uint256 i, uint256 j, address t, uint256 v, uint256 u) private pure { assembly ("memory-safe") { let p := add(add(o, 32), mul(n, 60)) mstore(p, shl(240, i)) mstore(add(p, 2), shl(240, j)) mstore(add(p, 4), shl(96, t)) mstore(add(p, 24), v) mstore(add(p, 56), shl(224, u)) } } }"""
 
 
-def dec(res, part):
+def dec(res, part, names):
     b = bytes.fromhex(res[2:])
     n = int.from_bytes(b[32:64], "big")
     b = b[64:64 + n]
     out = collections.defaultdict(list)
     for x in range(0, n, 60):
         r = b[x:x + 60]
-        out[part[int.from_bytes(r[:2], "big")]].append({"fn": CALLS[int.from_bytes(r[2:4], "big")], "token": "0x" + r[4:24].hex(), "gain": int.from_bytes(r[24:56], "big"), "gas": int.from_bytes(r[56:60], "big")})
+        out[part[int.from_bytes(r[:2], "big")]].append({"fn": names[int.from_bytes(r[2:4], "big")], "token": "0x" + r[4:24].hex(), "gain": int.from_bytes(r[24:56], "big"), "gas": int.from_bytes(r[56:60], "big")})
     return out
 
 
-def scan(chain, addrs, code, size=40):
-    s, g = [keccak(text=v)[:4] for v in CALLS], [keccak(text=v)[:4] for v in GETTERS]
+def scan(chain, addrs, code, size=40, names=None, arg=2**256 - 1):
+    """arg が最大値なら 1 つ目の引数に呼んだ人の番地を入れる。"""
+    names = names or CALLS
+    s, g = [keccak(text=v)[:4] for v in names], [keccak(text=v)[:4] for v in GETTERS]
     main_ = ["0x" + x for x in MAIN.get(chain, "").split()]
     hits, err = {}, None
     jobs = [addrs[i:i + size] for i in range(0, len(addrs), size)]
@@ -77,11 +86,11 @@ def scan(chain, addrs, code, size=40):
         nxt = []
         for q in range(0, len(jobs), 12):
             grp = jobs[q:q + 12]
-            calls = [{"method": "eth_call", "params": [{"data": "0x" + code + encode(["address[]", "bytes4[]", "address[]", "bytes4[]"], [p, s, main_, g]).hex()}, "latest"]} for p in grp]
+            calls = [{"method": "eth_call", "params": [{"data": "0x" + code + encode(["address[]", "bytes4[]", "address[]", "bytes4[]", "uint256"], [p, s, main_, g, arg]).hex()}, "latest"]} for p in grp]
             for p, c in zip(grp, V.quick(chain, calls)):
                 r = c.get("result")
                 if isinstance(r, str) and len(r) >= 130:
-                    hits.update(dec(r, p))
+                    hits.update(dec(r, p, names))
                 else:
                     err = c.get("error") or r
                     nxt += [p[:len(p) // 2], p[len(p) // 2:]] if len(p) > 1 else ([p] if rnd < 1 else [])
@@ -93,18 +102,56 @@ def scan(chain, addrs, code, size=40):
     return hits, sum(map(len, jobs)), err
 
 
+def expand(chain, addrs, vcode, depth=40):
+    """addrs の契約が指す先と一覧の中の番地（addrs に無いもの）。一覧は 0 番に答えた契約だけ depth 番まで読む。"""
+    known, new = set(addrs), {}
+
+    def take(h):
+        for a, r in h.items():
+            for v in r.values():
+                x = "0x" + format(v, "040x")
+                if 2 ** 120 < v < 2 ** 160 and x not in known:
+                    new.setdefault(x, a)
+    take(V.scan(chain, addrs, vcode, names=LINKS)[0])
+    h0 = V.scan(chain, addrs, vcode, names=LISTS)[0]
+    take(h0)
+    src = [a for a, r in h0.items() if any(2 ** 120 < v < 2 ** 160 for v in r.values())]
+    for i in range(1, depth):
+        if not src:
+            break
+        h = V.scan(chain, src, vcode, names=LISTS, arg=i)[0]
+        take(h)
+        src = [a for a in src if a in h]
+    return new
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chains", default="")
     ap.add_argument("--out", default="")
+    ap.add_argument("--expand", action="store_true", help="調査の表の番地そのものでなく、それが指す先・一覧の中の番地で試す")
+    ap.add_argument("--pid", default="", help="番号の要る入口（PID_CALLS）を試す番号（例 0,1,2）")
     a = ap.parse_args()
     import solcx
     code = next(iter(solcx.compile_source(SRC, output_values=["bin"], solc_version="0.8.24", optimize=True, optimize_runs=200, evm_version="paris", via_ir=True).values()))["bin"]
     book = V.addrs_from_wiki()
     chains = [c for c in (a.chains.split(",") if a.chains else sorted(book, key=lambda c: -len(book[c]))) if c in book]
-    res = {}
+    res, vcode = {}, V.compile_probe()
+    if a.expand:
+        with ThreadPoolExecutor(8) as ex:
+            for ch, n in zip(chains, ex.map(lambda c: expand(c, list(book[c]), vcode), chains)):
+                book[ch] = {x: "→" + str(book[ch].get(src)) for x, src in n.items()}
+        print("広げた番地", {c: len(book[c]) for c in chains if book[c]}, flush=True)
+
+    def one(c):
+        h, unread, err = scan(c, list(book[c]), code)
+        for pid in [int(x) for x in a.pid.split(",") if x]:
+            h2 = scan(c, list(book[c]), code, names=PID_CALLS, arg=pid)[0]
+            for k, v in h2.items():
+                h.setdefault(k, []).extend({**r, "fn": r["fn"] + f"#{pid}"} for r in v)
+        return h, unread, err
     with ThreadPoolExecutor(8) as ex:
-        for ch, (h, unread, err) in zip(chains, ex.map(lambda c: scan(c, list(book[c]), code), chains)):
+        for ch, (h, unread, err) in zip(chains, ex.map(one, chains)):
             res[ch] = {"addrs": len(book[ch]), "unread": unread, "err": str(err)[:160] if err else None, "hits": {k: {"slug": book[ch][k], "gains": v} for k, v in h.items()}}
             print(ch, len(book[ch]), "読めず", unread, "当たり", len(h), res[ch]["err"] if unread else "", flush=True)
             for k, v in h.items():
