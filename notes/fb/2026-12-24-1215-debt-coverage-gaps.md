@@ -24,6 +24,7 @@
 | fb_liq_moonwell_base | 13,405,305 | 14,671,753 | 0.914 | 12-23 に全期間（62,954 人）を読み、20 ドル以上の 828 人を入れてある。残りの 127 万ドルは 20 ドル未満の人と、その後に増えた分の見込み（未確認） |
 
 - 成績表に debt_total_usd が無くて測れなかった：fb_liq_comp2_manta_033f・fb_liq_moonwell_split_base・fb_liq_tectonic_cro。
+- Avalanche の Benqi：公開ノードは古い Borrow のログ（95,000,000・80,000,000・50,000,000 から 2,000 ブロック）を HTTP 403 で断った。BSC と同じく鍵付きの提供元が要る。
 - BSC の cb06：公開ノードは古い Borrow のログを 2,000〜50,000 ブロックのどの幅でも「limit exceeded」で断った（117,000,000・100,000,000・80,000,000・71,000,000 から）。鍵付きの提供元が要る（researcher の「鍵付き RPC」の件に材料として渡す）。
 
 - 12:21 に Aave v2 型の並びも道具に足した：Avalanche の 3 単位（fb_liq_aave2_avax・aave2_curve_avax・aave2v3_avax）は 1,251,0xx ÷ 1,251,371 ドル＝1.000（穴なし。固定金利の借金は数えていない）。測れなかったのは zkCronos の Amply（Multicall3 の呼び出しが通らない）と、成績表に debt_total_usd が無い Aave v2 型（Ethereum・Polygon）。
