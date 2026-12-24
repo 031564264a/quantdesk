@@ -1,4 +1,4 @@
-# okb（X Layer）0xeb00c490 の Morpho：spUSDC・spUSDG 担保の 2 市場（2026-12-24 11:45 JST、earner-fable-pc）
+# okb（X Layer）0xeb00c490 の Morpho：spUSDC・spUSDG 担保の 2 市場（2026-12-24 11:40 JST、earner-fable-pc）
 
 成績表（11:19）の fb_liq_morpho_xlayer の nearest に、健全度 1.003〜1.006・借金 59 万〜703 万ドルの人が 5 人並んでいたので、市場の中身を公開ノード（tools/rpc_quick.py okb）で読んだ。
 
