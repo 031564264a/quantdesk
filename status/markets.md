@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-25 00:53 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-25 00:58 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -13,13 +13,13 @@
 | comp2_ethereum_0xf80eee |  | 0.776 | 4 | 23.29 | 21.43 | 3 | 0.0 | 0.0 | 0x255f5640 ? 0xcb794305 |
 | aave_soneium |  | 0.237 | 2 | 0.79 | 0.79 | 2 | 0.5 | 0.0 | 0x253d84c2 0x47b6f4f9 |
 | aave_auto_gnosis_0xfb9b49 |  | 0.235 | 12 | 9.39 | 2.23 | 4 | None | 0.0 | 0x10497611 0x6c69c1e8 0xf25e1047 |
-| aave_auto_sei_0x4a4d9a |  | 0.11 | 18 | 0.64 | 0.27 | 6 | 0.93 | 0.64 | 0x6e8f0ac2 0x07ddc4cb 0xe3dd0570 |
+| aave_auto_sei_0x4a4d9a |  | 0.116 | 27 | 0.67 | 0.27 | 6 | 0.94 | 0.67 | 0x07ddc4cb 0x6e8f0ac2 0xe3dd0570 |
 | aave_auto_mantle_0xcfa5ae |  | 0.074 | 101 | 1.03 | 0.3 | 6 | 0.33 | 0.04 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
 | aave2_ethereum |  | 0.053 | 3 | 1.05 | 0.89 | 2 | 0.0 | 0.0 | 0x521f497d 0x97306d63 |
 | aave_arbitrum |  | 0.042 | 2 | 0.42 | 0.21 | 1 | 0.0 | 0.0 | 0x139a46da |
 | aave_polygon |  | 0.03 | 3 | 0.9 | 0.56 | 3 | 0.0 | 0.0 | 0x10cd76ad 0x5f6ff18d 0x36f611e6 |
 | aave2_polygon |  | 0.025 | 5 | 0.75 | 0.48 | 3 | 0.0 | 0.0 | 0x404f0b60 0xcb2c165a 0x83379b15 |
-| aave_auto_metis_0x65dec6 |  | 0.022 | 6 | 0.02 | 0.01 | 1 | 1.0 | 0.02 | 0xba4fe5f2 |
+| aave_auto_metis_0x65dec6 |  | 0.022 | 4 | 0.02 | 0.01 | 1 | 1.0 | 0.02 | 0xba4fe5f2 |
 | aave_scroll |  | 0.02 | 2 | 0.2 | 0.16 | 1 | 0.0 | 0.0 | 0x87681f3b |
 | aave_base |  | 0.002 | 2 | 0.02 | 0.02 | 1 | 0.0 | 0.0 | 0x1acd9023 |
 | morpho_base |  | 0.0 | 6 | 1.1 | 0.74 | 5 | 0.33 | 0.0 | 0x68da2a0b 0x139a46da 0xc1715ee3 |
@@ -50,7 +50,7 @@
 | euler_unichain_0x218c9e |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x6cef9a1c |
 | euler_ethereum_0x45c3b5 |  | 0.0 | 1 | 99.38 | 99.38 | 1 | 0.0 | 0.0 | 0x10629a41 |
 | euler_arbitrum_0xeaced9 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0x953c1ba7 |
-| morpho_auto_sei_0xc9cdac |  | 0.0 | 3 | 0.0 | 0.0 | 2 | None | 0.0 | 0x07ddc4cb 0x062b038a |
+| morpho_auto_sei_0xc9cdac |  | 0.0 | 4 | 0.0 | 0.0 | 2 | None | 0.0 | 0x07ddc4cb 0x062b038a |
 | aave_auto_arbitrum_0xd059ce |  | 0.0 | 6 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x139a46da |
 | aave_auto_arbitrum_0xf001a8 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x139a46da |
 | aave_bsc |  | 0.0 | 1 | 2.52 | 2.52 | 1 | 0.0 | 0.0 | 0x00000000 |
