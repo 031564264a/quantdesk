@@ -62,6 +62,10 @@ ROUTES_TTL = 6 * 3600
 MIN_CHUNK = 100           # Arbitrum・Base の提供元は 100〜300 ブロックで断ることがある
 CHUNK_UP_OK = 40          # 12-23 paper-judge（P139）：続けて 40 回読めたら幅を倍に戻す（前は一度縮むと最小のまま戻らなかった。bsc_cb06 の P136 と同じ）
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで
+# 12-24：借り手の印（ControllerStatus）は最初に借りるとき 1 回しか出ないので、BACK_MAX より前に借りた人を知らない。Arbitrum の同じ作りの単位は、
+# 借金のある 606 口座のうち 28 しか見ていなかった。近い側を読み終えたら、EVC だけに絞って最初（契約は 22,000,000 に無く 23,500,000 にある）まで読む
+OLD_FLOOR, OLD_CHUNK, OLD_CHUNK_MIN, OLD_CHUNKS = 22_000_000, 2_000, 250, 10     # Base の公開ノードは 1 回 2,000 ブロックまで
+OLD_EVERY_SEC, OLD_BUDGET_SEC, OLD_MIN_LIAB = 30, 5, 10 ** 16
 FWD_CHUNKS = 8            # 幅 100 でも 60 秒ぶん（Base は約 300 ブロック）より多く読めるように
 BACK_CHUNKS = 3
 FWD_START = 20000
@@ -480,6 +484,34 @@ def scan(state, head, res, now):
     return fresh
 
 
+def scan_old(state, now):
+    """BACK_MAX より前の借り手を足す。いま借金のある口座だけを入れ、その金庫も見る対象にする。読めない所は飛ばさず、次の回にやり直す。"""
+    if state.get("back", 0) > state.get("back_floor", 0) or now - state.get("old_t", 0) < OLD_EVERY_SEC:
+        return
+    state["old_t"] = now
+    o = state.setdefault("old", {"at": state["back_floor"], "chunk": OLD_CHUNK, "found": 0, "err": None})
+    accounts, active, t0 = state["accounts"], state["active"], time.time()
+    for _ in range(OLD_CHUNKS):
+        to = o["at"] - 1
+        frm = max(OLD_FLOOR, to - o["chunk"] + 1)
+        if to < frm or time.time() - t0 > OLD_BUDGET_SEC:
+            return
+        try:
+            logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": EVC, "topics": [[T_CONTROLLER]]}], 10) or []
+            who = {a: (c, blk) for a, c, on, blk in parse_logs(logs)[0] if on and a not in accounts}
+            asked = list(who.items())
+            got = multicall([(c, S_LIQUIDITY + encode(["address", "bool"], [a, True])) for a, (c, _b) in asked]) if asked else []
+        except Exception as e:  # noqa: BLE001
+            o["err"], o["chunk"] = str(e)[:120], max(OLD_CHUNK_MIN, o["chunk"] // 2)
+            return
+        for (a, (c, blk)), (ok, ret) in zip(asked, got):       # 別の金庫に移った人は、前の金庫では「有効でない」と断られるので入らない
+            if ok and len(ret) >= 64 and word_int(ret, 1) >= OLD_MIN_LIAB:
+                accounts[a] = [c, blk]
+                active.setdefault(c, 0)
+                o["found"] += 1
+        o["at"], o["err"], o["chunk"] = frm, None, min(OLD_CHUNK, o["chunk"] * 2)
+
+
 def unhealthy(state):
     """清算の起きた vault の借り手のうち、担保の値打ち < 借金の値打ち のもの [(account, vault, 借金の値打ち, 担保 ÷ 借金)]（借金が大きい順）。"""
     active = state.get("active", {})
@@ -610,6 +642,8 @@ def _step(state, res):
     fresh = scan(state, head, res, t0)
     race = judge_races(state, fresh, known_before, res)
     bad, watched = unhealthy(state)
+    if not bad:                  # 割れた人が居る回は、試算を先に
+        scan_old(state, t0)
     eps = state.setdefault("episodes", {})
     bad_set = {b[0] for b in bad}
     for b in [b for b in eps if b not in bad_set]:
@@ -701,7 +735,7 @@ def _step(state, res):
         "top_controllers": sorted(ctrl.items(), key=lambda kv: -kv[1])[:5],
         "unhealthy_accounts": len(bad), "skipped_accounts": len(bad) - len(todo),
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
-                 "chunk": state.get("chunk", LOG_CHUNK)},
+                 "chunk": state.get("chunk", LOG_CHUNK), "old": state.get("old")},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5], "earner_seen": by.get(EARNER, 0),
