@@ -1,7 +1,7 @@
-# avalanche 0xe0a87b6132d04ee0bbc1adc88e9a3f52cb232d87（scout: ds_scout_thin_backrun_avalanche、2026-12-23 07:31 JST 更新）
+# avalanche 0xe0a87b6132d04ee0bbc1adc88e9a3f52cb232d87（scout: ds_scout_thin_backrun_avalanche、2026-12-24 09:34 JST 更新）
 
-- 手口：thin-pool backrun: 同一ブロック内で同プールに反対方向の Swap（2 本目の送信者）（呼び出し先 0xf01449c0ba930b6e2caca3def3ccbd7a3e589534）
-- 直近24時間：2074 回、推定利益 875.2652 ドル、平均ガス代 0.047989 ドル
+- 手口：thin-pool backrun: 同一ブロック内で同プールに反対方向の Swap（2 本目の送信者）（呼び出し先 0xfae3f424a0a47706811521e3ee268f00cfb5c45e）
+- 直近24時間：266 回、推定利益 33.4805 ドル、平均ガス代 0.034178 ドル
 - 速さ勝負：yes
-- 証拠の取引：0xf2a9762b162551230f5a0be6d14cc3154958c7efa5d5c6fa94c296f7bf8aefe2, 0x71b1a9994d515861adb2349e1295c9bff4cbed8cfe8d315735ffaf51b03945c4, 0x775fefa648df5a9e434e796cc33c78f60e0d3ca150114989acdb75a6144872b8, 0xd805b5dbb25393ef1f3ab9d15298a932b8c49115890ea75f626b53522885c8f5, 0x3e6abda4ee2bfd79a2e995b854542acc6220fee01cdc56911f9b351a94eb6d63
+- 証拠の取引：0x5141d55131211622524b7bd15ed09d010a2098f7a5790a3fe6c98c819b81f049
 - 出典：scout 単位 ds_scout_thin_backrun_avalanche の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
