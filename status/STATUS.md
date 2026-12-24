@@ -1,4 +1,4 @@
-# STATUS（12-24 11:52 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-24 11:58 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -26,7 +26,7 @@
 - aave_auto_gnosis_0xfb9b49：点数 4.833・24h 10 件・純益 13.18 ドル・清算者 3・遅い割合 1.0
 
 ## 機会カード（cards.json）
-- blocked 1, covered 8, needs_template 27, ready 14
+- blocked 1, covered 8, needs_template 28, ready 14
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
