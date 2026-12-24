@@ -1,4 +1,4 @@
-# STATUS（12-24 20:07 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-24 20:22 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -11,7 +11,7 @@
 - 健康診断：問題なし
 - liq_flash_l2：候補 7671・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 49133・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 49237・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 26 → 同じ取引の試算プラス 9 → 本番 試算プラス 45・着地 1
@@ -23,7 +23,7 @@
 - comp2_sei_0xa26b9b：点数 187.487・24h 3 件・純益 1874.87 ドル・清算者 1・遅い割合 0.0
 - aave_auto_arbitrum_0x3ff516：点数 37.636・24h 7 件・純益 74.71 ドル・清算者 2・遅い割合 1.0
 - comp2_manta_0x033f5e：点数 6.118・24h 5 件・純益 17.48 ドル・清算者 2・遅い割合 0.6
-- morpho_base：点数 3.294・24h 11 件・純益 90.12 ドル・清算者 10・遅い割合 0.27
+- morpho_base：点数 3.116・24h 12 件・純益 90.12 ドル・清算者 10・遅い割合 0.25
 
 ## 機会カード（cards.json）
 - blocked 1, covered 9, needs_template 28, ready 13
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P213 共有の実行契約を直して審査し直しても、もう置いたチェーンでは古い版が使われ続ける（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 65 / notes の全ページ 13649
+- 渡したページ 65 / notes の全ページ 13665
