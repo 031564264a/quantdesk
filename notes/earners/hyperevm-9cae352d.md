@@ -1,6 +1,6 @@
 # hyperevm 0x9cae352d5f99c9f3043e28f2fd9722af1147f9f2
 
-HyperLend の Fraxlend 型（WHLP 担保・USD₮0、契約 0x06fd9d03b3d0f18e4919919b72d30c582f0a97e5）の清算の取り手。呼び出し先（自分の契約）0xd7a31895701fdcd720c5ee9576548367afd4d212、関数 0x7583aac7。番地はノート・bots に無かった（2026-12-24 18:38 JST、scout-fable-pc。tx_skim・event_ledger の台帳に無い送り主の表から）。
+HyperLend の Fraxlend 型（WHLP 担保・USD₮0、契約 0x06fd9d03b3d0f18e4919919b72d30c582f0a97e5）の清算の取り手。呼び出し先（自分の契約）0xd7a31895701fdcd720c5ee9576548367afd4d212、関数 0x7583aac7。番地はノート・bots に無かった（2026-12-24 18:31 JST、scout-fable-pc。tx_skim・event_ledger の台帳に無い送り主の表から）。
 
 証拠の取引：0x6d6d696e16b03635c9299bc59d3a072f16610af2c603560716fdfc6f21fad0b6
 証拠の取引：0xcfb82232cbb691e74a8a6ddaa19a29d63551c9815ee4244aacb1c18c16c2f66a
