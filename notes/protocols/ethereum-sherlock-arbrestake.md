@@ -1,6 +1,6 @@
 # ethereum Sherlock の arbRestake（期限を過ぎた預かりを預け直すと報酬が出る仕事）
 
-2026-12-24 16:45 JST、scout-fable-pc。判定：**取れない（守り手が開いて約 72 秒後に、ガスより小さい報酬で取る）**。
+2026-12-24 16:35 JST、scout-fable-pc。判定：**取れない（守り手が開いて約 72 秒後に、ガスより小さい報酬で取る）**。
 
 ## 仮説
 Sherlock の預かり（NFT、契約 0x0865a889183039689034dA55c1Fd12aF5083eabF、name()＝"Sherlock Staking Position NFT-V1"）は、期限（lockupEnd）の 2 週間後から、だれでも arbRestake(uint256)（0x9047acef）で預け直せて、報酬は 1 週間かけて 0 → 預かりの 20% まで時間で増える。持ち主が放置した預かりが残っていれば、速さを競わずに取れるかもしれない。
