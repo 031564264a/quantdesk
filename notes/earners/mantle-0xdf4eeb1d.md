@@ -1,7 +1,7 @@
-# mantle 0xdf4eeb1d825cbeab2d8ab0c154f57a070c4740ca（scout: ds_scout_liq_aave_wide、2026-12-25 00:52 JST 更新）
+# mantle 0xdf4eeb1d825cbeab2d8ab0c154f57a070c4740ca（scout: ds_scout_liq_aave_wide、2026-12-25 04:07 JST 更新）
 
 - 手口：Aave v3 互換の清算（LiquidationCall）を実行。利益＝receipt の送信者宛 ERC20 純増×実価格−実測ガス（呼び出し先 0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d）
-- 直近24時間：43 回、推定利益 -1.674116 ドル、平均ガス代 0.038753 ドル
+- 直近24時間：43 回、推定利益 -5.890775 ドル、平均ガス代 0.136361 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xc0e0901b6cb48edaf1897f681098ed2f1950c1346172a5417d89c869f39fd281
+- 証拠の取引：0x1c1d4e553376493b32d0c705e8c3748ffc9cbc302d2c08ab2469246819933c54
 - 出典：scout 単位 ds_scout_liq_aave_wide の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
