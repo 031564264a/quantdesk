@@ -1,0 +1,69 @@
+{
+ "chain": "Polynomial",
+ "relay_chain": "polynomial",
+ "chain_id": 8008,
+ "id_source": "defillama",
+ "tvl": 0,
+ "round": 1,
+ "list_source": "rankings",
+ "head": null,
+ "blocks": 2000,
+ "protocols_total": 2,
+ "protocols_seen": 2,
+ "finished": true,
+ "updated": 1798117575,
+ "rpc": {
+  "calls": 2,
+  "errors": 2
+ },
+ "protocols": [
+  {
+   "rank": 1,
+   "row_id": "parent#polynomial-protocol",
+   "slug": "polynomial-protocol",
+   "name": "Polynomial Protocol",
+   "category": null,
+   "tvl_chain": 0,
+   "reason": "chain_unreachable",
+   "parts": [
+    {
+     "id": "5162",
+     "slug": "polynomial-liquidity",
+     "name": "Polynomial Liquidity",
+     "category": "Dexs",
+     "module": "polynomial-liquidity-layer/index.js"
+    },
+    {
+     "id": "2848",
+     "slug": "polynomial-trade",
+     "name": "Polynomial Trade",
+     "category": "Derivatives",
+     "module": "polynomial-trade/index.js"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "row_id": "7483",
+   "slug": "pyth-core",
+   "name": "Pyth Core",
+   "category": "Oracle",
+   "tvl_chain": 0,
+   "reason": "chain_unreachable",
+   "parts": [
+    {
+     "id": "7483",
+     "slug": "pyth-core",
+     "name": "Pyth Core",
+     "category": "Oracle",
+     "module": "dummy.js"
+    }
+   ]
+  },
+  {
+   "slug": "*",
+   "reason": "chain_unreachable",
+   "error": "eth_chainId: {'code': -32005, 'message': 'no capacity for lane research'}"
+  }
+ ]
+}

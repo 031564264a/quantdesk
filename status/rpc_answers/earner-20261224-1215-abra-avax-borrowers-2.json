@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner-pc",
  "asked": "Avalanche の Abracadabra（WAVAX 担保）の借り手の名簿を作る（fb_liq_abra_wavax_avax）。LogBorrow だけ",
- "answered_at": "2026-12-24 21:58:52 JST",
+ "answered_at": "2026-12-24 22:11:25 JST",
  "lane": "research",
  "calls": [
   {
@@ -1585,11 +1585,14 @@
      "toBlock": "0x56c8cbf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 18,
+   "chunks": 25,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x569cda0",
+   "failed_from_block": "0x56a42d0",
    "max_calls": 300
   },
   {
@@ -1609,9 +1612,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 12,
+   "chunks": 15,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x56d3c88",
+   "failed_from_block": "0x56d6398",
    "max_calls": 300
   },
   {
@@ -1628,9 +1631,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 33,
+   "chunks": 48,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x572bac8",
+   "failed_from_block": "0x573dfc0",
    "max_calls": 300
   },
   {
@@ -1647,9 +1650,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 26,
+   "chunks": 42,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5761628",
+   "failed_from_block": "0x5774ea8",
    "max_calls": 300
   },
   {
@@ -1666,9 +1669,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 22,
+   "chunks": 42,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5797188",
+   "failed_from_block": "0x57af828",
    "max_calls": 300
   },
   {
@@ -1685,9 +1688,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 24,
+   "chunks": 27,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x57d55a0",
+   "failed_from_block": "0x57d9038",
    "max_calls": 300
   },
   {
@@ -1704,9 +1707,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5800138",
+   "failed_from_block": "0x58062e0",
    "max_calls": 300
   },
   {
@@ -1721,14 +1724,11 @@
      "toBlock": "0x58740af"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 31,
+   "chunks": 44,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x585a688",
+   "failed_from_block": "0x586a470",
    "max_calls": 300
   },
   {
@@ -1745,9 +1745,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 12,
+   "chunks": 19,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5880400",
+   "failed_from_block": "0x5888cb8",
    "max_calls": 300
   },
   {
@@ -1763,10 +1763,26 @@
     }
    ],
    "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 19,
+   "result_so_far": [
+    {
+     "address": "0x3cfed0439ab822530b1ffbd19536d897ef30d2a2",
+     "topics": [
+      "0xb92cb6bca8e3270b9170930f03b17571e55791acdb1a0e9f339eec88bdb35e24",
+      "0x0000000000000000000000006ec54a0af77f1b18269b20f8c46043a285fbfd35",
+      "0x0000000000000000000000006ec54a0af77f1b18269b20f8c46043a285fbfd35"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000004ad22caa3c693cd5b000000000000000000000000000000000000000000000004735b9d22f0e74774",
+     "blockNumber": "0x58c887a",
+     "transactionHash": "0xf3d56b3f54e3a6c669629bf853c60ce86b46728e15b2e5dfb92046f3688ae4c4",
+     "transactionIndex": "0x3",
+     "blockHash": "0x10cea904b743c877d438b4a2e563eb50a7df549ed9713b42c7d74141b328ee13",
+     "logIndex": "0xb",
+     "removed": false
+    }
+   ],
+   "chunks": 20,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x58c8458",
+   "failed_from_block": "0x58c97e0",
    "max_calls": 300
   },
   {
@@ -1799,9 +1815,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 16,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5933b18",
+   "failed_from_block": "0x593c3d0",
    "max_calls": 300
   },
   {
@@ -1816,14 +1832,11 @@
      "toBlock": "0x59a537f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 43,
+   "chunks": 44,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5999030",
+   "failed_from_block": "0x599a3b8",
    "max_calls": 300
   },
   {
@@ -1862,9 +1875,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x59e85b8",
+   "failed_from_block": "0x59ec050",
    "max_calls": 300
   },
   {
@@ -1881,9 +1894,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 19,
+   "chunks": 33,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5a340a8",
+   "failed_from_block": "0x5a45218",
    "max_calls": 300
   },
   {
@@ -1900,9 +1913,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 31,
+   "chunks": 35,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5a7fb98",
+   "failed_from_block": "0x5a849b8",
    "max_calls": 300
   },
   {
@@ -1919,9 +1932,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 30,
+   "chunks": 34,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5aba518",
+   "failed_from_block": "0x5abf338",
    "max_calls": 300
   },
   {
@@ -1938,9 +1951,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 21,
+   "chunks": 25,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5aeecf0",
+   "failed_from_block": "0x5af3b10",
    "max_calls": 300
   },
   {
@@ -1957,9 +1970,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 18,
+   "chunks": 24,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5b282e8",
+   "failed_from_block": "0x5b2f818",
    "max_calls": 300
   },
   {
@@ -2495,6 +2508,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 43,
- "busy": 3
+ "incomplete": 44,
+ "busy": 2
 }

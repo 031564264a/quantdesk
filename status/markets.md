@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-24 22:07 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-24 22:22 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -12,7 +12,6 @@
 | comp2_ethereum_0xf80eee | ◎ | 0.776 | 4 | 23.29 | 21.43 | 3 | 0.0 | 0.0 | 0x255f5640 ? 0xcb794305 |
 | aave_arbitrum |  | 0.416 | 4 | 3.57 | 3.15 | 3 | 0.25 | 0.0 | 0x139a46da 0x2c3c5ecb 0x06451dae |
 | aave_metis |  | 0.369 | 3 | 7.38 | 7.38 | 2 | 0.0 | 0.0 | 0xba4fe5f2 0x47b6f4f9 |
-| aave_ethereum |  | 0.312 | 2 | 6.23 | 6.23 | 2 | 0.0 | 0.0 | 0x4e7d9772 0xf5b304d8 |
 | aave_soneium |  | 0.237 | 2 | 0.79 | 0.79 | 2 | 0.5 | 0.0 | 0x253d84c2 0x47b6f4f9 |
 | aave_auto_gnosis_0xfb9b49 |  | 0.235 | 12 | 9.39 | 2.23 | 4 | None | 0.0 | 0x10497611 0x6c69c1e8 0xf25e1047 |
 | aave2_ethereum |  | 0.097 | 2 | 0.97 | 0.89 | 1 | 0.0 | 0.0 | 0x521f497d |
@@ -23,8 +22,8 @@
 | aave_auto_metis_0x65dec6 |  | 0.022 | 8 | 0.02 | 0.01 | 1 | 1.0 | 0.02 | 0xba4fe5f2 |
 | morpho_arbitrum |  | 0.016 | 4 | 0.48 | 0.2 | 3 | 0.0 | 0.0 | 0x2c3c5ecb 0x4bcad9cd ? |
 | aave_optimism |  | 0.013 | 2 | 0.25 | 0.25 | 2 | 0.0 | 0.0 | 0xd156f522 0x0cc26940 |
-| comp2_sei_0xc3c9e3 |  | 0.0 | 3 | 0.0 | 0.0 | 2 | None | 0.0 | 0xaf23e0e3 0xca44ea3a |
 | aave_avalanche |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xd8d4e969 |
+| aave_ethereum |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0xf5b304d8 |
 | aave_auto_sonic_0xedc3cf |  | 0.0 | 1 | 0.02 | 0.02 | 1 | 1.0 | 0.02 | 0xc31e9378 |
 | aave_sonic |  | 0.0 | 1 | 2.51 | 2.51 | 1 | 0.0 | 0.0 | 0x89d162b1 |
 | morpho_ethereum |  | 0.0 | 2 | 0.0 | 0.0 | 2 | 0.5 | 0.0 | 0xfc2b40c3 0x7a0487f3 |
@@ -50,6 +49,7 @@
 | comp2_mode_0xd13be8 |  | 0.0 | 4 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x7c82f6a8 |
 | comp2_mode_0x71ef7e |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_mode_0x3120b4 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| comp2_sei_0xc3c9e3 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0xaf23e0e3 |
 | euler_unichain_0x218c9e |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x6cef9a1c |
 | euler_ethereum_0x45c3b5 |  | 0.0 | 1 | 99.38 | 99.38 | 1 | 0.0 | 0.0 | 0x10629a41 |
 | euler_arbitrum_0xeaced9 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0x953c1ba7 |
