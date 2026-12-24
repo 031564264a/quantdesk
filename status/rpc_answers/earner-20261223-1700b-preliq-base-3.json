@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算（PreLiquidate）の全件：件数・取り手・額。どの単位も見ていない仕組み",
- "answered_at": "2026-12-24 17:00:10 JST",
+ "answered_at": "2026-12-24 18:38:40 JST",
  "lane": "research",
  "calls": [
   {
@@ -225,12 +225,9 @@
      ]
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
-   "result_so_far": [],
-   "chunks": 8,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x44f65bd",
-   "max_calls": 300
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -323,11 +320,11 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45126f5",
+   "failed_from_block": "0x4519c25",
    "max_calls": 300
   },
   {
@@ -341,11 +338,20 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a76c-1dcd-708b-8de5-2e89a7d08534"
+    }
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x451ea45",
+   "failed_from_block": "0x451fdcd",
    "max_calls": 300
   },
   {
@@ -359,7 +365,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 5,
    "chunk_blocks": 5000,
@@ -437,9 +443,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4567e25",
    "max_calls": 300
@@ -455,9 +461,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4574175",
    "max_calls": 300
@@ -473,7 +479,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 7,
    "chunk_blocks": 5000,
@@ -491,11 +497,14 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 8,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45902ad",
+   "failed_from_block": "0x4593d45",
    "max_calls": 300
   },
   {
@@ -509,7 +518,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 7,
    "chunk_blocks": 5000,
@@ -542,7 +551,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 9,
    "chunk_blocks": 5000,
@@ -560,7 +569,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 7,
    "chunk_blocks": 5000,
@@ -578,7 +587,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 5,
    "chunk_blocks": 5000,
@@ -596,7 +605,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 8,
    "chunk_blocks": 5000,
@@ -614,7 +623,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 5,
    "chunk_blocks": 5000,
@@ -632,12 +641,12 @@
      ]
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x45ee295",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -650,12 +659,12 @@
      ]
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x45fa5e5",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -668,11 +677,20 @@
      ]
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a76d-75eb-7504-88f4-c79c37840e8c"
+    }
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4606935",
+   "failed_from_block": "0x460b755",
    "max_calls": 300
   },
   {
@@ -686,11 +704,20 @@
      ]
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a76d-c495-701b-83cc-55e674c7de41"
+    }
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4612c85",
+   "failed_from_block": "0x461400d",
    "max_calls": 300
   },
   {
@@ -704,11 +731,20 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a76f-48c7-719f-bf65-7a55c54fc8fe"
+    }
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x461efd5",
+   "failed_from_block": "0x4623df5",
    "max_calls": 300
   },
   {
@@ -722,11 +758,11 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x462b325",
+   "failed_from_block": "0x4630145",
    "max_calls": 300
   },
   {
@@ -740,9 +776,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4637675",
    "max_calls": 300
@@ -758,9 +794,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46439c5",
    "max_calls": 300
@@ -776,9 +812,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x464fd15",
    "max_calls": 300
@@ -794,9 +830,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x465c065",
    "max_calls": 300
@@ -812,9 +848,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46683b5",
    "max_calls": 300
@@ -830,9 +866,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4674705",
    "max_calls": 300
@@ -848,9 +884,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4680a55",
    "max_calls": 300
@@ -866,9 +902,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x468cda5",
    "max_calls": 300
@@ -884,9 +920,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46990f5",
    "max_calls": 300
@@ -902,14 +938,14 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46a5445",
    "max_calls": 300
   }
  ],
- "relay_down": 30,
- "incomplete": 30
+ "incomplete": 24,
+ "busy": 1
 }
