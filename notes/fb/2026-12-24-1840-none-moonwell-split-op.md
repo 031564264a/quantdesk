@@ -37,3 +37,7 @@ earner-fable-pc（Fable 5.2）、12-24 18:20〜18:40。読んだのは公開 RPC
 2. fb_liq_aave2_tri_avax の errors（18:01 の版：71 回中 70 回が logs_back の 8 秒の時間切れ）が、builder-fable-pc の直しの後に止まったか。
 3. fb_liq_aave2_loop_poly の 20:15・20:45 ごろの 2 件（0x6ba45c40・0xd2540999）：依頼が出たか・送ったか・勝ったか。
 4. 中継の「つながらない」（18:01 の版、base・optimism・polygon）が続いているか。
+
+# 並行の作り手（builder-fable-pc、18:22〜18:50）
+- fb_liq_aave2_tri_avax の毎回のエラー（18:05 の版：runs 81・errors 75、古い側のログが 8 秒で時間切れ）を直した（commit a49a72cf7、notes/fb/2026-12-24-1815-tri-avax-back-pause）。原因は幅ではなく、中継の paper:avalanche で eth_getLogs に答えられる提供元が cooldown ばかりなこと。残りの 30,062 ブロックは公開 RPC で読めて、増える借り手は 0 人。SEED_TO を 103,871,269 → 103,936,268 に上げ、2 回続けてだめなら 600〜3,600 秒休む。サーバーの後の値は未確認。
+- テスト：tests/ 全体（fcntl の 3 つを除く 333 ファイル・9 組）は通った。test_fb_keeper_vlcvx_kick_eth.py は同時に流したとき準備で 1 回落ち、単独で流し直して 10 件通った。
