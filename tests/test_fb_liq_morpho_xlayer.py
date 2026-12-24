@@ -84,6 +84,22 @@ def test_cross_time():
     assert u.debt_of(p["shares"], p["tba"], p["tbs"]) < p["limit"]                  # 利息なしの見方では健全
 
 
+def test_cross_time_follows_vault_share_growth():
+    """12-24：金庫の株が担保の 2 市場だけ、担保の値段の伸びを割れる時刻の見込みに入れる（前は値段固定で 599 万ドルの借り手が「約 21 日後」と出ていた）。"""
+    p = {"shares": 10 ** 15, "tba": 10 ** 9, "tbs": 10 ** 15, "rate": 10 ** 11, "last": 1000, "limit": 1_000_100_000}
+    fixed = u.cross_in(p, 1000)
+    assert u.cross_in({**p, "grow": None}, 1000) == fixed
+    assert u.cross_in({**p, "grow": 1.2e-7}, 1000) is None                        # 借金は 1 秒 1e-7、担保は 1.2e-7 ＝割れない
+    assert u.cross_in({**p, "grow": 0.5e-7}, 1000) > fixed * 1.5                  # 担保の方が遅ければ、割れる時刻は延びる
+    st, m = {}, u.GROW_MARKETS[0]
+    assert u.price_growth(st, m, 1000, 10 ** 36) is None                          # 記録が 6 時間たまるまでは出さない
+    assert u.price_growth(st, m, 1000 + u.GROW_MIN_SEC - 1, 2 * 10 ** 36) is None
+    g = u.price_growth(st, m, 1000 + 86400, int(1.0001 * 10 ** 36))
+    assert abs(g - 0.0001 / 86400) < 1e-12
+    assert u.price_growth(st, m, 1000 + 2 * 86400, int(0.9999 * 10 ** 36)) == 0.0   # 下がって見えたら伸び 0（値段固定と同じ）
+    assert len(u.GROW_MARKETS) == 2 and all(len(x) == 66 for x in u.GROW_MARKETS)
+
+
 def test_best_size_stops_when_profit_stops_growing(monkeypatch):
     """プールの深さで頭打ち：50 → 150 → 400 と増え、1000 で減る → 400 で止める（1000 より先は試さない）。最後にほかの道も同じ大きさで比べる。"""
     monkeypatch.setattr(u, "LADDER_USD", OLD_LADDER)
