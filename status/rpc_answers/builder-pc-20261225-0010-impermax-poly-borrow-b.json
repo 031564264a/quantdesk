@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 06:56:09 JST",
+ "answered_at": "2026-12-25 07:13:15 JST",
  "lane": "research",
  "calls": [
   {
@@ -3924,10 +3924,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 5000,
+   "chunks": 5,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x566c060",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3952,9 +3952,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x56b0620",
    "max_calls": 300
@@ -4114,9 +4117,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x581fd08",
    "max_calls": 300
@@ -4144,9 +4150,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x58690e8",
    "max_calls": 300
@@ -4338,10 +4347,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x5a20828",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4399,9 +4408,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 95110000 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 4000,
    "failed_from_block": "0x5ab4370",
    "max_calls": 30
@@ -4657,12 +4669,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5d03090",
-   "max_calls": 300
+   "result": [],
+   "chunks": 60,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -4689,9 +4698,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 32,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5d4eb80",
+   "failed_from_block": "0x5d6c040",
    "max_calls": 300
   },
   {
@@ -4747,12 +4756,27 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 13,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5de74e8",
-   "max_calls": 300
+   "result": [
+    {
+     "address": "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x000000000000000000000000f117a35038cdcffaaea6f953438e048d9440a9c2",
+      "0x000000000000000000000000deadb043eb4c89d81fb94bc56768f2533c81aef8",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000427cfbe81268096f53b000000000000000000000000000000000000000000000427cfbe81268096f53b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009c6f9e0de47c3115f44",
+     "blockNumber": "0x5de89ea",
+     "transactionHash": "0xbcb5ef73585c3406a61c89c8747cf487f9c3d5a3151614d897b6fbf2c4001f96",
+     "transactionIndex": "0x55",
+     "blockHash": "0x76fa8a81e38b5961babc4e06af856a3eb4d869a96f0bb6f2125a623f7cb8f663",
+     "blockTimestamp": "0x6b130eb1",
+     "logIndex": "0x273",
+     "removed": false
+    }
+   ],
+   "chunks": 60,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -4777,12 +4801,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5e24578",
-   "max_calls": 300
+   "result": [],
+   "chunks": 60,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -4837,12 +4858,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 32,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5eda3a0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 60,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -4872,5 +4890,6 @@
    "chunk_blocks": 5000
   }
  ],
- "incomplete": 15
+ "incomplete": 7,
+ "busy": 2
 }

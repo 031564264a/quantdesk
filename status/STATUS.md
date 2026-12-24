@@ -1,4 +1,4 @@
-# STATUS（12-25 07:08 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 07:23 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -11,7 +11,7 @@
 - 健康診断：問題なし
 - liq_flash_l2：候補 7714・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 51122・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 51226・試算プラス 0・送信 0・着地 0
 - 24 時間：-4.11 ドル（利益 0.00・損失 4.11・送信 10 回・デプロイ 10 回。損失はデプロイ代を含む。pnl.json の events の合計）
 - これまでの全部の本番（単位の送る係も含む）：送信 31 回・デプロイ 69 回
 
@@ -23,9 +23,9 @@
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - aave_auto_arbitrum_0x3ff516：点数 37.636・24h 7 件・純益 74.71 ドル・清算者 2・遅い割合 1.0
 - aave_ethereum：点数 25.337・24h 3 件・純益 506.73 ドル・清算者 2・遅い割合 0.0
-- aave_auto_gnosis_0xfb9b49：点数 2.232・24h 10 件・純益 89.27 ドル・清算者 4・遅い割合 None
+- aave_auto_gnosis_0xfb9b49：点数 2.152・24h 8 件・純益 86.07 ドル・清算者 4・遅い割合 None
 - aave2_ethereum：点数 0.133・24h 7 件・純益 1.66 ドル・清算者 3・遅い割合 0.14
-- aave_auto_mantle_0xcfa5ae：点数 0.104・24h 231 件・純益 1.07 ドル・清算者 7・遅い割合 0.58
+- aave_auto_mantle_0xcfa5ae：点数 0.104・24h 213 件・純益 1.07 ドル・清算者 7・遅い割合 0.58
 
 ## 機会カード（cards.json）
 - blocked 2, covered 9, needs_template 29, ready 13
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P213 共有の実行契約を直して審査し直しても、もう置いたチェーンでは古い版が使われ続ける（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 14318
+- 渡したページ 69 / notes の全ページ 14324
