@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-24 09:07 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-24 09:10 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -15,13 +15,13 @@
 | aave_arbitrum |  | 0.416 | 4 | 3.57 | 3.15 | 3 | 0.25 | 0.0 | 0x139a46da 0x2c3c5ecb 0x06451dae |
 | aave_metis |  | 0.369 | 3 | 7.38 | 7.38 | 2 | 0.0 | 0.0 | 0xba4fe5f2 0x47b6f4f9 |
 | aave_soneium |  | 0.237 | 2 | 0.79 | 0.79 | 2 | 0.5 | 0.0 | 0x253d84c2 0x47b6f4f9 |
-| hyperlend_hyperevm |  | 0.14 | 5 | 0.93 | 0.93 | 4 | 0.5 | 0.0 | 0x459f0826 0xa9d5b82b 0x3705dcac |
 | morpho_ethereum |  | 0.089 | 3 | 0.62 | 0.62 | 3 | 0.33 | 0.0 | 0x9351d267 0xfc2b40c3 0x7a0487f3 |
 | aave2_avalanche |  | 0.087 | 2 | 1.73 | 1.73 | 2 | 0.0 | 0.0 | 0xe1e76758 0x02c8a539 |
 | aave_ink |  | 0.041 | 2 | 0.82 | 0.82 | 2 | 0.0 | 0.0 | 0x1a19a7ef 0x1082d7d7 |
 | comp2_sei_0xa26b9b |  | 0.033 | 3 | 1874.87 | 937.55 | 1 | 1.0 | 0.02 | 0x6e8f0ac2 |
 | morpho_arbitrum |  | 0.016 | 4 | 0.48 | 0.2 | 3 | 0.0 | 0.0 | 0x2c3c5ecb 0x4bcad9cd ? |
 | aave_auto_metis_0x65dec6 |  | 0.011 | 6 | 0.01 | 0.01 | 1 | 1.0 | 0.01 | 0xba4fe5f2 |
+| hyperlend_hyperevm |  | 0.0 | 4 | 0.0 | 0.0 | 4 | 1.0 | 0.0 | 0xa9d5b82b 0x459f0826 0x3705dcac |
 | aave_polygon |  | 0.0 | 2 | 0.0 | 0.0 | 2 | 0.0 | 0.0 | 0xab6fec51 ? |
 | aave_auto_optimism_0x8fd4af |  | 0.0 | 6 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x551c92e9 |
 | morpho_auto_berachain_0x241472 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xb21b4b2e |
