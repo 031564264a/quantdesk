@@ -1,4 +1,4 @@
-# STATUS（12-24 11:16 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-24 11:19 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -23,7 +23,7 @@
 - comp2_sei_0xa26b9b：点数 187.487・24h 3 件・純益 1874.87 ドル・清算者 1・遅い割合 0.0
 - comp2_manta_0x033f5e：点数 8.39・24h 12 件・純益 17.48 ドル・清算者 2・遅い割合 0.86
 - aave_auto_gnosis_0xfb9b49：点数 4.833・24h 10 件・純益 13.18 ドル・清算者 3・遅い割合 1.0
-- morpho_base：点数 4.251・24h 17 件・純益 100.49 ドル・清算者 12・遅い割合 0.41
+- morpho_base：点数 4.382・24h 16 件・純益 89.73 ドル・清算者 11・遅い割合 0.44
 
 ## 機会カード（cards.json）
 - blocked 1, covered 8, needs_template 27, ready 12
