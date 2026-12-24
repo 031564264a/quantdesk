@@ -1,0 +1,34 @@
+name: fb_liq_aave2_tri_avax
+author: earner/fable-5.2
+type: liquidation            # 清算（Aave v2。借りる ＋ 清算 ＋ ステーブルの預かり証を Curve の aave プール → aTriCrypto → 引き出しで売る、を 1 取引。利益不足は取り消し）
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  Pool 0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C の清算者 0xb84e8763c4ae733cfba41d0bc91e05bdcfb3175f（送り主 0x0869aedc6d553d13af3d217b574e30901b075034、
+  取引 0x7744d80fd21434ad293c0d71d5b01e580608d4bf8bb30c71c00707d27bf1998a、ブロック 103946595）：返済 139.74 USDC.e、
+  avUSDC 146.72 → av3CRV 128.32 → avWETH 0.11375 → WETH.e → USDC 173.94 → USDC.e 174.12。残り +34.39 USDC.e（ガス 3.84 AVAX＝約 22.3 ドルの前）。
+not_duplicate: >
+  同じ Pool の fb_liq_aave2v3_avax・fb_liq_aave2_avax は担保を元の通貨で受け取って売る（この清算の見積もりは 6.97 ドル）。fb_liq_aave2_curve_avax は逆向き（avWETH・avWBTC を Curve で売る）。
+  この単位はステーブルの担保（DAI.e・USDC.e・USDT.e）を預かり証で受け取り、aave プール → aTriCrypto → 引き出しの道だけを見る。
+simulates: >
+  AaveV2TriLiquidator.liquidate(lender, coll, debt, user, amount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮の番地に置いて eth_call する。
+unverified: >
+  サーバーの中継での動作（1 つ前のブロックで時刻だけ進めた再現は +34.03 USDC.e で通った。12-24 17:10、公開ノード。未実現）、
+  相手より先に出せるか（相手は 1,916 gwei を払っていた）、aTriCrypto の値段のずれがいつまで続くか（20,000 個では −3%）。
+expectation:
+  expected: "ふだんは no_opportunity。ステーブルの担保の人が利息か値動きで割れた時に 1 件 数ドル〜数十ドル。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "accounts_known が増え、健全度 1.03 未満のステーブル担保の人が nearest に出る"
+    - "清算が出た日に sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_denied が毎回"
+    - "aTriCrypto の値段が戻り、見積もりが fb_liq_aave2v3_avax（上乗せ 5%）を下回る"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
