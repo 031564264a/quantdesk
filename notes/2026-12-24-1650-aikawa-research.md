@@ -13,6 +13,7 @@
 | ethereum Uniswap V2・Sushi の skim（rebase で増える通貨） | 残高 − reserve の余りを受け取る | 29 組・余りは 1e-8 枚の端数 | 呼べる | - | 取れない（同じノート） |
 | ethereum Juicebox v3（払い戻し） | 持ち分を燃やして金庫の余りを受け取る | 863 事業・余り 40 事業・合計 27.56 ETH。売り場があるのは JBX だけで、払い戻しの約 23 倍 | 呼べる | - | 取れない（protocols/ethereum-juicebox-v3-cashout） |
 | ethereum Nexus Mutual の RAMM 0xcafea54f… と wNXM | wNXM を売り場で買う → ほどく → RAMM で ETH に売る | 5.5 日で売り 16 件・10.85 ETH。12 件が 1 者 0x0c258a01…：33 時間で 受け取り − 払い 0.0164 ETH・ガス 0.0015 ETH（例 0xbeec7643…：+0.0026 ETH） | **会員だけ** | 競わない（187 番目・tip 0・30 分〜5 時間おき） | 取り手あり・保留（earners/2026-12-24-ethereum-nexus-ramm-wnxm） |
+| ethereum Fei の引き換え口 0x7842186C…（FEI → DAI 1:1） | 安く買った FEI を 1 ドルで引き換える | 口は生きている（DAI 277.5 万）。V3・Curve・V2 の買値は 1 FEI＝1.000〜1.007 ドルで差 0 | 呼べる（読み取りだけ確認） | - | 取れない（protocols/ethereum-fei-psm-redeem） |
 
 ## coverage の 3 枠
 - まねできる形の相手：None（表のまま）。
@@ -37,4 +38,5 @@
 
 ## 間違いと直し
 - Juicebox のノートの最初の版（16:38）は Uniswap V3 の工場の番地を打ち間違え、「プール 0 個」と書いた。16:45 に正しい番地で読み直し、JBX の 1 個を足した（結論は同じ）。
+- 値段：同じブロックの Uniswap V2 USDC/WETH で 1 ETH＝約 1,548 USDC（Nexus の 33 時間の残り 0.0149 ETH は 約 23 ドル）。
 - テスト：3,844 件 通った（exit 0、662 秒）。
