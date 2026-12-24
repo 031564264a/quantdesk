@@ -89,3 +89,6 @@
 | 12-25 | Compound v2 型の清算 | FilDA ＠ Elastos・Bittorrent、WanLend ＠ Wanchain（突き合わせの誤り） | 単位あり：fb_liq_comp2_filda_esc・fb_liq_comp2_filda_btt・fb_liq_comp2_wanlend_wan（12-25、番号 4。名前のチェーンの語が esc・btt・wan で、表の突き合わせに当たらない） |
 | 12-25 | Compound v2 型の清算 | wefi ＠ XDC | 作らない（担保を引き出せない）。0x301c76e7b60e9824e32991b8f29e1c4a03b4f65b：借金 11,479 ドル（FXD）だが、値段のある市場の現金は計 約 160 ドル。ほかの 5 市場は値段の答えが無い（notes/coverage/skip/3.md から写した） |
 | 12-25 | Compound v2 型の清算 | Mesher ＠ Klaytn、Sumer.money ＠ CORE、Shoebill V2 ＠ zkLink | 作らない（小さい）。表の金額は 5,395（預かり）・1,336・1,255 ドルで、報奨 10% を全部取っても 1 回 数十ドル未満。Sumer は担保の割合の置き場所が本家と違い（skip/8.md）、Shoebill の zkLink は番地が手元に無い。チェーンの上では読んでいない |
+| 12-25 | Aave v3 型の清算 | HyperLend Pooled ＠ Elysium Kinetiq | 保留（チェーンに届かない）。中継に elysium（chain id 99901）が無く、依頼 tbc2-20261224-elysium-hyperlend は 5 呼び出しとも「no capacity for lane research」。この PC の tools/rpc_quick.py も宛先の一覧に無い。借金 約 5.7 万ドル。中継にチェーンが足されたら読む（skip/2.md から写した） |
+| 12-25 | Compound v2 型の清算 | Capyfi ＠ LaChain Network | 保留（RPC が読めない）。借金 約 22.4 万ドル（DefiLlama）。llama_survey は adapter_unreadable で番地 0、skip/8.md でも RPC が読めず未確認。同じ Capyfi の World Chain は借金 11,851 ドル |
+| 12-25 | Aave v3 型の清算 | Avalon Finance ＠ Plume Mainnet、Solera ＠ Hemi | 作らない（小さい）。表の金額は 9,761 ドル・1,034 ドル（預かり）。チェーンの上では読んでいない。Avalon のほかのチェーン（Pharos）は担保が売れず「作らない」だった |

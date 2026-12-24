@@ -4,7 +4,7 @@
 出どころは DefiLlama の公開の一覧（本家とフォーク）。金額は借入の残高（無ければ預かり）で、**推定の目安**。「単位」は bots/ の名前に型の語とチェーンの語が両方あるかの粗い突き合わせ。
 「見た」＝単位は無いが、type_by_chain_skip.md に理由を書いた行（取り直さない。理由が古くなったら読み直す）。
 稼ぎ手は「単位 無し」の行を、金額の大きい順に 1 行ずつ埋める（同じプロトコルの別のチェーンは同じ unit.py の設定を変えるだけで足りることが多い）。
-合計 377 行、うち単位が無くまだ見ていないのは **4 行**（見て作らないと決めた・保留は 85 行）。
+合計 377 行、うち単位が無くまだ見ていないのは **0 行**（見て作らないと決めた・保留は 89 行）。
 
 ## Aave v3 型の清算（76 行）
 
@@ -51,7 +51,7 @@
 | Amply Finance | Cronos zkEVM | 64,690 | 見た（12-25 単位あり） |
 | HyperYield | Hyperliquid L1 | 64,647 | 見た（12-25 作らない） |
 | Aave V3 | zkSync Era | 57,489 | fb_liq_aave3_zksync |
-| HyperLend Pooled | Elysium Kinetiq | 57,188 | **無し** |
+| HyperLend Pooled | Elysium Kinetiq | 57,188 | 見た（12-25 保留） |
 | Kaskad | Robinhood Chain | 54,317 | fb_liq_aavefork_kaskad_robinhood |
 | Avalon Finance | Binance | 49,308 | live:liq_flash_l2_aave3_bsc、ds_thin_backrun_bsc_multi、ds_xvenue_split_multichain |
 | Kaskad | Igra | 48,030 | fb_liq_aavefork_kaskad_igra |
@@ -69,7 +69,7 @@
 | Vicuna Lending | Sonic | 15,115（預かり） | ds_scout_liq_aave_sonic、ds_xvenue_split_multichain、fb_liq_euler_multi |
 | Rhombus Protocol | Klaytn | 14,203 | fb_liq_aavefork_avalon_kaia |
 | Aave V3 | Soneium | 11,559 | fb_liq_aave3_soneium、fb_liq_aavefork_sake_soneium |
-| Avalon Finance | Plume Mainnet | 9,761 | **無し** |
+| Avalon Finance | Plume Mainnet | 9,761 | 見た（12-25 作らない） |
 | YLDR | Polygon | 8,704 | live:liq_flash_l2_aave3_poly、ds_xvenue_split_multichain、fb_auction_comet_multi |
 | ZeroLend Lending | X Layer | 6,209（預かり） | fb_liq_aave3_xlayer |
 | Avalon Finance | Arbitrum | 5,836 | live:liq_flash_l2_aave3_arb、ds_xvenue_split_multichain、fb_auction_comet_multi |
@@ -85,7 +85,7 @@
 | Avalon Finance | Base | 1,739 | live:liq_flash_l2_aave3_base、ds_xvenue_split_multichain、fb_auction_comet_multi |
 | Kinza Finance | Ethereum | 1,344 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
 | YLDR | Ethereum | 1,169 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
-| Solera | Hemi | 1,034（預かり） | **無し** |
+| Solera | Hemi | 1,034（預かり） | 見た（12-25 作らない） |
 
 ## Aave v2 型の清算（37 行）
 
@@ -154,7 +154,7 @@
 | Fungify | Ethereum | 359,717 | fb_liq_comp2_eth_de2a、ds_xvenue_split_multichain、fb_auction_comet_multi |
 | Venus Core Pool | Arbitrum | 302,755 | fb_liq_venus_arb |
 | Segment Finance | Binance | 291,204 | ds_thin_backrun_bsc_multi、ds_xvenue_split_multichain、fb_liq_euler_multi |
-| Capyfi | LaChain Network | 223,752 | **無し** |
+| Capyfi | LaChain Network | 223,752 | 見た（12-25 保留） |
 | Mendi Finance | Linea | 198,865 | fb_liq_mendi_linea |
 | FilDA | Elastos | 181,564 | 見た（12-25 単位あり） |
 | Aurigami | Aurora | 170,179 | fb_liq_comp2_old_aurora |
