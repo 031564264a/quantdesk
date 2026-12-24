@@ -139,12 +139,26 @@ def word(b, i=0):
     return int.from_bytes(b[32 * i:32 * i + 32], "big")
 
 
+def too_large(e):
+    err = e.err if isinstance(e, RpcError) else {}
+    return err.get("code") == 413 or "too large" in str(err.get("message", "")).lower()
+
+
 def multicall(calls):
-    """[(番地, data)] → [bytes か None]。束ごと読めなければ例外（読めない人を「健全」と数えない）。"""
+    """[(番地, data)] → [bytes か None]。束ごと読めなければ例外（読めない人を「健全」と数えない）。
+    12-24 判定役：「要求が大きすぎる」（413）と断られた束だけ、半分ずつに分けて聞き直す（6 個以下なら分けない）。"""
     out = []
     for i in range(0, len(calls), MC_CHUNK):
-        arg = [(a, True, bytes.fromhex(d[2:])) for a, d in calls[i:i + MC_CHUNK]]
-        r = rpc("eth_call", [{"to": MULTICALL3, "data": "0x82ad56cb" + encode(["(address,bool,bytes)[]"], [arg]).hex()}, "latest"])
+        part = calls[i:i + MC_CHUNK]
+        arg = [(a, True, bytes.fromhex(d[2:])) for a, d in part]
+        try:
+            r = rpc("eth_call", [{"to": MULTICALL3, "data": "0x82ad56cb" + encode(["(address,bool,bytes)[]"], [arg]).hex()}, "latest"])
+        except RpcError as e:
+            if not too_large(e) or len(part) <= 6:
+                raise
+            half = len(part) // 2
+            out += multicall(part[:half]) + multicall(part[half:])
+            continue
         out += [b if ok and b else None for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(r[2:]))[0]]
     return out
 
