@@ -200,10 +200,12 @@ def paper_view(prev, deployed, now=None):
     boards = [load(R / "runner" / f, {}).get("board") for f in ("scoreboard_ds.json", "scoreboard.json")]
     if not all(boards):
         return prev or None          # 書き換えの途中などで読めない回は前の値のまま
+    done = set()        # 12-24：2 つの成績表の両方にいる単位が表に 2 回出ていた（179 行のうち 49 本）。先に見た方だけ使う
     for board in boards:
         for unit, v in board.items():
-            if unit in cur or not isinstance(v, dict):
+            if unit in done or not isinstance(v, dict):
                 continue
+            done.add(unit)
             t, lt = v.get("totals") or {}, v.get("latest") or {}
             est, runs, pos = t.get("est_net_usd") or 0.0, v.get("runs") or 0, t.get("positive_verified") or 0
             n_old, usd_old = PAPER_OLD_MARK.get(unit, (0, 0.0))

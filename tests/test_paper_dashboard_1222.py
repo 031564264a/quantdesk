@@ -78,3 +78,11 @@ def test_page_has_paper_part_below_live():
     h = (ROOT / "index.html").read_text(encoding="utf-8")
     assert h == (ROOT / "docs/index.html").read_text(encoding="utf-8")
     assert h.index("quantdesk 本番ダッシュボード</h1>") < h.index("quantdesk paper ダッシュボード</h1>")
+
+
+def test_unit_in_both_boards_is_listed_once(ln):
+    """12-24：2 つの成績表の両方にいる単位が、見えただけ（kept 0）のとき表に 2 回出ていた。"""
+    board(ln, fb_a=(0.0, 3, 10, 0.24))
+    (ln.R / "runner" / "scoreboard.json").write_text((ln.R / "runner" / "scoreboard_ds.json").read_text())
+    p = ln.paper_view(None, {}, T0)
+    assert [u["bot"] for u in p["units"]] == ["fb_a"] and p["units"][0]["seen_usd"] == 0.24 and p["stopped"] == 0
