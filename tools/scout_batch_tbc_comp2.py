@@ -7,6 +7,7 @@
 額は 借金 × getUnderlyingPrice ÷ 1e36（Compound の決まり。分家で違うことがある＝目安）。
 
 使い方（clone の根で）:
+  PYTHONUTF8=1 python tools/scout_batch_tbc_comp2.py --aave base:RadiantV2:0x3079…     （Aave v2・v3 型）
   PYTHONUTF8=1 python tools/scout_batch_tbc_comp2.py arbitrum:Tender:0xeed2… polygon:Keom:0x5b71… [--json 出力.json]
 """
 import argparse
@@ -73,11 +74,59 @@ def read(row):
     return out
 
 
+def read_aave(row):
+    """Aave v2・v3 型：Pool の番地 1 つから、資産ごとの借金・現金（預かり証の番地の残高）・清算の線・frozen・active。"""
+    chain, name, pool = row.split(":")
+    out = {"chain": chain, "name": name, "pool": pool}
+    try:
+        h = multi(chain, [(pool, sel(s)) for s in ("getReservesList()", "getAddressesProvider()", "ADDRESSES_PROVIDER()", "paused()")])
+        assets = list(decode(["address[]"], h[0][1])[0])
+        v2 = h[1][0] and len(h[1][1]) >= 32
+        prov = dc.addr((h[1] if v2 else h[2])[1][:32])
+        orc = dc.addr(multi(chain, [(prov, sel("getPriceOracle()"))])[0][1][:32])
+        r = multi(chain, [(orc, sel("BASE_CURRENCY_UNIT()"))] + [(pool, sel("getReserveData(address)") + encode(["address"], [a])) for a in assets])
+        ai, di = (7, 9) if v2 else (8, 10)
+        res = [(a, d) for a, (ok, d) in zip(assets, r[1:]) if ok and len(d) >= 32 * (di + 1)]
+        calls = []
+        for a, d in res:
+            at, dt = dc.addr(d[32 * ai:32 * ai + 32]), dc.addr(d[32 * di:32 * di + 32])
+            calls += [(dt, sel("totalSupply()")), (a, sel("balanceOf(address)") + encode(["address"], [at])), (orc, sel("getAssetPrice(address)") + encode(["address"], [a])),
+                      (a, sel("decimals()")), (a, sel("symbol()"))]
+        x = multi(chain, calls)
+        out.update(paused=num(h[3]), type="v2" if v2 else "v3", base_unit=num(r[0]), assets=[])
+        for i, (a, d) in enumerate(res):
+            b, c, p, dec, s = x[5 * i:5 * i + 5]
+            cfg, k = int.from_bytes(d[:32], "big"), 10 ** (num(dec) or 18)
+            out["assets"].append({"asset": a, "symbol": text(s), "debt": (num(b) or 0) / k, "cash": (num(c) or 0) / k, "price": num(p), "lt": cfg >> 16 & 0xFFFF, "bonus": cfg >> 32 & 0xFFFF,
+                                  "active": cfg >> 56 & 1, "frozen": cfg >> 57 & 1, "paused": None if v2 else cfg >> 60 & 1})
+    except Exception as e:
+        out["error"] = str(e)[:200]
+    return out
+
+
+def show_aave(r):
+    if "error" in r:
+        print(f"{r['chain']} {r['name']} {r['pool']}: {r['error']}")
+        return
+    print(f"{r['chain']} {r['name']} {r['pool']}: {r['type']} 型・paused {r['paused']}・値段の単位 {r['base_unit']}")
+    for x in r["assets"]:
+        print(f"    {x['symbol']:<10} {x['asset'][:10]} 借金 {x['debt']:,.4f} 現金 {x['cash']:,.4f} 値段 {x['price']} 清算の線 {x['lt']} 上乗せ {x['bonus']} active {x['active']} frozen {x['frozen']} paused {x['paused']}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("rows", nargs="+")
     ap.add_argument("--json")
+    ap.add_argument("--aave", action="store_true", help="行の番地を Aave v2・v3 型の Pool として読む")
     a = ap.parse_args()
+    if a.aave:
+        with ThreadPoolExecutor(5) as ex:
+            res = list(ex.map(read_aave, a.rows))
+        for r in res:
+            show_aave(r)
+        if a.json:
+            json.dump(res, open(a.json, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+        return
     with ThreadPoolExecutor(5) as ex:
         res = list(ex.map(read, a.rows))
     for r in res:
