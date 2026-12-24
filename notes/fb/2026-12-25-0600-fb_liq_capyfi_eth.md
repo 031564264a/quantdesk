@@ -50,3 +50,11 @@
 - euler_ethereum_0x45c3b5（+99.38 ドル）：1 件だけ（0x04b5094d82ae2b73b004d4244fe7a0df961cac9c6ae3fe4ac01de7004a066985）、清算者は自己資金の口座 0x10629a41…。元手が要るのでまねない。
 - comp2_manta_0x033f5e（+17.48 ドル）：0xab1ee4ec… が割れたのと同じブロックで取った（既知。earners/2026-12-24-manta-0xab1ee4ec）。ほかは 0.001 ドル。
 - comp2_ethereum_0xf80eee：この回の fb_liq_capyfi_eth。
+
+## 追記（06:14）：前の直し（P215、fb_liq_moonwell_op のさかのぼり）の途中の数字
+- 逃した 1 件（0xd7036d0f40f4fb4d47fd4761cbe1d5821e7ca7a96f63234e9a6d12d0485039c0、+150.65 ドル、割れて 300 秒より後・元手なし）は、借り手 0x4a3a9942… を知らなかったため。
+- いま：借り手 830 人・見えている借金 約 9.4 万ドル（市場全体は 12-24 の読みで 約 16 万ドル）。さかのぼりはブロック 145,162,123 まで進み、下限 119,262,765 まで残り 約 2,590 万ブロック。logs_back に「addresses x blocks が大きすぎる」の断りが出ている。
+- 次の回：残りが減っているか。止まっていれば、番地を分けて読む形に直す（審査済みの単位かを先に見る）。
+
+## 追記（06:14）：関数名での名前の探し（Compound v2 型）
+Dune の表で liquidateBorrowAllowed を持つ 108 表のうち 50 を見た。ノートに名前の無かったのは zenterest・PawnFi・BAO Markets・Atlantis Loans・Rho Markets・Twister。調査の表では BAO・Rho は借金 0、PawnFi は借金 13.4 万ドルに対し預かり 0.14 万ドル、Atlantis は数字なし、zenterest・Twister は載っていない。残り 58 表は見ていない。作る先は無し。
