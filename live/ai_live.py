@@ -1061,12 +1061,16 @@ def changed_after_review(unit, src):
 # 12-24 11:00 オーナー決定（「Abracadabra の清算 bot を、試算のプラスを待たずに先にデプロイしてよいですか → いいよ」）：fb_liq_abra_weth_arb だけ。
 # プラスが出るのは値下がりで割れた瞬間（約 0.25 秒）だけなので、待つと最初の 1 回を必ず逃す。審査（ai_reviewed.json）・送る前の守り・金額の上限は変わらない
 DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_liq_abra_weth_arb"}
+# 12-24 14:00 オーナー指示（「あなたが全て判断してデプロイして」）：審査済みのうち、プラスを待つと最初の 1 回を逃し、デプロイ代が小さく、
+# ガスの残高があるチェーンのものだけ先に置く（notes/2026-12-24-1400-place-ahead.md）。開く時刻は決まっていないので、runner の間隔（NO_COOL）は変えない。
+# 審査（ai_reviewed.json）・送る前の守り・金額の上限・停止スイッチは変わらない
+PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb"}
 
 
 def plus_seen(unit, chain, v):
     """この単位を置いてよいか（置く前だけに見る。もう置いた契約の送信は止めない）。12-23 オーナー決定：審査済みでも、試算のプラスか依頼が
     初めて出た時に置く。前は載せるとすぐ置き、本番の損 9.02 ドルのうち 8.48 ドルがデプロイ代だった（notes/proposals/2026-12-23-deploy-cost.md）。"""
-    if unit in DEPLOY_FIRST or unit in BURST or unit in PRE_OPEN or unit in early.UNITS or time.time() < PRE_OPEN_ONCE.get(unit, {}).get("until", 0):
+    if unit in DEPLOY_FIRST or unit in PLACE_AHEAD or unit in BURST or unit in PRE_OPEN or unit in early.UNITS or time.time() < PRE_OPEN_ONCE.get(unit, {}).get("until", 0):
         return True
     if ((v.get("totals") or {}).get("positive_verified") or 0) >= 1:
         return True

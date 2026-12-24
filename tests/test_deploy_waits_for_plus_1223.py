@@ -60,3 +60,16 @@ def test_abra_is_placed_before_the_first_plus():
     none = {"totals": {"positive_verified": 0}, "latest": {}}
     assert al.plus_seen("fb_liq_abra_weth_arb", "arbitrum", none)
     assert not al.plus_seen("fb_liq_silo1_all_arb", "arbitrum", none)
+
+
+def test_place_ahead_is_only_reviewed_units_and_keeps_the_rest_waiting():
+    """12-24 14:00 オーナー指示「あなたが全て判断してデプロイして」：選んだ審査済みの 2 単位だけ先に置く。未審査は入れない。"""
+    import json
+    from pathlib import Path
+    import live.ai_live as al
+    none = {"totals": {"positive_verified": 0}, "latest": {}}
+    reviewed = json.loads((Path(al.__file__).parent / "ai_reviewed.json").read_text(encoding="utf-8"))
+    assert al.PLACE_AHEAD == {"fb_liq_revert_base", "fb_liq_revert_arb"} and all(u in reviewed for u in al.PLACE_AHEAD)
+    assert al.plus_seen("fb_liq_revert_base", "base", none) and al.plus_seen("fb_liq_revert_arb", "arbitrum", none)
+    assert not al.plus_seen("fb_liq_rmm_gnosis", "gnosis", none) and not al.plus_seen("fb_keeper_mento_cdp_celo", "celo", none)
+
