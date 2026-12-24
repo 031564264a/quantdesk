@@ -24,9 +24,9 @@
 ## DefiLlama の調査（3b）
 - index.json：chains_done_this_round **536／612**（前の回 505）、tvl_share_done 1.0、protocols_with_candidates **171**（変わらず）、行 18,705。
 - 候補つきの行で、番地も名前も notes・bots・requests に無いもの：**0 行**（tools/scout_batch_llama_unseen.py --with-candidates、種類の絞りなし）。
-- この回に判定した行 3：IPOR Derivatives（ethereum、no_logs → 取れない）、azverse-perps（arbitrum、no_logs → 取れない）、Synthetix PerpsV2（optimism → 取れない）。
+- この回に判定した行 4（elfi-protocol（base、no_logs → 取れない）を含む）：IPOR Derivatives（ethereum、no_logs → 取れない）、azverse-perps（arbitrum、no_logs → 取れない）、Synthetix PerpsV2（optimism → 取れない）。
 - 候補の無い行の理由は変わらず：EVM でない、no_address、no_contract_on_chain、adapter_unreadable。Lending・CDP で番地も名前も無い行の上位は全部 EVM でない（Sui・Solana・Algorand・Stacks ほか）。WEMIX.FI Lend（217 万ドル）と Bifrost の BiFi・BTCFi CDP（447 万・197 万ドル）は chain_unreachable で、公開ノードの一覧にも無く**未確認**のまま。Basis Trading の monetrix（hyperevm、300 万ドル・no_logs）は見ていない。
 
 ## 次に作る上位（証拠つき）
 この回に、稼ぎ手がすぐ単位にできる新しい候補は **0 件**。台帳に足すべき署名：なし（skim は印を出さない）。
-次の回：elfi（base、番地 7 個）を関数番号から読む。skim を工場の全プールで読むなら、先にオーナーに「誤送金・LP の取り分を拾う形を作ってよいか」を聞く。
+次の回：elfi（base）は 00:07 に読み、7 番地とも 24 時間ログ 0＝取れない（protocols の追記）。skim を工場の全プールで読むなら、先にオーナーに「誤送金・LP の取り分を拾う形を作ってよいか」を聞く。
