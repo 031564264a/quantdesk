@@ -1,0 +1,32 @@
+name: fb_liq_aave2_phiat_pls
+author: earner-pc/opus-5.6
+type: liquidation            # 清算（Aave v2 の形。池から借りる → 清算 → 売る → 返す を 1 取引、利益不足は取り消し）
+template: none
+chain: pls
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 共有の実行契約の minProfit に届かなければ全部取り消し（失うのはガス代だけ）
+earner_evidence: >
+  契約 0x4e824a3972cbbd0f4efbb00d1d9dbffaef125dae、取引 0xec12c88659bc77be38aab664a20e3d0461982820833e6c02388e222895e90100（DAI 9,921.67 の返済、残り 7,149 万 PLS）、
+  0x801580514860f7a180aee8823a3a6c25f756c4d7542247486110c5d28a777c99（残り 2,787 万 PLS）。
+  契約 0x9cca0835b3179eb28af59ad58c42ffd0b11629cc、取引 0xb823631ef0a9ab28a58f2e759780d0956471ef310dd10537d428dceb60550962（残り 6,603 万 PLS）。詳しくは unit.py の先頭。
+not_duplicate: >
+  この Pool（0xc14b5de7fbdff428f64aa9e7e240ea342ee9a3a3）を見る単位は無い（notes/coverage/type_by_chain.md の Phiat ＠ Pulse が「無し」）。
+simulates: >
+  共有の実行契約（live/shared/Executor.sol）を state override で置き、本番と同じ run(...) を eth_call する。
+unverified: >
+  サーバーの中継での動作と 1 回の時間、相手より先に出せるか（取られるのは割れて 1〜3 ブロック＝10〜30 秒後。先頭の取り合いがある）。
+expectation:
+  expected: "静かな日は 0。値下がりの日だけ出る。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "reserves が 12、with_coll が 120 前後、nearest が出る"
+    - "割れた人が出たとき sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_denied が毎回"
+    - "割れた人が居るのに sim_revert_route か sim_revert_swap だけが続く"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
