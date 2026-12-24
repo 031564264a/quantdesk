@@ -1,4 +1,4 @@
-# STATUS（12-25 05:01 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 05:04 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 7699・試算プラス 0・送信 3・着地 0
+- liq_flash_l2：候補 7700・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 50908・試算プラス 0・送信 0・着地 0
 - 24 時間：-3.61 ドル（利益 0.00・損失 3.61・送信 10 回・デプロイ 7 回。損失はデプロイ代を含む。pnl.json の events の合計）
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P213 共有の実行契約を直して審査し直しても、もう置いたチェーンでは古い版が使われ続ける（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 71 / notes の全ページ 14170
+- 渡したページ 71 / notes の全ページ 14178
