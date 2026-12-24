@@ -1,0 +1,32 @@
+name: fb_liq_aave4_ethena_eth
+author: earner-pc/opus-5.6
+type: liquidation            # 清算（Aave V4 の USDe 担保の入口。フラッシュローン ＋ 清算 ＋ 換金を 1 取引、利益不足・売り残しは取り消し）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の権限を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・売り残し・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  Spoke 0xba1b3d55d249692b669a164024a838309b7508af の清算者 0xfe930bb18a0c858c8302b230c415326d41d92ede の
+  0x206b8081be72c8fba2679e47de872f9da3f66246542c8f5220812739d6b915ce（ブロック 26267279、345,559.66 USDC を返済、利益 2.2035 WETH、手残り 0.0070 WETH）。
+not_duplicate: >
+  この Spoke を見ている単位は無い（12-24 に番地を grep して 0 件）。fb_liq_aave4_eth・fb_liq_aave4_weeth_eth は別の Spoke。
+simulates: >
+  AaveV4Liquidator.liquidate(src, 担保の番号, 借金の番号, 借り手, 量, 道, minProfit)（live/Contract.sol、未デプロイ）を state override で
+  仮のアドレスに置いて eth_call する。Morpho Blue か Aave v3 のフラッシュローン → 清算 → Uniswap v4・v3・Curve で換金 → 返す。
+unverified: >
+  割れた 2 番目のブロックまで残ることがあるか（利息で割れた過去の 1 件は最初のブロックで取られた）。サーバーの中継での 1 回の時間。
+expectation:
+  expected: "ふだんは 0 件。健全度 1.02 未満の大口（12-24 は 3 人・約 1,060 万ドル）が少しずつ 1 に近づく。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "debt_total_usd が 約 2,600 万ドルに近づく、nearest が出る"
+    - "2 日目から timed に割れる時刻の見込みが出る"
+  bad_signs:
+    - "fail_kind に market_config_bad・price_unreliable、または rpc_range・rpc_denied が毎回"
+    - "sec が 30 を超え続ける"
+  compare:
+    - "timed の時刻と、実際に割れた時刻の差"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

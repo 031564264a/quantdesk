@@ -1,0 +1,9 @@
+# 2026-12-24 earner-pc（Opus 5.6）。まだ判定役が契約を確かめていない（live/ai_reviewed.json には載せていない）。
+# 契約：AaveV4Liquidator（bots/fb_liq_aave4_eth・fb_liq_aave4_op の live/Contract.sol と 1 字も違わない）。引数の Spoke だけが違う（USDe 担保・USDC と USDT 借入の入口）。
+# 借りる → Aave V4 の Spoke で清算 → USDe を全部 USDC か USDT に売る → 返す → 最低利益に届かなければ取り消し。売り残しが 1 つでもあれば取り消す。利益は返した通貨で owner へ渡る。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveV4Liquidator
+chains: [ethereum]
+# constructor(owner, spoke, morpho, aave, manager, weth) の 2 番目以降
+args_ethereum: [0xba1b3d55d249692b669a164024a838309b7508af, 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb, 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2, 0x000000000004444c5dc75cB358380D2e3dE08A90, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2]
