@@ -19,6 +19,7 @@ WAIT_RATE = 0.20         # 呼び出しに対する「待ち」の割合
 DENIED = 10              # 断り（どこにも送れなかった）の回数
 NODE_MIN, NODE_FAIL, NODE_STRIKES = 20, 0.30, 3   # 公開ノード：20 回以上で失敗 3 割以上が 3 回続けば外す
 CLOG_STREAK = 3
+UNIT_SLOW = 0.10         # 12-24 meta（P207）：本番に出た単位の列（unit）で、0.5 秒を超えた呼び出しがこの割合以上なら「遅い」
 BAD_SEC, REBUILD_SEC = 86400, 6 * 3600
 HISTORY = 192
 KEY_DEAD = re.compile(r"api key (?:is |has been |was )?(?:disabled|deactivated|suspended|revoked|expired)", re.I)   # 12-23 meta（P176）：直せるのはオーナーだけなので、名前を出す
@@ -93,6 +94,14 @@ def diff(cur, prev):
     return out
 
 
+def unit_delays(d_ms, streak):
+    """本番に出た単位の列（unit）の（チェーンごとの所要, 遅い所, 続いた回数）。呼び出し元の数は paper の名前で数えられていて clogged に出ないので、所要だけで見る。"""
+    ms = {k.split(":")[1].split("|")[0]: delay_of(d_ms, k.split("|")[0]) for k, n in d_ms.items()
+          if k.startswith("unit:") and k.endswith("|n") and n >= MIN_CALLS}
+    slow = {c: x["over_500ms"] for c, x in sorted(ms.items(), key=lambda i: -i[1]["over_500ms"]) if x["over_500ms"] >= UNIT_SLOW}
+    return ms, slow, {c: (streak or {}).get(c, 0) + 1 for c in slow}
+
+
 def examine(st, public, state, now):
     """(報告, 次回の状態, 外す一覧, 作り直すか)"""
     cur = snapshot(st)
@@ -122,10 +131,14 @@ def examine(st, public, state, now):
     pending = bool(new_bad or long_clog or state.get("want"))
     rebuild = pending and now - state.get("rebuilt", 0) >= REBUILD_SEC
     n_all = sum(d["n"].values())
+    unit_ms, unit_slow, unit_row = unit_delays(d["ms"], state.get("unit_slow"))
     row = {"t": round(now), "calls": n_all, "waits": sum(d["waits"].values()), "denied": sum(d["denied"].values()),
            "over_2s": sum(d["slow"].values()), "clogged": [f"{c['lane']}:{c['chain']}" for c in clogged],
-           "live_ms": {lc.split(":")[1]: x for lc in d["calls"] if lc.startswith("live:") and (x := delay_of(d["ms"], lc))}}
+           "live_ms": {lc.split(":")[1]: x for lc in d["calls"] if lc.startswith("live:") and (x := delay_of(d["ms"], lc))},
+           "unit_slow": unit_slow}
     actions = [f"公開ノード {n} を 24 時間外す（失敗が続いた）" for n in new_bad]
+    if unit_slow:
+        actions.append("本番に出た単位の列が遅い：" + "・".join(f"{c} {v:.0%}（{unit_row[c]} 回続けて）" for c, v in unit_slow.items()))
     if rebuild:
         actions.append("公開ノードの一覧を作り直して中継を再起動")
     plan = {p["name"]: str(((p.get("last_err") or {}).get("plan_limited") or {}).get("message", ""))
@@ -138,10 +151,10 @@ def examine(st, public, state, now):
         actions.append(f"無料枠の使い切り・支払い待ちの提供元 {len(out)}（{'・'.join(sorted({k.split('_')[0] for k in out}))}）")
     hist = ((state.get("history") or []) + [row])[-HISTORY:]
     rep = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "ok": not clogged, **row,
-           "clogged": clogged[:12], "actions": actions, "key_dead": dead, "quota_out": out, "excluded_nodes": len(bad),
+           "clogged": clogged[:12], "unit_ms": unit_ms, "actions": actions, "key_dead": dead, "quota_out": out, "excluded_nodes": len(bad),
            "slowed": sorted((p["name"] for p in st.get("providers") or [] if p.get("rps_now", 0) < p.get("rps", 0)))[:40],
            "history": hist}
-    new = {"snap": cur, "clog": streaks, "strikes": {} if rebuild else strikes, "bad": bad, "history": hist,
+    new = {"snap": cur, "clog": streaks, "unit_slow": unit_row, "strikes": {} if rebuild else strikes, "bad": bad, "history": hist,
            "want": pending and not rebuild, "rebuilt": now if rebuild else state.get("rebuilt", 0)}
     return rep, new, bad, rebuild
 
