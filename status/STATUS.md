@@ -1,4 +1,4 @@
-# STATUS（12-25 06:38 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 06:44 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -24,11 +24,11 @@
 - comp2_ethereum_0x1ebfd3：点数 582.564・24h 3 件・純益 11651.27 ドル・清算者 2・遅い割合 None
 - aave_auto_arbitrum_0x3ff516：点数 37.636・24h 7 件・純益 74.71 ドル・清算者 2・遅い割合 1.0
 - aave_ethereum：点数 25.337・24h 3 件・純益 506.73 ドル・清算者 2・遅い割合 0.0
-- aave_auto_gnosis_0xfb9b49：点数 0.479・24h 8 件・純益 14.37 ドル・清算者 3・遅い割合 None
+- aave_auto_gnosis_0xfb9b49：点数 2.232・24h 10 件・純益 89.27 ドル・清算者 4・遅い割合 None
 - aave2_ethereum：点数 0.133・24h 7 件・純益 1.66 ドル・清算者 3・遅い割合 0.14
 
 ## 機会カード（cards.json）
-- blocked 3, covered 9, needs_template 30, ready 12
+- blocked 2, covered 9, needs_template 30, ready 13
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P213 共有の実行契約を直して審査し直しても、もう置いたチェーンでは古い版が使われ続ける（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 70 / notes の全ページ 14300
+- 渡したページ 69 / notes の全ページ 14300
