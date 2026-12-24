@@ -1193,7 +1193,15 @@ class _FastSession:
         import urllib3
         # 12-24（Phase 2「接続プールを最適化する」）：提供元は約 580 個（ホストは約 500）。置き場が 256 だと、あふれたホストの接続が閉じられ、
         # 次の 1 回で TLS の握手をやり直していた。ホストの数より多くする
-        self.pool = urllib3.PoolManager(num_pools=HTTP_POOLS, maxsize=32, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where())
+        # 12-24：証明書の束（certifi）は 1 回だけ読んで全部の接続で使い回す。前は接続を 1 本張るたびに読み直していて、
+        # 接続 1 本につき約 0.7 MB と CPU を使っていた（手元の測定：60 本で +51.5 MB → +7.2 MB。中継のメモリが 84 分で 1,104 → 2,107 MB に増えた理由）。
+        # 確かめる中身（証明書・ホスト名）は同じ。QD_RELAY_SHARED_TLS=0 で前の形に戻る
+        if os.environ.get("QD_RELAY_SHARED_TLS", "1") != "0":
+            ctx = urllib3.util.ssl_.create_urllib3_context(cert_reqs=__import__("ssl").CERT_REQUIRED)
+            ctx.load_verify_locations(certifi.where())
+            self.pool = urllib3.PoolManager(num_pools=HTTP_POOLS, maxsize=32, ssl_context=ctx)
+        else:
+            self.pool = urllib3.PoolManager(num_pools=HTTP_POOLS, maxsize=32, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where())
         self.headers = {"User-Agent": requests.utils.default_user_agent(), "Accept": "*/*", "Accept-Encoding": "gzip, deflate",
                         "Content-Type": "application/json"}
 
@@ -1634,6 +1642,15 @@ class LaneGate:
 import zlib  # noqa: E402
 
 
+def rss_mb():
+    """このプロセスが使っているメモリ（MB）。読めない所（Linux 以外）では None。"""
+    try:
+        with open("/proc/self/statm") as f:
+            return round(int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 1e6, 1)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def shard_of(chain: str, workers: int, pin: dict) -> int:
     """このチェーンの担当の係（0 は入口のプロセス）。"""
     if workers <= 0:
@@ -1666,7 +1683,7 @@ def merge_stats(own: dict, parts: dict, owned) -> dict:
             return a + b
         return a if a is not None else b
     own = dict(own)
-    special = ("providers", "live_send", "chains", "handler_ms", "cpu_sample", "keyed_probe", "research_gate", "pending_feeds", "denied_last", "shards")
+    special = ("providers", "live_send", "chains", "handler_ms", "cpu_sample", "keyed_probe", "research_gate", "pending_feeds", "denied_last", "shards", "rss_mb")
     out = {k: v for k, v in own.items() if k not in special}
     for st in parts.values():
         out = add(out, {k: v for k, v in st.items() if k not in special})
@@ -1684,7 +1701,7 @@ def merge_stats(own: dict, parts: dict, owned) -> dict:
             h["max_ms"] = max(h["max_ms"], v.get("max_ms") or 0)
             h["over_2s"] += v.get("over_2s", 0)
     out["handler_ms"] = {lane: {"n": h["n"], "avg_ms": round(h["sum"] / h["n"], 1) if h["n"] else None, "max_ms": h["max_ms"], "over_2s": h["over_2s"]} for lane, h in hm.items()}
-    for k in ("cpu_sample", "keyed_probe", "research_gate", "pending_feeds"):
+    for k in ("cpu_sample", "keyed_probe", "research_gate", "pending_feeds", "rss_mb"):
         if k in own:
             out[k] = own[k]
     return out
@@ -1699,6 +1716,7 @@ class Shards:
         self.spawn = spawn or self._spawn
         self.proc, self.ready, self.started, self.restarts = {}, {}, {}, defaultdict(int)
         self.forwarded, self.fallback, self.lock = defaultdict(int), defaultdict(int), threading.Lock()
+        self.fwd_ms = defaultdict(float)      # 係 -> 渡して答えが返るまでの合計（係の中の時間＋渡す手間。入口から見た時間）
         self.pool = {i: urllib3.HTTPConnectionPool("127.0.0.1", base_port + i, maxsize=128, block=False, retries=False) for i in range(1, workers + 1)}
         self.timeout = urllib3.Timeout(connect=0.5, read=240)
 
@@ -1759,10 +1777,12 @@ class Shards:
             v = headers.get(k)
             if v:
                 h[k] = v
+        t0 = time.perf_counter()
         try:
             r = self.pool[i].urlopen("POST", path, body=raw, headers=h, timeout=self.timeout, retries=False)
             if r.status == 200:
                 self.forwarded[i] += 1
+                self.fwd_ms[i] += (time.perf_counter() - t0) * 1000
                 return r.data
         except Exception:  # noqa: BLE001  係が落ちた・固まった：入口が自分で処理する（読み取りは同じ答え、送信は同じ署名済みの取引なので重ねても害が無い）
             pass
@@ -1781,6 +1801,8 @@ class Shards:
                 pass
         info = {str(i): {"ready": bool(self.ready.get(i)), "port": self.base_port + i, "restarts": self.restarts[i],
                          "forwarded": self.forwarded[i], "fallback": self.fallback[i],
+                         "fwd_avg_ms": round(self.fwd_ms[i] / self.forwarded[i], 1) if self.forwarded[i] else None,
+                         "rss_mb": (parts.get(i) or {}).get("rss_mb"),
                          "pid": getattr(self.proc.get(i), "pid", None),
                          "cpu_sample": (parts.get(i) or {}).get("cpu_sample"), "handler_ms": (parts.get(i) or {}).get("handler_ms"),
                          "research_gate": (parts.get(i) or {}).get("research_gate"),
@@ -1851,7 +1873,7 @@ def serve(cfg: dict):
                 return
             router.callers[(caller, parts[0], parts[1])] += 1
             fresh = self.headers.get("X-QD-Fresh") == "1"
-            t0 = time.monotonic()
+            t0 = time.perf_counter()
             lane = effective_lane(parts[0], caller, str(body.get("method", "")))
             if body["method"] == "qd_warm":
                 res = {"result": warm(router, parts[1], *(body.get("params") or [])[:1])} if parts[0] == "live" else {"error": {"code": -32601, "message": "live only"}}
@@ -1889,7 +1911,7 @@ def serve(cfg: dict):
             if self.path == "/ping":
                 self._reply(b'{"ok": true}')
                 return
-            st = {**router.stats(), "research_gate": gate.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}}
+            st = {**router.stats(), "research_gate": gate.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}, "rss_mb": rss_mb()}
             if shards is not None:
                 parts, info = shards.stats()
                 st = merge_stats(st, parts, lambda c: shards.owner(c) == 0)

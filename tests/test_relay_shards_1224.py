@@ -109,6 +109,7 @@ def test_requests_go_to_the_owner_and_come_back(monkeypatch):
     assert {p["name"] for p in st["providers"]} == {"p_w1", "p_w2"}                          # 入口の提供元は、入口の担当のチェーンの分だけ（ここでは無い）
     assert st["usage"]["live:p"] == len(routers["p"].seen) + len(routers["w1"].seen) + len(routers["w2"].seen)
     assert st["callers"]["liq_morpho_base:live:base"] == 1
+    assert st["shards"]["1"]["fwd_avg_ms"] is not None and "rss_mb" in st and "rss_mb" in st["shards"]["1"]      # 渡す手間とメモリが係ごとに見える
 
 
 def test_parent_answers_itself_when_a_shard_is_down():
@@ -175,6 +176,17 @@ def test_a_shard_builds_only_its_own_chains(monkeypatch):
 def test_config_is_set_and_can_be_turned_off():
     import yaml
     rc = yaml.safe_load((R.Path(R.__file__).resolve().parents[2] / "config" / "agentdesk.yaml").read_text(encoding="utf-8"))["rpc"]
-    assert rc["relay_workers"] == 3 and rc["relay_pin"]["polygon"] == 0 and all(0 <= v <= 3 for v in rc["relay_pin"].values())
+    assert rc["relay_workers"] == 4 and rc["relay_pin"]["polygon"] == 4 and all(0 <= v <= 4 for v in rc["relay_pin"].values())
+    assert list(rc["relay_pin"].values()).count(4) == 1          # Polygon は係 4 に 1 つだけ固定（ほかに名前で散るチェーンは来る）
     src = (R.Path(R.__file__)).read_text(encoding="utf-8")
     assert 'os.environ.get("QD_RELAY_WORKERS"' in src
+
+
+def test_one_tls_context_for_all_connections(monkeypatch):
+    """証明書の束は 1 回だけ読む（接続ごとに読み直すと、接続 1 本につき約 0.7 MB 増える）。確かめる中身は変えない。"""
+    import ssl
+    cls = next(v for v in vars(R).values() if isinstance(v, type) and hasattr(v, "post") and "pool" in (v.__init__.__code__.co_names))
+    ctx = cls().pool.connection_pool_kw["ssl_context"]
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname and ctx.cert_store_stats()["x509_ca"] > 50
+    monkeypatch.setenv("QD_RELAY_SHARED_TLS", "0")
+    assert "ssl_context" not in cls().pool.connection_pool_kw
