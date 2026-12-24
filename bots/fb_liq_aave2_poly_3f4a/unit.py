@@ -583,6 +583,8 @@ VERY_NEAR_HF = 103 * 10 ** 16   # これ以下は毎回、これより上で NEA
 OFTEN_DEBT_USD = 2.0
 MC_PAR = 4                # まとめ読みを同時に出す本数。12-23 13:00：694 人を 30 人ずつ順番に読んで 8.48 秒かかっていた
 PRICE_IDLE_SEC = 60       # 試す人がいない回に、値段とガス価格を読む間隔（12-23 P179）
+MID_PER_RUN = 240         # 12-24（P179）：健全度 1.03 超〜1.1 の小口は、20 秒に 1 回の回にこの人数ずつ順番に読む（1,100 人なら一巡 約 100 秒）
+MID_ALWAYS_USD = 500.0    # 借入がこれ以上の人は、1.03 超でも今までどおり 20 秒に 1 回
 REST_EVERY_SEC = 20       # 12-23：順番読みは 20 秒に 1 回（前は毎回で、口座の読みに 1 回 10.05 秒かかっていた）。ほかの回は割れそうな人だけ
 WATCH_HF, WATCH_DEBT_USD, WATCH_MAX = 105 * 10 ** 16, 5.0, 120
 HF_CAP = 10 ** 20         # 借入なしの健全度（2^256−1）は state に入れない
@@ -1092,8 +1094,23 @@ def unhealthy(state):
     if not due:      # 12-23 13:00：借入 2 ドル未満の人（1 回の利益が 0.1 ドルほどまで）は 20 秒に 1 回の回で読む
         often = int(state.get("unit", 0) * OFTEN_DEBT_USD / bu) if bu > 0 else 0
         near = [b for b in near if hfm[b][1] <= VERY_NEAR_HF and hfm[b][0] >= often]
+    n_mid = n_mid_read = 0
     if due:
         state["rest_t"] = now
+        # 12-24（P179）：20 秒に 1 回の回で near の全員（17:01 の成績表で 1,342 人＝まとめ読み 23 回）を読んでいた。
+        # 健全度 1.03 超〜1.1 で借入が MID_ALWAYS_USD 未満の人は、MID_PER_RUN 人ずつ順番に読む。1.03 以下と大口は今までどおり 20 秒に 1 回
+        big = int(state.get("unit", 0) * MID_ALWAYS_USD / bu) if bu > 0 else 0
+        mid = [b for b in near if hfm[b][1] > VERY_NEAR_HF and (big <= 0 or hfm[b][0] < big)]
+        if len(mid) > MID_PER_RUN:
+            n_mid = len(mid)
+            mc = state.get("mid_cur", 0)
+            if mc >= n_mid:
+                mc = 0
+            now_mid = set(mid[mc:mc + MID_PER_RUN])
+            n_mid_read = len(now_mid)
+            state["mid_cur"] = mc + n_mid_read
+            later = set(mid) - now_mid
+            near = [b for b in near if b not in later]
     state["rest_cur"] = cur + len(part)
     read = list(dict.fromkeys(near + fresh + part))
     res = read_accts(read)
@@ -1111,6 +1128,8 @@ def unhealthy(state):
             hfm.pop(b)
     state["read_stats"] = {"near": n_near, "read_near": len(near), "rest": len(part), "known": len(hfm), "rest_cur": state["rest_cur"],
                            "near_dust": sum(1 for b in bs if b in hfm and 0 < hfm[b][0] < min_debt and hfm[b][1] <= NEAR_HF)}
+    if n_mid:
+        state["read_stats"].update({"mid": n_mid, "mid_read": n_mid_read})
     unit = state.get("unit") or 1
     state["read_stats"]["debt_total_base"] = round(sum(hfm[b][0] for b in bs if b in hfm) / unit, 4)      # 基準通貨（v2 の Polygon は ETH）
     state["read_stats"]["debt_total_usd"] = round(state["read_stats"]["debt_total_base"] * bu, 2)
