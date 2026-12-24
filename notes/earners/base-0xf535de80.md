@@ -1,7 +1,7 @@
-# base 0xf535de8094b96da845c0f10d34758f09466b75be（scout: u_scout_tx_earners、2026-12-22 02:45 JST 更新）
+# base 0xf535de8094b96da845c0f10d34758f09466b75be（scout: ds_scout_chain_access、2026-12-24 09:49 JST 更新）
 
-- 手口：selector 0x6d79630b（全取引の流し見で検出）（呼び出し先 0xf535de8094b96da845c0f10d34758f09466b75be）
-- 直近24時間：6 回、推定利益 310.37 ドル、平均ガス代 0.0117 ドル
+- 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0xf535de8094b96da845c0f10d34758f09466b75be）
+- 直近24時間：1 回、推定利益 683.7065 ドル、平均ガス代 0.0 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x928d40b21569f877965b32d16eeb6dfecc7d98818a8962e9a3b5d38ac173e277, 0x4b868272c5b1bdfe9f7a481d779d28a5a0289279b1ce0b8a73b1d491b512ac94, 0x75a91ecfac46072d57c5b85e79c3dad26e2a5e9c4e15bee75b70949841f785fb, 0xc7d82f250a1f8331d0f109620461c87337303cfe48a730aa917b84ca99e5d541, 0xb1f88cb95e7a7daee54ba2700249fe115480df69dba6f41c0be6ce55f6900a77
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x85dac6c74eed762b0dfa122f742d864b45a33406fe91d454d589966375593377
+- 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
