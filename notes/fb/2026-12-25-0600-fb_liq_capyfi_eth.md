@@ -58,3 +58,8 @@
 
 ## 追記（06:14）：関数名での名前の探し（Compound v2 型）
 Dune の表で liquidateBorrowAllowed を持つ 108 表のうち 50 を見た。ノートに名前の無かったのは zenterest・PawnFi・BAO Markets・Atlantis Loans・Rho Markets・Twister。調査の表では BAO・Rho は借金 0、PawnFi は借金 13.4 万ドルに対し預かり 0.14 万ドル、Atlantis は数字なし、zenterest・Twister は載っていない。残り 58 表は見ていない。作る先は無し。
+
+## 追記（06:16）：Morpho ＠ HyperEVM を広く読み直した（上の「保留」を「作らない」に）
+- 直近 3 万ブロックは 0 件。その前の 約 33 万ブロックから 12,000 ごとに 1,000 ずつ、28 区間を抜き取りで読んだ（全部読めた）：清算は 1 つの市場（0x8eecdd03f1e12e03c04abefdb3f536067e071ad2c3f63e7b04c9a034889d0ba5、AVLT 担保・USD₮0 借入）の 34 件だけ。
+- 取引 0xa2bb888b15bb7575ab4d3568cbef1cf155d2c6d58721f0e4a14924777ca7acd5・0xba638b66d5417dc93ed710f281d97485292b136733a08a8e786b9714ccc0eb33：0xa3f50477… が 53,280.88 ＋ 21,813.91 AVLT を受け取り、送り主 0xabf0f7bd… にそのまま渡した。同じ取引では売っていない＝担保を持ち続ける形（earner.md の AVLT と同じ）。閉じ込めの決まりで送れない。
+- 抜き取り（全体の 約 8%）なので、小さい清算の見落としはありうる。
