@@ -5,6 +5,8 @@ Aave 型の読み取り（Pool → 番地の係 → 値段の係 → getAssetPri
 （Core の Colend、notes/protocols/core-colend.md）。tools/scout_batch_staleoracle.py は台帳の行だけを見た（止まっている 0）。
 読むだけ。RPC は tools/rpc_quick.py（公開ノード）を通し、Multicall3 の aggregate3 で 1 チェーン 3〜6 回にまとめる。
 
+Compound v2 型は --comp（番地 → getAllMarkets()・oracle() → getUnderlyingPrice・totalBorrows・getCash）。
+
 使い方（clone の根で）:
   git fetch origin +refs/heads/wiki:refs/remotes/origin/wiki
   git archive -o <一時>/wiki.zip origin/wiki status/llama_survey status/event_ledger.json
@@ -150,12 +152,82 @@ def scan_chain(chain, addrs):
     return out
 
 
+SEL_MARKETS, SEL_COMP_ORACLE, SEL_UPRICE, SEL_BORROWS, SEL_CASH = "b0772d0b", "7dc0d1d0", "fc57d4df", "47bd3718", "3b1d21a2"
+
+
+def scan_chain_comp(chain, addrs):
+    """Compound v2 型：番地 → getAllMarkets()・oracle() → getUnderlyingPrice(cToken)・totalBorrows・getCash。
+    戻り値は {comptroller: (値段の係, [(cToken, 状態, 借金, 現金)])}。借金・現金は cToken の元の通貨の最小単位。"""
+    o = multicall(chain, [(a, s) for a in addrs for s in (SEL_MARKETS, SEL_COMP_ORACLE)])
+    if all(x is None for x in o):
+        return None
+    comps = {}
+    for i, a in enumerate(addrs):
+        mk, orc = as_list(o[2 * i]), as_addr(o[2 * i + 1])
+        if mk and orc:
+            comps[a] = (orc, mk)
+    subs = [(t, d) for k, (orc, mk) in comps.items() for m in mk for t, d in ((orc, SEL_UPRICE + m[2:].rjust(64, "0")), (m, SEL_BORROWS), (m, SEL_CASH))]
+    o3 = multicall(chain, subs)
+    out, j = {}, 0
+    num = lambda x: int.from_bytes(x[1][:32], "big") if x and x[0] and len(x[1]) >= 32 else None  # noqa: E731
+    for k, (orc, mk) in comps.items():
+        st = []
+        for m in mk:
+            x, b, c = o3[j:j + 3]
+            j += 3
+            if x is None:
+                state = "unread"
+            elif x[0]:
+                state = "ok" if num(x) else "zero"
+            else:
+                state = "0x" + x[1][:4].hex() if x[1] else "revert"
+            st.append((m, state, num(b), num(c)))
+        out[k] = (orc, st)
+    return out
+
+
+def main_comp(a):
+    rows = rows_from_zip(a.zip)
+    by = collections.defaultdict(dict)
+    for chain, slug, tvl, addr in rows:
+        by[chain].setdefault(addr, (slug, tvl))
+    if a.chains:
+        by = {c: v for c, v in by.items() if c in a.chains.split(",")}
+    with ThreadPoolExecutor(5) as ex:
+        res = dict(zip(by, ex.map(lambda c: scan_chain_comp(c, sorted(by[c])), by)))
+    lines = ["| チェーン | 行 | TVL(USD) | Comptroller | 値段の係 | 市場 | ok | 値段 0 | 取り消し | 取り消しの中身 | 取り消し・0 の市場（借金あり） |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    unread, n_comp, n_bad = [], 0, 0
+    for chain in sorted(by):
+        r = res[chain]
+        if r is None:
+            unread.append(chain)
+            continue
+        for comp, (orc, st) in sorted(r.items(), key=lambda kv: -by[chain][kv[0]][1]):
+            n_comp += 1
+            c = collections.Counter(s for _, s, _, _ in st)
+            bad = {k: v for k, v in c.items() if k not in ("ok", "zero", "unread")}
+            if bad or c.get("zero"):
+                n_bad += 1
+            hot = [m for m, s, b, _ in st if s not in ("ok", "unread") and b]
+            slug, tvl = by[chain][comp]
+            lines.append(f"| {chain} | {slug} | {tvl:,.0f} | {comp} | {orc} | {len(st)} | {c.get('ok', 0)} | {c.get('zero', 0)} | {sum(bad.values())} | {' '.join(f'{k}×{v}' for k, v in bad.items())} | {' '.join(hot[:6])} |")
+    head = f"番地 {sum(len(v) for v in by.values())} 個（{len(by)} チェーン）、Compound v2 型の Comptroller と読めたもの {n_comp}、値段が取り消し・0 の市場のあるもの {n_bad}、読めないチェーン {len(unread)}（{', '.join(unread)}）"
+    text = head + "\n\n" + "\n".join(lines) + "\n"
+    if a.out:
+        with open(a.out, "w", encoding="utf8", newline="\n") as fh:
+            fh.write(text)
+    print(head)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("zip")
     ap.add_argument("--chains", default="")
     ap.add_argument("--out", default="")
+    ap.add_argument("--comp", action="store_true", help="Compound v2 型（getAllMarkets・oracle・getUnderlyingPrice）を読む")
     a = ap.parse_args()
+    if a.comp:
+        return main_comp(a)
     rows = rows_from_zip(a.zip)
     by = collections.defaultdict(dict)
     for chain, slug, tvl, addr in rows:
