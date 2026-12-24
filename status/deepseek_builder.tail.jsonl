@@ -1,4 +1,3 @@
-{"ts": 1798059382, "llm": "openrouter:google", "at": "2026-12-24 05:56 JST", "error": "cardfill: HTTP 401"}
 {"ts": 1798059427, "llm": "openrouter:google", "at": "2026-12-24 05:57 JST", "result": "no_card", "reason": "wiki status/cards.json に ready のカードが無い"}
 {"ts": 1798059511, "llm": "openrouter:google", "at": "2026-12-24 05:58 JST", "error": "HTTP 401", "body": "{\"error\":{\"message\":\"User not found.\",\"code\":401}}"}
 {"ts": 1798059511, "llm": "openrouter:google", "at": "2026-12-24 05:58 JST", "error": "cardfill: HTTP 401"}
@@ -48,3 +47,4 @@
 {"ts": 1798061881, "llm": "fable", "at": "2026-12-24 06:38 JST", "kind": "skip", "name": "ds_skip_card_ethereum_4a29b283", "why": "この回のカード earner:ethereum-0x4a29b283.md は、ノートの本文（相手の完全なアドレス・呼び出し先の契約・selector・証拠の取引）が渡された文脈に入っておらず、まねる根拠を書けません。アドレスや手口を推測で埋めると 0→1 と作り話になるので、決まり 1 のとおり skip にします。", "evidence": "なし。notes/earners/ethereum-0x4a29b283.md は名前だけがカードにあり、本文は今回の入力に含まれていない（「本物と確認済み」6 件・「新しい順 12 件」・u_earner_follow の抜粋のどれにも 0x4a29b283 は出てこない）。分かっているのはチェーン（ethereum）とアドレスの先頭 8 桁だけで、完全なアドレス・呼び出し先・関数・証拠の取引は不明。", "usage": {"prompt_tokens": 42636, "completion_tokens": 3893}, "result": "skip"}
 {"ts": 1798061890, "llm": "fable", "at": "2026-12-24 06:38 JST", "result": "earners_recorded", "count": 25}
 {"ts": 1798061946, "llm": "fable", "at": "2026-12-24 06:39 JST", "kind": "skip", "name": "ds_copy_eth_4a29b283", "why": "カードが指す notes/earners/ethereum-0x4a29b283.md の本文がこの回の入力に無く、相手の完全なアドレス・呼び出し先・関数・証拠の取引が分かりません。アドレスを推測で埋めると根拠の無い単位になるので、決まり1のとおり作りません。", "evidence": "notes/earners/ethereum-0x4a29b283.md（カード earner:ethereum-0x4a29b283.md）。本文が入力に無く、分かるのはファイル名の先頭8桁 0x4a29b283 だけです。完全なアドレス・呼び出し先の契約・selector・証拠の取引はどれも未確認です。", "usage": {"prompt_tokens": 42266, "completion_tokens": 4742}, "result": "skip"}
+{"ts": 1798125310, "llm": "fable", "card": "liq_comp2:comp2_ethereum_0x1ebfd3", "stage": "card"}
