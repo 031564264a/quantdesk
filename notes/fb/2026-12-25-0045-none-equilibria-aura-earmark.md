@@ -12,3 +12,9 @@
 - 結論：作らない。報酬は利用者の出し入れのたびに回収されて貯まらず、呼んだ人の取り分は 1 セントに届かない。まねる相手（earmark だけを呼んで稼ぐ人）も見つからなかった。
 - 表：Equilibria ＠ Ethereum に付いていた fb_keeper_vlcvx_* は Convex の単位（突き合わせの誤り）。Arbitrum・Binance・Sonic・Quoll は Ethereum より小さいので同じと見た〔推定。Binance の番地は読んでいない〕。
 - 古い単位 keeper_probe_equilibria は成績表に出ていない（動いていない）。この結果で足りるので、直さない。
+
+## 追記（01:00）：同じ測り方を Aura（Ethereum）に当てた＝止まっている
+- Booster 0xA57b8d98dAE62B26Ec3bcC4a365338157060B234：poolLength 283・earmarkIncentive 50・**isShutdown() ＝ 1**。
+- earmarkRewards(pid) を 283 プール全部、Multicall3 経由の eth_call（20 プールずつ 15 回）で試算：283 とも取り消し。直接呼ぶと「execution reverted: shutdown」（pid 282・100）。
+- 結論：作らない。古い単位 keeper_paper_aura（止めてある・pools 0）を直す意味も無い。預かりが今どこで回収されているかは未確認。
+- 測り方の覚え書き：Multicall3 の aggregate3 に「報酬の通貨の balanceOf(Multicall3) → 回収の関数 → balanceOf」を並べて eth_call すると、呼んだ人（＝Multicall3）に入る額が、契約を作らず・過去の取引を探さずに 1 回で読める。誰でも呼べて「呼んだ人に払う」形の関数なら何にでも使える。
