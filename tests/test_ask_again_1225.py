@@ -98,7 +98,11 @@ def test_same_part_everywhere(unit):
     assert m.ask_ok(st, eps, "b", 1601)                      # 別の人には関係ない
     eps.pop("a")
     assert m.ask_ok(st, eps, "a", 1700)                      # いったん直ってまた割れた＝新しい機会
-    assert src.count("ask_ok(state, eps, ") == 2 and src.count("asked.get(") == 2      # 定義と、依頼の前の 1 回／中身と、並べ替え
+    assert src.count("ask_ok(state, eps, ") == 2             # 定義と、依頼の前の 1 回
+    if "aave4" in unit:                                      # 並べ替えは pick_todo。全員に届くかは test_fb_liq_aave4_common_1225.py の reach が動きで見る
+        assert src.count("pick_todo(") == 2
+    else:
+        assert src.count("asked.get(") == 2                  # 中身と、並べ替え
 
 
 @pytest.mark.parametrize("unit", ["fb_liq_aave2_phiat_pls", "fb_liq_silo2_arb"])

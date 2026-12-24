@@ -218,3 +218,30 @@ def test_lag_error_is_asked_once_more(monkeypatch):
     n.clear()
     with pytest.raises(u.RpcError):
         u.rpc("eth_call", [{}, "latest"])
+
+
+def reach(name, n, stuck, path=None, limit=1500):
+    """n 人が同時に割れる。送る係は SEND_GAP の間に来た依頼を捨てる。先に頼まれた stuck 人は送っても割れたまま。全員が 1 回は送られるまでの秒（届かなければ None）。"""
+    from live import ai_live
+    users = {A(0xABC000 + i): {"debt": 90_000 - 1_000 * i, "hf": 0.99} for i in range(n)}
+    c = Chain(load(name, path), users)
+    st, last, sent = c.state(), 0.0, []
+    t0 = c.clock.now
+    while c.clock.now < t0 + limit and len(set(sent)) < n:
+        begin = c.clock.now
+        for it in c.u.step(st).get("intents") or []:
+            if c.clock.now - last < ai_live.SEND_GAP:
+                continue
+            last = c.clock.now
+            who = next(u for u in users if u[2:].lower() in it["data"].lower())
+            sent.append(who)
+            if len(set(sent)) > stuck:
+                users[who]["hf"] = 1.3
+        c.clock.now = max(c.clock.now, begin + 5)
+    return round(c.clock.now - t0) if len(set(sent)) == n else None
+
+
+@pytest.mark.parametrize("name", UNITS)
+def test_every_broken_borrower_reaches_the_sender(name):
+    """tests/test_ask_again_1225.py と同じ約束を動きで見る：1 回に試せる人数より多く割れても、通らない人がいても、残りの人まで届く。"""
+    assert reach(name, 4, 0) and reach(name, 8, 3)

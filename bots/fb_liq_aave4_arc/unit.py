@@ -688,7 +688,9 @@ def pick_todo(state, bad, now, gas_price):
     for b in [b for b, r in skip.items() if not isinstance(r, dict) or b not in state.get("borrowers", {}) or (b in READ["ok"] and b not in {x[0] for x in bad})]:
         skip.pop(b)                      # 前の版の控え・割れていないと確かめた人。読めなかった人の控えは残す
     tried = {b: t for b, t in state.get("tried", {}).items() if b in state.get("watch", {})}
-    ready = sorted((x for x in bad if x[1] >= MIN_DEBT_USD and retry_ok(skip.get(x[0]), now, x[1], x[2], gas_price)), key=lambda x: (tried.get(x[0], 0), -x[1]))
+    asked = state.get("asked", {}) if now - (state.get("ask_last") or ["", 0])[1] >= 70 else {}      # 送る係が次の 1 本を受け取れる回は、依頼が届いた数の少ない人から
+    got = lambda b: asked[b][1] if isinstance(asked.get(b), (list, tuple)) else 0  # noqa: E731
+    ready = sorted((x for x in bad if x[1] >= MIN_DEBT_USD and retry_ok(skip.get(x[0]), now, x[1], x[2], gas_price)), key=lambda x: (got(x[0]), tried.get(x[0], 0), -x[1]))
     state["tried"] = tried
     return ready[:MAX_CANDIDATES], len(ready)
 
@@ -935,9 +937,15 @@ def ask_ok(state, eps, user, now):
     for u in [u for u in asked if u not in eps or not isinstance(asked[u], (list, tuple))]:      # 終わった機会（と、初めて見る機会）は数え直す
         asked.pop(u)
     t, n = asked.get(user, (0, 0))
-    if n >= ASK_MAX or now - t < ASK_GAP:
+    who, at = state.get("ask_last") or ("", 0)
+    late = who == user or now - at >= 70             # 送る係は 60 秒に 1 本（10 秒は、この回の長さと受け渡しの分）。別の人の依頼の直後に出した分は捨てられるので、回数に数えない
+    if len(eps) > 1 and (now - at < 70 if who == user else 55 <= now - at < 70):
+        return False                                 # ほかにも待っている人がいる：同じ人の出し直しと、送る係の枠が空く境目では出さない（いつも同じ人が枠に当たるのを防ぐ）
+    if n >= ASK_MAX or (now - t < ASK_GAP and (who == user or not late)):
         return False
-    asked[user] = [int(now), n + 1]
+    if late:
+        state["ask_last"] = [user, int(now)]
+    asked[user] = [int(now), n + (1 if late else 0)]
     return True
 
 

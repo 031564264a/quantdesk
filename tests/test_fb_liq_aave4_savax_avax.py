@@ -308,7 +308,11 @@ def test_step_on_chain(env, monkeypatch):
     r = u.step(st)
     assert r["errors"] == 0, r
     assert r["reserves"] == 2 and r["unhealthy_accounts"] == 2 and r["with_debt"] == 3 and r["debt_total_usd"] == 101_800
-    assert r["sim_positive_step"] == 2 and len(r["intents"]) == 2 and [c["result"] for c in r["candidates"]] == ["sim_ok"] * 2
+    # 依頼は 1 回に 1 人分（送る係は 60 秒に 1 本なので、まとめて出しても 2 人目は捨てられる）。次の回は、まだ試していない人から
+    r2 = u.step(st)
+    assert [x["sim_positive_step"] for x in (r, r2)] == [1, 1] and [len(x["intents"]) for x in (r, r2)] == [1, 1]
+    r = {**r2, "intents": r["intents"] + r2["intents"], "candidates": r["candidates"] + r2["candidates"]}
+    assert [c["result"] for c in r["candidates"]] == ["sim_ok"] * 2
     big, small = r["candidates"]                       # 借金の大きい順
     assert (big["user"], small["user"]) == (BIG, ALICE) and small["profit_usd"] == pytest.approx((gain(90 * E18, 12980) / E18 - 90.09 * 0.0005) * 10, abs=1e-3)
     need = 100_000 * (1.035 - 0.995) / (1.035 - 1.01 * 0.95) * 1.02
@@ -321,7 +325,7 @@ def test_step_on_chain(env, monkeypatch):
         assert hops == ((env["cl"], 0, env["debt"]),) and str(amount) == c["amount"]          # 損をする道は選ばない
         assert minp == pytest.approx(c["profit_usd"] / 10 * E18 / 2, rel=1e-4) and "to" not in it
     json.dumps(st), json.dumps(r)
-    # 2 回目：同じ機会は数え直さず、依頼も出し直さない。60 秒たっても残っていれば依頼だけ出し直す
+    # 3 回目：同じ機会は数え直さず、依頼も出し直さない。60 秒たっても残っていれば依頼だけ出し直す
     r = u.step(st)
     assert r["sim_positive_step"] == 0 and "intents" not in r and r["sim_positive_now"] == 2
     st["asked"][ALICE][0] -= u.ASK_GAP
