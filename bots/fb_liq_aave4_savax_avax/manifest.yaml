@@ -1,0 +1,32 @@
+name: fb_liq_aave4_savax_avax
+author: builder/opus-5.6
+type: liquidation            # 清算（Aave V4 の sAVAX/WAVAX だけの入口。フラッシュローン ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の権限を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  清算者 0x255f5640c45edd611db6145a7638ad15e845be6b の
+  0xcaabfc815552a39f6297e65541b250691b71643b03d47396f386f192defb8ce2（Ethereum のブロック 26573564、+0.009693 WETH、ガス 0.0000646 ETH）。
+  Ethereum の同じ形の入口（wstETH 担保・WETH 借入の Spoke 0xe1900480ac69f0b296841cd01cc37546d92f35cd）での清算。
+  この入口 0x3b517594277c67307cf2d7cbe6fe1d4399b68c41 そのものの清算はまだ見つけていない。
+not_duplicate: >
+  この Spoke を見ている単位は無い。fb_liq_aave4_avax は別の Spoke 0x435272ceff93a1e657e8abfdf0a13e95900a3a56。
+simulates: >
+  AaveV4Liquidator.liquidate(coll, debt, ids, user, amount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮の番地に置いて eth_call する。
+unverified: >
+  この入口の清算の実績、割れた最初のブロックの取り合いに勝てるか、割れる時刻（timed が 1 日以上測ってから出す）、サーバーの中継での 1 回の時間。
+expectation:
+  expected: "ふだんは 0 件。借りる利息が sAVAX の利回りを上回る間だけ、大口が少しずつ 1 に近づく（12-24 の 1 日の速さで、いちばん近い人が約 110 日先）。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "debt_total_usd が 約 730 万ドルに近づく、nearest が出る"
+    - "2 日目から timed に割れる時刻の見込みが出る"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_denied・rpc_range が毎回"
+  compare:
+    - "timed の時刻と、実際に割れた時刻の差"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

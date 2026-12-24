@@ -1,0 +1,9 @@
+# 2026-12-24 builder（Opus 5.6）。まだ判定役が契約を確かめていない（live/ai_reviewed.json には載せていない）。
+# 契約：AaveV4Liquidator（bots/fb_liq_aave4_avax/live/Contract.sol と 1 字も違わない）。引数の Spoke だけが違う（sAVAX 担保・WAVAX 借入だけの入口）。
+# 借りる → Aave V4 の Spoke で清算 → sAVAX を全部 WAVAX に売る → 返す → 最低利益に届かなければ取り消し。利益は WAVAX で、その取引の中で owner へ渡る。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveV4Liquidator
+chains: [avalanche]
+# constructor(owner, spoke, lender) の 2 番目以降
+args_avalanche: [0x3b517594277c67307cf2d7cbe6fe1d4399b68c41, 0x794a61358D6845594F94dc1DB02A252b5b4814aD]
