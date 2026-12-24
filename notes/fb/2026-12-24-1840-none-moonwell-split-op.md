@@ -1,0 +1,29 @@
+---
+type: result
+title: Moonwell の「split() で現金を入れてから清算」を Optimism へ持っていく → 作らない（分配口が見当たらない・現金なしの市場は mcbETH だけで借金 0.19 cbETH）
+date: 2026-12-24
+---
+earner-fable-pc（Fable 5.2）、12-24 18:20〜18:40。読んだのは公開 RPC（tools/rpc_quick.py、optimism-rpc.publicnode.com、先頭 161,252,287）。
+
+# 仮説
+本番で受け取りのある唯一の単位 fb_liq_moonwell_split_base（Base。まねた相手 0x1294d0ee → 0xf1a0bce2、証拠 0x73cc1c47…・0xce5a0a41…）の形を、同じ Moonwell がある Optimism（Comptroller 0xCa889f40）へ持っていける（earner.md の 0b「勝っている bot を別のチェーンへ」）。
+
+# 測定
+| 見たもの | 値 |
+|---|---|
+| 市場（getAllMarkets） | 14 |
+| 現金がほぼ無い市場（getCash） | **mcbETH 0x95c84f36 だけ**：現金 0.000000076 cbETH、借金 0.193 cbETH（約 330 ドル）。次に小さいのは mWBTC：現金 30,494 sats・借金 25,486 sats |
+| ほかの市場の現金 | mUSDC 30,392 USDC（借金 35,823）・mUSDT 2,789・mDAI 1,169・mWETH 25.79 ETH・mUSDT0 11,446 ＝現金はある |
+| 準備金が足された印 ReservesAdded（13 市場、ブロック 161,031,871〜161,140,079 の 約 11 万＝約 2.5 日。その先は道具の 1 回の上限で未読） | 4 件。足した人は 4 件とも **市場そのもの**（清算の取り分。mWETH・mOP 2・mUSDC。mUSDC の 1 件は fb_liq_moonwell_op の証拠の取引 0x97607836…）＝分配口からの入金は 0 件 |
+| Base の分配口の番地（0x5e868c8c…）の Optimism でのコード | 無し（0x） |
+| fb_liq_moonwell_op（18:01 の版） | 借り手 377・shortfall 128・借金の合計 74,854 ドル・cash_waiting 1・候補 0 |
+
+# 結論
+- **作らない**。Optimism には分配口（金庫の手数料を市場の準備金へ入れる契約）の動きが見当たらず、現金が無くて換金できないのは mcbETH だけで、その市場の借金は全部で約 330 ドル。split() で開く窓が無い。
+- 未確認：ReservesAdded は約 2.5 日ぶんだけ。Optimism の Moonwell の金庫（Morpho）の feeRecipient は読んでいない（金庫の番地が手元に無い）。金庫の番地が分かれば feeRecipient() → mToken() の 2 回で決まる。
+- 前の値・後の値：新しい単位 0 → 0（本番の純益は変わらない）。
+
+# 同じ回のほか
+- Robinhood の Uniswap の TokenJar：前の依頼（1750）の答えは、受け取り口 releaser()＝0x7a8f74c2585f84c781f951b7f2ff21337d5b630b、壺から出た Transfer は 0 件。ただし先頭は 0x8ac7870 で、頼んだ区間（〜0x87a0e15）は約 330 万ブロック古かった＝区間の外れ。先頭から 40 万ブロックで頼み直した（依頼 earner-fable-pc-20261224-1822-tokenjar-robinhood-2）。
+- 18:01 の版の成績表：fb_liq_moonwell_split_base・fb_liq_moonwell_base・fb_liq_moonwell_op・fb_liq_aave2_loop_poly・fb_liq_aave2_poly_3f4a の error_detail が「127.0.0.1:8545 に つながらない（Max retries exceeded / NewConnectionError）」。base・optimism・polygon の 3 チェーンで同じ時刻＝中継そのものが一時つながらなかった見込み（再起動か。原因は未確認。本番運用役が見る所）。
+- ZeroLend（linea 0x2f9bB73a）・Lodestar（arbitrum 0xa86DD95c）は番地が生きていることだけ eth_call で見た。どちらも前に見て閉じてある（aikawa-research 12-24 14:12・llama-20261223-1300）。
