@@ -1,6 +1,6 @@
 {
  "base": {
-  "blocks": 918772,
+  "blocks": 919201,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -11,9 +11,9 @@
   "reverted": 0,
   "errors": 432,
   "sim_best_net_usd": null,
-  "borrowers": 6298,
+  "borrowers": 6297,
   "watching": 200,
-  "backfill_error": "{\"code\": -32002, \"message\": \"Archive, Debug and Trace requests are not available on your current plan. Visit https://console.chainstack.com/user/settings/billin",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
   "graph": "no_key:unset",
   "contract_outdated": false,
@@ -24,11 +24,11 @@
   "scan_sec": {
    "p50": 74.4,
    "p90": 123.7,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 169.0,
-   "p90": 240.8,
+   "p50": 194.6,
+   "p90": 340.3,
    "n": 300
   },
   "head_gap": {
@@ -37,23 +37,23 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 143.0,
-   "p90": 209.0,
+   "p50": 165.3,
+   "p90": 294.2,
    "n": 300
   },
   "tag": "pending",
-  "pending_checks": 661244,
+  "pending_checks": 661677,
   "twin": false,
   "backfill_seen": 62885028,
-  "debt_seen_usd": 193796146,
+  "debt_seen_usd": 193768054,
   "watch_over": 53,
   "watch_small": 103,
-  "warm": 276,
-  "warm_sec": 0.32,
+  "warm": 277,
+  "warm_sec": 0.43,
   "first_watch_sec": 16.4,
   "interest_live": {
    "armed": 0,
-   "sims": 5,
+   "sims": 6,
    "sim_ok": 0,
    "sent": 0,
    "errors": 0,
@@ -61,24 +61,24 @@
    "probe": [
     {
      "user": "0x218370c9ba53ed4fe9dfcf86d6d99b5ca6ee7393",
-     "due_at": 1798521945,
+     "due_at": 1798520531,
      "debt_usd": 105.11,
      "ok": true,
-     "profit_usd": 4.678117
+     "profit_usd": 4.678107
     }
    ],
-   "probe_at": 1798132607
+   "probe_at": 1798134410
   },
   "contract_split": false,
   "warm_promoted": 52,
   "contract_dodo": false,
   "scan_missed": 0
  },
- "updated": 1798134282,
+ "updated": 1798134462,
  "mode": "send",
  "loss_today_usd": 0.0,
  "polygon": {
-  "blocks": 317966,
+  "blocks": 318077,
   "candidates": 3028,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -166,11 +166,11 @@
   "scan_sec": {
    "p50": 33.4,
    "p90": 83.8,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 76.3,
-   "p90": 913.6,
+   "p50": 209.9,
+   "p90": 1153.0,
    "n": 300
   },
   "head_gap": {
@@ -179,17 +179,17 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 511.4,
-   "p90": 1028.2,
+   "p50": 474.2,
+   "p90": 999.4,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 152771,
-   "aave_updates": 49009,
-   "update_failed": 3323,
+   "updates": 152932,
+   "aave_updates": 49062,
+   "update_failed": 3339,
    "ready": 3,
    "not_positive": 0,
    "not_cash": 0,
@@ -207,27 +207,27 @@
     {
      "user": "0xe509a882c7555ccfb7ed99328ffce0002d017f62",
      "hf": 1.00044,
-     "est_usd": 58.2473
+     "est_usd": 58.2474
     },
     {
      "user": "0x67d475139070ecdd102a1df00ca55f51047ad0a9",
-     "hf": 1.00108,
-     "est_usd": 30.9896
+     "hf": 1.00099,
+     "est_usd": 31.0285
     },
     {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00217,
-     "est_usd": 27.5443
+     "est_usd": 27.546
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00258,
-     "est_usd": 1.9139
+     "est_usd": 1.9089
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.0028,
-     "est_usd": 8.8285
+     "est_usd": 8.8051
     }
    ],
    "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to est",
@@ -285,30 +285,30 @@
    ],
    "batch_failed": 55,
    "batch_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)",
-   "near_band": 42,
+   "near_band": 43,
    "near_max_hf": 1.01689,
    "sign_ms": {
-    "p50": 227,
-    "p90": 327,
+    "p50": 232,
+    "p90": 329,
     "n": 50
    },
-   "presigned": 2030,
-   "presigned_today": 255,
-   "presign_cached": 21727,
+   "presigned": 2034,
+   "presigned_today": 259,
+   "presign_cached": 21777,
    "presign_failed": 32,
    "presign_error": "RuntimeError: {\"code\": -32603, \"message\": \"method handler crashed\"}",
-   "prep_sec": 8.23
+   "prep_sec": 8.88
   },
   "backfill_seen": 93741868,
-  "debt_seen_usd": 24355319,
+  "debt_seen_usd": 24349173,
   "watch_over": 0,
   "watch_small": 41,
-  "warm": 207,
-  "warm_sec": 0.39,
+  "warm": 210,
+  "warm_sec": 1.84,
   "first_watch_sec": 10.1,
   "interest_live": {
    "armed": 0,
-   "sims": 15,
+   "sims": 18,
    "sim_ok": 0,
    "sent": 0,
    "errors": 0,
@@ -319,33 +319,33 @@
      "due_at": 1798555797,
      "debt_usd": 1163.73,
      "ok": true,
-     "profit_usd": 51.801921
+     "profit_usd": 51.803437
     },
     {
      "user": "0x8d2b080b013c2e9c07f4476c4ba6b466d85ab0dc",
      "due_at": 1800624111,
      "debt_usd": 667.25,
      "ok": true,
-     "profit_usd": 50.785978
+     "profit_usd": 50.730193
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "due_at": 1802325317,
      "debt_usd": 27.76,
      "ok": true,
-     "profit_usd": 0.235998
+     "profit_usd": 0.235111
     }
    ],
-   "probe_at": 1798132607
+   "probe_at": 1798134413
   },
   "contract_split": true,
   "warm_promoted": 74,
   "v2": {
    "follow": {
     "send": false,
-    "updates": 111857,
-    "aave_updates": 16324,
-    "update_failed": 1341,
+    "updates": 112018,
+    "aave_updates": 16348,
+    "update_failed": 1350,
     "ready": 0,
     "not_positive": 0,
     "not_cash": 0,
@@ -355,7 +355,7 @@
     "won_race": 0,
     "lost_race": 0,
     "unknown": 0,
-    "errors": 2563,
+    "errors": 2575,
     "feeds": 32,
     "near": 40,
     "planned": 38,
@@ -387,16 +387,16 @@
      }
     ],
     "min_hf_recent": [
+     1.00049,
      1.00059,
-     1.00058,
-     1.0007,
-     1.00062,
-     1.00062,
-     1.00062,
-     1.00056,
-     1.00063,
-     1.00063,
-     1.00063
+     1.00059,
+     1.00059,
+     1.00064,
+     1.00057,
+     1.00057,
+     1.00057,
+     1.00051,
+     1.0005
     ],
     "last_error": "RuntimeError: {\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
     "batch_failed": 22,
@@ -411,7 +411,7 @@
   "scan_missed": 0
  },
  "arbitrum": {
-  "blocks": 539038,
+  "blocks": 539361,
   "candidates": 3926,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -427,7 +427,7 @@
   "backfill_error": "{\"code\": -32000, \"message\": \"failed to call backend endpoint\"}",
   "watching": 200,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "borrowers": 9719,
+  "borrowers": 9781,
   "seeded_from_dryrun": 200,
   "skip_no_coll": 1965,
   "skip_half_dust": 1960,
@@ -465,43 +465,43 @@
    ]
   },
   "backoff_users": 1,
-  "backfill_back": 472893111,
+  "backfill_back": 472693111,
   "last_error_at": 1798129213,
   "zombies_skipped": 1,
   "scan_sec": {
    "p50": 50.1,
    "p90": 64.9,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 210.6,
-   "p90": 323.4,
+   "p50": 250.0,
+   "p90": 524.5,
    "n": 300
   },
   "head_gap": {
    "p50": 2,
-   "p90": 3,
+   "p90": 4,
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 185.8,
-   "p90": 282.9,
+   "p50": 224.2,
+   "p90": 434.7,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
-  "backfill_seen": 472893111,
-  "debt_seen_usd": 215068540,
-  "watch_over": 60,
-  "watch_small": 95,
-  "warm": 331,
-  "warm_sec": 0.44,
+  "backfill_seen": 472693111,
+  "debt_seen_usd": 214988893,
+  "watch_over": 59,
+  "watch_small": 93,
+  "warm": 332,
+  "warm_sec": 0.46,
   "first_watch_sec": 24.1,
   "warm_promoted": 95,
   "contract_split": false,
   "interest_live": {
    "armed": 0,
-   "sims": 16,
+   "sims": 20,
    "sim_ok": 0,
    "sent": 0,
    "errors": 2,
@@ -509,34 +509,34 @@
    "probe": [
     {
      "user": "0x863aa7e847b65403d21c44c702bef2ecba4a7ac1",
-     "due_at": 1798334973,
-     "debt_usd": 199.81,
+     "due_at": 1798334975,
+     "debt_usd": 199.88,
      "ok": true,
-     "profit_usd": 8.876233
+     "profit_usd": 8.861733
     },
     {
      "user": "0xbbf278a0351981b9ae3d7465bb1c76f3ba5e988f",
-     "due_at": 1799988380,
-     "debt_usd": 2041.71,
+     "due_at": 1799982429,
+     "debt_usd": 2041.72,
      "ok": true,
-     "profit_usd": 8.677282
+     "profit_usd": 8.677304
     },
     {
      "user": "0x93f7d5c4dc3d5ece07bc17ac17d1eaaad38bbb80",
-     "due_at": 1802668944,
+     "due_at": 1802654374,
      "debt_usd": 203.32,
      "ok": true,
-     "profit_usd": 1.734521
+     "profit_usd": 1.734471
     }
    ],
-   "probe_at": 1798132603,
+   "probe_at": 1798134406,
    "last_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=2)"
   },
   "contract_dodo": false,
   "scan_missed": 0
  },
  "base@aave_auto_base_0x8f44fd": {
-  "blocks": 969838,
+  "blocks": 970456,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -563,8 +563,8 @@
    "n": 15
   },
   "loop_ms": {
-   "p50": 50.2,
-   "p90": 94.7,
+   "p50": 66.4,
+   "p90": 145.5,
    "n": 300
   },
   "head_gap": {
@@ -573,14 +573,14 @@
    "n": 300
   },
   "tag": "pending",
-  "pending_checks": 909465,
+  "pending_checks": 910096,
   "twin": false,
   "debt_seen_usd": 13661,
   "watch_over": 0,
   "watch_small": 1,
   "warm": 0,
   "first_watch_sec": 7.8,
-  "backfill_seen": 43761470,
+  "backfill_seen": 43691470,
   "contract_split": false,
   "interest_live": {
    "armed": 0,
@@ -592,15 +592,15 @@
    "probe": []
   },
   "watch_mc_ms": {
-   "p50": 42.2,
-   "p90": 81.3,
+   "p50": 52.7,
+   "p90": 111.6,
    "n": 300
   },
   "contract_dodo": false,
   "scan_missed": 0
  },
  "ethereum": {
-  "blocks": 34506,
+  "blocks": 34520,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -614,7 +614,7 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "seeded_from_dryrun": 200,
-  "borrowers": 21424,
+  "borrowers": 21425,
   "backfill_back": 23811215,
   "watching": 200,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
@@ -623,11 +623,11 @@
   "scan_sec": {
    "p50": 43.7,
    "p90": 51.2,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 35.3,
-   "p90": 88.8,
+   "p50": 45.4,
+   "p90": 105.9,
    "n": 300
   },
   "head_gap": {
@@ -636,23 +636,23 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 243.9,
-   "p90": 474.8,
+   "p50": 244.1,
+   "p90": 480.5,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
   "backfill_seen": 23811215,
-  "debt_seen_usd": 7214934566,
-  "watch_over": 174,
-  "watch_small": 51,
+  "debt_seen_usd": 7217182571,
+  "watch_over": 173,
+  "watch_small": 50,
   "warm": 367,
-  "warm_sec": 0.38,
+  "warm_sec": 0.55,
   "first_watch_sec": 47.2,
   "interest_live": {
    "armed": 0,
-   "sims": 15,
+   "sims": 18,
    "sim_ok": 0,
    "sent": 0,
    "errors": 4,
@@ -660,27 +660,27 @@
    "probe": [
     {
      "user": "0xe426e3dfd7d11a87c1674e4146dc9bfedb87569d",
-     "due_at": 1798368353,
+     "due_at": 1798368397,
      "debt_usd": 468.31,
      "ok": true,
      "profit_usd": 18.728784
     },
     {
      "user": "0x2d4551046e470274dd0f0bc0da16dacfed13feae",
-     "due_at": 1800074912,
+     "due_at": 1800075036,
      "debt_usd": 23.61,
      "ok": true,
-     "profit_usd": 0.9465
+     "profit_usd": 0.946501
     },
     {
      "user": "0x6f1e5e1256856e586ce4792c1288f82c7a389d70",
-     "due_at": 1801985574,
+     "due_at": 1801987919,
      "debt_usd": 20.85,
      "ok": true,
-     "profit_usd": 0.743998
+     "profit_usd": 0.744005
     }
    ],
-   "probe_at": 1798132606,
+   "probe_at": 1798134410,
    "last_error": "RuntimeError: {\"code\": -32602, \"message\": \"block range extends beyond current head block: requested 26701606, head 26701605\"}"
   },
   "contract_split": false,
@@ -698,7 +698,7 @@
   "private_dropped": 2
  },
  "ethereum@spark_ethereum": {
-  "blocks": 36112,
+  "blocks": 36126,
   "candidates": 741,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -724,11 +724,11 @@
   "scan_sec": {
    "p50": 7.0,
    "p90": 10.8,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 37.9,
-   "p90": 86.2,
+   "p50": 47.9,
+   "p90": 116.5,
    "n": 300
   },
   "head_gap": {
@@ -737,18 +737,18 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 130.5,
-   "p90": 218.9,
+   "p50": 132.7,
+   "p90": 222.7,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "backfill_seen": 23811166,
-  "debt_seen_usd": 1489713254,
+  "debt_seen_usd": 1489714192,
   "watch_over": 0,
   "watch_small": 0,
   "warm": 12,
-  "warm_sec": 0.04,
+  "warm_sec": 0.1,
   "first_watch_sec": 12.1,
   "interest_live": {
    "armed": 0,
@@ -765,7 +765,7 @@
   "scan_missed": 0
  },
  "ethereum@ethereum_lido": {
-  "blocks": 36287,
+  "blocks": 36301,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -788,11 +788,11 @@
   "scan_sec": {
    "p50": 1.5,
    "p90": 8.9,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 39.8,
-   "p90": 87.0,
+   "p50": 45.8,
+   "p90": 114.8,
    "n": 300
   },
   "head_gap": {
@@ -801,19 +801,19 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 111.0,
-   "p90": 182.2,
+   "p50": 111.6,
+   "p90": 184.9,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
   "backfill_seen": 23811116,
-  "debt_seen_usd": 56566897,
+  "debt_seen_usd": 56566912,
   "watch_over": 0,
   "watch_small": 1,
   "warm": 8,
-  "warm_sec": 0.07,
+  "warm_sec": 0.17,
   "first_watch_sec": 2.8,
   "interest_live": {
    "armed": 0,
@@ -829,7 +829,7 @@
   "scan_missed": 0
  },
  "scroll": {
-  "blocks": 210212,
+  "blocks": 210302,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -843,21 +843,21 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "seeded_from_dryrun": 3,
-  "borrowers": 204,
-  "backfill_back": 23857655,
+  "borrowers": 202,
+  "backfill_back": 23817655,
   "watching": 3,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/scroll (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new conne",
   "last_error_at": 1798129213,
   "zombies_skipped": 0,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/scroll (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', po",
   "scan_sec": {
-   "p50": 12.2,
+   "p50": 13.7,
    "p90": 22.3,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 42.2,
-   "p90": 108.4,
+   "p50": 54.4,
+   "p90": 126.9,
    "n": 300
   },
   "head_gap": {
@@ -866,13 +866,13 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 59.8,
-   "p90": 111.3,
+   "p50": 57.8,
+   "p90": 105.8,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
-  "backfill_seen": 23857655,
+  "backfill_seen": 23817655,
   "debt_seen_usd": 19635,
   "watch_over": 0,
   "watch_small": 0,
@@ -880,7 +880,7 @@
   "first_watch_sec": 2.6,
   "interest_live": {
    "armed": 0,
-   "sims": 5,
+   "sims": 6,
    "sim_ok": 0,
    "sent": 0,
    "errors": 3,
@@ -888,13 +888,13 @@
    "probe": [
     {
      "user": "0xd34f4d0a111a7f5feb281f43545950fffc98dbaa",
-     "due_at": 1799405315,
+     "due_at": 1799405331,
      "debt_usd": 21.3,
      "ok": true,
      "profit_usd": 1.148883
     }
    ],
-   "probe_at": 1798132606,
+   "probe_at": 1798134409,
    "last_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=2)"
   },
   "contract_split": false,
@@ -903,7 +903,7 @@
   "warm_sec": 0.05
  },
  "optimism": {
-  "blocks": 209322,
+  "blocks": 209412,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -917,7 +917,7 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "seeded_from_dryrun": 17,
-  "borrowers": 3050,
+  "borrowers": 3011,
   "backfill_back": 148411713,
   "watching": 18,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
@@ -930,8 +930,8 @@
    "n": 15
   },
   "loop_ms": {
-   "p50": 37.2,
-   "p90": 103.3,
+   "p50": 49.8,
+   "p90": 158.5,
    "n": 300
   },
   "head_gap": {
@@ -940,19 +940,19 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 68.7,
-   "p90": 136.6,
+   "p50": 70.6,
+   "p90": 129.1,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
-  "backfill_seen": 148411713,
+  "backfill_seen": 148371713,
   "debt_seen_usd": 12817909,
   "watch_over": 0,
   "watch_small": 5,
   "warm": 21,
   "first_watch_sec": 11.9,
-  "warm_sec": 0.04,
+  "warm_sec": 0.1,
   "interest_live": {
    "armed": 0,
    "sims": 0,
@@ -968,7 +968,7 @@
   "warm_promoted": 3
  },
  "ink": {
-  "blocks": 317664,
+  "blocks": 317836,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -981,9 +981,9 @@
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "seeded_from_dryrun": 13,
-  "borrowers": 1022,
-  "backfill_back": 49817361,
+  "seeded_from_dryrun": 14,
+  "borrowers": 1020,
+  "backfill_back": 49777361,
   "watching": 14,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/ink (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connecti",
   "last_error_at": 1798129213,
@@ -991,11 +991,11 @@
   "scan_sec": {
    "p50": 15.0,
    "p90": 15.8,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 129.5,
-   "p90": 173.7,
+   "p50": 140.5,
+   "p90": 212.1,
    "n": 300
   },
   "head_gap": {
@@ -1004,19 +1004,19 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 115.7,
-   "p90": 160.4,
+   "p50": 120.1,
+   "p90": 183.5,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
-  "backfill_seen": 49819361,
+  "backfill_seen": 49777361,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ink (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=",
-  "debt_seen_usd": 525563896,
+  "debt_seen_usd": 525564320,
   "watch_over": 0,
   "watch_small": 2,
   "warm": 6,
-  "warm_sec": 0.33,
+  "warm_sec": 0.04,
   "first_watch_sec": 7.7,
   "interest_live": {
    "armed": 0,
@@ -1033,7 +1033,7 @@
   "scan_missed": 0
  },
  "optimism@aave_auto_optimism_0x801e0d": {
-  "blocks": 213604,
+  "blocks": 213694,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1091,7 +1091,7 @@
   "backfill_seen": 149891713
  },
  "bsc": {
-  "blocks": 518062,
+  "blocks": 518450,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1109,15 +1109,15 @@
   "borrowers": 1711,
   "backfill_back": 136133431,
   "zombies_skipped": 0,
-  "watching": 5,
+  "watching": 4,
   "scan_sec": {
    "p50": 24.2,
    "p90": 32.3,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 53.8,
-   "p90": 125.3,
+   "p50": 71.2,
+   "p90": 167.6,
    "n": 300
   },
   "head_gap": {
@@ -1126,8 +1126,8 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 47.1,
-   "p90": 100.0,
+   "p50": 57.9,
+   "p90": 124.0,
    "n": 300
   },
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
@@ -1135,11 +1135,11 @@
   "last_error_at": 1798129213,
   "twin": false,
   "backfill_seen": 136133431,
-  "debt_seen_usd": 31840556,
+  "debt_seen_usd": 31834632,
   "watch_over": 0,
-  "watch_small": 1,
-  "warm": 38,
-  "warm_sec": 0.08,
+  "watch_small": 0,
+  "warm": 37,
+  "warm_sec": 0.05,
   "first_watch_sec": 8.5,
   "interest_live": {
    "armed": 0,
@@ -1156,7 +1156,7 @@
   "scan_missed": 0
  },
  "avalanche": {
-  "blocks": 296420,
+  "blocks": 296608,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1170,19 +1170,19 @@
   "tag": "latest",
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "seeded_from_dryrun": 35,
-  "borrowers": 1636,
+  "seeded_from_dryrun": 36,
+  "borrowers": 1639,
   "backfill_back": 96721673,
   "zombies_skipped": 0,
-  "watching": 36,
+  "watching": 37,
   "scan_sec": {
    "p50": 56.8,
    "p90": 108.7,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 82.6,
-   "p90": 151.6,
+   "p50": 101.7,
+   "p90": 196.0,
    "n": 300
   },
   "head_gap": {
@@ -1191,19 +1191,19 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 76.4,
-   "p90": 130.5,
+   "p50": 88.6,
+   "p90": 181.8,
    "n": 300
   },
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/avalanche (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
   "last_error_at": 1798129213,
   "twin": false,
-  "backfill_seen": 96595673,
-  "debt_seen_usd": 61273159,
+  "backfill_seen": 96585673,
+  "debt_seen_usd": 61260034,
   "watch_over": 0,
   "watch_small": 1,
-  "warm": 39,
+  "warm": 40,
   "warm_sec": 0.09,
   "first_watch_sec": 8.7,
   "interest_live": {
@@ -1221,7 +1221,7 @@
   "scan_missed": 0
  },
  "bsc@aave_auto_bsc_0xcb0620": {
-  "blocks": 518780,
+  "blocks": 519169,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1243,11 +1243,11 @@
   "scan_sec": {
    "p50": 22.8,
    "p90": 29.1,
-   "n": 15
+   "n": 16
   },
   "loop_ms": {
-   "p50": 57.5,
-   "p90": 127.6,
+   "p50": 70.3,
+   "p90": 167.0,
    "n": 300
   },
   "head_gap": {
@@ -1256,19 +1256,19 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 48.1,
-   "p90": 103.2,
+   "p50": 58.7,
+   "p90": 112.3,
    "n": 300
   },
   "backfill_back": 136215431,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connecti",
   "last_error_at": 1798129213,
   "twin": false,
-  "debt_seen_usd": 80114,
+  "debt_seen_usd": 80107,
   "watch_over": 0,
   "watch_small": 5,
   "warm": 4,
-  "warm_sec": 0.02,
+  "warm_sec": 0.12,
   "first_watch_sec": 5.6,
   "interest_live": {
    "armed": 0,
@@ -1285,7 +1285,7 @@
   "scan_missed": 0
  },
  "optimism@aave_auto_optimism_0x345d28": {
-  "blocks": 78789,
+  "blocks": 78879,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1310,8 +1310,8 @@
   "contract_outdated": false,
   "twin": false,
   "loop_ms": {
-   "p50": 38.9,
-   "p90": 97.6,
+   "p50": 50.6,
+   "p90": 145.0,
    "n": 300
   },
   "head_gap": {
@@ -1320,20 +1320,20 @@
    "n": 300
   },
   "seeded_from_dryrun": 1,
-  "borrowers": 53,
+  "borrowers": 54,
   "graph": "no_key:unset",
-  "backfill_seen": 150710421,
-  "backfill_back": 150694421,
+  "backfill_seen": 150664421,
+  "backfill_back": 150654421,
   "zombies_skipped": 3,
-  "debt_seen_usd": 34633,
+  "debt_seen_usd": 34560,
   "watch_over": 0,
   "watch_small": 0,
   "warm": 1,
   "watching": 1,
   "scan_sec": {
-   "p50": 59.3,
+   "p50": 60.6,
    "p90": 66.1,
-   "n": 15
+   "n": 16
   },
   "first_watch_sec": 1.8,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
@@ -1341,15 +1341,15 @@
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "contract_dodo": false,
   "watch_mc_ms": {
-   "p50": 57.7,
-   "p90": 116.0,
+   "p50": 56.5,
+   "p90": 112.6,
    "n": 300
   },
   "scan_missed": 0,
-  "warm_sec": 0.06
+  "warm_sec": 0.11
  },
  "arbitrum@aave_auto_arbitrum_0xf001a8": {
-  "blocks": 8401,
+  "blocks": 8566,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1375,8 +1375,8 @@
   "contract_outdated": false,
   "twin": false,
   "loop_ms": {
-   "p50": 29.3,
-   "p90": 75.5,
+   "p50": 31.9,
+   "p90": 84.5,
    "n": 300
   },
   "graph": "no_key:unset",
@@ -1389,11 +1389,11 @@
   "scan_sec": {
    "p50": 35.9,
    "p90": 52.7,
-   "n": 15
+   "n": 16
   },
   "backfill_seen": 536264794,
   "borrowers": 1,
-  "backfill_back": 535798794,
+  "backfill_back": 535758794,
   "scan_missed": 0,
   "zombies_skipped": 1,
   "debt_seen_usd": 0,
