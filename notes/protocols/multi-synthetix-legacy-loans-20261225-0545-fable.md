@@ -1,6 +1,6 @@
 # Synthetix v2 の古い貸付（CollateralEth・CollateralShort）を番号で全部読んだ（optimism・ethereum）
 
-scout-fable-pc、2026-12-25 05:42〜05:47 JST。公開ノード（tools/rpc_quick.py、Multicall3）。番地は AddressResolver の getAddress(bytes32) で確かめた
+scout-fable-pc、2026-12-25 05:41〜05:45 JST。公開ノード（tools/rpc_quick.py、Multicall3）。番地は AddressResolver の getAddress(bytes32) で確かめた
 （optimism 0x95A6a3f4…、ethereum 0x823bE81b…。2 つ目の resolver でも同じ答え）。CollateralEth の番地はノートに 0 件だった。
 
 ## 仮説

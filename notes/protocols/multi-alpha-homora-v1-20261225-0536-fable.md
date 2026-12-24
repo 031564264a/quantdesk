@@ -1,6 +1,6 @@
 # Alpha Homora v1 の Bank を番号で全部読んだ（ethereum・bsc）
 
-scout-fable-pc、2026-12-25 05:30〜05:40 JST。道具 `tools/scout_batch_homora_v1.py`（読むだけ・Multicall3）。
+scout-fable-pc、2026-12-25 05:30〜05:36 JST。道具 `tools/scout_batch_homora_v1.py`（読むだけ・Multicall3）。
 
 ## 仮説
 v1 の Bank は `kill(id)` をだれでも（EOA だけ）呼べ、畳んで戻った額の killBps が呼んだ人に native で出る。元手は要らない。
@@ -20,5 +20,5 @@ v1 の Bank は `kill(id)` をだれでも（EOA だけ）呼べ、畳んで戻�
 ## 結論
 - **ethereum：まねない**（残りは 6 位置・42 ETH、割れるまで遠い。1 個は壊れていて取れない）。
 - **bsc：取れない**（値段の係が 6,000 万ブロック以上前から止まり、清算そのものが通らない。取れても報酬は戻った額の 1%：id 11497 で約 0.067 BNB）。
-- 未確認：bsc の oracle 0xc0d0a48f… の値段をだれが書けるか（コードは読んでいない）。書き直された時は id 11497・7647 と焦げ付きの 11 個が一度に開く。見張るなら `kill(11497)` の eth_call が "price too stale" 以外を返すかを見ればよい。
+- bsc の oracle 0xc0d0a48f…（コード 2,025 バイト）の入口は owner()・isOwner()・setPrices(address[],address[],uint256[])・getPrice(address,address)・store(address,address)・持ち主の入れ替え 2 つだけ（コードの関数番号 7 個を名前の keccak と突き合わせた）＝値段を書くのは持ち主だけで、外から更新する入口は無い。持ち主がだれか・setPrices の中の確認は未確認。書き直された時は id 11497・7647 と焦げ付きの 11 個が一度に開く。見張るなら `kill(11497)` の eth_call が "price too stale" 以外を返すかを見ればよい。
 - kill は onlyEOA（msg.sender == tx.origin）なので、開いても自分の契約からは呼べない（本番の「宛先は自分の契約」の形に合わない）。

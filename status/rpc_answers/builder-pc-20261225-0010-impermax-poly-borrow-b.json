@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 05:26:33 JST",
+ "answered_at": "2026-12-25 05:47:06 JST",
  "lane": "research",
  "calls": [
   {
@@ -3052,11 +3052,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 82807100 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4ef6d80",
+   "failed_from_block": "0x4ef8108",
    "max_calls": 300
   },
   {
@@ -3148,11 +3151,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 6,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x4fd38c0",
+   "failed_from_block": "0x4fd4860",
    "max_calls": 30
   },
   {
@@ -3178,11 +3184,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 84011600 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 6,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x501cca0",
+   "failed_from_block": "0x501dc40",
    "max_calls": 30
   },
   {
@@ -4138,9 +4147,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x58b1140",
    "max_calls": 300
@@ -4168,12 +4180,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 93300000 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x58fa520",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4198,12 +4213,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5943900",
-   "max_calls": 300
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x59448a0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4228,12 +4243,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x598cce0",
-   "max_calls": 300
+   "chunks": 4,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x598ec20",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4258,12 +4273,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x59d60c0",
-   "max_calls": 300
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x59d7060",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4806,5 +4821,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 39
+ "incomplete": 31,
+ "busy": 3
 }
