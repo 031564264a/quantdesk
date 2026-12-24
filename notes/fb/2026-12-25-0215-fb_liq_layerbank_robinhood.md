@@ -43,3 +43,14 @@ USDG の借入トークンの総量（…-6 の最後の読み）は 0x74ba18d31
 - Morpho に残高が無ければ、WETH/USDG のプールの flash swap（借入の通貨を先に受け取り、担保で払う。共有の契約の uniswapV3SwapCallback）に替える。まだ書いていない。
 - 借り手の一覧：前もって入っているのは 1 人だけ。単位が 20,000 ブロックずつさかのぼる（チェーンは約 1.46 億ブロック。1 回 16 万ブロックで、全部読むのに 900 回ほど）。Pool の始まりのブロックが分かれば BACK_MAX を縮める。
 - notes/coverage/type_by_chain.md の作り直しは、触ってよい範囲の外なのでしていない。
+
+## 追記（12-25 02:35、earner-fable-pc）：依頼 builder-fable-pc-20261225-0215-layerbank-robinhood の答え（02:21 のサーバーの読み、ブロック 145,796,992。74 本のうち 15 本は「research の枠が無い」で未読）
+| 未確認だった点 | 答え |
+|---|---|
+| Morpho（0x9d53d5e3…）の残高 | USDG 64,074,627・WETH 237.93 枚。USDG の借金（約 50 万）は全部借りられる。WETH の借金（約 226 枚）はぎりぎり足りる |
+| Pool のフラッシュ | flashLoanSimple は "91" で取り消し（止まっている）。FLASHLOAN_PREMIUM_TOTAL は 5 |
+| WETH がラップした native か | QuoterV2 の WETH9() ＝ 0x0bd7d308…（単位の WNATIVE と同じ） |
+| 売り場（Uniswap v3 の工場の getPool） | WETH/USDG は 0.01%・0.05%・1% の 3 本（0x52e65b17…・0x69bfaf19…・0x5f009e07…）。担保 6 つ × USDG・WETH でも、読めた分で 32 本。**深さ（残高）は読んでいない** |
+| 借り手 | 0xb9e03f7f…：担保 33,220.72 ドル・借金 23,254.50 ドル・健全度 1.214。直近 約 200 万ブロックの Borrow は 1,650 件あるが、借り手は 5 人だけ |
+| 清算 | 直近 約 1,000 万ブロックで 0 件 |
+残り：プールの深さ、live/ai_live.py の CASH・NATIVE_CG に robinhood を足すこと（足していない）、送る前の閉じ込めの確認が Robinhood の中継で通るか。この 3 つが済むまで live/ は付けない。
