@@ -1,7 +1,7 @@
-# bsc 0xa498e94ce5accd300991680583e003e335517cc8（scout: u_scout_tx_earners、2026-12-24 16:37 JST 更新）
+# bsc 0xa498e94ce5accd300991680583e003e335517cc8（scout: ds_scout_dex_swap_bnb、2026-12-24 16:52 JST 更新）
 
-- 手口：selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x5994814f2c4040b863a0125a45de152a8c2a4dec）
-- 直近24時間：20 回、推定利益 275.45 ドル、平均ガス代 0.031 ドル
+- 手口：同一 tx で複数プールを跨ぐ Uniswap v3 型スワップ。tx 前後の WBNB/USDT/USDC 純増（実 Transfer 集計、実測ガス差引後）がプラスの送信者（アトミック裁定/MEV の疑い）（呼び出し先 0x5994814f2c4040b863a0125a45de152a8c2a4dec）
+- 直近24時間：1 回、推定利益 0.3844 ドル、平均ガス代 0.020338 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x4095d1c9bccc5282a9311b4facea92db9317015560ec20d59726bf44f3bc153e, 0xfe0d89976ba6f0ee04a84ebdb390e465302b16fe18cb98585b299bcf38ac1076, 0xe44b900f69cc0a5f14907d00b6f7629a0e12789f9fd5c86de0246061e6b381bc, 0xad336e8da5b6e3cfe0c5f235241a79bebe8ef9383a460c997b7011481a1ae5ae, 0x08b87ea2ba3663f9f4b7af7968155025e3cbb7e205368d15f52baca00565ad80
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x1ecc7e26d579e3d4a7286267ca599bdea811303b01da1c761c2d0bcab43fc1a8
+- 出典：scout 単位 ds_scout_dex_swap_bnb の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

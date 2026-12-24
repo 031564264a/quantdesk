@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Base の SuperBoring の TOREX の移し替え（LiquidityMoved）を 7 日分と 12-05 の前後で数える",
- "answered_at": "2026-12-24 15:48:13 JST",
+ "answered_at": "2026-12-24 16:49:06 JST",
  "lane": "research",
  "calls": [
   {
@@ -6464,10 +6464,10 @@
      "blockTimestampMs": "0x1a28fe92518"
     }
    ],
-   "chunks": 4,
-   "chunk_blocks": 5000,
+   "chunks": 5,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x453f492",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -6480,7 +6480,10 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 72717762, earliest available 74500000"
+   },
    "result_so_far": [
     {
      "address": "0x269f9ef6868f70fb20ddf7cfdf69fe1dbfd307de",
@@ -6531,10 +6534,10 @@
      "blockTimestampMs": "0x1a29132d068"
     }
    ],
-   "chunks": 5,
-   "chunk_blocks": 5000,
+   "chunks": 7,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x45591da",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -6774,10 +6777,10 @@
      "blockTimestampMs": "0x1a29308a688"
     }
    ],
-   "chunks": 15,
-   "chunk_blocks": 5000,
+   "chunks": 16,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x457deea",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -6790,7 +6793,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [
     {
      "address": "0x267264cfb67b015ea23c97c07d609fbfc06adc17",
@@ -6937,10 +6940,10 @@
      "blockTimestampMs": "0x1a294053538"
     }
    ],
-   "chunks": 11,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4591a8a",
-   "max_calls": 300
+   "chunks": 14,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x459225a",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -11746,7 +11749,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [
     {
      "address": "0x0700d3bdbc8fd357b28c209dac74c23242b343c7",
@@ -12037,7 +12040,7 @@
      "blockTimestampMs": "0x1a2a156bdd8"
     }
    ],
-   "chunks": 14,
+   "chunks": 15,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46a4062",
    "max_calls": 300
@@ -12053,7 +12056,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [
     {
      "removed": false,
@@ -12192,11 +12195,27 @@
      "logIndex": "0x66",
      "removed": false,
      "blockTimestampMs": "0x1a2a2138f58"
+    },
+    {
+     "address": "0x269f9ef6868f70fb20ddf7cfdf69fe1dbfd307de",
+     "topics": [
+      "0xc8333a73e4a1a16672a2dcb538b636e96b98466bfa9b61307c9860c9a94c608a",
+      "0x000000000000000000000000313f2b053e71dc706fe012e27744db453c12bdb1"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000000014300000000000000000000000000000000000000000000000000002d2be0cee136e00000000000000000000000000000000000000000000000010c403f8abb688000000000000000000000000000000000000000000000000000002c869798b21040000000000000000000000000000000000000000000000000002c869798ca09a0000000000000000000000000000000000000000000000000002c86979892ccb",
+     "blockHash": "0x4580583ae6b69d71ce07acc5ed08c91f8e5372fa31cf9a7b4cc752c8924696d4",
+     "blockNumber": "0x46b5336",
+     "blockTimestamp": "0x6b2b973f",
+     "transactionHash": "0x64abf29276e03bfb00d76bcb2736c0d43ffc9ffe4b3cfa798503611887eb65d7",
+     "transactionIndex": "0x8",
+     "logIndex": "0x34",
+     "removed": false,
+     "blockTimestampMs": "0x1a2a246cee0"
     }
    ],
-   "chunks": 7,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x46b416a",
+   "failed_from_block": "0x46b54f2",
    "max_calls": 300
   },
   {
@@ -13272,5 +13291,6 @@
    "chunk_blocks": 5000
   }
  ],
- "incomplete": 10
+ "incomplete": 6,
+ "busy": 3
 }
