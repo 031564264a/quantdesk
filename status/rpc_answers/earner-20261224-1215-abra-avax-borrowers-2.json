@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner-pc",
  "asked": "Avalanche の Abracadabra（WAVAX 担保）の借り手の名簿を作る（fb_liq_abra_wavax_avax）。LogBorrow だけ",
- "answered_at": "2026-12-24 15:21:46 JST",
+ "answered_at": "2026-12-24 16:21:19 JST",
  "lane": "research",
  "calls": [
   {
@@ -392,9 +392,12 @@
      "toBlock": "0x4a62f7f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x4a25ef0",
    "max_calls": 30
@@ -675,9 +678,23 @@
      "toBlock": "0x4d7c6cf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=avax_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a2a6ed-287d-77b3-b166-dd582e6431f9",
+     "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet"
+     }
+    }
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x4d3f640",
    "max_calls": 30
@@ -782,12 +799,26 @@
      "toBlock": "0x4ead99f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=avax_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a2a6ed-2c6f-73a4-b58f-444e7bca3378",
+     "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet"
+     }
+    }
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 3,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x4e71c98",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1087,12 +1118,15 @@
      "toBlock": "0x520417f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x51c70f0",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1129,8 +1163,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32000,
+    "message": "not found"
    },
    "result_so_far": [],
    "chunks": 1,
@@ -1172,11 +1206,14 @@
      "toBlock": "0x52f83bf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x52bb330",
+   "failed_from_block": "0x52bc6b8",
    "max_calls": 300
   },
   {
@@ -1191,9 +1228,12 @@
      "toBlock": "0x533544f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x52f83c0",
    "max_calls": 300
@@ -1254,12 +1294,15 @@
      "toBlock": "0x53ec5ff"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x53af570",
-   "max_calls": 30
+   "chunks": 4,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x53b3008",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -1295,9 +1338,12 @@
      "toBlock": "0x546671f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5429690",
    "max_calls": 300
@@ -1315,14 +1361,25 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=avax_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a2a6f0-a474-73ff-95fe-bbd8be76edfa",
+     "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet"
+     }
+    }
    },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5466720",
-   "max_calls": 300
+   "chunks": 5,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x54699e8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1358,12 +1415,15 @@
      "toBlock": "0x551d8cf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x54e0840",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1377,9 +1437,12 @@
      "toBlock": "0x555a95f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x551d8d0",
    "max_calls": 300
@@ -1396,9 +1459,12 @@
      "toBlock": "0x55979ef"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 4000,
    "failed_from_block": "0x555b900",
    "max_calls": 30
@@ -1415,12 +1481,26 @@
      "toBlock": "0x55d4a7f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=avax_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a2a6ef-ef1a-77f4-b50e-15fb95fde8a5",
+     "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet"
+     }
+    }
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x55979f0",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1434,12 +1514,26 @@
      "toBlock": "0x5611b0f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=avax_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a2a6ef-db2e-7728-9519-f83365951144",
+     "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet"
+     }
+    }
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x55d4a80",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1454,14 +1548,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Unknown state. First available state is 1",
+    "code": 27
    },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x5611b10",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1480,9 +1574,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x564eba0",
+   "failed_from_block": "0x56512b0",
    "max_calls": 300
   },
   {
@@ -1519,9 +1613,12 @@
      "toBlock": "0x5705d4f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x56ca048",
    "max_calls": 300
@@ -1538,11 +1635,14 @@
      "toBlock": "0x5742ddf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5705d50",
+   "failed_from_block": "0x57070d8",
    "max_calls": 300
   },
   {
@@ -1559,9 +1659,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5742de0",
+   "failed_from_block": "0x57454f0",
    "max_calls": 300
   },
   {
@@ -1578,9 +1678,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x577fe70",
+   "failed_from_block": "0x5782580",
    "max_calls": 300
   },
   {
@@ -1595,11 +1695,14 @@
      "toBlock": "0x57f9f8f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x57bcf00",
+   "failed_from_block": "0x57be288",
    "max_calls": 300
   },
   {
@@ -1652,9 +1755,12 @@
      "toBlock": "0x58b113f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x58740b0",
    "max_calls": 300
@@ -1671,9 +1777,12 @@
      "toBlock": "0x58ee1cf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x58b1140",
    "max_calls": 300
@@ -1711,9 +1820,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x592b260",
+   "failed_from_block": "0x592c5e8",
    "max_calls": 300
   },
   {
@@ -1747,9 +1856,12 @@
      "toBlock": "0x59e240f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x59a5380",
    "max_calls": 300
@@ -1880,9 +1992,12 @@
      "toBlock": "0x5b8d7ff"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5b50770",
    "max_calls": 300
@@ -1899,9 +2014,12 @@
      "toBlock": "0x5bca88f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5b8d800",
    "max_calls": 300
@@ -1918,9 +2036,9 @@
      "toBlock": "0x5c0791f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5bca890",
    "max_calls": 300
@@ -1937,9 +2055,9 @@
      "toBlock": "0x5c449af"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5c07920",
    "max_calls": 300
@@ -1956,9 +2074,9 @@
      "toBlock": "0x5c81a3f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5c449b0",
    "max_calls": 300
@@ -2401,6 +2519,7 @@
    "max_calls": 300
   }
  ],
- "incomplete": 60,
- "busy": 5
+ "incomplete": 39,
+ "busy": 9,
+ "relay_down": 3
 }
