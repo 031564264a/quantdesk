@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 06:06:43 JST",
+ "answered_at": "2026-12-25 06:24:03 JST",
  "lane": "research",
  "calls": [
   {
@@ -3514,12 +3514,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 87007200 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x52f83c0",
-   "max_calls": 300
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x52f9748",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3690,10 +3693,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5466720",
-   "max_calls": 300
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5467aa8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3718,12 +3721,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 88811900 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x54b0e88",
-   "max_calls": 300
+   "chunks": 4,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x54b2210",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3748,7 +3754,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 5000,
@@ -4222,9 +4228,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 4000,
    "failed_from_block": "0x59448a0",
    "max_calls": 30
@@ -4468,11 +4477,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5b8d800",
+   "failed_from_block": "0x5b8eb88",
    "max_calls": 300
   },
   {
@@ -4498,11 +4510,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5bd6be0",
+   "failed_from_block": "0x5bd7f68",
    "max_calls": 300
   },
   {
@@ -4528,12 +4543,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5c1ffc0",
-   "max_calls": 300
+   "chunks": 4,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5c226d0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4558,9 +4576,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5c693a0",
    "max_calls": 300
@@ -4588,9 +4609,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5cb2780",
    "max_calls": 300
@@ -4620,9 +4644,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5cfbb60",
+   "failed_from_block": "0x5d03090",
    "max_calls": 300
   },
   {
@@ -4650,9 +4674,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5d44f40",
+   "failed_from_block": "0x5d462c8",
    "max_calls": 300
   },
   {
@@ -4680,9 +4704,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5d8e320",
+   "failed_from_block": "0x5d944c8",
    "max_calls": 300
   },
   {
@@ -4836,6 +4860,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 28,
- "busy": 1
+ "incomplete": 21
 }
