@@ -236,7 +236,7 @@ HOT_SEC, ALERT_SEC, ALERT_MOVE, CRASH_MOVE, ALERT_CHAINS, CRASH_HOLD_SEC = 1800,
 # 時刻に合わせて送る単位（live/ai_live.py の DEPLOY_FIRST・PRE_OPEN・BURST、live/early.py の UNITS、live/feed_burst.py の FEED_BURST）。
 # 開く瞬間に依頼を出すので間隔を空けない。一覧がずれないことは tests/test_engine_fast_1224.py が見る。単位の側で NO_COOL = True と書いても同じ
 NO_COOL = frozenset(x for x in os.environ.get("RUNNER_NO_COOL", "").split(",") if x) | {
-    "fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_keeper_vlcvx_kick_eth", "fb_keeper_rain_poly", "fb_liq_moola_celo",
+    "fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_liq_abra_weth_arb", "fb_keeper_vlcvx_kick_eth", "fb_keeper_rain_poly", "fb_liq_moola_celo",
     "fb_liq_aave2_avax", "fb_liq_aave2v3_avax", "fb_liq_aave2_curve_avax", "fb_liq_aave2_poly_3f4a", "fb_liq_aave2_curve_poly", "fb_liq_aave2_loop_poly"}
 
 

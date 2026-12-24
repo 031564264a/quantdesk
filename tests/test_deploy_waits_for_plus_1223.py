@@ -52,3 +52,11 @@ def test_timed_units_go_first(tmp_path, monkeypatch, unit):
 def test_already_deployed_units_keep_sending():
     src = (ROOT / "live" / "ai_live.py").read_text(encoding="utf-8")
     assert src.count("plus_seen(") == 2      # 定義と deploy の中だけ。送る側（execute・gate）は見ない
+
+
+def test_abra_is_placed_before_the_first_plus():
+    """12-24 11:00 オーナー決定：fb_liq_abra_weth_arb だけは、試算のプラスが 0 回でも先に置く。ほかの審査済みの清算は今までどおり待つ。"""
+    import live.ai_live as al
+    none = {"totals": {"positive_verified": 0}, "latest": {}}
+    assert al.plus_seen("fb_liq_abra_weth_arb", "arbitrum", none)
+    assert not al.plus_seen("fb_liq_silo1_all_arb", "arbitrum", none)

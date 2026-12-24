@@ -1055,7 +1055,9 @@ def changed_after_review(unit, src):
 
 
 # 開く時刻が前もって決まっていて、プラスを見てから置くと間に合わない単位。審査済みなら先に置く（BURST・PRE_OPEN・early.UNITS も同じ扱い）
-DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth"}
+# 12-24 11:00 オーナー決定（「Abracadabra の清算 bot を、試算のプラスを待たずに先にデプロイしてよいですか → いいよ」）：fb_liq_abra_weth_arb だけ。
+# プラスが出るのは値下がりで割れた瞬間（約 0.25 秒）だけなので、待つと最初の 1 回を必ず逃す。審査（ai_reviewed.json）・送る前の守り・金額の上限は変わらない
+DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_liq_abra_weth_arb"}
 
 
 def plus_seen(unit, chain, v):
