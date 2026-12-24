@@ -94,7 +94,7 @@ def main():
                      f"{r['net'] - r['gas']:.2f} | {r['pos']} | {r['tx']} |")
     s = "\n".join(lines)
     if a.out:
-        open(a.out, "a", encoding="utf-8").write(s + "\n")
+        open(a.out, "a", encoding="utf-8", newline="\n").write(s + "\n")
     print(s)
 
 
