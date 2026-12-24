@@ -1,56 +1,56 @@
-# プロトコル調査表（DefiLlama の EVM、12-25 07:37）
+# プロトコル調査表（DefiLlama の EVM、12-25 07:52）
 
-- プロトコル×チェーン 11796・チェーン 444・調べた 97（件数 0.8%・TVL 27.2%。あいかわさんは 2 日で TVL 98%・件数 43%）
+- プロトコル×チェーン 11798・チェーン 444・調べた 92（件数 0.8%・TVL 23.8%。あいかわさんは 2 日で TVL 98%・件数 43%）
 
 ## 次に深掘りする順（TVL の大きい未調査）
 | チェーン | プロトコル | 種類 | TVL（ドル） | 確かめること |
 |---|---|---|---|---|
-| ethereum | Lido Liquid Staking | Liquid Staking | 15,227,351,249 | 償還・引き出しの列の精算・割安な LST の裁定 |
-| ethereum | SSV Network | Staking Pool | 8,372,693,689 | （取り手を探す） |
-| ethereum | Binance staked ETH | Liquid Staking | 5,820,449,994 | 償還・引き出しの列の精算・割安な LST の裁定 |
-| ethereum | Ethena USDe | Basis Trading | 5,056,299,923 | （取り手を探す） |
-| ethereum | Sky Lending | CDP | 4,394,608,915 | 清算・オークション（Take/Kick）・償還（Redemption） |
-| ethereum | ether.fi Stake | Liquid Staking | 3,121,119,041 | 償還・引き出しの列の精算・割安な LST の裁定 |
-| ethereum | Sentora Curator | Risk Curators | 1,602,128,452 | （取り手を探す） |
-| ethereum | Falcon Finance | Basis Trading | 1,457,807,405 | （取り手を探す） |
-| ethereum | Obol | Staking Pool | 1,170,756,714 | （取り手を探す） |
-| binance | PancakeSwap AMM | Dexs | 1,043,921,382 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
-| base | Steakhouse Financial | Risk Curators | 932,717,566 | （取り手を探す） |
-| ethereum | Curve DEX | Dexs | 834,687,646 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
-| ethereum | Concrete | Onchain Capital Allocator | 833,960,537 | （取り手を探す） |
-| binance | Venus Core Pool | Lending | 784,545,798 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
-| ethereum | Rocket Pool | Liquid Staking | 742,796,774 | 償還・引き出しの列の精算・割安な LST の裁定 |
-| ethereum | Grove Finance | Onchain Capital Allocator | 717,351,355 | （取り手を探す） |
-| robinhood-chain | Morpho Blue | Lending | 669,575,434 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
-| ink | Sentora Curator | Risk Curators | 651,982,758 | （取り手を探す） |
-| ink | Veda | Onchain Capital Allocator | 648,382,559 | （取り手を探す） |
-| binance | Lista Lending | Lending | 620,787,496 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
-| ethereum | Uniswap V3 | Dexs | 606,635,299 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
-| ethereum | Steakhouse Financial | Risk Curators | 603,629,368 | （取り手を探す） |
-| robinhood-chain | Steakhouse Financial | Risk Curators | 598,608,332 | （取り手を探す） |
-| base | Gauntlet | Risk Curators | 563,099,810 | （取り手を探す） |
-| ethereum | Uniswap V4 | Dexs | 551,761,685 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
-| ethereum | StakeWise V3 | Liquid Staking | 540,272,269 | 償還・引き出しの列の精算・割安な LST の裁定 |
-| ethereum | Uniswap V2 | Dexs | 526,865,803 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
-| binance | PancakeSwap AMM V3 | Dexs | 484,400,034 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
-| anubis | RocketSwap Anubis V2 | Dexs | 454,046,028 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
-| binance | Lista Liquid Staking | Liquid Staking | 449,850,283 | 償還・引き出しの列の精算・割安な LST の裁定 |
-| ethereum | Kelp | Liquid Restaking | 438,573,114 | 償還・割安な LRT の裁定 |
-| ethereum | Defi Saver Asset Management | CDP Manager | 431,033,689 | （取り手を探す） |
-| stable | Morpho Blue | Lending | 406,660,308 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
-| binance | Gauntlet | Risk Curators | 390,627,560 | （取り手を探す） |
-| ethereum | Liquid Collective | Liquid Staking | 381,554,375 | 償還・引き出しの列の精算・割安な LST の裁定 |
-| ethereum | Fluid Lending | Lending | 364,720,855 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
-| ethereum | mETH Protocol | Liquid Staking | 356,039,215 | 償還・引き出しの列の精算・割安な LST の裁定 |
-| ethereum | Veda | Onchain Capital Allocator | 350,538,039 | （取り手を探す） |
-| binance | Binance staked ETH | Liquid Staking | 334,398,978 | 償還・引き出しの列の精算・割安な LST の裁定 |
-| arbitrum | Spark Savings | Yield | 325,608,152 | harvest の呼び出し報酬（callFee） |
+| ethereum | Lido Liquid Staking | Liquid Staking | 14,865,999,133 | 償還・引き出しの列の精算・割安な LST の裁定 |
+| ethereum | SSV Network | Staking Pool | 8,360,505,246 | （取り手を探す） |
+| ethereum | Binance staked ETH | Liquid Staking | 5,681,867,690 | 償還・引き出しの列の精算・割安な LST の裁定 |
+| ethereum | Ethena USDe | Basis Trading | 5,056,953,176 | （取り手を探す） |
+| ethereum | Sky Lending | CDP | 4,348,734,072 | 清算・オークション（Take/Kick）・償還（Redemption） |
+| ethereum | Morpho Blue | Lending | 3,687,144,037 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
+| ethereum | ether.fi Stake | Liquid Staking | 3,042,649,634 | 償還・引き出しの列の精算・割安な LST の裁定 |
+| ethereum | Sentora Curator | Risk Curators | 1,599,168,321 | （取り手を探す） |
+| ethereum | Falcon Finance | Basis Trading | 1,457,843,940 | （取り手を探す） |
+| ethereum | Obol | Staking Pool | 1,143,935,017 | （取り手を探す） |
+| binance | PancakeSwap AMM | Dexs | 1,024,886,685 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
+| base | Steakhouse Financial | Risk Curators | 935,974,654 | （取り手を探す） |
+| ethereum | Curve DEX | Dexs | 828,522,944 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
+| ethereum | Concrete | Onchain Capital Allocator | 822,932,086 | （取り手を探す） |
+| ethereum | Grove Finance | Onchain Capital Allocator | 767,365,742 | （取り手を探す） |
+| binance | Venus Core Pool | Lending | 766,976,371 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
+| ethereum | Rocket Pool | Liquid Staking | 724,073,797 | 償還・引き出しの列の精算・割安な LST の裁定 |
+| robinhood-chain | Morpho Blue | Lending | 674,273,708 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
+| ink | Veda | Onchain Capital Allocator | 653,865,325 | （取り手を探す） |
+| ink | Sentora Curator | Risk Curators | 653,807,079 | （取り手を探す） |
+| binance | Lista Lending | Lending | 614,168,417 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
+| ethereum | Uniswap V3 | Dexs | 604,634,828 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
+| ethereum | Steakhouse Financial | Risk Curators | 603,179,568 | （取り手を探す） |
+| robinhood-chain | Steakhouse Financial | Risk Curators | 602,803,166 | （取り手を探す） |
+| base | Gauntlet | Risk Curators | 564,459,477 | （取り手を探す） |
+| ethereum | Uniswap V4 | Dexs | 550,748,018 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
+| ethereum | StakeWise V3 | Liquid Staking | 528,387,048 | 償還・引き出しの列の精算・割安な LST の裁定 |
+| ethereum | Uniswap V2 | Dexs | 516,959,490 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
+| binance | PancakeSwap AMM V3 | Dexs | 481,531,338 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
+| anubis | RocketSwap Anubis V2 | Dexs | 455,776,784 | 裁定（同じペアの他の DEX との価格差）・手数料の回収（collect） |
+| binance | Lista Liquid Staking | Liquid Staking | 440,572,232 | 償還・引き出しの列の精算・割安な LST の裁定 |
+| ethereum | Kelp | Liquid Restaking | 428,872,788 | 償還・割安な LRT の裁定 |
+| ethereum | Defi Saver Asset Management | CDP Manager | 424,031,977 | （取り手を探す） |
+| stable | Morpho Blue | Lending | 399,375,290 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
+| binance | Gauntlet | Risk Curators | 386,002,014 | （取り手を探す） |
+| ethereum | Liquid Collective | Liquid Staking | 372,469,737 | 償還・引き出しの列の精算・割安な LST の裁定 |
+| ethereum | Fluid Lending | Lending | 363,483,944 | 清算イベント（u_liq_missed の署名で拾えるか）・清算者の数と換金ルート |
+| ethereum | mETH Protocol | Liquid Staking | 346,416,225 | 償還・引き出しの列の精算・割安な LST の裁定 |
+| ethereum | Veda | Onchain Capital Allocator | 337,491,432 | （取り手を探す） |
+| binance | Binance staked ETH | Liquid Staking | 328,068,174 | 償還・引き出しの列の精算・割安な LST の裁定 |
 
 ## チェーン別（TVL 順）
 | チェーン | プロトコル | 調べた | 触らない |
 |---|---|---|---|
-| ethereum | 1666 | 53 | 54 |
-| base | 905 | 9 | 72 |
+| ethereum | 1666 | 51 | 54 |
+| base | 906 | 9 | 72 |
 | binance | 1064 | 0 | 43 |
 | arbitrum | 967 | 7 | 34 |
 | robinhood-chain | 349 | 0 | 27 |
@@ -76,8 +76,8 @@
 | morph | 18 | 0 | 0 |
 | dydx | 3 | 0 | 0 |
 | pulse | 67 | 0 | 2 |
-| rsk | 29 | 0 | 0 |
 | berachain | 106 | 0 | 2 |
+| rsk | 29 | 0 | 0 |
 | katana | 30 | 0 | 0 |
 | worldchain | 26 | 0 | 3 |
 | mezo | 12 | 0 | 0 |
