@@ -1,0 +1,23 @@
+name: fb_liq_silo2_avax
+author: earner/opus-5.6
+type: liquidation            # Silo v2 の清算。フラッシュローン → 清算 →（担保を売る）→ 返す を 1 取引（共有の実行契約）
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: まれ, counterpart: 未確認, competition: 未確認, capital: フラッシュ}
+earner_evidence: >
+  元のチェーン（Arbitrum）の 0xa8fcef0f8959befccd10060df57e51fad3fb44cc の 0xcd3283294d13cd93715e0f69b56f6a1c39ecee570613bb74db70e4fb815a2ab1（+34.664077 USDC）。
+  Avalanche での相手は未確認。
+not_duplicate: >
+  fb_liq_silo2_arb は Arbitrum、fb_liq_silo2_sonic は Sonic。Avalanche の Silo を見る単位は無かった。
+expectation:
+  expected: "1 年に数件・1 件 数十ドルまで（清算できて売り場もある借金は 約 2,900 ドルだけ）"
+  good_signs: ["debt_usd_seen が debt_usd に近づく", "due が出る"]
+  bad_signs: ["scan.back が進まない", "candidates の why が NoProfit 以外で続く"]
+  waiting_for: "151 番は XAUt0 の 約 12% の下落。118・143 番は sAVAX と WAVAX の利息の差"
+  compare: ["Silo v2 ＠ Avalanche の単位 0 → 1"]
