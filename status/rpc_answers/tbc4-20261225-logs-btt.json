@@ -1,0 +1,357 @@
+{
+ "id": "tbc4-20261225-logs-btt",
+ "chain": "btt",
+ "by": "earner-tbc4",
+ "asked": "btt の FilDA（Compound v2 型）の借入と清算のログ。最後の清算の日時・清算者・借り手を知り、単位 fb_liq_comp2_* の SEEDS と期待値を直す",
+ "answered_at": "2026-12-25 03:06:22 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x495e3a1",
+     "toBlock": "0x4976a40",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [
+    {
+     "address": "0x65019969b8308f062548d25b1483add15c582d5b",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ],
+     "data": "0x000000000000000000000000d1e4077e8ac94f1ca78d4b4ec3b80d772172cb710000000000000000000000000dfd9fc5a3abefc047168830c10111bca895305f00000000000000000000000000000000000000000000026e793a6d28c34a8d2e000000000000000000000000590052be9ad26e51f2f1382d29338fcc4c04bfbf00000000000000000000000000000000000000000000000002c2d34e0de31f89",
+     "blockNumber": "0x49627cd",
+     "transactionHash": "0x2a5daf9c016feb56e0f4a198119d579834f5d19367b4b4abff05a88b2dcb7449",
+     "transactionIndex": "0x0",
+     "blockHash": "0xc7c9242d6c775f8321926c3b422e717888dfacd602709287a31619b0772d521c",
+     "logIndex": "0xe",
+     "removed": false
+    },
+    {
+     "address": "0x65019969b8308f062548d25b1483add15c582d5b",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ],
+     "data": "0x000000000000000000000000d1e4077e8ac94f1ca78d4b4ec3b80d772172cb710000000000000000000000000dfd9fc5a3abefc047168830c10111bca895305f0000000000000000000000000000000000000000000001373c9d369461a54697000000000000000000000000590052be9ad26e51f2f1382d29338fcc4c04bfbf000000000000000000000000000000000000000000000000016169a706f18fc4",
+     "blockNumber": "0x49627cd",
+     "transactionHash": "0x2a5daf9c016feb56e0f4a198119d579834f5d19367b4b4abff05a88b2dcb7449",
+     "transactionIndex": "0x0",
+     "blockHash": "0xc7c9242d6c775f8321926c3b422e717888dfacd602709287a31619b0772d521c",
+     "logIndex": "0x18",
+     "removed": false
+    },
+    {
+     "address": "0x65019969b8308f062548d25b1483add15c582d5b",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ],
+     "data": "0x000000000000000000000000d1e4077e8ac94f1ca78d4b4ec3b80d772172cb710000000000000000000000000dfd9fc5a3abefc047168830c10111bca895305f00000000000000000000000000000000000000000000009b9e4e9b4a30d2a34c000000000000000000000000590052be9ad26e51f2f1382d29338fcc4c04bfbf00000000000000000000000000000000000000000000000000b0b4d38378c7e2",
+     "blockNumber": "0x49627cd",
+     "transactionHash": "0x2a5daf9c016feb56e0f4a198119d579834f5d19367b4b4abff05a88b2dcb7449",
+     "transactionIndex": "0x0",
+     "blockHash": "0xc7c9242d6c775f8321926c3b422e717888dfacd602709287a31619b0772d521c",
+     "logIndex": "0x22",
+     "removed": false
+    },
+    {
+     "address": "0x65019969b8308f062548d25b1483add15c582d5b",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ],
+     "data": "0x000000000000000000000000d1e4077e8ac94f1ca78d4b4ec3b80d772172cb710000000000000000000000000dfd9fc5a3abefc047168830c10111bca895305f00000000000000000000000000000000000000000000004dcf274da5186951a6000000000000000000000000590052be9ad26e51f2f1382d29338fcc4c04bfbf00000000000000000000000000000000000000000000000000585a69c1bc63f1",
+     "blockNumber": "0x49627cd",
+     "transactionHash": "0x2a5daf9c016feb56e0f4a198119d579834f5d19367b4b4abff05a88b2dcb7449",
+     "transactionIndex": "0x0",
+     "blockHash": "0xc7c9242d6c775f8321926c3b422e717888dfacd602709287a31619b0772d521c",
+     "logIndex": "0x2c",
+     "removed": false
+    },
+    {
+     "address": "0x65019969b8308f062548d25b1483add15c582d5b",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ],
+     "data": "0x000000000000000000000000d1e4077e8ac94f1ca78d4b4ec3b80d772172cb710000000000000000000000000dfd9fc5a3abefc047168830c10111bca895305f000000000000000000000000000000000000000000000026e793a6d28c34a8d3000000000000000000000000590052be9ad26e51f2f1382d29338fcc4c04bfbf000000000000000000000000000000000000000000000000002c2d34e0de31f8",
+     "blockNumber": "0x49627cd",
+     "transactionHash": "0x2a5daf9c016feb56e0f4a198119d579834f5d19367b4b4abff05a88b2dcb7449",
+     "transactionIndex": "0x0",
+     "blockHash": "0xc7c9242d6c775f8321926c3b422e717888dfacd602709287a31619b0772d521c",
+     "logIndex": "0x36",
+     "removed": false
+    }
+   ],
+   "chunks": 12,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x4968f81",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x4945d01",
+     "toBlock": "0x495e3a0",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 12,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x49508e1",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x492d661",
+     "toBlock": "0x4945d00",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 13,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x49391e1",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x4914fc1",
+     "toBlock": "0x492d660",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x4914fc1",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x48fc921",
+     "toBlock": "0x4914fc0",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x48fc921",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x48e4281",
+     "toBlock": "0x48fc920",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x48e4281",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x48cbbe1",
+     "toBlock": "0x48e4280",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x48cbbe1",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x48b3541",
+     "toBlock": "0x48cbbe0",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x48b3541",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x489aea1",
+     "toBlock": "0x48b3540",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x489aea1",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x4882801",
+     "toBlock": "0x489aea0",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x4882801",
+   "max_calls": 300
+  }
+ ],
+ "incomplete": 10
+}
