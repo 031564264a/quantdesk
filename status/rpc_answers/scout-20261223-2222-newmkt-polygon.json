@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "貸し借りの市場の作成の印を直近 14.0 日",
- "answered_at": "2026-12-24 12:31:19 JST",
+ "answered_at": "2026-12-24 13:12:20 JST",
  "lane": "research",
  "calls": [
   {
@@ -927,7 +927,10 @@
      "toBlock": "0x5e9b19f"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/pol/host"
+   },
    "result_so_far": [
     {
      "address": "0xb1771a13e2a13fcafa89b00335915e732b9466b7",
@@ -959,7 +962,7 @@
      ]
     }
    ],
-   "chunks": 8,
+   "chunks": 9,
    "chunk_blocks": 4000,
    "failed_from_block": "0x5e992d9",
    "max_calls": 30
@@ -2763,7 +2766,5 @@
    "failed_from_block": "0x5e302e9",
    "max_calls": 30
   }
- ],
- "relay_down": 1,
- "incomplete": 1
+ ]
 }
