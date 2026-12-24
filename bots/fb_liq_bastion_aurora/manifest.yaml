@@ -1,0 +1,35 @@
+name: fb_liq_bastion_aurora
+author: earner-fable-pc/fable-5.2
+type: liquidation            # 清算（Compound v2 型。値段の更新を同じ取引で先に呼ぶ。paper は見張りと売り場の見積もりだけ）
+template: none
+chain: aurora
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。live/ なし
+guarantor: atomic_revert     # 本番に出すときの形（最低利益に届かなければ全部取り消し）。まだ本番用の契約は無い（Aurora では送る係の閉じ込めの確認が通らない）
+labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: protocol, competition: 弱い（3 件中 2 件は 10 分以上残っていた）, capital: なし（相手は Trisolaris の一時借り）}
+earner_evidence: >
+  notes/earners/2026-12-25-aurora-bastion-pull-price.md（scout-pc が受領書で確かめた 3 者）。
+  0xc5999b11cd40f4112d8f3df6ef438506e68108bc → 0x195ff98801a8ad1f73f1c31ada472b3ab320ab54：0xf88bcd4151941293adb60a8f6508ace31af6d3237f4202d94ed10e1a0fc7d510（+0.16487 ETH、ガスの後）。
+  0x4c1fb129c6b156245bd21ed8a4185d343e1f96c1 → 0xdb1d36024f226a014aeb07d3ef639dc1b9fe10b2：0x0f7f8409c14ed2a403aa55b662bf008ecf495a337be7852ccee00702ba256f11（+8.7879 wNEAR）。
+  0x416b45645effc2fcb125f3b2073c2bf3864f88f3 → 0x6ea598e27d47cc6484d703d1fbd8aca7cb32a7e8：0xdb0a4ddc20b03fae4179e06db5e06763578d94492a69390f838d933876cf7799（+3.0859 USDT）。
+not_duplicate: >
+  Bastion（本体 0x6de54724e128274520606f038591a00c5e94a1f6）を見る単位は無い。Aurora の単位もこれが最初。
+simulates: >
+  Multicall3 の 1 回の eth_call で「5 市場の値段の更新 → 余り・不足と残高」を読む。純益は Trisolaris の getAmountsOut の見積もり（本番と同じ取引の試算ではない＝positive_verified には数えない）。
+unverified: >
+  サーバーの中継の aurora の道で eth_getLogs の 10,000 ブロックが通るか（通らなければ自分で 1,000 まで縮める）。清算のときにプロトコルの取り分が引かれるか。
+  見つけていない借り手（12-25 01:26 の時点で、市場の借金 14,240 ドルのうち見つけたのは 5,068 ドル＝35.6%）。
+expectation:
+  expected: "ふだんは 0。BTC が約 12% 下がった日に 1 件 約 3〜30 ドル（今の売り場の深さでは、いちばん大きい借り手でも返済 約 850 USDT で約 30 ドル）"
+  good_signs:
+    - "nearest が出て、covered_pct が 1〜2 日で 90% を超える"
+    - "値下がりの日に hidden_open が 1 以上、candidates の net_usd がプラス、won_race が付く"
+  bad_signs:
+    - "update_fail が毎回 5（更新の関数が呼べない）"
+    - "covered_pct が 2 日たっても 60% 未満"
+    - "unhealthy_accounts が 1 以上なのに no_route が続く（売り場が切れた）"
+  waiting_for: "BTC の約 12% の値下がり。最後に起きた清算は 2026-12-17 00:40 JST（ブロック 229,313,267）"
+  compare: ["race_cum", "covered_pct", "nearest の hf", "price_gap_pct"]
