@@ -323,7 +323,7 @@ def test_taken_by_others_is_replayed(market, monkeypatch):
     monkeypatch.setattr(u, "rpc", lambda a, p, timeout=20: [log, dict(log, address="0x" + "77" * 20)] if a == "eth_getLogs" else real(a, p, timeout))
     st["fwd"], st["first_block"] = head, head - 1
     res = {"fail_kind": {}, "errors": 0}
-    u.study(st, res, head + 2, 2000.0)
+    u.study(st, res, head + 1 + u.LOG_LAG, 2000.0)
     assert st["race_cum"] == {"won_race": 0, "lost_race": 1, "unknown": 0} and st["replay_cum"] == {"positive": 1, "other_type": 1}, st["takes"]
     assert st["takes"][0]["net_usd"] > 2000
 

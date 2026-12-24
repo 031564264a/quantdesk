@@ -64,6 +64,7 @@ RESEND_BLOCKS = 20                                         # 約 30 秒（Polygo
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
 LOG_CHUNK, MIN_CHUNK = 1000, 100                          # 30 秒で約 20 ブロック進む
 TIP_WEI = 30 * 10 ** 9                                     # 再現のガス価格に足すチップ（Polygon の普通の下限 約 30 gwei）
+LOG_LAG, LOG_TIMEOUT = 5, 12                                # ログは最新の 5 ブロック手前まで（遅れているノードが断る）。12-24 13:03：30 秒待ちで 1 回が 48 秒になっていた
 POLL_SEC = 1.0                                             # 次のブロックを見に行く間隔
 SESSION = requests.Session()
 POOL = ThreadPoolExecutor(max_workers=8)                    # 互いに待たなくてよい読み取りを同時に聞く（この中から POOL には出さない）
@@ -425,13 +426,13 @@ def best_of(state, res, v, avail, eth_usd, gas_price, block="latest"):
 
 def study(state, res, head, eth_usd):
     """取られた清算を読む。1 つ前のブロックの状態で再現し、先に見えていたかを残す。"""
-    tip = head - 1
-    state.setdefault("fwd", max(0, tip - 200))      # 12-24：900 だと「最新の 250 ブロックだけ」の提供元に当たり、起動のたびに 1 回エラーになった
+    tip = head - LOG_LAG
+    state.setdefault("fwd", max(0, tip - 100))
     frm, to = state["fwd"], min(tip, state["fwd"] + state.get("chunk", LOG_CHUNK) - 1)
     if frm > to:
         return
     try:
-        logs = rpc("eth_getLogs", [{"address": [v[0] for v in state["vaults"]], "fromBlock": hex(frm), "toBlock": hex(to), "topics": [T_LIQ]}], 30) or []
+        logs = rpc("eth_getLogs", [{"address": [v[0] for v in state["vaults"]], "fromBlock": hex(frm), "toBlock": hex(to), "topics": [T_LIQ]}], LOG_TIMEOUT) or []
     except Exception as e:  # noqa: BLE001
         k = rpc_kind(e)
         fail(res, k, "logs:" + str(e)[:120])
