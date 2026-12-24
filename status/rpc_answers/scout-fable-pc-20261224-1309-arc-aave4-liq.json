@@ -1,0 +1,99 @@
+{
+ "id": "scout-fable-pc-20261224-1309-arc-aave4-liq",
+ "chain": "arc",
+ "by": "scout-fable-pc",
+ "asked": "Arc の Aave V4（Hub 0x17288dfc…）の借金のある Spoke 3 つの LiquidationCall。直近 約 6.9 日（1 ブロック 0.5 秒・120 万ブロックを 30 万ずつ 4 本）。清算の件数・取り手・1 件の額を数え、12-23 21:46 の「いまは作らない」を借金 442 万ドルの Spoke で確かめ直す",
+ "answered_at": "2026-12-24 13:12:20 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xb843bdc3a87a05e77e07df9fe48928b3a34b134d",
+      "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+      "0x4164ebcaf74670aa74c8d4f59de6157c0780f1bb"
+     ],
+     "topics": [
+      "0x2a1f12d996f530f89d8038aa293f9fde81cac44b6dfd6225e3358d09b78a4a37"
+     ],
+     "fromBlock": "0x23f034a",
+     "toBlock": "0x2439729"
+    }
+   ],
+   "result": [],
+   "chunks": 60,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xb843bdc3a87a05e77e07df9fe48928b3a34b134d",
+      "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+      "0x4164ebcaf74670aa74c8d4f59de6157c0780f1bb"
+     ],
+     "topics": [
+      "0x2a1f12d996f530f89d8038aa293f9fde81cac44b6dfd6225e3358d09b78a4a37"
+     ],
+     "fromBlock": "0x23a6f6a",
+     "toBlock": "0x23f0349"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 29,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x23c28d2",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xb843bdc3a87a05e77e07df9fe48928b3a34b134d",
+      "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+      "0x4164ebcaf74670aa74c8d4f59de6157c0780f1bb"
+     ],
+     "topics": [
+      "0x2a1f12d996f530f89d8038aa293f9fde81cac44b6dfd6225e3358d09b78a4a37"
+     ],
+     "fromBlock": "0x235db8a",
+     "toBlock": "0x23a6f69"
+    }
+   ],
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x237a879",
+   "note": "範囲が広すぎるので 30 回（118000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xb843bdc3a87a05e77e07df9fe48928b3a34b134d",
+      "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+      "0x4164ebcaf74670aa74c8d4f59de6157c0780f1bb"
+     ],
+     "topics": [
+      "0x2a1f12d996f530f89d8038aa293f9fde81cac44b6dfd6225e3358d09b78a4a37"
+     ],
+     "fromBlock": "0x23147aa",
+     "toBlock": "0x235db89"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 22,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x232a352",
+   "max_calls": 30
+  }
+ ],
+ "incomplete": 2
+}
