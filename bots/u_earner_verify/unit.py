@@ -90,7 +90,17 @@ def method_of(kinds):
         return "arb_or_trade"
     return "no_protocol_event"
 NATIVE = {"polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin", "avalanche": "coingecko:avalanche-2",
-          "gnosis": "coingecko:xdai", "celo": "coingecko:celo", "mantle": "coingecko:mantle", "sonic": "coingecko:sonic-3"}
+          "gnosis": "coingecko:xdai", "celo": "coingecko:celo", "mantle": "coingecko:mantle", "sonic": "coingecko:sonic-3",
+          # 12-24（稼ぎ手 earner-fable-pc）：表に無いチェーンはガス代を ETH の値段で数えていた（Arc の 0.985 USDC のガスが約 1,500 ドルに見える）。
+          # 名前は live/ai_live.py の NATIVE_CG と同じ（写し。import はしない）。arc はガスの通貨が USDC。
+          "arc": "coingecko:usd-coin", "hyperevm": "coingecko:hyperliquid", "sei": "coingecko:sei-network", "kaia-mainnet": "coingecko:kaia",
+          "berachain": "coingecko:berachain-bera", "flr": "coingecko:flare-networks", "plume-mainnet": "coingecko:plume", "okb": "coingecko:okb",
+          "metis": "coingecko:metis-token", "moonbeam": "coingecko:moonbeam", "cronos": "coingecko:crypto-com-chain", "cro": "coingecko:crypto-com-chain",
+          "monad": "coingecko:monad", "fantom": "coingecko:fantom", "opbnb": "coingecko:binancecoin", "fraxtal": "coingecko:frax-share",
+          "frax": "coingecko:frax-share", "apechain": "coingecko:apecoin"}
+# ガスの通貨の動きを、ERC20 のログとは別の番地の Transfer にも写すチェーン（同じお金を 2 回・値段なしで数えないよう外す）。
+# Arc：USDC（0x3600…、6 桁）が動くたびに 0xffff…fffe の Transfer（18 桁）が付く（12-24 に受領書 0xa6094d43… の 5 組で確かめた）。
+NATIVE_MIRROR = {"arc": "0xfffffffffffffffffffffffffffffffffffffffe"}
 LLAMA_CHAIN = {"bnb": "bsc", "avalanche": "avax", "zksync": "era"}
 
 
@@ -193,6 +203,8 @@ def tx_net(chain, tx, addr, pcache):
         frm, to = "0x" + tp[1][-40:], "0x" + tp[2][-40:]
         amt = decode(["uint256"], bytes.fromhex(lg["data"][2:66]))[0]
         tok = lg["address"].lower()
+        if tok == NATIVE_MIRROR.get(chain):
+            continue
         if to in wallet and frm not in wallet:
             flows[tok] = flows.get(tok, 0) + amt
         elif frm in wallet and to not in wallet:

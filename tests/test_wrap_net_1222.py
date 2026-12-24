@@ -100,3 +100,27 @@ def test_skim_counts_the_lower_number(monkeypatch):
         meta = {}
         r = m.scan_chain("ethereum", {"ethereum": 9}, {}, 1e12, meta)
         assert r["err"] is None and len(r["profits"]) == n and meta.get("native_unseen", 0) == unseen
+
+
+def test_arc_native_mirror_is_not_counted_twice_and_gas_is_usdc(monkeypatch):
+    """12-24：Arc の受領書 0xa6094d43…（+64.029948 USDC、ガス 0.985 USDC）の形。0xffff…fffe の写しは数えず、ガスは USDC の値段で数える。"""
+    usdc, mirror, sink = "0x3600000000000000000000000000000000000000", "0xfffffffffffffffffffffffffffffffffffffffe", "0x" + "27" * 20
+    logs = [log([rr.TRANSFER, t(POOL), t(BOT)], 4736401229 * 10 ** 12, mirror), log([rr.TRANSFER, t(POOL), t(BOT)], 4736401229, usdc),
+            log([rr.TRANSFER, t(BOT), t(STAKE)], 4672371281 * 10 ** 12, mirror), log([rr.TRANSFER, t(BOT), t(STAKE)], 4672371281, usdc)]
+    seen = {}
+
+    def rpc(chain, method, params):
+        if method == "eth_getTransactionByHash":
+            return {"to": BOT, "value": "0x0"}
+        return {"from": EOA, "logs": logs, "gasUsed": hex(711198), "effectiveGasPrice": hex(1385076631646), "status": "0x1"}
+
+    def prices(keys, c):
+        seen["keys"] = list(keys)
+        return {k: ((1.0, 6) if k.endswith(usdc) else (1.0, 18) if k == "coingecko:usd-coin" else (None, None)) for k in keys}
+    monkeypatch.setattr(v, "rpc", rpc)
+    monkeypatch.setattr(v, "prices", prices)
+    r = v.tx_net("arc", "0x1", EOA, {})
+    assert "coingecko:usd-coin" in seen["keys"] and not any(mirror in k for k in seen["keys"])
+    assert r["unpriced"] == 0 and r["tokens"] == 1 and abs(r["gas_usd"] - 0.9851) < 1e-3
+    assert abs(r["net_usd"] - (64.029948 - 0.985064)) < 1e-3
+    assert v.NATIVE["hyperevm"] == "coingecko:hyperliquid" and "ethereum" not in v.NATIVE      # 表に無いチェーンは今までどおり ETH
