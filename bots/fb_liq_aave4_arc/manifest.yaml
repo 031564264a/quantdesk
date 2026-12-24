@@ -34,4 +34,6 @@ expectation:
     - "清算が 10 件以上出ても won_race が 0（30 秒の見張りでは取れないと確定。止めるか、見張り方を変える）"
   compare:
     - "positive_verified（sim_positive_step の合計）"
-    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "race_cum の won_race ÷（won_race＋lost_race）＝先に試算できていた割合（取れた割合ではない）"
+    - "stages：detected → sim_positive → executable → landed（取れた数）と net_ge10（純益 10 ドル以上）、by_gas_usd（ガス代別）"
+    - "coverage.known（知っている借金 ÷ 入口の借金）と logs_done（ログを読み終えた割合）"
