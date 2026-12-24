@@ -4,7 +4,8 @@ config/public_rpcs.json に書く。中継（rpc_relay）はこれを読み、�
 
 - 対象：テストネットを除き、TVL の大きい順に上位 MAX_CHAINS チェーン。鍵の要る URL（${...} を含む）と追跡ありのものは除く。
 - 確認：eth_chainId がそのチェーン ID と一致し、eth_blockNumber が返ること（1件ずつ、10秒で打ち切り）。
-- 1チェーンにつき最大 MAX_PER_CHAIN 個の動く接続先を残す（速い順）。
+- 1チェーンにつき最大 MAX_PER_CHAIN 個の動く接続先を残す。順番は (1) ログ（eth_getLogs）を読めるもの (2) いま中継で実績のあるもの (3) 速い順。
+  12-24 paper-judge（P200）：前は 1 回の速さだけで決めていて、6 時間ごとの作り直しで、失敗のほぼ無い Base の 2 本がログを読めない口に入れ替わった。
 - チェーン名：中継で使っている名前（arbitrum など）に合わせる。それ以外は chainlist の shortName を小文字にしたもの。
 """
 import json
@@ -24,17 +25,54 @@ KNOWN = {1: "ethereum", 42161: "arbitrum", 8453: "base", 10: "optimism", 137: "p
          999: "hyperevm", 747474: "katana", 480: "worldchain", 143: "monad", 4326: "megaeth", 1301: "unichain-sepolia"}
 
 
+LOG_SPAN = 1000                          # ログの読みを確かめる幅（ブロック）
+LOG_ADDR = "0x000000000000000000000000000000000000dead"   # 番地の指定が要る提供元があるので付ける（答えは 0 件でよい）
+PROVEN_CALLS, PROVEN_FAIL = 100, 0.10    # 実績：100 回以上呼ばれて、失敗が 1 割未満
+FAIL_KINDS = ("timeout", "server_error", "rate_limited", "bad_response")   # tools/relay_doctor.py と同じ
+
+
+def proven_urls(public, stats):
+    """いまの一覧と中継の成績（wiki/status/relay_stats.json）から、実績のある公開ノードの URL。"""
+    url = {f"pub_{c['name']}_{i}": e["url"] for c in public for i, e in enumerate(c.get("endpoints") or [])}
+    out = set()
+    for p in stats.get("providers") or []:
+        n = p.get("calls") or 0
+        bad = sum((p.get("errors") or {}).get(k, 0) for k in FAIL_KINDS)
+        if p.get("name") in url and n >= PROVEN_CALLS and bad / n < PROVEN_FAIL:
+            out.add(url[p["name"]])
+    return out
+
+
+def pick(found, proven, n=MAX_PER_CHAIN):
+    """found = [(ms, url, ログを読めるか)] から n 個。ログを読める → 実績がある → 速い、の順。"""
+    return sorted(found, key=lambda f: (not f[2], f[1] not in proven, f[0]))[:n]
+
+
+def load(p, default):
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
 def probe(url, cid):
+    """(ミリ秒, ログを読めるか)。動かなければ None。"""
     t0 = time.monotonic()
     try:
         a = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}, timeout=10).json()
         if int(a["result"], 16) != cid:
             return None
         b = requests.post(url, json={"jsonrpc": "2.0", "id": 2, "method": "eth_blockNumber", "params": []}, timeout=10).json()
-        int(b["result"], 16)
-        return round((time.monotonic() - t0) * 1000)
+        head = int(b["result"], 16)
+        ms = round((time.monotonic() - t0) * 1000)
     except Exception:  # noqa: BLE001
         return None
+    try:
+        flt = {"fromBlock": hex(max(0, head - LOG_SPAN)), "toBlock": hex(max(0, head - 1)), "address": LOG_ADDR}
+        c = requests.post(url, json={"jsonrpc": "2.0", "id": 3, "method": "eth_getLogs", "params": [flt]}, timeout=10).json()
+        return ms, isinstance(c.get("result"), list)
+    except Exception:  # noqa: BLE001
+        return ms, False
 
 
 def main():
@@ -56,21 +94,24 @@ def main():
                 jobs.append((c["chainId"], url))
     with ThreadPoolExecutor(32) as ex:
         ms = list(ex.map(lambda j: probe(j[1], j[0]), jobs))
+    proven = proven_urls(load(ROOT / "config/public_rpcs.json", []), load(ROOT / "wiki/status/relay_stats.json", {}))
     ok = {}
     for (cid, url), m in zip(jobs, ms):
         if m is not None:
-            ok.setdefault(cid, []).append((m, url))
+            ok.setdefault(cid, []).append((m[0], url, m[1]))
     out = []
     for c in chains:
-        eps = sorted(ok.get(c["chainId"], []))[:MAX_PER_CHAIN]
+        eps = pick(ok.get(c["chainId"], []), proven)
         if not eps:
             continue
         name = KNOWN.get(c["chainId"]) or (c.get("shortName") or c["name"]).lower().replace(" ", "-")
         out.append({"name": name, "chain_id": c["chainId"], "title": c["name"], "tvl": round(c.get("tvl") or 0),
-                    "endpoints": [{"url": u, "ms": m} for m, u in eps]})
+                    "endpoints": [{"url": u, "ms": m, "logs": lg} for m, u, lg in eps]})
     (ROOT / "config/public_rpcs.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(json.dumps({"chains_tried": len(chains), "endpoints_tried": len(jobs), "chains_ok": len(out),
                       "endpoints_ok": sum(len(c["endpoints"]) for c in out),
+                      "logs_ok": sum(e["logs"] for c in out for e in c["endpoints"]), "proven": len(proven),
+                      "proven_kept": sum(e["url"] in proven for c in out for e in c["endpoints"]),
                       "sample": [c["name"] for c in out[:120]]}, ensure_ascii=False))
 
 
