@@ -69,7 +69,7 @@ def test_without_a_price_only_zero_debt_is_dropped(u, monkeypatch):
 def test_back_scan_continues_below_the_old_floor(u, monkeypatch):
     asked = []
 
-    def logs(frm, to, topics=None):
+    def logs(frm, to, topics=None, timeout=30):
         asked.append((frm, to, topics))
         return [{"topics": [u.T_BORROW_V2, "0x" + "0" * 64, "0x" + A(frm)[2:].rjust(64, "0")], "data": "0x", "blockNumber": hex(frm)}]
     monkeypatch.setattr(u, "get_logs", logs)
@@ -92,3 +92,24 @@ def test_back_scan_waits_for_unread_borrowers(u, monkeypatch):
     res = {}
     u.scan_back(st, res)
     assert res["back_wait"] == 1
+
+
+def test_back_timeout_narrows_and_retries_the_same_place(u, monkeypatch):
+    asked, bad = [], [True]
+
+    def logs(frm, to, topics=None, timeout=30):
+        asked.append((frm, to))
+        assert timeout == u.BACK_TIMEOUT
+        if bad[0]:
+            raise RuntimeError("Read timed out.")
+        return []
+    monkeypatch.setattr(u, "get_logs", logs)
+    st, res = {"borrowers": {}, "back": 20_000_000, "back_floor": u.BACK_FLOOR}, {"fail_kind": {}, "errors": 0}
+    for _ in range(6):
+        u.scan_back(st, res)
+    assert st["back"] == 20_000_000 and st["back_chunk"] == u.MIN_CHUNK and asked[1] == (20_000_000 - u.LOG_CHUNK // 2, 19_999_999)
+    bad[0] = False
+    asked.clear()
+    u.scan_back(st, res)
+    assert asked[0] == (20_000_000 - u.MIN_CHUNK, 19_999_999) and all(b[1] == a[0] - 1 for a, b in zip(asked, asked[1:]))
+    assert st["back_chunk"] > u.MIN_CHUNK

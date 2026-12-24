@@ -87,6 +87,7 @@ LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（�
 FWD_CHUNKS = 4
 BACK_CHUNKS = 6
 BACK_BUDGET_SEC = 8       # さかのぼりは試算が終わった後に、この秒数まで
+BACK_TIMEOUT = 8          # さかのぼりの 1 回の待ち（12-24 16:57：30 秒の時間切れで、割れた人を見ない時間ができていた）
 UNREAD_MAX = 1500         # まだ口座を読んでいない人がこれより多い間は、さかのぼりを待つ
 FRESH_PER_RUN = 600       # まだ読んでいない人を 1 回に読む数
 REST_PER_RUN = 300        # 健全度が 1.1 より上の人は、1 回にこの人数ずつ順番に読む
@@ -434,9 +435,9 @@ def read_prices(state):
     return {a: (word_int(r) if ok and len(r) >= 32 else 0) for a, (ok, r) in zip(assets + extra, res)}
 
 
-def get_logs(frm, to, topics=None):
+def get_logs(frm, to, topics=None, timeout=30):
     return rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": POOL,
-                                "topics": [topics or LOG_TOPICS]}], 30) or []
+                                "topics": [topics or LOG_TOPICS]}], timeout) or []
 
 
 def parse_logs(logs):
@@ -500,9 +501,9 @@ def unread(state):
 def scan_back(state, res):
     """古い側の Borrow のログから借り手を足す。清算の判断が終わった後に、余った時間だけ読む。"""
     known, t0 = state["borrowers"], time.time()
-    chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     for _ in range(BACK_CHUNKS):
         to = state["back"] - 1
+        chunk = max(MIN_CHUNK, min(state.get("chunk", LOG_CHUNK), state.get("back_chunk", LOG_CHUNK)))
         frm = max(state["back_floor"], to - chunk + 1)
         if to < frm or time.time() - t0 > BACK_BUDGET_SEC:
             break
@@ -510,10 +511,12 @@ def scan_back(state, res):
             res["back_wait"] = 1
             break
         try:
-            b, _liqs = parse_logs(get_logs(frm, to, [T_BORROW_V2, T_BORROW_V3]))      # 返しただけの人は、その前に必ず借りている
+            b, _liqs = parse_logs(get_logs(frm, to, [T_BORROW_V2, T_BORROW_V3], BACK_TIMEOUT))      # 返しただけの人は、その前に必ず借りている
         except Exception as e:  # noqa: BLE001
             shrink(state, res, e, "logs_back")
+            state["back_chunk"] = max(MIN_CHUNK, chunk // 2)      # 読めなかった所は飛ばさず、狭い幅で次の回に
             break
+        state["back_chunk"] = min(LOG_CHUNK, chunk * 5 // 4)
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
