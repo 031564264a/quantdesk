@@ -1,7 +1,7 @@
-# linea 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: u_scout_tx_earners、2026-12-25 05:53 JST 更新）
+# linea 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: ds_scout_bridge_thin_swap_earners、2026-12-25 06:53 JST 更新）
 
-- 手口：selector 0xd7570e45（全取引の流し見で検出）（呼び出し先 0xc2a1947d2336b2af74d5813dc9ca6e0c3b3e8a1e）
-- 直近24時間：62 回、推定利益 326.62 ドル、平均ガス代 0.0144 ドル
+- 手口：Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネイティブ−実測ガス。観測窓 32983624-32983824 (200ブロック) の観測 2 回（24h換算なし）。呼び出し先 0x8be024b5c546b5d45cbb23163e1a4dca8fa5052a selector 0xa026383e,0xd7570e45（呼び出し先 0x8be024b5c546b5d45cbb23163e1a4dca8fa5052a）
+- 直近24時間：2 回、推定利益 0.034704 ドル、平均ガス代 0.012862 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x3efc65cb77d08dd200b5aeb122f4af88deb08d53e74f0056a3f71fbb9cd20f9e, 0x170ec88ee30cd1b82a02b25c790cefd70af56767112c5c1691e3692c9f195b46, 0x6520196efe4ae0f7a58c0dd91c53e16d5b7467c56d98a797dd1e9dc45314f2c9, 0xd0436ec49f397f439c6addf25a4a2214d3807a6dc1cf37721e45cf3f5faed3f2, 0xfc0b843c38430886f0a2bab2f94595b9ef3df0004fd357bdb635002183bd85bb
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x9973ed762272bc0c63c4dd7dab290e74d2f8d7484094c09affebf3fb564fbe31, 0x83335d99362ab8676de0a533e0186fdbdfcb801a0843c11e54cfae1840ddce44
+- 出典：scout 単位 ds_scout_bridge_thin_swap_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 06:41:34 JST",
+ "answered_at": "2026-12-25 06:56:09 JST",
  "lane": "research",
  "calls": [
   {
@@ -4081,9 +4081,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 92108000 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 4000,
    "failed_from_block": "0x57d74e0",
    "max_calls": 30
@@ -4270,9 +4273,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 4000,
    "failed_from_block": "0x598ec20",
    "max_calls": 30
@@ -4683,9 +4689,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 8,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5d462c8",
+   "failed_from_block": "0x5d4eb80",
    "max_calls": 300
   },
   {
@@ -4713,9 +4719,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5d944c8",
+   "failed_from_block": "0x5d992e8",
    "max_calls": 300
   },
   {
@@ -4743,9 +4749,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 13,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5de1340",
+   "failed_from_block": "0x5de74e8",
    "max_calls": 300
   },
   {
@@ -4803,9 +4809,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 32,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5e70068",
+   "failed_from_block": "0x5e90fc0",
    "max_calls": 300
   },
   {
@@ -4833,9 +4839,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 32,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5eb32a0",
+   "failed_from_block": "0x5eda3a0",
    "max_calls": 300
   },
   {
@@ -4861,13 +4867,10 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5efc680",
-   "max_calls": 300
+   "result": [],
+   "chunks": 3,
+   "chunk_blocks": 5000
   }
  ],
- "incomplete": 18
+ "incomplete": 15
 }

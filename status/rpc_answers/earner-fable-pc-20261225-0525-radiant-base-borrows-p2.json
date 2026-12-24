@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-fable-pc",
  "asked": "Base の Radiant V2（Aave v2 型、Pool 0x30798cfe…）の Borrow のログ（2 つに分けた 2 つ目）。単位 fb_liq_aave2_radiant_base は 117 回動いて借り手 0 人（さかのぼりが 1 回 約 5,000 ブロックで、残り 5,940 万ブロック＝約 8 日かかる。logs_back の時間切れ 66 回）。答えを SEED_HEX に入れる",
- "answered_at": "2026-12-25 06:11:00 JST",
+ "answered_at": "2026-12-25 06:55:57 JST",
  "lane": "research",
  "calls": [
   {
@@ -18,7 +18,10 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [
     {
      "address": "0x30798cfe2cca822321ceed7e6085e633aabc492f",
@@ -38,7 +41,7 @@
      "removed": false
     }
    ],
-   "chunks": 7,
+   "chunks": 8,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2a6d03e",
    "max_calls": 30
@@ -77,9 +80,12 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2ae36c6",
    "max_calls": 30
@@ -98,10 +104,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x2b1e046",
-   "max_calls": 300
+   "chunks": 3,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2b1efe6",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -212,10 +218,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x2c8c3a6",
-   "max_calls": 300
+   "chunks": 2,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2c8cb76",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -364,9 +370,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2e74826",
+   "failed_from_block": "0x2e7a9ce",
    "max_calls": 300
   },
   {
@@ -2289,6 +2295,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 116,
- "busy": 2
+ "incomplete": 116
 }
