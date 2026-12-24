@@ -1,0 +1,890 @@
+{
+ "id": "earner-fable-pc-20261225-0617-yei-sei-borrows-p3",
+ "chain": "sei",
+ "by": "earner-fable-pc",
+ "asked": "Sei の YeiLend（Aave v3 型、Pool 0x4a4d9abd…）の Borrow のログ 246,250,000〜248,249,999（4 つに分けた 3 つ目）。借入トークンの totalSupply と値段で数えた借金は 約 124.5 万ドル（12-25 06:15）なのに、単位 fb_liq_aave3_sei に見えているのは 47 人・74 ドル（さかのぼりは 250,249,809 まで・下限 242,388,809）。答えの借り手を getUserAccountData で読み、借金のある人を SEED_HEX に入れる",
+ "answered_at": "2026-12-25 06:30:40 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xead7a10",
+     "toBlock": "0xeae3d5f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246250000 is before earliest available block 250546249"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xead7a10",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeae3d60",
+     "toBlock": "0xeaf00af",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246300000 is before earliest available block 246647287"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeae3d60",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeaf00b0",
+     "toBlock": "0xeafc3ff",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246350000 is before earliest available block 246613277"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeaf00b0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeafc400",
+     "toBlock": "0xeb0874f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246400000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeafc400",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb08750",
+     "toBlock": "0xeb14a9f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246450000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb08750",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb14aa0",
+     "toBlock": "0xeb20def",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246500000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb14aa0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb20df0",
+     "toBlock": "0xeb2d13f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246554000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb20df0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb2d140",
+     "toBlock": "0xeb3948f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246600000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb2d140",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb39490",
+     "toBlock": "0xeb457df",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246650000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb39490",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb457e0",
+     "toBlock": "0xeb51b2f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246702000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb457e0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb51b30",
+     "toBlock": "0xeb5de7f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246750000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb51b30",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb5de80",
+     "toBlock": "0xeb6a1cf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246812000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb60590",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb6a1d0",
+     "toBlock": "0xeb7651f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246850000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb6a1d0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb76520",
+     "toBlock": "0xeb8286f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246900000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb76520",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb82870",
+     "toBlock": "0xeb8ebbf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246952000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb82870",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb8ebc0",
+     "toBlock": "0xeb9af0f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247004000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb8ebc0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb9af10",
+     "toBlock": "0xeba725f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247050000 is before earliest available block 250546074"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb9af10",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeba7260",
+     "toBlock": "0xebb35af",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247104000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeba7260",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebb35b0",
+     "toBlock": "0xebbf8ff",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247154000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebb35b0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebbf900",
+     "toBlock": "0xebcbc4f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247200000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebbf900",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebcbc50",
+     "toBlock": "0xebd7f9f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247250000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebcbc50",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebd7fa0",
+     "toBlock": "0xebe42ef",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247300007 is unavailable: failed to load state at height 247300007; state store version 247300007 is below earliest available version 250546146 (latest height: 250647290): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebd7fa0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebe42f0",
+     "toBlock": "0xebf063f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247350007 is unavailable: failed to load state at height 247350007; state store version 247350007 is below earliest available version 250546146 (latest height: 250647290): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebe42f0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebf0640",
+     "toBlock": "0xebfc98f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247407000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebf19c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebfc990",
+     "toBlock": "0xec08cdf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247455000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebfdd18",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec08ce0",
+     "toBlock": "0xec1502f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247502000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec08ce0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec15030",
+     "toBlock": "0xec2137f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247550000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec15030",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec21380",
+     "toBlock": "0xec2d6cf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247602007 is unavailable: failed to load state at height 247602007; state store version 247602007 is below earliest available version 250546146 (latest height: 250647293): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec21380",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec2d6d0",
+     "toBlock": "0xec39a1f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247650000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec2d6d0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec39a20",
+     "toBlock": "0xec45d6f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247710000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec3c130",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec45d70",
+     "toBlock": "0xec520bf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247752000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec45d70",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec520c0",
+     "toBlock": "0xec5e40f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247800000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec520c0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec5e410",
+     "toBlock": "0xec6a75f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247850000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec5e410",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec6a760",
+     "toBlock": "0xec76aaf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247900000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec6a760",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec76ab0",
+     "toBlock": "0xec82dff",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247957000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec77e38",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec82e00",
+     "toBlock": "0xec8f14f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248000000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec82e00",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec8f150",
+     "toBlock": "0xec9b49f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248050000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec8f150",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec9b4a0",
+     "toBlock": "0xeca77ef",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248100000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec9b4a0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeca77f0",
+     "toBlock": "0xecb3b3f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248150000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeca77f0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xecb3b40",
+     "toBlock": "0xecbfe8f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248202000 is before earliest available block 250546343"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xecb3b40",
+   "max_calls": 300
+  }
+ ]
+}
