@@ -29,9 +29,10 @@ def main():
             for a in c["aliases"]:
                 alias.setdefault(a, k)
     ok = {k for k, v in conn.items() if v.get("kind") == "evm" and v.get("state") == "rpc_ok"}
+    dex = len(sys.argv) > 2 and sys.argv[2] == "dex"      # dex を付けると、DEX のプロトコルの番地（工場の候補）を集める
     out, n_files = {}, 0
     for p in protos.values():
-        if not p.get("has_liquidation_category") or p.get("illegal") or not p.get("llama_module"):
+        if not p.get("has_arb_category" if dex else "has_liquidation_category") or p.get("illegal") or not p.get("llama_module"):
             continue
         d = root / p["llama_module"].split("/")[0]
         if not d.is_dir():
@@ -60,7 +61,7 @@ def main():
                 r = out.setdefault(k, {"key": k, "checked_at": now(), "state": "read", "roots": []})
                 have = {x["address"] for x in r["roots"]}
                 r["roots"] += [{"address": a, "name": p["name"], "query": "GitHub"} for a in lst if a not in have]
-    save("github_roots.json", out)
+    save("github_dex_roots.json" if dex else "github_roots.json", out)
     print("files", n_files, "chains", len(out), "roots", sum(len(r["roots"]) for r in out.values()))
 
 
