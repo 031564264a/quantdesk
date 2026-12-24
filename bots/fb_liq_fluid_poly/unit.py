@@ -71,6 +71,7 @@ RESEND_BLOCKS = 20                                         # 約 30 秒（Polygo
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
 LOG_CHUNK, MIN_CHUNK = 1000, 100                          # 30 秒で約 20 ブロック進む
 TIP_WEI = 30 * 10 ** 9                                     # 再現のガス価格に足すチップ（Polygon の普通の下限 約 30 gwei）
+LOG_REST_SEC = 150                                         # ログの読みを断られたら休む（相手の記録より、金庫の見張りに枠を回す。取りこぼしはせず、後で続きから読む）
 LOG_LAG, LOG_TIMEOUT = 5, 12                                # ログは最新の 5 ブロック手前まで（遅れているノードが断る）。12-24 13:03：30 秒待ちで 1 回が 48 秒になっていた
 LOG_ADDRS = 10                                              # 12-24 paper-judge：Polygon の一番大きい公開ノードは 1 回 10 番地まで（23 個を一度に聞くと断られ、71 回で errors 45・読めたログ 0 だった）
 POLL_SEC = 1.0                                             # 次のブロックを見に行く間隔
@@ -505,7 +506,7 @@ def study(state, res, head, eth_usd):
     tip = head - LOG_LAG
     state.setdefault("fwd", max(0, tip - 100))
     frm, to = state["fwd"], min(tip, state["fwd"] + state.get("chunk", LOG_CHUNK) - 1)
-    if frm > to:
+    if frm > to or time.time() < state.get("log_rest", 0):
         return
     try:
         addrs, logs = [v[0] for v in state["vaults"]], []
@@ -514,6 +515,7 @@ def study(state, res, head, eth_usd):
     except Exception as e:  # noqa: BLE001
         k = rpc_kind(e)
         fail(res, k, "logs:" + str(e)[:120])
+        state["log_rest"] = time.time() + LOG_REST_SEC
         if k == "rpc_range":
             state["chunk"] = max(MIN_CHUNK, state.get("chunk", LOG_CHUNK) // 2)
         return

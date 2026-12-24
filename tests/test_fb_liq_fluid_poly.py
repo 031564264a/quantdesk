@@ -421,3 +421,19 @@ def test_three_step_route_ends_with_bridged_usdc():
     pools = {key(500, u.WBTC, u.ETH): "0x01", key(500, u.ETH, u.USDCE): "0x02", key(100, u.USDCE, u.USDC): "0x03"}
     assert u.paths(u.WBTC, u.USDC, pools) == [(("uni", 500, u.ETH), ("uni", 500, u.USDCE), ("uni", 100, u.USDC))]
     assert u.paths(u.WBTC, u.USDT, pools) == [] and u.paths(u.USDC, u.USDT, pools) == []
+
+
+def test_refused_logs_rest_then_continue_from_the_same_block(monkeypatch):
+    calls = []
+
+    def refuse(m, p, timeout=20):
+        calls.append(p[0]["fromBlock"])
+        raise u.RpcError({"code": -32005, "message": "no capacity for lane paper"})
+    monkeypatch.setattr(u, "rpc", refuse)
+    st, res = {"vaults": [["0x" + "11" * 20]], "fwd": 1000}, {"fail_kind": {}, "errors": 0}
+    u.study(st, res, 2000, 0.06)
+    u.study(st, res, 2100, 0.06)                                   # 休んでいる間は聞かない
+    assert len(calls) == 1 and res["errors"] == 1 and st["fwd"] == 1000
+    st["log_rest"] = 0
+    u.study(st, res, 2200, 0.06)                                   # 休みが明けたら同じ所から
+    assert calls == [hex(1000)] * 2
