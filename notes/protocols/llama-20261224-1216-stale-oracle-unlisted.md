@@ -23,3 +23,12 @@
 
 - この見方で分かったこと：調査の表の番地 1,898 個のうち Pool にたどれたのは 82（4%）。残りは Compound 型・Morpho・金庫・トークンで、この読み取りには答えない。Compound 型の「値段の係が取り消す」は別の読み取り（oracle() → getUnderlyingPrice）が要る。
 - Colend（Core）の Pool 0x0CEa9F0F… は、調査の表の番地からはたどれなかった（表の番地が別の契約）。手で足した Pool はこの道具では拾えない。
+
+## 追記 12:36：値段が読めて、番地がノート・bots に無い Pool を借金の額で並べた
+値段が全部読めた Pool 76 個（上の表の 67 と数え方が違うのは、同じ番地が別チェーンにあるものを分けたため）のうち、番地の頭 8 桁がノート・bots に無いもの 27 個。通貨ごとの借金 × 値段（eth_call、12:31 JST）：
+- 1 位 plume-mainnet 0xb8fcefbb1c92ae7b41eee40ebc91c810836fac46：借金 約 56,800 ドル、割れた借り手 852 人。ただし 7 通貨が停止中で清算できない（ledger/plume-main-0xb8fcefbb）。
+- sonic 0x4de3e7e8…（polter-finance）：最後の更新が 1761795304（約 14 か月前）で止まった市場。fantom・base の polter も同じ系統（base は借金 376 ドル）。
+- base・bsc の radiant-v2 の 5 Pool：借金は WBNB 2.35・ZRO 3,433・AERO 1,649・USDT 820 など、1 Pool 約 900〜2,200 ドル（値段の桁が Pool ごとに違い、合計は未確認）。
+- 残り（goat・tko・core・btr・iotex・arbitrum・bob・scroll・sei・sonic・kaia・hemi・hyperevm 0x8cc02b04…）：借金 0〜898 ドル。hemi 0xfeace246… は 13 通貨とも凍結・借金 0。
+- 読めなかったもの：ethereum 0x7937d479…（Aave v2 の AMM 市場。通貨 23 個で 1 回 60 呼び出しを超えた）、fantom 0x867faa51…。
+結論：台帳に出ていない Aave 型の Pool に、借金の大きい動いている市場は無い（最大でも 約 5.7 万ドルで、止められている）。
