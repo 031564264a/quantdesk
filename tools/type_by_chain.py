@@ -44,7 +44,9 @@ MULTI = {"keeper_paper_beefy": "arb base op poly sonic linea avax mantle scroll 
 CHAIN = {"binance": "bsc", "zksync era": "zksync", "xdai": "gnosis", "gnosis": "gnosis", "hyperliquid l1": "hyperevm", "avalanche": "avax",
          "arbitrum": "arb", "optimism": "op", "polygon": "poly", "ethereum": "eth", "berachain": "bera", "plume mainnet": "plume",
          "x layer": "xlayer", "world chain": "world", "polygon zkevm": "zkevm", "robinhood chain": "robinhood", "klaytn": "kaia", "op_bnb": "opbnb",
-         "flare": "flr", "cronos": "cro", "pulse": "pls", "fraxtal": "frax"}
+         "flare": "flr", "cronos": "cro", "pulse": "pls", "fraxtal": "frax",
+         # 12-25 meta：単位の名前の略し方（fb_liq_comp2_filda_esc・_btt・wanlend_wan）が当たらず「無し」と出ていた
+         "elastos": "esc", "bittorrent": "btt", "wanchain": "wan"}
 LONG = {"arb": {"arbitrum"}, "poly": {"polygon"}, "eth": {"ethereum", "mainnet"}, "op": {"optimism"}, "avax": {"avalanche"}, "bera": {"berachain"}}
 NOT_EVM = {"solana", "aptos", "sui", "tron", "near", "stellar", "ton", "starknet", "cardano", "bitcoin", "algorand", "hedera", "tezos", "osmosis",
            "injective", "terra", "terra2", "elrond", "icp", "waves", "eos", "neo", "fuel-ignition", "movement", "supra", "radix", "stacks", "flow"}

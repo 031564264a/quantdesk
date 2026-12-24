@@ -72,3 +72,11 @@ def test_live_targets_are_counted():
     assert {"live:liq_flash_l2_aave3_bsc", "live:liq_flash_l2_aave3_op", "live:liq_flash_l2_aave3_avax",
             "live:liq_flash_l2_aave3_eth", "live:liq_flash_l2_spark_eth"} <= set(names)
     assert not any("auto" in u for u in names)
+
+
+def test_short_chain_names_of_units(tmp_path, monkeypatch):
+    """12-25 meta：単位の名前のチェーンの略し方（esc・btt・wan）が、表のチェーンの名前に当たること。"""
+    m = mod()
+    for u in ("fb_liq_comp2_filda_esc", "fb_liq_comp2_filda_btt", "fb_liq_comp2_wanlend_wan"):
+        assert (ROOT / "bots" / u / "unit.py").exists()
+    assert [m.CHAIN[c] for c in ("elastos", "bittorrent", "wanchain")] == ["esc", "btt", "wan"]

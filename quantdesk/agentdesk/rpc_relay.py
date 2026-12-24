@@ -153,8 +153,10 @@ METHOD_BLOCK_SEC = 3600
 # 前：429 のたびに 60 秒外し、戻ると同じ速さで送ってまた 429（bsc の公開ノード 9 本が 57 分で 52〜57 回ずつ＝毎分）。
 # 枠の切れた alchemy は 77 回中 77 回断られても毎分送り続けていた。時間切れの多い提供元（pub_ethereum_7 227 回・1 回最大 8 秒）も優先順位が同じだった。
 # 今：429 なら速さを半分にして短く外し、続けば外す時間を倍々に伸ばす。1 分無事なら速さを少しずつ戻す。失敗の多い提供元は後回しにする。
-BACKOFF_FIRST = {"rate_limited": 10, "timeout": 20, "server_error": 30}
-BACKOFF_MAX = {"rate_limited": 3600, "timeout": 900, "server_error": 900}
+# 12-25 meta（P222）：403 で HTML の画面（提供元の前に立つ Cloudflare などの一時の断り）は、無料枠切れではない。前は 1 回で 1 時間外し、
+# Polygon でいちばん大きい口 polygon_public が 02:21〜03:20 止まって、本番に出た単位の列の 35〜58% が 0.5 秒を超えた。60 秒から始め、続けば倍々で 1 時間まで外す
+BACKOFF_FIRST = {"rate_limited": 10, "timeout": 20, "server_error": 30, "blocked_page": 60}
+BACKOFF_MAX = {"rate_limited": 3600, "timeout": 900, "server_error": 900, "blocked_page": 3600}
 RATE_MIN = 1.0
 RATE_UP_SEC = 60.0
 # 12-23 meta（P172 の polygon）：めったに断らない提供元まで、1 回の 429 で速さを半分にしていた。polygon_public（毎秒 10）は 9,908 回中 12 回（0.12%）の
@@ -899,6 +901,10 @@ class Router:
             if err and is_rate_error(err):
                 self.report_error(p, "rate_limited", err, method)
                 continue
+            if err and is_blocked_page(err):
+                self.report_error(p, "blocked_page", err, method)
+                last_plan_err = res
+                continue
             lim = range_limit_err(err) if err and method == "eth_getLogs" and span else None
             if lim:
                 with self.lock:
@@ -1172,6 +1178,11 @@ def is_rate_error(err: dict) -> bool:
     if err.get("code") in (429, -32005):
         return True
     return err.get("code") != 3 and "revert" not in msg.lower() and bool(RATE_ERR.search(msg))
+
+
+def is_blocked_page(err: dict) -> bool:
+    """403 で、JSON でなく HTML の画面が返ったか（一時の断り。鍵や無料枠の断りは JSON か短い文で来る）。"""
+    return err.get("code") == 403 and str(err.get("message", "")).lstrip().lower().startswith(("<!doctype", "<html"))
 
 
 def is_plan_error(err: dict) -> bool:
