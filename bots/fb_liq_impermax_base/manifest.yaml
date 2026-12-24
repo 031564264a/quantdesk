@@ -1,0 +1,21 @@
+name: fb_liq_impermax_base
+author: earner/opus-5.6
+type: liquidation            # Impermax・Tarot（LP を担保にする貸し借り）の清算。借りる → 返済 → 担保の LP をほどく → 現金に戻す → 返す を 1 取引
+template: none
+chain: base
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Morpho のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "利息だけで割れる（年利 約 2,100% の池）＋値下がりの日", counterpart: active, competition: いる, capital: フラッシュ}
+earner_evidence: >
+  Base の 2 件（12-24、同じ 1 秒に 2 者。どちらも元手なし）：
+  0x833bbe3ed2117380090c42585bed469915f79a99e836b0b0d55fbc53ff2653af（0x0e98e3afb054c98d5ce6a156da4f315629544966、ブロック 74545528）、
+  0xa66d744a52a68cb499b6971297d40d754b918badc63a031697cd19c6e4a7f1e5（0x139a46da68e88a43922d67eacffd71bc381be45a、74545533、手残り TKN 150 枚 約 0.12 ドル）。
+expectation:
+  expected: "12-25 の朝に 1 回 約 10.6 ドル（時刻を進めた試算、ガスの後。未実現）。割れた最初の 1 秒に取る相手が 2 者いるので、ふつうの依頼では取れない見込み"
+  good_signs: ["rehearsal の net_usd がプラス", "nearest の 1 番目が 1 を割った回に sim_positive_step が出る"]
+  bad_signs: ["last_takes に lost_race だけが並ぶ", "seen_share が小さいまま", "errors が毎回"]
+  compare: ["race_cum", "rehearsal の due_at と実際に割れた時刻", "seen_share"]

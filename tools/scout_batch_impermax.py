@@ -7,6 +7,7 @@ RPC は tools/rpc_quick.py を通す（公開ノード・1 回 60 呼び出し�
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from Crypto.Hash import keccak
@@ -27,12 +28,16 @@ def rpc(chain, calls):
     out = []
     for i in range(0, len(calls), 50):
         req = {"calls": [{"method": m, "params": p} for m, p in calls[i:i + 50]]}
-        p = subprocess.run([sys.executable, str(Path(__file__).with_name("rpc_quick.py")), chain, "--file", "-"],
-                           input=json.dumps(req).encode(), capture_output=True, timeout=90)
-        try:
-            ans = json.loads(p.stdout.decode("utf-8"))["calls"]
-        except (ValueError, KeyError):
-            raise SystemExit(f"rpc_quick が答えない：{p.stdout[-400:]!r} {p.stderr[-400:]!r}")
+        for k in range(3):          # 同時に何本も動かすと、たまに空で終わる。間を空けて 2 回まで聞き直す
+            p = subprocess.run([sys.executable, str(Path(__file__).with_name("rpc_quick.py")), chain, "--file", "-"],
+                               input=json.dumps(req).encode(), capture_output=True, timeout=90)
+            try:
+                ans = json.loads(p.stdout.decode("utf-8"))["calls"]
+                break
+            except (ValueError, KeyError):
+                if k == 2:
+                    raise SystemExit(f"rpc_quick が答えない（終了 {p.returncode}）：{p.stdout[-400:]!r} {p.stderr[-400:]!r}")
+                time.sleep(2 + 3 * k)
         out += [a.get("result") for a in ans]
     return out
 

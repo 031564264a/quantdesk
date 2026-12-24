@@ -472,6 +472,15 @@ def lower_priority(n=None):
         return 0
 
 
+def shared_executors(path=None):
+    """live/ai_shared.json（{チェーン: 共有の実行契約の番地}。送る係だけが書く）。無い・壊れている時は {}。"""
+    try:
+        d = json.loads((path or ROOT / "live" / "ai_shared.json").read_text())
+        return {str(c): str(a) for c, a in d.items() if isinstance(a, str) and len(a) == 42}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def main():
     lower_priority()
     board = load_board()
@@ -499,7 +508,8 @@ def main():
             # 12-24：bot 間で安全に分けられる読み取り（runner がもう知っている最新ブロックと警報）を、単位のモジュールに置く。
             # 使うかどうかは単位しだい（globals().get("RUNNER_CTX")）。import は要らず、state にも入れない（自己完結の決まりは同じ）
             u["mod"].RUNNER_CTX = {"heads": {c: heads.h.get(c) for c in fast[name]}, "head_seen": seen0,
-                                   "alert": pace.alert(fast[name], t0), "crash": pace.crash(t0)}
+                                   "alert": pace.alert(fast[name], t0), "crash": pace.crash(t0),
+                                   "executors": shared_executors()}      # 共有の実行契約の番地（手順の中に自分の番地が要る単位のため）
             late = [t0 - v for v in seen0.values() if v]
             if late:
                 start_ms.append(round(min(late) * 1000))

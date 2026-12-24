@@ -1,0 +1,20 @@
+name: fb_liq_impermax_op
+author: earner/opus-5.6
+type: liquidation            # Impermax・Tarot（LP を担保にする貸し借り）の清算。借りる → 返済 → 担保の LP をほどく → 現金に戻す → 返す を 1 取引
+template: none
+chain: optimism
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Morpho のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "値動き・利息で割れた時", counterpart: active, competition: いる, capital: フラッシュ}
+earner_evidence: >
+  Optimism の約 21 日で 42 件・5 者。いちばん大きいもの：
+  0xd8a43e96475527df37fa59b16c5dd8726ae44d0cf093e7413e3f939c7b10525c（0xcfbef4eb、ブロック 160960324、WETH 3.057 を返済、ガスの後 約 24.4 ドル、同じ人の最初の清算から 6 ブロック後）。
+expectation:
+  expected: "約 21 日で大きいもの 1 件（約 24 ドル）と 1 ドル未満が数件。勝率は未測定"
+  good_signs: ["rehearsal の net_usd がプラス", "nearest の 1 番目が 1 を割った回に sim_positive_step が出る"]
+  bad_signs: ["last_takes に lost_race だけが並ぶ", "seen_share が小さいまま", "errors が毎回"]
+  compare: ["race_cum", "rehearsal の due_at と実際に割れた時刻", "seen_share"]
