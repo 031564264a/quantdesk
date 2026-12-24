@@ -35,3 +35,16 @@ Arc はガスの通貨が USDC。USDC の ERC20（0x3600000000000000000000000000
 ## 測り方（入れた後）
 - tests に、上の受領書のログ 25 本をそのまま入れ、相手の契約と受け取り口を「自分」とみなした cash_delta が +64.029948 ドル（2 倍の 128.06 でも、断りでもない）になることを足す。
 - 本番：fb_liq_morpho_arc・fb_liq_aave4_arc の race_cum（won ÷（won＋lost））と、送った取引の receipt の受け取り。
+
+## 13:45 追記：試しの実行で確かめた（tools/rpc_quick.py、公開ノード rpc.beamrpc.com、latest。Morpho の番地から KMS の番地へ動かす試しだけ。署名・送信なし）
+| 試したこと | 結果 |
+|---|---|
+| eth_simulateV1（traceTransfers）で USDC の ERC20 を 1 枚 transfer | 通る。ログは 2 本：0xffff…fffe の Transfer 1000000000000000000（18 桁）→ 0x3600… の Transfer 1000000（6 桁）。native の印（0xeeee…）は出ない |
+| eth_simulateV1 で value 1 枚（ERC20 を通さない） | 通る。ログは **0xffff…fffe の Transfer 1 本だけ**（ERC20 のログは出ない。0xeeee… も出ない） |
+| debug_traceCall（callTracer） | この公開ノードでは 400 で断られる（サーバーの中継では未確認） |
+| eth_createAccessList | 通る |
+| KMS の番地の残高（native・ERC20 の balanceOf） | どちらも 0 |
+
+- 上の「まだ確かめていないこと」の 1 つ目と 3 つ目はこれで分かった：**0xffff…fffe のログが、ERC20 経由でも value でも、USDC（＝ガスの通貨）の動き全部を 1 回ずつ写している。**
+- だから数え方は、提案 2 を次のように直すのが筋：**arc では 0xffff…fffe のログだけを「18 桁・1 枚 1 ドル」のお金として数え、0x3600… の ERC20 のログは数えない（閉じ込めにも数えない）。** こうすれば value の受け取り・支払いも漏れず、2 回数えることも無い。
+- サーバーの中継での同じ確かめは依頼済み（requests/rpc/earner-fable-20261224-1342-sendcheck-arc）。debug_traceCall しか通らない場合は、callTracer の value から作る native の印（NATIVE_PSEUDO）と 0xffff…fffe のログが重なるので、arc では NATIVE_PSEUDO を足さない、も要る。
