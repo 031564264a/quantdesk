@@ -316,19 +316,50 @@ def direct_pools(a, b):
     return out
 
 
+S_BALANCE = sel("balanceOf(address)")
+DIRECT_KEEP = 5   # 直のプールは深い順にここまで。残りの枠は 2 段の道に使う
+
+
+def deep_first(pools, token):
+    """プールを「受け取る通貨の残高」の多い順に並べる（読めなければ元の順のまま）。
+    12-24（fb_liq_moonwell_base の同じ直しの写し）：前は工場の順（Uniswap v3 の手数料の小さい順 → Slipstream → Velodrome）で
+    先頭を取っていたので、深いプールが外れていた（OP → USDC：いちばん深い道 10,565 → 51,893 ドル。wstETH → USDC：16,951 → 24,542。
+    notes/fb/2026-12-24-1045-moonwell-op-deep-routes.md）。"""
+    if len(pools) < 2:
+        return pools
+    try:
+        res = multicall([(token, S_BALANCE + encode(["address"], [p])) for p, _ in pools])
+        bal = [int.from_bytes(bytes(ret)[:32], "big") if ok and len(ret) >= 32 else 0 for ok, ret in res]
+    except Exception:
+        return pools
+    if len(bal) != len(pools):
+        return pools
+    order = sorted(range(len(pools)), key=lambda i: -bal[i])
+    return [pools[i] for i in order]
+
+
 def find_routes(coll, debt):
-    """担保の資産 → 借入の資産のルート候補。直のプール、そのあと WETH・USDC 経由の 2 段。"""
+    """担保の資産 → 借入の資産のルート候補。直のプール（深い順）、そのあと WETH・USDC 経由の 2 段（深い順）。
+    2 段の道は、経由する通貨ごとにいちばん深い組から 1 本ずつ順に入れる（1 つの経由だけで枠を使い切らない）。"""
     if coll.lower() == debt.lower():
         return [[]]
-    routes = [[[p, k, debt]] for p, k in direct_pools(coll, debt)]
+    direct = [[[p, k, debt]] for p, k in deep_first(direct_pools(coll, debt), debt)]
+    routes = direct[:DIRECT_KEEP]
+    per_mid = []
     for mid in (WETH, USDC):
         if mid.lower() in (coll.lower(), debt.lower()):
             continue
-        first = direct_pools(coll, mid)
-        second = direct_pools(mid, debt) if first else []
-        for p1, k1 in first[:3]:
-            for p2, k2 in second[:2]:
-                routes.append([[p1, k1, mid], [p2, k2, debt]])
+        first = deep_first(direct_pools(coll, mid), mid)
+        second = deep_first(direct_pools(mid, debt), debt) if first else []
+        combos = [(i + j, i, j) for i in range(len(first[:3])) for j in range(len(second[:2]))]
+        per_mid.append([[[first[i][0], first[i][1], mid], [second[j][0], second[j][1], debt]] for _, i, j in sorted(combos)])
+    n = 0
+    while any(n < len(c) for c in per_mid):
+        for c in per_mid:
+            if n < len(c):
+                routes.append(c[n])
+        n += 1
+    routes += direct[DIRECT_KEEP:]   # 2 段の道が少なくて枠が余れば、残りの直のプールも入れる（前と同じ本数を保つ）
     return routes[:MAX_ROUTES]
 
 

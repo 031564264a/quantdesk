@@ -338,6 +338,59 @@ def test_find_routes(monkeypatch):
     assert u.find_routes(debt, debt.lower()) == [[]]
 
 
+def _pool_world(monkeypatch, pools, depth, balance_ok=True):
+    """にせの工場と残高：pools = {(a, b): [Uniswap v3 の 4 本, Slipstream の 6 本 の順のプール]}、depth = {(プール, 通貨): 残高}。"""
+    def fake_multicall(calls):
+        out = []
+        for to, data in calls:
+            if data[:4] == u.S_BALANCE:
+                if not balance_ok:
+                    raise u.RpcError({"code": -32000, "message": "header not found"})
+                out.append((True, encode(["uint256"], [depth.get((decode(["address"], data[4:])[0], to.lower()), 0)])))
+                continue
+            hit = u.ZERO
+            if data[:4] in (u.S_V3POOL, u.S_CLPOOL):
+                v3 = data[:4] == u.S_V3POOL
+                a, b, x = decode(["address", "address", "uint24" if v3 else "int24"], data[4:])
+                i = u.UNI_V3_FEES.index(x) if v3 else len(u.UNI_V3_FEES) + u.CL_TICKS.index(x)
+                ps = pools.get((a, b), [])
+                hit = ps[i] if i < len(ps) else u.ZERO
+            out.append((True, encode(["address"], [hit])))
+        return out
+    monkeypatch.setattr(u, "multicall", fake_multicall)
+
+
+def test_find_routes_puts_deep_pools_first(monkeypatch):
+    """12-24：工場の順では外れていた、後ろの方の深いプールが先頭に来る（直・2 段の後半とも）。上限の本数は同じ。"""
+    coll, debt, weth = A(0xC0), u.USDC.lower(), u.WETH.lower()
+    direct, first, second = [A(0x100 + i) for i in range(10)], [A(0x200 + i) for i in range(4)], [A(0x300 + i) for i in range(4)]
+    pools = {(coll, debt): direct, (coll, weth): first, (weth, debt): second}
+    depth = {(p, debt): 10 + i for i, p in enumerate(direct + second)}
+    depth.update({(p, weth): 10 + i for i, p in enumerate(first)})
+    _pool_world(monkeypatch, pools, depth)
+    r = u.find_routes(coll, debt)
+    assert len(r) == u.MAX_ROUTES
+    assert r[:u.DIRECT_KEEP] == [[[p, 0, debt]] for p in direct[::-1][:u.DIRECT_KEEP]]
+    assert r[u.DIRECT_KEEP] == [[first[3], 0, u.WETH], [second[3], 0, debt]]      # 前の版は second の先頭 2 本しか見なかった
+
+
+def test_find_routes_keeps_old_order_when_balances_fail(monkeypatch):
+    coll, debt = A(0xC0), u.USDC.lower()
+    direct = [A(0x100 + i) for i in range(7)]
+    _pool_world(monkeypatch, {(coll, debt): direct}, {}, balance_ok=False)
+    assert u.find_routes(coll, debt) == [[[p, 0, debt]] for p in direct]          # 2 段が無ければ枠の余りに残りの直も入る
+
+
+def test_find_routes_shares_slots_between_mids(monkeypatch):
+    """借金が WETH・USDC 以外のとき、2 段の道は WETH 経由と USDC 経由を交互に入れる。"""
+    coll, debt, weth, usdc = A(0xC0), A(0xDA1), u.WETH.lower(), u.USDC.lower()
+    P = {k: [A(b + i) for i in range(3)] for k, b in {(coll, weth): 0x100, (weth, debt): 0x200, (coll, usdc): 0x300, (usdc, debt): 0x400}.items()}
+    _pool_world(monkeypatch, P, {(p, k[1]): 9 - i for k, v in P.items() for i, p in enumerate(v)})
+    r = u.find_routes(coll, debt)
+    assert len(r) == u.MAX_ROUTES and [x[0][2] for x in r[:4]] == [u.WETH, u.USDC, u.WETH, u.USDC]
+    assert r[0] == [[A(0x100), 0, u.WETH], [A(0x200), 0, debt]] and r[1] == [[A(0x300), 0, u.USDC], [A(0x400), 0, debt]]
+
+
 # ---------- anvil：埋め込んだバイトコードそのものを試算する ----------
 
 def _rpc(url, m, p):
