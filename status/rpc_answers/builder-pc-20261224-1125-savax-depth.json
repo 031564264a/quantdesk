@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "builder-pc",
  "asked": "fb_liq_aave4_savax_avax：12-05 の値下がりの前後（ブロック 102,150,000〜102,360,000 を 15,000 おき）の sAVAX の率と、1,000・10,000・42,000 個を 0x65b9016c で売った答え（入った量・出た量）。最初の 1 件は、この Spoke がブロック 89,000,000 にあったか",
- "answered_at": "2026-12-24 14:43:36 JST",
+ "answered_at": "2026-12-24 15:55:50 JST",
  "lane": "research",
  "calls": [
   {
@@ -377,10 +377,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Request timeout on the free plan, please upgrade to paid plan",
+    "code": 30
    },
-   "ms": 18248.6
+   "ms": 28412.6
   },
   {
    "method": "eth_call",
@@ -478,10 +478,21 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=avax_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a2a6d5-d496-73fa-80f4-c075b487ae75",
+     "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet"
+     }
+    }
    },
-   "ms": 20860.1
+   "ms": 28523.1
   },
   {
    "method": "eth_call",
@@ -850,10 +861,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "invalid argument: block is more than 127 blocks behind chain head"
    },
-   "ms": 18268.0
+   "ms": 933.5
   },
   {
    "method": "eth_call",
@@ -1087,6 +1098,5 @@
    "result": "0x0000000000000000000000000000000000000000000008e4d316827686400000000000000000000000000000000000000000000000000b817295721475c3f63e",
    "ms": 1330.3
   }
- ],
- "busy": 3
+ ]
 }

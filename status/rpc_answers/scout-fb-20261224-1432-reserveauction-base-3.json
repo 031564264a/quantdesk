@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-fable-pc",
  "asked": "Moonwell ReserveAutomation の競売の印（ReservesPurchased・SaleInitiated）。前の依頼は 30 万ブロックで打ち切られたので、新しい方から 30 万ブロックずつに分けた",
- "answered_at": "2026-12-24 14:48:42 JST",
+ "answered_at": "2026-12-24 15:53:03 JST",
  "lane": "research",
  "calls": [
   {
@@ -21,13 +21,21 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a6d4-55e6-72a3-bbb0-02735cce4ec9"
+    }
+   },
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 22,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45f02c1",
+   "failed_from_block": "0x46000a9",
    "max_calls": 300
   }
- ],
- "incomplete": 1
+ ]
 }

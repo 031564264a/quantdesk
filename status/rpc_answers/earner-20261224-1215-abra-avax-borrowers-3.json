@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner-pc",
  "asked": "Avalanche の Abracadabra（WAVAX 担保）の借り手の名簿を作る（fb_liq_abra_wavax_avax）。LogBorrow だけ",
- "answered_at": "2026-12-24 14:37:45 JST",
+ "answered_at": "2026-12-24 15:51:18 JST",
  "lane": "research",
  "calls": [
   {
@@ -436,9 +436,23 @@
      "toBlock": "0x37b1cf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=avax_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a2a6d2-fcf8-720b-a9b6-176e2ca41fe9",
+     "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=avax_mainnet"
+     }
+    }
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x36ee80",
    "max_calls": 30
@@ -500,8 +514,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32000,
+    "message": "not found"
    },
    "result_so_far": [],
    "chunks": 1,
@@ -522,11 +536,11 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32000,
+    "message": "not found"
    },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3ad298",
    "max_calls": 300
@@ -543,12 +557,9 @@
      "toBlock": "0x620c18f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 13,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x61deee8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 50,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -562,15 +573,9 @@
      "toBlock": "0x624921f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 27,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x622bd60",
-   "max_calls": 300
+   "result": [],
+   "chunks": 51,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -584,15 +589,11 @@
      "toBlock": "0x62862af"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 9,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x6251ad8",
-   "max_calls": 30
+   "partial_to_block": "0x62662f7",
+   "note": "範囲が広すぎるので 30 回（119000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -606,12 +607,9 @@
      "toBlock": "0x62c333f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 27,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x62a5e80",
-   "max_calls": 300
+   "result": [],
+   "chunks": 51,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -625,15 +623,11 @@
      "toBlock": "0x63003cf"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 27,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x62e0800",
-   "max_calls": 30
+   "partial_to_block": "0x62e36df",
+   "note": "範囲が広すぎるので 30 回（132000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -651,7 +645,5 @@
    "chunks": 27,
    "chunk_blocks": 5000
   }
- ],
- "incomplete": 3,
- "busy": 5
+ ]
 }
