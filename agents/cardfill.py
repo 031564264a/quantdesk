@@ -7,7 +7,7 @@
   1. 探索（機械）：tools/wiki_digest.py が u_liq_missed の 24 時間から「狙う市場」を選び、機会カード（wiki status/cards.json）にする。
   2. 実装（LLM）：作り手は 1 枚のカードについて、型（agents/templates/code/registry.json）の設定 1 行だけを返す。文脈は約 5,000 字。
   3. 受け入れ（機械）：その行をオンチェーンで確かめ（コードがある・ルーターの WETH9 が一致・予備の資産一覧が読める）、
-     証拠の取引の直前のブロックで自分の契約でも取れたか（再現）を eth_call で試す。全部の証拠でリバートなら却下。
+     証拠の取引の直前のブロックで自分の契約でも取れたか（再現）を eth_call で試す。1 件もプラスにならなければ足さない。
   4. 通ったら target_file に足して main に push。qd-sync が試し打ちを再起動し、新しい市場を見始める。
 カードが無ければ何もしない（LLM を呼ばない）。同じカードで 2 回 skip・却下されたら wiki_digest が blocked にする（見送りの記憶）。
 """
@@ -29,6 +29,7 @@ LOG = ROOT / "agents" / "cardfill_log.jsonl"
 RELAY = os.environ.get("QD_RELAY", "http://127.0.0.1:8545/paper/")
 CLAIM_SEC = 1800          # 同じカードを 30 分のあいだは別の作り手に渡さない
 REPLAY_MAX_PATHS = 8
+EVIDENCE_KEYS = ("coll", "debt", "user", "debt_amt", "block")
 
 
 def jst():
@@ -60,12 +61,19 @@ def recently_claimed():
     return out
 
 
+def has_evidence(c):
+    """再現に使える証拠（担保・借入・借り手・額・ブロックが揃った取引）が 1 件でもあるか。"""
+    return any(all(ev.get(k) for k in EVIDENCE_KEYS) for ev in c.get("evidence") or [])
+
+
 def pick_card():
     reg = load(ROOT / "agents" / "templates" / "code" / "registry.json", {}) or {}
     cards = (load(ST / "cards.json", {}) or {}).get("cards", [])
     busy = recently_claimed()
     for c in cards:
         if c.get("status") == "ready" and reg.get(c.get("template"), {}).get("status") == "ready" and c["id"] not in busy:
+            if c["template"] in CHECKS and not has_evidence(c):
+                continue          # 12-25 meta（P219）：再現できないカードは、証拠の取引が付くまで待つ（LLM も呼ばない）
             return c, reg[c["template"]]
     return None, None
 
@@ -234,7 +242,7 @@ def replay_liq_aave_fork(card, key, e):
     chain = key.split("@")[0]
     out = []
     for ev in card.get("evidence") or []:
-        if not all(ev.get(k) for k in ("coll", "debt", "user", "debt_amt", "block")):
+        if not all(ev.get(k) for k in EVIDENCE_KEYS):
             continue
         r = {"tx": ev.get("tx"), "result": None}
         for name, path in m.routes(ev["coll"], ev["debt"], e, key)[:REPLAY_MAX_PATHS]:
@@ -318,13 +326,18 @@ def _apply(card, tpl, out, llm_name):
         log({"card": card["id"], "llm": llm_name, "result": "rejected", "reason": ["証拠の清算を直前のブロックで再現できない（全部リバート）"],
              "replay": rp})
         return True
+    if not any(x["result"] == "positive" for x in rp):
+        # 12-25 meta（P219）：CLAUDE.md 2 章「直前のブロックでの再現を通ったものだけ push」。前は証拠 0 件・古い状態が読めない時も足していた（13 市場中 11）。
+        # rejected にすると 2 回で blocked になり、後で証拠が付いても試さなくなるので、名前を分ける
+        log({"card": card["id"], "llm": llm_name, "result": "unconfirmed", "reason": ["再現で確かめられない（証拠なし・古い状態が読めない）"], "replay": rp})
+        return True
     git("pull", "-q", "--rebase", "origin", "main")
     cur = load(tf, {}) or {}
     cur[key] = entry
     tf.write_text(json.dumps(cur, indent=1) + "\n")
     git("add", str(tf))
     git("-c", f"user.name={llm_name} card filler", "-c", "user.email=cardfill@quantdesk.local", "commit", "-qm",
-        f"earn/{llm_name}: {card['id']} を {tpl['target_file']} に（再現 {[x['result'] for x in rp] or '証拠なし'}）")
+        f"earn/{llm_name}: {card['id']} を {tpl['target_file']} に（再現 {[x['result'] for x in rp]}）")
     p = git("push", "-q", "origin", "HEAD:main")
     if p.returncode != 0:
         git("pull", "-q", "--rebase", "origin", "main")
