@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-24 16:42:51 JST",
+ "answered_at": "2026-12-24 18:04:25 JST",
  "lane": "research",
  "calls": [
   {
@@ -194,11 +194,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2f10d42",
+   "failed_from_block": "0x2f15b62",
    "max_calls": 300
   },
   {
@@ -213,11 +216,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2f293e2",
+   "failed_from_block": "0x2f2baf2",
    "max_calls": 300
   },
   {
@@ -232,11 +238,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2f41a82",
+   "failed_from_block": "0x2f47c2a",
    "max_calls": 300
   },
   {
@@ -561,7 +567,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 6,
    "chunk_blocks": 2000,
@@ -656,11 +662,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 51657002, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x31425a2",
+   "failed_from_block": "0x314392a",
    "max_calls": 300
   },
   {
@@ -675,11 +684,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x315ac42",
+   "failed_from_block": "0x315d352",
    "max_calls": 300
   },
   {
@@ -694,11 +703,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x31732e2",
+   "failed_from_block": "0x317466a",
    "max_calls": 300
   },
   {
@@ -2488,6 +2500,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 112,
- "busy": 1
+ "incomplete": 107,
+ "busy": 2
 }
