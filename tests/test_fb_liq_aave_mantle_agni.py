@@ -1055,7 +1055,7 @@ def test_waits_never_pass_the_step_budget(monkeypatch):
     monkeypatch.setattr(u, "SESSION", S())
     monkeypatch.setattr(u.time, "time", lambda: clock[0])
     r = u.step({})
-    assert r["fail_kind"] == {"rpc_denied": 1} and clock[0] - 1000 <= u.STEP_BUDGET_SEC and u.PIN == {"block": "latest", "until": None}
+    assert r["fail_kind"] == {"rpc_denied": 1} and clock[0] - 1000 <= u.STEP_BUDGET_SEC and u.PIN == {"block": "latest", "until": None, "lost": 0}
     monkeypatch.setitem(u.PIN, "until", clock[0] + 5)
     assert u.wait_left(20) == 5 and u.wait_left(2) == 2
     clock[0] += 4.9
@@ -1115,3 +1115,32 @@ def test_market_read_failure_is_not_a_bad_config(monkeypatch):
         return ch.rpc(method, params, timeout)
     monkeypatch.setattr(u, "rpc", rpc)
     assert "market_config_bad" not in u.step({})["fail_kind"]
+
+
+def test_a_node_without_the_pinned_block_does_not_lose_the_round(monkeypatch):
+    """12-25 05:35 の本番：固定したブロックをまだ持たないノードの「no available upstreams」で、259 回のうち 7 回が丸ごと失敗していた。"""
+    asked, bad = [], [1]
+    monkeypatch.setattr(u.time, "sleep", lambda s: None)
+
+    def rpc(m, p, timeout=20):
+        asked.append(p[1])
+        if p[1] != "latest" and bad[0] > 0:
+            bad[0] -= 1
+            raise u.RpcError({"code": 1, "message": "no available upstreams to process a request"})
+        return "0x01"
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setitem(u.PIN, "block", "0x64")
+    monkeypatch.setitem(u.PIN, "lost", 0)
+    assert u.call(A(1), b"") == b"\x01" and asked == ["0x64", "0x64"] and u.PIN["lost"] == 0      # 少し待てば同じブロックで読める
+    bad[0] = 9
+    assert u.call(A(1), b"") == b"\x01" and asked[2:] == ["0x64", "0x64", "latest"] and u.PIN["lost"] == 1
+    assert u.gas_of(b"\x01") == (1, "estimate") and asked[-1] == "latest"                      # この回の残りは最新のまま
+    monkeypatch.setitem(u.PIN, "block", "0x64")
+
+    def revert(m, p, timeout=20):
+        asked.append("r")
+        raise u.RpcError({"code": 3, "message": "execution reverted"})
+    monkeypatch.setattr(u, "rpc", revert)
+    with pytest.raises(u.RpcError):
+        u.call(A(1), b"")
+    assert asked.count("r") == 1 and u.PIN["block"] == "0x64"                                   # 契約の取り消しは答えなので読み直さない

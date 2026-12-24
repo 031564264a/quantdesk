@@ -212,7 +212,10 @@ class RpcError(RuntimeError):
         return d if isinstance(d, str) and d.startswith("0x") else ""
 
 
-PIN = {"block": "latest", "until": None}      # 1 回の間だけ：読むブロックと、待ってよい時刻（step が始めに入れ、終わりに戻す）
+PIN = {"block": "latest", "until": None, "lost": 0}      # 1 回の間だけ：読むブロックと、待ってよい時刻（step が始めに入れ、終わりに戻す）
+# 固定したブロックの状態をまだ（もう）持っていないノードの返事。12-25 05:35 に本番で「no available upstreams」が 259 回で 7 回出て、その回が丸ごと失敗していた
+NO_STATE = ("no available upstreams", "header not found", "missing trie", "state not available", "state is not available", "unknown block", "block not found",
+            "historical state")
 
 
 def rpc(method, params, timeout=20):
@@ -238,11 +241,25 @@ def wait_left(timeout):
     return min(timeout, left)
 
 
+def rpc_at(method, params):
+    """固定したブロックで読む。ノードがそのブロックをまだ持っていなければ 1 回だけ待って読み直し、だめならこの回の残りは最新で読む（pin_lost に数える）。"""
+    for again in (0, 1):
+        try:
+            return rpc(method, [params[0], PIN["block"], *params[1:]])
+        except RpcError as e:
+            if PIN["block"] == "latest" or not any(x in str(e).lower() for x in NO_STATE):
+                raise
+            if not again:
+                time.sleep(0.3)
+    PIN["block"], PIN["lost"] = "latest", PIN["lost"] + 1
+    return rpc(method, [params[0], "latest", *params[1:]])
+
+
 def call(to, data, frm=None, override=None):
     tx = {"to": to, "data": "0x" + data.hex()}
     if frm:
         tx["from"] = frm
-    return bytes.fromhex(rpc("eth_call", [tx, PIN["block"]] + ([override] if override else []))[2:])
+    return bytes.fromhex(rpc_at("eth_call", [tx] + ([override] if override else []))[2:])
 
 
 def multicall(calls):
@@ -825,7 +842,7 @@ def simulate_small(one, src, pair, routes, deadline, _reverts):
 def gas_of(data):
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex()}
     try:
-        return int(rpc("eth_estimateGas", [tx, PIN["block"], dry_override()]), 16), "estimate"
+        return int(rpc_at("eth_estimateGas", [tx, dry_override()]), 16), "estimate"
     except Exception:  # noqa: BLE001
         return GAS_FALLBACK, "fallback"
 
@@ -1128,7 +1145,9 @@ def step(state: dict) -> dict:
         res["fail_kind"][k] = res["fail_kind"].get(k, 0) + 1
         res["last_error"] = (type(e).__name__ + ": " + str(e))[:200]
     finally:
-        PIN.update({"block": "latest", "until": None})
+        if PIN["lost"]:
+            res["pin_lost"] = PIN["lost"]
+        PIN.update({"block": "latest", "until": None, "lost": 0})
     res.pop("_read", None)
     return res
 
