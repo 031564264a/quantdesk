@@ -497,7 +497,22 @@ def cashout(receipt, tx_to):
         elif frm in me and to not in me:
             left[tok] = left.get(tok, 0) - amt
     return {"contract": (tx_to or "").lower(), "flash": flash, "swaps": swaps[:8],
-            "kept": {k: str(v) for k, v in left.items() if v > 0}}
+            "kept": {k: str(v) for k, v in left.items() if v > 0}, "paid": paid_out(logs, transfers, me)}
+
+
+def paid_out(logs, transfers, me):
+    """12-24 meta（P198）：最後に利益を別の番地（受け取り専用の口）へ渡した分。{トークン: 量}。
+    見本：Sei の 0x64982256… は契約に 0.34 ドルしか残らないが、最後に 19,051 WSEI（約 581 ドル）を 0xe24529a5… へ送っている。
+    数えるのは、最後のスワップ・フラッシュローン・清算などの記録より後に自分から出て、受け手がこの取引で何も送らず、記録も出さないものだけ
+    （返済先・プール・貸し手・燃やす番地は入らない）。"""
+    emit = {lg["address"].lower() for lg in logs}
+    senders = {x[2] for x in transfers}
+    last = max([int(lg["logIndex"], 16) for lg in logs if (lg.get("topics") or [""])[0] != T_TRANSFER], default=-1)
+    out = {}
+    for li, tok, frm, to, amt in transfers:
+        if li > last and frm in me and to not in me and to not in emit and to not in senders and int(to, 16) > 0xffff:
+            out[tok] = out.get(tok, 0) + amt
+    return {k: str(v) for k, v in out.items()}
 
 
 # ---------- まとめ ----------
@@ -511,9 +526,9 @@ def self_funded(e):
 
 
 def kept_usd(chain, route, cache):
-    """12-20（要因 2）：清算した側に実際に残ったトークン（受領書の kept）の USD。値段・桁が読めなければ None。"""
+    """12-20（要因 2）：清算した側に実際に残ったトークン（受領書の kept）と、受け取り専用の口へ渡した分（paid）の USD。値段・桁が読めなければ None。"""
     tot = 0.0
-    for tok, amt in list((route.get("kept") or {}).items())[:4]:
+    for tok, amt in list((route.get("kept") or {}).items())[:4] + list((route.get("paid") or {}).items())[:4]:
         px = llama_usd(chain, tok, cache)
         if px is None:
             return None
@@ -796,6 +811,16 @@ def step(state):
             e["kept_usd"] = kept_usd(e["chain"], e["route"], cache)
         except Exception:  # noqa: BLE001
             e["kept_usd"] = None
+    # 12-24 meta（P198）：「残っていない」と数えた古い当たりは、渡した分（paid）を見ていないので受領書を読み直す（1 回 5 件まで、1 件 1 回）
+    for e in [e for e in events if e.get("route") and "paid" not in e["route"] and unrealized(e)][:5]:
+        if time.time() - t0 > STEP_BUDGET_SEC:
+            break
+        try:
+            rc = rpc(e["chain"], "eth_getTransactionReceipt", [e["tx"]])
+            e["route"]["paid"] = cashout(rc, e["route"].get("contract"))["paid"]
+            e["kept_usd"] = kept_usd(e["chain"], e["route"], cache)
+        except Exception:  # noqa: BLE001
+            e["route"].setdefault("paid", {})
     for e in [e for e in events if (e.get("net_usd") or 0) >= 1 and e.get("chain") in BUILDER_PAY_CHAINS and "builder_pay_usd" not in e][:20]:
         if time.time() - t0 > STEP_BUDGET_SEC:
             break

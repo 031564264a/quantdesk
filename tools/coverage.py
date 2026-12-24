@@ -246,11 +246,13 @@ def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
     n7, s7 = sum(b["n_7d"] for b in by_sig.values()), sum(b["seen_n_7d"] for b in by_sig.values())
     out = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "active_units": len(units), "unit_methods": dict(mix.most_common()),
            "liq_share": round(mix["清算"] / max(1, len(units)), 3), "groups": len(groups), "groups_by_kind": dict(kinds.most_common()), "classified_now": new,
-           "events_7d": n7, "events_seen_share": round(s7 / max(1, n7), 3), "events_checked_share": round(known / max(1, n7), 3), "by_sig": by_sig, "candidates": cand[:60], "blind_contracts": unchecked[:60],
+           "events_7d": n7, "events_seen_share": round(s7 / max(1, n7), 3), "events_checked_share": round(known / max(1, n7), 3),
+           # 12-24 meta：調べて閉じた契約（全体の 約 85%）を除いた割合。閉じた相手の件数が増えただけで下がらない
+           "events_open_seen_share": round(s7 / max(1, s7 + n7 - known), 3), "by_sig": by_sig, "candidates": cand[:60], "blind_contracts": unchecked[:60],
            "blind_total": len(blind), "blind_unchecked": len(unchecked), "skim_coverage": skim.get("coverage"), "thin_chains": thin[:20],
            "axes_oldest": [{"last": d, "axis": a} for d, a in axes[:10]], "pick": pick}
     hist = [h for h in jload(data / "coverage_history.json", []) if h["day"] != out["updated"][:10]]
-    hist.append({"day": out["updated"][:10], **{k: out[k] for k in ("active_units", "liq_share", "events_seen_share", "events_checked_share", "blind_total", "blind_unchecked", "skim_coverage")},
+    hist.append({"day": out["updated"][:10], **{k: out[k] for k in ("active_units", "liq_share", "events_seen_share", "events_checked_share", "events_open_seen_share", "blind_total", "blind_unchecked", "skim_coverage")},
                  "methods": len(mix), "roundtrip": kinds["roundtrip"], "unclassified": kinds["まだ"]})
     out["history"] = hist[-30:]
     return out, cache
@@ -258,7 +260,7 @@ def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
 
 def to_md(o):
     L = [f"# 見ている範囲（{o['updated']}）", "", f"- 動いている単位 {o['active_units']} 本の手法：" + "、".join(f"{k} {v}" for k, v in o["unit_methods"].items()),
-         f"- 台帳の上位の契約で 7 日に起きた {o['events_7d']} 件のうち、見ている契約の分は {o['events_seen_share']:.0%}。調べて閉じた契約も足すと {o['events_checked_share']:.0%}。20 回以上あるのに見ていない契約 {o['blind_total']}（うち、まだ調べていない {o['blind_unchecked']}）",
+         f"- 台帳の上位の契約で 7 日に起きた {o['events_7d']} 件のうち、見ている契約の分は {o['events_seen_share']:.0%}。調べて閉じた契約も足すと {o['events_checked_share']:.0%}。閉じた契約を除くと、見ている分は {o['events_open_seen_share']:.0%}。20 回以上あるのに見ていない契約 {o['blind_total']}（うち、まだ調べていない {o['blind_unchecked']}）",
          "- 繰り返しの相手の形：" + "、".join(f"{k} {v}" for k, v in o["groups_by_kind"].items()), "", "## 今回の 3 枠",
          *(f"- {k}：{json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else v}" for k, v in o["pick"].items()), "", "## 取引の中で増えている相手",
          "| チェーン | 呼び先 | 関数 | 形 | 回数 | 送り手 | 1 件の中央値（評価額） | 同じ関数のチェーン | 証拠 |", "|---|---|---|---|---|---|---|---|---|"]
