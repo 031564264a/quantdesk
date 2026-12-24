@@ -49,3 +49,10 @@
 
 ## 読んだ結果（scout-fable-pc 11:46）
 research の単位 132 本（結果に取引なし 74 本）から拾った取引 400 件のうち新しい 55 件（11 チェーン、依頼 scout-fable-pc-20261224-1128-research-*、答え 11 件）。安定通貨・WETH で差し引きがプラスの輪は 0 組。plasma 0xd82743cc…（4 人の送り主、6 件）は 2 つのプールの間の輪で、契約に残るのは 1 回 0.00005〜0.00008 枚（0x6100e367…、18 桁）＝ガス（約 0.000003）より多いが 1 回 1 セント未満、番地は 12-19 から台帳にある＝まねない（小さい）。まねる相手 0。
+
+## 台帳（event_ledger の top 600 行）のうち番地がノートに無いもの（scout-fable-pc 11:50）
+7 日に 3 件以上の清算・競売・償還・harvest は 352 行。番地の頭 10 文字が notes・bots に無いのは 49 行で、全部 beefy_harvest（Beefy の係のまとめ harvest。base・optimism・avalanche・arbitrum は係 1 者）。取り手が複数いる Ethereum の 2 行だけ受領書を読んだ（tools/rpc_quick.py）：
+| チェーン | 送り主 | 呼び出し先 | 取引（ブロック） | 受け取り | ガス | 判定 |
+|---|---|---|---|---|---|---|
+| ethereum | 0x7e79a8173b3f63395d6a59f8ca4af214c29d359b | 0x1fd3a401466c39dc1376ceb9b76397841be2dfa6（0x08ec3e8a、複数の strategy をまとめて harvest） | 0xd007010f6f902e71e6e6fce5ccf6e4d2050c9240d9d5d9a037504558e35b1b45（26402116） | 送り主に +0.000301 WETH | 0.000297 ETH（743 万ガス） | まねない（残り +0.000004 ETH＝ガスと同じ） |
+| ethereum | 0x46565eedb0bb948ae787dd105cce300f736da28e | 0x781388759eacb9892f60d77d9a99c9be2f7f4ada（0x710a9f68） | 0xf93f84bf831a20eecc31ef74a29deccb155a240714940e24c89aa1d4406caf40（26604431） | 送り主・呼び出し先への WETH の受け取りは無し（別口 0x47623c62f281807d615eeb4a2ceee9d97f9d3c49 に +0.000434 WETH と 0.0138 CRV） | 0.000793 ETH（1,237 万ガス） | まねない（ガスのほうが多い。係の仕事） |
