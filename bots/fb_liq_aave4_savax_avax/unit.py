@@ -73,6 +73,8 @@ LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（�
 FWD_CHUNKS = 3            # 60 秒で約 75 ブロック進む（1 ブロック 0.8 秒）。1 回に最大 6,000 ブロックまで追いつく
 BACK_CHUNKS = 20          # 古い側：1 回に最大 20 区間（HEAVY_BUDGET_SEC で切る）。12-23 13:35：4 区間だとサーバーで 10 回に 7.6 万ブロックしか進まず、そろうまで約 15 時間かかる見込みだった
 FWD_START = 2000
+BACK_REST_SEC = 150       # 12-24 paper-judge：古い側が断られたら（枠が無い・時間切れ）この秒数だけ古い側を休む。前は毎回聞き直し、12:43 までの 105 回で errors +52。近い人でも割れるのは数か月先なので急がない
+CHUNK_REGROW = 20         # 続けてこの回数読めたら幅を 2 倍に戻す（前は 1 回の「範囲が広い」で半分になったまま戻らなかった）
 MAX_BORROWERS = 12000     # 毎回読むのは割れそうな人（hot）だけ。全員は少しずつ順に読む
 MC_CHUNK = 100
 SWEEP_CHUNKS = 6           # 1 回に順に読む人数 ÷ MC_CHUNK（12,000 人なら約 10 分で 1 周）
@@ -496,8 +498,11 @@ def scan(state, head, res):
     def shrink(e, where):
         k = rpc_kind(e)
         fail(res, k, where + ":" + str(e)[:120])
+        state["back_ok"] = 0
         if k == "rpc_range":
             state["chunk"] = max(MIN_CHUNK, chunk // 2)
+        elif where == "logs_back":
+            state["back_rest"] = time.time() + BACK_REST_SEC
 
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -513,7 +518,8 @@ def scan(state, head, res):
         fresh += liqs
         state["fwd"] = to + 1
     back_t = time.time()
-    for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
+    heavy = heavy_due(state)          # 休んでいる間も、全員の健全度の読み直しは続ける
+    for _ in range(BACK_CHUNKS if heavy and back_t >= state.get("back_rest", 0) else 0):
         if time.time() - back_t > HEAVY_BUDGET_SEC:
             break
         to = state["back"] - 1
@@ -528,6 +534,10 @@ def scan(state, head, res):
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
+        state["back_ok"] = state.get("back_ok", 0) + 1
+        if chunk < LOG_CHUNK and state["back_ok"] >= CHUNK_REGROW:
+            chunk = state["chunk"] = min(LOG_CHUNK, chunk * 2)
+            state["back_ok"] = 0
     if len(known) > MAX_BORROWERS:
         state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
     return fresh

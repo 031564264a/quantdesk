@@ -128,6 +128,9 @@ NO_ADDR_ERR = re.compile(r"specify an address|missing required field 'address'",
 #  - 413 Payload Too Large：pub_arbitrum_8 は 458 回中 233 回 → 断られた一番小さい大きさを覚える
 BLOCK_ARG = {"eth_getBlockReceipts": 0, "eth_getBlockByNumber": 0, **STATE_READS}
 QUOTA_MIN_AGE = LATEST_ONLY_AGE + 1      # 1 日の枠切れは一時的な遅れではないので、128 ブロックより新しくても覚える
+# 12-24 paper-judge（P204）：「Archive, Debug and Trace requests are not available on your current plan」（chainstack_base、Base で一番枠の大きい毎秒 22 回）。
+# 古いブロックの eth_call 1 回の断りで、最新の eth_call まで 1 時間外れ、paper:base の断りが 0（12:13）→ 142（12:31）に増えていた
+ARCHIVE_PLAN_ERR = re.compile(r"archive|only serves recent blocks", re.I)
 OLD_LOGS_MIN_AGE = 128   # これより新しいブロックの断りは一時的なものとみなし、覚えない
 REFUSE_SEC = 3600
 
@@ -654,6 +657,12 @@ class Router:
         elif age is not None and OLD_LOGS_ERR.search(msg) and age >= (QUOTA_MIN_AGE if ARCHIVE_QUOTA_ERR.search(msg) else OLD_LOGS_MIN_AGE):
             keep_min(p.old_logs, self._age_key(chain, method), age)
 
+    def _keep_age(self, p, chain, method, age):
+        """この提供元が、このメソッドで断った一番新しい古さを 1 時間覚える（_known_refusers が読む）。"""
+        key = self._age_key(chain, method)
+        o = p.old_logs.get(key)
+        p.old_logs[key] = (min(age, o[0]) if o and self.clock() - o[1] <= REFUSE_SEC else age, self.clock())
+
     def _split_logs(self, lane, chain, params, limit, send, depth):
         """eth_getLogs を limit ブロックずつに分けて読み、結果をつなぐ。"""
         q = dict(params[0])
@@ -879,7 +888,10 @@ class Router:
                     note_last_err(p, "plan_limited", err, method, self.clock())
                     # 12-20 meta（P115）：chainstack_base の文面は「Archive, Debug and Trace requests are not available on your current plan」
                     # （method eth_getLogs）。古いブロックの読みだけの断りなので、eth_call など本番 bot の読みまで 1 時間失わないようメソッドだけ外す
-                    if err.get("code") == -32601 or re.search(r"method|does not exist|requires an api key|archive|debug|trace|core evm requests", str(err.get("message", "")), re.I):
+                    if age is not None and age >= OLD_LOGS_MIN_AGE and ARCHIVE_PLAN_ERR.search(str(err.get("message", ""))):
+                        # 12-24 paper-judge（P204）：番号を指定した古いブロックの読みなら、メソッドごとではなく「その古さより前」だけ別へ回す
+                        self._keep_age(p, chain, method, age)
+                    elif err.get("code") == -32601 or re.search(r"method|does not exist|requires an api key|archive|debug|trace|core evm requests", str(err.get("message", "")), re.I):
                         # 12-16 02:20 Opus（P55）：swiftnodes 等の「eth_getLogs requires an API key」はそのメソッドだけ外す
                         # （cx_scroll/ink_liquidator_mirror が毎回この文言で失敗していた。提供元ごと外すと他のメソッドまで失う）
                         p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC   # そのメソッドだけ外す
