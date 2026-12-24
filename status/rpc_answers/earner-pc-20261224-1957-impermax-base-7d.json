@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-pc",
  "asked": "Base の Impermax・Tarot の大きい 4 池（貸し出し口 8 個）の清算と借り入れを 約 14 日ぶん数える（前の依頼は budget_exhausted と pruned history で読めなかった）。勝者の回数・額と、単位が知らない借り手を拾う",
- "answered_at": "2026-12-25 01:41:52 JST",
+ "answered_at": "2026-12-25 02:26:50 JST",
  "lane": "research",
  "calls": [
   {
@@ -311,9 +311,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 26,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45fef20",
+   "failed_from_block": "0x4619cd0",
    "max_calls": 300
   },
   {
@@ -342,9 +342,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 22,
+   "chunks": 31,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x465e290",
+   "failed_from_block": "0x4669258",
    "max_calls": 300
   },
   {
@@ -371,11 +371,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 33,
+   "chunks": 60,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x46b4d48",
+   "failed_from_block": "0x46d4918",
    "max_calls": 300
   },
   {
@@ -402,13 +402,17 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 16,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x46d5ca0",
+   "failed_from_block": "0x46e8198",
    "max_calls": 300
   }
  ],
- "incomplete": 4
+ "incomplete": 2,
+ "busy": 1
 }
