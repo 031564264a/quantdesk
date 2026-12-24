@@ -1,0 +1,1908 @@
+{
+ "id": "earner-fable-20261224-1205-arc-morpho-createmarket",
+ "chain": "arc",
+ "by": "earner-fable-pc",
+ "asked": "Arc の Morpho（0x34cd0407、契約ができたのは 1,205,137〜1,214,407 の間）の CreateMarket を、単位 fb_liq_morpho_arc がさかのぼらない範囲（BACK_FLOOR 30,900,000 より前）で全部読む。単位は 8 市場しか知らず、古い市場とその借り手が抜けていないかの突き合わせ（notes/coverage_axes.md の Morpho の行）",
+ "answered_at": "2026-12-24 13:22:30 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x126308",
+     "toBlock": "0x16f6e7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac",
+      "0xfe1d7da2fbde85b1fee120c88df3e6b55164a2442dab97486d3d4f719a5ff1fb"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d99a8cec7e20000",
+     "blockHash": "0x4c0e65777ebc4aa77df6fececdcfafebdf884970b54c002de4c196b44259f2d2",
+     "blockNumber": "0x127232",
+     "blockTimestamp": "0x6a108430",
+     "transactionHash": "0x41ff7a37a00a1ade0f06ff1b506455bd5a8809f10cf791de41de667aef393afc",
+     "transactionIndex": "0x0",
+     "logIndex": "0x1",
+     "removed": false
+    }
+   ],
+   "chunks": 28,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x141888",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x16f6e8",
+     "toBlock": "0x1b8ac7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 25,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1879a0",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1b8ac8",
+     "toBlock": "0x201ea7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 28,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1d4818",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x201ea8",
+     "toBlock": "0x24b287"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x201ea8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x24b288",
+     "toBlock": "0x294667"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x24b288",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x294668",
+     "toBlock": "0x2dda47"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x294668",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x2dda48",
+     "toBlock": "0x326e27"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x2dda48",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x326e28",
+     "toBlock": "0x370207"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x326e28",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x370208",
+     "toBlock": "0x3b95e7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x370208",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x3b95e8",
+     "toBlock": "0x4029c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x3b95e8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x4029c8",
+     "toBlock": "0x44bda7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x4029c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x44bda8",
+     "toBlock": "0x495187"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x44bda8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x495188",
+     "toBlock": "0x4de567"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x495188",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x4de568",
+     "toBlock": "0x527947"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x4de568",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x527948",
+     "toBlock": "0x570d27"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x527948",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x570d28",
+     "toBlock": "0x5ba107"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x570d28",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x5ba108",
+     "toBlock": "0x6034e7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x5ba108",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x6034e8",
+     "toBlock": "0x64c8c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x6034e8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x64c8c8",
+     "toBlock": "0x695ca7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x64c8c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x695ca8",
+     "toBlock": "0x6df087"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x695ca8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x6df088",
+     "toBlock": "0x728467"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x6df088",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x728468",
+     "toBlock": "0x771847"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x728468",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x771848",
+     "toBlock": "0x7bac27"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x771848",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x7bac28",
+     "toBlock": "0x804007"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7bac28",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x804008",
+     "toBlock": "0x84d3e7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x804008",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x84d3e8",
+     "toBlock": "0x8967c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x84d3e8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x8967c8",
+     "toBlock": "0x8dfba7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x8967c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x8dfba8",
+     "toBlock": "0x928f87"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x8dfba8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x928f88",
+     "toBlock": "0x972367"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x928f88",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x972368",
+     "toBlock": "0x9bb747"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x972368",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x9bb748",
+     "toBlock": "0xa04b27"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x9bb748",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xa04b28",
+     "toBlock": "0xa4df07"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xa04b28",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xa4df08",
+     "toBlock": "0xa972e7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xa4df08",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xa972e8",
+     "toBlock": "0xae06c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xa972e8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xae06c8",
+     "toBlock": "0xb29aa7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xae06c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xb29aa8",
+     "toBlock": "0xb72e87"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xb29aa8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xb72e88",
+     "toBlock": "0xbbc267"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xb72e88",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xbbc268",
+     "toBlock": "0xc05647"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xbbc268",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xc05648",
+     "toBlock": "0xc4ea27"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xc05648",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xc4ea28",
+     "toBlock": "0xc97e07"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xc4ea28",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xc97e08",
+     "toBlock": "0xce11e7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xc97e08",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xce11e8",
+     "toBlock": "0xd2a5c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xce11e8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xd2a5c8",
+     "toBlock": "0xd739a7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xd2a5c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xd739a8",
+     "toBlock": "0xdbcd87"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xd739a8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xdbcd88",
+     "toBlock": "0xe06167"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xdbcd88",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xe06168",
+     "toBlock": "0xe4f547"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xe06168",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xe4f548",
+     "toBlock": "0xe98927"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xe4f548",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xe98928",
+     "toBlock": "0xee1d07"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xe98928",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xee1d08",
+     "toBlock": "0xf2b0e7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xee1d08",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xf2b0e8",
+     "toBlock": "0xf744c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xf2b0e8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xf744c8",
+     "toBlock": "0xfbd8a7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xf744c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0xfbd8a8",
+     "toBlock": "0x1006c87"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xfbd8a8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1006c88",
+     "toBlock": "0x1050067"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1006c88",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1050068",
+     "toBlock": "0x1099447"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1050068",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1099448",
+     "toBlock": "0x10e2827"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1099448",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x10e2828",
+     "toBlock": "0x112bc07"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x10e2828",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x112bc08",
+     "toBlock": "0x1174fe7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x112bc08",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1174fe8",
+     "toBlock": "0x11be3c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1174fe8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x11be3c8",
+     "toBlock": "0x12077a7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x11be3c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x12077a8",
+     "toBlock": "0x1250b87"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x12077a8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1250b88",
+     "toBlock": "0x1299f67"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1250b88",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1299f68",
+     "toBlock": "0x12e3347"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1299f68",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x12e3348",
+     "toBlock": "0x132c727"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x12e3348",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x132c728",
+     "toBlock": "0x1375b07"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x132c728",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1375b08",
+     "toBlock": "0x13beee7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1375b08",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x13beee8",
+     "toBlock": "0x14082c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x13beee8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x14082c8",
+     "toBlock": "0x14516a7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x14082c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x14516a8",
+     "toBlock": "0x149aa87"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x14516a8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x149aa88",
+     "toBlock": "0x14e3e67"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x149aa88",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x14e3e68",
+     "toBlock": "0x152d247"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x14e3e68",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x152d248",
+     "toBlock": "0x1576627"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x152d248",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1576628",
+     "toBlock": "0x15bfa07"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1576628",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x15bfa08",
+     "toBlock": "0x1608de7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x15bfa08",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1608de8",
+     "toBlock": "0x16521c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1608de8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x16521c8",
+     "toBlock": "0x169b5a7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x16521c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x169b5a8",
+     "toBlock": "0x16e4987"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x169b5a8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x16e4988",
+     "toBlock": "0x172dd67"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x16e4988",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x172dd68",
+     "toBlock": "0x1777147"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x172dd68",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1777148",
+     "toBlock": "0x17c0527"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1777148",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x17c0528",
+     "toBlock": "0x1809907"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x17c0528",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1809908",
+     "toBlock": "0x1852ce7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1809908",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1852ce8",
+     "toBlock": "0x189c0c7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1852ce8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x189c0c8",
+     "toBlock": "0x18e54a7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x189c0c8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x18e54a8",
+     "toBlock": "0x192e887"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x18e54a8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x192e888",
+     "toBlock": "0x1977c67"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x192e888",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1977c68",
+     "toBlock": "0x19c1047"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1977c68",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x19c1048",
+     "toBlock": "0x1a0a427"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x19c1048",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1a0a428",
+     "toBlock": "0x1a53807"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1a0a428",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1a53808",
+     "toBlock": "0x1a9cbe7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1a53808",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1a9cbe8",
+     "toBlock": "0x1ae5fc7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1a9cbe8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1ae5fc8",
+     "toBlock": "0x1b2f3a7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1ae5fc8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1b2f3a8",
+     "toBlock": "0x1b78787"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1b2f3a8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1b78788",
+     "toBlock": "0x1bc1b67"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1b78788",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1bc1b68",
+     "toBlock": "0x1c0af47"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1bc1b68",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1c0af48",
+     "toBlock": "0x1c54327"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1c0af48",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1c54328",
+     "toBlock": "0x1c9d707"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1c54328",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1c9d708",
+     "toBlock": "0x1ce6ae7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1c9d708",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1ce6ae8",
+     "toBlock": "0x1d2fec7"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1ce6ae8",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x1d2fec8",
+     "toBlock": "0x1d77f20"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1d2fec8",
+   "max_calls": 300
+  }
+ ],
+ "incomplete": 99
+}
