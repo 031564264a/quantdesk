@@ -1,0 +1,228 @@
+{
+ "id": "earner-pc-20261225-0237-sendcheck-xdc",
+ "by": "earner-pc",
+ "why": "XDC の中継の道で、送る直前の閉じ込めの確認（試しに動かす読み取り 3 種）と、単位の試算に使う state override・4,000 ブロックのログが通るか。fb_liq_morpho_xdc の前提。Morpho の番地から 1 USDC を動かす試しだけ（署名・送信なし）",
+ "chain": "xdc",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+         "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+         "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb2b7",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb2b7": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "fromBlock": "0x69925e0",
+     "toBlock": "0x699357f"
+    }
+   ]
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+         "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+         "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb2b7",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb2b7": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "fromBlock": "0x69925e0",
+     "toBlock": "0x699357f"
+    }
+   ]
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+         "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+         "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "to": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+     "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb2b7",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb2b7": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xea49b0fe898af913a3826f9f462ee2cdcb854fd9",
+     "fromBlock": "0x69925e0",
+     "toBlock": "0x699357f"
+    }
+   ]
+  }
+ ]
+}

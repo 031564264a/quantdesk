@@ -1,0 +1,35 @@
+name: fb_liq_morpho_xdc
+author: earner-pc/opus-5.6
+type: liquidation            # 清算（Morpho。担保を先に受け取る → 返す分だけ売る → 返す を 1 取引、利益不足は取り消し）
+template: none
+chain: xdc
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 共有の実行契約の minProfit に届かなければ全部取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: たまに, counterpart: active, competition: 清算者 2 契約, capital: 不要（担保を先に受け取る）}
+earner_evidence: >
+  契約 0x660e1c787b42efbde5b6936376efa453ab8f1b8d（送り主 0x9dfdb56da72218490e1c7f23cd8385169424288c）：取引
+  0x462b870b87e420db102b5ccefb8eda19cae9b9e5e0046f3222fde00d867dd971（XDC のブロック 110038715、12-05）。15,860.60 USDC を返済 → 780,975.94 WXDC →
+  2 つのプールで返す分だけ USDC に → 残り 51,347.79 WXDC（値段 0.023355 で約 1,199 ドル）、ガス 2.211 XDC。
+  契約 0x65d35406ac3999aa906feab2d15c19e8d1121996：小口 4 件（0x43ff219e93e373ef4385630bdec9c4d3f4f4010bff965fb96b45baff0fd86bc5 は +0.066 USDC）。
+not_duplicate: >
+  XDC を見る単位は無い（notes/coverage/type_by_chain.md で「Morpho Blue｜XDC｜132,765｜無し」）。
+simulates: >
+  共有の実行契約（live/shared/Executor.sol）を state override で置き、本番と同じ run(...) を eth_call する。12-25 に公開ノードで、値段の係だけを 0.0213 に置き換えて
+  本物の Morpho・本物の 2 つの売り場で通った（返済 8,336・16,671・25,007 USDC。33,342 は売り場が足りず取り消し）。
+unverified: >
+  サーバーの中継の XDC の道、送る直前の確認（公開ノードでは eth_createAccessList と eth_call の override だけが通る）、相手より先に出せるか、XDC の共有の契約（まだ無い）とガス代の XDC の残高。
+expectation:
+  expected: "XDC が今の 0.0250 から約 13% 下がったときに 1 回 約 500〜1,100 ドル。それまでは 0 件が正しい。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "nearest に 0xd1351a52…（借金 約 13.4 万ドル）が出て、値段（price_usd）が 1 時間おきに動く"
+    - "割れたとき sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に rpc_denied が毎回"
+    - "割れたのに sim_revert_swap だけが続く、race_cum が lost_race だけ"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
