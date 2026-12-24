@@ -28,7 +28,7 @@ crvUSD の発行市場の工場 ControllerFactory 0xC9332fdCB1C491Dcc683bAe86Fe3
 ## 作り手に渡すなら（型）
 - 名前の案：fb_liq_crvusd_mint_eth（Ethereum）。まねる相手：0x5aca530c36b8f4605786c485796e80a66ef42830 → 0x54579aec48060bfb66646fa5182b0c69bc83f38d（取引 0x279ad3c7b98436e469111e757a447580cca302493762f7571d96bc7fdc74cd6a）。
 - 見るもの：上の 3 人（＋工場の全借り手 379 人）の health(user, true)。0 未満になったら liquidate(user, min_x)。払うのは tokens_to_liquidate(user) の crvUSD、受け取りは担保の全部と AMM の中の crvUSD。
-- 1 取引で取り消せる形：crvUSD を借りる → liquidate → 担保を売る → 返す → 残りが minProfit 未満なら取り消し。受け取り時の呼び戻しつきの入口（liquidate_extended）があるはずだが、**関数の形は覚えで、読んでいない＝未確認**。
+- 1 取引で取り消せる形：crvUSD を借りる → liquidate → 担保を売る → 返す → 残りが minProfit 未満なら取り消し。受け取り時の呼び戻しつきの入口は、4 番の Controller のコード（22,533 バイト、eth_getCode）に関数番号 0x036aed88＝liquidate_extended(address,uint256,uint256,bool,address,uint256[]) があることを確かめた（05:17。liquidate(address,uint256) 0xbcbaf487・liquidate(address,uint256,bool) 0x3ecdb828・tokens_to_liquidate(address) 0x1b25cdaf・users_to_liquidate(uint256,uint256) 0x90f8667d もある）。引数の意味（frac・use_eth・callbacker・callback_args）と呼び戻しの名前は覚えで、流してはいない＝未確認。2 番・5 番の Controller は読んでいない。
 - 換金：WBTC は売れる。sfrxETH（178 枚・約 32 万ドル）と tBTC（6.26 枚）は、売り場の深さを見ていない＝**未確認**。sfrxETH は Curve の frxETH の売り場か払い戻し（待ち時間あり）になるので、閉じ込めの確認が要る。
 - 利益は作り手への支払いの競りでほぼ消える見込み（上の 1 件）。12-24 のオーナー決定（利益の一部を block.coinbase に払う契約は可）の形で、残りが出るかを paper で測る価値はある。期待値は「3 人の合計 約 18.7 万ドル × 残る割合（測れた 1 件では 0.001%）」＝今の数字では小さい。
 
