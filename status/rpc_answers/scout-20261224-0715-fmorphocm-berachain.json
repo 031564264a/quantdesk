@@ -3,7 +3,7 @@
  "chain": "berachain",
  "by": "scout-fable-api",
  "asked": "Berachain の Morpho の CreateMarket を全期間（単位 fb_liq_morpho_bera の市場との突き合わせ。中継の research レーンが空き無しで直接は読めなかった）",
- "answered_at": "2026-12-24 14:36:18 JST",
+ "answered_at": "2026-12-24 15:46:26 JST",
  "lane": "research",
  "calls": [
   {
@@ -234,11 +234,14 @@
      "toBlock": "0xc65d3f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xb71b00",
+   "failed_from_block": "0xb77ca8",
    "max_calls": 300
   },
   {
@@ -255,9 +258,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 56,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xc65d40",
+   "failed_from_block": "0xcaa300",
    "max_calls": 300
   },
   {
@@ -272,12 +275,11 @@
      "toBlock": "0xe4e1bf"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
+   "result": [],
+   "chunks": 60,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xd59f80",
-   "max_calls": 300
+   "partial_to_block": "0xda335f",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -310,12 +312,11 @@
      "toBlock": "0x103663f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 34,
+   "result": [],
+   "chunks": 60,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xf6bc10",
-   "max_calls": 300
+   "partial_to_block": "0xf8b7df",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -350,9 +351,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 34,
+   "chunks": 58,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1154090",
+   "failed_from_block": "0x1171550",
    "max_calls": 300
   },
   {
@@ -369,9 +370,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 40,
+   "chunks": 42,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x124f800",
+   "failed_from_block": "0x1251f10",
    "max_calls": 300
   },
   {
@@ -388,9 +389,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 54,
+   "chunks": 55,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1354bb0",
+   "failed_from_block": "0x1355f38",
    "max_calls": 300
   },
   {
@@ -407,9 +408,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 33,
+   "chunks": 35,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x142f3c8",
+   "failed_from_block": "0x1431ad8",
    "max_calls": 300
   },
   {
@@ -499,9 +500,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 33,
+   "chunks": 34,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x18f3f08",
+   "failed_from_block": "0x18f5290",
    "max_calls": 300
   },
   {
@@ -580,5 +581,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 15
+ "incomplete": 12,
+ "busy": 1
 }

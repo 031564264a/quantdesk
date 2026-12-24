@@ -3,7 +3,7 @@
  "chain": "arc",
  "by": "earner-fable-pc",
  "asked": "Arc の Morpho（0x34cd0407、契約ができたのは 1,205,137〜1,214,407 の間）の CreateMarket を、単位 fb_liq_morpho_arc がさかのぼらない範囲（BACK_FLOOR 30,900,000 より前）で全部読む。単位は 8 市場しか知らず、古い市場とその借り手が抜けていないかの突き合わせ（notes/coverage_axes.md の Morpho の行）",
- "answered_at": "2026-12-24 14:29:44 JST",
+ "answered_at": "2026-12-24 15:40:51 JST",
  "lane": "research",
  "calls": [
   {
@@ -88,12 +88,11 @@
      "toBlock": "0x24b287"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x201ea8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x21e7af",
+   "note": "範囲が広すぎるので 30 回（117000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -107,12 +106,11 @@
      "toBlock": "0x294667"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x24b288",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x2677a7",
+   "note": "範囲が広すぎるので 30 回（116000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -126,12 +124,11 @@
      "toBlock": "0x2dda47"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x294668",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x2b0f6f",
+   "note": "範囲が広すぎるので 30 回（117000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -500,12 +497,11 @@
      "toBlock": "0x8967c7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x84d3e8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x86fe97",
+   "note": "範囲が広すぎるので 30 回（142000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -519,12 +515,11 @@
      "toBlock": "0x8dfba7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x8967c8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x8b771f",
+   "note": "範囲が広すぎるので 30 回（135000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -538,12 +533,11 @@
      "toBlock": "0x928f87"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x8dfba8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x8fefa7",
+   "note": "範囲が広すぎるので 30 回（128000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -559,10 +553,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x928f88",
-   "max_calls": 300
+   "chunks": 24,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x944cd8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -578,10 +572,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x972368",
-   "max_calls": 300
+   "chunks": 27,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x991b50",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -597,10 +591,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x9bb748",
-   "max_calls": 300
+   "chunks": 12,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x9c8a38",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1895,5 +1889,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 90
+ "incomplete": 84
 }

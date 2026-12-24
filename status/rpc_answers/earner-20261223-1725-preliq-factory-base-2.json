@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-24 14:31:28 JST",
+ "answered_at": "2026-12-24 15:42:27 JST",
  "lane": "research",
  "calls": [
   {
@@ -18,12 +18,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 12,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2e568ca",
-   "max_calls": 30
+   "partial_to_block": "0x2e5f569",
+   "note": "範囲が広すぎるので 30 回（73000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -81,12 +80,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x2e96c22",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -100,11 +96,30 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 49042002 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [
+    {
+     "address": "0x8cd16b62e170ee0ba83d80e1f80e6085367e2aef",
+     "topics": [
+      "0xc36ddf254f2ae7c3a2c82dc525fed9a804cdaf8102b19b3caa5aeda5afcca382",
+      "0x000000000000000000000000d252690655fbd5371ef2768ef424a9503e7d3e61"
+     ],
+     "data": "0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d312434191836000000000000000000000000000000000000000000000000080c92ed51ba000000000000000000000000000000000000000000000000000002c68af0bb14000000000000000000000000000000000000000000000000000006f05b59d3b200000000000000000000000000000000000000000000000000000e92596fd62900000000000000000000000000000000000000000000000000000e92596fd6290000000000000000000000000000663becd10dae6c4a3dcd89f1d76c1174199639b9",
+     "blockHash": "0x2081d976aa04c434664684fdf299c1b1c6c6d005f11907923528d51432bcf855",
+     "blockNumber": "0x2eb8862",
+     "blockTimestamp": "0x6a616da7",
+     "transactionHash": "0x023d2c4792c41546b115da5bfcc286ce2c79b83f8fc122ccaa42e7a2a44ab372",
+     "transactionIndex": "0x52",
+     "logIndex": "0x133",
+     "removed": false
+    }
+   ],
+   "chunks": 19,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2eaf2c2",
+   "failed_from_block": "0x2ec5252",
    "max_calls": 300
   },
   {
@@ -366,12 +381,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3004f82",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -385,11 +397,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 50457102, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x301d622",
+   "failed_from_block": "0x301e9aa",
    "max_calls": 300
   },
   {
@@ -404,12 +419,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3035cc2",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -423,11 +435,25 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=base_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a2a6cd-4467-742e-9ad1-606e3559d6aa",
+     "help_url": "https://blockvectra.com/go/state_window?chain=base_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=base_mainnet"
+     }
+    }
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 13,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x304e362",
+   "failed_from_block": "0x305cdc2",
    "max_calls": 300
   },
   {
@@ -442,11 +468,25 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=base_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a2a6cd-4c86-75de-99b5-8b7ab162cfae",
+     "help_url": "https://blockvectra.com/go/state_window?chain=base_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=base_mainnet"
+     }
+    }
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3066a02",
+   "failed_from_block": "0x306df32",
    "max_calls": 300
   },
   {
@@ -461,11 +501,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x307f0a2",
+   "failed_from_block": "0x308042a",
    "max_calls": 300
   },
   {
@@ -482,9 +525,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 19,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3097742",
+   "failed_from_block": "0x30aea5a",
    "max_calls": 300
   },
   {
@@ -501,9 +544,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x30afde2",
+   "failed_from_block": "0x30b24f2",
    "max_calls": 300
   },
   {
@@ -2445,5 +2488,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 126
+ "incomplete": 117,
+ "busy": 1
 }
