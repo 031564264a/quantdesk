@@ -1,6 +1,6 @@
 """fb_svr_morpho_base：Base の Chainlink SVR の競り（値段の更新＋清算の権利の競売）で、うちの試算が落札額を超えられたかを記録する paper の単位。
 
-なぜ（12-24 の測定、notes/2026-12-24-1330-why-no-profit-svr.md）：Base の Morpho の清算の利益の 96%（14 日・約 7.0 万ドル）は、この競りの中で取られている。
+なぜ（12-24 の測定、notes/2026-12-24-1205-why-no-profit-svr.md）：Base の Morpho の清算の利益の 96%（14 日・約 7.0 万ドル）は、この競りの中で取られている。
   本番の bot（liq_morpho_base）は競りの外にいるので、そこには絶対に届かない。参加には元手（保証金）と新しい契約が要るので、先に「勝てたか」を測る。
 まねた相手（落札者。受け口は Atlas 0x583dcFef0D240DC80753F0F0B26513feE27D9B77、関数 0x4317ca01）：
   solver 0x11e89279bc…（0x692faf29ca6bcc3cb9cd97903d3f016218e9510132982936ccf6787c4cb878a9、入札 3.84 ETH）、
