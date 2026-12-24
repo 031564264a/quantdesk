@@ -46,3 +46,13 @@
 - 7 日前〜1 日前の間に、担保が 4,654 万枚 → 6,000 万枚、借金が 5,011 万 → 6,470 万 USDC に増えている（大口が足した）。
 - Hub の USDC（資産番号 0）：getAddedAssets 124,889,085・getAssetTotalOwed 68,663,604・getAssetLiquidity 56,295,967。
 - **判定を更新：syrupUSDC の入口は「作らない」**（利息では割れない向き・受け取りを同じ取引で売る場が無い見込み。値段の係が syrupUSDC を下げた時だけの一度きり）。借り手の依頼（-1311-arc-aave4-syrup-borrowers）の答えは人数の確認にだけ使う。値動きの入口 0xb843bdc3… は保留のまま。
+
+## 13:18 追記：換金の確かめ（Arc の Uniswap v3 型の工場 0xf0db7b58379503491d857db50ac9ece64c653918＝fb_liq_morpho_arc と同じ。getPool と balanceOf、公開ノード、13:17 JST）
+| 組 | プール（手数料） | 中身 | 売れるか |
+|---|---|---|---|
+| cirBTC 0x171a4217b86a807a64eb94757db6849fb4bdbaa0 / USDC | 0x82916bee18fcef517b26c72d7cb5f13694e1db41（0.01%） | 133.83 cirBTC・4,218,274 USDC | 売れる（厚い） |
+| WETH 0x128cc466b61f542da60c70e3aa11c10e19b84edb / USDC | 0xcc1437ed1200316193ab09db22e501d7e5907632（1%）・0x964cff2c…（0.3%）・0xe17939b0…（0.05%） | 0.066 WETH・1.44 USDC／0.0009 WETH／0 | 売れない（この工場では空） |
+| EURC 0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1 / USDC | 0x6fd5f2fb831940dcd61a98c5b3acb7d8c6f3bfc1（0.05%） | 1,474 EURC・420 USDC | 数百ドルまで |
+| syrupUSDC / USDC | 無し（4 つの手数料とも） | — | 売れない |
+- 調査の表にある Uniswap の番地 0x1f98431c… は Arc では何も返さない（工場ではない）。ほかの DEX（Aero など）は見ていない（未確認）。
+- 値動きの入口 0xb843bdc3… で単位を作るなら、担保が cirBTC の借り手だけが「同じ取引で USDC に戻る」形。WETH 担保・EURC 担保は別の売り場が見つかるまで外す。
