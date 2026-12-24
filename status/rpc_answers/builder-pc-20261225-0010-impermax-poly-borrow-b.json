@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 04:21:21 JST",
+ "answered_at": "2026-12-25 04:36:30 JST",
  "lane": "research",
  "calls": [
   {
@@ -1103,12 +1103,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 23,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x4277618",
-   "max_calls": 30
+   "partial_to_block": "0x427e377",
+   "note": "範囲が広すぎるので 30 回（123000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1331,11 +1330,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 13,
+   "chunks": 22,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x4469ea8",
+   "failed_from_block": "0x4471ba8",
    "max_calls": 30
   },
   {
@@ -1691,11 +1690,250 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 6,
+   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "result_so_far": [
+    {
+     "address": "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000a274df000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050c42aa0000000000000000000000000000000000000000000000000000000005aee11f0000000000000000000000000000000000000000000000000000000018687acd",
+     "blockNumber": "0x478ad17",
+     "transactionHash": "0x9ee40fb1e796b8c86d8fd13a7441f79ededa659da9a0c621b7cd826cc1517126",
+     "transactionIndex": "0x2e",
+     "blockHash": "0x1f70bb96f015607a776c34cf51c7a15cdfc985716da475168f2c120ccc2ceb14",
+     "blockTimestamp": "0x689815ab",
+     "logIndex": "0x123",
+     "removed": false
+    },
+    {
+     "address": "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000225ea032969654e9e000000000000000000000000000000000000000000000010fbed23d94b7ab2d400000000000000000000000000000000000000000000000ed60320afe215643600000000000000000000000000000000000000000000007908981bb66c592d94",
+     "blockNumber": "0x478ad20",
+     "transactionHash": "0x6ceac0bcd57d900e5985f208957cf82e5659f6bbad8651ed57f0af3499b1327e",
+     "transactionIndex": "0x50",
+     "blockHash": "0x4cd99a265ff771215d6df185304953a7c2e325e00fd1dcd2142a3279ad500fe7",
+     "blockTimestamp": "0x689815bf",
+     "logIndex": "0x1e2",
+     "removed": false
+    },
+    {
+     "address": "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000096ef490000000000000000000000000000000000000000000000000000000005aee11f000000000000000000000000000000000000000000000000000000000517f1d60000000000000000000000000000000000000000000000000000000017d18b84",
+     "blockNumber": "0x478ad20",
+     "transactionHash": "0x6ceac0bcd57d900e5985f208957cf82e5659f6bbad8651ed57f0af3499b1327e",
+     "transactionIndex": "0x50",
+     "blockHash": "0x4cd99a265ff771215d6df185304953a7c2e325e00fd1dcd2142a3279ad500fe7",
+     "blockTimestamp": "0x689815bf",
+     "logIndex": "0x1ea",
+     "removed": false
+    },
+    {
+     "address": "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000008d21a57f5bde0f5d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ed6040bc302e231aa00000000000000000000000000000000000000000000000f6349d272e1a8ab0600000000000000000000000000000000000000000000007995e5602a20044921",
+     "blockNumber": "0x478ad32",
+     "transactionHash": "0xe322ea34360da21d2b763f61187a450ad62a61d094cf6db41763c078099ade77",
+     "transactionIndex": "0x2f",
+     "blockHash": "0x66027150205dc5a316d7eee03000347478c80fc27bc5dae8025390bead3bca0a",
+     "blockTimestamp": "0x689815e5",
+     "logIndex": "0x11a",
+     "removed": false
+    },
+    {
+     "address": "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e8480000000000000000000000000000000000000000000000000000000000517f1d60000000000000000000000000000000000000000000000000000000004f96d560000000000000000000000000000000000000000000000000000000017b30704",
+     "blockNumber": "0x478ad3a",
+     "transactionHash": "0xb750e8d0191b2fe2f1c136a2f9b67f3e542698a820fcd8b5c4894756663c10d3",
+     "transactionIndex": "0x20",
+     "blockHash": "0x1d765fe9a36af78ebb4cb135c14f6e0a891878c4e09e1f9e0a91e9126e4b920b",
+     "blockTimestamp": "0x689815f5",
+     "logIndex": "0xd1",
+     "removed": false
+    },
+    {
+     "address": "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000d67703813fba868f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f634bbc4d46ae176d00000000000000000000000000000000000000000000001039f9a6fa6e2702fb00000000000000000000000000000000000000000000007a6ca2695dda24c8e3",
+     "blockNumber": "0x478ad56",
+     "transactionHash": "0x40d6ec0df12a07142b908cecc75f19978882a30cbbec27d1f5d5590957d5961f",
+     "transactionIndex": "0x36",
+     "blockHash": "0x8204509211d917b723bc4a2131169c16c9e34b9fa54fba93c99ae37624149203",
+     "blockTimestamp": "0x68981631",
+     "logIndex": "0x15c",
+     "removed": false
+    },
+    {
+     "address": "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002dc6c00000000000000000000000000000000000000000000000000000000004f96d560000000000000000000000000000000000000000000000000000000004cba6960000000000000000000000000000000000000000000000000000000017854045",
+     "blockNumber": "0x478ad63",
+     "transactionHash": "0xd1a28e403f28c0a2d382ef9a9297314022cb909fc613b7d2721d87c1b9824a3c",
+     "transactionIndex": "0x33",
+     "blockHash": "0xe04ba220a12bf067c52d3324bd2088a35de39ae32bba1de668a86e13f654ad6f",
+     "blockTimestamp": "0x6898164d",
+     "logIndex": "0x126",
+     "removed": false
+    },
+    {
+     "address": "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000141c13a27f6df7481000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001039fbbcc2dda56c8a0000000000000000000000000000000000000000000000117c0f5570808abc0a00000000000000000000000000000000000000000000007baec5bd4b7837b325",
+     "blockNumber": "0x478ad7b",
+     "transactionHash": "0xd445449430e7475976808b71a3337ce1e40bd197ec346848a4b8bae45b458421",
+     "transactionIndex": "0x3c",
+     "blockHash": "0x6b219b8fa8754d594b158a18b22151d51ccbbdc69897986d341b60b84ddc8ae7",
+     "blockTimestamp": "0x6898167f",
+     "logIndex": "0x13a",
+     "removed": false
+    },
+    {
+     "address": "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004c4b400000000000000000000000000000000000000000000000000000000004cba69600000000000000000000000000000000000000000000000000000000047f5b56000000000000000000000000000000000000000000000000000000001738f506",
+     "blockNumber": "0x478ad96",
+     "transactionHash": "0x9c7dee0d8d44bd1c6e3120498267aac5a6cae587a96acb71a9c8adfa7b31e64a",
+     "transactionIndex": "0x38",
+     "blockHash": "0xd4f0461466c5314a3a9fb5d0735087d8142770babbe3295e4e918f4a5cf4c9b3",
+     "blockTimestamp": "0x689816b9",
+     "logIndex": "0x1b6",
+     "removed": false
+    },
+    {
+     "address": "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000afc35883c11f974b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000117d916982273dc1f40000000000000000000000000000000000000000000000122d81c0d4e32e883e00000000000000000000000000000000000000000000007c69611fa46e75168b",
+     "blockNumber": "0x478cdb0",
+     "transactionHash": "0x44b9878154c8c228f3821bfda6394192ed4f67bb08f0210b573684c15840173c",
+     "transactionIndex": "0x6a",
+     "blockHash": "0x06fe159aa991a9a56bd7b3069023bee97cde41f74450c7814cd15fe50e8aa318",
+     "blockTimestamp": "0x68985af1",
+     "logIndex": "0x277",
+     "removed": false
+    },
+    {
+     "address": "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002c812600000000000000000000000000000000000000000000000000000000047f5b81000000000000000000000000000000000000000000000000000000000452da5b00000000000000000000000000000000000000000000000000000000170c74c1",
+     "blockNumber": "0x478cdc3",
+     "transactionHash": "0x0b58dd330ee558c3e619af9b1f1c05c802e091c3784a45fbc4c21129588306c4",
+     "transactionIndex": "0x50",
+     "blockHash": "0xd5eeaa866a09b43f221ec5b1ace52624bca168832a0e31605226a60518b80ec3",
+     "blockTimestamp": "0x68985b19",
+     "logIndex": "0x20d",
+     "removed": false
+    },
+    {
+     "address": "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000054618d7f57c87ba700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000122d8333131a899bd700000000000000000000000000000000000000000000001281fa5a91ce4ffcfd00000000000000000000000000000000000000000000007cbde22d247a77b06e",
+     "blockNumber": "0x478cdcf",
+     "transactionHash": "0x7a3f4017b0bd550839fd8356bc076afffb748a272caaf5821acb0ea97c8b2c00",
+     "transactionIndex": "0x3e",
+     "blockHash": "0x21b920c7af2752c8a42afe9a644529f13a266edacede42d4893e988f02ebdff8",
+     "blockTimestamp": "0x68985b31",
+     "logIndex": "0x1c0",
+     "removed": false
+    },
+    {
+     "address": "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000020204d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000452da7900000000000000000000000000000000000000000000000000000000047302ff00000000000000000000000000000000000000000000000000000000172c9deb",
+     "blockNumber": "0x478e58c",
+     "transactionHash": "0x73f1b8edf351357ba40dc192c71f8276d296b0848d2aca76e130f81ab5bf4add",
+     "transactionIndex": "0x33",
+     "blockHash": "0x96b6b97c974f48a579145eefc96ac55083e09ee0020640aacab603fe358f6e11",
+     "blockTimestamp": "0x68988da3",
+     "logIndex": "0x354",
+     "removed": false
+    },
+    {
+     "address": "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333",
+      "0x000000000000000000000000cb6586874cc04b01cc4fdb777de502cea7b3d6c1",
+      "0x00000000000000000000000069767394c72240275a7a6cced1f1a7960aa06333"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000079e66031fee4c40b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000012832440dc5f47ad14000000000000000000000000000000000000000000000012fd29d5e368ecabaf00000000000000000000000000000000000000000000007d3fbf989967634820",
+     "blockNumber": "0x478e58c",
+     "transactionHash": "0x73f1b8edf351357ba40dc192c71f8276d296b0848d2aca76e130f81ab5bf4add",
+     "transactionIndex": "0x33",
+     "blockHash": "0x96b6b97c974f48a579145eefc96ac55083e09ee0020640aacab603fe358f6e11",
+     "blockTimestamp": "0x68988da3",
+     "logIndex": "0x35a",
+     "removed": false
+    }
+   ],
+   "chunks": 15,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x47897a0",
+   "failed_from_block": "0x47914a0",
    "max_calls": 30
   },
   {
@@ -2076,9 +2314,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 5000,
    "failed_from_block": "0x48af2d8",
    "max_calls": 300
@@ -2106,12 +2344,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 4000,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x48f4c20",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -2136,9 +2374,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4940710",
    "max_calls": 300
@@ -2430,9 +2668,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 4000,
    "failed_from_block": "0x4bd3220",
    "max_calls": 30
@@ -2493,9 +2731,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4c63aa0",
    "max_calls": 300
@@ -2523,9 +2761,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4cace80",
    "max_calls": 300
@@ -2751,9 +2989,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4ead9a0",
    "max_calls": 300
@@ -2781,9 +3019,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4ef6d80",
    "max_calls": 300
@@ -2877,9 +3115,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 4000,
    "failed_from_block": "0x4fd38c0",
    "max_calls": 30
@@ -2907,9 +3145,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 4000,
    "failed_from_block": "0x501cca0",
    "max_calls": 30
@@ -3135,9 +3373,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x521ef30",
    "max_calls": 300
@@ -3165,9 +3403,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5268310",
    "max_calls": 300
@@ -3195,9 +3433,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x52b16f0",
    "max_calls": 300
@@ -3225,9 +3463,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x52f83c0",
    "max_calls": 300
@@ -3255,9 +3493,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x53417a0",
    "max_calls": 300
@@ -3285,9 +3523,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x538ab80",
    "max_calls": 300
@@ -3315,9 +3553,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x53d3f60",
    "max_calls": 300
@@ -3345,9 +3583,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x541d340",
    "max_calls": 300
@@ -3375,9 +3613,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5466720",
    "max_calls": 300
@@ -3405,9 +3643,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x54afb00",
    "max_calls": 300
@@ -3435,9 +3673,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x54f8ee0",
    "max_calls": 300
@@ -3465,9 +3703,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x55422c0",
    "max_calls": 300
@@ -3495,9 +3733,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x558b6a0",
    "max_calls": 300
@@ -3525,9 +3763,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x55d4a80",
    "max_calls": 300
@@ -3555,9 +3793,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x561de60",
    "max_calls": 300
@@ -3585,9 +3823,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5667240",
    "max_calls": 300
@@ -3615,9 +3853,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x56b0620",
    "max_calls": 300
@@ -3645,9 +3883,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x56f9a00",
    "max_calls": 300
@@ -3675,9 +3913,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5742de0",
    "max_calls": 300
@@ -3705,9 +3943,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x578c1c0",
    "max_calls": 300
@@ -3735,9 +3973,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x57d55a0",
    "max_calls": 300
@@ -3765,9 +4003,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x581e980",
    "max_calls": 300
@@ -3795,9 +4033,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5867d60",
    "max_calls": 300
@@ -3825,9 +4063,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x58b1140",
    "max_calls": 300
@@ -3855,9 +4093,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x58fa520",
    "max_calls": 300
@@ -3885,9 +4123,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5943900",
    "max_calls": 300
@@ -3915,9 +4153,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x598cce0",
    "max_calls": 300
@@ -3945,9 +4183,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x59d60c0",
    "max_calls": 300
@@ -3975,9 +4213,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5a1f4a0",
    "max_calls": 300
@@ -4005,9 +4243,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5a68880",
    "max_calls": 300
@@ -4035,9 +4273,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5ab1c60",
    "max_calls": 300
@@ -4065,9 +4303,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5afb040",
    "max_calls": 300
@@ -4095,9 +4333,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5b44420",
    "max_calls": 300
@@ -4125,9 +4363,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5b8d800",
    "max_calls": 300
@@ -4155,9 +4393,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5bd6be0",
    "max_calls": 300
@@ -4185,9 +4423,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5c1ffc0",
    "max_calls": 300
@@ -4215,9 +4453,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5c693a0",
    "max_calls": 300
@@ -4245,9 +4483,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5cb2780",
    "max_calls": 300
@@ -4275,9 +4513,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5cfbb60",
    "max_calls": 300
@@ -4305,9 +4543,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5d44f40",
    "max_calls": 300
@@ -4335,9 +4573,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5d8e320",
    "max_calls": 300
@@ -4365,9 +4603,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5dd7700",
    "max_calls": 300
@@ -4395,9 +4633,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5e20ae0",
    "max_calls": 300
@@ -4425,9 +4663,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5e69ec0",
    "max_calls": 300
@@ -4455,9 +4693,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5eb32a0",
    "max_calls": 300
@@ -4485,13 +4723,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5efc680",
    "max_calls": 300
   }
  ],
- "incomplete": 59
+ "relay_down": 58,
+ "incomplete": 58
 }
