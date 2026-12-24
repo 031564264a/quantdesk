@@ -1,4 +1,4 @@
-# research の単位の新しい取引 44 件を受領書で読んだ（2026-12-25 01:15 JST、scout-fable-pc）
+# research の単位の新しい取引 44 件を受領書で読んだ（2026-12-25 01:13 JST、scout-fable-pc）
 
 tools/scout_batch_research.py：research の単位 132 本（結果に取引なし 80 本）、拾った取引 352 件、まだノートに無い 44 件・13 チェーン。tools/scout_batch_quickrcpt.py（公開ノード）で 43 件読めた（unichain 0x683125b3… は not_found）。依頼のファイルは読んだので消した。
 
@@ -68,3 +68,7 @@ tools/scout_batch_research.py：research の単位 132 本（結果に取引な�
 ## unichain 1
   読めない {'tx': '0x683125b3a02a468a7dc686dc11df5dc3633ff425c317b0aa9cba85b7d02c269a', 'error': 'not_found'}
 ```
+
+## 追記（01:17）：0xbe3c34fb…（ethereum、ブロック 26,701,074）の中身
+受領書の出入りを全部読んだ：Aave v3（Ethereum 本体）の清算。借り手 0x54a6c26d… の借金 USDT 12,910 を返し（変動の借金トークン 0x6df1c1e3… が同じ枚数消える）、aWETH 8.587 が消えて WETH 8.505 が清算者へ（0.082 は Aave の金庫 0x464c71f6…）。WETH 8.248 → cbBTC → WBTC → crvUSD → USDT 13,430 で返し、残り USDT 510 で WETH 0.322 を買い戻す。契約 0xb1e4c92c… に残ったのは **WETH 0.579（ほどいて ETH）＋USDT 12.65**、ガス 0.00294 ETH。ブロックの作り手への払いは受領書では見えない（未確認）。
+判定：Yearn の競売も取っている既知の速い相手（earners/ethereum-0xb1e4c92c）。Aave v3 Ethereum の清算は同じブロックの取り合い＝新しい候補ではない。
