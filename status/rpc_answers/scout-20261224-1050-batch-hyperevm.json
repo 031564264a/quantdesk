@@ -3,12 +3,15 @@
  "chain": "hyperevm",
  "by": "scout",
  "asked": "まとめ仕分け：まだ依頼していない証拠の取引の受領書の要約（tools/scout_batch_gather.py）",
- "answered_at": "2026-12-24 12:31:48 JST",
+ "answered_at": "2026-12-24 13:14:31 JST",
  "lane": "research",
  "txs": [
   {
    "tx": "0xd0f0a64fc9319e21dd98f1a69c4c5d1ba8ac970470b9b93dd2988ee8efdd677b",
-   "error": "RemoteDisconnected: Remote end closed connection without response"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   }
   },
   {
    "tx": "0x4f80cb9d314a50352ca2f9b16b7061be43272ec3813dfa731c9526e64ee0e6be",
@@ -35,11 +38,17 @@
   },
   {
    "tx": "0xe97934528af1ab121e2c09bc816e76744732901e1f0613450d5efc2cd7b6e323",
-   "error": "RemoteDisconnected: Remote end closed connection without response"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   }
   },
   {
    "tx": "0x0563932c24f63dd9ac45b7d5b375985d01302316115e60caaedfd77b92354316",
-   "error": "RemoteDisconnected: Remote end closed connection without response"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   }
   },
   {
    "tx": "0x9ec626b96128bcb216f7357663c32571a9cbd750d91223f70b2ecc4361f2b3e2",
@@ -135,15 +144,40 @@
   },
   {
    "tx": "0xb255bda49b8b3913f4ee07389bc97747de96caa49676bbc0cb22f521455295b8",
-   "error": "RemoteDisconnected: Remote end closed connection without response"
+   "block": 54152585,
+   "status": 1,
+   "from": "0xd60b07fb653c3ebdec76c6b04b7e6c6f206bbeea",
+   "to": "0xafbe3a3c9970a38d6ec6eb3da77bf76baaff5d93",
+   "selector": "0x00560000",
+   "value_wei": "54152585",
+   "gas_used": 159972,
+   "gas_cost_wei": "416958528285960",
+   "n_logs": 4,
+   "erc20_net": {
+    "0xaad2e0b0ff0a4124f2d8e5bb9f0809a79b389bc0": {
+     "0x5555555555555555555555555555555555555555": "-9831862357811590423",
+     "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb": "648428592"
+    },
+    "0xafbe3a3c9970a38d6ec6eb3da77bf76baaff5d93": {
+     "0x5555555555555555555555555555555555555555": "9831862357811590423",
+     "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb": "-648428592"
+    }
+   },
+   "wrap_net": {}
   },
   {
    "tx": "0x0b6fde910eefff47a620449492dba788daa0d4ec54c9317b59b29be09e292459",
-   "error": "RemoteDisconnected: Remote end closed connection without response"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   }
   },
   {
    "tx": "0x594ba01ff0d534ae05f2782c9e8c9b0eeaa2d77a5e07d247473450ca9b57fa8c",
-   "error": "RemoteDisconnected: Remote end closed connection without response"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   }
   },
   {
    "tx": "0x9d7dd971fb85f83d22569af9580013b63ec803f573b612491826a0a5aa0756b0",
@@ -192,6 +226,5 @@
    "wrap_net": {}
   }
  ],
- "relay_down": 6,
- "incomplete": 6
+ "busy": 5
 }
