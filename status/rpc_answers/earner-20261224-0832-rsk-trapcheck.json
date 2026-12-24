@@ -1,0 +1,188 @@
+{
+ "id": "earner-20261224-0832-rsk-trapcheck",
+ "chain": "rsk",
+ "by": "earner-pc",
+ "asked": "Rootstock で、送る直前の閉じ込めの確認に使う読み取り（debug_traceCall・eth_createAccessList・eth_call の state override）が中継なら通るか（fb_arb_moc_rsk。公開ノードでは全部だめ）。3 つ目は override が効けば 0x2a を返す",
+ "answered_at": "2026-12-24 09:03:18 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x542fda317318ebf1d3deaf76e0b632741a7e677d",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "error": {
+    "code": -32601,
+    "message": "method not found"
+   },
+   "ms": 1221.9
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x542fda317318ebf1d3deaf76e0b632741a7e677d",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 2731.3
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x00000000000000000000000000000000000fb0e1",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb0e1": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "State override is not allowed"
+   },
+   "ms": 1249.3
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x542fda317318ebf1d3deaf76e0b632741a7e677d",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "error": {
+    "code": -32601,
+    "message": "method not found"
+   },
+   "ms": 1368.3
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x542fda317318ebf1d3deaf76e0b632741a7e677d",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 2727.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x00000000000000000000000000000000000fb0e1",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb0e1": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "State override is not allowed"
+   },
+   "ms": 885.8
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x542fda317318ebf1d3deaf76e0b632741a7e677d",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "error": {
+    "code": -32601,
+    "message": "method not found"
+   },
+   "ms": 1323.8
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x542fda317318ebf1d3deaf76e0b632741a7e677d",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32601,
+    "message": "method not found"
+   },
+   "ms": 2697.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x00000000000000000000000000000000000fb0e1",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb0e1": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "State override is not allowed"
+   },
+   "ms": 1017.6
+  }
+ ],
+ "busy": 2
+}
