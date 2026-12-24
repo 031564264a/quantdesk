@@ -1,0 +1,39 @@
+name: fb_liq_layerbank_robinhood
+author: builder-fable-pc/fable-5.2
+type: liquidation            # 清算（Aave v3 の形。借りる → 清算 → 売る → 返す を 1 取引、利益不足は取り消し）
+template: none
+chain: robinhood
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。live/ は付けていない
+guarantor: atomic_revert     # 試算している取引の形（共有の実行契約の minProfit に届かなければ全部取り消し）。本番の設定はまだ無い
+labels: {type: 清算, continuity: たまに, counterpart: 未発生, competition: この Pool ではまだ 0 人, capital: フラッシュ}
+earner_evidence: >
+  行き先の Pool（LayerBank、Robinhood Chain、0x433e21dc2bf027910b1635653c2eb630bc7dad43）の LiquidationCall はまだ 0 件（scout-pc の依頼 scout-pc-20261224-1650-layerbank-robinhood・…-1707-…-2 の答え：
+  12-05 ごろの約 40 万ブロックでチェーン全体 0 件、直近 20,000 ブロックも 0 件）。earner.md の 0b「勝っている bot を別のチェーンへ」で、同じ Aave v3 型の勝者をまねた：
+  (1) HyperEVM の HyperLend の清算 0x7a0ea1f770eef7e6e4d1233a76db16f797c872b5（証拠 0xf1ee11ded1ed937542b1b79e2bdb27682b5c7d8b65c5c53a7255804ebc4febd3。Morpho のフラッシュ → liquidationCall → Uniswap v3 型で売る。notes/earners/hyperevm-0x7a0ea1f7.md）。
+  (2) HyperEVM の HypurrFi の清算 0x680f9ff92cb601d8cfd840d0ccff5d28e492fab7（証拠 0x4aff41055f261ed28760c0a571f90c1869d773ece11b650c58474256ec2ea2c1：695.45 USDT0 を返済 → 残り 39.57 USDT0）。
+  (3) 同じチェーンで清算が取られている印：Morpho Blue（Robinhood）の清算者 0x7e7e5a5643123e8f343dc5bf7faba990769a9f67（証拠 0x54d2358f668e1b4247804df878f0dfe3ab50517274a2909feb9b0e281388cddb、+23.22 ドル）。
+not_duplicate: >
+  この Pool（0x433e21dc…ad43）を見る単位は無い（notes/coverage/type_by_chain.md で「LayerBank｜Robinhood Chain｜無し」）。fb_morpho_hold_robinhood は Morpho Blue（別の契約・止まっている）。
+simulates: >
+  共有の実行契約（live/shared/Executor.sol）を state override で置き、本番と同じ run(...)（Morpho のフラッシュ → liquidationCall → Uniswap v3 で担保を売る → 返す → 残りを WETH に替える）を eth_call する。
+  本物のチェーンでの試しはしていない（この PC の公開ノードが証明書の誤りで Robinhood Chain を読めない）。偽の Pool・Morpho・プールでの通しは tests/test_fb_liq_layerbank_robinhood.py（anvil）。
+unverified: >
+  依頼 builder-fable-pc-20261225-0215-layerbank-robinhood の答え待ち：WETH 0x0bd7d308… がラップした native か、Morpho の USDG・WETH の残高、Pool のフラッシュが止まっていること（設定の 63 ビット目は 0 と読めた）、
+  Uniswap v3 の工場 0x1f7d7550… のプールと深さ、株に見える担保 5 つの名前と売り場、借り手の一覧、Pool の始まりのブロック。中継（paper/robinhood）でのログの幅。
+  本番には、送る係（live/ai_live.py）の CASH・NATIVE_CG に robinhood を足すことが要る（この単位は触っていない）。
+expectation:
+  expected: "ほぼ 0（月に 0〜数ドル。分からない）。この Pool の清算はまだ 0 件。借金は USDG 約 42.8 万ドル・WETH 約 226 枚で、ETH が大きく動いた日だけ割れる。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "reserves が 8、accounts_known が増え、hot・nearest・debt_total_usd（約 78 万）が出る"
+    - "割れた人が出たとき sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_range・rpc_denied が毎回"
+    - "割れた人が居るのに sim_revert_route（売り場が無い）か、理由 91（借り先が無い）だけが続く"
+    - "race_cum が lost_race だけ（＝速さで負けている）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
