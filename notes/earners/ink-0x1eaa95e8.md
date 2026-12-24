@@ -1,7 +1,7 @@
-# ink 0x1eaa95e81c890110d6c37fbcf94caafa03782d28（scout: u_scout_tx_earners、2026-12-23 21:34 JST 更新）
+# ink 0x1eaa95e81c890110d6c37fbcf94caafa03782d28（scout: ds_scout_forensics_ink_soneium、2026-12-24 21:07 JST 更新）
 
-- 手口：selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x112908dac86e20e7241b0927479ea3bf935d1fa0）
-- 直近24時間：15 回、推定利益 465.56 ドル、平均ガス代 0.0009 ドル
+- 手口：DEX Swap 送信者（V2/V3 Swap ログ→receipt の Transfer を 1 tx ずつ分解。送信者の ERC20 正味×DefiLlama 実価格 − 実測ガス。送付ネイティブは未計上。top_tokens 0xa8ddb5cd96b5222afe198316e9a57caa642850d5,0xe343167631d89b6ffc58b88d6b7fb0228795491d）（呼び出し先 0x112908dac86e20e7241b0927479ea3bf935d1fa0）
+- 直近24時間：288.96 回、推定利益 4.2192 ドル、平均ガス代 0.066754 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x2ea65d0ca634211cb01be82c3a97df9b0d1182229d9384198b3c84f2dab2ab94, 0xc1b6e309819c3598b4874b4f6cfb6aaac159c1669279f0273373c8c0c5c88ce1, 0x7b148048a63f51f08d5ee6e83f93f2a4b785cebd5a1fdbef4f035e4ed5b16ded, 0x932972646a7b66ffbd87c273717c53cc06889ebd3844a4f7aca09b5bbe8f50d8, 0xcea621d1cedba45f014ec216c49a5abd75a0ded176607717adf0e8537389a609
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x64ba16b4f31e2524663030bb25374eb6c65d5f9c535699c1f13fcade8b482d38
+- 出典：scout 単位 ds_scout_forensics_ink_soneium の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
