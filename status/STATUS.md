@@ -1,4 +1,4 @@
-# STATUS（12-25 00:04 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 00:07 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 7677・試算プラス 0・送信 3・着地 0
+- liq_flash_l2：候補 7679・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 50021・試算プラス 0・送信 0・着地 0
 
@@ -26,16 +26,16 @@
 - morpho_base：点数 5.762・24h 7 件・純益 89.75 ドル・清算者 6・遅い割合 0.29
 
 ## 機会カード（cards.json）
-- blocked 5, covered 8, needs_template 29, ready 11
+- blocked 7, covered 8, needs_template 29, ready 9
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-25 00:03 fable skip liq_aave_fork:aave_auto_gnosis_0xfb9b49
-- card 12-25 00:04 fable claimed liq_aave_fork:aave_auto_sei_0x4a4d9a
-- card 12-25 00:04 fable skip liq_aave_fork:aave_auto_sei_0x4a4d9a
+- card 12-25 00:06 fable skip liq_aave_fork:aave_auto_metis_0x65dec6
+- card 12-25 00:07 fable claimed liq_aave_fork:aave_auto_sonic_0xedc3cf
+- card 12-25 00:07 fable skip liq_aave_fork:aave_auto_sonic_0xedc3cf
 - codex 12-24 04:47  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-24 05:18  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P213 共有の実行契約を直して審査し直しても、もう置いたチェーンでは古い版が使われ続ける（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 13894
+- 渡したページ 70 / notes の全ページ 13898
