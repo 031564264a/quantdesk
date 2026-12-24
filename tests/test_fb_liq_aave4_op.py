@@ -174,6 +174,12 @@ class FakeChain:
                 me = decode(["address"], arg)[0] == self.user
                 d = self.debt.get(0, 0) * 10 ** 20 * 10 ** 27 if me else 0
                 return n(0, 75 * E18 // 100, self.hf if me else 2 ** 256 - 1, 0, d, 1, 1)
+            if s == u.S_LIQ_CONFIG:
+                return n(124 * E18 // 100, 9 * E18 // 10, 9000)
+            if s == u.S_BONUS:
+                return n(11000)
+            if s == u.S_ALL_DEBT:
+                return n(self.debt.get(decode(["uint256"], arg)[0], 0))
             i, who = decode(["uint256", "address"], arg)
             me = who == self.user
             if s == u.S_STATUS:
@@ -549,7 +555,9 @@ def test_evm_unit_reads_and_simulates_the_mock_market(pt, monkeypatch):
     acc = u.read_accounts([pt["alice"], pt["carol"], A(0x1234)])
     assert acc[pt["alice"]] == (pytest.approx(4000), 0.95) and acc[pt["carol"]][1] == 1.05 and acc[A(0x1234)] is None
     rv = []
-    pair, best, usd = u.best_of(st, pt["alice"], "latest", time.time() + 60, rv)
+    _, got = u.best_of(st, pt["alice"], "latest", time.time() + 60, rv)
+    best = max(got, key=lambda g: g["usd"])
+    pair, usd = best["pair"], best["usd"]
     assert pair[:2] == (2, 0) and best["src"] == 0 and abs(usd - 400) < 0.01
     gas, how = u.gas_of(best["data"])
     assert how == "estimate" and 200_000 < gas < 1_500_000
