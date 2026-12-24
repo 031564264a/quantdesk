@@ -495,7 +495,9 @@ def parse_logs(logs):
 # 12-20 オーナー指示「全ての bot が同じブロックに届くように」：本番の単位は新しいブロックごとに動く（runner の fast）。
 # さかのぼり（古い借り手を増やす）は急がないので BACK_EVERY_SEC に 1 回だけにし、毎ブロックの回を短くする（前は毎回 4 秒前後）
 BACK_EVERY_SEC = 30
-DEBT_EVERY_SEC = 30       # 見えている借金を数える間隔（まとめ読み 1 回ずつ）
+DEBT_EVERY_SEC = 30       # 見えている借金を数える間隔
+# 12-25 06:50：1 回に 1 組（15 人）だけだったので、読み残しが UNREAD_MAX を超えてさかのぼりが止まっていた（5 時間で 99 万ブロック、残り 1,163 万＝58 時間の見込み）
+DEBT_BATCHES, DEBT_BUDGET_SEC = 12, 6.0
 
 
 def back_due(state):
@@ -574,34 +576,49 @@ def shortfalls(state):
 
 def note_debts(state, res, now):
     """見えている借金の合計（ドル。最後に利息を足した時の値）を少しずつ数える。市場全体の借金と比べて、知らない借り手がどれだけ居るかを見るため。
-    DEBT_EVERY_SEC に 1 回、まとめ読み 1 回ぶんの人数だけ。まだ読んでいない人が先、そのあとは 1 周ずつ。試算の後に呼び、失敗しても回を止めない。"""
+    DEBT_EVERY_SEC に 1 回。まだ読んでいない人が居る間は DEBT_BATCHES 組まで続けて読み（DEBT_BUDGET_SEC で切る）、居なければ 1 組だけ読んで 1 周ずつ。
+    試算の後に呼び、失敗しても回を止めない（読めた組の分は残る）。"""
     debt, known, ms = state.setdefault("debt", {}), state.get("borrowers", {}), list(state["markets"])
     if now - state.get("debt_t", 0) >= DEBT_EVERY_SEC and ms:
         state["debt_t"] = now
         for b in [b for b in debt if b not in known]:
             debt.pop(b)
         n = max(1, MC_CHUNK // len(ms) - 1)
-        todo = [b for b in known if b not in debt][:n]
-        if not todo and debt:
-            ks, at = list(debt), state.get("debt_at", 0) % len(debt)
-            todo = ks[at:at + n]
-            state["debt_at"] = at + len(todo)
+        start = time.time()
         try:
-            got = multicall([(state["oracle"], S_PRICE + addr_word(m)) for m in ms] + [(m, S_DEBT + addr_word(b)) for b in todo for m in ms])
-            px = [int.from_bytes(r[:32], "big") if ok and len(r) >= 32 else 0 for ok, r in got[:len(ms)]]
-            for i, b in enumerate(todo):
-                rows = got[(i + 1) * len(ms):(i + 2) * len(ms)]
-                if rows and all(ok and len(r) >= 32 for ok, r in rows):
-                    debt[b] = round(sum(usd(int.from_bytes(r[:32], "big"), p) for (_ok, r), p in zip(rows, px)), 2)
-                    # 借金の合計が最小の返済に届かない人は清算の対象にならない。見張りから外して毎回の読み取りを減らす（また借りれば新しい側のログで戻る）
-                    if min(px) > 0 and debt[b] < MIN_REPAY_USD and known[b] < state.get("fwd", 0) - KEEP_BLOCKS:
-                        known.pop(b)
-                        debt.pop(b)
-                        state["small_dropped"] = state.get("small_dropped", 0) + 1
+            for i in range(DEBT_BATCHES):
+                todo = [b for b in known if b not in debt][:n]
+                if i and (not todo or time.time() - start > DEBT_BUDGET_SEC):
+                    break
+                if not todo and debt:
+                    ks, at = list(debt), state.get("debt_at", 0) % len(debt)
+                    todo = ks[at:at + n]
+                    state["debt_at"] = at + len(todo)
+                if not read_debts(state, ms, todo):      # 1 人も読めなければ、同じ人を聞き直し続けない
+                    break
         except Exception as e:  # noqa: BLE001
             res["debt_error"] = str(e)[:120]
     res["small_dropped"] = state.get("small_dropped", 0)
+    res["debts_unread"] = sum(1 for b in known if b not in debt)
     res["debts_known"], res["debt_total_usd"] = len(debt), round(sum(debt.values()), 2)
+
+
+def read_debts(state, ms, todo):
+    """todo の人の借金を 1 回のまとめ読みで読み、state に入れる。→ 読めた人数"""
+    debt, known, done = state["debt"], state["borrowers"], 0
+    got = multicall([(state["oracle"], S_PRICE + addr_word(m)) for m in ms] + [(m, S_DEBT + addr_word(b)) for b in todo for m in ms])
+    px = [int.from_bytes(r[:32], "big") if ok and len(r) >= 32 else 0 for ok, r in got[:len(ms)]]
+    for i, b in enumerate(todo):
+        rows = got[(i + 1) * len(ms):(i + 2) * len(ms)]
+        if rows and all(ok and len(r) >= 32 for ok, r in rows):
+            done += 1
+            debt[b] = round(sum(usd(int.from_bytes(r[:32], "big"), p) for (_ok, r), p in zip(rows, px)), 2)
+            # 借金の合計が最小の返済に届かない人は清算の対象にならない。見張りから外して毎回の読み取りを減らす（また借りれば新しい側のログで戻る）
+            if min(px) > 0 and debt[b] < MIN_REPAY_USD and known[b] < state.get("fwd", 0) - KEEP_BLOCKS:
+                known.pop(b)
+                debt.pop(b)
+                state["small_dropped"] = state.get("small_dropped", 0) + 1
+    return done
 
 
 def positions_of(state, borrower):

@@ -841,3 +841,60 @@ def test_find_routes_prefers_deep_pools(monkeypatch):
         return fake_multicall(calls)
     monkeypatch.setattr(u, "multicall", no_balance)
     assert u.find_routes(coll, u.USDC) == [[[first_pool, 0, u.WETH], [thin1, 0, u.USDC]], [[first_pool, 0, u.WETH], [thin2, 0, u.USDC]]]
+
+
+def _debt_state(n_known, n_markets=9):
+    ms = [A(0x500 + i) for i in range(n_markets)]
+    return {"markets": {m: {} for m in ms}, "oracle": A(0x77), "borrowers": {A(0x10000 + i): 10 for i in range(n_known)}, "fwd": 1_000_000}
+
+
+def _debt_chain(monkeypatch, state, debt_raw, ok=True):
+    """借りている額を返すだけの偽のまとめ読み。asked に 1 組ごとの人数を残す。"""
+    asked, n = [], len(state["markets"])
+
+    def multicall(calls):
+        asked.append(len(calls) // n - 1)
+        out = []
+        for _to, data in calls:
+            if bytes(data)[:4] == u.S_PRICE:
+                out.append((True, (10 ** 18).to_bytes(32, "big")))
+            else:
+                out.append((ok, debt_raw.to_bytes(32, "big") if ok else b""))
+        return out
+    monkeypatch.setattr(u, "multicall", multicall)
+    return asked
+
+
+def test_note_debts_reads_backlog_in_batches(monkeypatch):
+    """12-25：読み残しが多い間は 1 回に DEBT_BATCHES 組まで続けて読む（前は 1 組＝15 人だけで、さかのぼりが UNREAD_MAX で止まっていた）。"""
+    st, now = _debt_state(700), time.time()
+    asked = _debt_chain(monkeypatch, st, 10 ** 20)
+    n = u.MC_CHUNK // 9 - 1
+    res = {}
+    u.note_debts(st, res, now)
+    assert asked == [n] * u.DEBT_BATCHES and res["debts_known"] == n * u.DEBT_BATCHES and res["debts_unread"] == 700 - n * u.DEBT_BATCHES
+    u.note_debts(st, res, now + 1)                                    # DEBT_EVERY_SEC より前は読まない
+    assert len(asked) == u.DEBT_BATCHES
+    for i in range(1, 6):
+        u.note_debts(st, res, now + 1000 * i)
+    assert res["debts_unread"] == 0 and res["debts_known"] == 700
+    asked.clear()
+    u.note_debts(st, res, now + 9000)                                 # 読み残しが無ければ 1 組だけ（1 周ずつ）
+    assert asked == [n]
+
+
+def test_note_debts_drops_small_and_stops(monkeypatch):
+    st = _debt_state(40)
+    asked = _debt_chain(monkeypatch, st, 0)                            # 借金 0 の人は一覧から外れる
+    res = {}
+    u.note_debts(st, res, time.time())
+    assert res["small_dropped"] == 40 and not st["borrowers"] and res["debts_unread"] == 0 and len(asked) == 3
+    st = _debt_state(40)
+    asked = _debt_chain(monkeypatch, st, 0, ok=False)                  # 1 人も読めなければ、その回は繰り返さない・誰も外さない
+    u.note_debts(st, res, time.time())
+    assert len(asked) == 1 and len(st["borrowers"]) == 40
+    st = _debt_state(700)
+    asked = _debt_chain(monkeypatch, st, 10 ** 20)
+    monkeypatch.setattr(u, "DEBT_BUDGET_SEC", -1.0)                    # 時間切れなら 1 組で終わる
+    u.note_debts(st, res, time.time())
+    assert len(asked) == 1
