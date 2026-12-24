@@ -4,7 +4,7 @@
 出どころは DefiLlama の公開の一覧（本家とフォーク）。金額は借入の残高（無ければ預かり）で、**推定の目安**。「単位」は bots/ の名前に型の語とチェーンの語が両方あるかの粗い突き合わせ。
 「見た」＝単位は無いが、type_by_chain_skip.md に理由を書いた行（取り直さない。理由が古くなったら読み直す）。
 稼ぎ手は「単位 無し」の行を、金額の大きい順に 1 行ずつ埋める（同じプロトコルの別のチェーンは同じ unit.py の設定を変えるだけで足りることが多い）。
-合計 377 行、うち単位が無くまだ見ていないのは **0 行**（見て作らないと決めた・保留は 89 行）。
+合計 377 行、うち単位が無くまだ見ていないのは **0 行**（見て作らないと決めた・保留は 86 行）。
 
 ## Aave v3 型の清算（76 行）
 
@@ -156,7 +156,7 @@
 | Segment Finance | Binance | 291,204 | ds_thin_backrun_bsc_multi、ds_xvenue_split_multichain、fb_liq_euler_multi |
 | Capyfi | LaChain Network | 223,752 | 見た（12-25 保留） |
 | Mendi Finance | Linea | 198,865 | fb_liq_mendi_linea |
-| FilDA | Elastos | 181,564 | 見た（12-25 単位あり） |
+| FilDA | Elastos | 181,564 | fb_liq_comp2_filda_esc |
 | Aurigami | Aurora | 170,179 | fb_liq_comp2_old_aurora |
 | JetFuel Finance | Binance | 154,422（預かり） | ds_thin_backrun_bsc_multi、ds_xvenue_split_multichain、fb_liq_euler_multi |
 | ZebraDAO | Base | 143,042 | fb_liq_comp2_base_fd68、ds_xvenue_split_multichain、fb_auction_comet_multi |
@@ -190,7 +190,7 @@
 | Torches | Kucoin | 16,326 | 見た（12-24 借金 2,615 ドル） |
 | Minterest | Mantle | 15,915 | 見た（12-24 全 8 市場で） |
 | Aquarius Loan | Arbitrum | 15,456（預かり） | fb_liq_comp2_old_arb、fb_liq_comp2_small_arb、ds_xvenue_split_multichain |
-| WanLend | Wanchain | 14,976 | 見た（12-25 単位あり） |
+| WanLend | Wanchain | 14,976 | fb_liq_comp2_wanlend_wan |
 | Demeter | Binance | 14,928 | ds_thin_backrun_bsc_multi、ds_xvenue_split_multichain、fb_liq_euler_multi |
 | WePiggy | Optimism | 13,687 | ds_xvenue_split_multichain、fb_auction_comet_multi |
 | WePiggy | Oasis | 13,292 | 見た（12-24 担保の割合が全部 0） |
@@ -218,7 +218,7 @@
 | Agora | Metis | 5,080（預かり） | 見た（12-24 作らない） |
 | Segment Finance | Op_Bnb | 4,926 | 見た（12-24 全 5 市場が値段なし） |
 | WePiggy | Ethereum | 4,632 | fb_liq_comp2_eth_de2a、ds_xvenue_split_multichain、fb_auction_comet_multi |
-| FilDA | Bittorrent | 4,382 | 見た（12-25 単位あり） |
+| FilDA | Bittorrent | 4,382 | fb_liq_comp2_filda_btt |
 | Lodestar V1 | Arbitrum | 4,364 | fb_liq_comp2_old_arb、fb_liq_comp2_small_arb、ds_xvenue_split_multichain |
 | MetaLend | Ronin | 3,503 | 見た（12-24 借金 2 ドル・担保の割） |
 | Qubit | Klaytn | 3,025（預かり） | 見た（12-24 2022 年の攻撃の後で） |
