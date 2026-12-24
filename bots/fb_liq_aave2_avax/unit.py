@@ -264,6 +264,7 @@ SWEEP_CHUNKS = 4          # 重い回に順に読む人数 ÷ MC_CHUNK
 UNREAD_MAX = 1200         # まだ口座を読んでいない人がこれより多い間は、さかのぼりを待つ
 HOT_HF = 1.10             # これより低い人を毎回読む
 HOT_N = 450
+HOT_OFTEN_USD = 20.0      # 12-24（P179）：借入がこれ未満の hot は、重い回（20 秒に 1 回）だけ読む
 CHUNK_UP_OK = 40          # 続けて 40 回読めたら、縮んだ幅を倍に戻す
 MC_CHUNK = 150
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
@@ -791,6 +792,12 @@ def unhealthy(state, res):
         state["sweep_at"] = at + len(more)
         todo += more
     hot = sorted((b for b, v in seen.items() if v and v[1] < HOT_HF * 1e18), key=lambda b: (v_debt_small(state, seen[b]), seen[b][1]))[:HOT_N]
+    n_hot = len(hot)
+    if not state.get("heavy", True):
+        # 12-24（P179）：重くない回は、借入が HOT_OFTEN_USD 以上の人だけ。17:01 の成績表で hot は 411 人（ほかの 3 単位は 50 ドル以上だけで 67 人）、
+        # 1 回 14.8 秒かかっていた。小口（1 回の上乗せは 0.5 ドルまで）は重い回（20 秒に 1 回）に読む。もう割れている人は小口でも毎回
+        often = HOT_OFTEN_USD * (state.get("unit") or 1)
+        hot = [b for b in hot if seen[b][0] >= often or seen[b][1] < 10 ** 18]      # 重い回で割れていた小口は、次の回に試すので残す
     bs = list(dict.fromkeys(hot + todo))
     seen.update(read_accounts(bs))
     if len(known) > PRUNE_OVER:      # 人が増えたら、返し終わった人を外す（また借りれば新しい側のログで戻る）
@@ -799,7 +806,7 @@ def unhealthy(state, res):
             seen.pop(b)
     live = [v for v in seen.values() if v]
     unit = state.get("unit") or 1
-    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live) / unit),
+    res.update({"hot": n_hot, "hot_read": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live) / unit),
                 "heavy": state.get("heavy", True)})
     return sorted(((b, seen[b][0], seen[b][1]) for b in bs if seen.get(b) and 0 < seen[b][1] < 10 ** 18), key=lambda x: -x[1])
 
