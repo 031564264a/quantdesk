@@ -1,0 +1,19 @@
+name: fb_liq_aave3_soneium
+author: tbc-1/opus-5.6
+type: liquidation            # Aave v3 型の清算。借りる → 返済して担保を受け取る → 売る → 返す → 利益を換金できるお金に換える、を 1 取引
+template: none
+chain: soneium
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: 値下がりの日, counterpart: active, competition: 未確認, capital: フラッシュ}
+earner_evidence: >
+  0xf256e935…（12-05 に 6 件。notes/ledger/soneium-0xdd3d7a7d.md）。証拠 0x75b4d3696fa4a239457769187b3f9ac06ff35c6689e55e085da90efdfdd92c59
+expectation:
+  expected: "1 回 0.1〜数ドル × 値下がりの日に 0〜数回（売り場の片側が 約 750〜3,700 ドルと浅い）"
+  good_signs: ["accounts_known が増え、nearest が出る", "清算が出た日に sim_positive_step が 1 以上"]
+  bad_signs: ["errors が毎回", "sim_revert_swap・sim_revert_route だけ", "race_cum が lost_race だけ"]
+  waiting_for: "WETH の値下がり（最後は 2026-12-05）"

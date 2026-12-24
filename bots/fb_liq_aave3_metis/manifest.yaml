@@ -1,0 +1,19 @@
+name: fb_liq_aave3_metis
+author: tbc-1/opus-5.6
+type: liquidation            # Aave v3 型の清算。借りる → 返済して担保を受け取る → 売る → 返す → 利益を換金できるお金に換える、を 1 取引
+template: none
+chain: metis
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: 値下がりの日, counterpart: active, competition: 未確認, capital: フラッシュ}
+earner_evidence: >
+  0x083cfa7fd187be983ce5d519fe7ae78357779998（Metis で 211 件）。証拠 0x6e9f9558ab112e008e162c4d0985fcdc16d991ec3a7c64d818fa839894346722
+expectation:
+  expected: "利息だけで割れる見込みの 1 件（0xca1f6d7d…、借金 11,907 ドル、金利が 21.62% のままなら 2027-03-27 ごろ）。割増の上限 約 298 ドル。ほかは 1 件 約 4 ドル"
+  good_signs: ["accounts_known が増え、nearest が出る", "清算が出た日に sim_positive_step が 1 以上"]
+  bad_signs: ["errors が毎回", "sim_revert_swap・sim_revert_route だけ", "race_cum が lost_race だけ"]
+  waiting_for: "安定通貨どうしの建玉が利息で割れる日、WETH・METIS の値下がり"

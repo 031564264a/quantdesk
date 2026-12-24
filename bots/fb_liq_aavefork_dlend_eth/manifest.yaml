@@ -1,0 +1,19 @@
+name: fb_liq_aavefork_dlend_eth
+author: tbc-1/opus-5.6
+type: liquidation            # Aave v3 型の清算。借りる → 返済して担保を受け取る → 売る → 返す → 利益を換金できるお金に換える、を 1 取引
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: 値下がりの日, counterpart: active, competition: 未確認, capital: フラッシュ}
+earner_evidence: >
+  この市場では未確認。型の元は bots/fb_liq_dlend_frax（同じ dLEND の Fraxtal 版）と Plasma の 0x7002fdf794c1657e70d7a0b7455c80b4882b6f1c。証拠 0xc346670e5371c25e3eee3a3d27ef3f19d6d5acb90b3f616bba0eb7bfe0c64dc9
+expectation:
+  expected: "借入の合計が 1,568 ドルで、全員が割れても割増の合計は 約 90 ドル。年に数回あるかどうか"
+  good_signs: ["accounts_known が増え、nearest が出る", "清算が出た日に sim_positive_step が 1 以上"]
+  bad_signs: ["errors が毎回", "sim_revert_swap・sim_revert_route だけ", "race_cum が lost_race だけ"]
+  waiting_for: "ETH の大きな値下がり"

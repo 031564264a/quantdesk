@@ -1,0 +1,19 @@
+name: fb_liq_aavefork_zona_robinhood
+author: tbc-1/opus-5.6
+type: liquidation            # Aave v3 型の清算。借りる → 返済して担保を受け取る → 売る → 返す → 利益を換金できるお金に換える、を 1 取引
+template: none
+chain: robinhood
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: 値下がりの日, counterpart: active, competition: 未確認, capital: フラッシュ}
+earner_evidence: >
+  この市場の清算は 0 件。同じチェーンの Kaskad の 0x75cbb7b191307f869f54479897d87b3a7c20bb0f。証拠 0x2a95815617cdf8a366b8d903946c26d53d7ccc2dce5223f2e0b23617edac8ae2
+expectation:
+  expected: "まだ 1 度も清算が無い。1 回 数十ドルが上限、年に数回あるかどうか"
+  good_signs: ["accounts_known が増え、nearest が出る", "清算が出た日に sim_positive_step が 1 以上"]
+  bad_signs: ["errors が毎回", "sim_revert_swap・sim_revert_route だけ", "race_cum が lost_race だけ"]
+  waiting_for: "利息での割れ、担保の値下がり"
