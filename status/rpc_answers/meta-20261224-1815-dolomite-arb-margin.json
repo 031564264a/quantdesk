@@ -1,0 +1,28 @@
+{
+ "id": "meta-20261224-1815-dolomite-arb-margin",
+ "chain": "arbitrum",
+ "by": "meta",
+ "asked": "Arbitrum の Dolomite が割れる線（getMarginRatio）。fb_liq_dolomite_arb の EACH_RATIO 1.25 が安全側かを確かめる（P209）",
+ "answered_at": "2026-12-24 18:18:27 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x1ff662f7",
+   "ms": 159.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6bd780e7fdf01d77e4d475c821f1e7ae05409072",
+     "data": "0x4f3c1542"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000214e8348c4f0000",
+   "ms": 5299.1
+  }
+ ]
+}
