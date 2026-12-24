@@ -130,7 +130,35 @@ def fresh_head(now):
         if age <= HEAD_MAX_AGE_SEC:
             break
         time.sleep(0.5)
+    if age > HEAD_MAX_AGE_SEC and head:
+        head, age = seek_head(head, now - age, now)
     return head, age
+
+
+BLOCK_SEC = 0.30          # 12-24 に測った 1 ブロックの秒数（10 万ブロックで 0.3016、20 日で 0.302）
+SEEK_PROBES, SEEK_OK_SEC = 10, 60
+
+
+def seek_head(n0, ts0, now):
+    """遅れた先頭（n0・時刻 ts0）から本当の先頭を探す。→ (head, 時刻の差)。
+    12-24：中継の monad は eth_blockNumber と "latest" に遅れたノードの値（127.5M、20 日前）を返し続けることがある（research レーンで 20 回中 20 回、
+    成績表では回の半分が rpc_lag）。同じ時に、番号を名指しした eth_getBlockByNumber は新しいブロックを返した（12 回中 12 回）。
+    そこで、経過秒 ÷ 1 ブロックの秒数で先を見積もり、実在したブロックの時刻で寄せていく。無い番号（null）なら手前へ戻る。"""
+    lo, lo_ts, hi, f = n0, ts0, None, 1.0
+    for _ in range(SEEK_PROBES):
+        if now - lo_ts <= SEEK_OK_SEC:
+            break
+        n = lo + max(1, int((now - lo_ts) / BLOCK_SEC * f))
+        if hi is not None and n >= hi:
+            n = lo + (hi - lo) * 3 // 4
+        if n <= lo:
+            break
+        b = rpc("eth_getBlockByNumber", [hex(n), False]) or {}
+        if b.get("timestamp"):
+            lo, lo_ts = n, int(b["timestamp"], 16)
+        else:
+            hi, f = n, f * 0.97          # 行き過ぎた：次からは少し手前を狙う（残りが毎回 約 3% に縮む）
+    return lo, abs(now - lo_ts)
 
 
 def multicall(calls):

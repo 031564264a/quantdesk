@@ -229,6 +229,32 @@ def test_open_borrower_is_counted_once_without_profit(monkeypatch):
     assert r["positive"] == 0 and r["est_net_usd"] == 0.0
 
 
+def test_stale_head_is_replaced_by_a_probed_block(monkeypatch):
+    """eth_blockNumber が遅れた値を返し続けるときは、番号を名指ししたブロックの時刻で本当の先頭へ寄せて、その回を捨てない。"""
+    c = chain(monkeypatch)
+    now, old, lagged = time.time(), c.rpc, 1_000_000
+    real = lagged + int(1_775_563 / 0.302)                                 # 本当の 1 ブロックの秒数は見積もり（0.30）と少し違う
+    c.head = real
+
+    def rpc(method, params, timeout=20):
+        if method == "eth_blockNumber":
+            c.calls.append(method)
+            return hex(lagged)
+        if method == "eth_getBlockByNumber":
+            c.calls.append(method)
+            n = lagged if params[0] == "latest" else int(params[0], 16)
+            return None if n > real else {"number": hex(n), "timestamp": hex(int(now - (real - n) * 0.302))}
+        return old(method, params, timeout)
+    monkeypatch.setattr(u, "rpc", rpc)
+    head, age = u.fresh_head(now)
+    assert real - 250 <= head <= real and age <= u.SEEK_OK_SEC + 2
+    r = u.step({})
+    assert "rpc_lag" not in r["fail_kind"] and "eth_call" in c.calls and int(u.PIN["block"], 16) >= real - 250
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: hex(lagged) if m == "eth_blockNumber" else
+                        ({"timestamp": hex(int(now - 1_775_563))} if int(p[0], 16) == lagged else None))
+    assert u.fresh_head(now)[1] > u.HEAD_MAX_AGE_SEC                         # 新しいブロックがどこにも無ければ、今までどおり遅れと数える
+
+
 def test_lagging_node_is_not_read(monkeypatch):
     c = chain(monkeypatch)
     c.age = 1_775_563                                 # 中継の先の遅れたノード（先頭が 20 日前）
