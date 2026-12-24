@@ -1686,6 +1686,24 @@ def rss_mb():
         return None
 
 
+def mem_detail() -> dict:
+    """メモリの内訳。py_blocks（Python が今持っている部品の数）と used_mb が増えるなら溜め込み、free_mb だけが増えるなら
+    「返ったのに OS へ戻っていない」分（glibc の置き場）。glibc の mallinfo2 が無い所では Python の分だけ。"""
+    out = {"py_blocks": sys.getallocatedblocks()}
+    try:
+        import ctypes
+
+        class Info(ctypes.Structure):
+            _fields_ = [(k, ctypes.c_size_t) for k in ("arena", "ordblks", "smblks", "hblks", "hblkhd", "usmblks", "fsmblks", "uordblks", "fordblks", "keepcost")]
+        f = ctypes.CDLL(None).mallinfo2
+        f.restype = Info
+        i = f()
+        out.update(used_mb=round((i.uordblks + i.hblkhd) / 1e6, 1), free_mb=round(i.fordblks / 1e6, 1))
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def shard_of(chain: str, workers: int, pin: dict) -> int:
     """このチェーンの担当の係（0 は入口のプロセス）。"""
     if workers <= 0:
@@ -1718,7 +1736,7 @@ def merge_stats(own: dict, parts: dict, owned) -> dict:
             return a + b
         return a if a is not None else b
     own = dict(own)
-    special = ("providers", "live_send", "chains", "handler_ms", "cpu_sample", "keyed_probe", "research_gate", "pending_feeds", "denied_last", "shards", "rss_mb")
+    special = ("providers", "live_send", "chains", "handler_ms", "cpu_sample", "keyed_probe", "research_gate", "pending_feeds", "denied_last", "shards", "rss_mb", "mem")
     out = {k: v for k, v in own.items() if k not in special}
     for st in parts.values():
         out = add(out, {k: v for k, v in st.items() if k not in special})
@@ -1736,7 +1754,7 @@ def merge_stats(own: dict, parts: dict, owned) -> dict:
             h["max_ms"] = max(h["max_ms"], v.get("max_ms") or 0)
             h["over_2s"] += v.get("over_2s", 0)
     out["handler_ms"] = {lane: {"n": h["n"], "avg_ms": round(h["sum"] / h["n"], 1) if h["n"] else None, "max_ms": h["max_ms"], "over_2s": h["over_2s"]} for lane, h in hm.items()}
-    for k in ("cpu_sample", "keyed_probe", "research_gate", "pending_feeds", "rss_mb"):
+    for k in ("cpu_sample", "keyed_probe", "research_gate", "pending_feeds", "rss_mb", "mem"):
         if k in own:
             out[k] = own[k]
     return out
@@ -1844,7 +1862,7 @@ class Shards:
                          "forwarded": self.forwarded[i], "fallback": self.fallback[i],
                          "fwd_avg_ms": round(self.fwd_ms[i] / self.forwarded[i], 1) if self.forwarded[i] else None,
                          "fwd_live_n": self.fwd_live[i][0], "fwd_live_avg_ms": round(self.fwd_live[i][1] / self.fwd_live[i][0], 1) if self.fwd_live[i][0] else None,
-                         "rss_mb": (parts.get(i) or {}).get("rss_mb"),
+                         "rss_mb": (parts.get(i) or {}).get("rss_mb"), "mem": (parts.get(i) or {}).get("mem"),
                          "pid": getattr(self.proc.get(i), "pid", None),
                          "cpu_sample": (parts.get(i) or {}).get("cpu_sample"), "handler_ms": (parts.get(i) or {}).get("handler_ms"),
                          "research_gate": (parts.get(i) or {}).get("research_gate"),
@@ -1953,7 +1971,7 @@ def serve(cfg: dict):
             if self.path == "/ping":
                 self._reply(b'{"ok": true}')
                 return
-            st = {**router.stats(), "research_gate": gate.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}, "rss_mb": rss_mb()}
+            st = {**router.stats(), "research_gate": gate.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}, "rss_mb": rss_mb(), "mem": mem_detail()}
             if shards is not None:
                 parts, info = shards.stats()
                 st = merge_stats(st, parts, lambda c: shards.owner(c) == 0)

@@ -183,6 +183,15 @@ def test_config_is_set_and_can_be_turned_off():
     assert 'os.environ.get("QD_RELAY_WORKERS"' in src
 
 
+def test_memory_detail_and_arena_limit():
+    """メモリの増え方の見分け（溜め込みか、返ったのに戻っていない分か）と、置き場の数の上限。"""
+    assert R.mem_detail()["py_blocks"] > 1000
+    out = R.merge_stats({"mem": {"py_blocks": 5}}, {1: {"mem": {"py_blocks": 7}}}, lambda c: True)
+    assert out["mem"] == {"py_blocks": 5}                   # 足し合わせない（係ごとは shards.<番号>.mem）
+    sh = (R.Path(R.__file__).resolve().parents[2] / "start_relay.sh").read_text(encoding="utf-8")
+    assert sh.index("export MALLOC_ARENA_MAX") < sh.index("exec python")
+
+
 def test_one_tls_context_for_all_connections(monkeypatch):
     """証明書の束は 1 回だけ読む（接続ごとに読み直すと、接続 1 本につき約 0.7 MB 増える）。確かめる中身は変えない。"""
     import ssl

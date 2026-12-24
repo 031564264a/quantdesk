@@ -41,4 +41,7 @@ done
 export ALCHEMY_ETH_URL="${ALCHEMY_ARB_URL/arb-mainnet/eth-mainnet}"
 export ALCHEMY_BASE_URL="${ALCHEMY_ARB_URL/arb-mainnet/base-mainnet}"
 export ALCHEMY_TEMPLATE="${ALCHEMY_ARB_URL/arb-mainnet/$NET_MARK}"
+# 12-24：中継は 1 プロセスに 100〜240 本のスレッドがあり、glibc は既定で 4 CPU なら 32 個までの置き場をスレッドごとに作る。返ったメモリが
+# 置き場ごとに残って増え続ける疑い（証明書の直しの後も約 11 MB/分）。置き場を 2 個にする。係（子のプロセス）にも引き継がれる
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 exec python -m quantdesk.agentdesk.cli rpc serve
