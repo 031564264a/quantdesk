@@ -273,7 +273,12 @@ def world(chain, arts):
 
     def send(to, data, frm=owner):
         h = chain("eth_sendTransaction", [{"from": frm, "to": to, "data": data, "gas": hex(5_000_000)}])
-        return chain("eth_getTransactionReceipt", [h])
+        for _ in range(200):          # 混んでいると、送った直後はまだ受領書が無い
+            r = chain("eth_getTransactionReceipt", [h])
+            if r:
+                return r
+            time.sleep(0.05)
+        raise TimeoutError(h)
 
     def deploy(name, types=(), args=()):
         return send(None, "0x" + arts[name]["bin"] + encode(list(types), list(args)).hex())["contractAddress"].lower()

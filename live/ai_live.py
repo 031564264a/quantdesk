@@ -67,6 +67,7 @@ PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum",
            "fb_liq_fluid_eth": "ethereum",           # 12-24 10:35 稼ぎ手：黒字の窓は 1 ブロックだけで取り合い。先に取られても損 0 にする（審査前）
            "fb_liq_aave4_eth": "ethereum",           # 12-24 10:20 稼ぎ手：取れるのは割れた次のブロックだけで取り合い。先に取られても損 0 にする（審査前）
            "fb_redeem_etherfi_eth": "ethereum",      # 12-24 11:30 稼ぎ手：窓の多くは開いた次のブロックまでに取られる。先に取られても損 0 にする（審査前）
+           "fb_liq_aave4_weeth_eth": "ethereum",     # 12-24 11:25 稼ぎ手：fb_liq_aave4_eth と同じ理由（審査前）
            "fb_liq_midnight_bid_eth": "ethereum"}     # 12-23 19:08 稼ぎ手：上と同じ。契約の中で利益から作り手に払う版（審査前）
 SKIPS_PER_UNIT, SKIPS_MAX = 20, 200           # 送らなかった理由の記録の数（note_skips）
 PRIVATE_GAP = 10                              # 同じ番号（nonce）で新しいブロックごとに出し直す。入るのは 1 本だけ
