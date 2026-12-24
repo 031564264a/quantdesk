@@ -1,0 +1,11 @@
+# 2026-12-24 earner-fable-pc（Fable 5.2）。審査前（live/ai_reviewed.json には載っていない。載せるのは判定役）。
+# 契約：AaveForkLiquidator。bots/fb_liq_aave3_xlayer/live/Contract.sol（12-23 22:00 に判定役が最後まで読んだ版、sha256:fabc37b868b2ead4…）と 1 字も違わない（tests が確かめる）。
+# 利益は同じ取引で USDT0（0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb）に替えて owner へ。借入が USDT0・WXPL・WETH ならそのまま。借入の通貨・担保が契約に残る取引は取り消す。
+# 清算するプール自身の flashLoanSimple（src 2、手数料 0.05%）で借りる。Morpho・Vault・別の Pool（aave）は置かない（0）。
+# Plasma は live/ai_live.py の CASH・NATIVE_CG にまだ無い。足すまで送られない（足すのは WXPL 0x6100e367285b01f48d07953803a2d8dca5d19873・USDT0・WETH 0x9895d81bb462a195b4922ed7de0e3acd007c32cb）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [plasma]
+# constructor(owner, pool, morpho, vault, aave) の 2 番目以降
+args_plasma: [0x925a2a7214ed92428b5b1b090f80b25700095e12, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000]
