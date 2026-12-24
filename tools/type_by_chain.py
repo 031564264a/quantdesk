@@ -34,15 +34,64 @@ FAMILIES = {
     "清算の競売の始めと終わりの報酬（Arcadia）": (["Arcadia V2"], ["arcadia"]),
     "為替プールの補充（Mento v3）": (["Mento V3"], ["mento"]),
 }
+# プロトコルの名前そのものの語。単位の名前にこの語だけが当たるときは、同じ名前のプロトコルの行にだけ数える
+# （12-25 meta：fb_liq_venus_arb が Arbitrum の Compound v2 型の全部の行、fb_keeper_stabilize_avax が Avalanche の Liquity 型の全部の行を「単位あり」にしていた）
+NAMED = {"hyperlend", "lendle", "zerolend", "radiant", "seamless", "spark", "geist", "granary", "venus", "moonwell", "benqi", "sumer", "sonne",
+         "layerbank", "mendi", "liquidloans", "powercity", "nerite", "felix", "quill", "stabilize", "enosys"}
 # 1 本で複数のチェーンを見る単位（名前にチェーンの語が無い）が見ているチェーン。単位の CHAINS・BLOCK_SEC を写した（12-24）
 MULTI = {"keeper_paper_beefy": "arb base op poly sonic linea avax mantle scroll zksync gnosis bsc metis", "fb_keeper_ripcord": "eth base arb",
          "keeper_paper_aura": "arb base op poly gnosis avax"}
 CHAIN = {"binance": "bsc", "zksync era": "zksync", "xdai": "gnosis", "gnosis": "gnosis", "hyperliquid l1": "hyperevm", "avalanche": "avax",
          "arbitrum": "arb", "optimism": "op", "polygon": "poly", "ethereum": "eth", "berachain": "bera", "plume mainnet": "plume",
-         "x layer": "xlayer", "world chain": "world", "polygon zkevm": "zkevm", "robinhood chain": "robinhood", "klaytn": "kaia", "op_bnb": "opbnb"}
+         "x layer": "xlayer", "world chain": "world", "polygon zkevm": "zkevm", "robinhood chain": "robinhood", "klaytn": "kaia", "op_bnb": "opbnb",
+         "flare": "flr", "cronos": "cro", "pulse": "pls", "fraxtal": "frax"}
 LONG = {"arb": {"arbitrum"}, "poly": {"polygon"}, "eth": {"ethereum", "mainnet"}, "op": {"optimism"}, "avax": {"avalanche"}, "bera": {"berachain"}}
 NOT_EVM = {"solana", "aptos", "sui", "tron", "near", "stellar", "ton", "starknet", "cardano", "bitcoin", "algorand", "hedera", "tezos", "osmosis",
            "injective", "terra", "terra2", "elrond", "icp", "waves", "eos", "neo", "fuel-ignition", "movement", "supra", "radix", "stacks", "flow"}
+
+
+def norm(x):
+    return re.sub(r"[^a-z0-9]", "", x.lower())
+
+
+def skipped(text, chains):
+    """type_by_chain_skip.md の「作らない・保留・埋めた」の行を [(型, プロトコル, チェーン, 日付, 一言)] に。後の行ほど新しい。
+    3 列目は「A ＠ X・Y、B・C ＠ Z」の形：＠ の無い語は、チェーンの名前なら前のプロトコルの続き、そうでなければ次の ＠ を待つプロトコル。"""
+    known, out = {norm(c): c for c in chains}, []
+    for line in text.splitlines():
+        # skip/<番号>.md の書き方：「- 名前@チェーン：理由」
+        m = re.match(r"- ([^@：]+)@([^：]+)：(.*)", line)
+        if m:
+            names = [x for x in re.split(r"[・、]", re.sub(r"（[^）]*）", "", m[1])) if len(norm(x)) >= 4]
+            out += [("", norm(n), known[norm(c)], "12-24", re.split(r"[（。、：]", m[3])[0].strip()[:12])
+                    for n in names for c in re.split(r"[・、]", m[2]) if norm(c) in known]
+            continue
+        cell = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cell) < 4 or not re.fullmatch(r"\d\d-\d\d", cell[0]):
+            continue
+        why = re.split(r"[（。：:]", cell[3])[0].strip()[:12]
+        names, waiting = [], []
+        for tok in re.split(r"[・、]", re.sub(r"（[^）]*）", "", cell[2])):
+            left, at, right = tok.partition("＠")
+            if at:
+                names, waiting = waiting + [left], []
+                ch = known.get(norm(right)) or next((v for k, v in known.items() if norm(right).startswith(k)), None)
+            else:
+                ch = known.get(norm(tok))
+                if not ch:
+                    waiting.append(tok)
+            if ch:
+                out += [(cell[1], norm(n), ch, cell[0], why) for n in names if len(norm(n)) >= 4]
+    return out
+
+
+def seen(skips, fam, name, chain):
+    """この行を前に見た記録（いちばん新しいもの）。無ければ None。型の名前が表に無い書き方なら、プロトコルとチェーンだけで見る。"""
+    n, got = norm(name), None
+    for f, p, c, day, why in skips:
+        if c == chain and (n.startswith(p) or p.startswith(n)) and (f == fam or f not in FAMILIES):
+            got = (day, why)
+    return got
 
 
 def units():
@@ -65,11 +114,15 @@ def main():
         P = json.loads(urllib.request.urlopen(req, timeout=120).read())
     name = {str(p.get("id")): p["name"] for p in P}
     U = units()
+    cov = ROOT / "notes" / "coverage"
+    files = [f for f in (*sorted((cov / "skip").glob("*.md")), cov / "type_by_chain_skip.md") if f.exists()]
+    skips = skipped("\n".join(f.read_text(encoding="utf-8") for f in files), {c for p in P for c in p.get("chains") or []})
     lines = ["# まねた型 × 全チェーンの表（tools/type_by_chain.py が作る。手で書き換えない）", "",
              "12-24 オーナー指示「同じチェーン同じ市場ではなく、まねた全 bot はすべて全チェーンに適用して」。",
              "出どころは DefiLlama の公開の一覧（本家とフォーク）。金額は借入の残高（無ければ預かり）で、**推定の目安**。「単位」は bots/ の名前に型の語とチェーンの語が両方あるかの粗い突き合わせ。",
+             "「見た」＝単位は無いが、type_by_chain_skip.md に理由を書いた行（取り直さない。理由が古くなったら読み直す）。",
              "稼ぎ手は「単位 無し」の行を、金額の大きい順に 1 行ずつ埋める（同じプロトコルの別のチェーンは同じ unit.py の設定を変えるだけで足りることが多い）。", ""]
-    total = gaps = 0
+    total = gaps = looked = 0
     for fam, (roots, words) in FAMILIES.items():
         rows = []
         for p in P:
@@ -85,21 +138,24 @@ def main():
                     continue
                 c = CHAIN.get(ch.lower(), ch.lower().replace(" ", ""))
                 slug = re.sub(r"[^a-z0-9]", "", p["name"].lower().split(" ")[0])
-                have = [u for u, off in U if any(w in u for w in words + [slug]) and re.search(rf"_({'|'.join(sorted({c, ch.lower().replace(' ', '')} | LONG.get(c, set())))})(_|$)|_multi(_|$)", u)]
+                fit = [w for w in words if w not in NAMED or w in norm(p["name"])] + [slug]
+                have = [u for u, off in U if any(w in u for w in fit) and re.search(rf"_({'|'.join(sorted({c, ch.lower().replace(' ', '')} | LONG.get(c, set())))})(_|$)|_multi(_|$)", u)]
                 exact = [u for u in have if slug and slug in u]
                 rows.append((usd, p["name"], ch, c, exact or have, bool(ct.get(f"{ch}-borrowed"))))
         rows.sort(reverse=True)
         lines += [f"## {fam}（{len(rows)} 行）", "", "| プロトコル | チェーン | 金額（ドル） | 単位 |", "|---|---|---|---|"]
         for usd, pn, ch, c, have, borrowed in rows:
             total += 1
-            gaps += not have
-            lines.append(f"| {pn} | {ch} | {usd:,.0f}{'' if borrowed else '（預かり）'} | {'、'.join(have[:3]) if have else '**無し**'} |")
+            old = None if have else seen(skips, fam, pn, ch)
+            looked += bool(old)
+            gaps += not have and not old
+            lines.append(f"| {pn} | {ch} | {usd:,.0f}{'' if borrowed else '（預かり）'} | {'、'.join(have[:3]) if have else f'見た（{old[0]} {old[1]}）' if old else '**無し**'} |")
         lines.append("")
-    lines.insert(5, f"合計 {total} 行、うち単位が無いのは **{gaps} 行**。")
+    lines.insert(6, f"合計 {total} 行、うち単位が無くまだ見ていないのは **{gaps} 行**（見て作らないと決めた・保留は {looked} 行）。")
     out = ROOT / "notes" / "coverage" / "type_by_chain.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    print(total, gaps, out)
+    print(total, gaps, looked, out)
 
 
 if __name__ == "__main__":

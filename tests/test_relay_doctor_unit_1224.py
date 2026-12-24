@@ -45,5 +45,5 @@ def test_publicnode_rates():
             for v in x:
                 walk(v)
     walk(yaml.safe_load(text))
-    assert (ps["polygon_public"]["rps"], ps["avax_public"]["rps"], ps["hyperevm_pn1"]["rps"]) == (10, 12, 8)      # polygon は 20 で断られた（12-24 10:00）。avax は 12-24 20:00 に 10 → 12 を試す（P214。429 が増えたら 10 に戻す）
+    assert (ps["polygon_public"]["rps"], ps["avax_public"]["rps"], ps["hyperevm_pn1"]["rps"]) == (12, 12, 8)      # polygon は 20 で断られた（12-24 10:00）。12-25 01:05 に 10 → 12（P214）。avax は 12-24 20:00 に 10 → 12 を試す（P214。429 が増えたら 10 に戻す）
     assert ps["hyperevm_pn1"]["monthly"] >= 8 * 86400 * 31

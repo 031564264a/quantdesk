@@ -34,3 +34,33 @@ def test_non_liquidation_rows_and_multi_chain_units(tmp_path, monkeypatch):
 def test_multi_names_exist():
     for u in mod().MULTI:
         assert (ROOT / "bots" / u / "unit.py").exists(), u
+
+
+def test_skip_list_and_named_words(tmp_path, monkeypatch):
+    """12-25 meta（P218）：作らないと決めた行は「見た」に、別のプロトコルの名前の単位は当てない。"""
+    m = mod()
+    for u in ("fb_liq_venus_arb", "fb_liq_morpho_flr"):
+        (tmp_path / "bots" / u).mkdir(parents=True)
+        (tmp_path / "bots" / u / "unit.py").write_text("", encoding="utf-8")
+    d = tmp_path / "notes" / "coverage"
+    d.mkdir(parents=True)
+    d.joinpath("type_by_chain_skip.md").write_text(
+        "| 日付 | 型 | プロトコル@チェーン | 理由 |\n|---|---|---|---|\n"
+        "| 12-24 | Compound v2 型の清算 | Keom ＠ Polygon・MachFi ＠ Sonic・Base | 保留。小さい |\n"
+        "| 12-25 | Compound v2 型の清算 | Hundred・Keom（古い） ＠ Polygon | 作らない（現金 0）。くわしく |\n", encoding="utf-8")
+    monkeypatch.setattr(m, "ROOT", tmp_path)
+    row = lambda i, n, src, chains: {"id": i, "name": n, "forkedFromIds": src, "chains": chains, "chainTvls": {c: 5000 for c in chains}}  # noqa: E731
+    p = tmp_path / "p.json"
+    p.write_text(json.dumps([
+        row(1, "Compound V2", [], []), row(2, "Venus Core Pool", [], ["Arbitrum"]), row(3, "Tender Finance", [1], ["Arbitrum"]),
+        row(4, "Keom Protocol", [1], ["Polygon", "Base"]), row(5, "MachFi", [1], ["Sonic", "Base"]), row(6, "Hundred Finance", [1], ["Polygon"]),
+        row(7, "Morpho Blue", [], ["Flare"])]), encoding="utf-8")
+    monkeypatch.setattr(m.sys, "argv", ["x", str(p)])
+    m.main()
+    t = (d / "type_by_chain.md").read_text(encoding="utf-8")
+    cell = {tuple(c.strip() for c in x.split("|")[1:3]): x.split("|")[4].strip() for x in t.splitlines() if x.count("|") == 5}
+    assert cell["Venus Core Pool", "Arbitrum"] == "fb_liq_venus_arb" and cell["Tender Finance", "Arbitrum"] == "**無し**"
+    assert cell["Keom Protocol", "Polygon"] == cell["Hundred Finance", "Polygon"] == "見た（12-25 作らない）"
+    assert cell["MachFi", "Sonic"] == cell["MachFi", "Base"] == "見た（12-24 保留）" and cell["Keom Protocol", "Base"] == "**無し**"
+    assert cell["Morpho Blue", "Flare"] == "fb_liq_morpho_flr"
+    assert "まだ見ていないのは **2 行**（見て作らないと決めた・保留は 4 行）" in t
