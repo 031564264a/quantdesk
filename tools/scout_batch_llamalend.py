@@ -7,6 +7,7 @@ liquidation_discount() → loans(i) → health(user, true)・debt(user)。health
 
 使い方（clone の根で）:
   PYTHONUTF8=1 python tools/scout_batch_llamalend.py optimism [--min-debt 1000] [--max-loans 400] [--out 出力.json]
+  PYTHONUTF8=1 python tools/scout_batch_llamalend.py ethereum --mint      （crvUSD の発行市場）
 """
 import argparse
 import json
@@ -27,6 +28,8 @@ FACTORY = {  # market_count() が答えることを 2026-12-25 に公開ノー�
     "sonic": "0x30D1859DaD5A52aE03B6e259d1b48c4b12933993",
     "fraxtal": "0xf3c9bdAB17B7016fBE3B77D17b1602A7db93ac66",  # 未確認（この PC の道具に fraxtal が無い）
 }
+
+MINT_FACTORY = {"ethereum": "0xC9332fdCB1C491Dcc683bAe86Fe3cb70360738BC"}   # n_collaterals() が答えることで確かめる
 
 
 def sel(s):
@@ -100,11 +103,18 @@ def main():
     ap.add_argument("--min-debt", type=float, default=1000.0)
     ap.add_argument("--max-loans", type=int, default=400)
     ap.add_argument("--out", default="")
+    ap.add_argument("--mint", action="store_true", help="crvUSD の発行市場（ControllerFactory）を読む")
     a = ap.parse_args()
-    f = FACTORY[a.chain]
-    n = w(multicall(a.chain, [(f, sel("market_count()"))])[0][1])
-    names = ["controllers(uint256)", "amms(uint256)", "borrowed_tokens(uint256)", "collateral_tokens(uint256)"]
-    r = multicall(a.chain, [(f, sel(s) + u(i)) for i in range(n) for s in names])
+    if a.mint:   # crvUSD の発行市場（ControllerFactory。借りる通貨は crvUSD で固定）
+        f = MINT_FACTORY[a.chain]
+        n = w(multicall(a.chain, [(f, sel("n_collaterals()"))])[0][1])
+        names = ["controllers(uint256)", "amms(uint256)", "stablecoin()", "collaterals(uint256)"]
+        r = multicall(a.chain, [(f, sel(s) + (u(i) if "uint256" in s else "")) for i in range(n) for s in names])
+    else:
+        f = FACTORY[a.chain]
+        n = w(multicall(a.chain, [(f, sel("market_count()"))])[0][1])
+        names = ["controllers(uint256)", "amms(uint256)", "borrowed_tokens(uint256)", "collateral_tokens(uint256)"]
+        r = multicall(a.chain, [(f, sel(s) + u(i)) for i in range(n) for s in names])
     mk = []
     for i in range(n):
         ctrl, amm, bor, col = ["0x" + r[4 * i + k][1][12:32].hex() for k in range(4)]
