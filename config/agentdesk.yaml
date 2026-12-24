@@ -43,6 +43,10 @@ rpc:
     # 役目は予備：quiknode はサーバーで 30〜45 分ごとに回数の上限で断られ、その間は publicnode 1 本だけになる（それが切れると何も届かない）。
     # 口ごとの欠落・遅れ・切断は relay_stats の pending_feeds.polygon.sources（recent_missed・late_ms_p50/p90・drops・quota_refused・up_sec）
     - {chain: polygon, urls: ["wss://polygon-bor-rpc.publicnode.com", "wss://rpc-mainnet.matic.quiknode.pro", "wss://rpc-polygon.blockmachine.io"], selectors: ["0x6fadcf72"]}
+    # 12-24 オーナー許可「はい」（中継に BSC の受け口を足して、送信なしの計測）：BSC も更新が確定前に見える（PC で 8/8、0.1〜0.4 秒前）。
+    # 中身つきで配る公開の口は publicnode だけだった（blockmachine は番号だけ、drpc は回数の上限）。1 秒 約 160 件・約 290 KB。
+    # 使うのは計測の単位 bots/fb_follow_measure_bsc だけ（notes/2026-12-24-1300-follow-4chains.md）。重ければこの 1 行を消す
+    - {chain: bsc, urls: ["wss://bsc-rpc.publicnode.com"], selectors: ["0x6fadcf72"]}
   providers:                # 鍵はURLごと環境変数で渡す（Secrets Manager → ALCHEMY_ARB_URL）
     - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper]}
     - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [live, paper, research]}  # 12-22 同じ

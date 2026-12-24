@@ -1,0 +1,20 @@
+name: fb_follow_measure_bsc
+author: fable-chat           # 会話の Fable（2026-12-24 オーナー許可「はい」：中継に BSC の受け口を足して、送信なしの計測）
+type: liquidation            # 清算（Aave 型・BSC）の「更新のすぐ後ろ」の計測
+template: none
+chain: bsc
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: true       # 計測だけ。送信・鍵なし。live/ は付けない
+balance_usd: 0
+guarantor: none_paper_only
+labels: {type: 清算（後追いの計測）, continuity: 値段が動いたとき, counterpart: active, competition: 同じブロック, capital: フラッシュ}
+earner_evidence: >
+  Aave v3 BSC（0x6807dc92…）で更新（forward 0x6fadcf72）の 1 つ後ろに入った清算：0x95d895c0f2…・0x6a5b4fa4ab…（ブロックの 2 番目）、0xddbb489b04…（10 番目）。
+  9 日で 12 件・見込み 約 550 ドル、勝者の手数料の合計 約 1 ドル（notes/2026-12-24-1300-follow-4chains.md）。
+expectation:
+  expected: "清算は 1 日 1〜数件。behind_update が半分以上。winner_public か winner_private のどちらが多いかで次を決める"
+  good_signs: ["winner_public が多い（公開の口から送っても間に合う）", "update_seen ÷ behind_update が 0.8 以上"]
+  bad_signs: ["winner_private ばかり（作り手に直接渡す道が要る）", "updates_seen が増えない（受け口が切れている）", "errors が毎回"]
+  compare: ["Polygon の follow（届いた 20 / 20）", "cum.winner_public ÷ (winner_public + winner_private)"]
