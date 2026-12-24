@@ -69,7 +69,12 @@ def addr(word):
 
 def market_debt(chain, pool, oracle=None):
     """(市場全体の変動の借金 USD, 通貨の数, 値段が読めなかった通貨の数)"""
-    first = quick(chain, [(pool, S_LIST)] + ([] if oracle else [(pool, S_PROV)]))
+    word = 10                                           # v3：getReserveData の 11 番目が変動の借金トークン
+    try:
+        first = quick(chain, [(pool, S_LIST)] + ([] if oracle else [(pool, S_PROV)]))
+    except RuntimeError:                                # v2：ADDRESSES_PROVIDER() が無く、借金トークンは 10 番目。値段は ETH 建てのことがある（下の unit）
+        first = quick(chain, [(pool, S_LIST), (pool, S_PROV2)])
+        word, oracle = 9, None
     assets = list(decode(["address[]"], first[0])[0])
     if not oracle:
         oracle = addr(quick(chain, [(addr(first[1]), S_ORACLE)])[0][:32])
@@ -81,10 +86,10 @@ def market_debt(chain, pool, oracle=None):
     rows = []
     for i, a in enumerate(assets):
         (okd, d), (okp, p), (okc, c) = r[1 + 3 * i: 4 + 3 * i]
-        if not okd or len(d) < 32 * 11:
+        if not okd or len(d) < 32 * (word + 1):
             rows.append(None)
             continue
-        rows.append((addr(d[32 * 10: 32 * 11]), int.from_bytes(p[:32], "big") if okp and len(p) >= 32 else 0, int.from_bytes(c[:32], "big") if okc and len(c) >= 32 else 18))
+        rows.append((addr(d[32 * word: 32 * (word + 1)]), int.from_bytes(p[:32], "big") if okp and len(p) >= 32 else 0, int.from_bytes(c[:32], "big") if okc and len(c) >= 32 else 18))
     sup = multi(chain, [(x[0], S_SUPPLY) for x in rows if x])
     total, bad, j = 0.0, 0, 0
     for x in rows:
@@ -97,9 +102,10 @@ def market_debt(chain, pool, oracle=None):
             bad += 1
             continue
         total += int.from_bytes(s[:32], "big") / 10 ** x[2] * x[1] / unit
-    return total, len(assets), bad
+    return total, len(assets), bad, (unit if r[0][0] and len(r[0][1]) >= 32 else 0)
 
 
+S_PROV2 = sel("getAddressesProvider()")
 S_MARKETS, S_CORACLE, S_BORROWS, S_UPRICE = sel("getAllMarkets()"), sel("oracle()"), sel("totalBorrows()"), sel("getUnderlyingPrice(address)")
 
 
@@ -152,13 +158,13 @@ def main(argv):
         if not chain or not (pool or comp) or n not in seen:
             continue
         try:
-            total, k, bad = market_debt(chain, pool, oracle) if pool else market_debt_comp(chain, comp)
+            total, k, bad, base = market_debt(chain, pool, oracle) if pool else market_debt_comp(chain, comp) + (1,)
         except Exception as e:
             print(json.dumps({"unit": n, "chain": chain, "error": str(e)[:160]}, ensure_ascii=False))
             continue
         ratio = round(seen[n] / total, 3) if total > 0 else None
         print(json.dumps({"unit": n, "chain": chain, "seen_usd": round(seen[n]), "market_usd": round(total), "ratio": ratio,
-                          "reserves": k, "unread": bad, "gap": bool(ratio is not None and ratio < 0.8)}, ensure_ascii=False))
+                          "reserves": k, "unread": bad, "base_unit_read": bool(base), "gap": bool(ratio is not None and ratio < 0.8)}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

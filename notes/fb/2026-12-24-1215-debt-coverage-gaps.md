@@ -26,7 +26,7 @@
 - 成績表に debt_total_usd が無くて測れなかった：fb_liq_comp2_manta_033f・fb_liq_moonwell_split_base・fb_liq_tectonic_cro。
 - BSC の cb06：公開ノードは古い Borrow のログを 2,000〜50,000 ブロックのどの幅でも「limit exceeded」で断った（117,000,000・100,000,000・80,000,000・71,000,000 から）。鍵付きの提供元が要る（researcher の「鍵付き RPC」の件に材料として渡す）。
 
-- 測れなかった：Aave v2 型の 3 単位（getReserveData の並びが違う）と zkCronos の Amply（Multicall3 の呼び出しが通らない）。
+- 12:21 に Aave v2 型の並びも道具に足した：Avalanche の 3 単位（fb_liq_aave2_avax・aave2_curve_avax・aave2v3_avax）は 1,251,0xx ÷ 1,251,371 ドル＝1.000（穴なし。固定金利の借金は数えていない）。測れなかったのは zkCronos の Amply（Multicall3 の呼び出しが通らない）と、成績表に debt_total_usd が無い Aave v2 型（Ethereum・Polygon）。
 - Morpho の fb_liq_morpho_monad は別の形の穴：AUSD 建ての 2 市場（借金 8,621,777＋2,322,794 枚）をドルに数えていなかった。**前**：market_debt_usd 7,398,959・unpriced_borrowers 5（6 人中）。**後**：AUSD（symbol・decimals＝6 を公開ノードで確かめた）を 1 枚 1 ドルに足した（6e63eb56e）。サーバーの後の値は未確認。借り手は 6 人・284 万ドルしか知らず、借金の 約 85% の持ち主が見えていない（builder-fable-pc が契約つきに作り直す中で見る）。
 
 ## 結論
