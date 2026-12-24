@@ -133,6 +133,12 @@ fi
 [ -f $R/agents_fable/run_log.jsonl ] && tail -n 40 $R/agents_fable/run_log.jsonl > $R/wiki/status/fable_builder.tail.jsonl
 # 12-24：稼ぎ手（API。agents_fable/run_earner.sh）の記録。PC の見張り（qd-fable-api-watch）が読む
 [ -f $R/agents_fable/earner_log.jsonl ] && tail -n 40 $R/agents_fable/earner_log.jsonl > $R/wiki/status/fable_earner.tail.jsonl
+# 12-24 オーナー指示「情報を全てこっちに連携」：稼ぎ手（API）の引き継ぎ（最後の報告・出せなかったコミット・コミット前の作業）。PC の稼ぎ手が読む
+if [ -f $R/agents_fable/handover/summary.md ]; then
+  rm -rf $R/wiki/status/fable_earner_handover; mkdir -p $R/wiki/status/fable_earner_handover
+  for f in summary.md work.patch held.mbox; do [ -f $R/agents_fable/handover/$f ] && cp $R/agents_fable/handover/$f $R/wiki/status/fable_earner_handover/; done
+  chown -R ubuntu:ubuntu $R/wiki/status/fable_earner_handover
+fi
 { date '+%F %T'; systemctl status qd-fable-builder.timer qd-free-builder.timer qd-free-builder.service --no-pager 2>&1 | head -40
   echo "--- journal"; journalctl -u qd-free-builder.service --since -2h --no-pager 2>&1 | tail -n 40; } > $R/wiki/status/free_builder_diag.txt
 # 12-16 23:10：Codex（Astra）の作り手の診断（22:31 から記録が止まった切り分け）。timer・service・ロック・休みのファイル・journal

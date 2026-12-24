@@ -246,3 +246,28 @@ def test_runner_keeps_what_was_not_published(tmp_path):
     s = (ROOT / "agents_fable/run_earner.sh").read_text(encoding="utf-8")
     assert s.index("&& publish keep") < s.index("reset -q --hard origin/main") < s.index('"$CL" -p') < s.rindex("publish keep")
     assert "/var/lib/qd-earner/held/" in (ROOT / "agents_fable/earner_prompt.md").read_text(encoding="utf-8")
+
+
+def test_handover_to_the_pc_earner():
+    """12-24 オーナー指示「情報を全てこっちに連携」「pc の方の稼ぎ手に引き継いで」：回の終わりに、main に出ていないものを wiki へ出し、PC の稼ぎ手が続ける。"""
+    s = (ROOT / "agents_fable/run_earner.sh").read_text(encoding="utf-8")
+    assert s.rindex("publish keep") < s.index("REPORT=$(") < s.index('rm -f "$RES"') < s.rindex('handover "$ST" "$REPORT"')
+    assert "$HO/work.patch" in s and "$HO/held.mbox" in s and "$HO/summary.md" in s
+    assert "'bots/fb_*' notes requests/rpc tests" in s      # 出してよい場所だけ
+    assert s.count("ST=api_exhausted;") == 1 and s.count("ST=done;") == 1 and s.count("ST=failed;") == 1
+    sync = (ROOT / "deploy/qd-sync.sh").read_text(encoding="utf-8")
+    assert "wiki/status/fable_earner_handover" in sync
+    assert "agents_fable/handover/" in (ROOT / ".gitignore").read_text(encoding="utf-8")
+    doc = (ROOT / ".claude/agents/earner.md").read_text(encoding="utf-8")
+    assert "API の稼ぎ手から引き継ぐ" in doc and "status/fable_earner_handover/summary.md" in doc and "held.mbox" in doc and "work.patch" in doc
+    assert "handover-earner-fable-api.md" in (ROOT / "agents_fable/earner_prompt.md").read_text(encoding="utf-8")
+
+
+def test_pause_flag_switches_at_the_end_of_a_run():
+    """12-24 オーナー指示「キリのいいところで切り替え」：印がある間は新しい回を始めず、残りを出して引き継ぎを書き、paused を 1 回だけ記録する。"""
+    s = (ROOT / "agents_fable/run_earner.sh").read_text(encoding="utf-8")
+    assert s.index("flock -n 9") < s.index('[ -f agents_fable/EARNER_PAUSE ] && [ "$LS" = paused ] && exit 0')
+    i = s.index("if [ -f agents_fable/EARNER_PAUSE ]; then")
+    block = s[i:s.index("\nfi\n", i)]
+    assert "unset K" in block and "publish keep; handover done" in block and "note paused" in block and "exit 0" in block
+    assert s.index("handover() {") < i < s.index("&& publish keep") < s.index("QD_UP_KEY=")      # 鍵の受け渡し係も稼ぎ手も起こさない

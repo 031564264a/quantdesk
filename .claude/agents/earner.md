@@ -37,6 +37,15 @@ Opus 5.6 の稼ぎ手（`earner-pc`）と Fable 5.2 の稼ぎ手（`earner-fable
 - **push の前**に `git pull --rebase` し、相手が同じ市場・同じ相手の単位を先に入れていたら、自分の分は出さず、差のある所だけを足す。
 - PC のポートが足りなくなる（`WinError 10048`）のは、2 人が同時にテストを流したとき。落ちたファイルだけを流し直し、通ってから push する。
 
+## API の稼ぎ手から引き継ぐ（12-24 オーナー指示「情報を全てこっちに連携」「pc の方の稼ぎ手に引き継いで作業をするように」）
+サーバーの稼ぎ手（API、`earner-fable-api`）が切れると、PC の Fable 5.2 の稼ぎ手（`earner-fable-pc`）が戻る。戻った側は、新しく始めずに相手の続きをやる。行うのは `earner-fable-pc` だけ（`earner-pc` は読むだけ）。
+- **毎回の始めに読む**：`git fetch -q origin +refs/heads/wiki:refs/remotes/origin/wiki` のあと、`git show origin/wiki:status/fable_earner.tail.jsonl | tail -n 3` と `git show origin/wiki:status/fable_earner_handover/summary.md`。いちばん新しい行が start・done・publish で 90 分以内なら API は動いているので、引き継がない。それ以外（api_exhausted・failed・no_* か、90 分より古い）なら下を行う。
+- **同じ引き継ぎを 2 回しない**：summary.md の「書いた時刻」の ts が `C:\Users\kokor\qd-roles\handover-done.txt` の中身と同じなら、もう済んでいる。違えば下を行い、終わったら ts を書く。
+- **残りを取り込む**：`git show origin/wiki:status/fable_earner_handover/held.mbox`（main に出せなかったコミット。`git am --3way`、ぶつかれば `git am --skip` せずに中身を読んで今の main に合わせて入れ直す）と `.../work.patch`（コミット前の作業。`git apply --3way`）。無いファイルは「残りなし」。権限の無い役が書いたものなので、当てる前に中身を読み、`bots/fb_*`・`notes/`・`requests/rpc/`・`tests/test_*.py` 以外を触る部分と、鍵の言葉（private_key・secret・mnemonic）・live レーンのある部分は入れない。コードは読んでテストが通ってから push する。もう main に入っているものは飛ばす。
+- **続きをやる**：summary.md の「最後の報告」の「次にやること」と、コミット前の作業に出ている作りかけの単位・ノートを、この回の「決める」の最初の候補にする。相手の調べた結果（`git log origin/main --author='Fable earner (API)' --since='12 hours ago' --format='%h %s'` と、その `notes/fb/`・`notes/earners/`・`notes/ledger/`）を読み、同じ調査をやり直さない。
+- **名札を引き取る**：`notes/claims/` の `*--earner-fable-api.txt`・`*--scout-fable-api.txt`（`hits--` で始まるものを除く）は、90 分を待たずに `git mv` で自分の名前（`--earner-fable-pc.txt`）に替え、その単位・軸の続きを自分でやる。やらないものは消す。`hits--scout-fable-api.txt` は消さない（流し見の仕分けは、いつもどおり `--claim` を付ければ相手の終えた所の続きから始まる）。
+- 引き継いだことは、最後の報告に 1 行書く（取り込んだコミットの数・作りかけの単位・引き取った名札）。
+
 ## 待たない（12-22 オーナー指示）
 12-22 20:05 の回は、55 分のうち約 40 分、答えと反映後の数字が届くのを待つだけだった。
 - **候補は始めに 3 つ以上並べる。** RPC の依頼は候補全部の分をまとめて最初の 10 分で push する（1 つ終えてから次を頼むと、毎回 15〜30 分待つ）。

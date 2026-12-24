@@ -15,6 +15,9 @@ flock -n 9 || exit 0
 [ -f /etc/quantdesk/FABLE_EARNER_OFF ] && exit 0      # オーナーが止めたいときに置く
 # 切れた・動かせなかった後は休む（毎分の起動で同じ失敗を重ねない）
 LAST=$(tail -n 1 $LOG 2>/dev/null); LS=$(printf '%s' "$LAST" | jq -r '.stage // empty' 2>/dev/null); LT=$(printf '%s' "$LAST" | jq -r '.ts // 0' 2>/dev/null)
+# 12-24 オーナー指示「キリのいいところで切り替えお願いします」：リポジトリに agents_fable/EARNER_PAUSE がある間は新しい回を始めない。
+# 走っている回は最後まで行う。その次の起動で、残りを main に出し、引き継ぎを書き、記録に paused を残す（PC の見張りが PC の稼ぎ手を戻す）。消せば再開する。
+[ -f agents_fable/EARNER_PAUSE ] && [ "$LS" = paused ] && exit 0
 case "$LS" in api_exhausted|no_cli|no_workdir|no_key|no_secret|failed) [ $(( $(date +%s) - ${LT:-0} )) -lt 1800 ] && exit 0 ;; esac
 SECRET=$(aws secretsmanager get-secret-value --secret-id quantdesk/rpc --region us-east-1 --query SecretString --output text 2>/dev/null)
 [ -z "$SECRET" ] && { note no_secret "Secrets Manager の quantdesk/rpc を読めない"; exit 0; }
@@ -58,6 +61,37 @@ publish() {      # publish keep＝回の始めと終わり。出せなかった�
   fi
   rm -rf $D
 }
+# 12-24 オーナー指示「もうすぐ api 切れるから情報を全てこっちに連携するように」「pc の方の稼ぎ手に引き継いで」
+# 回の終わりに、main に出ていないもの全部を引き継ぎとして残す：最後の報告・出せずに残したコミット（held）・コミット前の作業・名札。
+# qd-sync が wiki の status/fable_earner_handover/ に写し、PC の稼ぎ手（earner-fable-pc）が API の切れた後に読んで続ける（.claude/agents/earner.md）。
+# 切れた後の空の回（30 分ごとの試し直し）では書き換えない（次の回の始めに作業場所を main に戻すので、ここに残さないと消える）。
+HO=agents_fable/handover
+handover() {      # handover <stage> <最後の報告>
+  case "$1" in done) ;; *) case "$LS" in api_exhausted|failed|no_cli|no_workdir|no_key|no_secret) return ;; esac ;; esac
+  mkdir -p $HO; rm -f $HO/work.patch $HO/held.mbox
+  Q git -C $W/quantdesk add -A -N . 2>/dev/null
+  Q git -C $W/quantdesk diff --binary HEAD -- 'bots/fb_*' notes requests/rpc tests 2>/dev/null | head -c 400000 > $HO/work.patch
+  cat $HELD/*.patch 2>/dev/null | head -c 400000 > $HO/held.mbox
+  {
+    echo "# 稼ぎ手（API）からの引き継ぎ"
+    echo "- 書いた時刻：$(TZ=Asia/Tokyo date '+%F %H:%M') JST（ts $(date +%s)）"
+    echo "- 回の終わり方：$1"
+    echo "- 作業場所の版：$(Q git -C $W/quantdesk log -1 --format='%h %s' 2>/dev/null | cut -c1-120)"
+    echo "- work.patch（コミット前の作業。git apply --3way）：$(wc -c < $HO/work.patch) バイト。held.mbox（main に出せなかったコミット。git am --3way）：$(wc -c < $HO/held.mbox) バイト。400000 ちょうどなら途中で切れている"
+    echo; echo "## 最後の報告"; printf '%s\n' "$2" | tail -c 6000
+    echo; echo "## main に出せなかったコミット（held）"; grep -h -m1 '^Subject:' $HELD/*.patch 2>/dev/null | cut -c1-160
+    echo; echo "## コミット前の作業（git status）"; Q git -C $W/quantdesk status --porcelain 2>/dev/null | head -n 80
+    echo; echo "## API の役の名札（notes/claims）"; ls $W/quantdesk/notes/claims 2>/dev/null | grep -- '-api\.txt$'
+  } > $HO/summary.md 2>/dev/null
+  [ -s $HO/work.patch ] || rm -f $HO/work.patch
+  [ -s $HO/held.mbox ] || rm -f $HO/held.mbox
+}
+if [ -f agents_fable/EARNER_PAUSE ]; then
+  unset K
+  [ -d $W/quantdesk/.git ] || exit 0
+  publish keep; handover done "$(printf '%s' "$LAST" | jq -r '.detail // empty' 2>/dev/null)"
+  note paused "agents_fable/EARNER_PAUSE がある。引き継ぎを書いて休む"; exit 0
+fi
 [ -d $W/quantdesk/.git ] && publish keep      # 前の回が途中で切れて残った分
 Q git -C $W/quantdesk fetch -q origin main 2>/dev/null && Q git -C $W/quantdesk checkout -q -B main origin/main && Q git -C $W/quantdesk reset -q --hard origin/main && Q git -C $W/quantdesk clean -qfd
 [ "$(Q git -C $W/quantdesk rev-parse --abbrev-ref HEAD 2>/dev/null)" = main ] || { unset K; note no_workdir "qdbot の clone を用意できない（$W/quantdesk）"; exit 0; }
@@ -81,12 +115,14 @@ RC=$?
 kill $LOOP 2>/dev/null; wait $LOOP 2>/dev/null
 publish keep
 TXT=$(tail -c 1500 "$RES" | tr -d '\000')
+REPORT=$(tr -d '\000' < "$RES" | jq -r '.result // empty' 2>/dev/null); [ -z "$REPORT" ] && REPORT=$TXT      # 引き継ぎに残す最後の報告
 # 12-24 meta（P193）：費用は出力の途中にあり、末尾 1,500 字だけを見ていたので記録に残らなかった（07:32 の回）。全体から取る
 COST=$(tr -d '\000' < "$RES" | grep -oE '"(total_cost_usd|num_turns)": ?[0-9.eE+-]+' | sort -u | tr '\n' ' '); rm -f "$RES"
 if printf '%s' "$TXT" | grep -qiE 'credit balance|usage limit|exceeded your|spend limit|rate_limit_error|authentication_error|invalid x-api-key'; then
-  note api_exhausted "rc=$RC $(printf '%s' "$TXT" | tail -c 300)"
+  ST=api_exhausted; note api_exhausted "rc=$RC $(printf '%s' "$TXT" | tail -c 300)"
 elif [ $RC -eq 0 ] || [ $RC -eq 124 ]; then
-  note done "rc=$RC $COST $(printf '%s' "$TXT" | tail -c 200)"
+  ST=done; note done "rc=$RC $COST $(printf '%s' "$TXT" | tail -c 200)"
 else
-  note failed "rc=$RC $(printf '%s' "$TXT" | tail -c 400)"
+  ST=failed; note failed "rc=$RC $(printf '%s' "$TXT" | tail -c 400)"
 fi
+handover "$ST" "$REPORT"
