@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-24 08:39 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-24 09:04 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -10,21 +10,20 @@
 | morpho_base | ◎ | 4.251 | 17 | 100.49 | 88.65 | 12 | 0.41 | 0.0 | 0x639e40ed 0x68da2a0b 0x5dca64f3 |
 | aave_auto_mantle_0xcfa5ae | ◎ | 2.19 | 277 | 11.9 | 11.86 | 5 | 0.82 | 0.0 | 0x45f738ff 0x9208b0db 0x4783a040 |
 | aave_ethereum | ◎ | 1.125 | 6 | 45.0 | 13.37 | 4 | 0.0 | 0.0 | 0xf5b304d8 0x8a71df34 0xa0000470 |
-| comp2_ethereum_0xf80eee |  | 1.072 | 2 | 21.43 | 21.43 | 2 | 0.0 | 0.0 | 0x255f5640 ? |
 | aave_auto_sonic_0xedc3cf |  | 0.979 | 2 | 0.89 | 0.88 | 1 | 1.0 | 0.89 | 0xc31e9378 |
+| comp2_ethereum_0xf80eee |  | 0.776 | 4 | 23.29 | 21.43 | 3 | 0.0 | 0.0 | 0x255f5640 ? 0xcb794305 |
 | aave_arbitrum |  | 0.416 | 4 | 3.57 | 3.15 | 3 | 0.25 | 0.0 | 0x139a46da 0x2c3c5ecb 0x06451dae |
 | aave_metis |  | 0.369 | 3 | 7.38 | 7.38 | 2 | 0.0 | 0.0 | 0xba4fe5f2 0x47b6f4f9 |
 | aave_soneium |  | 0.237 | 2 | 0.79 | 0.79 | 2 | 0.5 | 0.0 | 0x253d84c2 0x47b6f4f9 |
 | hyperlend_hyperevm |  | 0.14 | 5 | 0.93 | 0.93 | 4 | 0.5 | 0.0 | 0x459f0826 0xa9d5b82b 0x3705dcac |
 | morpho_ethereum |  | 0.089 | 3 | 0.62 | 0.62 | 3 | 0.33 | 0.0 | 0x9351d267 0xfc2b40c3 0x7a0487f3 |
 | aave2_avalanche |  | 0.087 | 2 | 1.73 | 1.73 | 2 | 0.0 | 0.0 | 0xe1e76758 0x02c8a539 |
-| aave_ink |  | 0.041 | 2 | 0.82 | 0.82 | 2 | 0.0 | 0.0 | 0x1082d7d7 0x1a19a7ef |
+| aave_ink |  | 0.041 | 2 | 0.82 | 0.82 | 2 | 0.0 | 0.0 | 0x1a19a7ef 0x1082d7d7 |
 | comp2_sei_0xa26b9b |  | 0.033 | 3 | 1874.87 | 937.55 | 1 | 1.0 | 0.02 | 0x6e8f0ac2 |
 | morpho_arbitrum |  | 0.016 | 4 | 0.48 | 0.2 | 3 | 0.0 | 0.0 | 0x2c3c5ecb 0x4bcad9cd ? |
 | aave_auto_metis_0x65dec6 |  | 0.011 | 6 | 0.01 | 0.01 | 1 | 1.0 | 0.01 | 0xba4fe5f2 |
-| comp2_ethereum_0xa94d49 |  | 0.0 | 1 | 3.86 | 3.86 | 1 | 1.0 | 0.0 | 0x2bee7be9 |
 | aave_polygon |  | 0.0 | 2 | 0.0 | 0.0 | 2 | 0.0 | 0.0 | 0xab6fec51 ? |
-| aave_auto_optimism_0x8fd4af |  | 0.0 | 5 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x551c92e9 |
+| aave_auto_optimism_0x8fd4af |  | 0.0 | 6 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x551c92e9 |
 | morpho_auto_berachain_0x241472 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xb21b4b2e |
 | comp2_ethereum_0x760810 |  | 0.0 | 7 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | spark_ethereum |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x031e8f07 |
