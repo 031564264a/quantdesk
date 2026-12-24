@@ -24,3 +24,9 @@
 - 結論：base の Moonwell の準備金は、提案の実行（送り主 0xa000881b…、宛先 0x84eaf5e8…）で多重署名の口座へ出ていて、だれでも買える競売の契約には入っていない。直近 30 日は引き出しそのものが無い。競売の契約があっても、売る物が入っていない。**単位は作らない**。
 - 残り（次の回）：出し直した依頼 8 本と、ReservesReduced を番地なしで読む依頼（scout-fb-20261224-1433-reservesreduced-base-{0..3}）の答え。1 件でも ReservesPurchased が出たら、買い手・割引・残っていた長さを読み直す。0 件なら、この行を「閉じた」にする。
 - 当たった探し方：**売る物の出どころ（totalReserves）を過去のブロックで読むと、印の名前や番地が分からなくても「動いているか」が 2 回の読みで分かる**。減った区間を二分すれば取引まで 3 回で届く。
+
+## 出し直した依頼の答え（scout-fable-pc、2026-12-24 18:12 JST に読んだ）
+- scout-fb-20261224-1432-reserveauction-base-0〜2：ReservesPurchased・SaleInitiated（2 通り）の印を番地なしで 30 万ブロックずつ＝**0 件**。base-3 は invalid_params（読めていない＝未確認）。
+- scout-fb-20261224-1432-reserveauction-optimism-0〜3：同じ印＝**0 件**（4 本とも）。
+- scout-fb-20261224-1433-reservesreduced-base-0〜3：ReservesReduced を番地なしで＝**0 件**（4 本とも）。
+- 結論は変わらない：**取れない**（base・optimism とも、読めた範囲に準備金の競売の買い取りは 1 件も無い。印の名前が推測である点は残るが、ReservesReduced（Compound v2 型の標準の印）も 0 件なので、準備金そのものが動いていない）。この軸は閉じる。
