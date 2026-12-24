@@ -1,7 +1,7 @@
-# polygon 0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa（scout: ds_scout_leftover_share、2026-12-23 00:09 JST 更新）
+# polygon 0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa（scout: ds_scout_leftover_share、2026-12-24 19:52 JST 更新）
 
 - 手口：Aave v3 LiquidationCall の清算者（担保別シェア scout）（呼び出し先 0x794a61358d6845594f94dc1db02a252b5b4814ad）
-- 直近24時間：1 回、推定利益 2.8917 ドル、平均ガス代 0.0 ドル
+- 直近24時間：1 回、推定利益 0.5908 ドル、平均ガス代 0.0 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xe4e6602bcb935bf4c5c4837800727ba143dd095eec53137f2d307881dcc5aa7c
+- 証拠の取引：0x0cb7b812700eab57f8abe51b2358caa3e3b7ab176636daf11cff5aa517fef6f0
 - 出典：scout 単位 ds_scout_leftover_share の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

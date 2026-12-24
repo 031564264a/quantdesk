@@ -1,0 +1,450 @@
+{
+ "id": "tbc2-20261224-liqs-monad",
+ "chain": "monad",
+ "by": "tbc-2",
+ "asked": "型×チェーンの表（Aave v3 型）：12-04〜12-06 の値下がりの LiquidationCall を読み、相手と件数を確かめる（単位は先に作る）",
+ "answered_at": "2026-12-24 19:53:05 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x79c6fc0",
+     "toBlock": "0x79dbf75"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 7,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x79c70ec",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x79dbf76",
+     "toBlock": "0x79f0f2b"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x79dbf76",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x79f0f2c",
+     "toBlock": "0x7a05ee1"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x79f1314",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a05ee2",
+     "toBlock": "0x7a1ae97"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a05ee2",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a1ae98",
+     "toBlock": "0x7a2fe4d"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a1b280",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a2fe4e",
+     "toBlock": "0x7a44e03"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a2fe4e",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a44e04",
+     "toBlock": "0x7a59db9"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 200,
+   "failed_from_block": "0x7a44e04",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a59dba",
+     "toBlock": "0x7a6ed6f"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a59dba",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a6ed70",
+     "toBlock": "0x7a83d25"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a6edd4",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x80f00661b13cc5f6ccd3885be7b4c9c67545d585",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a83d26",
+     "toBlock": "0x7a98cd9"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a83d26",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x79c6fc0",
+     "toBlock": "0x79dbf75"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 200,
+   "failed_from_block": "0x79c6fc0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x79dbf76",
+     "toBlock": "0x79f0f2b"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x79dbf76",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x79f0f2c",
+     "toBlock": "0x7a05ee1"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 6,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x79f0ff4",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a05ee2",
+     "toBlock": "0x7a1ae97"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a062ca",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a1ae98",
+     "toBlock": "0x7a2fe4d"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a1ae98",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a2fe4e",
+     "toBlock": "0x7a44e03"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 6,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a2ff16",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a44e04",
+     "toBlock": "0x7a59db9"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 200,
+   "failed_from_block": "0x7a451ec",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a59dba",
+     "toBlock": "0x7a6ed6f"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a59dba",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a6ed70",
+     "toBlock": "0x7a83d25"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a6edd4",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf1a9323d97572a6d673e193d7fe0ecc8b7dcd4b8",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x7a83d26",
+     "toBlock": "0x7a98cd9"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a83d26",
+   "max_calls": 300
+  }
+ ]
+}
