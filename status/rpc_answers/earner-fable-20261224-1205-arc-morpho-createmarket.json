@@ -3,7 +3,7 @@
  "chain": "arc",
  "by": "earner-fable-pc",
  "asked": "Arc の Morpho（0x34cd0407、契約ができたのは 1,205,137〜1,214,407 の間）の CreateMarket を、単位 fb_liq_morpho_arc がさかのぼらない範囲（BACK_FLOOR 30,900,000 より前）で全部読む。単位は 8 市場しか知らず、古い市場とその借り手が抜けていないかの突き合わせ（notes/coverage_axes.md の Morpho の行）",
- "answered_at": "2026-12-24 22:36:22 JST",
+ "answered_at": "2026-12-24 22:51:27 JST",
  "lane": "research",
  "calls": [
   {
@@ -661,10 +661,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0xa972e8",
-   "max_calls": 300
+   "chunks": 23,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0xaace90",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -696,12 +696,11 @@
      "toBlock": "0xb72e87"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 19,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xb3bbb8",
-   "max_calls": 30
+   "partial_to_block": "0xb46797",
+   "note": "範囲が広すぎるので 30 回（118000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -715,12 +714,11 @@
      "toBlock": "0xbbc267"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 18,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xb85768",
-   "max_calls": 30
+   "partial_to_block": "0xb912e7",
+   "note": "範囲が広すぎるので 30 回（124000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1127,10 +1125,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x11be3c8",
-   "max_calls": 300
+   "chunks": 13,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x11cb6b8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1146,9 +1144,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x12077a8",
+   "failed_from_block": "0x1214e80",
    "max_calls": 300
   },
   {
@@ -1893,5 +1891,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 57
+ "incomplete": 55
 }

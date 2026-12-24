@@ -3,7 +3,7 @@
  "chain": "citrea",
  "by": "earner",
  "asked": "型×チェーンの表：citrea の Morpho（番地は公式の一覧と DefiLlama のアダプタ、コードは 15,583 バイトで他チェーンと同じ）の市場（CreateMarket）・借り手（Borrow）・清算（Liquidate）を最初から全部。fb_liq_morpho_multi の市場と借り手の種にする",
- "answered_at": "2026-12-24 22:36:22 JST",
+ "answered_at": "2026-12-24 22:51:27 JST",
  "lane": "research",
  "calls": [
   {
@@ -1344,8 +1344,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0x99d31fecc885204b4136ea5d2ef2a37f36e3aeb8",
      "topics": [
@@ -1413,12 +1412,29 @@
      "transactionIndex": "0x0",
      "logIndex": "0x2",
      "removed": false
+    },
+    {
+     "address": "0x99d31fecc885204b4136ea5d2ef2a37f36e3aeb8",
+     "topics": [
+      "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43",
+      "0xcbe7d4f448aa26d545623852d41a11121e43337a39d72c6da806a3a0c53f562e",
+      "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff1813328",
+      "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff1813328"
+     ],
+     "data": "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff181332800000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000e6d7b4ebda",
+     "blockHash": "0x5720fb28c91e655b33daa8de035ecd950c115add4211496ab3432aa7a0967fdc",
+     "blockNumber": "0x9d8a69",
+     "blockTimestamp": "0x6a612581",
+     "transactionHash": "0x24f65f6e9cd4e9b2ec160459658dd1485c6769cef409a55b6ed7f799b81ef968",
+     "transactionIndex": "0x0",
+     "logIndex": "0x2",
+     "removed": false
     }
    ],
-   "chunks": 22,
+   "chunks": 60,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x9ab276",
-   "max_calls": 300
+   "partial_to_block": "0x9d98a5",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1641,12 +1657,46 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 8,
+   "result": [
+    {
+     "address": "0x99d31fecc885204b4136ea5d2ef2a37f36e3aeb8",
+     "topics": [
+      "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43",
+      "0xcbe7d4f448aa26d545623852d41a11121e43337a39d72c6da806a3a0c53f562e",
+      "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff1813328",
+      "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff1813328"
+     ],
+     "data": "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff1813328000000000000000000000000000000000000000000000000000000000ee6b2800000000000000000000000000000000000000000000000000000e11ab9b03bd3",
+     "blockHash": "0x1c6ccc2aa2f7d0a913463740efe915e993823b2247905bcefebf79ea71ba52b2",
+     "blockNumber": "0xb87a89",
+     "blockTimestamp": "0x6a97066d",
+     "transactionHash": "0xa5163298db4df7133325c635a526ff426cf8c1eebfb74bb4061aa3b456f96535",
+     "transactionIndex": "0x0",
+     "logIndex": "0x2",
+     "removed": false
+    },
+    {
+     "address": "0x99d31fecc885204b4136ea5d2ef2a37f36e3aeb8",
+     "topics": [
+      "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43",
+      "0xcbe7d4f448aa26d545623852d41a11121e43337a39d72c6da806a3a0c53f562e",
+      "0x0000000000000000000000007de2181413be517de5002647a362291c3a12b993",
+      "0x0000000000000000000000007de2181413be517de5002647a362291c3a12b993"
+     ],
+     "data": "0x0000000000000000000000007de2181413be517de5002647a362291c3a12b9930000000000000000000000000000000000000000000000000000001f6ea0860000000000000000000000000000000000000000000000000001dac46b8ca92302",
+     "blockHash": "0xd0de6825cebdf25685d31c514d7741949f2fc412269c0c72a73b76c5057abb85",
+     "blockNumber": "0xbb12fc",
+     "blockTimestamp": "0x6a9c3753",
+     "transactionHash": "0xb1d40b92e8ebee11e3e69702f3b4c7680aaa10b413c10222fc40453490595f00",
+     "transactionIndex": "0x0",
+     "logIndex": "0x2",
+     "removed": false
+    }
+   ],
+   "chunks": 60,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xb82586",
-   "max_calls": 300
+   "partial_to_block": "0xbc1d25",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1664,12 +1714,46 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
+   "result": [
+    {
+     "address": "0x99d31fecc885204b4136ea5d2ef2a37f36e3aeb8",
+     "topics": [
+      "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43",
+      "0xcbe7d4f448aa26d545623852d41a11121e43337a39d72c6da806a3a0c53f562e",
+      "0x000000000000000000000000f0d3b3c52512a7a229bc27065fb99ce564ed5e30",
+      "0x000000000000000000000000f0d3b3c52512a7a229bc27065fb99ce564ed5e30"
+     ],
+     "data": "0x000000000000000000000000f0d3b3c52512a7a229bc27065fb99ce564ed5e3000000000000000000000000000000000000000000000000000000184d3c1bc0000000000000000000000000000000000000000000000000016efa3afb7ec8091",
+     "blockHash": "0x759210532670ec8944d5e1841fc738661a1b20b9c60e11d0717c2214432999b0",
+     "blockNumber": "0xbfb226",
+     "blockTimestamp": "0x6aa575a3",
+     "transactionHash": "0xee6d4d35f9db0ce0e89d3b8550a455f3697e98d94d835d8b8d001c8a3c05d906",
+     "transactionIndex": "0x0",
+     "logIndex": "0x2",
+     "removed": false
+    },
+    {
+     "address": "0x99d31fecc885204b4136ea5d2ef2a37f36e3aeb8",
+     "topics": [
+      "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43",
+      "0xcbe7d4f448aa26d545623852d41a11121e43337a39d72c6da806a3a0c53f562e",
+      "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff1813328",
+      "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff1813328"
+     ],
+     "data": "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff18133280000000000000000000000000000000000000000000000000000000023c3460000000000000000000000000000000000000000000000000000021bf7b027d418",
+     "blockHash": "0x0ecb86705f28a9e319fe1e2135385084ccd0c3dfdaf45b97c9501206d46bd804",
+     "blockNumber": "0xc32445",
+     "blockTimestamp": "0x6aac59e1",
+     "transactionHash": "0xd1625512088c759ebc2e9d50375ae7ff8cf5088ca2ca8dbe410de43667091809",
+     "transactionIndex": "0x0",
+     "logIndex": "0x2",
+     "removed": false
+    }
+   ],
+   "chunks": 60,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xbf2a66",
-   "max_calls": 300
+   "partial_to_block": "0xc3be45",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1945,9 +2029,9 @@
      "removed": false
     }
    ],
-   "chunks": 30,
+   "chunks": 42,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xdff8d6",
+   "failed_from_block": "0xe0e336",
    "max_calls": 300
   },
   {
@@ -2041,11 +2125,28 @@
      "transactionIndex": "0x0",
      "logIndex": "0x2",
      "removed": false
+    },
+    {
+     "address": "0x99d31fecc885204b4136ea5d2ef2a37f36e3aeb8",
+     "topics": [
+      "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43",
+      "0xcbe7d4f448aa26d545623852d41a11121e43337a39d72c6da806a3a0c53f562e",
+      "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff1813328",
+      "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff1813328"
+     ],
+     "data": "0x0000000000000000000000006a73a9678598c9e67e0fdef27c519c7ff18133280000000000000000000000000000000000000000000000000000000005f5e100000000000000000000000000000000000000000000000000000059d7b7a33cc0",
+     "blockHash": "0x66ecf5f9820a9495a3cce781ca91031404b3e1dbbe0e891c0963013f2260231f",
+     "blockNumber": "0xeec6b1",
+     "blockTimestamp": "0x6b039ed7",
+     "transactionHash": "0xe3d7d88125d6744fc8a7eb806c573d8df30bddb91d168538636a30e5898eebf7",
+     "transactionIndex": "0x0",
+     "logIndex": "0x2",
+     "removed": false
     }
    ],
-   "chunks": 18,
+   "chunks": 41,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xee50b6",
+   "failed_from_block": "0xf011ee",
    "max_calls": 300
   },
   {
@@ -2124,11 +2225,11 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 21,
+   "chunks": 58,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xfdcd8e",
+   "failed_from_block": "0x100a036",
    "max_calls": 300
   }
  ],
- "incomplete": 7
+ "incomplete": 4
 }
