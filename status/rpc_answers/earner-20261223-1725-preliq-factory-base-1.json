@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-24 21:31:58 JST",
+ "answered_at": "2026-12-24 22:21:24 JST",
  "lane": "research",
  "calls": [
   {
@@ -602,12 +602,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 38704351, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x24e39a9",
-   "max_calls": 300
+   "chunks": 10,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x24e9381",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -621,11 +624,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 12,
+   "chunks": 19,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2507011",
+   "failed_from_block": "0x2509ef1",
    "max_calls": 30
   },
   {
@@ -662,12 +665,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 38999251, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x252ba01",
-   "max_calls": 300
+   "chunks": 9,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x25313d9",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -760,11 +766,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x25a5b21",
+   "failed_from_block": "0x25af761",
    "max_calls": 300
   },
   {
@@ -1139,7 +1148,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 14,
    "chunk_blocks": 2000,
@@ -1158,7 +1167,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 10,
    "chunk_blocks": 2000,
@@ -1177,10 +1186,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 6,
    "chunk_blocks": 2000,
@@ -1199,12 +1205,15 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
+   "chunks": 1,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x27bece1",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -1218,12 +1227,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x27d7381",
-   "max_calls": 300
+   "chunks": 18,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x27eac01",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1239,10 +1251,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x27efa21",
-   "max_calls": 300
+   "chunks": 15,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2800b91",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1258,9 +1270,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x28080c1",
+   "failed_from_block": "0x280cee1",
    "max_calls": 300
   },
   {
@@ -1277,9 +1289,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2820761",
+   "failed_from_block": "0x28241f9",
    "max_calls": 300
   },
   {
@@ -2499,6 +2511,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 81,
- "busy": 4
+ "incomplete": 79,
+ "busy": 1
 }
