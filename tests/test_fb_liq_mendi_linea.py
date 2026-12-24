@@ -795,3 +795,44 @@ def test_back_scan_asks_fewer_markets_after_scan_work_too_large(monkeypatch):
     asked.clear()
     u.scan(state, 1_000_000, res)
     assert asked == [10]
+
+
+def test_find_routes_prefers_deep_pools(monkeypatch):
+    """12-24 10:25：2 段の道の後半は、工場の順ではなく「受け取る通貨の残高」の多い順に選ぶ。
+    前は Uniswap v3 の薄いプール（USDC 172 ドル）が先頭 2 本に入り、Etherex の深いプール（約 9,758 ドル）が外れていた。"""
+    coll = A(0xC0)
+    thin1, thin2, deep, first_pool = A(0x9101), A(0x9102), A(0x9103), A(0x9104)
+    bal = {thin1: 172 * 10 ** 6, thin2: 50 * 10 ** 6, deep: 9758 * 10 ** 6, first_pool: 10 ** 18}
+
+    def fake_multicall(calls):
+        out = []
+        for to, data in calls:
+            data = bytes(data)
+            if data[:4] == u.S_BALANCE:
+                out.append((True, encode(["uint256"], [bal.get(decode(["address"], data[4:])[0], 0)])))
+                continue
+            hit = u.ZERO
+            if to == u.UNI_V3_FACTORY and data[:4] == u.S_V3POOL:
+                a, b, fee = decode(["address", "address", "uint24"], data[4:])
+                if {a, b} == {u.WETH.lower(), u.USDC.lower()}:
+                    hit = {100: thin1, 500: thin2}.get(fee, u.ZERO)
+                if {a, b} == {coll, u.WETH.lower()} and fee == 100:
+                    hit = first_pool
+            if to == u.CL_FACTORIES[0] and data[:4] == u.S_CLPOOL:
+                a, b, tick = decode(["address", "address", "int24"], data[4:])
+                if {a, b} == {u.WETH.lower(), u.USDC.lower()} and tick == 50:
+                    hit = deep
+            out.append((True, encode(["address"], [hit])))
+        return out
+    monkeypatch.setattr(u, "multicall", fake_multicall)
+    routes = u.find_routes(coll, u.USDC)
+    assert routes[0] == [[first_pool, 0, u.WETH], [deep, 0, u.USDC]]          # いちばん深い組が先頭
+    assert [first_pool, 0, u.WETH] in [r[0] for r in routes] and len(routes) == 2   # 後半は深い順の 2 本まで
+    assert routes[1] == [[first_pool, 0, u.WETH], [thin1, 0, u.USDC]]
+    # 残高が読めないときは、前と同じ順のまま（道は無くさない）
+    def no_balance(calls):
+        if bytes(calls[0][1])[:4] == u.S_BALANCE:
+            raise RuntimeError("no capacity")
+        return fake_multicall(calls)
+    monkeypatch.setattr(u, "multicall", no_balance)
+    assert u.find_routes(coll, u.USDC) == [[[first_pool, 0, u.WETH], [thin1, 0, u.USDC]], [[first_pool, 0, u.WETH], [thin2, 0, u.USDC]]]
