@@ -1,6 +1,6 @@
 # Synthetix v2 の staker の flag／liquidate の報酬（optimism・ethereum）
 
-2026-12-25 06:12〜06:16 JST、scout-fable-pc。名前の突き合わせで notes に 0 件だった入口（flagAccountForLiquidation）。割れた staker に印を付ける人・畳む人に SNX の定額の報酬が出る（元手なし。印 → 待ち時間 → 畳む の 2 取引）。
+2026-12-25 06:12〜06:13 JST、scout-fable-pc。名前の突き合わせで notes に 0 件だった入口（flagAccountForLiquidation）。割れた staker に印を付ける人・畳む人に SNX の定額の報酬が出る（元手なし。印 → 待ち時間 → 畳む の 2 取引）。
 
 | チェーン | Liquidator（AddressResolver.getAddress("Liquidator") で読んだ） | flagReward | liquidateReward | liquidationRatio | 待ち時間 | 直近の印 |
 |---|---|---|---|---|---|---|
