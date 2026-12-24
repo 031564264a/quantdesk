@@ -1,0 +1,153 @@
+{
+ "id": "scout-pc-20261224-1642-longbow-robinhood",
+ "chain": "robinhood",
+ "by": "scout-pc",
+ "asked": "Longbow（貸し借り、116 万ドル、清算が一度も台帳に出ていない）の本体のコードと直近 180 万ブロックのイベント。公開ノードは証明書のエラーで読めない",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getStorageAt",
+   "params": [
+    "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+    "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x8da5cb5b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x7dc0d1d0"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "data": "0x5c975abb"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "fromBlock": "0x8a73a1d",
+     "toBlock": "0x8abcdfc"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "fromBlock": "0x8a2a63d",
+     "toBlock": "0x8a73a1c"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "fromBlock": "0x89e125d",
+     "toBlock": "0x8a2a63c"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "fromBlock": "0x8997e7d",
+     "toBlock": "0x89e125c"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "fromBlock": "0x894ea9d",
+     "toBlock": "0x8997e7c"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "fromBlock": "0x89056bd",
+     "toBlock": "0x894ea9c"
+    }
+   ]
+  }
+ ]
+}

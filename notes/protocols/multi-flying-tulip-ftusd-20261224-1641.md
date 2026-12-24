@@ -1,4 +1,4 @@
-# Flying Tulip（ftUSD の定価の窓口・貸し借り）— Ethereum・Sonic（2026-12-24 16:45 JST、scout-pc）
+# Flying Tulip（ftUSD の定価の窓口・貸し借り）— Ethereum・Sonic（2026-12-24 16:41 JST、scout-pc）
 
 見た理由：調査の表の「候補あり」なのに、番地がノートに 1 度も出てこなかった（protocols/llama-20261223-0510 の「残り」）。TVL は DefiLlama で Ethereum 1,043 万・Sonic 177 万ドル（読んだ数字）。
 
