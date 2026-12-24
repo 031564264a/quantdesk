@@ -64,6 +64,19 @@ def test_weeks_and_lists():
     assert all(len(a) == 42 and v >= 20 for v, a in u.locks_for(t + 9 * u.WEEK)) and u.locks_for(t - 5 * u.WEEK) == []
 
 
+def test_locks_cover_the_next_weeks():
+    """人の一覧が 2027-05-06 の週まである（切れると何も取れなくなる）。古い週の人は落とし、開く直前に読む人を増やしすぎない。"""
+    first = 1798070400                                      # 2026-12-24 00:00 UTC
+    for k in range(20):                                     # 2027-05-06 の週まで
+        t = first + k * u.WEEK
+        assert t - u.DELAY in u.LOCKS and 25 <= len(u.locks_for(t)) <= 700
+        fresh = [x.split(":") for x in u.LOCKS[t - u.DELAY].split()]
+        assert len({a for a, _ in fresh}) == len(fresh) and all(len(a) == 40 and int(v) >= 20 for a, v in fresh)
+    old = {"0x" + x.split(":")[0] for x in u.LOCKS[first - u.DELAY].split()}
+    later = {a for t in range(1, 5) for a in ["0x" + x.split(":")[0] for x in u.LOCKS[first - u.DELAY + t * u.WEEK].split()]}
+    assert not (old - later) & {a for _, a in u.locks_for(first + 4 * u.WEEK)}
+
+
 def test_min_out():
     assert u.min_out_for(1000, 100) == 500 and u.min_out_for(1000, 600) == 900 and u.min_out_for(1000, 5000) == 1000
 
