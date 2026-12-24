@@ -1,0 +1,26 @@
+name: fb_liq_morpho_sp_xlayer
+author: builder/fable-5.2
+type: liquidation            # Morpho（X Layer）の、担保が ERC-4626 の金庫の株（spUSDC・spUSDG）の 2 市場。呼び返しの中で redeem して返す 1 取引
+template: none
+chain: okb
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。払い戻せない・返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 利息で割れる時か金庫の率が動いた時だけ, counterpart: 借り手, competition: 未確認（この 2 市場の清算の実例をまだ見ていない。X Layer の Morpho のほかの市場は約 1 秒で取られる）, capital: なし}
+earner_evidence: >
+  0x332039a7ec61f2c6bd848b48c3c3efd1f25aa425ca26a03282f5b8cd759d0eac（契約 0x5d3b35ac70a7019e7ea26871cc7365b740803363、送り主 0x641de505fa21b4e987301fd0a90cc74b32b5c826、ブロック 79,155,948。
+  X Layer の Morpho を元手なしで清算、返済 14.639851・残り +1.047968 USDC。担保は wNVDAx で、この単位の 2 市場ではない）。
+  この 2 市場（spUSDC・spUSDG の担保）での清算の実例は未確認。
+simulates: >
+  MorphoVaultLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。返済を 1,000 ドルから刻み、金庫の手元の現金で頭打ちにして、利益（USDC の増分）がいちばん大きい形を選ぶ。
+  12-24 に公開ノードで、値段の係だけを 1% 下げた形（state override）で本物の Morpho・金庫・プールに通した：A の 0x2385233a… は借金 599 万ドルを全部返せて、B の 0x03b84e0b… は 170 万ドルまで通り 300 万ドルは取り消し（USDG → USDC のプールの深さ）。
+unverified: >
+  この 2 市場での相手の清算の実例と速さ。勝てるか。借り手の全員（SEEDS は 5 人。scan・scan_back が足す）。金庫の手元の現金が割れる時にも残っているか。
+expectation:
+  expected: "ふだんは機会 0。いちばん近い借り手は、値段が動かなければ約 21 日後に利息で割れる（その前に本人が直すことが多い）"
+  good_signs: ["nearest に 5 人が出て next_cross_sec が減っていく", "vault_cash_usd が出る", "race_cum の won_race が 1 以上"]
+  bad_signs: ["errors が続く", "lost_race だけが増える", "sim_revert_redeem・vault_no_cash が続く（金庫に現金が無い）"]
+  compare: ["この 2 市場で候補を出せる単位：0 → 1", "race_cum の won / lost", "positive：0 → 1 以上"]

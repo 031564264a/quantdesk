@@ -1,0 +1,10 @@
+# 12-24 作り手（builder-fable-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。判定役へ）。
+# 契約：Morpho の清算の呼び返しの中で、担保（ERC-4626 の金庫の株 spUSDC・spUSDG）を redeem で中身に払い戻し、要れば USDG → USDC を Uniswap v3 型のプール 1 つで替えて返す。
+# owner だけが呼べる・利益が minProfit 未満・払い戻せない・換金不足・株や USDG が残るときは取り消し・利益（USDC）は同じ取引で owner へ。元手なし。
+# CASH の okb に USDC がある・NATIVE_CG に okb がある（12-24 に live/ai_live.py を読んで確かめた）。owner の X Layer の OKB（ガス代）の残高は未確認。
+guarantor: atomic_revert
+entry: liquidate
+contract: MorphoVaultLiquidator
+chains: [okb]
+# constructor(owner, morpho)
+args_okb: [0xeb00c490e888286357dc5b0a35d37d9260d11ab5]
