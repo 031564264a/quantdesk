@@ -566,3 +566,12 @@ def test_routes_add_a_v3_last_hop_for_usdc_debt(monkeypatch):
     for (a, b), p in u.V3_TAILS.items():
         assert any(fp != p for fp in u.FLASH_POOLS[b]) and p == p.lower()
     assert u.routes_for({}, "0x" + "ee" * 20, "0x" + "dd" * 20, 1000.0) == []        # 表に無い通貨は前と同じ
+
+
+def test_empty_accounts_are_not_hot_but_stay_in_the_sweep():
+    """12-25：余裕も不足も 0 の人（返し終わった口座）は、数秒おきの読み直しに入れない。順番の読み直しには残す。"""
+    st = {"borrowers": {"0x" + "a" * 40: {"liq": 0.0, "short": 0, "t": 5}, "0x" + "b" * 40: {"liq": 12.5, "short": 0, "t": 6},
+                        "0x" + "c" * 40: {"liq": 0.0, "short": 3.0, "t": 7}, "0x" + "d" * 40: {"liq": None, "short": 0, "t": 0}}}
+    assert u.hot_users(st) == ["0x" + "c" * 40, "0x" + "b" * 40]
+    assert u.is_empty(st["borrowers"]["0x" + "a" * 40]) and not u.is_empty(st["borrowers"]["0x" + "d" * 40])
+    assert "0x" + "a" * 40 in u.sweep_users(st)

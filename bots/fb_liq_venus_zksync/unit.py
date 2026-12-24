@@ -441,10 +441,16 @@ def read_liquidity(state, users, block="latest"):
     return bad
 
 
+def is_empty(b):
+    """余裕も不足も 0 ＝ 担保も借金も無い（返し終わった）人。12-25：サーバーで borrowers 3,620 人のうち hot が上限の 200 人・nearest が 3 人とも 0.0 で、
+    数秒おきの読み直しが空の口座だけで埋まり、本当に近い人を読み直していなかった。順番の読み直し（sweep_users）には残すので、また借りれば戻る。"""
+    return b.get("liq") == 0 and not b.get("short")
+
+
 def hot_users(state, n=HOT_N):
-    """余裕の小さい人（毎回読む）。塵と分かった人は外す。"""
+    """余裕の小さい人（毎回読む）。塵と分かった人・空の人は外す。"""
     known = state.get("borrowers", {})
-    hot = [(a, b) for a, b in known.items() if b.get("liq") is not None and not b.get("dust")
+    hot = [(a, b) for a, b in known.items() if b.get("liq") is not None and not b.get("dust") and not is_empty(b)
            and (b.get("short", 0) > 0 or b["liq"] < HOT_LIQ_USD)]
     hot.sort(key=lambda kv: (0 if kv[1].get("short", 0) > 0 else 1, kv[1]["liq"]))
     return [a for a, _ in hot[:n]]
@@ -679,7 +685,7 @@ def _step(state, res):
         fail(res, "no_opportunity")
     known = state.get("borrowers", {})
     by = state.get("liquidators", {})
-    near = sorted((b["liq"], a) for a, b in known.items() if b.get("liq") is not None and not b.get("dust"))[:3]
+    near = sorted((b["liq"], a) for a, b in known.items() if b.get("liq") is not None and not b.get("dust") and not is_empty(b))[:3]
     res.update({
         "head": head, "markets": len(state["market"]["v"]), "borrowers": len(known),
         "read_once": sum(1 for b in known.values() if b.get("liq") is not None), "hot": len(hot_users(state)), "polls": polls,
