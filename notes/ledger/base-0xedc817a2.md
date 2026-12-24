@@ -11,3 +11,5 @@
   - 0xfd6e96b75b0e5d658a5ec711cb20a895d5003ee1e6de5b7a4d3e38c57ec0bcf4（net 10.9326 ドル・>=60s）
   - 0xb25917e016b2cf41c69463e721f7fc1f9ba02bc1855293c48ff8c8bc6f10a6ed（net 0.2527 ドル・>300s）
   - 0x991d6928f2637a0c41df40aa2216e9aaacf4aa5c7bfa647ef716c316299a5ee4（net 0.2459 ドル・>300s）
+
+- 同じ相手の別のノート（scout の自動記録など）：[2026-12-18-base-0xceb3fe7e.md](../earners/2026-12-18-base-0xceb3fe7e.md)（12-24 整理役が追記）

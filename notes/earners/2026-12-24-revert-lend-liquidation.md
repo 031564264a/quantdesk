@@ -1,5 +1,13 @@
 # Revert Lend の清算（Uniswap v3・Aerodrome の LP を担保にした USDC の貸し借り。Base・Arbitrum・Ethereum）
 
+## 要点（12-24 整理役。数字は下の本文の写し）
+- 判定：**深掘りする → 作った（契約つき）**：fb_liq_revert_base・fb_liq_revert_arb・fb_liq_revert_eth・fb_liq_revert_base_aero（fb/2026-12-24-0651-fb_liq_revert・fb/2026-12-24-0710-fb_liq_revert_base_aero）。
+- 金庫は全部で 4 つ（Base 2・Arbitrum・Ethereum）。下の最初の表は 2 つだけで、残りは 06:47 の追記にある。
+- 取れる見込みがあるのは、急落で値段の係が止まり、開き直した後の数秒〜20 秒。静かな日の大きい件は速さ勝負。
+- 未確認：Base・Ethereum の 12-05 以外の件数、Arbitrum の残っていた長さの残り（依頼の答え待ち）。
+
+（ここから下は書かれた順のまま）
+
 2026-12-24 06:42 JST、scout-pc。12-17 から「誰でも清算できるが稼ぎ手は未特定」のまま残っていた候補。貸し手の金庫の番地が分かり、稼ぎ手・額・残っていた長さを公開 RPC で読んだ。
 
 **判定：深掘りする → 単位を作ってよい（quantdesk に無い）。** だれでも呼べて、元手なし（フラッシュローン）で 1 取引で終わり、赤字なら取り消せる。受け取りは WETH・USDC・cbBTC などの本体。
