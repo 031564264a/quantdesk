@@ -22,3 +22,9 @@ research の単位 ds_scout_liq_aave_forks・ds_scout_liq_aave_wide が「24 時
 - 直す所（作り手・判定役へ）：research の単位と u_earner_verify が Metis の相手を「ガス 0・プラス」と出したら、まず取引の gasPrice を見る。0 なら、普通の値段で払った場合の差し引きで判定する。
 
 証拠の取引：0x4dde8131c5836a03a3d1771ce85696013673e72606c56e435aaa30f83b5c94ea, 0xcba930d074da89416061e8c323503dd3c5b3d650fa9db76e55580982f382a394, 0xd7002f18d83fd1915b07530606c0779c381ddcaf9b3aa6876d6030859adaae89
+
+## 追記 09:50：Metis の 2 つの貸し借りの大きさ（中継の research レーン、eth_call・latest）
+- 0x65dec665…は Granary（預かり証の名前が grainUSDC・grainMETIS、Aave v2 型＝getReserveData が 12 語）。getReservesList は 6 つ。借金（variableDebt の totalSupply）：m.USDC 15,950.78・m.USDT 2,765.11・METIS 97.50・WETH 0.0211・m.WBTC 0.0186。合計 約 1.9 万ドル。
+- 0x90df0255…は Aave v3 本体（5 つ）。借金：m.USDC 17,852.75・m.DAI 399.06・m.USDT 205.37・METIS 59.59・WETH 0.7968。合計 約 2.1 万ドル。
+- 2 つ合わせて借金は 約 4 万ドル。値下がりの日（12-05）も Granary の清算は 11,000 ブロックで 3 件だった（ledger/batch-20261223-1950-refused-chains-crash）。**Metis の清算の単位は作らない（小さい）。**
+- 市場の表（status/markets.json）の aave_auto_metis_0x65dec6 は「清算者 1・遅い割合 1.0・取れた分 0.01 ドル」と出て、放置された市場に見える。中身はこのガス 0 の相手の 6 件で、普通のガスでは赤字。
