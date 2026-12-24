@@ -1,0 +1,31 @@
+name: fb_liq_aavefork_sake_soneium
+author: earner-pc/opus-5.6
+type: liquidation            # 清算（Aave v3 の形。借りる → 清算 → 売る → 返す を 1 取引、利益不足は取り消し）
+template: none
+chain: soneium
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 共有の実行契約の minProfit に届かなければ全部取り消し（失うのはガス代だけ）
+earner_evidence: >
+  契約 0xf35833c93b5055c7ae9e46a374bd4851f4d9246d、取引 0xdd6dee8040d77ed07ca4c8e80c79271d6fc793593d22d12085799631a207b2aa（SONE の借金。残り 11.38 USDC.e）。
+  窓口で SONE を作る形は 0xa24133160ceb6092ac40fec7a2e0fb1fd6149a50 の 0x7f5a501c170e61bba11a624dd17fa2105746dff2fb7c93c8a1eb649d8d11ec47。詳しくは unit.py の先頭。
+not_duplicate: >
+  この Pool を見る単位は無い（notes/coverage/type_by_chain.md で「無し」）。
+simulates: >
+  共有の実行契約（live/shared/Executor.sol）を state override で置き、本番と同じ run(...) を eth_call する。
+unverified: >
+  サーバーの中継での動作と 1 回の時間、借り手の一覧（さかのぼりが終わるまで見えない人が居る）、相手より先に出せるか。
+expectation:
+  expected: "静かな日は 0。値下がりの日だけ出る。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "accounts_known が増え、hot・nearest・debt_total_usd が出る"
+    - "割れた人が出たとき sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_range・rpc_denied が毎回"
+    - "割れた人が居るのに sim_revert_route か sim_revert_swap だけが続く"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

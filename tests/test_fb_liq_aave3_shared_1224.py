@@ -18,7 +18,7 @@ from eth_abi import decode, encode
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-UNITS = ("fb_liq_aave3_megaeth", "fb_liq_aave3_neverland_monad")
+UNITS = ("fb_liq_aave3_megaeth", "fb_liq_aave3_neverland_monad", "fb_liq_aavefork_sake_soneium")
 E18, E6 = 10 ** 18, 10 ** 6
 
 
@@ -77,13 +77,13 @@ def test_profit_is_always_a_token_the_sender_accepts(u):
     from live import ai_live
     cash = {k.lower() for k in ai_live.CASH[u.CHAIN]}
     assert u.CASH_OUT in cash and set(u.NO_EXIT) <= cash
-    if u.CHAIN == "megaeth":          # 値段は native（ETH）で数える
-        assert ai_live.WRAPPED_NATIVE["megaeth"] == u.WETH and ai_live.NATIVE_CG["megaeth"] == "ethereum"
+    if u.CHAIN in ("megaeth", "soneium"):          # 値段は native（ETH）で数える
+        assert ai_live.WRAPPED_NATIVE[u.CHAIN] == u.WETH and ai_live.NATIVE_CG[u.CHAIN] == "ethereum"
 
 
 def test_units_differ_only_in_config():
-    """2 つの単位は設定だけが違う（片方だけ直すと、もう片方が古いまま残る）。"""
-    a, b = [(ROOT / "bots" / n / "unit.py").read_text(encoding="utf-8") for n in UNITS]
+    """megaeth と neverland は設定だけが違う（片方だけ直すと、もう片方が古いまま残る）。soneium は、借りられない借金の通貨の手順を足してある。"""
+    a, b = [(ROOT / "bots" / n / "unit.py").read_text(encoding="utf-8") for n in UNITS[:2]]
     logic = lambda s: s[s.index("MAX_BORROWERS = "):]  # noqa: E731
     assert logic(a) == logic(b) and len(logic(a)) > 20000
 
@@ -181,6 +181,7 @@ def chain():
     if not (ANVIL and SOLC):
         pytest.skip("anvil/solc が無い")
     arts = solc_json(ROOT / "bots" / UNITS[0] / "contracts" / "test" / "Mocks.sol")
+    arts.update(solc_json(ROOT / "bots" / UNITS[2] / "contracts" / "test" / "MockGsm.sol"))
     arts["SharedExecutor"] = solc_json(ROOT / "live" / "shared" / "Executor.sol")["SharedExecutor"]
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
@@ -200,6 +201,10 @@ def chain():
 
 @pytest.fixture
 def env(u, chain, monkeypatch):
+    return env_for(u, chain, monkeypatch)
+
+
+def env_for(u, chain, monkeypatch):
     """担保 C（18 桁・1 枚 100 ドル）、借入 D（6 桁・1 ドル）、受け取る通貨 K（18 桁・1 枚 100 ドル）。清算の上乗せ 10%。"""
     url, arts = chain
     me = _rpc(url, "eth_accounts", [])[0]
@@ -346,3 +351,77 @@ def test_whole_step_counts_once_and_sends_only_with_an_executor(env, monkeypatch
     u.RUNNER_CTX = {"executors": {u.CHAIN: ex}}
     r = u.step(st)
     assert r["sim_positive_step"] == 0 and len(r.get("intents", [])) == int(not deployed)
+
+
+# ---------- soneium：Pool から借りられない借金の通貨（SONE）を、交換窓口かプールから先に受け取る ----------
+
+@pytest.fixture
+def sone(chain, monkeypatch, request):
+    """上の env の soneium 版に、借金の通貨 S（18 桁・1 ドル・Pool の残高 0）と、窓口・予備のプールを足す。"""
+    u = load(UNITS[2])
+    env = env_for(u, chain, monkeypatch)
+    d, t, mint, x, k, c, pool = (env[n] for n in ("d", "t", "mint", "x", "k", "c", "pool"))
+    sone_ = d("Token", ["uint8"], [18])
+    vs = d("Token", ["uint8"], [18])
+    t(pool, "addReserve(address,uint256,address,address)", ["address", "uint256", "address", "address"], [sone_, 10 ** 8, d("Token", ["uint8"], [18]), vs])
+    gsm, alt = d("MockGsm", ["address", "address"], [x, sone_]), d("MockExactOut", ["address", "address"], [x, sone_])
+    mint(sone_, alt, 10 ** 6 * E18)
+    mint(vs, env["who"], 1000 * E18 + 7)
+    monkeypatch.setattr(u, "BUY_FIRST", {sone_: (gsm, alt, x, 10 ** 12)})
+    env.update(sone=sone_, gsm=gsm, alt=alt)
+    env["pair"] = {"coll": c, "debt": sone_, "amount": 1000 * E18 + 7, "debt_dec": 18, "debt_usd": 1000.0, "coll_usd": 1200.0}
+    env["tokens"] += (sone_,)
+    env["real_cap"] = u.buy_first_cap
+    monkeypatch.setattr(u, "buy_first_cap", lambda p, usr, b: p["amount"])
+    return env
+
+
+@need_evm
+@pytest.mark.parametrize("frozen", [False, True])
+def test_debt_the_pool_cannot_lend(sone, frozen):
+    """窓口で作る（止まっていればプールから先に受け取る）。試算の儲け＝本当に増えた額で、契約にも owner にも借金の通貨は残らない。"""
+    env, u = sone, sone["u"]
+    if frozen:
+        env["t"](env["gsm"], "setFrozen(bool)", ["bool"], [True])
+    best, rv = go(env)
+    assert best and best["src"] == ("buy_first" if frozen else "gsm") and best["amount"] == 1000 * E18 and best["paid"] == env["k"] and best["sendable"], rv
+    left = 78 * E6 - (1_000_001 if frozen else 500_000)           # 売った 1,078 − 1,000 − 手数料（プール 0.1%・Pool のフラッシュ 0.05%）
+    assert abs(best["profit"] - left * 99 * E18 // (10_000 * E6)) < 10 ** 12
+    ex = env["d"]("SharedExecutor", ["address"], [env["me"]])
+    before, held = env["bal"](env["k"], env["me"]), env["bal"](env["sone"], env["me"])
+    args = (ex, best["lender"], env["c"], env["sone"], env["who"], best["amount"], best["route"])
+    with pytest.raises(RuntimeError):
+        _rpc(env["url"], "eth_call", [{"from": env["me"], "to": ex, "data": "0x" + u.run_data(*args, best["profit"] + 1, best["exit"]).hex()}, "latest"])
+    r = send(env, ex, u.run_data(*args, best["profit"], best["exit"]))
+    assert r["status"] == "0x1" and env["bal"](env["k"], env["me"]) - before == best["profit"]
+    assert env["bal"](env["sone"], env["me"]) == held and all(env["bal"](tok, ex) == 0 for tok in env["tokens"])
+
+
+@need_evm
+def test_no_exit_means_no_trade(sone):
+    sone["state"]["routes"][sone["x"] + "|" + sone["k"]]["r"] = []
+    best, rv = go(sone)
+    assert best is None and rv == [("sim_revert_route", "no_exit")]
+
+
+def test_repay_cap_leaves_no_leftover(monkeypatch):
+    """0.95 より上は半分まで。担保が少ない人は、担保で払いきれる額まで。"""
+    u = load(UNITS[2])
+    pair = {"amount": 1000, "debt_usd": 100.0, "coll_usd": 200.0}
+    acc = lambda hf: (lambda *a, **k: encode(["uint256"] * 6, [0, 0, 0, 0, 0, int(hf * E18)]))  # noqa: E731
+    monkeypatch.setattr(u, "call", acc(0.97))
+    assert u.buy_first_cap(pair, A(1), "latest") == 500
+    monkeypatch.setattr(u, "call", acc(0.94))
+    assert u.buy_first_cap(pair, A(1), "latest") == 1000
+    assert u.buy_first_cap({**pair, "coll_usd": 58.0}, A(1), "latest") == 500
+
+
+def test_soneium_seed_and_config():
+    u = load(UNITS[2])
+    seeds = u.SEED_HEX.split()
+    assert len(seeds) == len(set(seeds)) == 275 and all(len(x) == 40 for x in seeds)
+    st = {"back_floor": 1}
+    known = {}
+    u.apply_seed(st, known)
+    assert len(known) == 275 and st["back_floor"] == 1           # 種を入れても、さかのぼりは止めない
+    assert u.BUY_FIRST[u.SONE] == (u.GSM, "0x53f8ae6138b1676057d424f80836f7075bb74f3a", u.USDC, 10 ** 12)

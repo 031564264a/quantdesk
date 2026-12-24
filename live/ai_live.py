@@ -1331,11 +1331,14 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # 12-24 稼ぎ手（earner-pc）：megaeth＝WETH（18 桁）だけ。symbol()・decimals() を公開 RPC で読んだ。USDm・USDT0 は決まりの一覧に無いので入れない
     # （fb_liq_aave3_megaeth は利益を同じ取引で WETH に替える）。eth_simulateV1・debug_traceCall・eth_createAccessList は公開ノードで通った（サーバーの中継では未確認）
     "megaeth": {"0x4200000000000000000000000000000000000006": "price"},
+    # 12-25 稼ぎ手（earner-pc）：soneium＝WETH（18 桁）だけ。symbol()・桁を公開 RPC で読んだ（fb_liq_aavefork_sake_soneium は利益を同じ取引で WETH に替える）。
+    # eth_simulateV1・eth_createAccessList は公開ノードで通った（debug_traceCall は 403。サーバーの中継では未確認）。USDC.e・SONE は入れない＝残れば送らない
+    "soneium": {"0x4200000000000000000000000000000000000006": "price"},
 }
 # 12-23 22:00 paper-judge：DefiLlama でのチェーンの名前を確かめていないチェーンの、ラップした native。1 枚はいつでも native 1 枚にほどけるので、native の値段で数える
 WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1", "okb": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
                   "frax": "0xfc00000000000000000000000000000000000002",
-                  "megaeth": "0x4200000000000000000000000000000000000006"}
+                  "megaeth": "0x4200000000000000000000000000000000000006", "soneium": "0x4200000000000000000000000000000000000006"}
 
 
 def _sim_logs(chain, to, data):
