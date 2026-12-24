@@ -38,7 +38,7 @@ index.json：chains_done_this_round 454／376（一覧だけのチェーンを�
 
 ## 次に作る上位 5 件
 この回に、まねできる形で新しく見つかった相手は 0 件（埋めない）。市場としての候補は 1 つ：
-1. Arc の Aave V4 の値動きの入口 0xb843bdc3a87a05e77e07df9fe48928b3a34b134d（借金 442 万ドル：USDC・EURC・WETH・cirBTC）。種類：清算。1 取引で取り消せる形（fb_liq_aave4_avax と同じ）。quantdesk に Arc の単位は無い。まねる相手は答え待ち（12-05 前後の清算 16 件は notes/fb の 12-23 21:46 と earners/2026-12-23-avalanche-aave-v4-liquidation にあるが、取り手の番地と残りは 3 件しか読めていない）。換金：WETH・cirBTC を Arc で売る道は未確認。速さを競わない形かどうかも未確認。
+1. Arc の Aave V4 の値動きの入口 0xb843bdc3a87a05e77e07df9fe48928b3a34b134d（借金 442 万ドル：USDC・EURC・WETH・cirBTC）。種類：清算。1 取引で取り消せる形（fb_liq_aave4_avax と同じ）。quantdesk に Arc の単位は無い。まねる相手は答え待ち（12-05 前後の清算 16 件は notes/fb の 12-23 21:46 と earners/2026-12-23-avalanche-aave-v4-liquidation にあるが、取り手の番地と残りは 3 件しか読めていない）。換金（13:18 追記）：cirBTC は売れる（工場 0xf0db7b58… の cirBTC/USDC 0.01% のプール 0x82916bee18fcef517b26c72d7cb5f13694e1db41 に 133.8 cirBTC・422 万 USDC）。WETH・EURC はこの工場ではほぼ空＝ cirBTC 担保の借り手だけが対象。速さを競わない形かどうかも未確認。
 前の回までの上位（11:48 のまとめの表）は変えていない。
 
 ## 台帳に足すべき署名
