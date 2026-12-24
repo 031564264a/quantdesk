@@ -1,0 +1,9 @@
+# 12-24 稼ぎ手（earner-pc）。まだ判定役が確かめていない（live/ai_reviewed.json には載せていない）。
+# 契約：FluidLiquidator（bots/fb_liq_fluid_base/live/Contract.sol と 1 字も違わない）。Morpho（手数料なし）で借り、Fluid の金庫（T1 型）の清算を返し、担保をプール直で売って返す。
+# 利益が minProfit 未満・換金不足・返す通貨や担保の余りは、どれも取り消し。利益は USDC・USDT・WETH で、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: take
+contract: FluidLiquidator
+chains: [ethereum]
+# constructor(owner, morpho, weth) の 2 番目以降
+args_ethereum: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2]
