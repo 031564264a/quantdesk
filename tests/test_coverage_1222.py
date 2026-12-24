@@ -78,7 +78,7 @@ def test_native_payment_is_not_a_candidate():
     ans["eth_getTransactionByHash"] = {"value": "0x0"}
     cache = dict(old)
     c.classify_new(g, cache, rpc_for, 1000, 10)
-    assert next(iter(cache.values())) == {"kind": "one_sided", "gain": {USDC: "3"}, "at": 1000, "native": "0"}
+    assert next(iter(cache.values())) == {"kind": "one_sided", "gain": {USDC: "3"}, "at": 1000, "tx": "0x1", "native": "0"}
     n = len(calls)
     assert c.classify_new(g, cache, rpc_for, 1000, 10) == 0 and len(calls) == n           # 確かめたものは読み直さない
     ans["eth_getTransactionByHash"] = None                                                 # 読めなければ候補にしない
@@ -107,18 +107,18 @@ def test_block_proposer_is_not_a_candidate():
     rpc_for = lambda ch: lambda m, p: calls.append((m, p)) or {"result": ans[m]}  # noqa: E731
     cache = {}
     assert c.classify_new(g, cache, rpc_for, 1000, 10) == 1
-    assert next(iter(cache.values())) == {"kind": "proposer", "gain": {USDC: "3"}, "at": 1000, "native": "0", "proposer": True}
+    assert next(iter(cache.values())) == {"kind": "proposer", "gain": {USDC: "3"}, "at": 1000, "tx": "0x1", "native": "0", "proposer": True}
     assert calls[-1] == ("eth_getBlockByNumber", ["0x10", False])
     n = len(calls)
     assert c.classify_new(g, cache, rpc_for, 1000, 10) == 0 and len(calls) == n           # 読み直さない
     ans["eth_getBlockByNumber"] = {"miner": P2}
     cache = {}
     c.classify_new(g, cache, rpc_for, 1000, 10)
-    assert next(iter(cache.values())) == {"kind": "roundtrip", "gain": {USDC: "3"}, "at": 1000, "native": "0", "proposer": False}
+    assert next(iter(cache.values())) == {"kind": "roundtrip", "gain": {USDC: "3"}, "at": 1000, "tx": "0x1", "native": "0", "proposer": False}
     ans["eth_getBlockByNumber"] = None
     cache = {}
     c.classify_new(g, cache, rpc_for, 1000, 10)
-    assert next(iter(cache.values())) == {"kind": "roundtrip", "gain": {USDC: "3"}, "at": 1000, "native": "0"}
+    assert next(iter(cache.values())) == {"kind": "roundtrip", "gain": {USDC: "3"}, "at": 1000, "tx": "0x1", "native": "0"}
     # native を払った取引では、ブロックは読まない（呼び出しを増やさない）
     ans["eth_getTransactionByHash"] = {"value": "0x1", "from": ME, "blockNumber": "0x10"}
     calls.clear()

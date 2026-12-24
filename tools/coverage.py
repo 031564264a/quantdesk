@@ -2,7 +2,7 @@
 
 出すもの（wiki の status/coverage.json・coverage.md）：
   1. 手法の偏り：動いている単位の手法の内訳と、台帳のイベントのうち見ている契約の割合。
-  2. まねできる形の相手：流し見の当たりを（チェーン・呼び先・関数）でまとめ、受領書 1 件で形を分ける。
+  2. まねできる形の相手：流し見の当たりを（チェーン・呼び先・関数）でまとめ、受領書 1 件で形を分ける（inventory は、枠が余れば別の取引でもう 1 件）。
      roundtrip＝同じ取引で同じ通貨が出て、増えて戻る（元手の要らない形の候補）／one_sided＝受け取りだけ（報酬か、ただの受け取りか要確認）／
      inventory＝渡した通貨と受け取った通貨が違う（在庫の売買。利益は評価額の差。まねしない）／spend・none。
      native_paid＝取引に native を付けて払っている（受領書には出ない。12-22：roundtrip・one_sided の上位 9 件のうち、読めた 7 件が全部これ＝普通の買い物）。
@@ -88,9 +88,10 @@ def group_hits(files):
     for k, x in g.items():
         if x["n"] < MIN_N or len(x["from"]) > MAX_SENDERS:
             continue
-        med, tx = sorted(x["s"])[len(x["s"]) // 2]
+        s = sorted(x["s"])
+        med, tx = s[len(s) // 2]
         if med > 0.01:
-            out[k] = {"n": x["n"], "senders": len(x["from"]), "med_usd": round(med, 4), "tx": tx}
+            out[k] = {"n": x["n"], "senders": len(x["from"]), "med_usd": round(med, 4), "tx": tx, "tx2": s[len(s) // 4][1]}   # tx2＝2 回目の確かめ用
     return out
 
 
@@ -120,52 +121,70 @@ def classify(receipt):
     return kind, {t: str(net[t]) for t in pos[:3]}
 
 
+def read_shape(rpc, tx, now):
+    """取引 1 件の形を受領書（増えた形なら取引の value とブロックの作り手も）から決める。予算切れなら None。"""
+    r = rpc("eth_getTransactionReceipt", [tx])
+    if r.get("error") == "budget_exhausted":
+        return None
+    kind, tok = classify(r["result"]) if isinstance(r.get("result"), dict) else ("unread", {})
+    row = {"kind": kind, "gain": tok, "at": int(now), "tx": tx}
+    if kind not in GAIN_KINDS:
+        return row
+    t = rpc("eth_getTransactionByHash", [tx])       # 受領書だけでは払った native が見えない：取引の value を確かめる
+    if t.get("error") == "budget_exhausted":
+        return None
+    paid = int((t.get("result") or {}).get("value") or "0x0", 16) if isinstance(t.get("result"), dict) else None
+    if paid is None:
+        return {"kind": "unread", "gain": {}, "at": int(now), "tx": tx}
+    row["native"] = str(paid)
+    if paid > 0:
+        row["kind"] = "native_paid"
+        return row
+    # 12-23：送り主がそのブロックの作り手なら、自分のブロックの先頭に入れて取っている＝まねできない
+    # （PulseChain の 0xa56ae371：上乗せ 0・位置 1 で 1 件 +455 ドル。notes/ledger/batch-20261223-2218-pls-redeem-all-receipts）
+    x = t["result"]
+    if x.get("from") and x.get("blockNumber"):
+        b = rpc("eth_getBlockByNumber", [x["blockNumber"], False])
+        if b.get("error") == "budget_exhausted":
+            return None
+        miner = (b.get("result") or {}).get("miner") if isinstance(b.get("result"), dict) else None
+        if miner:
+            row["proposer"] = miner.lower() == x["from"].lower()
+            if row["proposer"]:
+                row["kind"] = "proposer"
+    return row
+
+
 def classify_new(groups, cache, rpc_for, now, limit):
-    """まだ分けていない組を、チェーンを順に回しながら上から分ける（1 つのチェーンに偏らせない）。"""
-    q = collections.defaultdict(list)
+    """まだ分けていない組を、チェーンを順に回しながら上から分ける（1 つのチェーンに偏らせない）。
+    枠が余れば、1 件だけ読んで inventory とした組を別の取引でもう 1 回だけ確かめる（12-24 meta：1,305 組の 91% が 1 件の見本で外れ、候補が 0 だった）。"""
+    first, again = collections.defaultdict(list), collections.defaultdict(list)
     for k, v in sorted(groups.items(), key=lambda kv: -kv[1]["n"] * min(kv[1]["med_usd"], 100)):
         c = cache.get(k)
         # 12-22：native の払いを見る前に roundtrip・one_sided と分けたもの（native の印が無い）は読み直す
         if c is None or (c["kind"] == "unread" and now - c["at"] > 6 * 3600) or (c["kind"] in GAIN_KINDS and "native" not in c):
-            q[k.split("|")[0]].append(k)
+            first[k.split("|")[0]].append(k)
+        elif c["kind"] == "inventory" and "second" not in c and v.get("tx2") and v["tx2"] not in (v["tx"], c.get("tx")):
+            again[k.split("|")[0]].append(k)
     done = 0
-    while q and done < limit:
-        for ch in sorted(q):
-            if done >= limit:
-                break
-            k = q[ch].pop(0)
-            if not q[ch]:
-                del q[ch]
-            r = rpc_for(ch)("eth_getTransactionReceipt", [groups[k]["tx"]])
-            if r.get("error") == "budget_exhausted":
-                return done
-            kind, tok = classify(r["result"]) if isinstance(r.get("result"), dict) else ("unread", {})
-            row = {"kind": kind, "gain": tok, "at": int(now)}
-            if kind in GAIN_KINDS:           # 受領書だけでは払った native が見えない：取引の value を確かめる
-                t = rpc_for(ch)("eth_getTransactionByHash", [groups[k]["tx"]])
-                if t.get("error") == "budget_exhausted":
+    for q, second in ((first, False), (again, True)):
+        while q and done < limit:
+            for ch in sorted(q):
+                if done >= limit:
+                    break
+                k = q[ch].pop(0)
+                if not q[ch]:
+                    del q[ch]
+                row = read_shape(rpc_for(ch), groups[k]["tx2" if second else "tx"], now)
+                if row is None:
                     return done
-                paid = int((t.get("result") or {}).get("value") or "0x0", 16) if isinstance(t.get("result"), dict) else None
-                row["native"] = None if paid is None else str(paid)
-                if paid is None:
-                    row = {"kind": "unread", "gain": {}, "at": int(now)}
-                elif paid > 0:
-                    row["kind"] = "native_paid"
-                else:
-                    # 12-23：送り主がそのブロックの作り手なら、自分のブロックの先頭に入れて取っている＝まねできない
-                    # （PulseChain の 0xa56ae371：上乗せ 0・位置 1 で 1 件 +455 ドル。notes/ledger/batch-20261223-2218-pls-redeem-all-receipts）
-                    tx = t["result"]
-                    if tx.get("from") and tx.get("blockNumber"):
-                        b = rpc_for(ch)("eth_getBlockByNumber", [tx["blockNumber"], False])
-                        if b.get("error") == "budget_exhausted":
-                            return done
-                        miner = (b.get("result") or {}).get("miner") if isinstance(b.get("result"), dict) else None
-                        if miner:
-                            row["proposer"] = miner.lower() == tx["from"].lower()
-                            if row["proposer"]:
-                                row["kind"] = "proposer"
-            cache[k] = row
-            done += 1
+                done += 1
+                if not second:
+                    cache[k] = row
+                elif row["kind"] in GAIN_KINDS:          # 見本によって形が違う：増える方の取引を証拠にして候補に出す
+                    cache[k] = {**row, "second": "inventory"}
+                elif row["kind"] != "unread":            # 読めなかった時は印を付けず、次の回にもう 1 回
+                    cache[k]["second"] = row["kind"]
     return done
 
 
@@ -217,7 +236,7 @@ def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
         ch, to, s = k.split("|")
         kd = cache.get(k, {}).get("kind")
         if kd in GAIN_KINDS and to not in addrs:
-            cand.append({"chain": ch, "to": to, "sel": s, "kind": kd, **v, "gain": cache[k]["gain"], "same_sel_chains": len(sel_chains[s])})
+            cand.append({"chain": ch, "to": to, "sel": s, "kind": kd, **{a: b for a, b in v.items() if a != "tx2"}, "tx": cache[k].get("tx") or v["tx"], "gain": cache[k]["gain"], "same_sel_chains": len(sel_chains[s])})
     cand.sort(key=lambda c: (c["kind"] != "roundtrip", -c["n"] * min(c["med_usd"], 100)))
     led = jload(status / "event_ledger.json", {})
     top = led.get("top", [])
@@ -246,6 +265,8 @@ def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
     n7, s7 = sum(b["n_7d"] for b in by_sig.values()), sum(b["seen_n_7d"] for b in by_sig.values())
     out = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "active_units": len(units), "unit_methods": dict(mix.most_common()),
            "liq_share": round(mix["清算"] / max(1, len(units)), 3), "groups": len(groups), "groups_by_kind": dict(kinds.most_common()), "classified_now": new,
+           "inventory_second": dict(collections.Counter(cache[k]["second"] for k in groups if k in cache and "second" in cache[k])),
+           "flipped_by_second": sum(1 for k in groups if k in cache and "second" in cache[k] and cache[k]["kind"] in GAIN_KINDS),
            "events_7d": n7, "events_seen_share": round(s7 / max(1, n7), 3), "events_checked_share": round(known / max(1, n7), 3),
            # 12-24 meta：調べて閉じた契約（全体の 約 85%）を除いた割合。閉じた相手の件数が増えただけで下がらない
            "events_open_seen_share": round(s7 / max(1, s7 + n7 - known), 3), "by_sig": by_sig, "candidates": cand[:60], "blind_contracts": unchecked[:60],
@@ -281,7 +302,7 @@ def main():
         tmp.write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, p)
     (data / "coverage.md").write_text(to_md(out), encoding="utf-8")
-    print(json.dumps({k: out[k] for k in ("updated", "groups_by_kind", "classified_now", "liq_share", "events_seen_share", "blind_total")}, ensure_ascii=False))
+    print(json.dumps({k: out[k] for k in ("updated", "groups_by_kind", "classified_now", "inventory_second", "flipped_by_second", "liq_share", "events_seen_share", "blind_total")}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
