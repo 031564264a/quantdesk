@@ -1,0 +1,22 @@
+name: fb_liq_fluid_plasma
+author: builder/opus-5.6
+type: liquidation            # Fluid（Instadapp）の金庫（T1 型）の清算。借りる → 清算 → 売る → 返す を 1 取引
+template: none
+chain: plasma
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Aave v3 の flashLoanSimple）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（live/Contract.sol の FluidLiquidator）
+labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: active, competition: いる（12-05 は 6 者）, capital: フラッシュ}
+earner_evidence: >
+  Fluid の VaultFactory 0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d の金庫。Plasma の 12-04 14:48〜12-06 05:41 UTC（ブロック 39420000〜39559999）に LogLiquidate が 115 件・金庫 6 個・取り手 6 者。
+  115 件全部の受領書を読み、手残り（ガスの後）の合計 約 232 ドル・真ん中 約 0.07 ドル（XPL と weETH の値段は推定）。
+  証拠の取引：0xe9225bcf49f036b54da7bb8d0de0039c62b6350a3cbbe627ab7d51b53ea854b7（39448892、XPL/USDe、394.01 USDe を返し +86.80 USDe・+194.49 XPL、ガス 153.97 XPL）、
+  0xf14c9217af74a59167641ea21a7a6ba176fccf33b0e5de015f2c971919d19eb8（39450123、同じ金庫、119.40 USDe を返し +2.89 USDe、ガス 0.0006 XPL）。
+expectation:
+  expected: "ふだんの日は 0 件の見込み（未測定）。値下がりの日に 約 100 件・合計 数十〜約 200 ドル（12-05 の実績が上限の目安。借金は当時より減っている可能性がある）。"
+  good_signs: ["replay_cum に positive が出る", "positive が 1 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回（state override か multicall が中継を通らない）", "replay_cum が same_block ばかり", "race_cum が lost_race だけ"]
+  compare: ["replay_cum の positive の割合", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]
