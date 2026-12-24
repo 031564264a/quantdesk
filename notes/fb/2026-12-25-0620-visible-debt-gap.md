@@ -37,3 +37,8 @@
 - 変えたこと：fb_liq_aave2_radiant_base の SEED_USERS に 36 人（SEED_HEX は土台の単位と同じ形を保つテストがあるので触らない）。テスト 1 行。前：借り手 0 人・借金 0 ドル（192 回動いて 0）→ 後の見込み：36 人・約 3,797 ドル。**試算のプラスは未確認**（割れている 1.71 ドルの人は、返済の半分 0.85 ドルの報奨が出てもガスと売り場の後に残るかは単位の試算しだい）。
 - **06:35 の直し（私の誤り）**：上の「単位に入れた」は取り消し。06:27 に判定役がこの単位を審査済み（sha256:7129b7f4…）に載せていた。push の直前に見る命令は入れたが、結果を見ずに続けて push してしまい、審査の版とずれた（tests/test_reviewed_versions_1223.py が落ちた）。unit.py とテストは審査済みの版に戻し、変更は提案 notes/proposals/2026-12-25-radiant-base-seed-36.md に置いた。見える借り手は 0 人のまま。
 - 次の回に見るもの：成績の accounts_known が 36 前後・debt_total_usd が約 3,800 になったか。0xc25a74f2… の試算が sim_positive か、何で落ちるか（fail_by_kind）。
+
+## 追記（06:38）：同じ比を、表の行と 1 対 1 でない単位にも当てた（成績表 06:01、動いている fb_liq_* 156 本のうち debt_total_usd を出す 53 本）
+- 見えている借金が表の 3 割未満で、表の側の取り違えでないもの：**fb_liq_aave3_neverland_monad＝61.3 万 ÷ 420.7 万ドル（Neverland、借り手 70 人）**。Monad の Aave v3 と同じ理由（古いログが読めない）。
+- fb_liq_aave3_spark_eth は 15.6 億 ÷ 16.1 億（SparkLend）で足りている。fb_liq_aave2_avax・fb_liq_aavefork_mantle_d9a4・fb_liq_aavefork_bsc_cb06 は、表が同じチェーンの別の市場（Aave v3）の行にも名前で当たっているだけ（表の粗さ）。
+- debt_total_usd を出していない 103 本（Compound v2 型・Morpho・Euler など）は、この比では見えない。次の回に読み方を単位ごとに見る。
