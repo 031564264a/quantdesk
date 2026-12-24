@@ -3,7 +3,7 @@
  "chain": "sei",
  "by": "earner-fable-pc",
  "asked": "Sei の Aave v3 型（プール 0x4a4d9abd、単位 fb_liq_aave3_sei）の Borrow を、単位がさかのぼれていない範囲（242,388,809〜250,265,809）で読む。12-24 12:12 に測ると市場の借金は 約 125.6 万ドル（うち WSEI 119.7 万）なのに、単位が知っている借り手の借金は 34 ドルだけ（tools/scout_batch_debtcover.py）。答えの借り手を単位の SEED_HEX に入れる。公開ノードは 2,000 ブロックまでしか受けないので 2,000 ずつに分けた（新しい側が 1、古い側が 2）",
- "answered_at": "2026-12-24 17:53:09 JST",
+ "answered_at": "2026-12-24 19:18:25 JST",
  "lane": "research",
  "calls": [
   {
@@ -72,7 +72,11 @@
      "toBlock": "0xe72ae88"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 242394809 is before earliest available block 250460916"
+   },
+   "ms": 905.1
   },
   {
    "method": "eth_getLogs",
@@ -104,7 +108,11 @@
      "toBlock": "0xe72be28"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 242398809 is before earliest available block 250460405"
+   },
+   "ms": 663.8
   },
   {
    "method": "eth_getLogs",
@@ -136,7 +144,11 @@
      "toBlock": "0xe72cdc8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 242402809 is before earliest available block 246560938"
+   },
+   "ms": 557.1
   },
   {
    "method": "eth_getLogs",
@@ -168,7 +180,11 @@
      "toBlock": "0xe72dd68"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 242406809 is before earliest available block 245272499"
+   },
+   "ms": 35.5
   },
   {
    "method": "eth_getLogs",
@@ -200,7 +216,11 @@
      "toBlock": "0xe72ed08"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 242410809 is before earliest available block 245272499"
+   },
+   "ms": 226.1
   },
   {
    "method": "eth_getLogs",
@@ -214,7 +234,11 @@
      "toBlock": "0xe72f4d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 242412809 is before earliest available block 246613277"
+   },
+   "ms": 263.2
   },
   {
    "method": "eth_getLogs",
@@ -228,7 +252,11 @@
      "toBlock": "0xe72fca8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 242414809 is before earliest available block 250460916"
+   },
+   "ms": 183.1
   },
   {
    "method": "eth_getLogs",
@@ -242,7 +270,11 @@
      "toBlock": "0xe730478"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 242416809 is before earliest available block 246560939"
+   },
+   "ms": 134.4
   },
   {
    "method": "eth_getLogs",
@@ -256,7 +288,11 @@
      "toBlock": "0xe730c48"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 242418809 is before earliest available block 250460916"
+   },
+   "ms": 312.9
   },
   {
    "method": "eth_getLogs",
@@ -6462,7 +6498,11 @@
      "toBlock": "0xe7d9398"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 243108809 is before earliest available block 245272499"
+   },
+   "ms": 66.8
   },
   {
    "method": "eth_getLogs",
@@ -21236,7 +21276,11 @@
      "toBlock": "0xe96a1a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 244750809 is before earliest available block 250459656"
+   },
+   "ms": 232.5
   },
   {
    "method": "eth_getLogs",
@@ -22024,7 +22068,11 @@
      "toBlock": "0xe97f968"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 244838809 is before earliest available block 245272499"
+   },
+   "ms": 359.5
   },
   {
    "method": "eth_getLogs",
@@ -26982,7 +27030,11 @@
      "toBlock": "0xea06d78"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245392809 is before earliest available block 250460916"
+   },
+   "ms": 403.2
   },
   {
    "method": "eth_getLogs",
@@ -27703,7 +27755,8 @@
      "toBlock": "0xea1b598"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 185.4
   },
   {
    "method": "eth_getLogs",
@@ -27717,7 +27770,8 @@
      "toBlock": "0xea1bd68"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 441.4
   },
   {
    "method": "eth_getLogs",
@@ -27731,7 +27785,11 @@
      "toBlock": "0xea1c538"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245480809 is before earliest available block 250460916"
+   },
+   "ms": 442.5
   },
   {
    "method": "eth_getLogs",
@@ -27745,7 +27803,8 @@
      "toBlock": "0xea1cd08"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 369.1
   },
   {
    "method": "eth_getLogs",
@@ -27759,7 +27818,11 @@
      "toBlock": "0xea1d4d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245484809 is before earliest available block 246561048"
+   },
+   "ms": 222.8
   },
   {
    "method": "eth_getLogs",
@@ -27773,7 +27836,11 @@
      "toBlock": "0xea1dca8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245486809 is before earliest available block 250460916"
+   },
+   "ms": 365.7
   },
   {
    "method": "eth_getLogs",
@@ -27787,7 +27854,11 @@
      "toBlock": "0xea1e478"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245488809 is before earliest available block 250460405"
+   },
+   "ms": 276.5
   },
   {
    "method": "eth_getLogs",
@@ -27801,7 +27872,11 @@
      "toBlock": "0xea1ec48"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245490809 is before earliest available block 250460916"
+   },
+   "ms": 427.3
   },
   {
    "method": "eth_getLogs",
@@ -27815,7 +27890,8 @@
      "toBlock": "0xea1f418"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 127.6
   },
   {
    "method": "eth_getLogs",
@@ -27829,7 +27905,8 @@
      "toBlock": "0xea1fbe8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 182.7
   },
   {
    "method": "eth_getLogs",
@@ -27843,7 +27920,11 @@
      "toBlock": "0xea203b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245496809 is before earliest available block 250460916"
+   },
+   "ms": 279.2
   },
   {
    "method": "eth_getLogs",
@@ -27857,7 +27938,11 @@
      "toBlock": "0xea20b88"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245498809 is before earliest available block 250460808"
+   },
+   "ms": 388.4
   },
   {
    "method": "eth_getLogs",
@@ -27871,7 +27956,11 @@
      "toBlock": "0xea21358"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245500809 is before earliest available block 246560940"
+   },
+   "ms": 167.9
   },
   {
    "method": "eth_getLogs",
@@ -27885,7 +27974,8 @@
      "toBlock": "0xea21b28"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 125.2
   },
   {
    "method": "eth_getLogs",
@@ -27899,7 +27989,11 @@
      "toBlock": "0xea222f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245504809 is before earliest available block 250460916"
+   },
+   "ms": 208.4
   },
   {
    "method": "eth_getLogs",
@@ -27913,7 +28007,11 @@
      "toBlock": "0xea22ac8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245506809 is before earliest available block 250460808"
+   },
+   "ms": 260.9
   },
   {
    "method": "eth_getLogs",
@@ -27927,7 +28025,41 @@
      "toBlock": "0xea23298"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e00000000000000000000000000000000000000000000000000000000472e1c5200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000d6f75691bc532f1ca2e6e",
+     "blockNumber": "0xea23005",
+     "transactionHash": "0x2e8e8b2cf2dfb63dda9a834154bf269bc6ee7036f1668ccb38b8cd3ba4af2f1f",
+     "transactionIndex": "0x0",
+     "blockHash": "0x44e538054cd6f5f1acfb9e3fe981faabfd15e7971a166ee0fa185972ef5fce5c",
+     "logIndex": "0x4",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e00000000000000000000000000000000000000000000000000000000590a191400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000e019268e77a4196a500db",
+     "blockNumber": "0xea2307d",
+     "transactionHash": "0x34916681e368683a922019a1f6623fdbc8aab3aa381657989498346b532dc431",
+     "transactionIndex": "0x1",
+     "blockHash": "0x48ca356d59eff5ffe07bb3f2cdc5692a6608c0661f2a7aaf4e0ac3c40a9558fa",
+     "logIndex": "0xc",
+     "removed": false
+    }
+   ],
+   "ms": 120.8
   },
   {
    "method": "eth_getLogs",
@@ -27941,7 +28073,11 @@
      "toBlock": "0xea23a68"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245510809 is before earliest available block 250460916"
+   },
+   "ms": 379.7
   },
   {
    "method": "eth_getLogs",
@@ -27955,7 +28091,11 @@
      "toBlock": "0xea24238"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245512809 is before earliest available block 246560940"
+   },
+   "ms": 143.9
   },
   {
    "method": "eth_getLogs",
@@ -27969,7 +28109,11 @@
      "toBlock": "0xea24a08"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245514809 is before earliest available block 250460405"
+   },
+   "ms": 290.1
   },
   {
    "method": "eth_getLogs",
@@ -27983,7 +28127,25 @@
      "toBlock": "0xea251d8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "0x00000000000000000000000081804d0e1f13783ce4e43b0b07ff07162642298e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x00000000000000000000000081804d0e1f13783ce4e43b0b07ff07162642298e000000000000000000000000000000000000000000000000000000000098968000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000e02bf092b3fdc6b774b9a",
+     "blockNumber": "0xea24f2f",
+     "transactionHash": "0x0a1b02234fc4261adbc130bcb8b43075c09f2b0c67ead1cc53b6e533764d5abd",
+     "transactionIndex": "0x0",
+     "blockHash": "0x472fb16e21737b5e970279521371da249ffe6490a72eb719b534a6399b48fd29",
+     "logIndex": "0x5",
+     "removed": false
+    }
+   ],
+   "ms": 256.1
   },
   {
    "method": "eth_getLogs",
@@ -27997,7 +28159,11 @@
      "toBlock": "0xea259a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245518809 is before earliest available block 250460916"
+   },
+   "ms": 370.9
   },
   {
    "method": "eth_getLogs",
@@ -28011,7 +28177,11 @@
      "toBlock": "0xea26178"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245520809 is before earliest available block 250460808"
+   },
+   "ms": 214.6
   },
   {
    "method": "eth_getLogs",
@@ -28025,7 +28195,11 @@
      "toBlock": "0xea26948"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245522809 is before earliest available block 246560941"
+   },
+   "ms": 119.8
   },
   {
    "method": "eth_getLogs",
@@ -28039,7 +28213,8 @@
      "toBlock": "0xea27118"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 215.9
   },
   {
    "method": "eth_getLogs",
@@ -28053,7 +28228,11 @@
      "toBlock": "0xea278e8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245526809 is before earliest available block 250460916"
+   },
+   "ms": 240.1
   },
   {
    "method": "eth_getLogs",
@@ -28067,7 +28246,11 @@
      "toBlock": "0xea280b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245528809 is before earliest available block 246560943"
+   },
+   "ms": 457.2
   },
   {
    "method": "eth_getLogs",
@@ -28081,7 +28264,8 @@
      "toBlock": "0xea28888"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 157.8
   },
   {
    "method": "eth_getLogs",
@@ -28095,7 +28279,11 @@
      "toBlock": "0xea29058"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245532809 is before earliest available block 250460916"
+   },
+   "ms": 255.8
   },
   {
    "method": "eth_getLogs",
@@ -28109,7 +28297,11 @@
      "toBlock": "0xea29828"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245534809 is before earliest available block 247337785"
+   },
+   "ms": 461.0
   },
   {
    "method": "eth_getLogs",
@@ -28123,7 +28315,11 @@
      "toBlock": "0xea29ff8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245536809 is before earliest available block 246560943"
+   },
+   "ms": 95.4
   },
   {
    "method": "eth_getLogs",
@@ -28137,7 +28333,8 @@
      "toBlock": "0xea2a7c8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 82.4
   },
   {
    "method": "eth_getLogs",
@@ -28151,7 +28348,11 @@
      "toBlock": "0xea2af98"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245540809 is before earliest available block 250460916"
+   },
+   "ms": 204.1
   },
   {
    "method": "eth_getLogs",
@@ -28165,7 +28366,11 @@
      "toBlock": "0xea2b768"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245542809 is before earliest available block 246613277"
+   },
+   "ms": 286.9
   },
   {
    "method": "eth_getLogs",
@@ -28179,7 +28384,8 @@
      "toBlock": "0xea2bf38"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 79.9
   },
   {
    "method": "eth_getLogs",
@@ -28193,7 +28399,11 @@
      "toBlock": "0xea2c708"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245546809 is before earliest available block 250460916"
+   },
+   "ms": 228.0
   },
   {
    "method": "eth_getLogs",
@@ -28207,7 +28417,11 @@
      "toBlock": "0xea2ced8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245548809 is before earliest available block 246613277"
+   },
+   "ms": 285.5
   },
   {
    "method": "eth_getLogs",
@@ -28221,7 +28435,11 @@
      "toBlock": "0xea2d6a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245550809 is before earliest available block 246560944"
+   },
+   "ms": 58.9
   },
   {
    "method": "eth_getLogs",
@@ -28235,7 +28453,8 @@
      "toBlock": "0xea2de78"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 91.3
   },
   {
    "method": "eth_getLogs",
@@ -28249,7 +28468,11 @@
      "toBlock": "0xea2e648"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245554809 is before earliest available block 250460916"
+   },
+   "ms": 220.3
   },
   {
    "method": "eth_getLogs",
@@ -28263,7 +28486,11 @@
      "toBlock": "0xea2ee18"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245556809 is before earliest available block 246560945"
+   },
+   "ms": 355.7
   },
   {
    "method": "eth_getLogs",
@@ -28277,7 +28504,25 @@
      "toBlock": "0xea2f5e8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "0x000000000000000000000000f419f69fbbcd11a3e8b25154865ed7a52d3875f7",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000f419f69fbbcd11a3e8b25154865ed7a52d3875f70000000000000000000000000000000000000000000000000000000001312d0000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000d8fc6f4e9373ec113cb04",
+     "blockNumber": "0xea2ef52",
+     "transactionHash": "0xa17f3f4a1bdea8f1aebfd652cad184f02626c146aecf5ef21b6b4c7d570a7290",
+     "transactionIndex": "0x0",
+     "blockHash": "0x91983a7d84c6e7e3d1939bf41fc9b7bc75f103eda9ceb7e4fcfbac133eb59eed",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 228.2
   },
   {
    "method": "eth_getLogs",
@@ -28291,7 +28536,11 @@
      "toBlock": "0xea2fdb8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245560809 is before earliest available block 250460916"
+   },
+   "ms": 291.1
   },
   {
    "method": "eth_getLogs",
@@ -28305,7 +28554,11 @@
      "toBlock": "0xea30588"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245562809 is before earliest available block 246613277"
+   },
+   "ms": 281.0
   },
   {
    "method": "eth_getLogs",
@@ -28319,7 +28572,11 @@
      "toBlock": "0xea30d58"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245564809 is before earliest available block 246560945"
+   },
+   "ms": 52.6
   },
   {
    "method": "eth_getLogs",
@@ -28333,7 +28590,8 @@
      "toBlock": "0xea31528"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 454.6
   },
   {
    "method": "eth_getLogs",
@@ -28347,7 +28605,11 @@
      "toBlock": "0xea31cf8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245568809 is before earliest available block 246560945"
+   },
+   "ms": 99.1
   },
   {
    "method": "eth_getLogs",
@@ -28361,7 +28623,8 @@
      "toBlock": "0xea324c8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 70.9
   },
   {
    "method": "eth_getLogs",
@@ -28375,7 +28638,11 @@
      "toBlock": "0xea32c98"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245572809 is before earliest available block 250460916"
+   },
+   "ms": 265.9
   },
   {
    "method": "eth_getLogs",
@@ -28389,7 +28656,11 @@
      "toBlock": "0xea33468"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245574809 is before earliest available block 250460916"
+   },
+   "ms": 411.1
   },
   {
    "method": "eth_getLogs",
@@ -28403,7 +28674,11 @@
      "toBlock": "0xea33c38"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245576809 is before earliest available block 246560946"
+   },
+   "ms": 207.2
   },
   {
    "method": "eth_getLogs",
@@ -28417,7 +28692,11 @@
      "toBlock": "0xea34408"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245578809 is before earliest available block 246613277"
+   },
+   "ms": 214.0
   },
   {
    "method": "eth_getLogs",
@@ -28431,7 +28710,8 @@
      "toBlock": "0xea34bd8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 47.0
   },
   {
    "method": "eth_getLogs",
@@ -28445,7 +28725,11 @@
      "toBlock": "0xea353a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245582809 is before earliest available block 250460916"
+   },
+   "ms": 179.2
   },
   {
    "method": "eth_getLogs",
@@ -28459,7 +28743,11 @@
      "toBlock": "0xea35b78"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245584809 is before earliest available block 246560946"
+   },
+   "ms": 118.3
   },
   {
    "method": "eth_getLogs",
@@ -28473,7 +28761,11 @@
      "toBlock": "0xea36348"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245586809 is before earliest available block 247337785"
+   },
+   "ms": 492.4
   },
   {
    "method": "eth_getLogs",
@@ -28487,7 +28779,11 @@
      "toBlock": "0xea36b18"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245588809 is before earliest available block 250459656"
+   },
+   "ms": 199.8
   },
   {
    "method": "eth_getLogs",
@@ -28501,7 +28797,25 @@
      "toBlock": "0xea372e8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x0000000000000000000000000555e30da8f98308edb960aa94c0db47230d2b9c",
+      "0x00000000000000000000000002e622a294cf436eb53dd0fa09f2ba0f1f773115",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x00000000000000000000000002e622a294cf436eb53dd0fa09f2ba0f1f7731150000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000001ff94f070252040d058e4",
+     "blockNumber": "0xea3728f",
+     "transactionHash": "0x67eea98bd06e3aec24d6e8af2fa48a2f895678011a7ff347559c81c447f18594",
+     "transactionIndex": "0x0",
+     "blockHash": "0x43a74157f694ff87fd674a13f822eba2c2472d8dfc745e60ecc9ac5fd5bd2b98",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 135.0
   },
   {
    "method": "eth_getLogs",
@@ -28515,7 +28829,11 @@
      "toBlock": "0xea37ab8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245592809 is before earliest available block 250460916"
+   },
+   "ms": 164.2
   },
   {
    "method": "eth_getLogs",
@@ -28529,7 +28847,11 @@
      "toBlock": "0xea38288"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245594809 is before earliest available block 246560946"
+   },
+   "ms": 68.2
   },
   {
    "method": "eth_getLogs",
@@ -28543,7 +28865,11 @@
      "toBlock": "0xea38a58"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245596809 is before earliest available block 246560947"
+   },
+   "ms": 86.2
   },
   {
    "method": "eth_getLogs",
@@ -28557,7 +28883,11 @@
      "toBlock": "0xea39228"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245598809 is before earliest available block 250460916"
+   },
+   "ms": 574.0
   },
   {
    "method": "eth_getLogs",
@@ -28571,7 +28901,11 @@
      "toBlock": "0xea399f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245600809 is before earliest available block 250460916"
+   },
+   "ms": 208.6
   },
   {
    "method": "eth_getLogs",
@@ -28585,7 +28919,11 @@
      "toBlock": "0xea3a1c8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245602809 is before earliest available block 247337785"
+   },
+   "ms": 479.2
   },
   {
    "method": "eth_getLogs",
@@ -28599,7 +28937,11 @@
      "toBlock": "0xea3a998"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245604809 is before earliest available block 250460916"
+   },
+   "ms": 564.5
   },
   {
    "method": "eth_getLogs",
@@ -28613,7 +28955,8 @@
      "toBlock": "0xea3b168"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 186.4
   },
   {
    "method": "eth_getLogs",
@@ -28627,7 +28970,11 @@
      "toBlock": "0xea3b938"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245608809 is before earliest available block 246560948"
+   },
+   "ms": 155.9
   },
   {
    "method": "eth_getLogs",
@@ -28641,7 +28988,8 @@
      "toBlock": "0xea3c108"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 248.5
   },
   {
    "method": "eth_getLogs",
@@ -28655,7 +29003,11 @@
      "toBlock": "0xea3c8d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245612809 is before earliest available block 246613277"
+   },
+   "ms": 351.5
   },
   {
    "method": "eth_getLogs",
@@ -28669,7 +29021,11 @@
      "toBlock": "0xea3d0a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245614809 is before earliest available block 250460916"
+   },
+   "ms": 321.4
   },
   {
    "method": "eth_getLogs",
@@ -28683,7 +29039,11 @@
      "toBlock": "0xea3d878"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245616809 is before earliest available block 250459656"
+   },
+   "ms": 498.3
   },
   {
    "method": "eth_getLogs",
@@ -28697,7 +29057,8 @@
      "toBlock": "0xea3e048"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 76.6
   },
   {
    "method": "eth_getLogs",
@@ -28711,7 +29072,11 @@
      "toBlock": "0xea3e818"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245620809 is before earliest available block 250460916"
+   },
+   "ms": 428.9
   },
   {
    "method": "eth_getLogs",
@@ -28725,7 +29090,11 @@
      "toBlock": "0xea3efe8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245622809 is before earliest available block 246560949"
+   },
+   "ms": 97.3
   },
   {
    "method": "eth_getLogs",
@@ -28739,7 +29108,11 @@
      "toBlock": "0xea3f7b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245624809 is before earliest available block 246560949"
+   },
+   "ms": 138.0
   },
   {
    "method": "eth_getLogs",
@@ -28753,7 +29126,11 @@
      "toBlock": "0xea3ff88"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245626809 is before earliest available block 246613277"
+   },
+   "ms": 231.4
   },
   {
    "method": "eth_getLogs",
@@ -28767,7 +29144,8 @@
      "toBlock": "0xea40758"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 56.0
   },
   {
    "method": "eth_getLogs",
@@ -28781,7 +29159,11 @@
      "toBlock": "0xea40f28"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245630809 is before earliest available block 250460916"
+   },
+   "ms": 147.6
   },
   {
    "method": "eth_getLogs",
@@ -28795,7 +29177,11 @@
      "toBlock": "0xea416f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245632809 is before earliest available block 250460405"
+   },
+   "ms": 203.2
   },
   {
    "method": "eth_getLogs",
@@ -28809,7 +29195,8 @@
      "toBlock": "0xea41ec8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 57.4
   },
   {
    "method": "eth_getLogs",
@@ -28823,7 +29210,11 @@
      "toBlock": "0xea42698"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245636809 is before earliest available block 250460916"
+   },
+   "ms": 135.9
   },
   {
    "method": "eth_getLogs",
@@ -28837,7 +29228,11 @@
      "toBlock": "0xea42e68"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245638809 is before earliest available block 246613277"
+   },
+   "ms": 530.4
   },
   {
    "method": "eth_getLogs",
@@ -28851,7 +29246,11 @@
      "toBlock": "0xea43638"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245640809 is before earliest available block 250460916"
+   },
+   "ms": 378.6
   },
   {
    "method": "eth_getLogs",
@@ -28865,7 +29264,8 @@
      "toBlock": "0xea43e08"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 919.0
   },
   {
    "method": "eth_getLogs",
@@ -28879,7 +29279,8 @@
      "toBlock": "0xea445d8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 57.7
   },
   {
    "method": "eth_getLogs",
@@ -28893,7 +29294,11 @@
      "toBlock": "0xea44da8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245646809 is before earliest available block 250460916"
+   },
+   "ms": 153.7
   },
   {
    "method": "eth_getLogs",
@@ -28907,7 +29312,11 @@
      "toBlock": "0xea45578"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245648809 is before earliest available block 246560952"
+   },
+   "ms": 621.0
   },
   {
    "method": "eth_getLogs",
@@ -28921,7 +29330,11 @@
      "toBlock": "0xea45d48"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245650809 is before earliest available block 246560952"
+   },
+   "ms": 575.7
   },
   {
    "method": "eth_getLogs",
@@ -28935,7 +29348,11 @@
      "toBlock": "0xea46518"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245652809 is before earliest available block 250460916"
+   },
+   "ms": 156.8
   },
   {
    "method": "eth_getLogs",
@@ -28949,7 +29366,8 @@
      "toBlock": "0xea46ce8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 121.2
   },
   {
    "method": "eth_getLogs",
@@ -28963,7 +29381,11 @@
      "toBlock": "0xea474b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245656809 is before earliest available block 250460916"
+   },
+   "ms": 186.2
   },
   {
    "method": "eth_getLogs",
@@ -28977,7 +29399,11 @@
      "toBlock": "0xea47c88"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245658809 is before earliest available block 250460405"
+   },
+   "ms": 235.2
   },
   {
    "method": "eth_getLogs",
@@ -28991,7 +29417,8 @@
      "toBlock": "0xea48458"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 111.9
   },
   {
    "method": "eth_getLogs",
@@ -29005,7 +29432,11 @@
      "toBlock": "0xea48c28"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245662809 is before earliest available block 250460916"
+   },
+   "ms": 186.6
   },
   {
    "method": "eth_getLogs",
@@ -29019,7 +29450,11 @@
      "toBlock": "0xea493f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245664809 is before earliest available block 246560953"
+   },
+   "ms": 93.1
   },
   {
    "method": "eth_getLogs",
@@ -29033,7 +29468,8 @@
      "toBlock": "0xea49bc8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 65.4
   },
   {
    "method": "eth_getLogs",
@@ -29047,7 +29483,11 @@
      "toBlock": "0xea4a398"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245668809 is before earliest available block 246560954"
+   },
+   "ms": 292.2
   },
   {
    "method": "eth_getLogs",
@@ -29061,7 +29501,11 @@
      "toBlock": "0xea4ab68"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245670809 is before earliest available block 250460916"
+   },
+   "ms": 143.9
   },
   {
    "method": "eth_getLogs",
@@ -29075,7 +29519,11 @@
      "toBlock": "0xea4b338"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245672809 is before earliest available block 246560953"
+   },
+   "ms": 54.4
   },
   {
    "method": "eth_getLogs",
@@ -29089,7 +29537,11 @@
      "toBlock": "0xea4bb08"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245674809 is before earliest available block 250460916"
+   },
+   "ms": 757.4
   },
   {
    "method": "eth_getLogs",
@@ -29103,7 +29555,11 @@
      "toBlock": "0xea4c2d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245676809 is before earliest available block 250460405"
+   },
+   "ms": 419.8
   },
   {
    "method": "eth_getLogs",
@@ -29117,7 +29573,8 @@
      "toBlock": "0xea4caa8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 461.1
   },
   {
    "method": "eth_getLogs",
@@ -29131,7 +29588,11 @@
      "toBlock": "0xea4d278"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245680809 is before earliest available block 250460916"
+   },
+   "ms": 198.3
   },
   {
    "method": "eth_getLogs",
@@ -29145,7 +29606,11 @@
      "toBlock": "0xea4da48"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245682809 is before earliest available block 250460916"
+   },
+   "ms": 331.1
   },
   {
    "method": "eth_getLogs",
@@ -29159,7 +29624,11 @@
      "toBlock": "0xea4e218"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245684809 is before earliest available block 250460405"
+   },
+   "ms": 211.0
   },
   {
    "method": "eth_getLogs",
@@ -29173,7 +29642,11 @@
      "toBlock": "0xea4e9e8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245686809 is before earliest available block 246560956"
+   },
+   "ms": 254.3
   },
   {
    "method": "eth_getLogs",
@@ -29187,7 +29660,8 @@
      "toBlock": "0xea4f1b8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 56.4
   },
   {
    "method": "eth_getLogs",
@@ -29201,7 +29675,11 @@
      "toBlock": "0xea4f988"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245690809 is before earliest available block 250460916"
+   },
+   "ms": 226.2
   },
   {
    "method": "eth_getLogs",
@@ -29215,7 +29693,11 @@
      "toBlock": "0xea50158"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245692809 is before earliest available block 246560956"
+   },
+   "ms": 81.3
   },
   {
    "method": "eth_getLogs",
@@ -29229,7 +29711,8 @@
      "toBlock": "0xea50928"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 481.8
   },
   {
    "method": "eth_getLogs",
@@ -29243,7 +29726,8 @@
      "toBlock": "0xea510f8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 675.2
   },
   {
    "method": "eth_getLogs",
@@ -29257,7 +29741,11 @@
      "toBlock": "0xea518c8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245698809 is before earliest available block 247337785"
+   },
+   "ms": 457.3
   },
   {
    "method": "eth_getLogs",
@@ -29271,7 +29759,11 @@
      "toBlock": "0xea52098"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245700809 is before earliest available block 250460916"
+   },
+   "ms": 151.0
   },
   {
    "method": "eth_getLogs",
@@ -29285,7 +29777,11 @@
      "toBlock": "0xea52868"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245702809 is before earliest available block 250460405"
+   },
+   "ms": 197.3
   },
   {
    "method": "eth_getLogs",
@@ -29299,7 +29795,11 @@
      "toBlock": "0xea53038"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245704809 is before earliest available block 250460916"
+   },
+   "ms": 139.7
   },
   {
    "method": "eth_getLogs",
@@ -29313,7 +29813,11 @@
      "toBlock": "0xea53808"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245706809 is before earliest available block 247337785"
+   },
+   "ms": 241.8
   },
   {
    "method": "eth_getLogs",
@@ -29327,7 +29831,8 @@
      "toBlock": "0xea53fd8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 57.2
   },
   {
    "method": "eth_getLogs",
@@ -29341,7 +29846,11 @@
      "toBlock": "0xea547a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245710809 is before earliest available block 250460916"
+   },
+   "ms": 217.8
   },
   {
    "method": "eth_getLogs",
@@ -29355,7 +29864,8 @@
      "toBlock": "0xea54f78"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 303.7
   },
   {
    "method": "eth_getLogs",
@@ -29369,7 +29879,11 @@
      "toBlock": "0xea55748"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245714809 is before earliest available block 250460405"
+   },
+   "ms": 193.2
   },
   {
    "method": "eth_getLogs",
@@ -29383,7 +29897,11 @@
      "toBlock": "0xea55f18"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245716809 is before earliest available block 250460916"
+   },
+   "ms": 238.8
   },
   {
    "method": "eth_getLogs",
@@ -29397,7 +29915,11 @@
      "toBlock": "0xea566e8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245718809 is before earliest available block 246560957"
+   },
+   "ms": 66.8
   },
   {
    "method": "eth_getLogs",
@@ -29411,7 +29933,11 @@
      "toBlock": "0xea56eb8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245720809 is before earliest available block 246560957"
+   },
+   "ms": 89.0
   },
   {
    "method": "eth_getLogs",
@@ -29425,7 +29951,11 @@
      "toBlock": "0xea57688"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245722809 is before earliest available block 246560957"
+   },
+   "ms": 66.3
   },
   {
    "method": "eth_getLogs",
@@ -29439,7 +29969,11 @@
      "toBlock": "0xea57e58"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245724809 is before earliest available block 250459656"
+   },
+   "ms": 426.9
   },
   {
    "method": "eth_getLogs",
@@ -29453,7 +29987,8 @@
      "toBlock": "0xea58628"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 332.0
   },
   {
    "method": "eth_getLogs",
@@ -29467,7 +30002,11 @@
      "toBlock": "0xea58df8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245728809 is before earliest available block 250460916"
+   },
+   "ms": 400.5
   },
   {
    "method": "eth_getLogs",
@@ -29481,7 +30020,11 @@
      "toBlock": "0xea595c8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245730809 is before earliest available block 250460916"
+   },
+   "ms": 335.3
   },
   {
    "method": "eth_getLogs",
@@ -29495,7 +30038,11 @@
      "toBlock": "0xea59d98"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245732809 is before earliest available block 246560958"
+   },
+   "ms": 232.7
   },
   {
    "method": "eth_getLogs",
@@ -29509,7 +30056,8 @@
      "toBlock": "0xea5a568"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 158.7
   },
   {
    "method": "eth_getLogs",
@@ -29523,7 +30071,11 @@
      "toBlock": "0xea5ad38"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245736809 is before earliest available block 250460808"
+   },
+   "ms": 234.7
   },
   {
    "method": "eth_getLogs",
@@ -29537,7 +30089,8 @@
      "toBlock": "0xea5b508"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 114.5
   },
   {
    "method": "eth_getLogs",
@@ -29551,7 +30104,11 @@
      "toBlock": "0xea5bcd8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245740809 is before earliest available block 250460916"
+   },
+   "ms": 183.6
   },
   {
    "method": "eth_getLogs",
@@ -29565,7 +30122,11 @@
      "toBlock": "0xea5c4a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245742809 is before earliest available block 247337785"
+   },
+   "ms": 258.2
   },
   {
    "method": "eth_getLogs",
@@ -29579,7 +30140,8 @@
      "toBlock": "0xea5cc78"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 62.8
   },
   {
    "method": "eth_getLogs",
@@ -29593,7 +30155,11 @@
      "toBlock": "0xea5d448"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245746809 is before earliest available block 250460916"
+   },
+   "ms": 206.7
   },
   {
    "method": "eth_getLogs",
@@ -29607,7 +30173,11 @@
      "toBlock": "0xea5dc18"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245748809 is before earliest available block 246560959"
+   },
+   "ms": 99.3
   },
   {
    "method": "eth_getLogs",
@@ -29621,7 +30191,11 @@
      "toBlock": "0xea5e3e8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245750809 is before earliest available block 246560959"
+   },
+   "ms": 71.4
   },
   {
    "method": "eth_getLogs",
@@ -29635,7 +30209,11 @@
      "toBlock": "0xea5ebb8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245752809 is before earliest available block 246560959"
+   },
+   "ms": 67.1
   },
   {
    "method": "eth_getLogs",
@@ -29649,7 +30227,11 @@
      "toBlock": "0xea5f388"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245754809 is before earliest available block 250460405"
+   },
+   "ms": 409.5
   },
   {
    "method": "eth_getLogs",
@@ -29663,7 +30245,8 @@
      "toBlock": "0xea5fb58"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 277.4
   },
   {
    "method": "eth_getLogs",
@@ -29677,7 +30260,11 @@
      "toBlock": "0xea60328"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245758809 is before earliest available block 250460916"
+   },
+   "ms": 456.8
   },
   {
    "method": "eth_getLogs",
@@ -29691,7 +30278,11 @@
      "toBlock": "0xea60af8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245760809 is before earliest available block 250460916"
+   },
+   "ms": 340.1
   },
   {
    "method": "eth_getLogs",
@@ -29705,7 +30296,11 @@
      "toBlock": "0xea612c8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245762809 is before earliest available block 250460405"
+   },
+   "ms": 314.5
   },
   {
    "method": "eth_getLogs",
@@ -29719,7 +30314,8 @@
      "toBlock": "0xea61a98"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 60.3
   },
   {
    "method": "eth_getLogs",
@@ -29733,7 +30329,11 @@
      "toBlock": "0xea62268"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245766809 is before earliest available block 250460916"
+   },
+   "ms": 339.1
   },
   {
    "method": "eth_getLogs",
@@ -29747,7 +30347,11 @@
      "toBlock": "0xea62a38"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245768809 is before earliest available block 247337785"
+   },
+   "ms": 212.9
   },
   {
    "method": "eth_getLogs",
@@ -29761,7 +30365,8 @@
      "toBlock": "0xea63208"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 60.7
   },
   {
    "method": "eth_getLogs",
@@ -29775,7 +30380,11 @@
      "toBlock": "0xea639d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245772809 is before earliest available block 246613277"
+   },
+   "ms": 234.6
   },
   {
    "method": "eth_getLogs",
@@ -29789,7 +30398,8 @@
      "toBlock": "0xea641a8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 57.2
   },
   {
    "method": "eth_getLogs",
@@ -29803,7 +30413,11 @@
      "toBlock": "0xea64978"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245776809 is before earliest available block 250460916"
+   },
+   "ms": 148.7
   },
   {
    "method": "eth_getLogs",
@@ -29817,7 +30431,11 @@
      "toBlock": "0xea65148"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245778809 is before earliest available block 246560961"
+   },
+   "ms": 140.3
   },
   {
    "method": "eth_getLogs",
@@ -29831,7 +30449,11 @@
      "toBlock": "0xea65918"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245780809 is before earliest available block 246560962"
+   },
+   "ms": 46.8
   },
   {
    "method": "eth_getLogs",
@@ -29845,7 +30467,11 @@
      "toBlock": "0xea660e8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245782809 is before earliest available block 246560962"
+   },
+   "ms": 71.7
   },
   {
    "method": "eth_getLogs",
@@ -29859,7 +30485,11 @@
      "toBlock": "0xea668b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245784809 is before earliest available block 250460405"
+   },
+   "ms": 422.0
   },
   {
    "method": "eth_getLogs",
@@ -29873,7 +30503,8 @@
      "toBlock": "0xea67088"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 317.7
   },
   {
    "method": "eth_getLogs",
@@ -29887,7 +30518,11 @@
      "toBlock": "0xea67858"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245788809 is before earliest available block 250460916"
+   },
+   "ms": 378.5
   },
   {
    "method": "eth_getLogs",
@@ -29901,7 +30536,8 @@
      "toBlock": "0xea68028"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 510.4
   },
   {
    "method": "eth_getLogs",
@@ -29915,7 +30551,11 @@
      "toBlock": "0xea687f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245792809 is before earliest available block 250459656"
+   },
+   "ms": 172.9
   },
   {
    "method": "eth_getLogs",
@@ -29929,7 +30569,25 @@
      "toBlock": "0xea68fc8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "0x000000000000000000000000be8f940919003f6eeeeb10f0b1df03ad7da7ffde",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000be8f940919003f6eeeeb10f0b1df03ad7da7ffde0000000000000000000000000000000000000000000000000000000047868c0000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000bc0197c98ddec91ab570f",
+     "blockNumber": "0xea68b45",
+     "transactionHash": "0x6eb51cabd76ba63d0efe7bba4f460b47a5e84bd0550130ef5ad756c8b08064d6",
+     "transactionIndex": "0x0",
+     "blockHash": "0xefff8d2964138feb5b8e5cf449046985dceb8e86f24ce66bec8546eaa946cea5",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 73.3
   },
   {
    "method": "eth_getLogs",
@@ -29943,7 +30601,11 @@
      "toBlock": "0xea69798"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245796809 is before earliest available block 250460916"
+   },
+   "ms": 240.0
   },
   {
    "method": "eth_getLogs",
@@ -29957,7 +30619,11 @@
      "toBlock": "0xea69f68"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245798809 is before earliest available block 250459656"
+   },
+   "ms": 204.4
   },
   {
    "method": "eth_getLogs",
@@ -29971,7 +30637,11 @@
      "toBlock": "0xea6a738"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245800809 is before earliest available block 250460916"
+   },
+   "ms": 152.6
   },
   {
    "method": "eth_getLogs",
@@ -29985,7 +30655,11 @@
      "toBlock": "0xea6af08"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245802809 is before earliest available block 250460405"
+   },
+   "ms": 629.0
   },
   {
    "method": "eth_getLogs",
@@ -29999,7 +30673,8 @@
      "toBlock": "0xea6b6d8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 103.9
   },
   {
    "method": "eth_getLogs",
@@ -30013,7 +30688,11 @@
      "toBlock": "0xea6bea8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245806809 is before earliest available block 250460916"
+   },
+   "ms": 171.3
   },
   {
    "method": "eth_getLogs",
@@ -30027,7 +30706,11 @@
      "toBlock": "0xea6c678"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245808809 is before earliest available block 246560964"
+   },
+   "ms": 49.9
   },
   {
    "method": "eth_getLogs",
@@ -30041,7 +30724,11 @@
      "toBlock": "0xea6ce48"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245810809 is before earliest available block 246560964"
+   },
+   "ms": 54.2
   },
   {
    "method": "eth_getLogs",
@@ -30055,7 +30742,11 @@
      "toBlock": "0xea6d618"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245812809 is before earliest available block 246560964"
+   },
+   "ms": 55.1
   },
   {
    "method": "eth_getLogs",
@@ -30069,7 +30760,11 @@
      "toBlock": "0xea6dde8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245814809 is before earliest available block 246560965"
+   },
+   "ms": 496.9
   },
   {
    "method": "eth_getLogs",
@@ -30083,7 +30778,8 @@
      "toBlock": "0xea6e5b8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 274.4
   },
   {
    "method": "eth_getLogs",
@@ -30097,7 +30793,11 @@
      "toBlock": "0xea6ed88"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245818809 is before earliest available block 250460916"
+   },
+   "ms": 168.4
   },
   {
    "method": "eth_getLogs",
@@ -30111,7 +30811,11 @@
      "toBlock": "0xea6f558"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245820809 is before earliest available block 250459656"
+   },
+   "ms": 235.2
   },
   {
    "method": "eth_getLogs",
@@ -30125,7 +30829,25 @@
      "toBlock": "0xea6fd28"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x0000000000000000000000000555e30da8f98308edb960aa94c0db47230d2b9c",
+      "0x000000000000000000000000dcaf4da870ad07cfe8ad716495d2cf19d27963c2",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000dcaf4da870ad07cfe8ad716495d2cf19d27963c200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000027799f79ff814eca50de7",
+     "blockNumber": "0xea6f7a1",
+     "transactionHash": "0xdfde09bd86e10b9aa18089dce463dc89b5b151fc2ad1c42b7ceae10d1c15a846",
+     "transactionIndex": "0x0",
+     "blockHash": "0x12e11b4e367607d4cc1e30571d0177c6781e5e8db4788ceec6b382d7636a3bf4",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 87.7
   },
   {
    "method": "eth_getLogs",
@@ -30139,7 +30861,11 @@
      "toBlock": "0xea704f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245824809 is before earliest available block 250460916"
+   },
+   "ms": 292.4
   },
   {
    "method": "eth_getLogs",
@@ -30153,7 +30879,11 @@
      "toBlock": "0xea70cc8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245826809 is before earliest available block 250459656"
+   },
+   "ms": 381.7
   },
   {
    "method": "eth_getLogs",
@@ -30167,7 +30897,8 @@
      "toBlock": "0xea71498"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 277.4
   },
   {
    "method": "eth_getLogs",
@@ -30181,7 +30912,11 @@
      "toBlock": "0xea71c68"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245830809 is before earliest available block 250460916"
+   },
+   "ms": 435.7
   },
   {
    "method": "eth_getLogs",
@@ -30195,7 +30930,11 @@
      "toBlock": "0xea72438"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245832809 is before earliest available block 247337785"
+   },
+   "ms": 270.1
   },
   {
    "method": "eth_getLogs",
@@ -30209,7 +30948,8 @@
      "toBlock": "0xea72c08"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 226.4
   },
   {
    "method": "eth_getLogs",
@@ -30223,7 +30963,11 @@
      "toBlock": "0xea733d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245836809 is before earliest available block 250460916"
+   },
+   "ms": 427.3
   },
   {
    "method": "eth_getLogs",
@@ -30237,7 +30981,8 @@
      "toBlock": "0xea73ba8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 419.7
   },
   {
    "method": "eth_getLogs",
@@ -30251,7 +30996,11 @@
      "toBlock": "0xea74378"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245840809 is before earliest available block 250460916"
+   },
+   "ms": 597.7
   },
   {
    "method": "eth_getLogs",
@@ -30265,7 +31014,11 @@
      "toBlock": "0xea74b48"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245842809 is before earliest available block 246613277"
+   },
+   "ms": 592.1
   },
   {
    "method": "eth_getLogs",
@@ -30279,7 +31032,8 @@
      "toBlock": "0xea75318"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 416.8
   },
   {
    "method": "eth_getLogs",
@@ -30293,7 +31047,11 @@
      "toBlock": "0xea75ae8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245846809 is before earliest available block 247337785"
+   },
+   "ms": 498.9
   },
   {
    "method": "eth_getLogs",
@@ -30307,7 +31065,8 @@
      "toBlock": "0xea762b8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 649.5
   },
   {
    "method": "eth_getLogs",
@@ -30321,7 +31080,11 @@
      "toBlock": "0xea76a88"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245850809 is before earliest available block 250460916"
+   },
+   "ms": 812.2
   },
   {
    "method": "eth_getLogs",
@@ -30335,7 +31098,11 @@
      "toBlock": "0xea77258"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245852809 is before earliest available block 250459656"
+   },
+   "ms": 765.2
   },
   {
    "method": "eth_getLogs",
@@ -30349,7 +31116,11 @@
      "toBlock": "0xea77a28"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245854809 is before earliest available block 250460916"
+   },
+   "ms": 734.9
   },
   {
    "method": "eth_getLogs",
@@ -30363,7 +31134,57 @@
      "toBlock": "0xea781f8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e00000000000000000000000000000000000000000000053ee8d7d62e198b216c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a451593f8694a549aba70",
+     "blockNumber": "0xea77aab",
+     "transactionHash": "0xe63c06383462aab88b6a06503f0d41d4f3a0a8c3059840995a2960e8ad61574d",
+     "transactionIndex": "0x0",
+     "blockHash": "0x9b85d1bfe970c7c52b3f04912bef41e1cf090d7deada6ac107b8dcde7ac3bee2",
+     "logIndex": "0x4",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e000000000000000000000000000000000000000000000366f9f41a6b0cd000d800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a462964ad78935a37abd5",
+     "blockNumber": "0xea77b7e",
+     "transactionHash": "0x911d6dd3c3160f9884f00b2f6042fcab3810740fadc9d64f9609c1efc72682f2",
+     "transactionIndex": "0x0",
+     "blockHash": "0x453eee528c77ee73748de870539ddfc72d05c9384a7504da71195cc0c2557727",
+     "logIndex": "0x4",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e00000000000000000000000000000000000000000000030cabe3ab13e400d9c400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a4720ac5023c081b5d524",
+     "blockNumber": "0xea77f35",
+     "transactionHash": "0xfc485b1799063f54286787ca823059eca7ae0a60d3baa4fd1844937b527cfe8b",
+     "transactionIndex": "0x0",
+     "blockHash": "0x771b467118dbdefa06fbf68a45db77af472eec18b897e7d0757a7e5ffd07084a",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 534.8
   },
   {
    "method": "eth_getLogs",
@@ -30377,7 +31198,11 @@
      "toBlock": "0xea789c8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245858809 is before earliest available block 250460916"
+   },
+   "ms": 534.9
   },
   {
    "method": "eth_getLogs",
@@ -30391,7 +31216,25 @@
      "toBlock": "0xea79198"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e0000000000000000000000000000000000000000000003afd212c29200e6302e00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a484bea87a1ea73ecd876",
+     "blockNumber": "0xea79121",
+     "transactionHash": "0x9fde53c1490bac637a1fdfff1091a22161ef9ab0501f045994f4bfebcc4c4c6e",
+     "transactionIndex": "0x0",
+     "blockHash": "0xcbe2207de8221ba95bb84880bc81cd0f7f1a7a87feea1ca9970eefed564cf4e0",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 351.9
   },
   {
    "method": "eth_getLogs",
@@ -30405,7 +31248,11 @@
      "toBlock": "0xea79968"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245862809 is before earliest available block 250460916"
+   },
+   "ms": 413.9
   },
   {
    "method": "eth_getLogs",
@@ -30419,7 +31266,25 @@
      "toBlock": "0xea7a138"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e000000000000000000000000000000000000000000000322de005eedd667034600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a494a6a17ac7c41d54598",
+     "blockNumber": "0xea79dcd",
+     "transactionHash": "0x2d0147b9d032bcf4cbedcb7ee3290c61e86a0b098ed229757d0db12a82d08af4",
+     "transactionIndex": "0x0",
+     "blockHash": "0x301d627765d383ac7e79e8054447f5d2b96febbab1e6b5a98ee3107f8f1fb175",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 278.0
   },
   {
    "method": "eth_getLogs",
@@ -30433,7 +31298,11 @@
      "toBlock": "0xea7a908"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245866809 is before earliest available block 250460916"
+   },
+   "ms": 355.9
   },
   {
    "method": "eth_getLogs",
@@ -30447,7 +31316,11 @@
      "toBlock": "0xea7b0d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245868809 is before earliest available block 246560973"
+   },
+   "ms": 190.4
   },
   {
    "method": "eth_getLogs",
@@ -30461,7 +31334,8 @@
      "toBlock": "0xea7b8a8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 220.1
   },
   {
    "method": "eth_getLogs",
@@ -30475,7 +31349,11 @@
      "toBlock": "0xea7c078"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245872809 is before earliest available block 246560973"
+   },
+   "ms": 73.8
   },
   {
    "method": "eth_getLogs",
@@ -30489,7 +31367,11 @@
      "toBlock": "0xea7c848"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245874809 is before earliest available block 250460916"
+   },
+   "ms": 3210.0
   },
   {
    "method": "eth_getLogs",
@@ -30503,7 +31385,11 @@
      "toBlock": "0xea7d018"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245876809 is before earliest available block 250460916"
+   },
+   "ms": 456.4
   },
   {
    "method": "eth_getLogs",
@@ -30517,7 +31403,11 @@
      "toBlock": "0xea7d7e8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245878809 is before earliest available block 250460916"
+   },
+   "ms": 579.4
   },
   {
    "method": "eth_getLogs",
@@ -30531,7 +31421,8 @@
      "toBlock": "0xea7dfb8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 55.4
   },
   {
    "method": "eth_getLogs",
@@ -30545,7 +31436,8 @@
      "toBlock": "0xea7e788"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 272.3
   },
   {
    "method": "eth_getLogs",
@@ -30559,7 +31451,8 @@
      "toBlock": "0xea7ef58"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 66.4
   },
   {
    "method": "eth_getLogs",
@@ -30573,7 +31466,11 @@
      "toBlock": "0xea7f728"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245886809 is before earliest available block 250460916"
+   },
+   "ms": 172.3
   },
   {
    "method": "eth_getLogs",
@@ -30587,7 +31484,11 @@
      "toBlock": "0xea7fef8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245888809 is before earliest available block 250460916"
+   },
+   "ms": 254.0
   },
   {
    "method": "eth_getLogs",
@@ -30601,7 +31502,11 @@
      "toBlock": "0xea806c8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245890809 is before earliest available block 246560974"
+   },
+   "ms": 122.5
   },
   {
    "method": "eth_getLogs",
@@ -30615,7 +31520,8 @@
      "toBlock": "0xea80e98"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 150.8
   },
   {
    "method": "eth_getLogs",
@@ -30629,7 +31535,8 @@
      "toBlock": "0xea81668"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3163.0
   },
   {
    "method": "eth_getLogs",
@@ -30643,7 +31550,11 @@
      "toBlock": "0xea81e38"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245896809 is before earliest available block 250460916"
+   },
+   "ms": 3221.5
   },
   {
    "method": "eth_getLogs",
@@ -30657,7 +31568,8 @@
      "toBlock": "0xea82608"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 72.6
   },
   {
    "method": "eth_getLogs",
@@ -30671,7 +31583,11 @@
      "toBlock": "0xea82dd8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245900809 is before earliest available block 250460916"
+   },
+   "ms": 189.9
   },
   {
    "method": "eth_getLogs",
@@ -30685,7 +31601,8 @@
      "toBlock": "0xea835a8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 61.0
   },
   {
    "method": "eth_getLogs",
@@ -30699,7 +31616,11 @@
      "toBlock": "0xea83d78"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245904809 is before earliest available block 250460916"
+   },
+   "ms": 319.4
   },
   {
    "method": "eth_getLogs",
@@ -30713,7 +31634,8 @@
      "toBlock": "0xea84548"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 239.2
   },
   {
    "method": "eth_getLogs",
@@ -30727,7 +31649,8 @@
      "toBlock": "0xea84d18"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 317.6
   },
   {
    "method": "eth_getLogs",
@@ -30741,7 +31664,11 @@
      "toBlock": "0xea854e8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245910809 is before earliest available block 250460916"
+   },
+   "ms": 369.8
   },
   {
    "method": "eth_getLogs",
@@ -30755,7 +31682,8 @@
      "toBlock": "0xea85cb8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 862.7
   },
   {
    "method": "eth_getLogs",
@@ -30769,7 +31697,11 @@
      "toBlock": "0xea86488"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245914809 is before earliest available block 250460916"
+   },
+   "ms": 382.0
   },
   {
    "method": "eth_getLogs",
@@ -30783,7 +31715,8 @@
      "toBlock": "0xea86c58"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 465.9
   },
   {
    "method": "eth_getLogs",
@@ -30797,7 +31730,11 @@
      "toBlock": "0xea87428"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245918809 is before earliest available block 250460916"
+   },
+   "ms": 584.3
   },
   {
    "method": "eth_getLogs",
@@ -30811,7 +31748,11 @@
      "toBlock": "0xea87bf8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245920809 is before earliest available block 250460916"
+   },
+   "ms": 201.4
   },
   {
    "method": "eth_getLogs",
@@ -30825,7 +31766,8 @@
      "toBlock": "0xea883c8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 475.2
   },
   {
    "method": "eth_getLogs",
@@ -30839,7 +31781,11 @@
      "toBlock": "0xea88b98"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245924809 is before earliest available block 250460916"
+   },
+   "ms": 559.2
   },
   {
    "method": "eth_getLogs",
@@ -30853,7 +31799,8 @@
      "toBlock": "0xea89368"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 80.9
   },
   {
    "method": "eth_getLogs",
@@ -30867,7 +31814,11 @@
      "toBlock": "0xea89b38"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245928809 is before earliest available block 250460916"
+   },
+   "ms": 163.9
   },
   {
    "method": "eth_getLogs",
@@ -30881,7 +31832,11 @@
      "toBlock": "0xea8a308"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245930809 is before earliest available block 250460916"
+   },
+   "ms": 809.9
   },
   {
    "method": "eth_getLogs",
@@ -30895,7 +31850,8 @@
      "toBlock": "0xea8aad8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 543.0
   },
   {
    "method": "eth_getLogs",
@@ -30909,7 +31865,8 @@
      "toBlock": "0xea8b2a8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 273.3
   },
   {
    "method": "eth_getLogs",
@@ -30923,7 +31880,11 @@
      "toBlock": "0xea8ba78"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245936809 is before earliest available block 250460916"
+   },
+   "ms": 189.9
   },
   {
    "method": "eth_getLogs",
@@ -30937,7 +31898,11 @@
      "toBlock": "0xea8c248"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245938809 is before earliest available block 250460916"
+   },
+   "ms": 627.6
   },
   {
    "method": "eth_getLogs",
@@ -30951,7 +31916,11 @@
      "toBlock": "0xea8ca18"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245940809 is before earliest available block 250460916"
+   },
+   "ms": 1013.2
   },
   {
    "method": "eth_getLogs",
@@ -30965,7 +31934,8 @@
      "toBlock": "0xea8d1e8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 76.9
   },
   {
    "method": "eth_getLogs",
@@ -30979,7 +31949,11 @@
      "toBlock": "0xea8d9b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245944809 is before earliest available block 250460916"
+   },
+   "ms": 138.6
   },
   {
    "method": "eth_getLogs",
@@ -30993,7 +31967,25 @@
      "toBlock": "0xea8e188"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "0x00000000000000000000000015ea0a0d76d87f8ed528fb53ea2cc1429440b444",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x00000000000000000000000015ea0a0d76d87f8ed528fb53ea2cc1429440b444000000000000000000000000000000000000000000000000000000000000003700000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000b9b7792b156f6c7a7033a",
+     "blockNumber": "0xea8dedd",
+     "transactionHash": "0x0019235f8048ae286e68d23e1fe85b2508d9c4f98a7d9335542f5f41ee5b90c6",
+     "transactionIndex": "0x0",
+     "blockHash": "0x864e238dc5b6018c2c3dc4b344712d6be1078c42b2474d4c221d25386f9f527b",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 102.8
   },
   {
    "method": "eth_getLogs",
@@ -31007,7 +31999,11 @@
      "toBlock": "0xea8e958"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245948809 is before earliest available block 250460916"
+   },
+   "ms": 767.3
   },
   {
    "method": "eth_getLogs",
@@ -31021,7 +32017,8 @@
      "toBlock": "0xea8f128"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 355.8
   },
   {
    "method": "eth_getLogs",
@@ -31035,7 +32032,8 @@
      "toBlock": "0xea8f8f8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 324.3
   },
   {
    "method": "eth_getLogs",
@@ -31049,7 +32047,11 @@
      "toBlock": "0xea900c8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245954809 is before earliest available block 250460916"
+   },
+   "ms": 409.7
   },
   {
    "method": "eth_getLogs",
@@ -31063,7 +32065,8 @@
      "toBlock": "0xea90898"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 274.9
   },
   {
    "method": "eth_getLogs",
@@ -31077,7 +32080,11 @@
      "toBlock": "0xea91068"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245958809 is before earliest available block 250460916"
+   },
+   "ms": 393.8
   },
   {
    "method": "eth_getLogs",
@@ -31091,7 +32098,11 @@
      "toBlock": "0xea91838"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245960809 is before earliest available block 250460916"
+   },
+   "ms": 699.5
   },
   {
    "method": "eth_getLogs",
@@ -31105,7 +32116,11 @@
      "toBlock": "0xea92008"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245962809 is before earliest available block 250460916"
+   },
+   "ms": 1070.8
   },
   {
    "method": "eth_getLogs",
@@ -31119,7 +32134,41 @@
      "toBlock": "0xea927d8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e000000000000000000000000000000000000000000000311df9355104f3234e200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a4e39b4d3214efbb3759c",
+     "blockNumber": "0xea92104",
+     "transactionHash": "0xa758a613e316c921449e6ea5c132308050abcb5f5d63b7595d1626f2ebd3219d",
+     "transactionIndex": "0x0",
+     "blockHash": "0x7cf6b440cae42697902a114d7c4d5a839b0a1891387c5c2ee554d240330791fb",
+     "logIndex": "0x4",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e0000000000000000000000000000000000000000000008a6194a8d188147246c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a50f6f4b17aff7508416e",
+     "blockNumber": "0xea922a0",
+     "transactionHash": "0x2550173d0fed37cc9bb3b83fe2f862a0fdeff05963dcde3f369d4c18515b503b",
+     "transactionIndex": "0x0",
+     "blockHash": "0x1d11fdd195dfeb0efdaccca67bbc9e66003286ffeab055b803f05c82d004826e",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 338.2
   },
   {
    "method": "eth_getLogs",
@@ -31133,7 +32182,8 @@
      "toBlock": "0xea92fa8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 349.7
   },
   {
    "method": "eth_getLogs",
@@ -31147,7 +32197,25 @@
      "toBlock": "0xea93778"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e0000000000000000000000000000000000000000000003152f93127a14e0fe4800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a51f153365f5680447f82",
+     "blockNumber": "0xea936dd",
+     "transactionHash": "0x0be37853cf68ae10bb3090e78be7677ff42c5d13d9a0eafb27ef3163202f3017",
+     "transactionIndex": "0x0",
+     "blockHash": "0xb405537fbf937bff9f5cc1a67fcb82a3c86434b074422e4ba55369758a416906",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 274.1
   },
   {
    "method": "eth_getLogs",
@@ -31161,7 +32229,41 @@
      "toBlock": "0xea93f48"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e000000000000000000000000000000000000000000000306b4adce9a2c114cec00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a52e6c5656f4070d5d136",
+     "blockNumber": "0xea93b3a",
+     "transactionHash": "0xd9096207e7fbebac23cb3b08cc03852147a82ade9b8c00f8d25ad670c658edd5",
+     "transactionIndex": "0x2",
+     "blockHash": "0x08629a8a35b27de375a69127ddc649a41c7444d39e3fac607ce32d7b23316701",
+     "logIndex": "0xe",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e000000000000000000000000000000000000000000000179129ed5b425141c2700000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a535e3796c0bf80a9dffd",
+     "blockNumber": "0xea93c71",
+     "transactionHash": "0xdbf3bdcfe640904460932e1be2dbd7cecc78d440500b36780a5e8267035c439b",
+     "transactionIndex": "0x0",
+     "blockHash": "0xe132f8a237cb390147ed31542c741c424aaa45f0c703e12e741416c612e3389d",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 226.0
   },
   {
    "method": "eth_getLogs",
@@ -31175,7 +32277,11 @@
      "toBlock": "0xea94718"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245972809 is before earliest available block 250460916"
+   },
+   "ms": 343.7
   },
   {
    "method": "eth_getLogs",
@@ -31189,7 +32295,8 @@
      "toBlock": "0xea94ee8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 467.5
   },
   {
    "method": "eth_getLogs",
@@ -31203,7 +32310,11 @@
      "toBlock": "0xea956b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245976809 is before earliest available block 250460916"
+   },
+   "ms": 612.4
   },
   {
    "method": "eth_getLogs",
@@ -31217,7 +32328,8 @@
      "toBlock": "0xea95e88"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 546.9
   },
   {
    "method": "eth_getLogs",
@@ -31231,7 +32343,8 @@
      "toBlock": "0xea96658"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 610.5
   },
   {
    "method": "eth_getLogs",
@@ -31245,7 +32358,11 @@
      "toBlock": "0xea96e28"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245982809 is before earliest available block 250460916"
+   },
+   "ms": 162.3
   },
   {
    "method": "eth_getLogs",
@@ -31259,7 +32376,8 @@
      "toBlock": "0xea975f8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 163.9
   },
   {
    "method": "eth_getLogs",
@@ -31273,7 +32391,11 @@
      "toBlock": "0xea97dc8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245986809 is before earliest available block 250460916"
+   },
+   "ms": 413.2
   },
   {
    "method": "eth_getLogs",
@@ -31287,7 +32409,11 @@
      "toBlock": "0xea98598"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245988809 is before earliest available block 250460916"
+   },
+   "ms": 216.2
   },
   {
    "method": "eth_getLogs",
@@ -31301,7 +32427,8 @@
      "toBlock": "0xea98d68"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 667.2
   },
   {
    "method": "eth_getLogs",
@@ -31315,7 +32442,11 @@
      "toBlock": "0xea99538"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245992809 is before earliest available block 250460916"
+   },
+   "ms": 796.2
   },
   {
    "method": "eth_getLogs",
@@ -31329,7 +32460,8 @@
      "toBlock": "0xea99d08"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 272.0
   },
   {
    "method": "eth_getLogs",
@@ -31343,7 +32475,11 @@
      "toBlock": "0xea9a4d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 245996809 is before earliest available block 250460916"
+   },
+   "ms": 136.7
   },
   {
    "method": "eth_getLogs",
@@ -31357,7 +32493,8 @@
      "toBlock": "0xea9aca8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 247.5
   },
   {
    "method": "eth_getLogs",
@@ -31371,7 +32508,11 @@
      "toBlock": "0xea9b478"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246000809 is before earliest available block 250460916"
+   },
+   "ms": 517.2
   },
   {
    "method": "eth_getLogs",
@@ -31385,7 +32526,8 @@
      "toBlock": "0xea9bc48"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 334.0
   },
   {
    "method": "eth_getLogs",
@@ -31399,7 +32541,11 @@
      "toBlock": "0xea9c418"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246004809 is before earliest available block 250460916"
+   },
+   "ms": 537.9
   },
   {
    "method": "eth_getLogs",
@@ -31413,7 +32559,8 @@
      "toBlock": "0xea9cbe8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 363.0
   },
   {
    "method": "eth_getLogs",
@@ -31427,7 +32574,11 @@
      "toBlock": "0xea9d3b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246008809 is before earliest available block 250460916"
+   },
+   "ms": 421.0
   },
   {
    "method": "eth_getLogs",
@@ -31441,7 +32592,8 @@
      "toBlock": "0xea9db88"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 383.5
   },
   {
    "method": "eth_getLogs",
@@ -31455,7 +32607,11 @@
      "toBlock": "0xea9e358"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246012809 is before earliest available block 250460916"
+   },
+   "ms": 396.0
   },
   {
    "method": "eth_getLogs",
@@ -31469,7 +32625,8 @@
      "toBlock": "0xea9eb28"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 270.7
   },
   {
    "method": "eth_getLogs",
@@ -31483,7 +32640,11 @@
      "toBlock": "0xea9f2f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246016809 is before earliest available block 250460916"
+   },
+   "ms": 526.4
   },
   {
    "method": "eth_getLogs",
@@ -31497,7 +32658,8 @@
      "toBlock": "0xea9fac8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 400.6
   },
   {
    "method": "eth_getLogs",
@@ -31511,7 +32673,8 @@
      "toBlock": "0xeaa0298"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1005.8
   },
   {
    "method": "eth_getLogs",
@@ -31525,7 +32688,11 @@
      "toBlock": "0xeaa0a68"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246022809 is before earliest available block 250460916"
+   },
+   "ms": 176.3
   },
   {
    "method": "eth_getLogs",
@@ -31539,7 +32706,11 @@
      "toBlock": "0xeaa1238"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246024809 is before earliest available block 250460916"
+   },
+   "ms": 394.5
   },
   {
    "method": "eth_getLogs",
@@ -31553,7 +32724,8 @@
      "toBlock": "0xeaa1a08"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 112.1
   },
   {
    "method": "eth_getLogs",
@@ -31567,7 +32739,11 @@
      "toBlock": "0xeaa21d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246028809 is before earliest available block 250460916"
+   },
+   "ms": 393.9
   },
   {
    "method": "eth_getLogs",
@@ -31581,7 +32757,8 @@
      "toBlock": "0xeaa29a8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 295.2
   },
   {
    "method": "eth_getLogs",
@@ -31595,7 +32772,11 @@
      "toBlock": "0xeaa3178"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246032809 is before earliest available block 250460916"
+   },
+   "ms": 559.7
   },
   {
    "method": "eth_getLogs",
@@ -31609,7 +32790,11 @@
      "toBlock": "0xeaa3948"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246034809 is before earliest available block 250460916"
+   },
+   "ms": 369.5
   },
   {
    "method": "eth_getLogs",
@@ -31623,7 +32808,25 @@
      "toBlock": "0xeaa4118"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "0x000000000000000000000000c3a8cd4d019db61838f7dc2bb32e156bf1fe1244",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000c3a8cd4d019db61838f7dc2bb32e156bf1fe1244000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000bed35838a36b10539eeb8",
+     "blockNumber": "0xeaa3ef2",
+     "transactionHash": "0x64a96ec7f804173cd04a89cd55c5fd6fa35c5bc2fa3d34fccd4fe220fae3ee53",
+     "transactionIndex": "0x0",
+     "blockHash": "0x2d5c487d7fc9bd70b5f3cbbf24c790b57a5d6c1b17235ec33edee5bb39a6bc3b",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 339.3
   },
   {
    "method": "eth_getLogs",
@@ -31637,7 +32840,11 @@
      "toBlock": "0xeaa48e8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246038809 is before earliest available block 250460916"
+   },
+   "ms": 1047.7
   },
   {
    "method": "eth_getLogs",
@@ -31651,7 +32858,8 @@
      "toBlock": "0xeaa50b8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 567.9
   },
   {
    "method": "eth_getLogs",
@@ -31665,7 +32873,8 @@
      "toBlock": "0xeaa5888"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 107.2
   },
   {
    "method": "eth_getLogs",
@@ -31679,7 +32888,11 @@
      "toBlock": "0xeaa6058"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246044809 is before earliest available block 250460916"
+   },
+   "ms": 173.3
   },
   {
    "method": "eth_getLogs",
@@ -31693,7 +32906,8 @@
      "toBlock": "0xeaa6828"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 309.6
   },
   {
    "method": "eth_getLogs",
@@ -31707,7 +32921,11 @@
      "toBlock": "0xeaa6ff8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246048809 is before earliest available block 250460916"
+   },
+   "ms": 153.9
   },
   {
    "method": "eth_getLogs",
@@ -31721,7 +32939,8 @@
      "toBlock": "0xeaa77c8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 266.9
   },
   {
    "method": "eth_getLogs",
@@ -31735,7 +32954,11 @@
      "toBlock": "0xeaa7f98"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246052809 is before earliest available block 246561001"
+   },
+   "ms": 506.9
   },
   {
    "method": "eth_getLogs",
@@ -31749,7 +32972,8 @@
      "toBlock": "0xeaa8768"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 266.3
   },
   {
    "method": "eth_getLogs",
@@ -31763,7 +32987,8 @@
      "toBlock": "0xeaa8f38"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 598.8
   },
   {
    "method": "eth_getLogs",
@@ -31777,7 +33002,11 @@
      "toBlock": "0xeaa9708"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246058809 is before earliest available block 250460916"
+   },
+   "ms": 738.3
   },
   {
    "method": "eth_getLogs",
@@ -31791,7 +33020,8 @@
      "toBlock": "0xeaa9ed8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 725.6
   },
   {
    "method": "eth_getLogs",
@@ -31805,7 +33035,8 @@
      "toBlock": "0xeaaa6a8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 589.0
   },
   {
    "method": "eth_getLogs",
@@ -31819,7 +33050,8 @@
      "toBlock": "0xeaaae78"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 517.0
   },
   {
    "method": "eth_getLogs",
@@ -31833,7 +33065,11 @@
      "toBlock": "0xeaab648"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246066809 is before earliest available block 250460916"
+   },
+   "ms": 549.5
   },
   {
    "method": "eth_getLogs",
@@ -31847,7 +33083,11 @@
      "toBlock": "0xeaabe18"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246068809 is before earliest available block 250460916"
+   },
+   "ms": 559.9
   },
   {
    "method": "eth_getLogs",
@@ -31861,7 +33101,8 @@
      "toBlock": "0xeaac5e8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 300.1
   },
   {
    "method": "eth_getLogs",
@@ -31875,7 +33116,11 @@
      "toBlock": "0xeaacdb8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246072809 is before earliest available block 246561004"
+   },
+   "ms": 304.9
   },
   {
    "method": "eth_getLogs",
@@ -31889,7 +33134,11 @@
      "toBlock": "0xeaad588"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246074809 is before earliest available block 250460916"
+   },
+   "ms": 292.9
   },
   {
    "method": "eth_getLogs",
@@ -31903,7 +33152,8 @@
      "toBlock": "0xeaadd58"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 228.4
   },
   {
    "method": "eth_getLogs",
@@ -31917,7 +33167,11 @@
      "toBlock": "0xeaae528"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246078809 is before earliest available block 250460916"
+   },
+   "ms": 284.9
   },
   {
    "method": "eth_getLogs",
@@ -31931,7 +33185,11 @@
      "toBlock": "0xeaaecf8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246080809 is before earliest available block 246561005"
+   },
+   "ms": 100.2
   },
   {
    "method": "eth_getLogs",
@@ -31945,7 +33203,8 @@
      "toBlock": "0xeaaf4c8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 270.1
   },
   {
    "method": "eth_getLogs",
@@ -31959,7 +33218,11 @@
      "toBlock": "0xeaafc98"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246084809 is before earliest available block 250460916"
+   },
+   "ms": 571.9
   },
   {
    "method": "eth_getLogs",
@@ -31973,7 +33236,11 @@
      "toBlock": "0xeab0468"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246086809 is before earliest available block 246561006"
+   },
+   "ms": 725.1
   },
   {
    "method": "eth_getLogs",
@@ -31987,7 +33254,8 @@
      "toBlock": "0xeab0c38"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 262.9
   },
   {
    "method": "eth_getLogs",
@@ -32001,7 +33269,8 @@
      "toBlock": "0xeab1408"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 291.3
   },
   {
    "method": "eth_getLogs",
@@ -32015,7 +33284,11 @@
      "toBlock": "0xeab1bd8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246092809 is before earliest available block 250460916"
+   },
+   "ms": 181.9
   },
   {
    "method": "eth_getLogs",
@@ -32029,7 +33302,11 @@
      "toBlock": "0xeab23a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246094809 is before earliest available block 250460916"
+   },
+   "ms": 359.2
   },
   {
    "method": "eth_getLogs",
@@ -32043,7 +33320,11 @@
      "toBlock": "0xeab2b78"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246096809 is before earliest available block 246561007"
+   },
+   "ms": 305.3
   },
   {
    "method": "eth_getLogs",
@@ -32057,7 +33338,8 @@
      "toBlock": "0xeab3348"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 339.9
   },
   {
    "method": "eth_getLogs",
@@ -32071,7 +33353,11 @@
      "toBlock": "0xeab3b18"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246100809 is before earliest available block 250460916"
+   },
+   "ms": 128.5
   },
   {
    "method": "eth_getLogs",
@@ -32085,7 +33371,8 @@
      "toBlock": "0xeab42e8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 519.8
   },
   {
    "method": "eth_getLogs",
@@ -32099,7 +33386,11 @@
      "toBlock": "0xeab4ab8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246104809 is before earliest available block 250460916"
+   },
+   "ms": 956.1
   },
   {
    "method": "eth_getLogs",
@@ -32113,7 +33404,8 @@
      "toBlock": "0xeab5288"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 229.7
   },
   {
    "method": "eth_getLogs",
@@ -32127,7 +33419,11 @@
      "toBlock": "0xeab5a58"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246108809 is before earliest available block 250460916"
+   },
+   "ms": 219.8
   },
   {
    "method": "eth_getLogs",
@@ -32141,7 +33437,11 @@
      "toBlock": "0xeab6228"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246110809 is before earliest available block 250460916"
+   },
+   "ms": 153.7
   },
   {
    "method": "eth_getLogs",
@@ -32155,7 +33455,11 @@
      "toBlock": "0xeab69f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246112809 is before earliest available block 246561008"
+   },
+   "ms": 72.5
   },
   {
    "method": "eth_getLogs",
@@ -32169,7 +33473,8 @@
      "toBlock": "0xeab71c8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 76.5
   },
   {
    "method": "eth_getLogs",
@@ -32183,7 +33488,8 @@
      "toBlock": "0xeab7998"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 683.1
   },
   {
    "method": "eth_getLogs",
@@ -32197,7 +33503,11 @@
      "toBlock": "0xeab8168"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246118809 is before earliest available block 246561009"
+   },
+   "ms": 261.7
   },
   {
    "method": "eth_getLogs",
@@ -32211,7 +33521,11 @@
      "toBlock": "0xeab8938"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246120809 is before earliest available block 246561009"
+   },
+   "ms": 699.1
   },
   {
    "method": "eth_getLogs",
@@ -32225,7 +33539,11 @@
      "toBlock": "0xeab9108"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246122809 is before earliest available block 250460916"
+   },
+   "ms": 153.7
   },
   {
    "method": "eth_getLogs",
@@ -32239,7 +33557,11 @@
      "toBlock": "0xeab98d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246124809 is before earliest available block 250460916"
+   },
+   "ms": 368.0
   },
   {
    "method": "eth_getLogs",
@@ -32253,7 +33575,11 @@
      "toBlock": "0xeaba0a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246126809 is before earliest available block 250460916"
+   },
+   "ms": 397.0
   },
   {
    "method": "eth_getLogs",
@@ -32267,7 +33593,8 @@
      "toBlock": "0xeaba878"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 310.9
   },
   {
    "method": "eth_getLogs",
@@ -32281,7 +33608,8 @@
      "toBlock": "0xeabb048"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 709.3
   },
   {
    "method": "eth_getLogs",
@@ -32295,7 +33623,8 @@
      "toBlock": "0xeabb818"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3309.2
   },
   {
    "method": "eth_getLogs",
@@ -32309,7 +33638,8 @@
      "toBlock": "0xeabbfe8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 236.2
   },
   {
    "method": "eth_getLogs",
@@ -32323,7 +33653,11 @@
      "toBlock": "0xeabc7b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246136809 is before earliest available block 250460916"
+   },
+   "ms": 168.2
   },
   {
    "method": "eth_getLogs",
@@ -32337,7 +33671,11 @@
      "toBlock": "0xeabcf88"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246138809 is before earliest available block 250460916"
+   },
+   "ms": 480.0
   },
   {
    "method": "eth_getLogs",
@@ -32351,7 +33689,11 @@
      "toBlock": "0xeabd758"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246140809 is before earliest available block 250460916"
+   },
+   "ms": 3403.5
   },
   {
    "method": "eth_getLogs",
@@ -32365,7 +33707,8 @@
      "toBlock": "0xeabdf28"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 229.2
   },
   {
    "method": "eth_getLogs",
@@ -32379,7 +33722,11 @@
      "toBlock": "0xeabe6f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246144809 is before earliest available block 250460916"
+   },
+   "ms": 163.5
   },
   {
    "method": "eth_getLogs",
@@ -32393,7 +33740,8 @@
      "toBlock": "0xeabeec8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3400.7
   },
   {
    "method": "eth_getLogs",
@@ -32407,7 +33755,11 @@
      "toBlock": "0xeabf698"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246148809 is before earliest available block 250460916"
+   },
+   "ms": 195.7
   },
   {
    "method": "eth_getLogs",
@@ -32421,7 +33773,11 @@
      "toBlock": "0xeabfe68"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246150809 is before earliest available block 250460916"
+   },
+   "ms": 286.8
   },
   {
    "method": "eth_getLogs",
@@ -32435,7 +33791,11 @@
      "toBlock": "0xeac0638"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246152809 is before earliest available block 250460916"
+   },
+   "ms": 398.0
   },
   {
    "method": "eth_getLogs",
@@ -32449,7 +33809,8 @@
      "toBlock": "0xeac0e08"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 482.1
   },
   {
    "method": "eth_getLogs",
@@ -32463,7 +33824,11 @@
      "toBlock": "0xeac15d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246156809 is before earliest available block 250460916"
+   },
+   "ms": 433.7
   },
   {
    "method": "eth_getLogs",
@@ -32477,7 +33842,8 @@
      "toBlock": "0xeac1da8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 610.3
   },
   {
    "method": "eth_getLogs",
@@ -32491,7 +33857,11 @@
      "toBlock": "0xeac2578"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246160809 is before earliest available block 250460916"
+   },
+   "ms": 437.2
   },
   {
    "method": "eth_getLogs",
@@ -32505,7 +33875,11 @@
      "toBlock": "0xeac2d48"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246162809 is before earliest available block 250460916"
+   },
+   "ms": 434.5
   },
   {
    "method": "eth_getLogs",
@@ -32519,7 +33893,8 @@
      "toBlock": "0xeac3518"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 436.2
   },
   {
    "method": "eth_getLogs",
@@ -32533,7 +33908,8 @@
      "toBlock": "0xeac3ce8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 535.5
   },
   {
    "method": "eth_getLogs",
@@ -32547,7 +33923,11 @@
      "toBlock": "0xeac44b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246168809 is before earliest available block 250460916"
+   },
+   "ms": 465.2
   },
   {
    "method": "eth_getLogs",
@@ -32561,7 +33941,11 @@
      "toBlock": "0xeac4c88"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246170809 is before earliest available block 250460916"
+   },
+   "ms": 339.8
   },
   {
    "method": "eth_getLogs",
@@ -32575,7 +33959,8 @@
      "toBlock": "0xeac5458"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 190.8
   },
   {
    "method": "eth_getLogs",
@@ -32589,7 +33974,8 @@
      "toBlock": "0xeac5c28"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 818.8
   },
   {
    "method": "eth_getLogs",
@@ -32603,7 +33989,8 @@
      "toBlock": "0xeac63f8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 310.6
   },
   {
    "method": "eth_getLogs",
@@ -32617,7 +34004,11 @@
      "toBlock": "0xeac6bc8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246178809 is before earliest available block 250460916"
+   },
+   "ms": 270.4
   },
   {
    "method": "eth_getLogs",
@@ -32631,7 +34022,8 @@
      "toBlock": "0xeac7398"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 800.5
   },
   {
    "method": "eth_getLogs",
@@ -32645,7 +34037,11 @@
      "toBlock": "0xeac7b68"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246182809 is before earliest available block 250460916"
+   },
+   "ms": 693.0
   },
   {
    "method": "eth_getLogs",
@@ -32659,7 +34055,11 @@
      "toBlock": "0xeac8338"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246184809 is before earliest available block 250460916"
+   },
+   "ms": 251.5
   },
   {
    "method": "eth_getLogs",
@@ -32673,7 +34073,8 @@
      "toBlock": "0xeac8b08"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 563.3
   },
   {
    "method": "eth_getLogs",
@@ -32687,7 +34088,11 @@
      "toBlock": "0xeac92d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246188809 is before earliest available block 250460916"
+   },
+   "ms": 352.9
   },
   {
    "method": "eth_getLogs",
@@ -32701,7 +34106,11 @@
      "toBlock": "0xeac9aa8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246190809 is before earliest available block 250460916"
+   },
+   "ms": 478.8
   },
   {
    "method": "eth_getLogs",
@@ -32715,7 +34124,8 @@
      "toBlock": "0xeaca278"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1079.2
   },
   {
    "method": "eth_getLogs",
@@ -32729,7 +34139,11 @@
      "toBlock": "0xeacaa48"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246194809 is before earliest available block 250460916"
+   },
+   "ms": 361.3
   },
   {
    "method": "eth_getLogs",
@@ -32743,7 +34157,8 @@
      "toBlock": "0xeacb218"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 316.0
   },
   {
    "method": "eth_getLogs",
@@ -32757,7 +34172,105 @@
      "toBlock": "0xeacb9e8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e0000000000000000000000000000000000000000000008b32e3587ffebc7f49e00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a3dacc221da9b182a5954",
+     "blockNumber": "0xeacb248",
+     "transactionHash": "0x217d2b40244d454a40283985adf11c88eb1ae967a8ac28328ee7ca27e5f7b2ac",
+     "transactionIndex": "0x0",
+     "blockHash": "0x3d5484a9a9993d41363480cd03fba1fdcc8b0bc2e285d4983044b5c855f99034",
+     "logIndex": "0x4",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e000000000000000000000000000000000000000000000676b56fffc41092905900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a3fb8cdaae8c8e23dec86",
+     "blockNumber": "0xeacb2c5",
+     "transactionHash": "0x66254129db90c1491824a390b91ba0cff43ee6165d88c1dffbbb264f2da8c68b",
+     "transactionIndex": "0x0",
+     "blockHash": "0xff6331f186fd44170eccdb0e48872fe9faffd6347a82eb913ad5f468a8489ef5",
+     "logIndex": "0x4",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e000000000000000000000000000000000000000000000707b69f021fcbcbb7aa00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a41f2c71124d05ef02154",
+     "blockNumber": "0xeacb39d",
+     "transactionHash": "0x8b9e45f67025ebf712dc7926c6bfe3bc6eee1e29f174aabd3a0a8be2d05bea8c",
+     "transactionIndex": "0x0",
+     "blockHash": "0x60693fb6456035b3ace9a6093a842a3618929306fc228d3b2458f747f087e9b5",
+     "logIndex": "0x4",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e00000000000000000000000000000000000000000000067f94ac15daa3ed051700000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a4401a59352cf8f4fa63f",
+     "blockNumber": "0xeacb4cb",
+     "transactionHash": "0xbb5b75097447421f6a337f9fce25c0f6c0676faf5bc229b80a704c36ef8043af",
+     "transactionIndex": "0x0",
+     "blockHash": "0x970b121322bbea8720e4619cbcd015f6d1a60ca982e270db4cc4974f83a5dd45",
+     "logIndex": "0x4",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e0000000000000000000000000000000000000000000008ca59529a0645670ec300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a46ca53b3e0de077433a1",
+     "blockNumber": "0xeacb54d",
+     "transactionHash": "0x19f754848bb089d768dd43f8fdae7c171ab69dc2cbd99bc7881d213eb22525d0",
+     "transactionIndex": "0x0",
+     "blockHash": "0xfee57ad8be1abf3f874356e6a9a165012c90b927720ea79e6d99da6ed78cf5a1",
+     "logIndex": "0x4",
+     "removed": false
+    },
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000809ea2bbf5c0d7fe7f78c3ce3fb119798484611e0000000000000000000000000000000000000000000006a98b83219a8d0f5ec300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a48e678b6311063cd3fd0",
+     "blockNumber": "0xeacb5cb",
+     "transactionHash": "0x86950ba602a7aab5563296b50eb9c0b9cb2e26da263c6c6893fab989e17ad5ef",
+     "transactionIndex": "0x0",
+     "blockHash": "0xdf44ddad314887c1e5b0b29e8ad0f1416b138f86317381c924fdca9b5c8c0ced",
+     "logIndex": "0x4",
+     "removed": false
+    }
+   ],
+   "ms": 266.4
   },
   {
    "method": "eth_getLogs",
@@ -32771,7 +34284,11 @@
      "toBlock": "0xeacc1b8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246200809 is before earliest available block 250460916"
+   },
+   "ms": 146.2
   },
   {
    "method": "eth_getLogs",
@@ -32785,7 +34302,11 @@
      "toBlock": "0xeacc988"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246202809 is before earliest available block 250460916"
+   },
+   "ms": 398.5
   },
   {
    "method": "eth_getLogs",
@@ -32799,7 +34320,8 @@
      "toBlock": "0xeacd158"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 781.0
   },
   {
    "method": "eth_getLogs",
@@ -32813,7 +34335,8 @@
      "toBlock": "0xeacd928"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 675.9
   },
   {
    "method": "eth_getLogs",
@@ -32827,7 +34350,8 @@
      "toBlock": "0xeace0f8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 342.0
   },
   {
    "method": "eth_getLogs",
@@ -32841,7 +34365,11 @@
      "toBlock": "0xeace8c8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246210809 is before earliest available block 250460916"
+   },
+   "ms": 632.4
   },
   {
    "method": "eth_getLogs",
@@ -32855,7 +34383,11 @@
      "toBlock": "0xeacf098"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246212809 is before earliest available block 250460916"
+   },
+   "ms": 277.1
   },
   {
    "method": "eth_getLogs",
@@ -32869,7 +34401,11 @@
      "toBlock": "0xeacf868"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246214809 is before earliest available block 250460916"
+   },
+   "ms": 540.9
   },
   {
    "method": "eth_getLogs",
@@ -32883,7 +34419,8 @@
      "toBlock": "0xead0038"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1108.5
   },
   {
    "method": "eth_getLogs",
@@ -32897,7 +34434,25 @@
      "toBlock": "0xead0808"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "0x000000000000000000000000a88786e760310bea592d464a80b1e0ba1e8a6c7d",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000a88786e760310bea592d464a80b1e0ba1e8a6c7d000000000000000000000000000000000000000000000000000000000000013100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000ae2486bd61d73b205cc77",
+     "blockNumber": "0xead0330",
+     "transactionHash": "0x03129ce3ee279f20efbdec6c22f07a869c1a428866ea3b960b1bdf41672ca730",
+     "transactionIndex": "0x1",
+     "blockHash": "0xd44200f63303cd7fbe77da817bb5d6c08f43129ab9674639e4a207807f3e7f13",
+     "logIndex": "0xc",
+     "removed": false
+    }
+   ],
+   "ms": 66.5
   },
   {
    "method": "eth_getLogs",
@@ -32911,7 +34466,8 @@
      "toBlock": "0xead0fd8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 283.0
   },
   {
    "method": "eth_getLogs",
@@ -32925,7 +34481,11 @@
      "toBlock": "0xead17a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246222809 is before earliest available block 250460916"
+   },
+   "ms": 352.2
   },
   {
    "method": "eth_getLogs",
@@ -32939,7 +34499,8 @@
      "toBlock": "0xead1f78"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 208.1
   },
   {
    "method": "eth_getLogs",
@@ -32953,7 +34514,11 @@
      "toBlock": "0xead2748"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246226809 is before earliest available block 250460916"
+   },
+   "ms": 177.4
   },
   {
    "method": "eth_getLogs",
@@ -32967,7 +34532,11 @@
      "toBlock": "0xead2f18"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246228809 is before earliest available block 250460916"
+   },
+   "ms": 544.7
   },
   {
    "method": "eth_getLogs",
@@ -32981,7 +34550,8 @@
      "toBlock": "0xead36e8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 543.2
   },
   {
    "method": "eth_getLogs",
@@ -32995,7 +34565,11 @@
      "toBlock": "0xead3eb8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246232809 is before earliest available block 250460916"
+   },
+   "ms": 598.5
   },
   {
    "method": "eth_getLogs",
@@ -33009,7 +34583,8 @@
      "toBlock": "0xead4688"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 529.7
   },
   {
    "method": "eth_getLogs",
@@ -33023,7 +34598,11 @@
      "toBlock": "0xead4e58"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246236809 is before earliest available block 250460916"
+   },
+   "ms": 682.9
   },
   {
    "method": "eth_getLogs",
@@ -33037,7 +34616,8 @@
      "toBlock": "0xead5628"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 554.4
   },
   {
    "method": "eth_getLogs",
@@ -33051,7 +34631,11 @@
      "toBlock": "0xead5df8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246240809 is before earliest available block 250460916"
+   },
+   "ms": 569.0
   },
   {
    "method": "eth_getLogs",
@@ -33065,7 +34649,8 @@
      "toBlock": "0xead65c8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 275.3
   },
   {
    "method": "eth_getLogs",
@@ -33079,7 +34664,11 @@
      "toBlock": "0xead6d98"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246244809 is before earliest available block 250460916"
+   },
+   "ms": 396.1
   },
   {
    "method": "eth_getLogs",
@@ -33093,7 +34682,11 @@
      "toBlock": "0xead7568"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246246809 is before earliest available block 250460916"
+   },
+   "ms": 304.1
   },
   {
    "method": "eth_getLogs",
@@ -33107,7 +34700,11 @@
      "toBlock": "0xead7d38"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246248809 is before earliest available block 250460405"
+   },
+   "ms": 347.8
   },
   {
    "method": "eth_getLogs",
@@ -33121,7 +34718,11 @@
      "toBlock": "0xead8508"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246250809 is before earliest available block 250460916"
+   },
+   "ms": 1896.6
   },
   {
    "method": "eth_getLogs",
@@ -33135,7 +34736,8 @@
      "toBlock": "0xead8cd8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 133.9
   },
   {
    "method": "eth_getLogs",
@@ -33149,7 +34751,11 @@
      "toBlock": "0xead94a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246254809 is before earliest available block 250460916"
+   },
+   "ms": 394.7
   },
   {
    "method": "eth_getLogs",
@@ -33163,7 +34769,11 @@
      "toBlock": "0xead9c78"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246256809 is before earliest available block 250460916"
+   },
+   "ms": 805.9
   },
   {
    "method": "eth_getLogs",
@@ -33177,7 +34787,8 @@
      "toBlock": "0xeada448"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 78.6
   },
   {
    "method": "eth_getLogs",
@@ -33191,7 +34802,11 @@
      "toBlock": "0xeadac18"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246260809 is before earliest available block 250460916"
+   },
+   "ms": 154.3
   },
   {
    "method": "eth_getLogs",
@@ -33205,7 +34820,8 @@
      "toBlock": "0xeadb3e8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 68.6
   },
   {
    "method": "eth_getLogs",
@@ -33219,7 +34835,8 @@
      "toBlock": "0xeadbbb8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 80.7
   },
   {
    "method": "eth_getLogs",
@@ -33233,7 +34850,11 @@
      "toBlock": "0xeadc388"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246266809 is before earliest available block 250460916"
+   },
+   "ms": 225.6
   },
   {
    "method": "eth_getLogs",
@@ -33247,7 +34868,25 @@
      "toBlock": "0xeadcb58"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0",
+      "0x000000000000000000000000e30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "0x0000000000000000000000005e870ff161ecd0f1cd853372321783e1c20ace36",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x0000000000000000000000005e870ff161ecd0f1cd853372321783e1c20ace36000000000000000000000000000000000000000000000000002b9bdd410c999300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000a39f91dffe018a87d2dba",
+     "blockNumber": "0xeadc936",
+     "transactionHash": "0x81bcefd73eabd9f7aa75bb451df8bac69c6f1d41d37c19357eae41aef36aa85c",
+     "transactionIndex": "0x0",
+     "blockHash": "0x2418472cb520f59b5e6da64f567f61f31d5995a91e0dbe2b343a019faeb0860b",
+     "logIndex": "0x5",
+     "removed": false
+    }
+   ],
+   "ms": 766.9
   },
   {
    "method": "eth_getLogs",
@@ -33261,7 +34900,8 @@
      "toBlock": "0xeadd328"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 151.4
   },
   {
    "method": "eth_getLogs",
@@ -33275,7 +34915,11 @@
      "toBlock": "0xeaddaf8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246272809 is before earliest available block 250460916"
+   },
+   "ms": 252.2
   },
   {
    "method": "eth_getLogs",
@@ -33289,7 +34933,11 @@
      "toBlock": "0xeade2c8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246274809 is before earliest available block 246561040"
+   },
+   "ms": 916.5
   },
   {
    "method": "eth_getLogs",
@@ -33303,7 +34951,8 @@
      "toBlock": "0xeadea98"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 92.3
   },
   {
    "method": "eth_getLogs",
@@ -33317,7 +34966,11 @@
      "toBlock": "0xeadf268"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246278809 is before earliest available block 250460916"
+   },
+   "ms": 194.0
   },
   {
    "method": "eth_getLogs",
@@ -33331,7 +34984,8 @@
      "toBlock": "0xeadfa38"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 81.3
   },
   {
    "method": "eth_getLogs",
@@ -33345,7 +34999,8 @@
      "toBlock": "0xeae0208"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 507.3
   },
   {
    "method": "eth_getLogs",
@@ -33359,7 +35014,11 @@
      "toBlock": "0xeae09d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246284809 is before earliest available block 250460916"
+   },
+   "ms": 170.6
   },
   {
    "method": "eth_getLogs",
@@ -33373,7 +35032,11 @@
      "toBlock": "0xeae11a8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246286809 is before earliest available block 250460916"
+   },
+   "ms": 541.9
   },
   {
    "method": "eth_getLogs",
@@ -33387,7 +35050,8 @@
      "toBlock": "0xeae1978"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 451.9
   },
   {
    "method": "eth_getLogs",
@@ -33401,7 +35065,8 @@
      "toBlock": "0xeae2148"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 358.0
   },
   {
    "method": "eth_getLogs",
@@ -33415,7 +35080,11 @@
      "toBlock": "0xeae2918"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246292809 is before earliest available block 250460916"
+   },
+   "ms": 259.4
   },
   {
    "method": "eth_getLogs",
@@ -33429,7 +35098,11 @@
      "toBlock": "0xeae30e8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246294809 is before earliest available block 250460916"
+   },
+   "ms": 288.6
   },
   {
    "method": "eth_getLogs",
@@ -33443,7 +35116,8 @@
      "toBlock": "0xeae38b8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 307.7
   },
   {
    "method": "eth_getLogs",
@@ -33457,7 +35131,11 @@
      "toBlock": "0xeae4088"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246298809 is before earliest available block 250460405"
+   },
+   "ms": 478.5
   },
   {
    "method": "eth_getLogs",
@@ -33471,7 +35149,11 @@
      "toBlock": "0xeae4858"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246300809 is before earliest available block 250460916"
+   },
+   "ms": 264.5
   },
   {
    "method": "eth_getLogs",
@@ -33485,7 +35167,8 @@
      "toBlock": "0xeae5028"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 282.3
   },
   {
    "method": "eth_getLogs",
@@ -33499,7 +35182,11 @@
      "toBlock": "0xeae57f8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246304809 is before earliest available block 246561042"
+   },
+   "ms": 222.9
   },
   {
    "method": "eth_getLogs",
@@ -33513,7 +35200,11 @@
      "toBlock": "0xeae5fc8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246306809 is before earliest available block 250460916"
+   },
+   "ms": 682.6
   },
   {
    "method": "eth_getLogs",
@@ -33527,7 +35218,11 @@
      "toBlock": "0xeae6798"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246308809 is before earliest available block 250460916"
+   },
+   "ms": 516.8
   },
   {
    "method": "eth_getLogs",
@@ -33541,7 +35236,8 @@
      "toBlock": "0xeae6f68"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 290.2
   },
   {
    "method": "eth_getLogs",
@@ -33555,7 +35251,11 @@
      "toBlock": "0xeae7738"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246312809 is before earliest available block 250460405"
+   },
+   "ms": 803.8
   },
   {
    "method": "eth_getLogs",
@@ -33569,7 +35269,8 @@
      "toBlock": "0xeae7f08"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 691.8
   },
   {
    "method": "eth_getLogs",
@@ -33583,7 +35284,11 @@
      "toBlock": "0xeae86d8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246316809 is before earliest available block 250460916"
+   },
+   "ms": 783.4
   },
   {
    "method": "eth_getLogs",
@@ -33597,7 +35302,8 @@
      "toBlock": "0xeae8ea8"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 456.0
   },
   {
    "method": "eth_getLogs",
@@ -33611,7 +35317,11 @@
      "toBlock": "0xeae9678"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246320809 is before earliest available block 250460916"
+   },
+   "ms": 550.5
   },
   {
    "method": "eth_getLogs",
@@ -33625,7 +35335,8 @@
      "toBlock": "0xeae9e48"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 423.0
   },
   {
    "method": "eth_getLogs",
@@ -33639,7 +35350,11 @@
      "toBlock": "0xeaea618"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246324809 is before earliest available block 250460916"
+   },
+   "ms": 570.0
   },
   {
    "method": "eth_getLogs",
@@ -33653,8 +35368,11 @@
      "toBlock": "0xeaeade8"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246326809 is before earliest available block 250460808"
+   },
+   "ms": 542.9
   }
- ],
- "incomplete": 439
+ ]
 }
