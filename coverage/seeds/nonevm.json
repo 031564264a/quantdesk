@@ -1,0 +1,603 @@
+{
+ "_doc": "非 EVM のチェーンの種（外部の一覧に接続先が載らないもの）。URL は各チェーンの公式の文書（source）に載っている公開の入口。ここに書いただけでは「つながる」としない：probe.py が毎回つないで確かめる。足すときは 1 行足すだけ。",
+ "chains": [
+  {
+   "name": "Solana",
+   "kind": "solana",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://api.mainnet-beta.solana.com",
+    "method": "getSlot",
+    "params": [],
+    "ws_sub": {
+     "method": "slotSubscribe",
+     "params": []
+    }
+   },
+   "source": "https://solana.com/docs/references/clusters",
+   "rpc": [
+    "https://api.mainnet-beta.solana.com"
+   ],
+   "rest": [],
+   "ws": [
+    "wss://api.mainnet-beta.solana.com"
+   ]
+  },
+  {
+   "name": "Eclipse",
+   "kind": "solana",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://mainnetbeta-rpc.eclipse.xyz",
+    "method": "getSlot",
+    "params": []
+   },
+   "source": "https://docs.eclipse.xyz",
+   "rpc": [
+    "https://mainnetbeta-rpc.eclipse.xyz"
+   ],
+   "rest": []
+  },
+  {
+   "name": "Sui",
+   "kind": "sui",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://fullnode.mainnet.sui.io:443",
+    "method": "sui_getLatestCheckpointSequenceNumber",
+    "params": []
+   },
+   "source": "https://docs.sui.io/references/sui-api",
+   "rpc": [
+    "https://fullnode.mainnet.sui.io:443"
+   ],
+   "rest": [],
+   "grpc": [
+    "fullnode.mainnet.sui.io:443"
+   ],
+   "note": "公開の JSON-RPC は終了（応答に deprecated と出る）。gRPC だけ"
+  },
+  {
+   "name": "Aptos",
+   "kind": "aptos",
+   "probe": {
+    "type": "get",
+    "url": "https://fullnode.mainnet.aptoslabs.com/v1"
+   },
+   "source": "https://aptos.dev/network/nodes/networks",
+   "rpc": [],
+   "rest": [
+    "https://fullnode.mainnet.aptoslabs.com/v1"
+   ]
+  },
+  {
+   "name": "Movement",
+   "kind": "aptos",
+   "probe": {
+    "type": "get",
+    "url": "https://mainnet.movementnetwork.xyz/v1"
+   },
+   "source": "https://docs.movementnetwork.xyz",
+   "rpc": [],
+   "rest": [
+    "https://mainnet.movementnetwork.xyz/v1"
+   ]
+  },
+  {
+   "name": "Starknet",
+   "kind": "starknet",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://starknet-rpc.publicnode.com",
+    "method": "starknet_blockNumber",
+    "params": []
+   },
+   "source": "https://docs.starknet.io",
+   "rpc": [
+    "https://starknet-rpc.publicnode.com",
+    "https://starknet-mainnet.public.blastapi.io/rpc/v0_7",
+    "https://free-rpc.nethermind.io/mainnet-juno"
+   ],
+   "rest": []
+  },
+  {
+   "name": "Tron",
+   "kind": "tron",
+   "probe": {
+    "type": "post",
+    "url": "https://api.trongrid.io/wallet/getnowblock",
+    "body": {}
+   },
+   "source": "https://developers.tron.network/reference",
+   "rpc": [],
+   "rest": [
+    "https://api.trongrid.io/wallet/getnowblock"
+   ]
+  },
+  {
+   "name": "Near",
+   "kind": "near",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://rpc.mainnet.near.org",
+    "method": "status",
+    "params": []
+   },
+   "source": "https://docs.near.org/api/rpc/introduction",
+   "rpc": [
+    "https://rpc.mainnet.near.org"
+   ],
+   "rest": []
+  },
+  {
+   "name": "TON",
+   "kind": "ton",
+   "probe": {
+    "type": "get",
+    "url": "https://toncenter.com/api/v2/getMasterchainInfo"
+   },
+   "source": "https://toncenter.com/api/v2/",
+   "rpc": [],
+   "rest": [
+    "https://toncenter.com/api/v2/getMasterchainInfo"
+   ]
+  },
+  {
+   "name": "Bitcoin",
+   "kind": "bitcoin",
+   "probe": {
+    "type": "get",
+    "url": "https://mempool.space/api/blocks/tip/height"
+   },
+   "source": "https://mempool.space/docs/api/rest",
+   "rpc": [],
+   "rest": [
+    "https://mempool.space/api/blocks/tip/height"
+   ]
+  },
+  {
+   "name": "Stellar",
+   "kind": "stellar",
+   "probe": {
+    "type": "get",
+    "url": "https://horizon.stellar.org/"
+   },
+   "source": "https://developers.stellar.org/docs/data/apis/horizon",
+   "rpc": [],
+   "rest": [
+    "https://horizon.stellar.org/"
+   ]
+  },
+  {
+   "name": "XRPL",
+   "kind": "xrpl",
+   "probe": {
+    "type": "post",
+    "url": "https://s1.ripple.com:51234/",
+    "body": {
+     "method": "server_info",
+     "params": [
+      {}
+     ]
+    },
+    "ws_sub": {
+     "raw": {
+      "id": 1,
+      "command": "ping"
+     }
+    }
+   },
+   "source": "https://xrpl.org/docs/tutorials/public-servers",
+   "rpc": [],
+   "rest": [
+    "https://s1.ripple.com:51234/"
+   ],
+   "ws": [
+    "wss://s1.ripple.com"
+   ]
+  },
+  {
+   "name": "Cardano",
+   "kind": "cardano",
+   "probe": {
+    "type": "get",
+    "url": "https://api.koios.rest/api/v1/tip"
+   },
+   "source": "https://api.koios.rest",
+   "rpc": [],
+   "rest": [
+    "https://api.koios.rest/api/v1/tip"
+   ]
+  },
+  {
+   "name": "Polkadot",
+   "kind": "substrate",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://rpc.polkadot.io",
+    "method": "chain_getHeader",
+    "params": []
+   },
+   "source": "https://wiki.polkadot.network/docs/maintain-endpoints",
+   "rpc": [
+    "https://rpc.polkadot.io"
+   ],
+   "rest": [],
+   "ws": [
+    "wss://rpc.polkadot.io"
+   ]
+  },
+  {
+   "name": "Kusama",
+   "kind": "substrate",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://kusama-rpc.polkadot.io",
+    "method": "chain_getHeader",
+    "params": []
+   },
+   "source": "https://wiki.polkadot.network/docs/maintain-endpoints",
+   "rpc": [
+    "https://kusama-rpc.polkadot.io"
+   ],
+   "rest": []
+  },
+  {
+   "name": "Hydration",
+   "kind": "substrate",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://rpc.hydradx.cloud",
+    "method": "chain_getHeader",
+    "params": []
+   },
+   "source": "https://docs.hydration.net",
+   "rpc": [
+    "https://rpc.hydradx.cloud"
+   ],
+   "rest": []
+  },
+  {
+   "name": "Acala",
+   "kind": "substrate",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://acala-rpc.dwellir.com",
+    "method": "chain_getHeader",
+    "params": []
+   },
+   "source": "https://wiki.acala.network",
+   "rpc": [
+    "https://acala-rpc.dwellir.com"
+   ],
+   "rest": []
+  },
+  {
+   "name": "Hedera",
+   "kind": "hedera",
+   "probe": {
+    "type": "get",
+    "url": "https://mainnet.mirrornode.hedera.com/api/v1/blocks?limit=1"
+   },
+   "source": "https://docs.hedera.com/hedera/sdks-and-apis/rest-api",
+   "rpc": [],
+   "rest": [
+    "https://mainnet.mirrornode.hedera.com/api/v1/blocks?limit=1"
+   ]
+  },
+  {
+   "name": "Algorand",
+   "kind": "algorand",
+   "probe": {
+    "type": "get",
+    "url": "https://mainnet-api.algonode.cloud/v2/status"
+   },
+   "source": "https://algonode.io/api/",
+   "rpc": [],
+   "rest": [
+    "https://mainnet-api.algonode.cloud/v2/status"
+   ]
+  },
+  {
+   "name": "Tezos",
+   "kind": "tezos",
+   "probe": {
+    "type": "get",
+    "url": "https://rpc.tzbeta.net/chains/main/blocks/head/header"
+   },
+   "source": "https://tezos.gitlab.io/shell/rpc.html",
+   "rpc": [],
+   "rest": [
+    "https://rpc.tzbeta.net/chains/main/blocks/head/header",
+    "https://mainnet.api.tez.ie/chains/main/blocks/head/header"
+   ]
+  },
+  {
+   "name": "Stacks",
+   "kind": "stacks",
+   "probe": {
+    "type": "get",
+    "url": "https://api.mainnet.hiro.so/v2/info"
+   },
+   "source": "https://docs.hiro.so/stacks/api",
+   "rpc": [],
+   "rest": [
+    "https://api.mainnet.hiro.so/v2/info"
+   ]
+  },
+  {
+   "name": "Fuel",
+   "kind": "fuel",
+   "probe": {
+    "type": "post",
+    "url": "https://mainnet.fuel.network/v1/graphql",
+    "body": {
+     "query": "{ chain { latestBlock { height } } }"
+    }
+   },
+   "source": "https://docs.fuel.network",
+   "rpc": [],
+   "rest": [
+    "https://mainnet.fuel.network/v1/graphql"
+   ]
+  },
+  {
+   "name": "Hyperliquid L1",
+   "kind": "hyperliquid",
+   "probe": {
+    "type": "post",
+    "url": "https://api.hyperliquid.xyz/info",
+    "body": {
+     "type": "meta"
+    },
+    "ws_sub": {
+     "raw": {
+      "method": "subscribe",
+      "subscription": {
+       "type": "allMids"
+      }
+     }
+    }
+   },
+   "source": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api",
+   "rpc": [],
+   "rest": [
+    "https://api.hyperliquid.xyz/info"
+   ],
+   "ws": [
+    "wss://api.hyperliquid.xyz/ws"
+   ]
+  },
+  {
+   "name": "MultiversX",
+   "kind": "multiversx",
+   "probe": {
+    "type": "get",
+    "url": "https://api.multiversx.com/stats"
+   },
+   "source": "https://docs.multiversx.com/sdk-and-tools/rest-api/",
+   "rpc": [],
+   "rest": [
+    "https://api.multiversx.com/stats"
+   ]
+  },
+  {
+   "name": "Flow",
+   "kind": "flow",
+   "probe": {
+    "type": "get",
+    "url": "https://rest-mainnet.onflow.org/v1/blocks?height=sealed"
+   },
+   "source": "https://developers.flow.com/networks/access-onchain-data",
+   "rpc": [],
+   "rest": [
+    "https://rest-mainnet.onflow.org/v1/blocks?height=sealed"
+   ]
+  },
+  {
+   "name": "Radix",
+   "kind": "radix",
+   "probe": {
+    "type": "post",
+    "url": "https://mainnet.radixdlt.com/status/gateway-status",
+    "body": {}
+   },
+   "source": "https://radix-babylon-gateway-api.redoc.ly",
+   "rpc": [],
+   "rest": [
+    "https://mainnet.radixdlt.com/status/gateway-status"
+   ]
+  },
+  {
+   "name": "Kaspa",
+   "kind": "kaspa",
+   "probe": {
+    "type": "get",
+    "url": "https://api.kaspa.org/info/blockdag"
+   },
+   "source": "https://api.kaspa.org/docs",
+   "rpc": [],
+   "rest": [
+    "https://api.kaspa.org/info/blockdag"
+   ]
+  },
+  {
+   "name": "Waves",
+   "kind": "waves",
+   "probe": {
+    "type": "get",
+    "url": "https://nodes.wavesnodes.com/blocks/height"
+   },
+   "source": "https://docs.waves.tech",
+   "rpc": [],
+   "rest": [
+    "https://nodes.wavesnodes.com/blocks/height"
+   ]
+  },
+  {
+   "name": "ICP",
+   "kind": "icp",
+   "probe": {
+    "type": "get",
+    "url": "https://ic-api.internetcomputer.org/api/v3/metrics/block-height"
+   },
+   "source": "https://ic-api.internetcomputer.org/api/v3/swagger",
+   "rpc": [],
+   "rest": [
+    "https://ic-api.internetcomputer.org/api/v3/metrics/block-height"
+   ]
+  },
+  {
+   "name": "THORChain",
+   "kind": "cosmos-like",
+   "probe": {
+    "type": "get",
+    "url": "https://thornode.ninerealms.com/thorchain/lastblock"
+   },
+   "source": "https://docs.thorchain.org",
+   "rpc": [],
+   "rest": [
+    "https://thornode.ninerealms.com/thorchain/lastblock"
+   ]
+  },
+  {
+   "name": "Litecoin",
+   "kind": "bitcoin",
+   "probe": {
+    "type": "get",
+    "url": "https://litecoinspace.org/api/blocks/tip/height"
+   },
+   "source": "https://litecoinspace.org/docs/api/rest",
+   "rpc": [],
+   "rest": [
+    "https://litecoinspace.org/api/blocks/tip/height"
+   ]
+  },
+  {
+   "name": "Dogecoin",
+   "kind": "bitcoin",
+   "probe": {
+    "type": "get",
+    "url": "https://api.blockcypher.com/v1/doge/main"
+   },
+   "source": "https://www.blockcypher.com/dev/dogecoin/",
+   "rpc": [],
+   "rest": [
+    "https://api.blockcypher.com/v1/doge/main"
+   ]
+  },
+  {
+   "name": "EOS",
+   "kind": "antelope",
+   "probe": {
+    "type": "get",
+    "url": "https://eos.greymass.com/v1/chain/get_info"
+   },
+   "source": "https://docs.eosnetwork.com",
+   "rpc": [],
+   "rest": [
+    "https://eos.greymass.com/v1/chain/get_info"
+   ]
+  },
+  {
+   "name": "WAX",
+   "kind": "antelope",
+   "probe": {
+    "type": "get",
+    "url": "https://wax.greymass.com/v1/chain/get_info"
+   },
+   "source": "https://developer.wax.io",
+   "rpc": [],
+   "rest": [
+    "https://wax.greymass.com/v1/chain/get_info"
+   ]
+  },
+  {
+   "name": "Ergo",
+   "kind": "ergo",
+   "probe": {
+    "type": "get",
+    "url": "https://api.ergoplatform.com/api/v1/info"
+   },
+   "source": "https://api.ergoplatform.com/api/v1/docs/",
+   "rpc": [],
+   "rest": [
+    "https://api.ergoplatform.com/api/v1/info"
+   ]
+  },
+  {
+   "name": "Zilliqa",
+   "kind": "zilliqa",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://api.zilliqa.com",
+    "method": "GetBlockchainInfo",
+    "params": [
+     ""
+    ]
+   },
+   "source": "https://dev.zilliqa.com",
+   "rpc": [
+    "https://api.zilliqa.com"
+   ],
+   "rest": []
+  },
+  {
+   "name": "Aleo",
+   "kind": "aleo",
+   "probe": {
+    "type": "get",
+    "url": "https://api.explorer.provable.com/v1/mainnet/block/height/latest"
+   },
+   "source": "https://docs.explorer.provable.com",
+   "rpc": [],
+   "rest": [
+    "https://api.explorer.provable.com/v1/mainnet/block/height/latest"
+   ]
+  },
+  {
+   "name": "Mina",
+   "kind": "mina",
+   "probe": {
+    "type": "post",
+    "url": "https://api.minascan.io/node/mainnet/v1/graphql",
+    "body": {
+     "query": "{ bestChain(maxLength:1){ protocolState{consensusState{blockHeight}} } }"
+    }
+   },
+   "source": "https://docs.minaprotocol.com",
+   "rpc": [],
+   "rest": [
+    "https://api.minascan.io/node/mainnet/v1/graphql"
+   ]
+  },
+  {
+   "name": "Bittensor",
+   "kind": "substrate",
+   "probe": {
+    "type": "jsonrpc",
+    "url": "https://entrypoint-finney.opentensor.ai",
+    "method": "chain_getHeader",
+    "params": []
+   },
+   "source": "https://docs.bittensor.com",
+   "rpc": [
+    "https://entrypoint-finney.opentensor.ai"
+   ],
+   "rest": []
+  },
+  {
+   "name": "Provenance",
+   "kind": "cosmos-like",
+   "probe": {
+    "type": "get",
+    "url": "https://api.provenance.io/cosmos/base/tendermint/v1beta1/blocks/latest"
+   },
+   "source": "https://developer.provenance.io",
+   "rpc": [],
+   "rest": [
+    "https://api.provenance.io/cosmos/base/tendermint/v1beta1/blocks/latest"
+   ]
+  }
+ ]
+}

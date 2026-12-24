@@ -1,0 +1,16 @@
+# 世界の市場の網羅調査（coverage/）。読むだけ・鍵なし。権限の無い qdbot で動かす（AWS の認証情報に届かない）。
+# 置いただけ：qd-sync は入れない。使うときは人が /etc/systemd/system/ に写して timer を有効にする。
+[Unit]
+Description=quantdesk coverage audit (read-only, no keys)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=qdbot
+WorkingDirectory=/home/ubuntu/quantdesk
+Environment=COVERAGE_OUT=/home/ubuntu/quantdesk/data/coverage
+ExecStart=/home/ubuntu/qd/bin/python coverage/run.py shadow
+Nice=15
+CPUQuota=50%
+MemoryMax=1G
+TimeoutStartSec=3600
