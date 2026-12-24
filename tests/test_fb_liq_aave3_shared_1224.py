@@ -18,7 +18,7 @@ from eth_abi import decode, encode
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-UNITS = ("fb_liq_aave3_megaeth", "fb_liq_aave3_neverland_monad", "fb_liq_aavefork_sake_soneium")
+UNITS = ("fb_liq_aave3_megaeth", "fb_liq_aave3_neverland_monad", "fb_liq_aavefork_sake_soneium", "fb_liq_aave2_radiant_base")
 E18, E6 = 10 ** 18, 10 ** 6
 
 
