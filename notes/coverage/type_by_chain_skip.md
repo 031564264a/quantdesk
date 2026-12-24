@@ -25,3 +25,5 @@
 | 12-24 | Compound v2 型の清算 | Kinetic ＠ Flare | 作らない（許可制）。許可された清算者しか呼べない（notes/earners/2026-12-23-flare-kinetic-whitelist.md） |
 | 12-24 | Compound v2 型の清算 | Venus Core Pool ＠ Arbitrum | 埋めた：fb_liq_venus_arb（12-24 19:50、earner-fable-pc。借金 約 30.5 万ドル。notes/fb/2026-12-24-1950-fb_liq_venus_arb.md） |
 | 12-24 | Liquity 型の償還・清算 | Enosys Loans ＠ Flare（突き合わせの誤り） | 単位はある（fb_keeper_enosys_flr。名前が flr で、表の「Flare」と合わない） |
+
+| 12-24 | Morpho の清算 | Morpho Blue ＠ Stable・Pharos・Citrea | 保留（まだ作っていない）。Opus の稼ぎ手が 12-24 08:50 に、12-05 の値下がりの中心の約 1.6 時間を読み、3 つとも清算 0 件（notes/fb/2026-12-24-0850-crash1205-monad-pharos-citrea.md。Pharos は 0x18573fa1…）。Stable は weETH 担保・PYUSD 借入 約 1.39 億ドルで全体の健全度 2.13、weETH の売り場は未確認（notes/fb/2026-12-23-2145-next.md）。12-24 20:02 に道具の公開ノードが stable・pharos・citrea・xdc で答えるのを確かめた（etherlink・worldchain は無い）。次の回に、借り手と売り場を読んでから fb_liq_morpho_op を写す |
