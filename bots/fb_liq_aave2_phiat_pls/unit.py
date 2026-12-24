@@ -67,6 +67,7 @@ FWD_START, FWD_MAX_LAG = 5_000, 90_000                     # 公開ノードの�
 MAX_BORROWERS = 5_000
 SWEEP_N = 200                                              # 担保か借金が無かった人を 1 回に読み直す数
 MIN_DEBT_USD = 2.0                                         # これ未満は塵（ガス代 約 0.3〜5 ドルに届かない）
+ASK_GAP, ASK_MAX = 30, 10  # 割れたままの人の依頼を出し直す間隔（秒）と、同じ機会の回数の上限（空振りのガス代を抑える）
 MAX_CANDIDATES = 4
 SIZES = ((1, 1), (1, 2), (1, 5), (1, 20))                  # 1 回に返せる額（借金の半分）に対する割合
 BONUS_MAX = 11500                                          # 上乗せの最大（PLSX・INC）
@@ -616,6 +617,20 @@ def forecast(state, res, head, usd):
     res["forecast"] = [{"user": u, **f} for u, f in list(fc.items())[:5]]
 
 
+def ask_ok(state, eps, user, now):
+    """この借り手の依頼を（もう一度）出すか。12-25：前は同じ機会に 1 回だけだった。送る係は 1 本送ると、同じチェーンの結果待ちと 60 秒の間隔で
+    残りの依頼を捨てるので、同時に割れた 2 人目からは二度と送られなかった（一時的な読み取りの失敗で捨てられた依頼も同じ）。
+    割れたままで試算がプラスの間だけ、ASK_GAP 秒ごとに ASK_MAX 回まで出し直す。送る直前の試算・閉じ込めの確認・間隔・金額の上限は送る係が今までどおり守る。"""
+    asked = state.setdefault("asked", {})
+    for u in [u for u in asked if u not in eps]:      # 終わった機会（と、初めて見る機会）は数え直す
+        asked.pop(u)
+    t, n = asked.get(user, (0, 0))
+    if n >= ASK_MAX or now - t < ASK_GAP:
+        return False
+    asked[user] = [int(now), n + 1]
+    return True
+
+
 def look(state, res, head, prices, usd, gas_price, t0):
     """1 つのブロックを見る：割れた人を探し、試算し、プラスなら依頼を出す。"""
     bad = watch(state, usd, res)
@@ -661,7 +676,7 @@ def look(state, res, head, prices, usd, gas_price, t0):
         me, old = executor(), eps.get(user)
         if me is None:           # 共有の契約がまだ無い間は、プラスを数えるだけで依頼は出さない
             res["no_executor"] = 1
-        elif not (old or {}).get("sent"):
+        elif ask_ok(state, eps, user, now):
             res.setdefault("intents", []).append({"chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル", "data": "0x" + run_data(
                 me, best["lender"], best["coll"], best["debt"], user, best["amount"], best["sell"], best["buy"], min_profit_floor(best["profit"], best["profit"] * usd / E18, cost * usd / E18)).hex()})
         if old:

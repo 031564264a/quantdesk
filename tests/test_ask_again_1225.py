@@ -101,6 +101,14 @@ def test_same_part_everywhere(unit):
     assert src.count("ask_ok(state, eps, ") == 2 and src.count("asked.get(") == 2      # 定義と、依頼の前の 1 回／中身と、並べ替え
 
 
+@pytest.mark.parametrize("unit", ["fb_liq_aave2_phiat_pls", "fb_liq_silo2_arb"])
+def test_small_units_ask_again(unit):
+    """小さい 2 市場：出し直しだけを入れた。部品は同じ。"""
+    text = [(ROOT / "bots" / x / "unit.py").read_text(encoding="utf-8").replace("\r\n", "\n") for x in (unit, UNITS[1])]
+    part = [t[t.index("def ask_ok("):].split("\n\n\n")[0] for t in text]
+    assert part[0] == part[1] and text[0].count("if ask_ok(state, ") == 1 and "ASK_GAP, ASK_MAX = 30, 10" in text[0]
+
+
 @pytest.mark.parametrize("unit", ["fb_liq_aave3_megaeth", "fb_liq_aave3_neverland_monad"])
 def test_shared_units_reach_everyone(unit, monkeypatch):
     m, clock, broken = load(unit, monkeypatch)

@@ -70,6 +70,7 @@ BACK_CHUNK, BACK_MIN = 50_000, 1000               # 古い側は広く読む（�
 FWD_CHUNKS, BACK_CHUNKS = 6, 12                  # 12-24 06:40：古い側 4 → 12（3.3 時間で 1,490 万ブロックしか進まず、借り手が 0 人のままだった）
 LOG_LAG = 2
 MC_CHUNK = 100
+ASK_GAP, ASK_MAX = 30, 10  # 割れたままの人の依頼を出し直す間隔（秒）と、同じ機会の回数の上限（空振りのガス代を抑える）
 MAX_CANDIDATES = 4
 MIN_DEBT = 1_000_000         # 1 USDC より小さい借金は見ない
 PAD_BPS = 10                 # 返す額の上限に足す余裕（0.1%）。読んだ額ちょうどだと、次の秒の利息で「全額に足りない」（FullLiquidationRequired）と取り消される
@@ -361,6 +362,20 @@ def step(state: dict) -> dict:
     return res
 
 
+def ask_ok(state, eps, user, now):
+    """この借り手の依頼を（もう一度）出すか。12-25：前は同じ機会に 1 回だけだった。送る係は 1 本送ると、同じチェーンの結果待ちと 60 秒の間隔で
+    残りの依頼を捨てるので、同時に割れた 2 人目からは二度と送られなかった（一時的な読み取りの失敗で捨てられた依頼も同じ）。
+    割れたままで試算がプラスの間だけ、ASK_GAP 秒ごとに ASK_MAX 回まで出し直す。送る直前の試算・閉じ込めの確認・間隔・金額の上限は送る係が今までどおり守る。"""
+    asked = state.setdefault("asked", {})
+    for u in [u for u in asked if u not in eps]:      # 終わった機会（と、初めて見る機会）は数え直す
+        asked.pop(u)
+    t, n = asked.get(user, (0, 0))
+    if n >= ASK_MAX or now - t < ASK_GAP:
+        return False
+    asked[user] = [int(now), n + 1]
+    return True
+
+
 def _step(state, res):
     now, users = time.time(), state.setdefault("users", {})
     for k in MARKETS:
@@ -396,10 +411,11 @@ def _step(state, res):
             fail(res, "sim_negative")
             continue
         res["sim_positive_now"] += 1
-        if key not in opened:                      # 同じ人の同じ機会は 1 回だけ数え、依頼も 1 回だけ出す
-            opened[key] = {"block": head, "net": round(net, 4)}
+        if ask_ok(state, opened, key, now):
             res.setdefault("intents", []).append({"chain": CHAIN, "why": f"{k} {u[:10]} 純益 {net:.4f} ドル",
                                                   "data": liq_data(k, u, best[1], MARKETS[k]["routes"][best[2]], min_profit_for(best[0], gas_usd))})
+        if key not in opened:                      # 同じ人の同じ機会は 1 回だけ数える
+            opened[key] = {"block": head, "net": round(net, 4)}
             res["positive"] += 1
             res["sim_positive_step"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 4)
