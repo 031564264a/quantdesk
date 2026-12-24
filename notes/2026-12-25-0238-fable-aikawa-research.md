@@ -13,7 +13,7 @@
 | 相手 | 何か | 測った数字 | 14 日の手残り | 判定 |
 |---|---|---|---|---|
 | ethereum Origin の Lido ARM 0x85B78AcA…（例の取引 0xd9c94c9a…、ブロック 26,701,123） | stETH を 0.9985 WETH の定価で買う窓口 | 資産 1,512.8 ETH・すぐ払える WETH 215.37、Curve との差 −6〜−13bp、直近 2.5 日の持ち込み 16 件・最大 0.045 stETH | 勝者なし（直近 2.5 日。14 日分は未確認） | 保留 |
-| ethereum Set の AuctionRebalanceModuleV1 0x59D55D53… | 指数の組み替えの競売 | 直近 2.8 日の印 0 件 | 未確認 | 保留 |
+| ethereum Set の AuctionRebalanceModuleV1 0x59D55D53… | 指数の組み替えの競売 | 直近 11 日のうち読めた 7.2 日分で印 0 件 | 勝者なし（読めた範囲） | 保留（止まっている見込み） |
 | Seamless の LeverageManager（base 0x38Ba21C6…・ethereum 0x5C37EB14…） | レバレッジ・トークンの組み替えの競売 | Base 1 本・1 日 0 件、Ethereum 10 本・2 日で 1 件（組み替えではない） | 未確認 | Base はまねない見込み、Ethereum は保留 |
 | ethereum Usual の USD0++ 0x35D89493… | 下限値での払い戻し | 下限 0.92、市場 0.978 | 機会なし | まねない |
 | hyperevm 0x86eac686…→0xa5aaed97…（0x19a97d0a…ほか 2 件） | 流し見の候補 | 3 件とも 約 820 枚払って 約 890 USDC 相当を受け取る片側の両替 | — | まねない（元手が要る） |
@@ -39,4 +39,5 @@
 - **誤り 1**：依頼とコミットの時刻を、`date` を見ずに 2〜3 分先に書いた（id の 0212・0218・0221・0228・0229 は、実際は 02:10・02:16・02:18・02:26・02:27）。
 - **誤り 2**：名前を 1 つずつ grep する回し方をまたやり、2 分止まった（前の回に自分で「やらない」と書いたこと）。
 - **誤り 3**：Base の 1 ブロックを 2 秒と思い込み、468,000 ブロックを「5〜10 日」と読みかけた。ブロックの時刻を読むと 1.08 日だった。
+- 名札：PC のフォルダの 3 枚（axis-set-auction-rebalance・ethereum-origin-arm・axis-leverage-token-rebalance-auction）は消した。git の軸の名札 3 枚（notes/claims/axis-*--scout-fable-pc.txt）は答えを読む次の回まで残す。
 - テスト：全体を 02:18〜02:30 に流し、終了コード 0（tools/scout_batch_research.py の直しを入れた版）。
