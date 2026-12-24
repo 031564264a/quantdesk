@@ -84,11 +84,11 @@ def test_gate_and_manifest():
     assert ai_live.selector_of(sol, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
     assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.MORPHO.lower(), u.EVC.lower()]
     assert "payable" not in sol          # ETH を受け取らない
-    # Opus が確かめるまで、関門は paper のプラスを待つ（確かめ済みの表には載せない）
     # 12-19 22:50 オーナー指示「未知数の bot も本番にデプロイして」：Opus が契約を確かめて ai_reviewed.json に載せた（前は関門まかせで載せていなかった）
-    assert UNIT not in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
+    assert UNIT in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))   # 12-24 14:00 paper-judge が契約を確かめて載せた
     ok, probs, _ = ai_live.gate(UNIT, {})
-    assert not ok and probs            # 確かめ済みの表に無いので、関門は paper のプラスを待つ
+    assert ok and probs == []         # 審査済みなので関門は通る
+    assert not ai_live.plus_seen(UNIT, u.CHAIN, {"totals": {"positive_verified": 0}, "latest": {}})   # 置くのは試算のプラスか依頼が出てから
 
 
 def test_step_returns_required_keys_when_rpc_is_down(monkeypatch):

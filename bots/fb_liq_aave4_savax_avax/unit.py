@@ -74,6 +74,7 @@ FWD_CHUNKS = 3            # 60 秒で約 75 ブロック進む（1 ブロック 
 BACK_CHUNKS = 20          # 古い側：1 回に最大 20 区間（HEAVY_BUDGET_SEC で切る）。12-23 13:35：4 区間だとサーバーで 10 回に 7.6 万ブロックしか進まず、そろうまで約 15 時間かかる見込みだった
 FWD_START = 2000
 BACK_REST_SEC = 150       # 12-24 paper-judge：古い側が断られたら（枠が無い・時間切れ）この秒数だけ古い側を休む。前は毎回聞き直し、12:43 までの 105 回で errors +52。近い人でも割れるのは数か月先なので急がない
+BACK_MIN_CHUNK = 500      # 12-24 14:00 paper-judge：断られたときに幅を狭める下限（2,500 のままだと 45 分で 1.25 万ブロックしか進まなかった）
 CHUNK_REGROW = 20         # 続けてこの回数読めたら幅を 2 倍に戻す（前は 1 回の「範囲が広い」で半分になったまま戻らなかった）
 MAX_BORROWERS = 12000     # 毎回読むのは割れそうな人（hot）だけ。全員は少しずつ順に読む
 MC_CHUNK = 100
@@ -503,6 +504,7 @@ def scan(state, head, res):
             state["chunk"] = max(MIN_CHUNK, chunk // 2)
         elif where == "logs_back":
             state["back_rest"] = time.time() + BACK_REST_SEC
+            state["chunk"] = max(BACK_MIN_CHUNK, chunk // 2)     # 古いログは 100 ブロックずつに割られる。幅が広いほど途中の 1 回の断りで全部やり直しになる
 
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]

@@ -69,7 +69,7 @@ def test_gate_and_manifest():
     assert ai_live.selector_of(sol, cfg["entry"]) == "0x" + u.S_REDEEM.hex()
     assert [a.lower() for a in cfg["args_bsc"]] == [u.WNATIVE]
     assert u.WNATIVE in ai_live.CASH[u.CHAIN]                      # 利益が残る通貨は換金できるお金の表にある
-    assert '"' + UNIT + '"' not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")   # 自分では載せない
+    assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")   # 12-24 14:00 paper-judge が契約を確かめて載せた
 
 
 def test_formula_reproduces_the_earner():

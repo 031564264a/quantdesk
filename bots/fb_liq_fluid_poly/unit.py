@@ -72,6 +72,7 @@ WATCH_SEC = 18                                             # 1 回の中で、�
 LOG_CHUNK, MIN_CHUNK = 1000, 100                          # 30 秒で約 20 ブロック進む
 TIP_WEI = 30 * 10 ** 9                                     # 再現のガス価格に足すチップ（Polygon の普通の下限 約 30 gwei）
 LOG_LAG, LOG_TIMEOUT = 5, 12                                # ログは最新の 5 ブロック手前まで（遅れているノードが断る）。12-24 13:03：30 秒待ちで 1 回が 48 秒になっていた
+LOG_ADDRS = 10                                              # 12-24 paper-judge：Polygon の一番大きい公開ノードは 1 回 10 番地まで（23 個を一度に聞くと断られ、71 回で errors 45・読めたログ 0 だった）
 POLL_SEC = 1.0                                             # 次のブロックを見に行く間隔
 SESSION = requests.Session()
 POOL = ThreadPoolExecutor(max_workers=8)                    # 互いに待たなくてよい読み取りを同時に聞く（この中から POOL には出さない）
@@ -507,7 +508,9 @@ def study(state, res, head, eth_usd):
     if frm > to:
         return
     try:
-        logs = rpc("eth_getLogs", [{"address": [v[0] for v in state["vaults"]], "fromBlock": hex(frm), "toBlock": hex(to), "topics": [T_LIQ]}], LOG_TIMEOUT) or []
+        addrs, logs = [v[0] for v in state["vaults"]], []
+        for i in range(0, len(addrs), LOG_ADDRS):      # 1 つでも断られたら、この範囲は次の回に全部読み直す（取りこぼさない）
+            logs += rpc("eth_getLogs", [{"address": addrs[i:i + LOG_ADDRS], "fromBlock": hex(frm), "toBlock": hex(to), "topics": [T_LIQ]}], LOG_TIMEOUT) or []
     except Exception as e:  # noqa: BLE001
         k = rpc_kind(e)
         fail(res, k, "logs:" + str(e)[:120])
