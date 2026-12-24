@@ -288,6 +288,7 @@ class Provider:
     # 12-16 06:30 Opus（オーナー指示「稼ぎ手の抽出・RPC の設計を見直す」）：提供元ごとの能力を自動で覚える
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
+    behind_at: dict = field(default_factory=dict)     # chain -> 大きく遅れた先頭を答えた時刻（BEHIND_BLOCKS）。新しい先頭を答えたら消える
     pending: bool = False   # 12-20：「pending」の状態（Base の Flashblocks＝ブロックの途中の確定済みの取引）を正しく返す提供元
     too_big: dict = field(default_factory=dict)       # chain -> (413 で断られた一番小さい要求の文字数, 覚えた時刻)
     old_logs: dict = field(default_factory=dict)      # chain（eth_getLogs 以外は「chain|メソッド」） -> (断られた一番新しい古さ（最新から何ブロック前か）, 覚えた時刻)
@@ -350,6 +351,14 @@ class Provider:
         while self.window and now - self.window[0] > 1.0:
             self.window.popleft()
         return len(self.window) < self.eff_rps() - room
+
+
+# 12-24 paper-judge（P196）：pub_monad_9 は先頭が 約 589 万ブロック（約 20 日）遅れたまま。番号を指定した読みでは heads で避けられるので、
+# 使った数がほかより少ないまま残り、「残り枠が一番多い提供元」を選ぶ pick が、最新を聞く読み（eth_blockNumber・latest）を毎回ここへ送っていた。
+# ほかの 2 本以上の先頭よりこれだけ遅れた答えは返さずに聞き直し、その提供元は新しい先頭を答えるまで、ほかに送り先が無いときだけ使う。
+# 幅は広く取る（heads は聞いた時の値で古いことがあるが、ほかの heads は必ず本当の先頭以下なので、遅れていないものを誤って外すことはない）
+BEHIND_BLOCKS = 3000
+BEHIND_RETRY_SEC = 600      # この間隔で eth_blockNumber を 1 回だけ送り、追いついたかを確かめる
 
 
 class Router:
@@ -546,6 +555,16 @@ class Router:
         if err is not None:
             note_last_err(p, kind, err, method, self.clock())
 
+    def _is_behind(self, p, chain, head) -> bool:
+        """ほかの提供元 2 本以上が、head より BEHIND_BLOCKS を超えて先の番号を答えているか（1 本だけ狂って高い値に引きずられない）。"""
+        return sum(1 for q in self.on_chain(chain) if q is not p and q.heads.get(chain, 0) > head + BEHIND_BLOCKS) >= 2
+
+    def _behind(self, chain, method) -> set:
+        """大きく遅れていると分かっている提供元の名前。eth_blockNumber だけは、間隔を空けて確かめ直しに使う。"""
+        now = self.clock()
+        return {q.name for q in self.on_chain(chain) if chain in q.behind_at
+                and not (method == "eth_blockNumber" and now - q.behind_at[chain] > BEHIND_RETRY_SEC)}
+
     @staticmethod
     def _block_need(method, params):
         """要求が要るブロック番号と、eth_getLogs の幅（数字で指定されたときだけ）。"""
@@ -738,9 +757,11 @@ class Router:
             size = len(json.dumps(params))
             refusers = self._known_refusers(chain, age, no_addr, method, size) - tried
             self.refusal_skips += len(refusers)
+            refusers |= self._behind(chain, method) - tried
         tried |= refusers
         with self.lock:
             tried |= self._latest_only(chain, method, params)
+        behind_res = None                    # 大きく遅れた先頭の答え（ほかに答える提供元が無いときだけ返す）
         empty_res, empty_from = None, None   # 12-16 07:20：空の eth_getLogs を 1 回だけ別の提供元で確かめる
         while True:
             with self.lock:
@@ -770,6 +791,8 @@ class Router:
                 elif p is None:
                     if empty_res is not None:          # 確かめる先が無い：最初の空の答えを返す
                         return empty_res
+                    if behind_res is not None:
+                        return behind_res
                     if last_plan_err is not None:      # どの提供元でも断られた：最後のエラーをそのまま返す
                         return last_plan_err
                     self.denied[lane] += 1
@@ -889,8 +912,17 @@ class Router:
                 try:
                     with self.lock:
                         p.heads[chain] = h = int(res["result"], 16)
+                        behind = self._is_behind(p, chain, h)
+                        if behind:
+                            p.behind_at[chain] = self.clock()
+                            p.errors["behind"] += 1
+                        else:
+                            p.behind_at.pop(chain, None)
                         if h > self.head_seen.get(chain, 0):
                             self.head_seen[chain] = h
+                    if behind:
+                        behind_res = res
+                        continue
                 except ValueError:
                     pass
             if "result" in res and method not in NO_CACHE:
@@ -999,7 +1031,7 @@ class Router:
             "live_send": self.send_stats(),
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
-                           "log_range": dict(p.log_range), "heads": dict(p.heads), "last_err": dict(p.last_err),
+                           "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "last_err": dict(p.last_err),
                            "chains": list(p.chains), "rps": p.rps, "rps_now": round(p.eff_rps(), 2), "streak": p.streak,
                            "cooldown_sec": round(max(0.0, p.cooldown_until - self.clock()), 1),
                            "fail": round(p.fail_score(self.clock()), 3)}
