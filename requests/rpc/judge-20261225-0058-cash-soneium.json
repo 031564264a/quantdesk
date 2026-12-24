@@ -1,0 +1,87 @@
+{
+ "id": "judge-20261225-0058-cash-soneium",
+ "by": "paper-judge",
+ "chain": "soneium",
+ "why": "fb_liq_aavefork_sake_soneium の審査：WETH の symbol・decimals と、送る直前の閉じ込めの確認の読み取りが中継で動くか（0 枚の transfer を試すだけ）、残高・ガス価格",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x4200000000000000000000000000000000000006",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x4200000000000000000000000000000000000006",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+         "to": "0x4200000000000000000000000000000000000006",
+         "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+     "to": "0x4200000000000000000000000000000000000006",
+     "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+     "to": "0x4200000000000000000000000000000000000006",
+     "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  }
+ ]
+}

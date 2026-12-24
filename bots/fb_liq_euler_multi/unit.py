@@ -724,7 +724,9 @@ def evaluate(chain, st, res, p, now, px):
     if net < MIN_NET_USD:
         fail(res, "sim_negative" if net <= 0 else "dust_skipped")
         return False
-    if me and CHAINS[chain]["send"]:
+    if p["vault"] not in SEEDS[chain]:                # ログで初めて見た金庫は番地を確かめていない（だれでも作れる）。数えるだけで、依頼は出さない（12-25 paper-judge）
+        row["unchecked_vault"] = 1
+    elif me and CHAINS[chain]["send"]:
         mp = min_profit_for(best["profit"], cost, usd(chain, best["cash"], 1, px))
         res.setdefault("intents", []).append({"chain": chain, "why": f"{chain} の Euler の清算 {p['user'][:10]} 純益 {net:.3f} ドル",
                                               "data": "0x" + run_data(chain, q, best["repay"], best["form"], mp, me).hex()})

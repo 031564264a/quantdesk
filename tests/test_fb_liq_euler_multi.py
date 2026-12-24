@@ -333,3 +333,15 @@ def test_minimum_profit_reverts_everything(env):
                 _rpc(e.url, "eth_call", [tx, "latest"])
     with pytest.raises(RuntimeError):                                    # owner 以外は呼べない
         _rpc(e.url, "eth_call", [{**tx, "from": A(0xBAD)}, "latest"])
+
+
+@need_evm
+def test_vault_seen_only_in_logs_is_counted_but_not_sent(env):
+    """ログで初めて見た金庫（SEEDS に無い）は、番地を確かめていないので依頼を出さない。プラスは数える（12-25 paper-judge）。"""
+    e, u = env, env.u
+    with_executor(e)
+    pool(e, e.other, e.cash, 10 ** 6, 10 ** 24, 10 ** 12)
+    dv, _, who = market(e, e.cash, e.other, USD6, USD18, 1000 * 10 ** 6, 1050 * E18)
+    e.u.SEEDS["t"].clear()
+    res = u.step({"chains": {"t": {"acc": {who: dv}}}})
+    assert res["positive"] == 1 and res["candidates"][0]["unchecked_vault"] == 1 and not res["intents"]

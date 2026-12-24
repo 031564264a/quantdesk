@@ -1,0 +1,310 @@
+{
+ "id": "judge-20261225-0058-impermax-poly-liqs",
+ "by": "paper-judge",
+ "chain": "polygon",
+ "why": "fb_liq_impermax_poly の採算：急落の日（12-04〜12-06 JST、ブロックは時刻からの計算）に、見ている 9 池で清算が何件あったか",
+ "calls": [
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x5dd82ca",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x5e025c5",
+    false
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+      "0xd39c4d61484a959d82906b6e2cf8e7dd25b93e8e",
+      "0x66f41d1ce5c9091fc77828d9330294c46953c1bc",
+      "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+      "0xb89a6b6aada6cf0a5c5357dbaa404c32d1be4289",
+      "0xeab52c4efbbb54505eb3fc804a29dcf263668965",
+      "0x1798ad7c7d5b2cc0a577627b8a18f952336dc869",
+      "0x2dcbc176e3ce2ddbb5dedc56f18de077b7a385ce",
+      "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+      "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+      "0xc03163f2f61d800dcc5cb987b996bc3a05b6cd24",
+      "0x105b3ac22a2bdddcb2d76dea535ecff1877f47fc",
+      "0x9267a198211371dde06ef2991dcb8dae429701e3",
+      "0x80a32cfbd80fe4053ce826192c2fa4806a673fc5",
+      "0xc42dc5eabe1a9919320977d10564cb08e84bf0e0",
+      "0x6d24195060e20c2d717408b8decca487b945c78b",
+      "0xda0c5488ef2298a59fa771575b8ba2baf26a02ae",
+      "0x309a9e0ffad46eee0d9aba0214f5982d78d85ba0"
+     ],
+     "fromBlock": "0x5dd82ca",
+     "toBlock": "0x5ddd0e9",
+     "topics": [
+      "0xb0dbe18c6ffdf0da655dd690e77211d379205c497be44c64447c3f5f021b5167"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+      "0xd39c4d61484a959d82906b6e2cf8e7dd25b93e8e",
+      "0x66f41d1ce5c9091fc77828d9330294c46953c1bc",
+      "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+      "0xb89a6b6aada6cf0a5c5357dbaa404c32d1be4289",
+      "0xeab52c4efbbb54505eb3fc804a29dcf263668965",
+      "0x1798ad7c7d5b2cc0a577627b8a18f952336dc869",
+      "0x2dcbc176e3ce2ddbb5dedc56f18de077b7a385ce",
+      "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+      "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+      "0xc03163f2f61d800dcc5cb987b996bc3a05b6cd24",
+      "0x105b3ac22a2bdddcb2d76dea535ecff1877f47fc",
+      "0x9267a198211371dde06ef2991dcb8dae429701e3",
+      "0x80a32cfbd80fe4053ce826192c2fa4806a673fc5",
+      "0xc42dc5eabe1a9919320977d10564cb08e84bf0e0",
+      "0x6d24195060e20c2d717408b8decca487b945c78b",
+      "0xda0c5488ef2298a59fa771575b8ba2baf26a02ae",
+      "0x309a9e0ffad46eee0d9aba0214f5982d78d85ba0"
+     ],
+     "fromBlock": "0x5ddd0ea",
+     "toBlock": "0x5de1f09",
+     "topics": [
+      "0xb0dbe18c6ffdf0da655dd690e77211d379205c497be44c64447c3f5f021b5167"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+      "0xd39c4d61484a959d82906b6e2cf8e7dd25b93e8e",
+      "0x66f41d1ce5c9091fc77828d9330294c46953c1bc",
+      "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+      "0xb89a6b6aada6cf0a5c5357dbaa404c32d1be4289",
+      "0xeab52c4efbbb54505eb3fc804a29dcf263668965",
+      "0x1798ad7c7d5b2cc0a577627b8a18f952336dc869",
+      "0x2dcbc176e3ce2ddbb5dedc56f18de077b7a385ce",
+      "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+      "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+      "0xc03163f2f61d800dcc5cb987b996bc3a05b6cd24",
+      "0x105b3ac22a2bdddcb2d76dea535ecff1877f47fc",
+      "0x9267a198211371dde06ef2991dcb8dae429701e3",
+      "0x80a32cfbd80fe4053ce826192c2fa4806a673fc5",
+      "0xc42dc5eabe1a9919320977d10564cb08e84bf0e0",
+      "0x6d24195060e20c2d717408b8decca487b945c78b",
+      "0xda0c5488ef2298a59fa771575b8ba2baf26a02ae",
+      "0x309a9e0ffad46eee0d9aba0214f5982d78d85ba0"
+     ],
+     "fromBlock": "0x5de1f0a",
+     "toBlock": "0x5de6d29",
+     "topics": [
+      "0xb0dbe18c6ffdf0da655dd690e77211d379205c497be44c64447c3f5f021b5167"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+      "0xd39c4d61484a959d82906b6e2cf8e7dd25b93e8e",
+      "0x66f41d1ce5c9091fc77828d9330294c46953c1bc",
+      "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+      "0xb89a6b6aada6cf0a5c5357dbaa404c32d1be4289",
+      "0xeab52c4efbbb54505eb3fc804a29dcf263668965",
+      "0x1798ad7c7d5b2cc0a577627b8a18f952336dc869",
+      "0x2dcbc176e3ce2ddbb5dedc56f18de077b7a385ce",
+      "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+      "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+      "0xc03163f2f61d800dcc5cb987b996bc3a05b6cd24",
+      "0x105b3ac22a2bdddcb2d76dea535ecff1877f47fc",
+      "0x9267a198211371dde06ef2991dcb8dae429701e3",
+      "0x80a32cfbd80fe4053ce826192c2fa4806a673fc5",
+      "0xc42dc5eabe1a9919320977d10564cb08e84bf0e0",
+      "0x6d24195060e20c2d717408b8decca487b945c78b",
+      "0xda0c5488ef2298a59fa771575b8ba2baf26a02ae",
+      "0x309a9e0ffad46eee0d9aba0214f5982d78d85ba0"
+     ],
+     "fromBlock": "0x5de6d2a",
+     "toBlock": "0x5debb49",
+     "topics": [
+      "0xb0dbe18c6ffdf0da655dd690e77211d379205c497be44c64447c3f5f021b5167"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+      "0xd39c4d61484a959d82906b6e2cf8e7dd25b93e8e",
+      "0x66f41d1ce5c9091fc77828d9330294c46953c1bc",
+      "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+      "0xb89a6b6aada6cf0a5c5357dbaa404c32d1be4289",
+      "0xeab52c4efbbb54505eb3fc804a29dcf263668965",
+      "0x1798ad7c7d5b2cc0a577627b8a18f952336dc869",
+      "0x2dcbc176e3ce2ddbb5dedc56f18de077b7a385ce",
+      "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+      "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+      "0xc03163f2f61d800dcc5cb987b996bc3a05b6cd24",
+      "0x105b3ac22a2bdddcb2d76dea535ecff1877f47fc",
+      "0x9267a198211371dde06ef2991dcb8dae429701e3",
+      "0x80a32cfbd80fe4053ce826192c2fa4806a673fc5",
+      "0xc42dc5eabe1a9919320977d10564cb08e84bf0e0",
+      "0x6d24195060e20c2d717408b8decca487b945c78b",
+      "0xda0c5488ef2298a59fa771575b8ba2baf26a02ae",
+      "0x309a9e0ffad46eee0d9aba0214f5982d78d85ba0"
+     ],
+     "fromBlock": "0x5debb4a",
+     "toBlock": "0x5df0969",
+     "topics": [
+      "0xb0dbe18c6ffdf0da655dd690e77211d379205c497be44c64447c3f5f021b5167"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+      "0xd39c4d61484a959d82906b6e2cf8e7dd25b93e8e",
+      "0x66f41d1ce5c9091fc77828d9330294c46953c1bc",
+      "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+      "0xb89a6b6aada6cf0a5c5357dbaa404c32d1be4289",
+      "0xeab52c4efbbb54505eb3fc804a29dcf263668965",
+      "0x1798ad7c7d5b2cc0a577627b8a18f952336dc869",
+      "0x2dcbc176e3ce2ddbb5dedc56f18de077b7a385ce",
+      "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+      "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+      "0xc03163f2f61d800dcc5cb987b996bc3a05b6cd24",
+      "0x105b3ac22a2bdddcb2d76dea535ecff1877f47fc",
+      "0x9267a198211371dde06ef2991dcb8dae429701e3",
+      "0x80a32cfbd80fe4053ce826192c2fa4806a673fc5",
+      "0xc42dc5eabe1a9919320977d10564cb08e84bf0e0",
+      "0x6d24195060e20c2d717408b8decca487b945c78b",
+      "0xda0c5488ef2298a59fa771575b8ba2baf26a02ae",
+      "0x309a9e0ffad46eee0d9aba0214f5982d78d85ba0"
+     ],
+     "fromBlock": "0x5df096a",
+     "toBlock": "0x5df5789",
+     "topics": [
+      "0xb0dbe18c6ffdf0da655dd690e77211d379205c497be44c64447c3f5f021b5167"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+      "0xd39c4d61484a959d82906b6e2cf8e7dd25b93e8e",
+      "0x66f41d1ce5c9091fc77828d9330294c46953c1bc",
+      "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+      "0xb89a6b6aada6cf0a5c5357dbaa404c32d1be4289",
+      "0xeab52c4efbbb54505eb3fc804a29dcf263668965",
+      "0x1798ad7c7d5b2cc0a577627b8a18f952336dc869",
+      "0x2dcbc176e3ce2ddbb5dedc56f18de077b7a385ce",
+      "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+      "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+      "0xc03163f2f61d800dcc5cb987b996bc3a05b6cd24",
+      "0x105b3ac22a2bdddcb2d76dea535ecff1877f47fc",
+      "0x9267a198211371dde06ef2991dcb8dae429701e3",
+      "0x80a32cfbd80fe4053ce826192c2fa4806a673fc5",
+      "0xc42dc5eabe1a9919320977d10564cb08e84bf0e0",
+      "0x6d24195060e20c2d717408b8decca487b945c78b",
+      "0xda0c5488ef2298a59fa771575b8ba2baf26a02ae",
+      "0x309a9e0ffad46eee0d9aba0214f5982d78d85ba0"
+     ],
+     "fromBlock": "0x5df578a",
+     "toBlock": "0x5dfa5a9",
+     "topics": [
+      "0xb0dbe18c6ffdf0da655dd690e77211d379205c497be44c64447c3f5f021b5167"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+      "0xd39c4d61484a959d82906b6e2cf8e7dd25b93e8e",
+      "0x66f41d1ce5c9091fc77828d9330294c46953c1bc",
+      "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+      "0xb89a6b6aada6cf0a5c5357dbaa404c32d1be4289",
+      "0xeab52c4efbbb54505eb3fc804a29dcf263668965",
+      "0x1798ad7c7d5b2cc0a577627b8a18f952336dc869",
+      "0x2dcbc176e3ce2ddbb5dedc56f18de077b7a385ce",
+      "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+      "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+      "0xc03163f2f61d800dcc5cb987b996bc3a05b6cd24",
+      "0x105b3ac22a2bdddcb2d76dea535ecff1877f47fc",
+      "0x9267a198211371dde06ef2991dcb8dae429701e3",
+      "0x80a32cfbd80fe4053ce826192c2fa4806a673fc5",
+      "0xc42dc5eabe1a9919320977d10564cb08e84bf0e0",
+      "0x6d24195060e20c2d717408b8decca487b945c78b",
+      "0xda0c5488ef2298a59fa771575b8ba2baf26a02ae",
+      "0x309a9e0ffad46eee0d9aba0214f5982d78d85ba0"
+     ],
+     "fromBlock": "0x5dfa5aa",
+     "toBlock": "0x5dff3c9",
+     "topics": [
+      "0xb0dbe18c6ffdf0da655dd690e77211d379205c497be44c64447c3f5f021b5167"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+      "0xd39c4d61484a959d82906b6e2cf8e7dd25b93e8e",
+      "0x66f41d1ce5c9091fc77828d9330294c46953c1bc",
+      "0xdb36fa27166b011be6a6aa17aaaf6b4117453274",
+      "0xb89a6b6aada6cf0a5c5357dbaa404c32d1be4289",
+      "0xeab52c4efbbb54505eb3fc804a29dcf263668965",
+      "0x1798ad7c7d5b2cc0a577627b8a18f952336dc869",
+      "0x2dcbc176e3ce2ddbb5dedc56f18de077b7a385ce",
+      "0x79c405fbb4014638942d6a45b56ce27d75668d97",
+      "0xed618c29abc8fa6ee05b33051b3cdb4a1efb7924",
+      "0xc03163f2f61d800dcc5cb987b996bc3a05b6cd24",
+      "0x105b3ac22a2bdddcb2d76dea535ecff1877f47fc",
+      "0x9267a198211371dde06ef2991dcb8dae429701e3",
+      "0x80a32cfbd80fe4053ce826192c2fa4806a673fc5",
+      "0xc42dc5eabe1a9919320977d10564cb08e84bf0e0",
+      "0x6d24195060e20c2d717408b8decca487b945c78b",
+      "0xda0c5488ef2298a59fa771575b8ba2baf26a02ae",
+      "0x309a9e0ffad46eee0d9aba0214f5982d78d85ba0"
+     ],
+     "fromBlock": "0x5dff3ca",
+     "toBlock": "0x5e025c5",
+     "topics": [
+      "0xb0dbe18c6ffdf0da655dd690e77211d379205c497be44c64447c3f5f021b5167"
+     ]
+    }
+   ]
+  }
+ ]
+}
