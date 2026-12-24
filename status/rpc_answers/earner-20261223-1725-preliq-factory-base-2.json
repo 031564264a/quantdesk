@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 05:36:41 JST",
+ "answered_at": "2026-12-25 06:20:53 JST",
  "lane": "research",
  "calls": [
   {
@@ -1349,9 +1349,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 27,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3455b4a",
+   "failed_from_block": "0x345ff5a",
    "max_calls": 30
   },
   {
@@ -1488,12 +1488,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 5,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x35009aa",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1509,9 +1506,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 10,
+   "chunks": 29,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x351c6fa",
+   "failed_from_block": "0x3525b6a",
    "max_calls": 30
   },
   {
@@ -1788,9 +1785,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 17,
    "chunk_blocks": 400,
-   "failed_from_block": "0x3670b82",
+   "failed_from_block": "0x3670ea2",
    "max_calls": 30
   },
   {
@@ -2029,7 +2026,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 7,
    "chunk_blocks": 5000,
@@ -2067,11 +2064,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 58472002, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x37be822",
+   "failed_from_block": "0x37c3642",
    "max_calls": 300
   },
   {
@@ -2088,9 +2088,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x37d6ec2",
+   "failed_from_block": "0x37da95a",
    "max_calls": 300
   },
   {
@@ -2607,6 +2607,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 44,
- "busy": 1
+ "incomplete": 43
 }
