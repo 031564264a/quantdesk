@@ -20,10 +20,10 @@ not_duplicate: >
 simulates: >
   Multicall3 の 1 回の eth_call で「5 市場の値段の更新 → 余り・不足と残高」を読む。純益は Trisolaris の getAmountsOut の見積もり（本番と同じ取引の試算ではない＝positive_verified には数えない）。
 unverified: >
-  サーバーの中継の aurora の道で eth_getLogs の 10,000 ブロックが通るか（通らなければ自分で 1,000 まで縮める）。清算のときにプロトコルの取り分が引かれるか。
+  サーバーの中継の aurora の道で eth_getLogs の 10,000 ブロックが通るか（通らなければ自分で 1,000 まで縮める）。（清算のときのプロトコルの取り分は、相手の受領書 0xdb0a4ddc… で「無い」と確かめた。）
   見つけていない借り手（12-25 01:26 の時点で、市場の借金 14,240 ドルのうち見つけたのは 5,068 ドル＝35.6%）。
 expectation:
-  expected: "ふだんは 0。BTC が約 12% 下がった日に 1 件 約 3〜30 ドル（今の売り場の深さでは、いちばん大きい借り手でも返済 約 850 USDT で約 30 ドル）"
+  expected: "ふだんは 0。BTC が約 12% 下がった日に 1 件 約 3〜30 ドル（今の売り場の深さでは、いちばん大きい借り手でも返済 約 850 USDT で約 34 ドル）"
   good_signs:
     - "nearest が出て、covered_pct が 1〜2 日で 90% を超える"
     - "値下がりの日に hidden_open が 1 以上、candidates の net_usd がプラス、won_race が付く"
