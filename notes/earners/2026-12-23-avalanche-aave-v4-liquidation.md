@@ -1,5 +1,13 @@
 # avalanche 0xe15aa18ec20a2bd677e3dae67256f5cbe2c6f16a（Aave V4 の清算。V3 とは別の契約・別のイベントで、quantdesk は見ていなかった）
 
+## 要点（12-24 整理役。数字は下の本文の写し）
+- 判定：**深掘りする → 作った（契約つき）**：fb_liq_aave4_avax（fb/2026-12-23-1400-fb_liq_aave4_avax）。
+- 大きさ：Avalanche は 11-25〜12-23 に 71 件、うち 12-05 が 44 件・260,723 ドル。値下がりの日に固まり、ほかの日はほぼ 0。
+- 速さ：証拠の 1 件は 約 8 秒 取れた。単位の側の測定では、大きい 40 件のうち 1 つ前のブロックで割れていたのは 27 件、5 つ前は 7 件。
+- 他のチェーン：[Optimism](2026-12-23-optimism-aave-v4-etherfi-liquidation.md)・[Ethereum](2026-12-23-ethereum-aave-v4-liquidation.md)・[Base](2026-12-23-base-aave-v4-liquidation.md)。
+
+（ここから下は書かれた順のまま）
+
 2026-12-23 12:46 JST、scout-pc。値下がりの日にだけ増えるイベントを契約の番地から探す道具（tools/scout_batch_crashaddr.py）で見つけた。
 notes・bots・requests に、この 4 つの契約の番地（Spoke）も清算の印も出てこない（12-23 12:41 に grep）。前に見たのは Base の V4 だけで、ふだんの 9 時間に 0 件だったので「作らない」としていた（fb/2026-12-20-2150）。
 
