@@ -37,7 +37,8 @@
 ## 同じ形を見た所
 - Arbitrum の DegenBox 0x7c8fef8ea9b1fe46a7689bfb8149341c90431d38 の GM・ZRO・ENA 担保の 11 組：借金 350 万 MIM などの大きい不足が見えるが、**引き出しが「BoringERC20: Transfer failed」で失敗する**（箱の中の実物が 0）。まねない・閉じ込められる。
 - fantom は担保の入れ物が空（protocols/fantom-abracadabra-kashi-20261224-0932）。
-- Ethereum（表の TVL 162 万ドル）は組の一覧の依頼 scout-20261224-0946-degenbox-deploy-ethereum・-0927-kashi-deploy-ethereum の答え待ち。MIM は Ethereum でも 約 0.015 ドルなので、担保の実物がある組があれば同じ形になる。
+- Ethereum（09:54 に番地を記憶から並べた 15 組を読んだ。全部の組ではない）：WETH 0x390db10e65b5ab920c19149c919d970ad9d18a41・WBTC 0x5ec47ee69bede0b6c2a2fc0d9d094df16c192498・CRV など 12 組は、帳簿に担保があっても箱の実物が 0 か 0 に近い＝取れない見込み（預け先に出ている分は未確認）。実物があるのは xSUSHI・UST・ALCX の 3 組で、UST と ALCX は値段の係が失敗する。
+  - **xSUSHI 0x98a84eff6e008c5ed0289655ccdca899bcb6b99f だけが続ける候補**：担保 9,074 xSUSHI（値段の係で 約 1,886 ドル）、借金 7,382 MIM、箱の実物 110,508.9 xSUSHI、値段の係は動く。全体では不足だが、割れている人に担保が残っているかは借り手を読むまで分からない（担保 0 の不良債権と、健全な人の担保が混ざっているだけの可能性がある）。依頼 scout-20261224-0957-abra-xsushi-borrowers-0・-1。残りの組は依頼 scout-20261224-0946-degenbox-deploy-ethereum。
 
 ## 判定
 **深掘りする・作る候補**（清算なので優先は清算以外の後。ただし 1 件の額が今までの Arbitrum の清算の単位と桁が違う）。
