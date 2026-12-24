@@ -1,0 +1,22 @@
+name: fb_keeper_felix_hyperevm
+author: earner/opus-5.6
+type: keeper                 # 割れた Trove の清算を呼んだ人に出る報酬
+template: none
+chain: hyperevm
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い, capital: なし}
+earner_evidence: >
+  元のチェーンの勝者：Ethereum の Liquity v2 で 0x48d7fd4cfaf3a05c2ba9beba63eef700227c3dd7（0x020913b28107f415cb80b2acdac5ffce851c72fb90710fa73f8cc01c9259ce9b、0.2625 ＋ 2.2953 WETH）。単位は fb_keeper_liquity2_eth。 Felix の実績は 12-05 に UBTC の市場で 8 件・合計 約 890 ドル・ガス 約 2.93 HYPE（notes/earners/2026-12-23-liquity2-felix-crash-day.md）。
+simulates: >
+  SharedExecutor.run（清算 → 換金）を state override で eth_call する。利益は換金できるお金の増分 − ガス代。
+expectation:
+  expected: "ふだんは 0。値下がりの日に 1 件 約 1〜600 ドル。8 件中 7 件は 1 ブロック（約 1 秒）で取られたので、30 秒おきでは大半を取り逃す"
+  good_signs: ["nearest が 4 市場とも出る。値下がりの日に sim_positive_step が出て、won_race が 1 件でもある"]
+  bad_signs: ["broken_now が 1 以上なのに sim_revert_route が続く（売り道が切れた）。race_lost だけが並ぶ"]
+  waiting_for: "HYPE か BTC の値下がり。最後に起きたのは 2026-12-05（UBTC の市場の 8 件）"
+  compare: ["race_cum", "nearest の lowest_icr_pct"]

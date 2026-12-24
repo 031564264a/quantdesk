@@ -1,0 +1,22 @@
+name: fb_keeper_quill_scroll
+author: earner/opus-5.6
+type: keeper                 # 割れた Trove の清算を呼んだ人に出る報酬
+template: none
+chain: scroll
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い, capital: なし}
+earner_evidence: >
+  元のチェーンの勝者：Ethereum の Liquity v2 で 0x48d7fd4cfaf3a05c2ba9beba63eef700227c3dd7（0x020913b28107f415cb80b2acdac5ffce851c72fb90710fa73f8cc01c9259ce9b）。単位は fb_keeper_liquity2_eth。 Quill での清算の実績は未確認（依頼 tbc5-20261224-liquity-logs-scroll）。
+simulates: >
+  SharedExecutor.run（清算 → 換金）を state override で eth_call する。利益は換金できるお金の増分 − ガス代。
+expectation:
+  expected: "ふだんは 0。wstETH の Trove（借金 28,452、担保 30 wstETH）が割れた時に、固定の WETH ＋ 担保の一部を 1 回。いまは担保の割合 約 206%"
+  good_signs: ["nearest の wstETH が出る。割れた日に sim_positive_step が出る"]
+  bad_signs: ["broken_now が 1 以上なのに sim_revert_route が続く（SyncSwap のプールが空になった）"]
+  waiting_for: "ETH の 4 割ほどの値下がり。最後に起きた時は未確認"
+  compare: ["race_cum", "nearest の lowest_icr_pct"]

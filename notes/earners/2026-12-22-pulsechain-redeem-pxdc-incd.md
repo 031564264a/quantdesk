@@ -38,3 +38,4 @@ WPLS を USDT 経由で DAI 360.46 に替える → PXDC 347.92 を買う（1.03
 - 判定：**保留（まねてよい形だが、8 者以上で 1 日 約 9 ドルを分ける。1 ブロックの競争）**。償還は公開の関数で値段も動かさない。残るのは PLS・PLSX・INC で、WPLS/DAI の組（0xe56043671df55de5cdf8459710433c10324de0ae、DAI 約 30.7 万）で売れる。
 - 手元に PLS は無く、換金できるお金の表（live/ai_live.py の CASH）にも無い。作るなら fb_redeem_lai_bsc の写しで paper だけ。BSC の LAI と違い、放置の差は出ない。
 - 台帳への提案：event_ledger に pls を足す（償還だけで 7 日 675 件ある）。
+- （12-24 訂正）表の 3 行目 0xc2d07207… は塵ではなく HEXDC（POWERCITY Flex）。8 桁で数えるので 10^10 倍小さく見えていた。直近 約 2.3 日の償還 14 件、勝者の手残りは合計 約 0.65 ドル（notes/coverage/skip/5.md）。

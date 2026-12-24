@@ -1,0 +1,22 @@
+name: fb_keeper_stabilize_avax
+author: earner/opus-5.6
+type: keeper                 # 割れた Trove の清算を呼んだ人に出る報酬
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い, capital: なし}
+earner_evidence: >
+  元のチェーンの勝者：PulseChain の Liquity v1 型で 0xb1c9b8d6b1cb132d38ef6a1cbfa228c02c49be78（0xf5798956439ab79c91ba38afb5070dca0a65db94cb3a458851b99861bc2427a6）。単位は fb_keeper_liquidloans_pls。 Stabilize での清算の実績は未確認（依頼 tbc5-20261224-liquity-logs-avalanche）。
+simulates: >
+  SharedExecutor.run（清算 → 換金）を state override で eth_call する。利益は換金できるお金の増分 − ガス代。
+expectation:
+  expected: "ふだんは 0。1 件 約 1〜47 ドル（担保 DAI.e の 0.5%。一緒に出る 20 枚のステーブルは売り場が無いので数えない）"
+  good_signs: ["nearest の DAI が 105.2% 前後で出る。DAI が 0.998 ドルを割った日に sim_positive_step が出る"]
+  bad_signs: ["broken_now が 1 以上なのに sim_revert_protocol が続く（担保の置き場が空など）"]
+  waiting_for: "DAI の値段が 0.998 ドルを割る（いちばん近い Trove は 105.217%・境目 105%）。最後に起きた時は未確認"
+  compare: ["race_cum", "nearest の lowest_icr_pct"]

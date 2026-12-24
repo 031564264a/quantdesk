@@ -1,0 +1,22 @@
+name: fb_keeper_powercity_pls
+author: earner/opus-5.6
+type: keeper                 # 割れた Trove の清算を呼んだ人に出る報酬
+template: none
+chain: pls
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い, capital: なし}
+earner_evidence: >
+  まねた相手（受領書を読んだもの。notes/earners/2026-12-24-pulsechain-pxdc-incd-liquidation.md）： 0x04f5673d298c55e86d402fe895fa4f93d05f0348 の 0x3066852ae9c9342e0ec0c53355457bda40a86452c25ceaf9d6d4493ccacf9de1（PXDC、50 PXDC ＋ 3,339,139 PLSX）・ 0x3d881d02399080af1f54ebfd0e7ff407072f92768dd8a7e49aeb42d9c9bdfda0（INCD、50 INCD ＋ 44.458 INC）。隣の市場の単位は fb_keeper_liquidloans_pls。
+simulates: >
+  SharedExecutor.run（清算 → 換金）を state override で eth_call する。利益は換金できるお金の増分 − ガス代。
+expectation:
+  expected: "1 件の報酬は 約 60 ドル（50 ステーブル ＋ 担保の 0.5%）。約 66 日に PXDC・INCD で 6 件、HEXDC は約 34 日に 1 件。勝者はその 8 割以上をガスに払うので、ふつうのガスでは取り負ける見込み"
+  good_signs: ["nearest が 3 市場とも出る。last_takes の gwei が基本料の数倍に下がる回が出る（競りがゆるむ）"]
+  bad_signs: ["race_lost だけが並び、相手の gwei が基本料の数千倍のまま"]
+  waiting_for: "INC の 24% の値下がり（いちばん近い INCD の Trove 0x4fd52f2a は 144.9%）、HEX の 26% の値下がり（HEXDC の 148.8%）。最後に起きたのは PXDC・INCD が 2026-12-05"
+  compare: ["race_cum", "nearest の lowest_icr_pct"]
