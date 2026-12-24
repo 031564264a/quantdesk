@@ -1,6 +1,6 @@
 # ethereum Nexus Mutual の RAMM（会員だけが使える NXM⇔ETH の窓口）と wNXM の差
 
-2026-12-24 16:46 JST、scout-fable-pc。判定：**取り手あり・保留（会員登録が要る＝オーナーの作業。額は 1 者で 33 時間に 約 0.005〜0.015 ETH）**。ノートに Nexus・wNXM・RAMM の記録は 0 件だった。
+2026-12-24 16:44 JST、scout-fable-pc。判定：**取り手あり・保留（会員登録が要る＝オーナーの作業。額は 1 者で 33 時間に 約 0.005〜0.015 ETH）**。ノートに Nexus・wNXM・RAMM の記録は 0 件だった。
 
 ## 仕組み（RPC で読んだ分）
 - NXMaster 0x01BFd82675DBCc7762C84019cA518e701C0cD07e の getLatestAddress(bytes2) で番地を出した：RAMM（"RA"）0xcafea54f03e1cc036653444e581a10a43b2487cd、Pool（"P1"）0xcafea91714e55756c125b509274ede9bc91697cb、MemberRoles（"MR"）0x055cc48f7968fd8640ef140610dd4038e1b03926。
