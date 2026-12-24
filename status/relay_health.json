@@ -1,126 +1,202 @@
 {
- "updated": "2026-12-24 14:52 JST",
+ "updated": "2026-12-24 15:07 JST",
  "ok": false,
- "t": 1798091574,
- "calls": 225947,
- "waits": 93704,
- "denied": 120,
- "over_2s": 2570,
+ "t": 1798092471,
+ "calls": 205767,
+ "waits": 86234,
+ "denied": 115,
+ "over_2s": 2481,
  "clogged": [
   {
    "lane": "paper",
    "chain": "polygon",
-   "calls": 6942,
-   "waits": 9865,
-   "denied": 30,
-   "wait_rate": 1.421,
-   "in_a_row": 17,
+   "calls": 6249,
+   "waits": 10844,
+   "denied": 47,
+   "wait_rate": 1.735,
+   "in_a_row": 18,
    "why": {
     "method": "eth_call",
-    "share": 0.83,
+    "share": 0.84,
     "reasons": {
-     "cooldown": 0.66,
-     "rps": 0.25,
-     "yield": 0.09
+     "cooldown": 0.69,
+     "rps": 0.23,
+     "yield": 0.08
     }
    },
    "delay": {
-    "avg_ms": 1349.7,
-    "over_500ms": 0.4737,
-    "over_2s": 0.1854
-   }
-  },
-  {
-   "lane": "research",
-   "chain": "avalanche",
-   "calls": 595,
-   "waits": 8135,
-   "denied": 39,
-   "wait_rate": 13.672,
-   "in_a_row": 2,
-   "why": null,
-   "delay": {
-    "avg_ms": 3215.6,
-    "over_500ms": 0.6477,
-    "over_2s": 0.3305
-   }
-  },
-  {
-   "lane": "research",
-   "chain": "hyperevm",
-   "calls": 911,
-   "waits": 6780,
-   "denied": 14,
-   "wait_rate": 7.442,
-   "in_a_row": 2,
-   "why": null,
-   "delay": {
-    "avg_ms": 1668.7,
-    "over_500ms": 0.5445,
-    "over_2s": 0.2382
+    "avg_ms": 1776.8,
+    "over_500ms": 0.5038,
+    "over_2s": 0.2459
    }
   },
   {
    "lane": "research",
    "chain": "base",
-   "calls": 1412,
-   "waits": 6527,
+   "calls": 1034,
+   "waits": 8182,
    "denied": 0,
-   "wait_rate": 4.623,
-   "in_a_row": 15,
+   "wait_rate": 7.913,
+   "in_a_row": 16,
    "why": null,
    "delay": {
-    "avg_ms": 1303.6,
-    "over_500ms": 0.4186,
-    "over_2s": 0.1841
+    "avg_ms": 2036.0,
+    "over_500ms": 0.4161,
+    "over_2s": 0.226
+   }
+  },
+  {
+   "lane": "research",
+   "chain": "hyperevm",
+   "calls": 1302,
+   "waits": 6199,
+   "denied": 0,
+   "wait_rate": 4.761,
+   "in_a_row": 3,
+   "why": null,
+   "delay": {
+    "avg_ms": 1069.8,
+    "over_500ms": 0.4946,
+    "over_2s": 0.1618
+   }
+  },
+  {
+   "lane": "research",
+   "chain": "polygon",
+   "calls": 296,
+   "waits": 3658,
+   "denied": 20,
+   "wait_rate": 12.358,
+   "in_a_row": 3,
+   "why": null,
+   "delay": {
+    "avg_ms": 2646.5,
+    "over_500ms": 0.678,
+    "over_2s": 0.3424
+   }
+  },
+  {
+   "lane": "research",
+   "chain": "avalanche",
+   "calls": 484,
+   "waits": 3095,
+   "denied": 26,
+   "wait_rate": 6.395,
+   "in_a_row": 3,
+   "why": null,
+   "delay": {
+    "avg_ms": 1581.6,
+    "over_500ms": 0.5063,
+    "over_2s": 0.1883
+   }
+  },
+  {
+   "lane": "paper",
+   "chain": "okb",
+   "calls": 2706,
+   "waits": 3045,
+   "denied": 0,
+   "wait_rate": 1.125,
+   "in_a_row": 2,
+   "why": {
+    "method": "eth_getLogs",
+    "share": 0.69,
+    "reasons": {
+     "rps": 0.66,
+     "cooldown": 0.31,
+     "head": 0.02
+    }
+   },
+   "delay": {
+    "avg_ms": 414.6,
+    "over_500ms": 0.1073,
+    "over_2s": 0.0329
+   }
+  },
+  {
+   "lane": "research",
+   "chain": "frax",
+   "calls": 1225,
+   "waits": 2942,
+   "denied": 0,
+   "wait_rate": 2.402,
+   "in_a_row": 2,
+   "why": null,
+   "delay": {
+    "avg_ms": 623.4,
+    "over_500ms": 0.5208,
+    "over_2s": 0.0237
    }
   },
   {
    "lane": "paper",
    "chain": "avalanche",
-   "calls": 7922,
-   "waits": 4227,
-   "denied": 17,
-   "wait_rate": 0.534,
-   "in_a_row": 14,
+   "calls": 7842,
+   "waits": 2490,
+   "denied": 11,
+   "wait_rate": 0.318,
+   "in_a_row": 15,
    "why": {
     "method": "eth_getLogs",
-    "share": 0.56,
+    "share": 0.62,
     "reasons": {
-     "cooldown": 0.51,
-     "rps": 0.18,
-     "method": 0.17
+     "cooldown": 0.49,
+     "method": 0.18,
+     "rps": 0.15
     }
    },
    "delay": {
-    "avg_ms": 3257.6,
-    "over_500ms": 0.5917,
-    "over_2s": 0.3253
+    "avg_ms": 1802.2,
+    "over_500ms": 0.4587,
+    "over_2s": 0.208
+   }
+  },
+  {
+   "lane": "paper",
+   "chain": "arbitrum",
+   "calls": 11917,
+   "waits": 2423,
+   "denied": 0,
+   "wait_rate": 0.203,
+   "in_a_row": 1,
+   "why": {
+    "method": "eth_call",
+    "share": 0.58,
+    "reasons": {
+     "cooldown": 0.49,
+     "rps": 0.25,
+     "yield": 0.13
+    }
+   },
+   "delay": {
+    "avg_ms": 623.3,
+    "over_500ms": 0.3314,
+    "over_2s": 0.0661
    }
   },
   {
    "lane": "research",
-   "chain": "berachain",
-   "calls": 1121,
-   "waits": 4040,
+   "chain": "ethereum",
+   "calls": 1113,
+   "waits": 1470,
    "denied": 0,
-   "wait_rate": 3.604,
+   "wait_rate": 1.321,
    "in_a_row": 2,
    "why": null,
    "delay": {
-    "avg_ms": 879.3,
-    "over_500ms": 0.3301,
-    "over_2s": 0.1468
+    "avg_ms": 863.9,
+    "over_500ms": 0.2722,
+    "over_2s": 0.0854
    }
   },
   {
    "lane": "paper",
    "chain": "optimism",
-   "calls": 5156,
-   "waits": 3290,
+   "calls": 4463,
+   "waits": 1443,
    "denied": 0,
-   "wait_rate": 0.638,
-   "in_a_row": 2,
+   "wait_rate": 0.323,
+   "in_a_row": 3,
    "why": {
     "method": "eth_getLogs",
     "share": 1.0,
@@ -131,242 +207,174 @@
     }
    },
    "delay": {
-    "avg_ms": 729.9,
-    "over_500ms": 0.4992,
-    "over_2s": 0.1064
-   }
-  },
-  {
-   "lane": "research",
-   "chain": "polygon",
-   "calls": 404,
-   "waits": 3151,
-   "denied": 8,
-   "wait_rate": 7.8,
-   "in_a_row": 2,
-   "why": null,
-   "delay": {
-    "avg_ms": 1877.0,
-    "over_500ms": 0.6213,
-    "over_2s": 0.2277
-   }
-  },
-  {
-   "lane": "research",
-   "chain": "frax",
-   "calls": 886,
-   "waits": 1603,
-   "denied": 0,
-   "wait_rate": 1.809,
-   "in_a_row": 1,
-   "why": null,
-   "delay": {
-    "avg_ms": 565.9,
-    "over_500ms": 0.4413,
-    "over_2s": 0.0282
+    "avg_ms": 536.4,
+    "over_500ms": 0.3891,
+    "over_2s": 0.0364
    }
   },
   {
    "lane": "research",
    "chain": "flr",
-   "calls": 1832,
-   "waits": 1599,
+   "calls": 1352,
+   "waits": 1302,
    "denied": 0,
-   "wait_rate": 0.873,
-   "in_a_row": 19,
+   "wait_rate": 0.963,
+   "in_a_row": 20,
    "why": null,
    "delay": {
-    "avg_ms": 410.6,
-    "over_500ms": 0.2377,
-    "over_2s": 0.0137
-   }
-  },
-  {
-   "lane": "paper",
-   "chain": "okb",
-   "calls": 2514,
-   "waits": 1437,
-   "denied": 0,
-   "wait_rate": 0.572,
-   "in_a_row": 1,
-   "why": {
-    "method": "eth_getLogs",
-    "share": 0.68,
-    "reasons": {
-     "rps": 0.71,
-     "cooldown": 0.26,
-     "head": 0.02
-    }
-   },
-   "delay": {
-    "avg_ms": 288.5,
-    "over_500ms": 0.0593,
-    "over_2s": 0.0227
-   }
-  },
-  {
-   "lane": "research",
-   "chain": "robinhood",
-   "calls": 1167,
-   "waits": 1235,
-   "denied": 0,
-   "wait_rate": 1.058,
-   "in_a_row": 15,
-   "why": null,
-   "delay": {
-    "avg_ms": 276.1,
-    "over_500ms": 0.1979,
-    "over_2s": 0.0051
+    "avg_ms": 411.4,
+    "over_500ms": 0.2414,
+    "over_2s": 0.0228
    }
   }
  ],
  "live_ms": {
   "optimism": {
-   "avg_ms": 25.5,
-   "over_500ms": 0.0013,
+   "avg_ms": 23.8,
+   "over_500ms": 0.0005,
    "over_2s": 0.0
   },
   "base": {
-   "avg_ms": 28.8,
-   "over_500ms": 0.0001,
+   "avg_ms": 28.7,
+   "over_500ms": 0.0003,
    "over_2s": 0.0
   },
   "avalanche": {
-   "avg_ms": 29.4,
-   "over_500ms": 0.0016,
-   "over_2s": 0.0003
+   "avg_ms": 28.0,
+   "over_500ms": 0.0007,
+   "over_2s": 0.0
   },
   "ink": {
-   "avg_ms": 63.7,
-   "over_500ms": 0.0,
+   "avg_ms": 62.8,
+   "over_500ms": 0.0002,
    "over_2s": 0.0
   },
   "bsc": {
-   "avg_ms": 26.8,
-   "over_500ms": 0.0004,
-   "over_2s": 0.0001
+   "avg_ms": 26.3,
+   "over_500ms": 0.0007,
+   "over_2s": 0.0
   },
   "ethereum": {
-   "avg_ms": 34.5,
-   "over_500ms": 0.0026,
+   "avg_ms": 31.8,
+   "over_500ms": 0.0011,
    "over_2s": 0.0003
   },
   "arbitrum": {
-   "avg_ms": 80.6,
-   "over_500ms": 0.0157,
-   "over_2s": 0.0019
+   "avg_ms": 77.3,
+   "over_500ms": 0.0124,
+   "over_2s": 0.0016
   },
   "scroll": {
-   "avg_ms": 25.3,
-   "over_500ms": 0.0009,
+   "avg_ms": 26.2,
+   "over_500ms": 0.0015,
    "over_2s": 0.0
   },
   "polygon": {
-   "avg_ms": 65.1,
-   "over_500ms": 0.0098,
-   "over_2s": 0.0014
+   "avg_ms": 63.5,
+   "over_500ms": 0.0082,
+   "over_2s": 0.0011
   },
   "sei": {
-   "avg_ms": 54.4,
+   "avg_ms": 125.4,
    "over_500ms": 0.0,
    "over_2s": 0.0
   },
   "plume-mainnet": {
-   "avg_ms": 114.1,
+   "avg_ms": 95.3,
    "over_500ms": 0.0,
    "over_2s": 0.0
   },
   "zksync": {
-   "avg_ms": 138.9,
+   "avg_ms": 149.2,
    "over_500ms": 0.0,
    "over_2s": 0.0
   },
   "okb": {
-   "avg_ms": 204.4,
+   "avg_ms": 187.4,
    "over_500ms": 0.0,
    "over_2s": 0.0
   }
  },
  "unit_slow": {
-  "polygon": 0.2259,
-  "avalanche": 0.2193,
-  "berachain": 0.2027,
-  "flr": 0.1043
+  "polygon": 0.2783,
+  "avalanche": 0.2059,
+  "berachain": 0.1343
  },
  "unit_ms": {
   "avalanche": {
-   "avg_ms": 338.7,
-   "over_500ms": 0.2193,
-   "over_2s": 0.0181
+   "avg_ms": 360.4,
+   "over_500ms": 0.2059,
+   "over_2s": 0.0235
   },
   "polygon": {
-   "avg_ms": 379.6,
-   "over_500ms": 0.2259,
-   "over_2s": 0.0291
+   "avg_ms": 455.1,
+   "over_500ms": 0.2783,
+   "over_2s": 0.0431
   },
   "mantle": {
-   "avg_ms": 158.8,
-   "over_500ms": 0.0382,
-   "over_2s": 0.0108
+   "avg_ms": 178.3,
+   "over_500ms": 0.0487,
+   "over_2s": 0.0257
   },
   "hyperevm": {
-   "avg_ms": 56.9,
-   "over_500ms": 0.0105,
-   "over_2s": 0.0012
+   "avg_ms": 59.7,
+   "over_500ms": 0.0158,
+   "over_2s": 0.0
   },
   "arbitrum": {
-   "avg_ms": 160.6,
-   "over_500ms": 0.0827,
-   "over_2s": 0.0014
+   "avg_ms": 159.9,
+   "over_500ms": 0.0786,
+   "over_2s": 0.0017
   },
   "berachain": {
-   "avg_ms": 253.9,
-   "over_500ms": 0.2027,
-   "over_2s": 0.0034
+   "avg_ms": 174.1,
+   "over_500ms": 0.1343,
+   "over_2s": 0.0
   },
   "flr": {
-   "avg_ms": 186.7,
-   "over_500ms": 0.1043,
-   "over_2s": 0.001
+   "avg_ms": 167.8,
+   "over_500ms": 0.0926,
+   "over_2s": 0.0
   },
   "celo": {
-   "avg_ms": 78.1,
-   "over_500ms": 0.0092,
+   "avg_ms": 89.0,
+   "over_500ms": 0.0162,
    "over_2s": 0.0004
   },
   "bsc": {
-   "avg_ms": 45.0,
-   "over_500ms": 0.0,
-   "over_2s": 0.0
+   "avg_ms": 46.2,
+   "over_500ms": 0.0007,
+   "over_2s": 0.0007
   },
   "ethereum": {
-   "avg_ms": 239.2,
-   "over_500ms": 0.0279,
-   "over_2s": 0.0208
+   "avg_ms": 197.0,
+   "over_500ms": 0.0257,
+   "over_2s": 0.0153
   },
   "kaia-mainnet": {
    "avg_ms": 155.6,
-   "over_500ms": 0.004,
+   "over_500ms": 0.0014,
    "over_2s": 0.0
   },
   "linea": {
-   "avg_ms": 80.8,
-   "over_500ms": 0.0306,
-   "over_2s": 0.0021
+   "avg_ms": 97.4,
+   "over_500ms": 0.0275,
+   "over_2s": 0.0046
   },
   "base": {
-   "avg_ms": 79.2,
-   "over_500ms": 0.0098,
-   "over_2s": 0.0001
+   "avg_ms": 80.3,
+   "over_500ms": 0.0128,
+   "over_2s": 0.0002
   },
   "optimism": {
-   "avg_ms": 134.3,
-   "over_500ms": 0.0447,
-   "over_2s": 0.0033
+   "avg_ms": 157.0,
+   "over_500ms": 0.05,
+   "over_2s": 0.0082
   }
  },
  "actions": [
-  "本番に出た単位の列が遅い：polygon 23%（3 回続けて）・avalanche 22%（3 回続けて）・berachain 20%（3 回続けて）・flr 10%（1 回続けて）",
+  "公開ノード pub_polygon_6 を 24 時間外す（失敗が続いた）",
+  "本番に出た単位の列が遅い：polygon 28%（4 回続けて）・avalanche 21%（4 回続けて）・berachain 13%（4 回続けて）",
   "鍵が止められている提供元 14（オーナーの確認が要る）",
   "無料枠の使い切り・支払い待ちの提供元 31（drpc・infura）"
  ],
@@ -419,7 +427,7 @@
   "infura_unichain",
   "infura_zksync"
  ],
- "excluded_nodes": 13,
+ "excluded_nodes": 14,
  "slowed": [
   "alchemy",
   "alchemy_base",
@@ -431,7 +439,6 @@
   "pub_arb-nova_3",
   "pub_arbitrum_0",
   "pub_arbitrum_2",
-  "pub_arbitrum_3",
   "pub_arbitrum_5",
   "pub_arbitrum_6",
   "pub_arbitrum_7",
@@ -458,9 +465,10 @@
   "pub_bittensor-evm-mainnet_0",
   "pub_boba_1",
   "pub_bsc_1",
-  "pub_bsc_2",
   "pub_btt_1",
-  "pub_celo_3"
+  "pub_celo_3",
+  "pub_celo_4",
+  "pub_chiliz_3"
  ],
  "history": [
   {
@@ -7729,6 +7737,117 @@
     "avalanche": 0.2193,
     "berachain": 0.2027,
     "flr": 0.1043
+   }
+  },
+  {
+   "t": 1798092471,
+   "calls": 205767,
+   "waits": 86234,
+   "denied": 115,
+   "over_2s": 2481,
+   "clogged": [
+    "paper:polygon",
+    "research:base",
+    "research:hyperevm",
+    "research:polygon",
+    "research:avalanche",
+    "paper:okb",
+    "research:frax",
+    "paper:avalanche",
+    "paper:arbitrum",
+    "research:ethereum",
+    "paper:optimism",
+    "research:flr",
+    "research:robinhood",
+    "research:optimism",
+    "research:etlk",
+    "research:arbitrum",
+    "research:story",
+    "research:bsc",
+    "research:fraxtal",
+    "research:berachain",
+    "research:opbnb",
+    "research:taiko",
+    "paper:zkcro",
+    "paper:frax",
+    "paper:unichain",
+    "research:arbitrum-nova",
+    "paper:arc",
+    "research:imx",
+    "paper:ink",
+    "paper:plume-mainnet"
+   ],
+   "live_ms": {
+    "optimism": {
+     "avg_ms": 23.8,
+     "over_500ms": 0.0005,
+     "over_2s": 0.0
+    },
+    "base": {
+     "avg_ms": 28.7,
+     "over_500ms": 0.0003,
+     "over_2s": 0.0
+    },
+    "avalanche": {
+     "avg_ms": 28.0,
+     "over_500ms": 0.0007,
+     "over_2s": 0.0
+    },
+    "ink": {
+     "avg_ms": 62.8,
+     "over_500ms": 0.0002,
+     "over_2s": 0.0
+    },
+    "bsc": {
+     "avg_ms": 26.3,
+     "over_500ms": 0.0007,
+     "over_2s": 0.0
+    },
+    "ethereum": {
+     "avg_ms": 31.8,
+     "over_500ms": 0.0011,
+     "over_2s": 0.0003
+    },
+    "arbitrum": {
+     "avg_ms": 77.3,
+     "over_500ms": 0.0124,
+     "over_2s": 0.0016
+    },
+    "scroll": {
+     "avg_ms": 26.2,
+     "over_500ms": 0.0015,
+     "over_2s": 0.0
+    },
+    "polygon": {
+     "avg_ms": 63.5,
+     "over_500ms": 0.0082,
+     "over_2s": 0.0011
+    },
+    "sei": {
+     "avg_ms": 125.4,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    },
+    "plume-mainnet": {
+     "avg_ms": 95.3,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    },
+    "zksync": {
+     "avg_ms": 149.2,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    },
+    "okb": {
+     "avg_ms": 187.4,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {
+    "polygon": 0.2783,
+    "avalanche": 0.2059,
+    "berachain": 0.1343
    }
   }
  ]

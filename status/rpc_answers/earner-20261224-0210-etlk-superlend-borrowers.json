@@ -3,7 +3,7 @@
  "chain": "etlk",
  "by": "earner",
  "asked": "Etherlink の Superlend（Aave v3 型、USDT の借入年利 97%・借金 34,602、担保 WXTZ）の借り手と清算。利息で割れる日を計算し、台帳にある清算 2 件の残りを見る",
- "answered_at": "2026-12-24 13:54:03 JST",
+ "answered_at": "2026-12-24 15:00:46 JST",
  "lane": "research",
  "calls": [
   {
@@ -9906,11 +9906,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3846564",
+   "chunks": 142,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x3868844",
    "max_calls": 300
   },
   {
@@ -9928,11 +9931,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x37fd184",
+   "chunks": 142,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x381f464",
    "max_calls": 300
   },
   {
@@ -9950,11 +9956,95 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x37b3da4",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
+   "result_so_far": [
+    {
+     "address": "0x3bd16d195786fb2f509f2e2d7f69920262ef114d",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x0000000000000000000000009c12e2863b83f0dcd65950e29e49e92e0eaa0666"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000000285600000000000000000000000000000000000000000000000000000000000029ca0000000000000000000000007d35466e2d92b9e9133e688188b91322e396517c0000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x37c00b8",
+     "transactionHash": "0x0a927841e7285379d0294c41ad908ceaef30d8b7bf7481c4c6c5f30faed77fa0",
+     "transactionIndex": "0x4",
+     "blockHash": "0x2595adf57fc163881b7c8c5ea5c93fedf6c92b2f4191e2cf88650d5cf2b78bb4",
+     "logIndex": "0xe",
+     "removed": false
+    },
+    {
+     "address": "0x3bd16d195786fb2f509f2e2d7f69920262ef114d",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x000000000000000000000000dd4ef60dbd3b6ff131dfcb7469600165a83b5a0c"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000000011d5000000000000000000000000000000000000000000000000000000000000127a0000000000000000000000007d35466e2d92b9e9133e688188b91322e396517c0000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x37c00b8",
+     "transactionHash": "0x0a927841e7285379d0294c41ad908ceaef30d8b7bf7481c4c6c5f30faed77fa0",
+     "transactionIndex": "0x4",
+     "blockHash": "0x2595adf57fc163881b7c8c5ea5c93fedf6c92b2f4191e2cf88650d5cf2b78bb4",
+     "logIndex": "0x1e",
+     "removed": false
+    },
+    {
+     "address": "0x3bd16d195786fb2f509f2e2d7f69920262ef114d",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x000000000000000000000000ecc6f51bc3d61fc6d5a9f531259c116986008048"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000000fc400000000000000000000000000000000000000000000000000000000000010550000000000000000000000007d35466e2d92b9e9133e688188b91322e396517c0000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x37c00b8",
+     "transactionHash": "0x0a927841e7285379d0294c41ad908ceaef30d8b7bf7481c4c6c5f30faed77fa0",
+     "transactionIndex": "0x4",
+     "blockHash": "0x2595adf57fc163881b7c8c5ea5c93fedf6c92b2f4191e2cf88650d5cf2b78bb4",
+     "logIndex": "0x2d",
+     "removed": false
+    },
+    {
+     "address": "0x3bd16d195786fb2f509f2e2d7f69920262ef114d",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x00000000000000000000000088dd10a5bcecba71f2493cb261b181f57943040d"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000000285500000000000000000000000000000000000000000000000000000000000029c90000000000000000000000007d35466e2d92b9e9133e688188b91322e396517c0000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x37cc26e",
+     "transactionHash": "0xe00cd0838d469a74da361f5704c91da8f6a3c3943e91ecd69f1304d7dbaef1ea",
+     "transactionIndex": "0x6",
+     "blockHash": "0x95f39c0d0b4d8a1e62b85e1958978bf465b47df4dbc97fbf5e6b6ef8db4b2ef5",
+     "logIndex": "0x28",
+     "removed": false
+    },
+    {
+     "address": "0x3bd16d195786fb2f509f2e2d7f69920262ef114d",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x000000000000000000000000796ea11fa2dd751ed01b53c372ffdb4aaa8f00f9",
+      "0x0000000000000000000000002b6343feea1502f4f7a6e9c807f1893ce6bcc15e"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000003f052000000000000000000000000000000000000000000000000000000000004149e000000000000000000000000a69f88a804447f5630e1bf51ad0ac7654c7a16930000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x37cc2cf",
+     "transactionHash": "0xdc6fa515bd952d38502d98ad00e304e193a83064322d655baac1ac30493f1f58",
+     "transactionIndex": "0x1",
+     "blockHash": "0x1175f287139a4d0c3e764fea86991fc2c5b071e0c8e9e5172357132245815290",
+     "logIndex": "0xe",
+     "removed": false
+    }
+   ],
+   "chunks": 139,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x37d54cc",
    "max_calls": 300
   },
   {
@@ -9972,10 +10062,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x376a9c4",
    "max_calls": 300
   },
@@ -9994,10 +10087,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x37215e4",
    "max_calls": 300
   },
@@ -10016,10 +10112,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x36d8204",
    "max_calls": 300
   },
@@ -10038,10 +10137,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x368ee24",
    "max_calls": 300
   },
@@ -10060,10 +10162,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x3645a44",
    "max_calls": 300
   },
@@ -10082,10 +10187,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x35fc664",
    "max_calls": 300
   },
@@ -10104,10 +10212,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x35b3284",
    "max_calls": 300
   },
@@ -10648,7 +10759,10 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [
     {
      "address": "0x3bd16d195786fb2f509f2e2d7f69920262ef114d",
@@ -10667,7 +10781,7 @@
      "removed": false
     }
    ],
-   "chunks": 158,
+   "chunks": 159,
    "chunk_blocks": 1000,
    "failed_from_block": "0x34b4464",
    "max_calls": 300
@@ -10687,7 +10801,10 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [
     {
      "address": "0x3bd16d195786fb2f509f2e2d7f69920262ef114d",
@@ -10706,7 +10823,7 @@
      "removed": false
     }
    ],
-   "chunks": 172,
+   "chunks": 173,
    "chunk_blocks": 1000,
    "failed_from_block": "0x346e734",
    "max_calls": 300
@@ -10726,9 +10843,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 78,
+   "chunks": 79,
    "chunk_blocks": 1000,
    "failed_from_block": "0x340e424",
    "max_calls": 300
@@ -10748,7 +10868,10 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [
     {
      "address": "0x3bd16d195786fb2f509f2e2d7f69920262ef114d",
@@ -10975,7 +11098,7 @@
      "removed": false
     }
    ],
-   "chunks": 86,
+   "chunks": 87,
    "chunk_blocks": 1000,
    "failed_from_block": "0x33c736c",
    "max_calls": 300
@@ -10995,9 +11118,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 90,
+   "chunks": 91,
    "chunk_blocks": 1000,
    "failed_from_block": "0x337ef2c",
    "max_calls": 300
@@ -11017,9 +11143,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 67,
+   "chunks": 68,
    "chunk_blocks": 1000,
    "failed_from_block": "0x3330174",
    "max_calls": 300
@@ -11039,10 +11168,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x32d6bc4",
    "max_calls": 300
   },
@@ -11061,10 +11193,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x328d7e4",
    "max_calls": 300
   },
@@ -11083,10 +11218,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x3244404",
    "max_calls": 300
   },
@@ -11105,10 +11243,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x31fb024",
    "max_calls": 300
   },
@@ -11127,10 +11268,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x31b1c44",
    "max_calls": 300
   },
@@ -11149,10 +11293,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x3168864",
    "max_calls": 300
   },
@@ -11171,10 +11318,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x311f484",
    "max_calls": 300
   },
@@ -11193,10 +11343,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x30d60a4",
    "max_calls": 300
   },
@@ -11215,10 +11368,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x308ccc4",
    "max_calls": 300
   },
@@ -11237,10 +11393,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x30438e4",
    "max_calls": 300
   },
@@ -11259,10 +11418,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x2ffa504",
    "max_calls": 300
   },
@@ -11281,10 +11443,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x2fb1124",
    "max_calls": 300
   },
@@ -11303,10 +11468,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x2f67d44",
    "max_calls": 300
   },
@@ -11325,10 +11493,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x2f1e964",
    "max_calls": 300
   },
@@ -11347,13 +11518,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Error:\n  Cannot request logs over more than 500 blocks\n"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 1000,
    "failed_from_block": "0x2ed5584",
    "max_calls": 300
   }
- ],
- "incomplete": 31
+ ]
 }
