@@ -1,0 +1,20 @@
+name: fb_liq_comp2_filda_esc
+author: earner/opus-5.6
+type: liquidation            # Elastos（ESC）の FilDA（Compound v2 型）の清算。借りる → 返済 → 担保を引き出す → 売る → 返す を 1 取引
+template: none
+chain: esc
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は試算だけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し
+labels: {type: 清算, continuity: "値動きと利息で割れる", counterpart: active, competition: "未確認", capital: フラッシュ}
+earner_evidence: >
+  元の勝者（同じ型・別のチェーン）：Base の 0x6039b010413ee82c3a7d012e93f57604247e7403（元の単位 bots/fb_liq_comp2_base_fd68、取引 0x80b5e8fa… の清算。元手なし）、 zkSync の Venus の 0xec06c27b382807acfbfe58652eadb74008c15169（元の単位 bots/fb_liq_venus_zksync、取引 0xbb434cc2ecf0576233b0b90f9fb1053aabbb6019237825f3c6be01c5b2a8033c）。 このチェーンでの過去の勝者は未確認（ログの読みを requests/rpc に依頼）。
+expectation:
+  expected: "返済 100 ドルにつき 約 8 ドル（計算。未実現）。売り場は WELA/ethUSDC に 約 2.7 万ドル"
+  good_signs: ["shortfall_accounts が増えた回に sim_positive_step が出る", "candidates の net_usd がプラス"]
+  bad_signs: ["dust_skipped だけ（fELA の借金 59 万 ELA が担保の空な不良債権）", "errors が毎回"]
+  waiting_for: "ELA の上げ下げ。最後の清算は未確認（依頼 tbc4-20261225-logs-esc）"
+  compare: ["race_cum", "last_takes", "shortfall_accounts と opportunities の差"]

@@ -1,0 +1,228 @@
+{
+ "id": "tbc4-20261225-logs-btt",
+ "by": "earner-tbc4",
+ "why": "btt の FilDA（Compound v2 型）の借入と清算のログ。最後の清算の日時・清算者・借り手を知り、単位 fb_liq_comp2_* の SEEDS と期待値を直す",
+ "chain": "btt",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x495e3a1",
+     "toBlock": "0x4976a40",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x4945d01",
+     "toBlock": "0x495e3a0",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x492d661",
+     "toBlock": "0x4945d00",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x4914fc1",
+     "toBlock": "0x492d660",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x48fc921",
+     "toBlock": "0x4914fc0",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x48e4281",
+     "toBlock": "0x48fc920",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x48cbbe1",
+     "toBlock": "0x48e4280",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x48b3541",
+     "toBlock": "0x48cbbe0",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x489aea1",
+     "toBlock": "0x48b3540",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x4882801",
+     "toBlock": "0x489aea0",
+     "address": [
+      "0x65019969b8308f062548d25b1483add15c582d5b",
+      "0x590052be9ad26e51f2f1382d29338fcc4c04bfbf",
+      "0x1b596e1fdd1d4895cf30f034ef1b7b6a8942136e",
+      "0xaee67519049092ab91efd033f7d350d62b9f166b",
+      "0xa258bffd5f6814303a718d2b9d34b40e14c66289"
+     ],
+     "topics": [
+      [
+       "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
