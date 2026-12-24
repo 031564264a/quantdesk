@@ -17,7 +17,7 @@ earner_evidence: >
 simulates: >
   contract/MocArb.sol の take() を、契約の作成の eth_call で各ブロックの終わりの状態に通す。利益は全部 rBTC で数え、ガス代（測ったガス + 6 万）を引く。
 unverified: >
-  12-05 のような大きい窓が月に何回あるか（依頼 scout-20261224-0803-moc-gap-normal・-crash の答え待ち）。本番で送れるか（閉じ込めの確認の方法が Rootstock に無い）。
+  大きい窓の本当の回数（back が数える。確かめたのは 60 日に 4 回：10-31・11-13・12-05 に 2 回）。次のブロックで勝者と重なったときの負け。本番で送れるか（閉じ込めの確認の方法が Rootstock に無い）。
 expectation:
   expected: "ふだんは差が 0 以下か、ガスに負ける。値動きの大きい日に 1 件 1〜200 ドルの窓"
   good_signs: ["race_cum の won_race が増える", "episodes に 2 ブロック以上続く窓が出る"]

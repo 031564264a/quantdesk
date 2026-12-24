@@ -7,7 +7,7 @@
   契約 0xf4497fb8a85ba70d4dec567d889ab44c2a2ec99e … 0x6370f1bbe46dbad29baa14a00fed79f89f78b1ac0839dbb81301f75540e2ccc5（12-19、2 件で約 1.7 ドル）
   関数：MoC 0xf773b590af754d597770937fa8ea7abdf2668370 の mintDocVendors(uint256,address)・redeemFreeDocVendors(uint256,address)。
 やること（30 秒ごと。Rootstock のブロックは約 25〜30 秒）：
-  1. 前の回の続きから 1 ブロックずつ、契約の BTC の値段と 4 つのプールの値段を 1 回の読み取りで読み、手数料の後の差を式で出す。
+  1. 前の回の続きから 1 ブロックずつ、契約の BTC の値段と 6 つのプールの値段を 1 回の読み取りで読み、手数料の後の差を式で出す。
   2. 差があるブロックだけ、contract/MocArb.sol をそのまま「契約の作成の eth_call」で動かして、残る rBTC とガスを測る（デプロイしない）。
      式だけで決めない：プールの片側が空だと、式は黒字でも通らない（12-05 05:49 JST から後）。
   3. 速さ：こちらが最新のブロック b で見た機会が、b+1 の終わりにもまだ残っていれば won_race（b を見て出せば b+1 で取れた）、
@@ -38,7 +38,12 @@ USDT0 = "0x779ded0c9e1022225f8e0630b35a9b54be713736"
 MOCT = "0x9ac7fe28967b30e3a4e6e03286d715b42b453d10"       # MOC のトークン
 # 途中のトークン → (WRBTC とのプール, DOC とのプール, 途中のトークンの桁)。並びはどれも WRBTC < 途中 < DOC（token0 → token1）。手数料は全部 0.3%
 ROUTES = {"usdt0": ("0xaef6fabf3b0c9e5f9d6d5170afc703a633479bbd", "0x92f29ba3ef9f2ee02d4b3d0efa25f16972963bfa", USDT0, 6),
-          "moc": ("0xbe092d38045ef7f9cdc5014278a4239e896bf5ca", "0x7cea64466aedf4d3471b13306c9cad457073713b", MOCT, 18)}
+          "moc": ("0xbe092d38045ef7f9cdc5014278a4239e896bf5ca", "0x7cea64466aedf4d3471b13306c9cad457073713b", MOCT, 18),
+          # 12-24 09:25：もう 1 つの工場（0x46b3fdf7b5cde91ac049936bf0bdb12c5d22202e）の同じ組。勝者 0x4412c7c8 が使っていた（証拠：0xd62b3fc2c2d4fa3b3f60c893671512c98badf002d44e65825b3a09e3afaf7ca5）
+          "us": ("0xaef6fabf3b0c9e5f9d6d5170afc703a633479bbd", "0x2d934b965dacbc92e50e806699ecf54d3eb5132c", USDT0, 6),
+          "su": ("0x6d778c369cb386d50f4ee676c5c264374c52fd71", "0x92f29ba3ef9f2ee02d4b3d0efa25f16972963bfa", USDT0, 6),
+          "ss": ("0x6d778c369cb386d50f4ee676c5c264374c52fd71", "0x2d934b965dacbc92e50e806699ecf54d3eb5132c", USDT0, 6)}
+MAX_WAYS = 6               # 1 ブロックで本物の契約に通す道の数（差の大きい順）
 POOL_FEE, MOC_FEE = 0.003, 0.0015
 CALLER = "0x00000000000000000000000000000000000fb0e1"      # 仮の口座（eth_call の from に使うだけ）
 
@@ -130,14 +135,31 @@ def probe(tries, b):
     return [(p, g, "ok" if p else "sim_negative" if e == SEL_NEP else REASON.get(e, "sim_revert_other")) for p, g, e in out]
 
 
+def disjoint_best(found):
+    """同じプールを 2 回使わない道の組のうち、合計がいちばん大きいもの。プールが別なら、続けて出しても互いの値段を動かさない（定価は同じブロックの中で変わらない）。"""
+    top = []
+
+    def go(i, used, picked):
+        nonlocal top
+        if sum(x["net"] for x in picked) > sum(x["net"] for x in top):
+            top = list(picked)
+        for j in range(i, len(found)):
+            pools = set(ROUTES[found[j]["way"][1]][:2])
+            if not pools & used:
+                go(j + 1, used | pools, picked + [found[j]])
+    go(0, set(), [])
+    return sorted(top, key=lambda x: -x["net"])
+
+
 def evaluate(b, s, gas_price, res):
-    """ブロック b のいちばん良い取り方。無ければ None。"""
+    """ブロック b のいちばん良い取り方。プールが重ならない道は両方取る（net・gross・gas は合計、way・amount はいちばん大きい道）。無ければ None。"""
     ways = [k for k, v in sorted(edges(s).items(), key=lambda kv: -kv[1]) if v > MIN_EDGE]
-    best = None
-    for way in ways[:2]:
+    top, found = None, []
+    for way in ways[:MAX_WAYS]:
+        best = None
         for sizes in (COARSE, None):
             if sizes is None:
-                if not best or best["way"] != way:
+                if not best:
                     break
                 sizes = [int(best["amount"] * f) for f in FINE]
             tries = [(way[0], way[1], x) for x in sizes]
@@ -150,7 +172,14 @@ def evaluate(b, s, gas_price, res):
                 net = p - int(gas * gas_price * GAS_BID)
                 if best is None or net > best["net"]:
                     best = {"way": way, "amount": x, "net": net, "gross": p, "gas": gas}
-    return best
+        if best and (top is None or best["net"] > top["net"]):
+            top = best
+        if best and best["net"] > 0:
+            found.append(best)
+    if not found:
+        return top
+    parts = disjoint_best(found)
+    return {**parts[0], **{k: sum(x[k] for x in parts) for k in ("net", "gross", "gas")}, "parts": parts}
 
 
 def usd(wei, s):
@@ -161,7 +190,7 @@ def close_race(ep, s, b):
     """消えた機会の判定。見た時の状態と比べ、だれかが取引で動かしたか、値段だけが動いたか。"""
     if ep.get("seen") is None:
         return "unknown"
-    if b != ep["seen"] + 1:
+    if b != ep["seen"] + 1 or len(s["sq"]) != len(ep["sq"]):      # 見るプールを足した時の前の記録とは比べない
         return "unknown"
     return "lost_race" if s["sq"] != ep["sq"] or s["doc"] != ep["doc"] else "unknown"
 
@@ -198,7 +227,9 @@ def track(state, res, b, s, best, is_head):
 
 def look_back(state, res, head):
     """最新から過去へ BACK_STRIDE ブロックおきに読み、ガスに勝った窓を数える。続きは state に残す。"""
-    bk = state.setdefault("back", {"next": head - 1, "floor": head - BACK_BLOCKS, "read": 0, "wins": [], "win_blocks": 0})
+    if (state.get("back") or {}).get("routes", len(ROUTES)) != len(ROUTES) or "routes" not in (state.get("back") or {"routes": 0}):
+        state.pop("back")                                    # 道を足したら、過去も新しい道で最初から数え直す
+    bk = state.setdefault("back", {"routes": len(ROUTES), "next": head - 1, "floor": head - BACK_BLOCKS, "read": 0, "wins": [], "win_blocks": 0})
     t0, gas_price = time.time(), None
     for _ in range(BACK_N):
         b = bk["next"]
@@ -263,6 +294,8 @@ def step(state: dict) -> dict:
                 if best:
                     res["latest"].update(way=("redeem-" if best["way"][0] else "mint-") + best["way"][1], amount=best["amount"] / 1e18,
                                          gross_usd=round(usd(best["gross"], s), 4), net_usd=round(usd(best["net"], s), 4), gas=best["gas"])
+                    if len(best.get("parts") or []) > 1:
+                        res["latest"]["parts"] = [[("redeem-" if x["way"][0] else "mint-") + x["way"][1], x["amount"] / 1e18, round(usd(x["net"], s), 4)] for x in best["parts"]]
                     if best["net"] > 0:
                         res["sim_positive_step"] += 1
         if time.time() - t0 < BACK_SEC:                      # 今のブロックを読み終えて、時間が余った時だけ

@@ -46,6 +46,11 @@ def sq(price):
     return int(math.sqrt(price) * 2 ** 96)
 
 
+def flat_sq():
+    """差の無い市場。ROUTES の順に、WRBTC と途中・途中と DOC のプール。"""
+    return [x for r in u.ROUTES.values() for x in ((sq(48000e-12), sq(1e12)) if r[2] == u.USDT0 else (sq(1000), sq(48)))]
+
+
 # ---------- ネットワークなし ----------
 
 def test_gate_and_manifest():
@@ -59,12 +64,30 @@ def test_gate_and_manifest():
 
 
 def test_edges():
-    s = {"price": 48000 * E18, "doc": 0, "sq": [sq(48000e-12), sq(1e12), sq(1000), sq(48)]}
+    s = {"price": 48000 * E18, "doc": 0, "sq": flat_sq()}
     e = u.edges(s)
-    assert all(v == pytest.approx(0.997 ** 2 * 0.9985 - 1, abs=1e-6) for v in e.values()) and len(e) == 4
+    assert all(v == pytest.approx(0.997 ** 2 * 0.9985 - 1, abs=1e-6) for v in e.values()) and len(e) == 2 * len(u.ROUTES) == 10
     s["sq"][1] = sq(0.95e12)                                 # DOC が 1.05 ドル：作って売る側だけがプラス
     e = u.edges(s)
     assert e[(False, "usdt0")] == pytest.approx(1 / 0.95 * 0.997 ** 2 * 0.9985 - 1, abs=1e-6) and e[(True, "usdt0")] < 0
+
+
+def test_disjoint_routes_are_summed():
+    """同じプールを使う道は大きい方だけ、別のプールの道は両方。組み合わせで合計が大きい方を選ぶ。"""
+    f = lambda n, net: {"way": (False, n), "net": net, "gross": net, "gas": 1, "amount": 1}  # noqa: E731
+    pick = lambda *x: [y["way"][1] for y in u.disjoint_best(list(x))]  # noqa: E731
+    assert pick(f("usdt0", 640), f("us", 623), f("su", 468), f("ss", 463)) == ["usdt0", "ss"]
+    assert pick(f("usdt0", 640), f("us", 623), f("su", 500), f("ss", 463)) == ["us", "su"]
+    assert pick(f("usdt0", 5), f("moc", 9)) == ["moc", "usdt0"] and pick(f("us", 3), f("ss", 4)) == ["ss"]
+
+
+def test_back_restarts_when_routes_change(monkeypatch):
+    monkeypatch.setattr(u, "read_block", lambda b: {"price": 48000 * E18, "doc": 0, "sq": flat_sq()})
+    st = {"back": {"next": 10, "floor": 5, "read": 277, "wins": [], "win_blocks": 0}}
+    u.look_back(st, {"fail_kind": {}}, 1001)
+    assert st["back"]["read"] == u.BACK_N and st["back"]["routes"] == 5
+    u.look_back(st, {"fail_kind": {}}, 1002)
+    assert st["back"]["read"] == 2 * u.BACK_N                # 同じ道の間は続きから
 
 
 def run_track(rows):
@@ -98,7 +121,7 @@ def test_step_when_rpc_is_down(monkeypatch):
 
 def test_look_back_counts_windows(monkeypatch):
     """過去へさかのぼり、近いブロックの黒字は 1 つの窓にまとめる。自分の成績には入れない。床で止まる。"""
-    flat = {"price": 48000 * E18, "doc": 0, "sq": [sq(48000e-12), sq(1e12), sq(1000), sq(48)]}
+    flat = {"price": 48000 * E18, "doc": 0, "sq": flat_sq()}
     gap = dict(flat, sq=[flat["sq"][0], sq(0.95e12), *flat["sq"][2:]])
     good = {988, 991, 994, 970}
     monkeypatch.setattr(u, "read_block", lambda b: gap if b in good else flat)
@@ -118,7 +141,7 @@ def test_look_back_counts_windows(monkeypatch):
 
 def test_look_back_failure_does_not_stop_the_watch(monkeypatch):
     """古いブロックが読めなくても、今のブロックの見張りは errors 0 で続き、3 回続けば 1 つ先へ進む。"""
-    flat = {"price": 48000 * E18, "doc": 0, "sq": [sq(48000e-12), sq(1e12), sq(1000), sq(48)]}
+    flat = {"price": 48000 * E18, "doc": 0, "sq": flat_sq()}
     head = [5000]
 
     def read(b):
@@ -150,7 +173,7 @@ class Env:
         self.arb = solc_json(UNITDIR / "contract" / "MocArb.sol")
         self.admin, self.other = _rpc(url, "eth_accounts", [])[:2]
         m = solc_json(UNITDIR / "contract" / "Mocks.sol")
-        pools = [p for r in u.ROUTES.values() for p in r[:2]]
+        pools = sorted({p for r in u.ROUTES.values() for p in r[:2]})
         for name, at in (("MToken", [W, DOC, u.USDT0, u.MOCT]), ("MPool", pools), ("MMoc", [u.MOC, u.STATE]), ("MMulti", [u.MULTICALL])):
             for a in at:
                 _rpc(url, "anvil_setCode", [a, "0x" + m[name]["bin-runtime"]])
@@ -174,13 +197,14 @@ class Env:
     def bal(self, tok, who):
         return int(_rpc(self.url, "eth_call", [{"to": tok, "data": "0x" + (u.sel("balanceOf(address)") + encode(["address"], [who])).hex()}, "latest"]), 16)
 
-    def market(self, doc_usd, usdt0=20_000):
-        """BTC 48,000 ドル、DOC が doc_usd ドルの市場。DOC を売る側のプールの USDT0 は usdt0 枚。"""
+    def market(self, doc_usd, usdt0=20_000, second=1.0):
+        """BTC 48,000 ドル、DOC が doc_usd ドルの市場。DOC を売る側のプールの USDT0 は usdt0 枚。second はもう 1 つの工場の DOC の値段。"""
         for a in (u.MOC, u.STATE):
             self.tx(a, "init(address,uint256)", ["address", "uint256"], [DOC, 48000 * E18])
-        prices = {"usdt0": (48000e-12, 1e12 / doc_usd), "moc": (1000, 48)}
+        prices = {"usdt0": (48000e-12, 1e12 / doc_usd), "moc": (1000, 48), "ss": (48000e-12, 1e12 / second)}
         deep = {W: 5 * E18, DOC: 90_000 * E18, u.USDT0: 36_000 * 10 ** 6, u.MOCT: 5_000 * E18}
-        for n, (pw, pd, mid, _) in u.ROUTES.items():
+        for n in prices:
+            pw, pd, mid, _ = u.ROUTES[n]
             for p, a, b, x in ((pw, W, mid, prices[n][0]), (pd, mid, DOC, prices[n][1])):
                 self.tx(p, "init(address,address,uint160)", ["address", "address", "uint160"], [a, b, sq(x)])
                 for t in (a, b):
@@ -245,6 +269,22 @@ def test_probe_equals_real_tx(env, monkeypatch, doc_usd, redeem):
     assert env.take(redeem, amt, got)["status"] == "0x1"
     assert env.bal(W, env.admin) - before == got
     assert [env.bal(t, env.bot) for t in (W, DOC, u.USDT0, u.MOCT)] == [0] * 4 and int(_rpc(env.url, "eth_getBalance", [env.bot, "latest"]), 16) == 0
+
+
+@need_evm
+def test_two_disjoint_takes_equal_the_sum(env, monkeypatch):
+    """2 つの工場の両方に差があるとき、別々の 2 組を続けて取ると、owner に入る額は試算の合計と 1 wei も違わない。"""
+    env.market(1.05, second=1.04)
+    monkeypatch.setattr(u, "RELAY", env.url)
+    b = int(_rpc(env.url, "eth_blockNumber", []), 16)
+    best = u.evaluate(b, u.read_block(b), 0, {"probes": 0, "fail_kind": {}})
+    assert len(best["parts"]) == 2 and best["gross"] == sum(x["gross"] for x in best["parts"])
+    used = [p for x in best["parts"] for p in u.ROUTES[x["way"][1]][:2]]
+    assert len(set(used)) == 4
+    before = env.bal(W, env.admin)
+    for x in best["parts"]:
+        assert env.take(x["way"][0], x["amount"], x["gross"], name=x["way"][1])["status"] == "0x1"
+    assert env.bal(W, env.admin) - before == best["gross"]
 
 
 @need_evm
