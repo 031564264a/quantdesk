@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-25 04:26:48 JST",
+ "answered_at": "2026-12-25 05:06:05 JST",
  "lane": "research",
  "calls": [
   {
@@ -4249,12 +4249,9 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 400,
-   "failed_from_block": "0x2bf0700",
-   "max_calls": 30
+   "result": [],
+   "chunks": 15,
+   "chunk_blocks": 400
   },
   {
    "method": "eth_getLogs",
@@ -6265,11 +6262,14 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 46700850, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 12,
    "chunk_blocks": 400,
-   "failed_from_block": "0x2c891f8",
+   "failed_from_block": "0x2c89838",
    "max_calls": 30
   },
   {
@@ -7047,7 +7047,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 107943.2
   },
   {
    "method": "eth_getLogs",
@@ -7691,7 +7692,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 46192.5
   },
   {
    "method": "eth_getLogs",
@@ -7899,7 +7901,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 99664.3
   },
   {
    "method": "eth_getLogs",
@@ -7914,7 +7917,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 118085.0
   },
   {
    "method": "eth_getLogs",
@@ -7929,12 +7936,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 400,
-   "failed_from_block": "0x2d05258",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -8093,7 +8095,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 11,
    "chunk_blocks": 400,
@@ -8113,7 +8115,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 68263.6
   },
   {
    "method": "eth_getLogs",
@@ -8128,7 +8134,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 47269000, earliest available 61000000"
+   },
+   "ms": 34932.8
   },
   {
    "method": "eth_getLogs",
@@ -8188,7 +8198,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 78246.2
   },
   {
    "method": "eth_getLogs",
@@ -8203,7 +8214,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 91624.4
   },
   {
    "method": "eth_getLogs",
@@ -8218,7 +8230,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 56312.9
   },
   {
    "method": "eth_getLogs",
@@ -44281,6 +44294,5 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 2425,
- "busy": 3
+ "incomplete": 2417
 }

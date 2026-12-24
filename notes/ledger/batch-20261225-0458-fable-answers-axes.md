@@ -34,7 +34,7 @@
 - 仮説：V3 型のルーター・NPM は「使い残しをだれでも受け取れる」作り。静かなチェーンでは取る人が居らず、残っているかもしれない。notes に sweepToken・unwrapWETH9・refundETH の字は 0 件だった。
 - 測定：道具 tools/scout_batch_router_leftover.py（Multicall3 でチェーンごとに 1 呼び出し）。live/ai_live.py の CASH にある 30 チェーンで、ルーター・NPM 19 番地（Uniswap・Pancake・Aerodrome・QuickSwap・Camelot。番地は覚えで並べ、factory()／deployer() が答えたものだけを数えた）× CASH の通貨＋native の残高。
 - 結果：読めた 29 チェーン（xdc は Multicall3 が空で未確認）のうち、番地があったのは 11 チェーン・44 個。**CASH の通貨と native の残高は 44 個とも 0。** 読みが正しいことは、同じ道具で Uniswap の USDC/WETH プール（0x88e6A0c2…）の残高（USDC 921 万・WETH 3.1 万）が出ることで確かめた。
-- 結論：まねない（残りが無い。取られた後か、そもそも残らないかは見ていない）。UniversalRouter の 5 番地は factory() を持たないので「ある」に数えられていない＝**未確認**。CASH に無い通貨は見ていない（残っていても換金の確かめが要る）。
+- 結論：まねない（残りが無い。取られた後か、そもそも残らないかは見ていない）。UniversalRouter は factory() を持たないので、05:00 に supportsInterface で「ある」を見る形に直して読み直した：9 チェーン・12 個あり、残りは全部 0（番地のある合計は 56 個）。CASH に無い通貨は見ていない（残っていても換金の確かめが要る）。
 
 ## 6. Size Credit（Base）＝まねない（借金 0）。前の回までの結論と同じ
 - 0xC2a42968…（WETH/USDC、v1.8.4、借りの番号 1,118 個）・0xB21Bbe05…（cbBTC/USDC、110 個）の getDebtPosition を全部読んだ：futureValue（残りの借金）は全部 0、最後の期日は 2026 年 2 月。feeConfig の清算の取り分は 0%。
