@@ -1,0 +1,178 @@
+{
+ "id": "tbc6-20261225-astr-guard",
+ "chain": "astr",
+ "by": "tbc-6",
+ "asked": "Astar で、送る直前の閉じ込めの確認（eth_simulateV1・debug_traceCall・eth_createAccessList）と state override つきの eth_call、1 万ブロックのログが中継で通るか。CASH に足す通貨の symbol・decimals。公開ノードは一部が証明書のエラーで確かめられない",
+ "calls": [
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x00000000000000000000000000000000000fb0e4",
+         "to": "0xaeaaf0e2c81af264101b9129c00f4440ccf0f720",
+         "data": "0x18160ddd"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e4",
+     "to": "0xaeaaf0e2c81af264101b9129c00f4440ccf0f720",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e4",
+     "to": "0xaeaaf0e2c81af264101b9129c00f4440ccf0f720",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb1e4",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb1e4": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x90384334333f3356efdd5b20016350843b90f182",
+     "fromBlock": "0xf42400",
+     "toBlock": "0xf44b0f"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xaeaaf0e2c81af264101b9129c00f4440ccf0f720",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xaeaaf0e2c81af264101b9129c00f4440ccf0f720",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6a2d262d56735dba19dd70682b39f6be9a931d98",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6a2d262d56735dba19dd70682b39f6be9a931d98",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3795c36e7d12a8c252a20c5a7b455f7c57b60283",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3795c36e7d12a8c252a20c5a7b455f7c57b60283",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81ecac0d6be0550a00ff064a4f9dd2400585fe9c",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81ecac0d6be0550a00ff064a4f9dd2400585fe9c",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6de33698e9e9b787e09d3bd7771ef63557e148bb",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6de33698e9e9b787e09d3bd7771ef63557e148bb",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

@@ -75,3 +75,11 @@
 | 12-25 | Aave v3 型の清算 | HyperYield ＠ Hyperliquid L1 | 作らない（12-25 02:19 に公開ノードで読んだ）。2 つの市場（0xc0fd3f8e…・0x8cc02b04…）の借金は 27,296 ドルと 898 ドル。前者の 98%（26,867 ドル）が WHYPE で、担保も WHYPE 38,028 ドルと wstHYPE 2,246 ドル＝値下がりで割れない |
 | 12-25 | Silo の清算（表に無い） | Silo V3 ＠ XDC | 埋めた：fb_liq_silo3_xdc（earner-pc。3002 番 72,853 USDC。fb/2026-12-25-0248-fb_liq_silo3_xdc）。3007 番（ynRWAx 担保 6,419 USDC）・3008 番（wsrUSD 担保 4,904 USDC）は担保の売り場を読んでいない |
 | 12-25 | Silo の清算（表に無い） | Silo V3 ＠ Sonic | 作らない（今は）。工場 0xf81d90df… の 2 市場とも借金 0.06 ドル以下 |
+| 12-25 | Aave v2 型の清算 | KlayBank ＠ Klaytn | 作らない（現金 0）。Pool 0x4b6ece52d0ef60ae054f45c45d6ba4f7a0c2cc67、全資産の現金が合計 約 27 ドル。清算しても担保を引き出せない（12-24 19:20〜19:50 に読んだ。番号 6） |
+| 12-25 | Aave v2 型の清算 | IOLEND ＠ IOTA EVM | 作らない。Pool 0xb51d18e6d14bed6c3af796201a6f2dcebbe7bfee：USDT の借金 16,603 に対し USDT の現金 0。担保の wIOTA はオラクルが 0.198 ドルのまま、市場は 約 0.024 ドル（DefiLlama の預かり額から逆算した推定）＝受け取った担保が返済額に届かない。残りの資産は読めていない（explorer が 429）。IOTA EVM は中継にも無い（12-24 19:20〜19:50 に読んだ。番号 6） |
+| 12-25 | Aave v2 型の清算 | Sturdy V2 ＠ Mode | 型が違う。Aave v2 型ではなく、Fraxlend 型の組を並べたもの（DefiLlama のアダプターが読む DataProvider 0xf0382a9eca5276d7b4bbcc503e4159c046c120ec の getStrategies・getVaults）。Aave v2 型としては作れない（12-24 19:20〜19:50 に読んだ。番号 6） |
+| 12-25 | Aave v2 型の清算 | Lucky Peaches ＠ Hemi | 作らない。Pool 0xc166541101e1b68b34f82cec8cbe40c6b215919e：PEACHES 以外のオラクルの値段が 0、現金はほぼ 0（12-24 19:20〜19:50 に読んだ。番号 6） |
+| 12-25 | Aave v2 型の清算 | Lucky Peaches ＠ Hyperliquid L1 | 作らない。Pool 0x41f2235b6a620f81db6d750b8489da410f417cc0：現金 0、担保は売り場の無い PEACHES（12-24 19:20〜19:50 に読んだ。番号 6） |
+| 12-25 | Aave v2 型の清算 | Molend ＠ Mode | 作らない。Pool 0x04c3f4c9b12b1041b2fd2e481452e7c861fe1ff8：借金のある 4 資産の現金が 0。オラクルも止まっている（WETH 2,746 ドル、市場は 1,564 ドル。MODE は市場の 約 7 倍）。残る現金は MODE 約 2,016 ドルと ezETH 約 349 ドルだけ（12-24 19:20〜19:50 に読んだ。番号 6） |
+| 12-25 | Aave v2 型の清算 | Meridian Lend ＠ Taiko | 作らない（現金 0）。Pool 0x1697a950a67d9040464287b88fca6cb5fbec09ba、全資産の現金が 0（12-24 19:20〜19:50 に読んだ。番号 6） |
+| 12-25 | Aave v2 型の清算 | Meridian Lend ＠ Telos | 保留。Pool 0xd8d02083570f457f96864ceb1720e368b5c9fe51（止まっていない・全資産が凍結）、借金 約 4,150 ドル。借金の主な STLOS・WTLOS は現金 0、残る現金は USDM 1,803・USDC.e 1,087・USDC 280・USDT 217 ほか。借り手の一覧（explorer が 404、公開ノードは広いログを断る）と売り場が確かめられない（12-24 19:20〜19:50 に読んだ。番号 6） |

@@ -1,0 +1,19 @@
+name: fb_liq_starlay_astr
+author: earner/opus-5.6
+type: liquidation            # Astar の Starlay（Aave v2 型）の清算。借りる → 返済 → 担保を売る → 返す を 1 取引
+template: none
+chain: astr
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "値動きで割れた時", counterpart: active, competition: いる, capital: フラッシュ}
+earner_evidence: >
+  0x8b9cf4bb740c7f1518da2a3ba82204f26351302e が Astar の Starlay で清算。0xd7e3b9f053591574dbc7f8bddc35e6d57b6f23025982a6245a350a96b9aff680（返済 196 ドル → 担保 250 ドル、オラクルの値段）
+expectation:
+  expected: "直近 14 日 198 件のほとんどは小口。大きいもの 1 件で担保との差 約 54 ドル（オラクルの値段）。取れる割合は未測定"
+  good_signs: ["割れた口座がある回に opportunities と sim_positive_step が増える", "race_cum に won_race が出る"]
+  bad_signs: ["last_takes に lost_race だけが並ぶ", "known が増えない", "errors が毎回"]
+  compare: ["race_cum", "nearest の健全度と last_takes", "known"]

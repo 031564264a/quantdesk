@@ -1,0 +1,19 @@
+name: fb_liq_sio2_astr
+author: earner/opus-5.6
+type: liquidation            # Astar の SiO2（Aave v2 型）の清算。借りる → 返済 → 担保を売る → 返す を 1 取引
+template: none
+chain: astr
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "値動きで割れた時", counterpart: active, competition: いる, capital: フラッシュ}
+earner_evidence: >
+  0x8b9cf4bb740c7f1518da2a3ba82204f26351302e ほか 2 者が Astar の SiO2 で 14 日 117 件。0xb86911b5a5cd889b057e080147f53a276d8f96b867be0759f07e271cc28585cc（返済 39.48 → 担保 42.32 ドル）
+expectation:
+  expected: "1 件の残りは多くが 1 ASTR 前後（0.05 ドル未満）、見えた最大で 151.8 ASTR（約 0.55 ドル）"
+  good_signs: ["割れた口座がある回に opportunities と sim_positive_step が増える", "race_cum に won_race が出る"]
+  bad_signs: ["last_takes に lost_race だけが並ぶ", "known が増えない", "errors が毎回"]
+  compare: ["race_cum", "nearest の健全度と last_takes", "known"]
