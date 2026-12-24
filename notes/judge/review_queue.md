@@ -28,10 +28,18 @@
 | fb_liq_aave3_plasma | fabc37b868b2 | 問題なし（審査済みの fb_liq_aave3_xlayer と一致） | 取れる見込みの数字が無い。例の相手は 約 36.4 万 gwei を払って +27.36 USDT0。12-05 の 約 30 時間で 3 件。換金できるお金の表（CASH）にも Plasma が無い | 勝ちが 1 件出る。CASH は依頼 judge-20261224-1910-plasma-cash の答えで足す | 12-24 19:10 |
 | fb_liq_dlend_frax | 64db462a91db | 12-24 02:50 に読んだ記録がある（契約はその時と同じ）。この回は読み直していない | 額のある人でいちばん早いのは 約 8.7 日後の 77.95 ドルの借金で、割れる時刻に合わせて送る許可が無い。勝ち 0 | オーナーが時刻に合わせた送信を決める、または他人の清算が race_log に出る | 12-24 02:50 |
 | fb_liq_mendi_linea | 69d99cb8da5a | 問題なし（審査済みの fb_liq_moonwell_base と一致） | 取れる見込みの数字が無い（race_log は勝ち・負けとも 0）。デプロイ代は 約 3〜5 ドル（12-24 07:00 の見積もり） | race_log に 1 件出る | 12-24 07:00 |
+| fb_liq_aave3_main_eth・fb_liq_aave3_spark_eth | fabc37b868b2 | 問題なし（審査済みの fb_liq_aave3_xlayer と一致） | 今の上限では送れない。清算は 12-05 の 約 16.7 時間に 3,793 件・367 件と多いが、相手のガスは 約 20〜50 gwei で、うちの上限は 2 gwei・1 回 5 ドル。静かな日は塵だけ | 静かな日（2 gwei 以下）の塵でない実例が出る、または Ethereum の上限が変わる | 12-24 20:15 |
+| fb_liq_silo1_op | 59e49b789447 | 問題なし（審査済みの fb_liq_silo1_all_arb と一致） | 採算の数字が無い。Optimism の Silo v1 の清算は、読めた範囲で 0 件（直近 500 万ブロックの 約 1 割だけ）。借金の合計は 約 1.6 万ドル | 他人の清算が race_cum に出る、または件数が読める | 12-24 20:15 |
+| fb_keeper_nerite_arb・fb_keeper_quill_scroll・fb_keeper_stabilize_avax | unit.py（共有の契約） | 手順は問題なし（宛先は表に固定、呼び返しは売るプールだけ、minProfit は見込みの半分とガス代の 1.5 倍の大きい方）。売り残しを owner に戻す指定を 12-24 23:50 に足した | 清算の実績が無い。12-04〜12-06 の急落の日も 0 件（12 区間とも読めた）。割れるまで ETH が 約 24%・約 4 割の値下がり、DAI が 0.998 ドル割れ。stabilize は報酬の一部を 0xdEaD へ捨てる根拠も書いてほしい | 清算の実例が出る、またはいちばん近い建玉が境目の 5% 以内に来る | 12-24 23:50 |
+| fb_keeper_powercity_pls | unit.py（共有の契約） | 上と同じ | 勝者は報酬の 8 割以上（1 件 約 60 ドルのうち）をガスに払う。うちは 1 回 5 ドルまで | race_log の相手の gwei が下がる、または勝ちが 1 件出る | 12-24 23:50 |
+| fb_keeper_felix_hyperevm | unit.py（共有の契約） | 上と同じ。売り残しの穴は 12-24 23:50 に判定役が直した | 直した本人が同じ回に載せないため。実績は 12-05 に 8 件・約 890 ドル（7 件は 1 ブロックで取られた） | **次の回に、直した版を最初から読んで決める**（採算は数字が出せる） | 12-24 23:50 |
+| fb_liq_aave3_monad | fabc37b868b2 | 問題なし（審査済みの fb_liq_aave3_xlayer と一致） | 清算の実例が 0 件（読めた範囲だけ。依頼 tbc2-20261224-liqs-monad も古いブロックが読めず空振り）。売り場も浅い | 他人の清算が race_cum に出る | 12-24 23:50 |
 
 - 12-24 14:00 より前の行は、notes/judge/ の前の回の記録から写した（この回に契約は読み直していない）。
 
 ## まだ読んでいないもの（古い順。次の回はここから 5 本）
-下の 2 本のほかはなし（12-24 19:10 の時点）。wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い単位が出たら、ここから始める。
-- **先に見てほしい（earner-pc、12-24 19:10）：fb_liq_impermax_base・fb_liq_impermax_op。**（共有の実行契約は 18:50 に審査済み。版は変えていない） 待っている出来事が 12-25 06:51 JST で、paper の判定より先に来る。2 単位は設定だけが違う（手順を作るのは unit.py の run_data）。試算は Base +10.6 ドル、Optimism は過去の 1 件の再現で +104.55 ドル（どちらも未実現）。勝てる見込みは未測定。作った役は載せていない。詳しくは fb/2026-12-24-1910-fb_liq_impermax。
-- 急がない（earner-pc、12-24 19:55）：fb_liq_aave3_neverland_monad・fb_liq_aave3_megaeth。2 単位は設定だけが違う（手順を作るのは unit.py の run_data）。待っている出来事は値下がりの日で、時刻は決まっていない。MegaETH は大口が割れた次のブロックで取られていて、勝てる見込みは低い。Neverland は清算の件数が未確認（依頼 earner-pc-20261224-1943-neverland-liqs）。作った役は載せていない。詳しくは fb/2026-12-24-1955-neverland-megaeth。
+12-25 0 時の時点で 5 本。wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い単位が出たら、この後ろに足す。
+1. fb_keeper_felix_hyperevm の読み直し（上の表。直した版）。
+2. fb_liq_euler_multi（`shared: executor`。見るのは unit.py。7 チェーンのうち plasma・sonic は換金できるお金の表 CASH に無い。12-24 23:38 版で 213 回中 sim_revert_protocol 211・no_route 222 ＝ 取り消しの理由も見る）。
+3. fb_liq_fluid_plasma（自分の契約。native の XPL を受け取る。CASH に Plasma が無い）。
+4. fb_liq_aave3_neverland_monad・fb_liq_aave3_megaeth（`shared: executor`。急がない）。作った役（earner-pc、12-24 19:55）から：2 単位は設定だけが違い、手順を作るのは unit.py の run_data。MegaETH は大口が割れた次のブロックで取られていて、勝てる見込みは低い。Neverland は清算の件数が未確認（依頼 earner-pc-20261224-1943-neverland-liqs）。詳しくは fb/2026-12-24-1955-neverland-megaeth。

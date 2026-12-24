@@ -1,5 +1,5 @@
 {
- "updated": 1798124301,
+ "updated": 1798124482,
  "cards": [
   {
    "id": "liq_comp2:comp2_ethereum_0x1ebfd3",
@@ -446,7 +446,14 @@
      "builder_pay_usd": null
     }
    ],
-   "attempts": null,
+   "attempts": {
+    "skip": 0,
+    "rejected": 1,
+    "pushed": 0,
+    "last": [
+     "\u30aa\u30f3\u30c1\u30a7\u30fc\u30f3\u306e\u78ba\u8a8d\u306b\u5931\u6557\uff1a{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}"
+    ]
+   },
    "routes": {
     "0x2413b93583566b3f1caad1a063749e20907048e4": {
      "n": 5,
@@ -1139,7 +1146,7 @@
   {
    "id": "liq_aave_fork:aave_metis",
    "template": "liq_aave_fork",
-   "status": "ready",
+   "status": "blocked",
    "chain": "metis",
    "market": "aave_metis",
    "pool": "0x90df02551bB792286e8D4f13E0e357b4Bf1D6a57",
@@ -1191,10 +1198,10 @@
     }
    ],
    "attempts": {
-    "skip": 1,
+    "skip": 2,
     "rejected": 0,
     "pushed": 0,
-    "last": "Metis \u306b\u306f Uniswap v3 \u306e\u516c\u5f0f\u30c7\u30d7\u30ed\u30a4\uff08SwapRouter02\uff09\u304c known_routers \u306b\u3082\u516c\u5f0f\u306e\u914d\u7f6e\u4e00\u89a7\u306b\u3082\u898b\u5f53\u305f\u3089\u305a\u3001router \u6b04\u3092\u63a8\u6e2c\u306a\u3057\u3067\u57cb\u3081\u3089\u308c\u306a\u3044\u305f\u3081\u898b\u9001\u308a\u307e\u3059\uff08WETH9() \u304c wnative 0xDeadDeAd\u20260000 \u3068\u4e00\u81f4\u3059\u308b Uniswap v3 \u578b\u30eb\u30fc\u30bf\u30fc\u306e\u78ba\u304b\u306a\u30a2\u30c9\u30ec\u30b9\u304c\u5fc5\u8981\u3067\u3059\uff09\u3002"
+    "last": "\u524d\u56de\u3068\u540c\u3058\u304f\u3001Metis \u306b\u306f Uniswap v3 \u306e\u516c\u5f0f\u914d\u7f6e\uff08SwapRouter02\uff09\u304c known_routers \u306b\u3082\u516c\u5f0f\u4e00\u89a7\u306b\u3082\u306a\u304f router \u6b04\u3092\u63a8\u6e2c\u306a\u3057\u3067\u57cb\u3081\u3089\u308c\u306a\u3044\u305f\u3081\u898b\u9001\u308a\u307e\u3059\uff08\u8db3\u308a\u306a\u3044\u306e\u306f\u3001\u8a3c\u62e0\u306e\u30b9\u30ef\u30c3\u30d7\u3067\u4f7f\u308f\u308c\u305f v3 \u578b\u30d7\u30fc\u30eb 0xa1b0a025\u20269b2a \u304c\u5c5e\u3059\u308b DEX \u306e\u30eb\u30fc\u30bf\u30fc\u306e\u78ba\u304b\u306a\u30a2\u30c9\u30ec\u30b9\u3068\u3001\u305d\u308c\u304c exactInput \u3068 WETH9()==0xDea"
    },
    "routes": {
     "0x47b6f4f9125d4fc0e9bb6bebe4357a86ae1c3ab9": {
