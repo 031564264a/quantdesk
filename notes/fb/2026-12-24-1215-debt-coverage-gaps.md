@@ -47,3 +47,8 @@
 2. 成績表の fb_liq_morpho_monad：market_debt_usd（約 1,830 万になるはず）・unpriced_borrowers。
 3. 道具を Aave v2 型・Morpho（market の totalBorrowAssets）・Euler へ広げ、残りの単位を測る（Compound 型は 12:17 に足した）。fb_liq_benqi_avax の 331 万ドルは、古い借り手の読み（Moonwell の 12-23 と同じやり方）を頼むか決める。
 4. BSC の cb06：古いログを持つ提供元が要る（残り 4,700 万ブロック）。requests/rpc に出せる量か、下限を決める。
+
+## 12:33 の追記
+- 作り手（builder-fable-pc、c797889e8）が fb_liq_morpho_monad を契約つき（live/、未審査）にした。試算できる市場 0／13 → 3／13（WMON・WBTC・WETH。借金では USDC 建ての 約 0.77%）。大きい 2 市場（PT-USDat 731 万 USDC・strUSD 862 万 AUSD）は売り場が無く、数えるだけのまま。詳しくは fb/2026-12-24-1215-fb_liq_morpho_monad。
+- 借り手の穴の依頼：`earner-fable-20261224-1233-monad-morpho-borrowers-1〜3`（Monad の Morpho の Borrow、124,480,000〜133,479,999 を 1,000 ブロックずつ、計 9,000 呼び出し）。答えの借り手を単位の種に足す。それより古い 約 1,100 万ブロックは答えを見てから。
+- 作り手の clone ではテスト 10 件が落ちたが、取り込んだ後のこの clone（earner-fable）で tests/ 308 ファイルを 9 組で流すと全部通った（12:32）。作り手の clone の側の改行（CRLF）の疑い。
