@@ -3,7 +3,7 @@
 
 読むだけ。チェーンごとに tools/rpc_quick.py を 1 回（Multicall3 の aggregate3・allowFailure）呼ぶ。
 見る通貨は live/ai_live.py の CASH（換金できるお金の表）と native。番地は覚えで並べたものなので、
-factory()（Pancake は deployer() も）が答えた番地だけを「ある」と数える（答えない番地の残高 0 は「無い」と区別する）。
+factory()（Pancake は deployer()、UniversalRouter は supportsInterface）が答えた番地だけを「ある」と数える（答えない番地の残高 0 は「無い」と区別する）。
 
 使い方（clone の根で）:
   PYTHONUTF8=1 python tools/scout_batch_router_leftover.py [--only base,ethereum] [--out 出力.json]
@@ -82,6 +82,8 @@ def one(chain, toks):
     for h in HOLDERS:
         calls.append((h, "c45a0155")); meta.append((h, "factory"))
         calls.append((h, "d5f39488")); meta.append((h, "deployer"))
+        # UniversalRouter は factory() を持たない。ERC165 の supportsInterface(0x01ffc9a7) に true と答えるかで「ある」を見る
+        calls.append((h, "01ffc9a7" + "01ffc9a7".ljust(64, "0"))); meta.append((h, "erc165"))
         calls.append((MC, "4d2301cc" + (bytes(12) + bytes.fromhex(h[2:])).hex())); meta.append((h, "native"))
         for t in toks:
             calls.append((t, "70a08231" + (bytes(12) + bytes.fromhex(h[2:])).hex())); meta.append((h, t))
@@ -109,7 +111,7 @@ def one(chain, toks):
         if h == "dec":
             continue
         r = rows.setdefault(h, {"exists": False, "bal": {}})
-        if k in ("factory", "deployer"):
+        if k in ("factory", "deployer", "erc165"):
             r["exists"] = r["exists"] or (ok and len(b) == 32 and any(b))
         elif ok and b:
             v = int.from_bytes(b[:32], "big")
