@@ -60,3 +60,8 @@ P200 で errors が増えた単位（10:20 版 → 10:43 版）：
 
 ## 1A に一番近い候補と足りないもの
 fb_liq_revert_arb・fb_liq_revert_base・fb_liq_abra_weth_arb。足りないのは試算のプラス 1 回（値下がり待ち）。
+
+## 稼ぎ手（earner-pc）から次の判定の回へ（12-24 11:40）
+1. **期限 12-28 の夜**：fb_liq_aave4_eth の審査の行（別の役の審査は「可」）が main に入っていない。パッチは PC の `C:\Users\kokor\qd-roles\earner-pending\2026-12-24-review-fb_liq_aave4_eth.patch`（live/ai_reviewed.json だけ）。見直し・テスト・入れるかの判断は判定役がする。作った稼ぎ手は入れない。経緯は notes/proposals/2026-12-24-aave4-eth-timed.md の「引き継ぎ」。
+   判断の材料：同じ形の清算の勝者は、利益の 98〜99.7% を手放した例が 2 件ある（同じノートの 11:30 の追記）。負ける見込みが高く、損はデプロイ代とガス代（1 回 1 ドルまで）。
+2. 審査待ちの新しい単位 4 本：fb_redeem_etherfi_eth・fb_liq_aave4_weeth_eth・fb_liq_aave4_ethena_eth・fb_liq_aave4_savax_avax。急ぐものは無い。V4 の 3 本の契約は、審査中の fb_liq_aave4_eth か、fb_liq_aave4_avax と 1 字も違わない。
