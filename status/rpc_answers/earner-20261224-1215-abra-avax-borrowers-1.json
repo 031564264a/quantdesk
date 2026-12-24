@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner-pc",
  "asked": "Avalanche の Abracadabra（WAVAX 担保）の借り手の名簿を作る（fb_liq_abra_wavax_avax）。LogBorrow だけ",
- "answered_at": "2026-12-24 18:53:37 JST",
+ "answered_at": "2026-12-24 19:53:07 JST",
  "lane": "research",
  "calls": [
   {
@@ -151,11 +151,11 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Unknown state. First available state is 1",
+    "code": 27
    },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 4000,
    "failed_from_block": "0x2c59c28",
    "max_calls": 30
@@ -194,9 +194,12 @@
      "toBlock": "0x2d0fa4f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x2cd29c0",
    "max_calls": 30
@@ -215,9 +218,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 3,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x2d0fa50",
+   "failed_from_block": "0x2d11d78",
    "max_calls": 30
   },
   {
@@ -575,7 +578,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 4000,
    "failed_from_block": "0x30e16d8",
    "max_calls": 30
@@ -636,9 +639,12 @@
      "toBlock": "0x31d458f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x3197500",
    "max_calls": 30
@@ -732,12 +738,15 @@
      "toBlock": "0x32c87cf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 4000,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x328b740",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -752,8 +761,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Unknown state. First available state is 1",
+    "code": 27
    },
    "result_so_far": [],
    "chunks": 2,
@@ -795,9 +804,12 @@
      "toBlock": "0x337f97f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x33428f0",
    "max_calls": 30
@@ -946,9 +958,12 @@
      "toBlock": "0x352ad6f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 4000,
    "failed_from_block": "0x34f03f0",
    "max_calls": 30
@@ -1032,8 +1047,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Unknown state. First available state is 1",
+    "code": 27
    },
    "result_so_far": [],
    "chunks": 2,
@@ -1097,9 +1112,12 @@
      "toBlock": "0x36d615f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x36990d0",
    "max_calls": 30
@@ -1139,14 +1157,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Unknown state. First available state is 1",
+    "code": 27
    },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x37131f0",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1160,12 +1178,15 @@
      "toBlock": "0x378d30f"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
+   "chunks": 1,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x3750280",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -1181,10 +1202,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x378d310",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1220,12 +1241,15 @@
      "toBlock": "0x38444bf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x3807430",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1239,12 +1263,15 @@
      "toBlock": "0x388154f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x38444c0",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1279,10 +1306,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x38be5e0",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1296,7 +1323,10 @@
      "toBlock": "0x39386ff"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 4000,
@@ -1317,10 +1347,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x3938700",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1334,12 +1364,15 @@
      "toBlock": "0x39b281f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x3975790",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1353,12 +1386,15 @@
      "toBlock": "0x39ef8af"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x39b2820",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1486,12 +1522,15 @@
      "toBlock": "0x3b9ac9f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x3b5dc10",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1507,10 +1546,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x3b9aca0",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1524,12 +1563,15 @@
      "toBlock": "0x3c14dbf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x3bd7d30",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2330,6 +2372,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 67,
+ "incomplete": 55,
  "busy": 7
 }
