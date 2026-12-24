@@ -33,3 +33,6 @@
 1. 成績表の fb_liq_capyfi_eth：errors、hot、stale_short、last_takes・race_cum。
 2. 「止めた単位だけ」の 42 行を大きい順に（Venus ＠ BSC 1.89 億ドル、Morpho ＠ Robinhood・HyperEVM、Compound 本体・Moonwell ＠ Ethereum）。止めた理由が今も正しいか。
 3. 08:34 ごろの Impermax（Base）の結果。
+
+## 終わりの全テスト（06:04、10 組）
+4,968 件が成功・4 件が失敗。4 件とも tests/test_ask_again_1225.py の test_same_part_everywhere（fb_liq_aave4_arc・ethena_eth・weeth_eth・xaut_eth）で、05:54 の 035781782（別のセッション）が単位を作り替えた後から。**直していない**：テストは「まだ頼んでいない人を先に試す並べ替え」（asked.get が 2 か所）を求めていて、作り替えた版には 1 か所しか無い。割れた人が 1 回に試せる数より多い日に、同じ人ばかり試して残りに届かないおそれがある。並べ替えを戻すか、別の形で足りているのかを作った側が決めてほしい（足りていればテストの方を直す）。
