@@ -19,7 +19,7 @@ eth_estimateGas し、通ったいちばん遠い所を「少なくともそれ�
 使い方（clone の根で）:
   git fetch origin +refs/heads/wiki:refs/remotes/origin/wiki
   PYTHONUTF8=1 python tools/scout_batch_replay.py [--chains base,sonic] [--kinds liquidation,auction] [--per-chain 16] [--out x.md] [--json x.json]
-  PYTHONUTF8=1 python tools/scout_batch_replay.py --txs sonic:0x…,base:0x…     台帳でなく、渡した取引を測る
+  PYTHONUTF8=1 python tools/scout_batch_replay.py --txs sonic:0x…,base:0x…     台帳でなく、渡した取引を測る（多いときは --txs @ファイル）
 """
 import argparse
 import json
@@ -152,7 +152,8 @@ def main():
     a = ap.parse_args()
     if a.txs:
         tg = defaultdict(list)
-        for x in a.txs.split(","):
+        src = open(a.txs[1:], encoding="utf-8").read().strip() if a.txs.startswith("@") else a.txs
+        for x in src.split(","):
             c, tx = x.split(":")
             tg[c].append({"tx": tx, "addr": "-", "sig": "-", "kind": "given", "n_7d": 0, "actors": None})
     else:
