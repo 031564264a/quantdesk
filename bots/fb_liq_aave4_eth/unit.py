@@ -18,6 +18,7 @@
   4. 健全度が 1 を割った人は、担保（売り場のあるものだけ）× 借金（USDC・USDT・WETH だけ）の組で liquidate(...) を eth_call で試算する。
   5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ。依頼 intents も初めの 1 回だけ）。
   6. 他人の清算と見比べて won_race / lost_race / unknown を数える。
+  7. 担保と借金が同じ通貨の人（利息だけで割れる）は、割れる時刻の見込みを timed に出す。
 見ていないもの：もう 1 つの Spoke 0x973a023a77420ba610f06b3858ad991df6d85a08（借金 約 2,340 万ドル）、USDG・frxUSD・GHO・EURC・WBTC の借金。
 他人の利益は est_net_usd に数えない。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
@@ -103,6 +104,7 @@ HOT_HF, HOT_N, HOT_MIN_USD = 1.10, 300, 30.0
 MIN_DEBT_USD = 30.0          # これ未満の借金は塵として試算しない
 MAX_CANDIDATES, MAX_PAIRS = 5, 3
 SKIP_DUST_SEC, SKIP_FAIL_SEC = 6 * 3600, 120
+DRIFT_HF, DRIFT_N, DRIFT_MIN_SEC = 1.01, 20, 600      # 利息だけで割れる人の見込み：見る健全度の上・人数・下がり方を測る最短の秒数
 DUST_LEFT_USD = 1000.0       # 一部だけ返して残る借金がこれ未満になる額は Spoke が断る（MustNotLeaveDust）
 MAX_BONUS = 1.15             # 残る担保を見積もるときの、取り分の多めの見積もり（上限の値はまだ読んでいない）
 PROBE_USD, STEP_UP = 300.0, 3.0      # 道を比べるときの額と、額を上げていく倍率（売り場は浅く、12-05 に通ったのは 3 千〜8 千ドルだった）
@@ -433,6 +435,31 @@ def unhealthy(state, res):
     return sorted(((b, v[0], v[1]) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
 
 
+def forecast(state, res, now):
+    """担保と借金が同じ 1 種類の通貨の人は、値段に関係なく利息だけで割れる。割れる時刻を、健全度の下がり方から見積もって残す（依頼は出さない）。
+    見本：12-24 10:36 の 0xd185e7fa…（WETH 担保・WETH 借金 約 4.1 万ドル、健全度 1.0000748、1 日に 0.0000162 ずつ下がる → 12-29 03:34 JST ごろ）。"""
+    rows, old = [], state.get("drift", {})
+    near = sorted(((v[1], b, v[0]) for b, v in state.get("acct", {}).items() if v and v[0] >= HOT_MIN_USD and 1 <= v[1] < DRIFT_HF))[:DRIFT_N]
+    keep, ids = {}, list(state["reserves"])
+    for hf, b, debt in near:
+        d = old.get(b)
+        # 返した・足した（健全度が上がった、借金が 1% 以上動いた）、または 1 日たったら、測り始めと中身を読み直す
+        if not d or hf > d["hf"] + 1e-12 or abs(debt - d["debt"]) > 0.01 * d["debt"] or now - d["t"] > 86400:
+            st = multicall([(SPOKE, S_STATUS + uid(int(i), b)) for i in ids])
+            if not all(ok and len(x) >= 64 for ok, x in st):
+                continue
+            coll = {state["reserves"][i]["t"] for i, (_, x) in zip(ids, st) if word_int(x, 0)}
+            owe = {state["reserves"][i]["t"] for i, (_, x) in zip(ids, st) if word_int(x, 1)}
+            d = {"t": now, "hf": hf, "debt": debt, "tok": next(iter(coll)) if len(coll) == 1 and coll == owe else ""}
+        keep[b] = d
+        if d["tok"] and now - d["t"] >= DRIFT_MIN_SEC and d["hf"] > hf:
+            eta = now + (hf - 1) * (now - d["t"]) / (d["hf"] - hf)
+            rows.append({"user": b, "token": d["tok"], "debt_usd": round(debt, 2), "hf": round(hf, 9), "eta": int(eta),
+                         "eta_jst": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(eta + 9 * 3600))})
+    state["drift"] = keep
+    res["timed"], res["timed_watch"] = sorted(rows, key=lambda x: x["eta"])[:5], sum(1 for d in keep.values() if d["tok"])
+
+
 def positions_of(state, user, block="latest"):
     """売れる担保と、返せる借金だけ → {"colls": [(番号, ドル)], "debts": [(番号, 量, ドル)]}（どちらもドルの大きい順）"""
     prices = state["prices"]
@@ -666,6 +693,10 @@ def _step(state, res):
         race = judge_races(state, fresh, known_before, res)
         if state.get("heavy"):
             unhealthy(state, res)          # 順ぐりの読み直し。ここで割れていた人は、次の回に試す
+            try:
+                forecast(state, res, time.time())
+            except Exception as e:  # noqa: BLE001  見込みは記録だけ。失敗しても清算の見張りは止めない
+                res["timed_error"] = str(e)[:120]
     for b in [b for b in eps if b not in bad_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える（見比べの後で消す）
     by = state.get("liquidators", {})

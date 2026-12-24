@@ -271,6 +271,33 @@ def test_step_finds_simulates_and_emits_once(monkeypatch):
     assert r3["won_examples"][0]["their_tx"] == "0x77" and r3["fail_kind"] == {"no_opportunity": 1}
 
 
+def test_interest_only_borrower_gets_a_crossing_time(monkeypatch):
+    """12-24 の本物の値：0xd185e7fa…（WETH どうし）。26689793 → 26696993（86,400 秒）で 1.000090989 → 1.0000748107 → 残り 約 4.62 日。"""
+    same, other = A(0xD185), A(0x77)
+    flags = {same: {0}, other: {0, 1}}                       # other は担保が 2 種類 ＝ 値段でも動くので出さない
+    reads = []
+
+    def mc(calls, block="latest"):
+        reads.append(len(calls))
+        return [(True, encode(["uint256", "uint256"], [int(i in flags[w]), int(i == 0)])) for i, w in (decode(["uint256", "address"], d[4:]) for _, d in calls)]
+    monkeypatch.setattr(u, "multicall", mc)
+    st = {"reserves": {"0": {"t": u.WETH, "dec": 18}, "1": {"t": u.USDC, "dec": 6}},
+          "acct": {same: (40846.0, 1.000090988993901), other: (9000.0, 1.0001), A(5): (9000.0, 1.2), A(6): None}}
+    res, t0 = {}, 1_798_000_000
+    u.forecast(st, res, t0)
+    assert res["timed"] == [] and res["timed_watch"] == 1 and reads == [2, 2]
+    st["acct"] = {same: (40846.5, 1.0000748107034343), other: (9000.0, 1.00005)}
+    u.forecast(st, res, t0 + 86400)
+    row = res["timed"][0]
+    assert len(res["timed"]) == 1 and row["user"] == same and row["token"] == u.WETH and reads == [2, 2]      # 中身は読み直さない
+    assert (row["eta"] - t0 - 86400) / 86400 == pytest.approx(4.624, abs=0.01)
+    # 担保を足して健全度が上がったら、測り直し（古い下がり方で時刻を出さない）
+    st["acct"] = {same: (40846.5, 1.005)}
+    u.forecast(st, res, t0 + 86500)
+    assert res["timed"] == [] and reads == [2, 2, 2] and st["drift"][same]["t"] == t0 + 86500 and other not in st["drift"]
+    json.dumps(st), json.dumps(res)
+
+
 def test_shallow_pool_shrinks_the_amount(monkeypatch):
     ch = FakeChain()
     ch.debt, ch.coll, ch.depth = {0: 90_000 * USD}, {1: 70 * E18}, 7000 * USD
