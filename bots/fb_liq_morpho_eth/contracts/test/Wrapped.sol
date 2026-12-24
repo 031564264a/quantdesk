@@ -35,3 +35,26 @@ contract Wrapped {
         return true;
     }
 }
+
+/// WETH のまね：withdraw で ETH を返す。ETH は最初に送っておく。
+contract WethMock {
+    mapping(address => uint256) public balanceOf;
+
+    receive() external payable {}
+
+    function mint(address to, uint256 a) external {
+        balanceOf[to] += a;
+    }
+
+    function transfer(address to, uint256 a) external returns (bool) {
+        balanceOf[msg.sender] -= a;
+        balanceOf[to] += a;
+        return true;
+    }
+
+    function withdraw(uint256 a) external {
+        balanceOf[msg.sender] -= a;
+        (bool ok,) = msg.sender.call{value: a}("");
+        require(ok);
+    }
+}

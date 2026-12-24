@@ -70,6 +70,7 @@ PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum",
            "fb_liq_aave4_weeth_eth": "ethereum",     # 12-24 11:25 稼ぎ手：fb_liq_aave4_eth と同じ理由（審査前）
            "fb_liq_aave4_ethena_eth": "ethereum",    # 12-24 11:40 稼ぎ手：fb_liq_aave4_eth と同じ理由（審査前）
            "fb_liq_aave4_xaut_eth": "ethereum",      # 12-24 12:20 稼ぎ手：fb_liq_aave4_eth と同じ理由（審査前）
+           "fb_liq_morpho_eth": "ethereum",          # 12-24 17:48 稼ぎ手：急落の日は十数者の取り合い。先に取られても損 0 にし、売りを挟まれないよう公開の口に出さない（審査前）
            "fb_keeper_curve_fees_eth": "ethereum",   # 12-24 17:00 判定役：溜まった次のブロックで取り合い。先に取られても損 0 にする
            "fb_keeper_cooler_eth": "ethereum",       # 12-24 17:00 判定役：gOHM を売る下限が試算の半分なので、売りを挟まれないよう公開の口に出さない
            "fb_liq_midnight_bid_eth": "ethereum"}     # 12-23 19:08 稼ぎ手：上と同じ。契約の中で利益から作り手に払う版（審査前）

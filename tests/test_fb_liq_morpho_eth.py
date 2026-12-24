@@ -40,13 +40,15 @@ def A(n):
 
 
 def without_unwrap(sol):
-    """12-24 に足した 4 か所（見出し 2 行・interface・kind 4 の段）を取り除く。"""
+    """12-24 に足した所（見出し・interface・kind 4 の段・作り手に払う入口）を取り除く。"""
     def cut(s, a, b):
         i = s.index(a)
         return s[:i] + s[s.index(b, i):]
-    sol = sol.replace("に、包みをほどく段（kind 4）を足した版（fb_liq_morpho_eth、2026-12-24）", "")
+    sol = sol.replace("に、包みをほどく段（kind 4）と、利益から作り手に払う入口（liquidateBid）を足した版（fb_liq_morpho_eth、2026-12-24）", "")
     sol = cut(sol, "///     4 = 1:1", "/// 流れ：")
     sol = cut(sol, "/// 1:1 で中身に戻せる包み", "interface IUniV2Pair")
+    sol = sol.replace("    error PayFailed();\n", "")
+    sol = cut(sol, "    /// WETH をほどいたときの ETH を", "    /// Morpho のコールバック：")
     return cut(sol, "        if (h.kind == 4) {", "        bool zeroForOne")
 
 
@@ -64,10 +66,12 @@ def test_gate_and_manifest():
     from live import ai_live
     sol = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
     assert without_unwrap(sol) == (ROOT / "live/bots/liq_morpho_base/contracts/src/MorphoLiquidator.sol").read_text(encoding="utf-8")
-    assert ai_live.static_check(sol, "liquidate") == [] and ai_live.selector_of(sol, "liquidate") == "0x" + u.S_RUN.hex()
+    assert ai_live.static_check(sol, "liquidateBid") == [] and ai_live.selector_of(sol, "liquidateBid") == "0x" + u.S_BID.hex()
+    assert ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")["entry"] == "liquidateBid"
+    assert set(u.BID_POOLS) == u.CASH and ai_live.PRIVATE[UNIT] == "ethereum"
     assert u.CASH == set(ai_live.CASH["ethereum"])
     bad = sol.replace("if (msg.sender != morpho || active != 1) revert BadCallback();", "")
-    assert any("onMorphoLiquidate" in p for p in ai_live.static_check(bad, "liquidate"))     # 呼び元を確かめない形は通さない
+    assert any("onMorphoLiquidate" in p for p in ai_live.static_check(bad, "liquidateBid"))     # 呼び元を確かめない形は通さない
     assert u.S_LIQUIDATE.hex() == "d8eabcb8"
 
 
@@ -96,13 +100,10 @@ def test_step_returns_required_keys_when_rpc_is_down(monkeypatch):
     json.dumps(r)
 
 
-def test_min_profit_floor_is_gas_based():
-    # 利益 1.00（6 桁）・ガス 0.20 ドル → 半分 0.50 とガスの 1.5 倍 0.30 の大きい方
-    assert u.min_profit_for(1_000_000, 0.20, 1.0, 6) == 500_000
-    # 利益 0.40・ガス 0.20 ドル → ガスの 1.5 倍 0.30（半分の 0.20 ではない）
-    assert u.min_profit_for(400_000, 0.20, 1.0, 6) == 300_000
-    # 試算の利益は超えない
-    assert u.min_profit_for(100_000, 0.20, 1.0, 6) == 100_000
+def test_keep_floor_is_gas_based():
+    """払った後に残す下限：ガス代の 1.5 倍。利益がそれより小さければ利益そのもの（払いは 0）。"""
+    assert u.keep_for(1_000_000, 0.20, 1.0, 6) == 300_000 and u.keep_for(100_000, 0.20, 1.0, 6) == 100_000
+    assert u.keep_for(1_000_000, 0.20, 0.0, 6) == 1_000_000
 
 
 def _liq_log(blk, market, user, liquidator, tx="0x77"):
@@ -170,6 +171,13 @@ class FakeChain:
     def run(self, tx, params):
         """契約の試算：仮の owner から、本番と同じコードを置いた仮のアドレスへ。"""
         assert tx["from"] == u.DRY_OWNER and tx["gas"] == hex(u.SIM_GAS) and params[2] == u.sim_override()
+        if tx["data"][2:10] == u.S_BID.hex():             # 本番の入口：同じ清算をして、keep を越えた分の割合を払う
+            *a, (pool, weth, bps, keep) = decode(RUN_T[:-1] + ["(address,address,uint256,uint256)"], bytes.fromhex(tx["data"][10:]))
+            assert pool == u.BID_POOLS[self.loan] and weth == u.WNATIVE.lower() and bps == u.BID_BPS
+            n = len(self.sims)
+            profit = int(self.run(dict(tx, data="0x" + (u.S_RUN + encode(RUN_T, [*a, keep])).hex()), params), 16)
+            del self.sims[n:]
+            return "0x" + encode(["uint256"], [profit - (profit - keep) * bps // 10_000]).hex()
         mp, borrower, seized, shares, route, min_profit = decode(RUN_T, bytes.fromhex(tx["data"][10:]))
         assert mp == (self.loan, self.coll, self.oracle, A(1), self.LLTV) and borrower == self.user
         assert (seized == 0) != (shares == 0) and route and route[-1][2].lower() == self.loan and all(h[1] == 0 for h in route)
@@ -216,7 +224,7 @@ class FakeChain:
                         out.append((False, b""))
                 return "0x" + encode(["(bool,bytes)[]"], [out]).hex()
             if to == u.DRY_ADDR.lower():
-                assert data[:4] == u.S_RUN
+                assert data[:4] in (u.S_RUN, u.S_BID)
                 return self.run(tx, params)
             return "0x" + self.one(to, data).hex()
         raise AssertionError(method)
@@ -273,6 +281,11 @@ def test_btc_collateral_gets_three_hop_routes(monkeypatch):
     assert max(map(len, r)) == 3 and all(len(x) < 3 for x in u.find_routes({}, wbtc, usdc, 0.0))
 
 
+def after_bid(profit, gas_usd):
+    keep = gas_usd * 1.5
+    return keep + (profit - keep) * (1 - u.BID_BPS / 10_000)
+
+
 def test_step_counts_callback_liquidation_once(monkeypatch):
     ch = FakeChain()
     _patch(monkeypatch, ch)
@@ -282,15 +295,17 @@ def test_step_counts_callback_liquidation_once(monkeypatch):
     assert r["watching"] == 1 and r["liquidatable"] == 1 and r["opportunities"] == 1
     assert r["sim_positive_step"] == 1 and r["positive"] == 1 and len(r["intents"]) == 1
     it = r["intents"][0]
-    assert it["chain"] == "ethereum" and it["data"].startswith("0x" + u.S_RUN.hex()) and "純益" in it["why"]
-    assert decode(RUN_T, bytes.fromhex(it["data"][10:]))[5] >= int(r["candidates"][0]["profit_loan"]) // 2     # 最低利益の守り
+    assert it["chain"] == "ethereum" and it["data"].startswith("0x" + u.S_BID.hex()) and "純益" in it["why"]
+    gas_usd = (400_000 + u.BID_GAS) * 10 ** 7 / 1e18 * 3000
+    keep = decode(RUN_T[:-1] + ["(address,address,uint256,uint256)"], bytes.fromhex(it["data"][10:]))[5][3]
+    assert keep == pytest.approx(gas_usd * 1.5 * 1e6, abs=2)                                                  # 払った後に残す下限：ガス代の 1.5 倍
     lif = u.lif_of(ch.LLTV)
-    # 借入 90 を全部返す：担保 90 × 倍率 を直のプール（オラクルと同じ値）で売る → 利益 90 ×（倍率 − 1）。ガス 400,000 × 0.01 gwei × 3000 ＋ L1 の分
-    want = 90 * (lif - 1) - 0.012 - u.L1_FEE_USD
+    # 借入 90 を全部返す：担保 90 × 倍率 を直のプール（オラクルと同じ値）で売る → 利益 90 ×（倍率 − 1）。そこから下限を越えた分の 85% を払い、ガス代を引く
+    want = after_bid(90 * (lif - 1), gas_usd) - gas_usd
     assert r["est_net_usd"] == pytest.approx(want, abs=1e-3) and r["native_usd"] == pytest.approx(3000, rel=1e-6)
     c = r["candidates"][0]
     assert c["result"] == "sim_ok" and c["size"] == "full" and c["hops"] == 1 and c["gas_src"] == "estimate"
-    assert c["calldata"]["selector"] == "0x" + u.S_RUN.hex()
+    assert c["calldata"]["selector"] == "0x" + u.S_BID.hex() and c["bid_usd"] == pytest.approx(90 * (lif - 1) - want - gas_usd, abs=1e-3)
     assert int(c["profit_loan"]) == pytest.approx(90e6 * (lif - 1), rel=1e-6)
     # 2 つのルートを両方試し（全部返す形：seized 0・shares あり）、最低利益は 1
     assert [s[:2] + s[3:] for s in ch.sims] == [(0, 90 * 10 ** 12, 1)] * 2 and {len(s[2]) for s in ch.sims} == {1, 2}
@@ -319,7 +334,8 @@ def test_too_big_for_pool_falls_back_to_smaller_size(monkeypatch):
     assert r["revert_detail"] == {"sim_revert_swap": 2}
     lif = u.lif_of(ch.LLTV)
     seized_usd = ch.collateral // 4 * ch.PRICE // 10 ** 36 / 1e6
-    assert r["est_net_usd"] == pytest.approx(seized_usd * (1 - 1 / lif) - 0.012 - u.L1_FEE_USD, abs=1e-3)
+    gas_usd = (400_000 + u.BID_GAS) * 10 ** 7 / 1e18 * 3000
+    assert r["est_net_usd"] == pytest.approx(after_bid(seized_usd * (1 - 1 / lif), gas_usd) - gas_usd, abs=1e-3)
 
 
 def test_swap_short_everywhere_is_not_counted(monkeypatch):
@@ -630,6 +646,46 @@ def test_wrapped_collateral_is_unwrapped_sold_and_repaid(env, monkeypatch):
     with pytest.raises(u.RpcError) as e:
         u.simulate(mp(wrap), A(0xBEEF), 100 * E18, 0, [un, sell])
     assert u.revert_kind(e.value) == "sim_revert_swap"
+
+
+@base_t.need_evm
+def test_bid_pays_the_builder_only_from_profit(env, monkeypatch):
+    """利益の 85%（下限を越えた分）が ETH で block.coinbase に届き、残りは全部 owner へ。下限に届かなければ、作り手にも 1 wei も渡らない。"""
+    url = env["url"]
+    admin, other = base_t._rpc(url, "eth_accounts", [])[:2]
+    rpc = lambda m, p: base_t._rpc(url, m, p)  # noqa: E731
+    dep = lambda code, types=(), args=(): base_t._receipt(url, rpc("eth_sendTransaction", [{"from": admin, "data": "0x" + code + encode(list(types), list(args)).hex(),  # noqa: E731
+                                                                                         "gas": hex(6_000_000)}]))["contractAddress"].lower()
+    arts = solc_json(UNITDIR / "contracts" / "test" / "Wrapped.sol")
+    weth = dep(arts["WethMock"]["bin"])
+    bot = dep(solc_json(UNITDIR / "live" / "Contract.sol")["MorphoLiquidator"]["bin"], ["address", "address"], [admin, env["morpho"]])
+    pool = base_t._deploy(url, admin, "MockCLPool", ["address", "address", "uint256", "uint256"], [env["loan"], weth, 1, 2000]).lower()
+    base_t._tx(url, admin, weth, "mint(address,uint256)", ["address", "uint256"], [pool, 100 * E18])
+    base_t._receipt(url, rpc("eth_sendTransaction", [{"from": admin, "to": weth, "value": hex(50 * E18)}]))
+    miner = "0x" + "c0" * 20
+    rpc("anvil_setCoinbase", [miner])
+    monkeypatch.setattr(u, "WNATIVE", weth)
+    monkeypatch.setattr(u, "BID_POOLS", {env["loan"].lower(): pool})
+    mp = [env["loan"], env["coll"], "0x" + "22" * 20, "0x" + "33" * 20, 625 * 10 ** 15]
+    route, profit = [(env["pool"], 0, env["loan"])], 100 * E18 - 100 * E18 * 10_000 // 10_500
+    bal = lambda t, w: int(rpc("eth_call", [{"to": t, "data": "0x" + (u.S_BALANCE + encode(["address"], [w])).hex()}, "latest"]), 16)  # noqa: E731
+    eth = lambda w: int(rpc("eth_getBalance", [w, "latest"]), 16)  # noqa: E731
+
+    def send(data, frm=admin):
+        return base_t._receipt(url, rpc("eth_sendTransaction", [{"from": frm, "to": bot, "data": "0x" + data.hex(), "gas": hex(3_000_000), "maxPriorityFeePerGas": "0x0",
+                                                              "maxFeePerGas": hex(10 ** 10)}]))
+    b0, m0, keep = bal(env["loan"], admin), eth(miner), E18 // 10
+    for bad, who in ((u.bid_data(mp, A(0xBEEF), 100 * E18, 0, route, profit + 1), admin), (u.bid_data(mp, A(0xBEEF), 100 * E18, 0, route, keep), other)):
+        assert send(bad, who)["status"] == "0x0" and eth(miner) == m0 and bal(env["loan"], admin) == b0      # 下限に届かない・owner 以外 → 何も起きない
+    assert send(u.bid_data(mp, A(0xBEEF), 100 * E18, 0, route, keep))["status"] == "0x1"
+    paid = (profit - keep) * u.BID_BPS // 10_000
+    assert eth(miner) - m0 == paid // 2000 > 0 and bal(env["loan"], admin) - b0 == profit - paid >= keep
+    assert bal(env["loan"], bot) == bal(weth, bot) == bal(env["coll"], bot) == eth(bot) == 0
+    b1, m1 = bal(env["loan"], admin), eth(miner)
+    assert send(u.bid_data(mp, A(0xBEEF), 100 * E18, 0, route, profit))["status"] == "0x1"                   # 利益が下限ちょうど → 払いは 0
+    assert eth(miner) == m1 and bal(env["loan"], admin) - b1 == profit
+    monkeypatch.setattr(u, "BID_BPS", 9901)
+    assert send(u.bid_data(mp, A(0xBEEF), 100 * E18, 0, route, keep))["status"] == "0x0"                     # 99% を越える払いは契約が断る
 
 
 def test_wrapped_routes_and_dollar_sizes(monkeypatch):

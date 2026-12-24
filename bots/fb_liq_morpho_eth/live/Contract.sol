@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-/// Morpho Blue の清算を 1 つのトランザクションで行う契約（live/bots/liq_morpho_base、v2：2026-12-15 22:50 Opus）に、包みをほどく段（kind 4）を足した版（fb_liq_morpho_eth、2026-12-24）。
+/// Morpho Blue の清算を 1 つのトランザクションで行う契約（live/bots/liq_morpho_base、v2：2026-12-15 22:50 Opus）に、包みをほどく段（kind 4）と、利益から作り手に払う入口（liquidateBid）を足した版（fb_liq_morpho_eth、2026-12-24）。
 /// v2 の変更（オーナー指示 12-15「Aerodrome でも売れる清算プログラムを作る」）：
 ///   Base の小型トークン担保（TOSHI・WMTX・KTA・USR など）の流動性は Aerodrome にあり、v1 の Uniswap v3 直のスワップでは返済額に届かず全部リバートしていた。
 ///   v2 はルーターを使わず、プールを直接呼ぶ。1 回の清算で最大 3 段のプールを通せる。プールの種類：
@@ -66,6 +66,18 @@ interface IWrapped {
     function withdrawTo(address account, uint256 amount) external returns (bool);
 }
 
+/// 作り手への払い方。pool は借入の資産 → WETH の集中流動性プール（借入の資産が WETH なら使わない）、bps は利益のうち minProfit を越えた分から払う割合
+struct Bid {
+    address pool;
+    address weth;
+    uint256 bps;
+    uint256 minProfit;
+}
+
+interface IWETH {
+    function withdraw(uint256 amount) external;
+}
+
 interface IUniV2Pair {
     function getReserves() external view returns (uint112, uint112, uint32);
 }
@@ -89,6 +101,7 @@ contract MorphoLiquidator {
     error SwapShort(uint256 got, uint256 need);
     error BadRoute();
     error TokenCallFailed();
+    error PayFailed();
 
     constructor(address owner_, address morpho_) {
         owner = owner_;
@@ -121,6 +134,54 @@ contract MorphoLiquidator {
         active = 0;
         if (afterBal > 0) _transfer(mp.loanToken, owner, afterBal);
         emit Liquidated(borrower, mp.loanToken, mp.collateralToken, profit);
+    }
+
+    /// WETH をほどいたときの ETH を受けるためだけ。
+    receive() external payable {}
+
+    /// liquidate と同じ清算をして、利益のうち bid.minProfit を越えた分の bid.bps（1 万分率）を ETH でブロックの作り手（block.coinbase）に払う。
+    /// 払った後に残る利益（戻り値）が bid.minProfit 未満なら全部取り消し＝作り手にも 1 wei も渡らない。
+    function liquidateBid(
+        MarketParams calldata mp,
+        address borrower,
+        uint256 seizedAssets,
+        uint256 repaidShares,
+        Hop[] calldata route,
+        Bid calldata bid
+    ) external returns (uint256 kept) {
+        if (msg.sender != owner) revert NotOwner();
+        if (active != 0) revert Busy();
+        if (route.length > 3 || bid.bps > 9900) revert BadRoute();
+        if (route.length == 0 ? mp.collateralToken != mp.loanToken : route[route.length - 1].tokenOut != mp.loanToken) {
+            revert BadRoute();
+        }
+        active = 1;
+        address loan = mp.loanToken;
+        uint256 before = IERC20(loan).balanceOf(address(this));
+        IMorpho(morpho).liquidate(mp, borrower, seizedAssets, repaidShares, abi.encode(mp.collateralToken, route));
+        kept = _gain(loan, before);
+        if (kept < bid.minProfit) revert NotEnoughProfit(kept, bid.minProfit);
+        _bid(bid, loan, (kept - bid.minProfit) * bid.bps / 10_000);
+        kept = _gain(loan, before);
+        if (kept < bid.minProfit) revert NotEnoughProfit(kept, bid.minProfit);
+        active = 0;
+        if (before + kept > 0) _transfer(loan, owner, before + kept);
+        emit Liquidated(borrower, loan, mp.collateralToken, kept);
+    }
+
+    function _gain(address loan, uint256 before) private view returns (uint256) {
+        uint256 b = IERC20(loan).balanceOf(address(this));
+        return b > before ? b - before : 0;
+    }
+
+    /// 利益の一部（part、借入の資産）を WETH に替え、ほどいて作り手に払う。
+    function _bid(Bid calldata bid, address loan, uint256 part) private {
+        if (part == 0) return;
+        address w = bid.weth;
+        uint256 pay = loan == w ? part : _swap(Hop(bid.pool, 0, w), loan, part);
+        IWETH(w).withdraw(pay);
+        (bool ok,) = block.coinbase.call{value: pay}("");
+        if (!ok) revert PayFailed();
     }
 
     /// Morpho のコールバック：担保は受け取り済み。ルートで借入の資産に替え、返済額 repaidAssets を承認する。
