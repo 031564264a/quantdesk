@@ -45,7 +45,7 @@ def test_config_is_base_and_lowercase():
         assert a == a.lower() and len(a) == 42 and a != u.ZERO
     cash = {k.lower() for k in ai_live.CASH["base"]}
     assert u.CASH_OUT == u.WETH and set(u.NO_EXIT) == {u.WETH, u.USDC} and set(u.NO_EXIT) <= cash
-    assert u.STABLES == (u.USDC,) and u.USDT not in u.MIDS and u.SEED_HEX == "" and u.SEED_USERS == ()
+    assert u.STABLES == (u.USDC,) and u.USDT not in u.MIDS and u.SEED_HEX == "" and len(set(u.SEED_USERS)) == len(u.SEED_USERS) == 36 and all(a == a.lower() and len(a) == 42 for a in u.SEED_USERS)
     assert u.DRY_OWNER[2:].rjust(64, "0") in u.RUNTIME            # 埋め込みの owner は仮の owner
 
 

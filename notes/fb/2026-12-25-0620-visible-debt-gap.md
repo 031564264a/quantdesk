@@ -30,3 +30,10 @@
 2. status/rpc_answers/earner-fable-pc-20261225-0612-hypurrfi-borrows-p1a〜p1d → 同じやり方で読み、提案に足す。
 3. 残りの差：Benqi（約 98 万）・Plasma の Aave v3（約 329 万）・Mendi（19.9 万のうち 10.9 万）・Moonwell の Optimism（13.5 万のうち 9.4 万）・Celo の Aave v3。
 4. 前の回からの続き：12-28 09:00 JST の base の Spectra の PT 4 個、12-29 01:14 JST ごろの Aave V4 の 0xd185e7fa…、Radiant（Base）の借り手の答え。
+
+## 追記（06:30）：Radiant（Base）の借り手 36 人を単位に入れた
+- 依頼 earner-fable-pc-20261225-0525-radiant-base-borrows-p1・p2 の答え：240 区間のうち読めたのは 2 区間と途中までの分（budget_exhausted 226、古い区間は "pruned history unavailable"）＝ Borrow 1,525 件・借り手 175 人。
+- 175 人を getUserAccountData（Multicall3、1 回）で読むと、借金が残るのは **36 人・合計 3,796.84 ドル**（大きい順に 1,889・1,140・386・199 ドル）。健全度 1 未満は 2 人：0xc25a74f2…（0.9751・借金 1.71 ドル・担保 2.14 ドル）、0x136ea1a4…（0.7227・0.30 ドル）。次に近いのは 0xdb91f9b0…（1.0047・3.01 ドル）。
+- 変えたこと：fb_liq_aave2_radiant_base の SEED_USERS に 36 人（SEED_HEX は土台の単位と同じ形を保つテストがあるので触らない）。テスト 1 行。前：借り手 0 人・借金 0 ドル（192 回動いて 0）→ 後の見込み：36 人・約 3,797 ドル。**試算のプラスは未確認**（割れている 1.71 ドルの人は、返済の半分 0.85 ドルの報奨が出てもガスと売り場の後に残るかは単位の試算しだい）。
+- この単位は未審査（live/ai_reviewed.json に無いことを push の直前に確かめた）。
+- 次の回に見るもの：成績の accounts_known が 36 前後・debt_total_usd が約 3,800 になったか。0xc25a74f2… の試算が sim_positive か、何で落ちるか（fail_by_kind）。

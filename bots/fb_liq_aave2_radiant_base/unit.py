@@ -55,7 +55,22 @@ WETH = WNATIVE
 USDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"  # USDC（6 桁）
 USDT = "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42"  # EURC（6 桁）。型の「USDT」の役は使わない（STABLES・MIDS に入れていない）
 EVIDENCE_ASSETS = (WETH, USDC)  # この市場の中心の担保・借入
-SEED_USERS = ()  # 前もって集めた借り手は無い
+# 前もって入れた借り手 36 人：12-25 06:25、Borrow のログの答え（依頼 earner-fable-pc-20261225-0525-radiant-base-borrows-p1・p2。240 区間のうち読めたのは 2 区間と途中まで＝1,525 件・175 人）を
+# getUserAccountData で読み、借金が残っていた人（合計 約 3,797 ドル。健全度 1 未満は 2 人：0xc25a74f2… 0.9751・借金 1.71 ドル、0x136ea1a4… 0.7227・0.30 ドル）。ほかは単位が自分でさかのぼる
+SEED_USERS = (
+    "0x0209e090127b1822683912bb9938a2a83c25926c", "0x0434b46af05cc1e0ba5e94a63b1157b1e8350409", "0x0cff0a0149ebdca38a437a47be33eba86fc91bd3",
+    "0x136ea1a4965fbe2587cfdb26d08c7afdee0da608", "0x2b9cf4aa8eddecfdf26a56a2af4dd5e004e5154b", "0x31a756d617a498767574a5342921c36cc4352096",
+    "0x34c27832e2452d185b4a050598eac7565048dcd3", "0x3ebf3db6e75b288bd7ae99ff8f02afd43612a830", "0x420e092528c8f632dbea2fe1b93c784043f20f10",
+    "0x44798391d7ff2cd1a3b07dff7f76715570806f63", "0x4cabc2cdae160cab4472cac4a3d41d9428979a02", "0x4d815813821794fa09467cb0aca53cdfd2fa036a",
+    "0x4ffd0a59a26cb2aa76d403215e4cc2845c053994", "0x62bbc5d570527e0386c5e5e1fb78d9365be4a2a0", "0x63458fb697d5195b0c2c13f1271c71f564884772",
+    "0x6adaf05ed66aaf111d01484a0596c0ced845af27", "0x6e817aaf9c107c642ab1eba70ac854fa28496989", "0x6e868846b2182235c16fd122fcd44739e55a58e4",
+    "0x795bab1733f19c252257536ff80983d009d7d6e5", "0x7d84ad0c2d5797827964ebf7b59e3ead48b38180", "0x8f18659e02ded054b2ac3df8ba05d8ba38e63f4f",
+    "0x9d7333158f76b09f408e8cdfc4202610579086b1", "0xa95489d3627a7b8298f2f9c1965942e2d1782716", "0xaf3b18d968b8f1df29bbf6ac1604a2ad814a90f4",
+    "0xb028522b0914e29da2dd4e58521103de8cc5de41", "0xb28ee2966a393eb585a4e5550c60586d60c28046", "0xbdcb484b4900f094cfd785fd25a151c68a4dc5e5",
+    "0xc25a74f2dc4f2b504867b4ee728c53a838db72bd", "0xca0914a04c6fe71e8b03faac034d8a090bf64848", "0xd40eb71c145668dec4331cdd926e34e07fcf1c73",
+    "0xd6bff6087538bf625ec15d556a78affc760efa3e", "0xdb91f9b0de0a60553e0f64254d1dd77021edc8dc", "0xdf557b7325eeb7514d9450dd10024213d3abf6f0",
+    "0xe51291bd638e26d8ec44d2d3145800d339f991bd", "0xef5eda43d5acf021c22a487aa442c5ff93a13cb0", "0xfc917ca006745ec6d732979bad51565371c964b2",
+)
 ZERO = "0x" + "0" * 40
 MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"  # Morpho（Base）。flashLoan の手数料 0。Aave v2 型の Pool には flashLoanSimple が無いので、借りるのはここだけ
 EVIDENCE_POOLS = ("0xd0b53d9277642d899df5c87a3966a349a798f224",)  # Uniswap v3 の WETH/USDC 0.05%（12-25 02:06 に工場の getPool で出た 2 番目に深いプール）
