@@ -368,7 +368,8 @@ def find_routes(coll, debt):
     2 段の道は、経由する通貨ごとにいちばん深い組から 1 本ずつ順に入れる（1 つの経由だけで枠を使い切らない）。"""
     if coll.lower() == debt.lower():
         return [[]]
-    routes = [[[p, k, debt]] for p, k in deep_first(direct_pools(coll, debt), debt)][:DIRECT_KEEP]
+    direct = [[[p, k, debt]] for p, k in deep_first(direct_pools(coll, debt), debt)]
+    routes = direct[:DIRECT_KEEP]
     per_mid = []
     for mid in (WETH, USDC, USDT):
         if mid.lower() in (coll.lower(), debt.lower()):
@@ -383,6 +384,7 @@ def find_routes(coll, debt):
             if n < len(c):
                 routes.append(c[n])
         n += 1
+    routes += direct[DIRECT_KEEP:]   # 2 段の道が少なくて枠が余れば、残りの直のプールも入れる（前と同じ本数を保つ）
     return routes[:MAX_ROUTES]
 
 
