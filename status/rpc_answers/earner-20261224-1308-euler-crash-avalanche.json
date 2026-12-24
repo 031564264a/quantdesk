@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner",
  "asked": "Euler v2 の清算が 12-05 の値下がりの 12 時間に何件あったか（このチェーンの Euler を見る単位は無い）。公開ノードは制限で読めなかった",
- "answered_at": "2026-12-24 15:31:10 JST",
+ "answered_at": "2026-12-24 16:31:17 JST",
  "lane": "research",
  "calls": [
   {
@@ -86,7 +86,11 @@
      "toBlock": "0x617759e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "ms": 34754.6
   },
   {
    "method": "eth_getLogs",
@@ -133,7 +137,11 @@
      "toBlock": "0x6178156"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "ms": 36774.5
   },
   {
    "method": "eth_getLogs",
@@ -193,10 +201,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
    },
-   "ms": 31677.5
+   "ms": 45216.2
   },
   {
    "method": "eth_getLogs",
@@ -209,7 +217,8 @@
      "toBlock": "0x61790f6"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 43883.4
   },
   {
    "method": "eth_getLogs",
@@ -300,10 +309,16 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a6f6-d851-7235-a1ae-3b0b0520a9b3"
+    }
    },
-   "ms": 21388.6
+   "ms": 15461.2
   },
   {
    "method": "eth_getLogs",
@@ -377,10 +392,16 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a6f6-dc4e-7475-8363-ea3a03fc2e3a"
+    }
    },
-   "ms": 36875.7
+   "ms": 10430.5
   },
   {
    "method": "eth_getLogs",
@@ -462,7 +483,17 @@
      "toBlock": "0x617c3be"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a6f6-e06e-75c4-bfe4-25fe2e6b5db6"
+    }
+   },
+   "ms": 10516.3
   },
   {
    "method": "eth_getLogs",
@@ -475,7 +506,17 @@
      "toBlock": "0x617c7a6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a6f7-102b-746c-92fc-3c65a387fe74"
+    }
+   },
+   "ms": 14093.4
   },
   {
    "method": "eth_getLogs",
@@ -553,7 +594,17 @@
      "toBlock": "0x617db2e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a6f7-fbf7-7524-91d6-f256ae3c2ab6"
+    }
+   },
+   "ms": 24612.2
   },
   {
    "method": "eth_getLogs",
@@ -580,7 +631,8 @@
      "toBlock": "0x617e2fe"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 14279.1
   },
   {
    "method": "eth_getLogs",
@@ -663,7 +715,8 @@
      "toBlock": "0x617fa6e"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 15593.0
   },
   {
    "method": "eth_getLogs",
@@ -718,7 +771,8 @@
      "toBlock": "0x6180a0e"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 34875.5
   },
   {
    "method": "eth_getLogs",
@@ -731,7 +785,8 @@
      "toBlock": "0x6180df6"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 40151.7
   },
   {
    "method": "eth_getLogs",
@@ -744,9 +799,8 @@
      "toBlock": "0x618105a"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 28432.2
   }
- ],
- "incomplete": 11,
- "busy": 3
+ ]
 }
