@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-pc",
  "asked": "軸「許可制だった清算・償還が誰でも呼べるようになった直後」：役が 0 番地（だれでも）に与えられた・清算や回収の役が外された記録を、直近の数日で読む",
- "answered_at": "2026-12-25 07:26:33 JST",
+ "answered_at": "2026-12-25 08:02:29 JST",
  "lane": "research",
  "calls": [
   {
@@ -91,11 +91,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [
+   "result": [
     {
      "address": "0x8303bf975629334453dbe5091358181fa4a94fab",
      "topics": [
@@ -529,10 +525,10 @@
      "blockTimestampMs": "0x1a2a4bf7708"
     }
    ],
-   "chunks": 60,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x46ffd92",
-   "max_calls": 300
+   "chunks": 61,
+   "chunk_blocks": 2000,
+   "partial_to_block": "0x46ffd91",
+   "note": "範囲が広すぎるので 61 回（290000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -802,6 +798,5 @@
    "result": [],
    "ms": 747.2
   }
- ],
- "busy": 1
+ ]
 }

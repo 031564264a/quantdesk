@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-25 07:16:49 JST",
+ "answered_at": "2026-12-25 07:51:27 JST",
  "lane": "research",
  "calls": [
   {
@@ -7958,7 +7958,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 21072.7
   },
   {
    "method": "eth_getLogs",
@@ -8117,12 +8121,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 11,
-   "chunk_blocks": 400,
-   "failed_from_block": "0x2d123b8",
-   "max_calls": 30
+   "result": [],
+   "chunks": 15,
+   "chunk_blocks": 400
   },
   {
    "method": "eth_getLogs",
@@ -8175,7 +8176,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 21018.8
   },
   {
    "method": "eth_getLogs",
@@ -8190,7 +8195,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 20604.7
   },
   {
    "method": "eth_getLogs",
@@ -8287,7 +8296,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 47307000, earliest available 61000000"
+   },
+   "ms": 20440.2
   },
   {
    "method": "eth_getLogs",
@@ -8302,7 +8315,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2d1ec80",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -10116,7 +10134,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 47872000, earliest available 61000000"
+   },
+   "ms": 20337.4
   },
   {
    "method": "eth_getLogs",
@@ -10195,7 +10217,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2dad9a8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -10210,7 +10237,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2daf500",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -10398,9 +10430,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 47957200, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2dbc408",
    "max_calls": 30
@@ -10466,7 +10501,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -10511,7 +10546,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 47994750, earliest available 61000000"
+   },
+   "ms": 119337.9
   },
   {
    "method": "eth_getLogs",
@@ -10526,7 +10565,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 47997150, earliest available 61000000"
+   },
+   "ms": 22052.4
   },
   {
    "method": "eth_getLogs",
@@ -10556,7 +10599,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 48007000, earliest available 61000000"
+   },
+   "ms": 20423.7
   },
   {
    "method": "eth_getLogs",
@@ -10571,7 +10618,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -10616,7 +10663,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 33089.3
   },
   {
    "method": "eth_getLogs",
@@ -44489,6 +44540,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 2282,
- "busy": 1
+ "incomplete": 2271,
+ "busy": 2
 }

@@ -1,7 +1,7 @@
-# unichain 0xb6b0b55a20f6950f7cb59fe5a9b7627760249901（scout: u_scout_tx_earners、2026-12-25 05:22 JST 更新）
+# unichain 0xb6b0b55a20f6950f7cb59fe5a9b7627760249901（scout: u_scout_tx_earners、2026-12-25 07:52 JST 更新）
 
 - 手口：selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x73855d06de49d0fe4a9c42636ba96c62da12ff9c）
-- 直近24時間：7 回、推定利益 352.74 ドル、平均ガス代 0.008 ドル
+- 直近24時間：6 回、推定利益 325.09 ドル、平均ガス代 0.0089 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0x108eb5ad07596b20a58c5ed6ba7f43adef35354d760547cbf7227b6d793da7f0, 0x61f69654c7a99440927a8314e7b1e52f0f6a669688c19cff9b93fb9133797fa1, 0xa98a7954440b8679f781e25ca257c87da7d2c695c7e80e8a873843545de31e62, 0x5e9a2c0532e6eb5e3a2a41cd811d1e8b54d6f70525470623408643a44e124559, 0x978489b4a780587c48f122d6645f4c62857d5f48aa2be79573e00a2a51d2dea7
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
