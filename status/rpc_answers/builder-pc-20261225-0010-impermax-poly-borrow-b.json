@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 00:41:57 JST",
+ "answered_at": "2026-12-25 00:56:54 JST",
  "lane": "research",
  "calls": [
   {
@@ -191,12 +191,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x3aa6a60",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -221,9 +224,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x3aefe40",
    "max_calls": 30
@@ -343,10 +349,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 4000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x3c14dc0",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -371,12 +377,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3c5e1a0",
-   "max_calls": 300
+   "chunks": 4,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x3c600e0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -403,10 +412,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 4000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x3ca7580",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -433,10 +442,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x3cf0960",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -593,11 +602,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 5,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x3e5fc60",
+   "failed_from_block": "0x3e61ba0",
    "max_calls": 30
   },
   {
@@ -724,10 +733,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 4000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x3f83c40",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -754,10 +763,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 4000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x3fcd020",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -815,9 +824,9 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x405f7e0",
    "max_calls": 300
@@ -878,7 +887,10 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 4000,
@@ -941,12 +953,9 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 1,
    "chunk_blocks": 4000,
    "failed_from_block": "0x4184760",
    "max_calls": 30
@@ -974,12 +983,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x41cdb40",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1006,10 +1018,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4216f20",
-   "max_calls": 300
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x4217ec0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1036,9 +1048,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4260300",
+   "failed_from_block": "0x4261688",
    "max_calls": 300
   },
   {
@@ -1064,11 +1076,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x42a96e0",
+   "failed_from_block": "0x42ae500",
    "max_calls": 300
   },
   {
@@ -1094,9 +1106,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x42f2ac0",
    "max_calls": 300
@@ -4042,6 +4054,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 116,
- "busy": 3
+ "incomplete": 111,
+ "busy": 4
 }
