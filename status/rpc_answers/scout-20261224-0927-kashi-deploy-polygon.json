@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "Sushi の BentoBox から作られた Kashi の組の一覧（放置された借りを数えるため）",
- "answered_at": "2026-12-24 10:09:53 JST",
+ "answered_at": "2026-12-24 10:37:17 JST",
  "lane": "research",
  "calls": [
   {
@@ -18,11 +18,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 6,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xe38230",
+   "failed_from_block": "0xe3a170",
    "max_calls": 30
   },
   {
@@ -39,9 +42,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 12,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xe78970",
+   "failed_from_block": "0xe7d790",
    "max_calls": 30
   },
   {
@@ -78,11 +81,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xeeccd0",
+   "failed_from_block": "0xef0768",
    "max_calls": 300
   },
   {
@@ -353,10 +359,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 5,
    "chunk_blocks": 4000,
@@ -375,12 +378,9 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1280540",
    "max_calls": 300
@@ -438,12 +438,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x13376f0",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -560,6 +560,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 21,
+ "incomplete": 20,
  "busy": 2
 }
