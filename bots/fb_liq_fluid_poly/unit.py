@@ -74,6 +74,7 @@ TIP_WEI = 30 * 10 ** 9                                     # 再現のガス価�
 LOG_REST_SEC = 150                                         # ログの読みを断られたら休む（相手の記録より、金庫の見張りに枠を回す。取りこぼしはせず、後で続きから読む）
 LOG_LAG, LOG_TIMEOUT = 5, 12                                # ログは最新の 5 ブロック手前まで（遅れているノードが断る）。12-24 13:03：30 秒待ちで 1 回が 48 秒になっていた
 LOG_ADDRS = 10                                              # 12-24 paper-judge：Polygon の一番大きい公開ノードは 1 回 10 番地まで（23 個を一度に聞くと断られ、71 回で errors 45・読めたログ 0 だった）
+LOG_MAX_LAG, LOG_RESUME = 2000, 100                         # 12-24 17:00 paper-judge：読みがこれ以上遅れたら、最新の近くへ跳ぶ（跳んだ数は log.skipped に残す）。公開の口は古い範囲を断るので、一度遅れると戻れない
 POLL_SEC = 1.0                                             # 次のブロックを見に行く間隔
 SESSION = requests.Session()
 POOL = ThreadPoolExecutor(max_workers=8)                    # 互いに待たなくてよい読み取りを同時に聞く（この中から POOL には出さない）
@@ -504,21 +505,34 @@ def best_of(state, res, v, avail, eth_usd, gas_price, block="latest"):
 def study(state, res, head, eth_usd):
     """取られた清算を読む。1 つ前のブロックの状態で再現し、先に見えていたかを残す。"""
     tip = head - LOG_LAG
-    state.setdefault("fwd", max(0, tip - 100))
-    frm, to = state["fwd"], min(tip, state["fwd"] + state.get("chunk", LOG_CHUNK) - 1)
+    state.setdefault("fwd", max(0, tip - LOG_RESUME))
+    if tip - state["fwd"] > LOG_MAX_LAG:       # 古い範囲は断られ続け、1 つ前のブロックの再現もできない。飛ばした分は「見ていない」と数える
+        state["log_skipped"] = state.get("log_skipped", 0) + tip - LOG_RESUME - state["fwd"]
+        state["fwd"] = tip - LOG_RESUME
+        state.pop("log_part", None)
+    res["log"] = {"lag": tip - state["fwd"], "skipped": state.get("log_skipped", 0)}
+    part = state.get("log_part")               # 前の回に読めた番地の分。続きから読む
+    frm, to = state["fwd"], part["to"] if part else min(tip, state["fwd"] + state.get("chunk", LOG_CHUNK) - 1)
     if frm > to or time.time() < state.get("log_rest", 0):
         return
     try:
-        addrs, logs = [v[0] for v in state["vaults"]], []
-        for i in range(0, len(addrs), LOG_ADDRS):      # 1 つでも断られたら、この範囲は次の回に全部読み直す（取りこぼさない）
-            logs += rpc("eth_getLogs", [{"address": addrs[i:i + LOG_ADDRS], "fromBlock": hex(frm), "toBlock": hex(to), "topics": [T_LIQ]}], LOG_TIMEOUT) or []
+        addrs = [v[0] for v in state["vaults"]]
+        if not part or part["addrs"] != addrs:
+            part = {"to": to, "i": 0, "logs": [], "addrs": addrs}
+        for i in range(part["i"], len(addrs), LOG_ADDRS):      # 途中で断られたら、この範囲の残りの番地だけを次の回に読む（取りこぼさない）
+            part["logs"] += rpc("eth_getLogs", [{"address": addrs[i:i + LOG_ADDRS], "fromBlock": hex(frm), "toBlock": hex(to), "topics": [T_LIQ]}], LOG_TIMEOUT) or []
+            part["i"] = i + LOG_ADDRS
     except Exception as e:  # noqa: BLE001
         k = rpc_kind(e)
         fail(res, k, "logs:" + str(e)[:120])
         state["log_rest"] = time.time() + LOG_REST_SEC
+        state["log_part"] = part
         if k == "rpc_range":
+            state.pop("log_part", None)
             state["chunk"] = max(MIN_CHUNK, state.get("chunk", LOG_CHUNK) // 2)
         return
+    state.pop("log_part", None)
+    logs = sorted(part["logs"], key=lambda x: int(x["blockNumber"], 16))
     state["fwd"] = to + 1
     known = {v[0]: v for v in state["vaults"]}
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})

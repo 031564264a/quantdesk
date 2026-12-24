@@ -71,7 +71,7 @@ def test_gate_and_manifest():
     assert [a.lower() for a in cfg["args_ethereum"]] == [u.COLLECTOR]
     assert set(u.COINS) <= set(ai_live.CASH[u.CHAIN])                          # 受け取るのは換金できるお金だけ
     assert list(u.COINS) == sorted(u.COINS) and u.OLD_PROXY not in dict(u.POOLS)
-    assert '"' + UNIT + '"' not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")   # 自分では載せない
+    assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")   # 12-24 17:00 に判定役が載せた（作った役は載せない）
 
 
 def test_next_open_is_monday_utc():

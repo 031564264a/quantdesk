@@ -16,10 +16,14 @@
 | fb_liq_morphopre_eth・fb_liq_revert_eth・fb_liq_fluid_eth | f8a7e5c739d0・00fd262fc245・df52a89dc63f | 問題なし（Base などの審査済みと一致） | 実例の日の Ethereum のガスが高く、上限 2 gwei では送れない | 静かな日の実例が出る | 12-23〜12-24 |
 | fb_liq_silo2_arb | 6096b67271b6 | 問題なし | 取れる見込みの数字が無い | 勝率の分かる数字が出る | 12-24 |
 | fb_liq_monolith_eth | 9dcc5d8111dc | 問題なし（作り手への払いは 12-24 に許可が出た） | 採算が 30 日を超える。約 130 万ブロック（約 180 日）で額の分かる清算は 2 件、今の上限で送れたのは 1 件 約 4.95 ドル。全部勝っても 約 7〜18 日、1 割なら 約 70〜180 日 | 送れる額の実例が増える、または大口（12.5 万・16.2 万ドル）が割れそうになる | 12-24 |
+| fb_redeem_zkusd_linea | 9cfaa7c995c2 | 問題なし | 1 割取れるとして 約 40 日（30 日を超える）。デプロイ代 約 1.07 ドル（12-23 のガス価格 0.5 gwei × 約 138 万ガス）、市場は 40 日で 約 11 ドル（ガス前） | Linea のガス価格が 0.35 gwei を下回る、または ZKUSD の売り物（for_sale）が出る | 12-24 17:00 |
+| fb_liq_tectonic_cro | 28c68140deca | 問題なし | 取れる見込みの数字が無い。大口の借り手はもう居ない。相手は 1 ブロック（約 0.5 秒）で取り、4,952 回で見えた 3 件は小口・勝ち 0 | 塵でない清算が race_log に出る、または勝ちが 1 件出る | 12-24 17:00 |
+| fb_redeem_yamato_eth | 6dacf449cc8f | 問題なし | 値段が約 3 割下がるまで開かない。開いた時のガス価格 15.8〜225 gwei は上限 2 gwei を超え、送れない | 償還できる量（cap_cjpy）が 0 でなくなる、または Ethereum のガス価格の上限が変わる | 12-24 17:00 |
 | fb_keeper_liquity2_eth | cb601fb06dbe | 条件 (a) を満たさない（呼び返しに実行中の印が無い） | 左と同じ | 契約に実行中の印が付く | 12-23 |
 
 - 12-24 14:00 より前の行は、notes/judge/ の前の回の記録から写した（この回に契約は読み直していない）。
 - fb_liq_dlend_frax・fb_liq_mendi_linea は、前の回に契約を読んだ記録がある（12-24）。載せない理由はその回の記録を見て、次の回にここへ書く。
 
 ## まだ読んでいないもの（古い順。次の回はここから 5 本）
-fb_liq_tectonic_cro・fb_keeper_curve_fees_eth（12-28 09:00 の回収の前に）・fb_redeem_zkusd_linea・fb_keeper_cooler_eth・fb_redeem_yamato_eth・fb_liq_fluid_poly・fb_liq_aave4_arc
+fb_liq_fluid_poly・fb_liq_aave4_arc（契約の sha256 は審査済みの fb_liq_aave4_op と同じ。残りは採算だけ）
+fb_liq_aave2_tri_avax（12-24 16 時台に増えた）
