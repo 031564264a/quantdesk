@@ -1,4 +1,4 @@
-# STATUS（12-24 10:01 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-24 10:04 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -51,7 +51,7 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P170 送る直前の「閉じ込め」の確かめ（live/ai_live.py の cash_delta）が、Aave v2 の預かり証の丸めで出る最小単位（open（12-23 1）
 - P177 dRPC の月の無料枠が切れた（「User monthly free request limit has been reached」code（open（オーナー・研究）
 - P180 審査済み・デプロイ済みの単位の契約や依頼の形を作り手が書き換えると、送る係は古い契約に新しい形の依頼を出し、機会が来ても全部取り消しで送れな（open（12-23 1）
-- P195 中継のメモリが 4 プロセスに分けた後も伸び続けている（open）
+- P195 中継のメモリが 4 プロセスに分けた後も伸び続けている（open （12-24 ）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 70 / notes の全ページ 12822
+- 渡したページ 70 / notes の全ページ 12840
