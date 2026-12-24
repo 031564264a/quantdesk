@@ -35,8 +35,9 @@ def test_units_covered():
 def test_only_enabled_collateral(name, monkeypatch):
     u = load(name)
     on = 8250 << 16 | 8000
-    assert u.reserve_use(v2(0, 5)) == {"id": 5, "off": True} and u.reserve_use(v2(on, 5)) == {"id": 5, "off": False}
-    assert u.reserve_use(v3(0, 5)) == {"id": 5, "off": False}          # v3 は eMode だけの担保があるので、線では外さない
+    use = lambda ret: {k: v for k, v in u.reserve_use(ret).items() if k in ("id", "off")}  # noqa: E731（報奨の率など、足した項目は見ない）
+    assert use(v2(0, 5)) == {"id": 5, "off": True} and use(v2(on, 5)) == {"id": 5, "off": False}
+    assert use(v3(0, 5)) == {"id": 5, "off": False}          # v3 は eMode だけの担保があるので、線では外さない
     rs = {a: {"a": BIG(10 + i), "s": u.ZERO, "v": BIG(20 + i), "dec": 6, "id": i, "off": a == USDT} for i, a in enumerate((USDT, WETH, DEBT))}
     bal = {BIG(10): 121, BIG(11): 7, BIG(12): 50, BIG(22): 9}          # 3 つとも預けていて、借入は DEBT だけ
 
@@ -66,4 +67,5 @@ def test_old_market_memory_is_reread(name, monkeypatch):
     row = {"a": BIG(1), "s": u.ZERO, "v": BIG(2), "dec": 6}
     with pytest.raises((ValueError, RuntimeError)):
         u.load_market({"reserves": {USDT: dict(row)}, "market_t": 1000}, 1001)
-    u.load_market({"reserves": {USDT: {**row, "id": 2, "off": True}}, "market_t": 1000}, 1001)
+    # bonus は fb_liq_aave_mantle_agni が 12-25 に足した印（無い記憶は読み直す）。ほかの単位は見ない
+    u.load_market({"reserves": {USDT: {**row, "id": 2, "off": True, "bonus": 0.05}}, "market_t": 1000}, 1001)

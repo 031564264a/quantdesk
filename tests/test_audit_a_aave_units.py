@@ -27,6 +27,9 @@ def test_dust_looks_at_the_smaller_of_debt_and_collateral(name):
     # fb_liq_aave2_avax は、判定役が同じ日に入れた同じ直し（担保の下限 MIN_COLL_USD）を残した
     want = ('if pair["debt_usd"] < MIN_DEBT_USD or pair["coll_usd"] < MIN_COLL_USD:' if name == "fb_liq_aave2_avax"
             else 'if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:')
+    if name == "fb_liq_aave_mantle_agni":
+        # 12-25 05:22 の直しで、組を全部試す前に同じ条件でふるう形になった（小さい方が下限未満なら外す。中身は同じ）
+        want = 'pairs = [p for p in pairs if min(p["debt_usd"], p["coll_usd"]) >= MIN_DEBT_USD]'
     assert want in src
     assert 'if pair["debt_usd"] < MIN_DEBT_USD:' not in src
 
