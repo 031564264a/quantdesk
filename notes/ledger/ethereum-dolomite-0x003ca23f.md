@@ -1,0 +1,6 @@
+# Ethereum の Dolomite（DolomiteMargin 0x003ca23fd5f0ca87d01f6ec6cd14a8ae60c2b97d）＝まねない（2026-12-24、earner-pc）
+
+- 見ていない軸「1 つのチェーンだけで閉じた・見ているプロトコル」で見つけた。借金 約 8,390 万ドル（USD1 7,626 万・USDC 721 万・WETH 44 万）。見ている単位は無い。Mantle・X Layer は同じ番地に契約が無い（別の番地かは未確認）。Botanix は公開ノードが無く未確認。
+- 12-05 の前後（ブロック 26552000〜26575999、6 区間とも読めた）に清算 18 件。
+- 9 件は 0x1ff6b8e1192eb0369006bbad76da9068b68961b2 が代行 0x8564f36e53ac4f16a2c0b8449cf98d51c3438efd から取った（大口は全部これ）。このうち 8 件の同じ中身を無関係の番地に替え、1・2・5・20・100 ブロック前で流すと、**7 件は全部「Invalid partial liquidator」（許可制）**。通ったのは 0x3891e151b0f73f45a0787193540f40334986b537bb8d9d9713df1920bf8481bc の 1・2 ブロック前だけで、それは差 +563 USD1 に対してガス 0.446 ETH（約 700 ドル前後）の赤字。残る 1 件（0x2eabae822aded8cd75a92ad988748eaeaef59a6fcf2735bf53aeff5d533a2df6、返済 39.5 USDT）は流していない。
+- 誰でも取れた残り 9 件のうち受領書を読んだのは 7 件で、残りはガスとほぼ同じ：0x5cb7fd2dcd93586390b5a5a23cf7557f1971b3b30e5e423a195207861f1b2664 が 約 +0.006 ETH、0xf449d012b0cfe6267e4ea4d6cec59bf94385dab102eca12ad5dc614bb72170b0 が 約 +1.3 ドル、0xba53e015f33e1cce2f92a12cfc5a36396121be5e99e85443eac9e5d20b02d7ca が +0.0003 ETH、0x2d7570b8ea68946026b026b0e9b9f71378161cffacdf7cb6e4fa26f8a484309a が +0.0001 ETH、0x2aa1aad1887d1ca996e4fc8f4da2b51e4d1793f13ea175e03fea62ee8ca8c2d4 と 0xe27c63d29aeddb2ed7ec1ab6ca5572f47ff9997ca049a1d5b36a8bf93d1a1877 は 約 0。0x17c94c55f0ff4934b2abd929dbbe523482725846dd0e2e9b556436f8ebee61ac は担保を売っておらず、残りは不明。

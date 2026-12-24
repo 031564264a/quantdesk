@@ -198,23 +198,28 @@ def market(anvil, monkeypatch):
     e.tx(weth, "deposit()", value=100 * E18)                     # ほどくための ETH
     for t in (usdc, weth):
         e.tx(t, "mint(address,uint256)", morpho, 10 ** 24)
+    ausd = e.deploy("Token")                                     # AUSD は Fluid DEX でしか買えない
+    dex, dexes = e.deploy("FluidDex", ["address", "address"], [ausd, usdc]), e.deploy("DexFactory")
+    e.tx(dexes, "add(address)", dex)
+    for x in (ausd, usdc):
+        e.tx(x, "mint(address,uint256)", dex, 10 ** 13)
     f = e.deploy("Factory")
     typ = ["address", "address", "uint8", "uint8"]
     v = {"btc": e.deploy("Vault", typ, [wbtc, usdc, 8, 6]), "eth": e.deploy("Vault", typ, [u.NATIVE, usdc, 18, 6], 20 * E18),
-         "owe_eth": e.deploy("Vault", typ, [usdc, u.NATIVE, 6, 18]), "gho": e.deploy("Vault", typ, [wbtc, gho, 8, 18])}
-    for k in ("btc", "gho"):
+         "owe_eth": e.deploy("Vault", typ, [usdc, u.NATIVE, 6, 18]), "gho": e.deploy("Vault", typ, [wbtc, gho, 8, 18]), "ausd": e.deploy("Vault", typ, [wbtc, ausd, 8, 6])}
+    for k in ("btc", "gho", "ausd"):
         e.tx(wbtc, "mint(address,uint256)", v[k], 10 ** 10)
     e.tx(usdc, "mint(address,uint256)", v["owe_eth"], 10 ** 12)
     for a in (*v.values(), e.deploy("OtherType")):
         e.tx(f, "add(address)", a)
     price = e.deploy("Price", ["uint160"], [int((2000 / 1e12) ** 0.5 * 2 ** 96)])
     eth_pool = e.deploy("Price", ["uint160"], [int((1e12 / 2000) ** 0.5 * 2 ** 96)])
-    for k, x in {"RELAY": e.url, "FACTORY": f, "MORPHO": morpho, "QUOTER": v3, "V3_FACTORY": v3, "PRICE_POOL": price, "ETH_POOL": eth_pool, "MULTICALL3": e.deploy("Multicall"),
+    for k, x in {"RELAY": e.url, "FACTORY": f, "DEX_FACTORY": dexes, "MORPHO": morpho, "QUOTER": v3, "V3_FACTORY": v3, "PRICE_POOL": price, "ETH_POOL": eth_pool, "MULTICALL3": e.deploy("Multicall"),
                  "WETH": weth, "USDC": usdc, "USDT": usdc, "WBTC": wbtc, "MIDS": (usdc, weth, wbtc), "CASH": {usdc: 6, weth: 18}, "WATCH_SEC": 0}.items():
         monkeypatch.setattr(u, k, x)
     real = u.rpc                     # anvil のガス価格は本物と違うので、0.02 gwei に固定する
     monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: hex(2 * 10 ** 7) if m == "eth_gasPrice" else real(m, p, timeout))
-    return {"e": e, "v": v, "usdc": usdc, "wbtc": wbtc, "weth": weth, "gho": gho, "morpho": morpho, "pool": pools[(wbtc, usdc)],
+    return {"e": e, "v": v, "usdc": usdc, "wbtc": wbtc, "weth": weth, "gho": gho, "ausd": ausd, "dex": dex, "morpho": morpho, "pool": pools[(wbtc, usdc)],
             "bot": e.deploy("FluidLiquidator", ["address"] * 3, [e.admin, morpho, weth])}
 
 
@@ -235,6 +240,7 @@ def test_embedded_bytecode_matches_source():
     ("eth", 10 * E18, 19_000 * 10 ** 6, 0, "usdc", 1_000 * 10 ** 6),           # ETH そのものが届く
     ("owe_eth", 4_200 * 10 ** 6, 2 * E18, 0, "weth", E18 // 10),               # ETH で返す
     ("gho", 10 ** 8, 57_000 * E18, 1, "usdc", None),                           # 返す通貨を買う。金庫が 1 wei 少なく引き取る
+    ("ausd", 10 ** 8, 57_000 * 10 ** 6, 1, "usdc", None),                      # 返す通貨を Fluid DEX で買う
 ])
 def test_unit_finds_and_real_tx_pays_owner(market, k, col, debt, short, token, want):
     """単位が出した依頼を、デプロイした契約に本当に送る：利益は owner へ、契約には何も残らない。"""
@@ -243,7 +249,7 @@ def test_unit_finds_and_real_tx_pays_owner(market, k, col, debt, short, token, w
     st = {}
     r = u.step(st)
     assert r["errors"] == 0 and r["positive"] == r["sim_positive_step"] == 1, r
-    assert r["vaults"] == 4 and r["vaults_all"] == 5                           # 別の型は外す
+    assert r["vaults"] == 5 and r["vaults_all"] == 6                           # 別の型は外す
     before = e.bal(m[token], e.admin)
     data = bytes.fromhex(r["intents"][0]["data"][2:])
     assert e.send(m["bot"], data)["status"] == "0x1"
@@ -253,9 +259,9 @@ def test_unit_finds_and_real_tx_pays_owner(market, k, col, debt, short, token, w
     else:
         assert abs(got - want) <= want // 1000
     assert got == r["candidate"]["profit_raw"]
-    assert all(e.bal(m[t], m["bot"]) == 0 for t in ("usdc", "wbtc", "weth", "gho"))
+    assert all(e.bal(m[t], m["bot"]) == 0 for t in ("usdc", "wbtc", "weth", "gho", "ausd"))
     assert int(_rpc(e.url, "eth_getBalance", [m["bot"], "latest"]), 16) == 0
-    assert all(e.bal(m[t], e.admin) == 0 for t in ("wbtc", "gho"))             # 換金できないものは owner にも残らない
+    assert all(e.bal(m[t], e.admin) == 0 for t in ("wbtc", "gho", "ausd"))             # 換金できないものは owner にも残らない
 
 
 @need_evm
@@ -320,3 +326,15 @@ def test_taken_by_others_is_replayed(market, monkeypatch):
     u.study(st, res, head + 2, 2000.0)
     assert st["race_cum"] == {"won_race": 0, "lost_race": 1, "unknown": 0} and st["replay_cum"] == {"positive": 1, "other_type": 1}, st["takes"]
     assert st["takes"][0]["net_usd"] > 2000
+
+
+def test_fluid_dex_hop_direction_and_quote():
+    """Fluid DEX は番地の小さい方が token0。向きと、取り消しの中身で返る見積もりを取り違えない。"""
+    lo, hi = "0x" + "11" * 20, "0x" + "22" * 20
+    pools = {f"fdex-0-{lo}-{hi}": "0xdex"}
+    assert u.paths(hi, lo, pools) == [(("fdex", 0, lo),)]
+    assert u.hops(lo, (("fdex", 0, hi),), pools) == [("0xdex", 2, 1, 0, hi)] and u.hops(hi, (("fdex", 0, lo),), pools) == [("0xdex", 2, 0, 0, lo)]
+    to, d = u.quote_call(pools, hi, (("fdex", 0, lo),), 5)
+    assert to == "0xdex" and d[:4] == u.S_DEXIN and d[4:36] == bytes(32) and d[-20:].hex() == u.DEAD[2:]
+    assert u.quote_read((("fdex", 0, lo),), False, u.DEX_RESULT + (7).to_bytes(32, "big")) == 7
+    assert u.quote_read((("fdex", 0, lo),), False, u.PANIC + bytes(32)) == 0 and u.quote_read((("uni", 500, lo),), False, bytes(31) + b"\x05") == 0

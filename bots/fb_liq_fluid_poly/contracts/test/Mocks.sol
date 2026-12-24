@@ -189,3 +189,36 @@ contract Multicall {
 contract SlipFactory is V3Factory {
     function getPool(address a, address b, int24 t) external view returns (address) { return getPool(a, b, uint24(t)); }
 }
+
+/// Fluid DEX：1 対 1 の交換。0x…dEaD あては、受け取る量を書いた取り消し。
+contract FluidDex {
+    address public t0;
+    address public t1;
+
+    error FluidDexSwapResult(uint256 amountOut);
+
+    constructor(address a, address b) { (t0, t1) = a < b ? (a, b) : (b, a); }
+
+    function constantsView() external view returns (uint256[18] memory r) {
+        r[9] = uint256(uint160(t0));
+        r[10] = uint256(uint160(t1));
+    }
+
+    function swapIn(bool z, uint256 x, uint256 min, address to) external payable returns (uint256) {
+        if (to == address(0xdEaD)) revert FluidDexSwapResult(x);
+        require(x >= min);
+        require(Token(payable(z ? t0 : t1)).transferFrom(msg.sender, address(this), x));
+        require(Token(payable(z ? t1 : t0)).transfer(to, x));
+        return x;
+    }
+}
+
+contract DexFactory {
+    address[] internal d;
+
+    function add(address a) external { d.push(a); }
+
+    function totalDexes() external view returns (uint256) { return d.length; }
+
+    function getDexAddress(uint256 i) external view returns (address) { return d[i - 1]; }
+}

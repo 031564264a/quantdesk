@@ -2,7 +2,7 @@
 pragma solidity 0.8.24;
 
 /// Fluid（Instadapp）の金庫（T1 型）の清算を、元手なしの 1 取引で取る契約（bots/fb_liq_fluid_poly、2026-12-24 作り手 earner-pc）。
-/// 中身は bots/fb_liq_fluid_base の契約と同じ（変えたのはこの説明だけ）。weth には、ラップした native ＝ WPOL を渡す。まねた相手：Polygon の
+/// 中身は bots/fb_liq_fluid_base の契約に、Fluid DEX で交換する段（kind 2）を足しただけ。weth には、ラップした native ＝ WPOL を渡す。まねた相手：Polygon の
 ///   0xa0000470c3e42e9ecc0ddf083cdce04c6c344457（証拠の取引 0xf71cfd56a76c5244d82ba32ea51360e6778188e1e5b445419dfd165811eb78b1）と
 ///   0xa8fcef0f8959befccd10060df57e51fad3fb44cc（0x8a8d932659b5ddb027f5208bc6be97182eac078d95c9e73ff93fda21ca2649a1）。
 /// 流れ：
@@ -39,11 +39,16 @@ interface ICLPool {
         returns (int256 amount0, int256 amount1);
 }
 
+interface IFluidDex {
+    function swapIn(bool swap0to1, uint256 amountIn, uint256 amountOutMin, address to) external payable returns (uint256 amountOut);
+}
+
 interface ICurveStable {
     function exchange(int128 i, int128 j, uint256 dx, uint256 minDy) external returns (uint256);
 }
 
-/// 売り買いの 1 段。kind 0 = Uniswap v3 型のプール、1 = Curve の安定通貨のプール（i 番目を渡して j 番目を受け取る）。
+/// 売り買いの 1 段。kind 0 = Uniswap v3 型のプール、1 = Curve の安定通貨のプール（i 番目を渡して j 番目を受け取る）、
+/// 2 = Fluid DEX（i = 1 なら token0 を渡して token1 を受け取る。0 なら逆）。
 struct Hop {
     address pool;
     uint8 kind;
@@ -177,6 +182,10 @@ contract FluidLiquidator {
         } else if (h.kind == 1) {
             _approve(tokenIn, h.pool, amountIn);
             ICurveStable(h.pool).exchange(int128(uint128(h.i)), int128(uint128(h.j)), amountIn, 0);
+            _approve(tokenIn, h.pool, 0);
+        } else if (h.kind == 2) {
+            _approve(tokenIn, h.pool, amountIn);
+            IFluidDex(h.pool).swapIn(h.i == 1, amountIn, 0, address(this)); // 足りないときは最後の利益の確かめで取り消す
             _approve(tokenIn, h.pool, 0);
         } else {
             revert BadRoute();
