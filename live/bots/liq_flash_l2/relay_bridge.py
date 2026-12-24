@@ -31,8 +31,12 @@ DEST = {"arbitrum": 42161, "optimism": 10, "ink": 57073, "scroll": 534352, "poly
         # 12-23 夜：gnosis（xDAI）・celo（CELO）を足した。過去 24 時間の全チェーンの清算で、遅くても取れた 10.71 ドルのうち 9.97 ドルが Gnosis の RMM、
         # 上乗せ 367 ドルが Celo の Moola だったのに、どちらも残高 0 で契約を置けなかった（notes/2026-12-23-2000-where-the-money-is.md）。
         # Relay の見積もり（Arbitrum から 0.001 ETH）：gnosis 1.517 → 1.485 ドル、celo 1.517 → 1.482 ドル。守りはほかの送り先と同じ
-        "gnosis": 100, "celo": 42220}
-ETH_DEST = {"arbitrum", "optimism", "ink", "scroll", "ethereum", "linea"}  # 受け取りも ETH。polygon は POL（ネイティブ）で受け取る
+        "gnosis": 100, "celo": 42220,
+        # 12-24：zksync（ETH）・xlayer（OKB）・plume（PLUME）を足した。審査済みの単位（fb_liq_aave3_zksync・fb_liq_venus_zksync・
+        # fb_liq_aave3_xlayer・fb_liq_morpho_plume）が残高 0 で置けないため。Relay の対応チェーンの一覧で 3 つとも受け取り可を確かめた
+        # （sei は一覧に無いので足していない）。守りはほかの送り先と同じ（notes/2026-12-24-1530-deposit-draft.md）
+        "zksync": 324, "xlayer": 196, "plume": 98866}
+ETH_DEST = {"arbitrum", "optimism", "ink", "scroll", "ethereum", "linea", "zksync"}  # 受け取りも ETH。polygon は POL（ネイティブ）で受け取る
 BASE_CHAIN_ID = 8453
 # 12-23 オーナー許可「はい、分配機能を直してください」：送り元に Arbitrum を足した（ビットバンクが安く出金できるのは Arbitrum）。
 # 送り元はこの 2 つだけ。値は（チェーン番号、送った後も必ず残す ETH、エクスプローラー）
