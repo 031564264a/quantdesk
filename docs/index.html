@@ -84,7 +84,7 @@ button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid va
 <h2>清算が起きている市場（24 時間、15 分ごとに更新）</h2>
 <div class="scroll"><table id="mk"><thead><tr><th>市場</th><th>チェーン</th><th>回数</th><th>清算者</th><th>遅くても取れた額</th><th>全体の推定純益</th></tr></thead><tbody></tbody></table></div>
 <h1 id="paper" style="margin-top:56px">quantdesk paper ダッシュボード</h1>
-<p class="mut">実際のお金は動いていません。金額は「送っていたら入っていた見込み」（ガス代を引いた後）で、本番と同じ取引の試し実行でプラスになり、<b>後のブロックでもまだ取れた分だけ</b>を数えます（12-23 から。すぐ他人に取られた分は「見えただけ」に分けます）。同時に狙う相手がいるので、本番の利益はこれより少なくなることがあります。</p>
+<p class="mut">実際のお金は動いていません。金額は「送っていたら入っていた見込み」（ガス代を引いた後）で、本番と同じ取引の<b>試し実行でプラスになった時点</b>で数えます（12-24 から）。すぐ他人に取られた分も入るので、<b>本番の利益はこれより少なくなります</b>（「後でも取れた」の列が、次のブロックでもまだ取れた回数）。</p>
 <div class="kpis">
   <div class="k"><span class="mut">利益（累計・見込み）</span><b class="pos" id="pp">—</b><span class="mut" id="ppn"></span></div>
   <div class="k"><span class="mut">損失（累計・見込み）</span><b class="neg" id="pl">—</b><span class="mut">プラスのときだけ送る前提なので、ふつうは 0</span></div>
@@ -95,7 +95,7 @@ button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid va
 <p class="mut">paper はお金を使わないので、残高はありません。</p>
 <h2>paper の bot</h2>
 <p class="mut" id="pu-sum"></p>
-<div class="scroll"><table id="pu"><thead><tr><th>bot</th><th>チェーン</th><th>作った役</th><th>利益（見込み）</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>相手より先</th><th>相手が先</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><table id="pu"><thead><tr><th>bot</th><th>チェーン</th><th>作った役</th><th>利益（見込み）</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>後でも取れた</th><th>相手より先</th><th>相手が先</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
 <p><button id="pu-more" type="button" hidden></button></p>
 <h2>本番 bot の試し打ち（送らない写し）</h2>
 <div class="scroll"><table id="pd"><thead><tr><th>bot</th><th>チェーン</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
@@ -194,14 +194,14 @@ function renderPaper(p, dry) {
     + ["watching", "candidates", "sim_ok", "sim_positive", "errors"].map((k) => `<td class="n">${num(r[k])}</td>`).join("") + "</tr>").join("") || `<tr><td colspan="7" class="mut">まだありません</td></tr>`;
   if (!p) { $("pu-sum").textContent = "最初の集計待ちです（サーバーの更新から数分）"; return; }
   const net = p.total.profit_usd - p.total.loss_usd, t = p.today.profit_usd - p.today.loss_usd;
-  $("pp").textContent = usd(p.total.profit_usd); $("pl").textContent = usd(p.total.loss_usd); $("ppn").textContent = `後のブロックでもまだ取れた ${num(p.total.count)} 回`;
+  $("pp").textContent = usd(p.total.profit_usd); $("pl").textContent = usd(p.total.loss_usd); $("ppn").textContent = `試算でプラス ${num(p.total.count)} 回`;
   $("pn").textContent = usd(net, true); $("pn").className = net >= 0 ? "pos" : "neg";
   $("pt").textContent = usd(t, true); $("pt").className = t >= 0 ? "pos" : "neg"; $("ptn").textContent = `${p.today.since} から`;
   $("pu-sum").textContent = `動いている ${p.units.length} 本、止まっている ${p.stopped} 本。「計算だけ」の ${p.calc_only} 本は試し実行で確かめていない値で、実態と大きく離れることがあるため合計に入れていません。`;
   const rows = paperAll ? p.units : p.units.slice(0, 25);
   $("pu").tBodies[0].innerHTML = rows.map((r) => `<tr><td>${esc(r.bot)}${r.live ? ' <span class="mut">本番にも出ている</span>' : r.bot.startsWith("u_") ? ' <span class="mut">調査用</span>' : ""}</td><td>${esc(r.chain || "—")}</td><td>${esc(WHO(r.bot, r.author))}</td>`
     + `<td class="n ${r.net_usd > 0 ? "pos" : r.net_usd < 0 ? "neg" : "mut"}">${r.net_usd != null ? usd(r.net_usd, true) : r.seen_usd != null ? `見えただけ $${Math.abs(r.seen_usd).toFixed(2)}` : r.calc_usd != null ? `計算だけ ${r.calc_usd < 0 ? "−" : ""}$${Math.abs(r.calc_usd).toLocaleString(undefined, {maximumFractionDigits: 2})}` : "$0"}</td>`
-    + ["watching", "candidates", "sim_ok", "sim_positive", "won", "lost", "errors"].map((k) => `<td class="n">${num(r[k])}</td>`).join("") + "</tr>").join("");
+    + ["watching", "candidates", "sim_ok", "sim_positive", "kept", "won", "lost", "errors"].map((k) => `<td class="n">${k === "kept" ? (r.kept || r.gone ? `${num(r.kept)} / ${num((r.kept || 0) + (r.gone || 0))}` : "—") : num(r[k])}</td>`).join("") + "</tr>").join("");
   $("pu-more").hidden = p.units.length <= 25; $("pu-more").textContent = paperAll ? "上位 25 本だけ表示" : `全部表示（${p.units.length} 本）`;
   $("pe").tBodies[0].innerHTML = (p.events || []).slice().reverse().map((e) => `<tr><td>${esc(e.at)}</td><td>${esc(e.bot)}</td><td class="n pos">${usd(e.profit_usd)}</td><td class="n neg">${usd(e.loss_usd)}</td></tr>`).join("")
     || `<tr><td colspan="4" class="mut">記録を始めてからは、まだありません</td></tr>`;

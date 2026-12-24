@@ -58,13 +58,14 @@ def test_today_and_events_follow_the_differences(ln):
     assert ln.paper_view(p, {}, T0 + 86400)["today"]["profit_usd"] == 0.0
 
 
-def test_seen_but_taken_by_others_is_not_profit(ln):
-    """12-23 オーナー指示：見えただけ（後のブロックで消えた）の額は利益に入れない。frxUSD は paper 5.89 ドル・本番 0 本だった。"""
+def test_sim_positive_is_counted_even_if_taken_later(ln):
+    """12-24 オーナー指示「試算でプラスになった時点で ok にして」：後のブロックで消えた分も数える（12-23 の数え方は取り消し）。
+    P59 より前の誤った分（fb_morpho_hold_arb の 8 回）は引いたまま。"""
     board(ln, fb_peg=(0, 41, 10, 5.89), fb_morpho_hold_arb=(0, 8, 10, 6.5245), fb_a=(0.5, 1, 10))
     p = ln.paper_view(None, {}, T0)
-    assert p["total"] == {"profit_usd": 0.5, "loss_usd": 0.0, "count": 1} and p["calc_only"] == 0
+    assert p["total"] == {"profit_usd": pytest.approx(6.39), "loss_usd": 0.0, "count": 42} and p["calc_only"] == 0 and p["basis"] == "sim"
     u = {x["bot"]: x for x in p["units"]}
-    assert (u["fb_peg"]["net_usd"], u["fb_peg"]["seen_usd"]) == (None, 5.89) and u["fb_morpho_hold_arb"]["seen_usd"] is None
+    assert (u["fb_peg"]["net_usd"], u["fb_peg"]["seen_usd"]) == (5.89, None) and u["fb_morpho_hold_arb"]["net_usd"] is None
 
 
 def test_changing_the_way_of_counting_is_not_a_loss(ln):
@@ -85,4 +86,5 @@ def test_unit_in_both_boards_is_listed_once(ln):
     board(ln, fb_a=(0.0, 3, 10, 0.24))
     (ln.R / "runner" / "scoreboard.json").write_text((ln.R / "runner" / "scoreboard_ds.json").read_text())
     p = ln.paper_view(None, {}, T0)
-    assert [u["bot"] for u in p["units"]] == ["fb_a"] and p["units"][0]["seen_usd"] == 0.24 and p["stopped"] == 0
+    assert [u["bot"] for u in p["units"]] == ["fb_a"] and p["units"][0]["net_usd"] == 0.24 and p["stopped"] == 0
+    assert p["total"]["profit_usd"] == 0.24 and p["total"]["count"] == 3            # 合計にも 1 回だけ
