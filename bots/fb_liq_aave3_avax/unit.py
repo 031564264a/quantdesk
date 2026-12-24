@@ -97,6 +97,7 @@ SWEEP_CHUNKS = 6           # 1 回に順に読む人数 ÷ MC_CHUNK（12,000 人
 HOT_HF = 1.10              # これより低い人を毎回読む
 HOT_N = 400
 HOT_MIN_USD = 50.0         # これより小さい借金の人は毎回の枠に入れない
+ASK_GAP, ASK_MAX = 30, 10  # 割れたままの人の依頼を出し直す間隔（秒）と、同じ機会の回数の上限（空振りのガス代を抑える）
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
 MAX_ROUTES = 12
 # 12-23 監査：WAVAX の先のプールは「残高がいちばん多い 1 つ」だけを使っていた。v2 型のペア（0xf4003f）は残高が多くても滑りが大きく、
@@ -1623,6 +1624,20 @@ def judge_races(state, fresh, known_before, res):
     return race
 
 
+def ask_ok(state, eps, user, now):
+    """この借り手の依頼を（もう一度）出すか。12-25：前は同じ機会に 1 回だけだった。送る係は 1 本送ると、同じチェーンの結果待ちと 60 秒の間隔で
+    残りの依頼を捨てるので、同時に割れた 2 人目からは二度と送られなかった（一時的な読み取りの失敗で捨てられた依頼も同じ）。
+    割れたままで試算がプラスの間だけ、ASK_GAP 秒ごとに ASK_MAX 回まで出し直す。送る直前の試算・閉じ込めの確認・間隔・金額の上限は送る係が今までどおり守る。"""
+    asked = state.setdefault("asked", {})
+    for u in [u for u in asked if u not in eps]:      # 終わった機会（と、初めて見る機会）は数え直す
+        asked.pop(u)
+    t, n = asked.get(user, (0, 0))
+    if n >= ASK_MAX or now - t < ASK_GAP:
+        return False
+    asked[user] = [int(now), n + 1]
+    return True
+
+
 def _step(state, res):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
@@ -1653,7 +1668,8 @@ def _step(state, res):
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
-    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    asked = state.get("asked", {})
+    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: asked.get(x[0], [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先（同じなら借入の大きい順のまま）
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
     # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
     deadline = max(deadline, time.time() + 14)
@@ -1710,7 +1726,7 @@ def _step(state, res):
         positive_now += 1
         # 本番の依頼。送り先は送る係（live の固定のプログラム）がデプロイした契約に決まる。
         # minProfit は試算の利益の半分とガス代の 1.5 倍の大きい方（それ未満なら契約が取り消す。12-18 P69）
-        if user not in eps:      # 同じ機会の依頼は 1 回だけ出す
+        if ask_ok(state, eps, user, t0):
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル",
                 "data": "0x" + liq_data(best["src"], pair["coll"], pair["debt"], user, best["amount"], best["route"],
@@ -1720,6 +1736,8 @@ def _step(state, res):
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+        if res.get("intents"):      # 12-25：残りの人の試算を待たずに送る係へ渡す（残りは次の回が先に見る）
+            break
     if not todo:
         fail(res, "no_opportunity")
     waited = t0 - state.get("scan_t", 0)
