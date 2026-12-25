@@ -320,3 +320,89 @@ def test_reverts(market):
     assert why(cb)[0] == why(cb, frm=m["silo"])[0] == sig("BadCallback()")
     assert why(u.sel("uniswapV3SwapCallback(int256,int256,bytes)") + encode(["int256", "int256", "bytes"], [1, 0, b""]))[0] == sig("BadCallback()")
     assert why(u.sel("poke(address)") + encode(["address"], [m["bot"]]), to=m["pools"]["wu"])[0] == sig("BadCallback()")
+
+
+# ---------- 取れない口座を機会に数えない（12-25） ----------
+
+def test_min_share_revert_has_a_name():
+    """持分トークンの MinimumShareRequirement()（0x7e442c13。12-25 に WBTC の silo の借金の持分トークン 0x8c597a69… のコードで確かめた）。"""
+    assert "0x" + u.sel("MinimumShareRequirement()").hex() == "0x7e442c13"
+    assert u.classify_revert(u.RpcError({"code": 3, "message": "execution reverted", "data": "0x7e442c13"})) == ("sim_revert_protocol", "MinimumShareRequirement")
+
+
+@need_evm
+def test_dust_is_parked_and_not_counted(market, monkeypatch):
+    """担保が全部お金で MIN_NET_USD 未満の口座：機会に数えず、PARK_SEC の間は試算しない。時間が来たらもう一度見る。"""
+    m, st = market, {}
+    m["put"](USER, w=(E18 // 10 ** 6, 0), uc=(0, 10))                  # 担保 0.0015 ドル
+    r = u.step(st)
+    assert r["opportunities"] == 0 and r["positive"] == 0 and r["fail_kind"] == {"dust_skipped": 1} and r["insolvent"] == 1, r
+    assert r["candidates"][0]["parked"].startswith("塵") and list(r["parked"]) == [USER[:10]]
+    r = u.step(st)
+    assert r["opportunities"] == 0 and r["candidates"] == [] and r["fail_kind"] == {"no_opportunity": 1} and len(r["parked"]) == 1, r
+    st["parked"][m["silo"] + USER]["t"] -= u.PARK_SEC                  # 時間が来た
+    r = u.step(st)
+    assert r["fail_kind"] == {"dust_skipped": 1} and len(r["candidates"]) == 1 and r["opportunities"] == 0, r
+    m["e"].tx(m["silo"], "set(address,bool)", ["address", "bool"], [USER, False])   # 健全に戻ったら覚えを消す
+    assert u.step(st)["parked"] == {} and st["parked"] == {}
+
+
+@need_evm
+def test_parked_does_not_fill_the_slots(market, monkeypatch):
+    """取れない口座が先に並んでも、試算の枠を埋めない：次の回に本物を試算する。"""
+    m, st, other = market, {}, "0x" + "78" * 20
+    monkeypatch.setattr(u, "MAX_CANDIDATES", 1)
+    m["put"](USER, w=(E18 // 10 ** 6, 0), uc=(0, 10))
+    m["put"](other, w=(E18, 0), uc=(0, 1000 * 10 ** 6))
+    rs = [u.step(st) for _ in range(3)]
+    assert sum(r["positive"] for r in rs) == 1 and sum(r["opportunities"] for r in rs[1:]) == 2, rs
+    assert all(len(r["parked"]) == 1 for r in rs[1:]) and rs[2]["intents"]
+
+
+@need_evm
+def test_small_gain_and_min_share_are_parked(market, monkeypatch):
+    m, st = market, {}
+    m["put"](USER, w=(E18 // 100, 0), uc=(0, 14 * 10 ** 6))            # 売って 約 0.99 ドル
+    monkeypatch.setattr(u, "MIN_NET_USD", 5.0)
+    r = u.step(st)
+    assert r["fail_kind"] == {"dust_skipped": 1} and r["opportunities"] == 0 and r["candidates"][0]["parked"].startswith("塵：売って"), r
+    assert u.step(st)["candidates"] == []
+    # 持分の決まりで返せない口座（試算が MinimumShareRequirement で取り消し）
+    monkeypatch.setattr(u, "MIN_NET_USD", 0.05)
+    st, real = {}, u.rpc
+
+    def rpc(method, params, timeout=20):
+        if method == "eth_call" and len(params) == 3:
+            raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0x7e442c13"})
+        return real(method, params, timeout)
+    monkeypatch.setattr(u, "rpc", rpc)
+    r = u.step(st)
+    assert r["fail_kind"] == {"sim_revert_protocol": 1} and r["opportunities"] == 0 and r["parked"] == {USER[:10]: "MinimumShareRequirement"}, r
+    r = u.step(st)
+    assert r["candidates"] == [] and r["fail_kind"] == {"no_opportunity": 1}
+
+
+@need_evm
+def test_other_reverts_are_still_counted(market):
+    """売っても返しきれない口座（値段が戻れば取れる）は、今までどおり毎回試算して機会に数える。"""
+    m, st = market, {}
+    m["put"](USER, w=(E18, 0), uc=(0, 1600 * 10 ** 6))
+    rs = [u.step(st) for _ in range(2)]
+    assert [r["opportunities"] for r in rs] == [1, 1] and all(r["parked"] == {} for r in rs), rs
+
+
+@need_evm
+def test_deep_bad_debt_is_parked(market):
+    """担保を全部売っても借金の半分に届かない口座（Optimism の OP の silo：担保 約 16 ドル・借金 92.5 ドル）は覚えて、機会に数えない。"""
+    m, st = market, {}
+    m["put"](USER, w=(E18, 0), uc=(0, 4000 * 10 ** 6))                  # 担保 1,500 ドル・借金 4,000 ドル
+    r = u.step(st)
+    assert r["opportunities"] == 0 and r["fail_kind"] == {"sim_revert_protocol": 1} and r["candidates"][0]["parked"].startswith("不良債権"), r
+    r = u.step(st)
+    assert r["candidates"] == [] and r["fail_kind"] == {"no_opportunity": 1} and len(r["parked"]) == 1
+    other = "0x" + "78" * 20                                            # お金でない担保（ARB 3,000 枚 ＝ 300 ドル）・借金 1,000 ドル
+    m["put"](other, ar=(3000 * E18, 0), uc=(0, 1000 * 10 ** 6))
+    st = {}                                                             # 借り手の一覧を読み直す
+    r = u.step(st)
+    assert r["opportunities"] == 0 and len(r["parked"]) == 2 and "担保 29" in r["parked"][other[:10]], r
+    assert u.underwater(st, time.time(), {m["ar"]: 3000 * E18}, {m["ar"]: 1}, 1500.0) == ""   # 借金がお金でなければ決めない

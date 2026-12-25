@@ -15,6 +15,10 @@
   2. 割れた借り手の担保と借金を読み、Uniswap v3 の道を見積もり、本番で送るのと同じ取引（SiloFlashLiquidator.liquidate、未デプロイ）を state override で eth_call する。
   3. ガス後の純益が MIN_NET_USD 以上なら positive に数え（同じ機会は 1 回だけ）、本番の依頼（intents）を出す。
   4. 借り手を増やす：新しい Borrow を読み、古い側へもさかのぼる。清算（Liquidate）を見て won_race / lost_race / unknown を記録する。
+  5. 取れないと分かった口座は機会に数えず、30 分は試算もしない（12-25 earner-fable-pc。前は 3 口座が居座り、約 7.2 万回のうち 9,580 件を機会に数えてプラス 0）：
+     担保が全部お金で合計が MIN_NET_USD 未満（塵）・試算の利益が MIN_NET_USD 未満・持分トークンの決まりで返せない（MinimumShareRequirement。
+     Silo v1 の持分は、燃やした後の総量が 0 でも 10 万以上でもなければ取り消す。WBTC の silo の 0x4980150c… は借金の持分 103,241 ／総量 115,969 で、返すと 12,728 が残る）・
+     借金が全部お金で、担保を全部売っても借金の半分に届かない（深い不良債権。Optimism の silo に 4 口座）。
 利益は USDC.e・USDC・USDT・WETH のどれかで残し、ほかの通貨が 1 つでも残る取引は契約が取り消す。割り込みはしない。未確定の取引は見ない。自己完結。
 """
 import json
@@ -95,6 +99,8 @@ BACK_FLOOR = 60_000_000                                    # Silo v1 が Arbitru
 SCAN_EVERY_SEC, REFRESH_EVERY_SEC, POOL_TTL = 60, 600, 6 * 3600
 MC_CHUNK = 250
 MAX_CANDIDATES = 4
+PARK_SEC = 1800                                            # 取れないと分かった口座を次に試算するまで。その間は機会に数えない
+UNDERWATER = 0.5                                           # 担保を全部売っても借金のこの割合に届かない口座は、取れない口座として覚える
 
 SESSION = requests.Session()
 
@@ -124,7 +130,7 @@ REVERT_KIND = {
     "0x" + sel("BadCallback()").hex(): ("sim_revert_route", "BadCallback"),
     "0x" + sel("TokenCallFailed()").hex(): ("sim_revert_protocol", "TokenCallFailed"),
 }
-SILO_ERRORS = {"0x" + sel(n + "()").hex(): n for n in ("UserIsSolvent", "NotSolvent", "NotEnoughLiquidity", "InvalidRepay")}
+SILO_ERRORS = {"0x" + sel(n + "()").hex(): n for n in ("UserIsSolvent", "NotSolvent", "NotEnoughLiquidity", "InvalidRepay", "MinimumShareRequirement")}
 
 
 class RpcError(RuntimeError):
@@ -450,6 +456,22 @@ def judge(state, liqs, res):
 
 # ---------- 1 回 ----------
 
+def park(state, res, row, key, why, now):
+    """取れないと分かった口座。PARK_SEC の間は機会に数えず、試算もしない（健全に戻れば消える）。"""
+    state.setdefault("parked", {})[key] = {"t": int(now), "why": why}
+    row["parked"] = why
+    res["opportunities"] -= 1
+
+
+def underwater(state, now, coll, debt, eth):
+    """借金が全部お金のとき、担保を全部売った額（ドル）が借金の UNDERWATER 倍に届かなければ、その理由。届く・分からないときは ""。"""
+    if not eth or not all(t in DECIMALS for t in debt):
+        return ""
+    owe = sum(usd(t, v, eth) for t, v in debt.items())
+    got = sum(usd(t, v, eth) if t in DECIMALS else usd(USDC, best_path(state, now, t, USDC, v)[0], eth) for t, v in coll.items())
+    return f"不良債権：担保 {got:.2f} ドル・借金 {owe:.2f} ドル" if got < owe * UNDERWATER else ""
+
+
 def evaluate(state, res, info, silo, user, head, now, eth):
     """割れた借り手 1 人を、本番と同じ取引で試算する。"""
     row = {"silo": silo[:10], "user": user}
@@ -459,10 +481,19 @@ def evaluate(state, res, info, silo, user, head, now, eth):
     if coll is None or not debt:
         row["result"] = "借金か担保が読めない"
         return fail(res, "no_opportunity")
+    if eth and all(t in DECIMALS for t in coll):            # 担保が全部お金なら、利益は担保の合計を超えない
+        cap = sum(usd(t, v, eth) for t, v in coll.items())
+        if cap < MIN_NET_USD:
+            row.update({"result": "塵", "coll_usd": round(cap, 5)})
+            park(state, res, row, silo + user, f"塵：担保 {cap:.4f} ドル", now)
+            return fail(res, "dust_skipped")
     p, why = plan(state, now, coll, debt)
     row.update({"coll": {t[:8]: v for t, v in coll.items()}, "debt": {t[:8]: v for t, v in debt.items()}})
     if not p:
         row["result"] = why
+        deep = underwater(state, now, coll, debt, eth)
+        if deep:
+            park(state, res, row, silo + user, deep, now)
         return fail(res, "no_route")
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + liq_data(silo, user, p).hex()}
     try:
@@ -470,6 +501,12 @@ def evaluate(state, res, info, silo, user, head, now, eth):
     except Exception as e:  # noqa: BLE001
         kind, name = classify_revert(e)
         row["result"] = name
+        if name == "MinimumShareRequirement":               # 返すと持分の総量が決まりより小さく残る。ほかの借り手が増えるまで誰にも取れない
+            park(state, res, row, silo + user, name, now)
+        elif kind == "sim_revert_protocol":                 # 返しきれずに取り消し：値段が倍にならないと取れない口座は覚える
+            deep = underwater(state, now, coll, debt, eth)
+            if deep:
+                park(state, res, row, silo + user, deep, now)
         return fail(res, kind, name)
     try:
         gas = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16)
@@ -480,6 +517,8 @@ def evaluate(state, res, info, silo, user, head, now, eth):
     net = gain - cost
     row.update({"result": "sim_ok", "profit": profit, "in": p["profit"][:8], "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 5)})
     if net < MIN_NET_USD:
+        if gain < MIN_NET_USD:                              # ガス代が 0 でも届かない
+            park(state, res, row, silo + user, f"塵：売って {gain:.4f} ドル", now)
         return fail(res, "sim_negative" if net <= 0 else "dust_skipped")
     res["sim_positive_now"] += 1
     units = int(cost / usd(p["profit"], 10 ** DECIMALS[p["profit"]], eth) * 10 ** DECIMALS[p["profit"]]) if eth else 0
@@ -509,12 +548,17 @@ def _step(state, res):
     flags = multicall([(s, S_SOLVENT + pad(u)) for s, u in who])
     bad = [k for k, b in zip(who, flags) if b and word(b) == 0]
     res.update({"watching": len(who), "unread": sum(b is None for b in flags), "insolvent": len(bad)})
-    if bad:
+    parked = state.setdefault("parked", {})
+    for k in [k for k, v in parked.items() if now - v["t"] >= PARK_SEC or (k[:42], k[42:]) not in bad]:
+        del parked[k]                                       # 時間が来た・健全に戻った
+    todo = [k for k in bad if k[0] + k[1] not in parked]    # 取れない口座が試算の枠（MAX_CANDIDATES）を埋めないように先に外す
+    if todo:
         eth = eth_usd()
-        for s, u in bad[:MAX_CANDIDATES]:
+        for s, u in todo[:MAX_CANDIDATES]:
             evaluate(state, res, info, s, u, head, now, eth)
     else:
         fail(res, "no_opportunity")
+    res["parked"] = {k[42:52]: v["why"] for k, v in parked.items()}
     eps = state.setdefault("episodes", {})
     for k in [k for k in eps if (k[:42], k[42:]) not in bad and "gone_block" not in eps[k]]:
         eps[k]["gone_block"] = head                         # 健全に戻った（値段が戻った・返した・取られた）
