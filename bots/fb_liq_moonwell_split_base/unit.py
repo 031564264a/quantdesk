@@ -226,6 +226,7 @@ INTENT_REPEAT_SEC = 600   # 同じ借り手・同じ形の依頼を出し直す�
 # 遅い回で見つけたプラスは pending に置き、次の回の頭で本番の契約に確かめ直して依頼を出し、その回はそこで終える（数秒）。
 # 12-25 17:00（paper-judge）：10 → 45。runner は回が終わった直後に依頼を runner/intents/ へ書き、送る係は 0.05 秒ごとに見る（上の「60 秒に 1 回」は古い）。
 # 10 秒を過ぎたプラスを次の回に回すと、確かめ直しの時には担保の現金が先に取られていた（12-25 の失敗 4 回とも RedeemFailed:14。間に合って送れたのは 1 回）。古い依頼は送る係が 90 秒で捨て、送る直前にも試算する。
+QUICK_SEC = 2             # 12-25 17:55：通る形が見つかった後、これより時間がたっていたら小さい額は試さない（最大 32 回 → 1 巡 8 回）
 FRESH_SEC = 45            # 回の始めからこの秒数までなら、その回のうちに依頼を出してよい
 PENDING_MAX_SEC = 240     # 置いた依頼の候補を確かめ直すまでの上限（これより古ければ捨てて、ふつうの回で探し直す）
 PENDING_MAX = 3           # 送る係が 1 回に読む依頼は 3 本まで
@@ -489,10 +490,13 @@ def las_data(splitter, src, m_debt, m_coll, borrower, repay, route, min_profit):
 
 def live_dry(data):
     """本番で送るのと同じ取引（owner → 本番の契約の liquidateAfterSplit）を eth_call。→ (True, 利益) か (False, 理由)。"""
+    pinned, PIN["block"] = PIN["block"], None      # 12-25 17:55（paper-judge）：ここだけは最新で確かめる。回の始めのブロックのままだと、32 秒前の状態で「通る」と答えていた
     try:
         ret = call(LIVE_CONTRACT, data, frm=LIVE_OWNER, gas=SIM_GAS)
     except Exception as e:  # noqa: BLE001
         return False, classify_revert(e)[1]
+    finally:
+        PIN["block"] = pinned
     if len(ret) < 32:
         return False, "empty_return"      # コードが無い番地は空を返す（契約が入れ直された・番地が違う）
     return True, int.from_bytes(ret[:32], "big")
@@ -919,10 +923,12 @@ def simulate(state, borrower, pair, now, deadline, reverts):
         reverts.append(("sim_revert_route", "no_pool"))
         return None
     best = None
-    override = dry_override()
+    override, began = dry_override(), time.time()
     for src in (0, 1):
-        for route in routes:
-            for num, den in SIZES:
+        for num, den in SIZES:           # 額の大きい順に、全部の道を 1 巡ずつ
+            if best is not None and time.time() - began > QUICK_SEC:
+                break                    # もう通る形がある。小さい額まで試して遅れるより、先に出す
+            for route in routes:
                 if time.time() > deadline:
                     return best
                 repay = pair["repay"] * num // den
@@ -1166,7 +1172,7 @@ def _step(state, res):
             note_verdict(state, borrower, "eth_price", head, pair)
             continue
         res["opportunities"] += 1
-        reverts = []
+        reverts, sim_t = [], time.time()
         try:
             best = simulate(state, borrower, pair, t0, deadline, reverts)
             if best is None and any(n.startswith("RedeemFailed") for _, n in reverts):
@@ -1209,6 +1215,9 @@ def _step(state, res):
             skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         positive_now += 1
+        # プラスを見つけるまでの秒数（12-25 17:55）：回の始めから試算の前まで・試算だけ・ガスの見積もりまで
+        state["found_log"] = (state.get("found_log", []) + [{"block": head, "before_sec": round(sim_t - t0, 1), "sim_sec": round(time.time() - sim_t, 1),
+                                                              "net_usd": round(net, 4)}])[-5:]
         # 契約に渡す下限（ガス代の 1.5 倍以上。試算の利益は超えない）
         c["min_profit"] = min_profit_floor(best["profit"], p_usd, cost)
         # 12-19 22:45 本番の依頼。送り先は送る係（live/ai_live.py）がデプロイした契約（live/Contract.sol）に決まる
@@ -1269,7 +1278,7 @@ def _step(state, res):
         "lost_reasons": state.get("lost_reasons", {}), "lost_examples": state.get("lost_examples", []), "note_error": state.get("note_error"),
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],
         "earner_seen": by.get(EARNER, 0) + by.get(EARNER_CONTRACT, 0),
-        "sim_positive_now": positive_now, "open_episodes": len(eps), "split_markets": sorted(m[:10] for m in split_ms),
+        "sim_positive_now": positive_now, "found_log": state.get("found_log", []), "open_episodes": len(eps), "split_markets": sorted(m[:10] for m in split_ms),
         "candidates": cands[:5], "revert_detail": revert_detail,
         "revert_totals": dict(sorted(state.get("revert_totals", {}).items(), key=lambda x: -x[1])[:15]),
         "eth_usd": round(eth_usd, 2), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),

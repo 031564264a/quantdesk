@@ -663,3 +663,52 @@ def test_intent_found_late_leaves_in_the_same_run_and_ends_it(monkeypatch):
     state = {}
     r = u.step(state)
     assert "intents" not in r and r["intent_held"]["next_run"] >= 1 and state["pending"]
+
+
+def test_live_dry_reads_latest_even_when_the_run_is_pinned(monkeypatch):
+    """12-25 17:55（paper-judge）：回の始めのブロック（74986904）に固定したまま確かめ、32 秒後（74987063）には取られていたのに ok と答えていた。"""
+    seen = []
+    monkeypatch.setattr(u, "_rpc_send", lambda method, params, timeout=20: seen.append(params[1]) or "0x" + w(5).hex())
+    monkeypatch.setitem(u.PIN, "block", "0x4783718")
+    assert u.live_dry(b"\x00") == (True, 5)
+    assert seen == ["latest"] and u.PIN["block"] == "0x4783718"         # 確かめだけ最新。ほかの読み取りの固定は残る
+    u.call(MUSDC, b"\x00")
+    assert seen[-1] == "0x4783718"
+
+    def broken(method, params, timeout=20):
+        raise u.RpcError({"code": 3, "message": "execution reverted"})
+    monkeypatch.setattr(u, "_rpc_send", broken)
+    assert u.live_dry(b"\x00")[0] is False and u.PIN["block"] == "0x4783718"
+
+
+def test_simulate_stops_after_first_pass_when_slow(monkeypatch):
+    """通る形が見つかり QUICK_SEC を過ぎていたら、小さい額は試さない（1 回 1 秒・道 8 本で 32 回 → 8 回）。速い時は全部比べる。"""
+    clock, tried = {"t": 1000.0, "step": 1.0}, []
+
+    class Clock:
+        @staticmethod
+        def time():
+            return clock["t"]
+
+    def then(m_coll, data, override):
+        clock["t"] += clock["step"]
+        repay = decode(["uint8", "address", "address", "address", "uint256", u.HOP, "uint256"], data[4:])[4]
+        tried.append(repay)
+        if fail_full and repay == 1000:
+            raise u.RpcError({"code": 3, "message": "execution reverted"})
+        return repay
+    monkeypatch.setattr(u, "time", Clock)
+    monkeypatch.setattr(u, "split_then", then)
+    monkeypatch.setattr(u, "routes_for", lambda *a: [[(POOL, 0, u.WETH)]] * 8)
+    state = {"markets": {MUSDC: u.USDC, MWETH: u.WETH}}
+    pair = {"m_coll": MUSDC, "m_debt": MWETH, "repay": 1000}
+    fail_full = False
+    assert u.simulate(state, BORROWER, pair, 0, 9e9, [])["repay"] == 1000 and tried == [1000] * 8
+    # 全部の額が通らない時は、次の額へ進む
+    tried.clear()
+    fail_full = True
+    assert u.simulate(state, BORROWER, pair, 0, 9e9, [])["repay"] == 500 and tried == [1000] * 8 + [500] * 8
+    # 中継が速ければ、今までどおり 32 回
+    tried.clear()
+    clock["step"], fail_full = 0.01, False
+    assert u.simulate(state, BORROWER, pair, 0, 9e9, [])["repay"] == 1000 and len(tried) == 32

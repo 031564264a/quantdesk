@@ -161,6 +161,26 @@ def test_closed_gap_and_race(u, fake):
     assert u.step(st)["race_cum"]["lost_race"] == 1
 
 
+def test_lagging_log_provider_is_not_an_error(u, fake, monkeypatch):
+    """12-25 17:55（paper-judge）：成績表で 40 回のうち 14 回が「invalid block range params」。3 つ手前まで読み直し、開いた印は残りを数えるまで消さない。"""
+    st, real = {}, fake.rpc
+    u.step(st)
+    fake.s.update(head=28_394_010, r0=300815690992821299509, r1=168100106125526080422020030)
+    fake.take(28_394_009, "0x02", 14)
+
+    def lag(method, params, timeout=0):
+        if method == "eth_getLogs" and int(params[0]["toBlock"], 16) > 28_394_007:
+            raise u.RpcError({"code": -32000, "message": "invalid block range params"})
+        return real(method, params, timeout)
+    monkeypatch.setattr(u, "rpc", lag)
+    r = u.step(st)
+    assert r["errors"] == 0 and r["race_cum"]["won_race"] == 0 and r["open_since"] and st["fwd"] == 28_394_008
+    monkeypatch.setattr(u, "rpc", real)
+    fake.s["head"] = 28_394_013
+    r = u.step(st)
+    assert r["race_cum"] == {"won_race": 1, "lost_race": 0, "unknown": 0} and r["open_since"] is None
+
+
 def test_no_send_when_unsure(u, fake):
     fake.err = "0x" + u.cd("TooDear(uint256,uint256)", 2, 1).hex()
     r = u.step({})

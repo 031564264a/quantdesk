@@ -190,10 +190,17 @@ def study(state, head, res):
     """だれがいつ取ったか。先に試算でプラスを出していた → won_race、見ていたのに先に取られた → lost_race、見ていなかった → unknown。"""
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     fwd = max(state.get("fwd", head - LOG_CHUNK), head - 5 * LOG_CHUNK)
-    to = min(head - 1, fwd + LOG_CHUNK - 1)
-    if to < fwd:
-        return
-    logs = rpc("eth_getLogs", [{"address": CDAI, "topics": [T_LIQ], "fromBlock": hex(fwd), "toBlock": hex(to)}], 30) or []
+    # 12-25 17:55（paper-judge）：ログを答える提供元の先頭が遅れていると「invalid block range」で断られる（40 回のうち 14 回）。その時は 3 つ手前までで読み直す
+    for back in (1, 3):
+        to = min(head - back, fwd + LOG_CHUNK - 1)
+        if to < fwd:
+            return
+        try:
+            logs = rpc("eth_getLogs", [{"address": CDAI, "topics": [T_LIQ], "fromBlock": hex(fwd), "toBlock": hex(to)}], 30) or []
+            break
+        except Exception as e:  # noqa: BLE001
+            if back == 3 or "block range" not in str(e).lower():
+                raise
     state["fwd"] = to + 1
     txs = {}
     for lg in logs:
@@ -256,7 +263,7 @@ def _step(state, res):
                                        "data": "0x" + run_data(buy, per, max_pay, mp).hex()}]
     try:
         study(state, s["head"], res)                          # 依頼を決めた後に読む。ここが失敗しても依頼は残す
-        if closed:
+        if closed and state.get("fwd", 0) >= s["head"]:       # 手前までしか読めなかった回は消さない（次の回に残りを数えてから）
             state["open"] = None                              # 閉じるまでに取られた分を数えてから、開いた印を消す
     except Exception as e:  # noqa: BLE001
         fail(res, "rpc_denied", f"logs:{type(e).__name__}:{e}")
