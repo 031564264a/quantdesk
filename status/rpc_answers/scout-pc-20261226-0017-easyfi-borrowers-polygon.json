@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout",
  "asked": "放置された貸し借り EasyFi（Polygon）の借り手の一覧。残りの現金 約 3.2 万ドルに対して、利息で割れる口座があるかを見る",
- "answered_at": "2026-12-26 02:39:46 JST",
+ "answered_at": "2026-12-26 03:19:20 JST",
  "lane": "research",
  "calls": [
   {
@@ -1006,7 +1006,7 @@
      "toBlock": "0xb34a6f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [
     {
      "address": "0x673263909d0f08e983a62974c1fbf91e9f645044",
@@ -1077,11 +1077,67 @@
      "blockTimestamp": "0x60415afc",
      "logIndex": "0x3",
      "removed": false
+    },
+    {
+     "address": "0x8532d8fbde35c3bc277b36c3a8f986e7e3bb1bd9",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ],
+     "data": "0x0000000000000000000000006ecf67485948687fdbf6007ba241e4265ccec359000000000000000000000000000000000000000000000000000000001cc04808000000000000000000000000000000000000000000000000000000009403fcf90000000000000000000000000000000000000000000000000000000187fb8991",
+     "blockNumber": "0xb15b2b",
+     "transactionHash": "0x68d35b6d7f2af2a506a31266b5d837bcadec662f9b5c66034877cb845d3add45",
+     "transactionIndex": "0x5",
+     "blockHash": "0xbda17c8914e0af386264b67e229eb9e117e6d76735f8cb29f5273a963945f22e",
+     "blockTimestamp": "0x6041be7c",
+     "logIndex": "0xd",
+     "removed": false
+    },
+    {
+     "address": "0x673263909d0f08e983a62974c1fbf91e9f645044",
+     "topics": [
+      "0x3ab23ab0d51cccc0c3085aec51f99228625aa1a922b3a8ca89a26b0f2027a1a5"
+     ],
+     "data": "0x0000000000000000000000008532d8fbde35c3bc277b36c3a8f986e7e3bb1bd9000000000000000000000000631d53461cb3ad21ba4924b8ba6f53f5bdca78d7",
+     "blockNumber": "0xb17c0f",
+     "transactionHash": "0xc8f5c51da77c105637db55028c64578a763e19c3a555bd340ae3022e2f83d720",
+     "transactionIndex": "0x2",
+     "blockHash": "0x2731e7781b118a18b13ded74b49c1c7fab59b0d4431bb06a50c2de3334185cc9",
+     "blockTimestamp": "0x60420298",
+     "logIndex": "0xc",
+     "removed": false
+    },
+    {
+     "address": "0x673263909d0f08e983a62974c1fbf91e9f645044",
+     "topics": [
+      "0x3ab23ab0d51cccc0c3085aec51f99228625aa1a922b3a8ca89a26b0f2027a1a5"
+     ],
+     "data": "0x0000000000000000000000008044e7f616d65f2d90ec78210bab8ca378734d3f000000000000000000000000631d53461cb3ad21ba4924b8ba6f53f5bdca78d7",
+     "blockNumber": "0xb17cc4",
+     "transactionHash": "0xd8950a27ff86f92e40cda460f43f0b104043ee60ec6262dc90bb2a2dfe825f1b",
+     "transactionIndex": "0x1",
+     "blockHash": "0xac3130198eb74f73abce6aa0ae8b6f87519a51689729f8a5ad7341523642cfb4",
+     "blockTimestamp": "0x6042040e",
+     "logIndex": "0x7",
+     "removed": false
+    },
+    {
+     "address": "0x8044e7f616d65f2d90ec78210bab8ca378734d3f",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ],
+     "data": "0x000000000000000000000000631d53461cb3ad21ba4924b8ba6f53f5bdca78d7000000000000000000000000000000000000000000000000000000000080d540000000000000000000000000000000000000000000000000000000000080d540000000000000000000000000000000000000000000000000000000002d7ab1ae",
+     "blockNumber": "0xb17cc4",
+     "transactionHash": "0xd8950a27ff86f92e40cda460f43f0b104043ee60ec6262dc90bb2a2dfe825f1b",
+     "transactionIndex": "0x1",
+     "blockHash": "0xac3130198eb74f73abce6aa0ae8b6f87519a51689729f8a5ad7341523642cfb4",
+     "blockTimestamp": "0x6042040e",
+     "logIndex": "0x9",
+     "removed": false
     }
    ],
-   "chunks": 6,
+   "chunks": 10,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xb15288",
+   "failed_from_block": "0xb18168",
    "max_calls": 30
   },
   {
@@ -1482,11 +1538,25 @@
      "blockTimestamp": "0x605016aa",
      "logIndex": "0x44",
      "removed": false
+    },
+    {
+     "address": "0x673263909d0f08e983a62974c1fbf91e9f645044",
+     "topics": [
+      "0x3ab23ab0d51cccc0c3085aec51f99228625aa1a922b3a8ca89a26b0f2027a1a5"
+     ],
+     "data": "0x000000000000000000000000e9949d8ced5a2ff5d06f58ba8fab8ca82e3cfb66000000000000000000000000c22f4e906f56cbb998edfa89a4310f99156e037a",
+     "blockNumber": "0xb83f9d",
+     "transactionHash": "0xbdc113a4b7f9c678293588f0c32603ad742fba9bb445550d0dd303693d2b9c16",
+     "transactionIndex": "0x0",
+     "blockHash": "0x98763a814655f4ea4252516927383b89044ffb70b2cc21acb422f6a709899f40",
+     "blockTimestamp": "0x60504704",
+     "logIndex": "0x0",
+     "removed": false
     }
    ],
-   "chunks": 6,
+   "chunks": 9,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xb83058",
+   "failed_from_block": "0xb85f38",
    "max_calls": 30
   },
   {
@@ -1908,11 +1978,14 @@
      "toBlock": "0xd7e96f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xd59f80",
+   "failed_from_block": "0xd5c690",
    "max_calls": 300
   },
   {
@@ -2562,12 +2635,12 @@
      "toBlock": "0x107fa1f"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x105b030",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -4310,6 +4383,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 73,
+ "incomplete": 72,
  "busy": 1
 }
