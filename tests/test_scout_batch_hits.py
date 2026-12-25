@@ -72,3 +72,14 @@ def test_first_claim_reads_everything_and_bad_claims_are_ignored(tmp_path, monke
     bad = {"notes/claims/hits--x.txt": f"0 {now + 999999} x\n", "notes/claims/hits--y.txt": "こわれた\n"}
     out = _run(tmp_path, monkeypatch, capsys, [_hit("a", now - 90000, 1)], ["--claim", "scout-pc"], bad)
     assert "0x" + "a" * 40 in out
+
+
+def test_unwrapped_weth_is_not_profit():
+    import importlib.util
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[1] / "tools" / "scout_batch_hits.py"
+    spec = importlib.util.spec_from_file_location("hits_low", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.usd_of({"net_usd": 264.2187, "net_low_usd": -0.174}) == -0.174      # ethereum 0x39b64c24…（本当は +0.0000032 ETH）
+    assert m.usd_of({"net_usd": 1.5}) == 1.5 and m.usd_of({}) == 0

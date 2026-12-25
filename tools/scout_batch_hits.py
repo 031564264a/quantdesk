@@ -36,6 +36,12 @@ def git(*args):
     return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8").stdout
 
 
+def usd_of(h):
+    """1 件の額。ほどいた WETH を出金に数えた下限（net_low_usd）があればそちら（12-25 earner-pc）。
+    v4 の池へ native の ETH を払う輪は、net_usd だと払った分が見えず、丸ごと利益に見えていた（0x7244a9c5）。"""
+    return h.get("net_low_usd", h.get("net_usd")) or 0
+
+
 def load_public_entry():
     spec = importlib.util.spec_from_file_location("cl", os.path.join(HERE, "scout_batch_classify.py"))
     m = importlib.util.module_from_spec(spec)
@@ -209,12 +215,12 @@ def main():
     out = []
     verdicts = defaultdict(int)
     for (chain, fr, to), hs in g.items():
-        ok = [h for h in hs if abs(h.get("net_usd") or 0) <= OUTLIER_USD]
+        ok = [h for h in hs if abs(usd_of(h)) <= OUTLIER_USD]
         nout = len(hs) - len(ok)
-        net = sum((h.get("net_usd") or 0) for h in ok)
+        net = sum(usd_of(h) for h in ok)
         gas = sum((h.get("gas_usd") or 0) for h in ok)
         pnl = net - gas
-        neg = sum(1 for h in ok if (h.get("net_usd") or 0) - (h.get("gas_usd") or 0) <= 0)
+        neg = sum(1 for h in ok if usd_of(h) - (h.get("gas_usd") or 0) <= 0)
         ts = [h.get("t", 0) for h in hs]
         span_h = (max(ts) - min(ts)) / 3600.0
         blocks = [h.get("block") for h in hs if h.get("block")]
@@ -240,10 +246,10 @@ def main():
         if nout:
             v += "（外れ値あり）"
         verdicts[v] += 1
-        ex = max(ok or hs, key=lambda h: (h.get("net_usd") or 0))
+        ex = max(ok or hs, key=lambda h: usd_of(h))
         out.append(dict(v=v, chain=chain, fr=fr, to=to, n=len(hs), span_h=span_h, net=net, gas=gas, pnl=pnl,
                         neg=neg, sel=sel, nsel=len(sels), tx=ex["tx"], nout=nout,
-                        txs=[h["tx"] for h in sorted(ok or hs, key=lambda h: -(h.get("net_usd") or 0))[:3]],
+                        txs=[h["tx"] for h in sorted(ok or hs, key=lambda h: -usd_of(h))[:3]],
                         nblocks=len(set(blocks)), past=sum(1 for h in hs if h.get("past"))))
 
     def key(r):
