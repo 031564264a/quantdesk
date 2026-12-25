@@ -492,11 +492,16 @@ def _step(state, res):
         state["thin"] = thin_pools(state["vaults"], res["eth_usd"])
     THIN["v"] = frozenset(state["thin"])
     res.update({"vaults": len(state["vaults"]), "vaults_all": state["n_all"], "pools_skipped": len(state["thin"]), "looks": 0})
+    # 12-25 meta（P237）：runner が「6〜12 秒おきでよい」と決めた単位も、1 回（約 20 秒）の中では毎ブロック見ていて、間隔が空いていなかった。この回の間は、見始めから gap 秒は次を見ない（0 なら前と同じ）
+    gap = (globals().get("RUNNER_CTX") or {}).get("gap") or 0
     while True:
+        look_t = time.time()
         once(state, res, head)
         res["looks"] += 1
         if res.get("intents"):
             break                              # 依頼が出たら、すぐ送る係に渡す
+        if gap:
+            time.sleep(max(0.0, min(look_t + gap, t0 + WATCH_SEC) - time.time()))
         new = head
         while time.time() - t0 < WATCH_SEC and new == head:
             time.sleep(0.5)

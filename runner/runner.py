@@ -835,6 +835,7 @@ def main():
             # 使うかどうかは単位しだい（globals().get("RUNNER_CTX")）。import は要らず、state にも入れない（自己完結の決まりは同じ）
             u["mod"].RUNNER_CTX = {"heads": {c: heads.h.get(c) for c in fast[name]}, "head_seen": seen0,
                                    "alert": pace.alert(fast[name], t0), "crash": pace.crash(t0),
+                                   "gap": pace.tier(name, u["mod"], fast[name], sb, t0)[1],      # 空ける秒数。1 回の中で見続ける単位が使う（P237）
                                    "executors": executors.get()}      # 共有の実行契約の番地（手順の中に自分の番地が要る単位のため）
             late = [t0 - v for v in seen0.values() if v]
             if late:
