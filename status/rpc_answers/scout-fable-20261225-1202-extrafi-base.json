@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-fable-pc",
  "asked": "Extra Finance のレバレッジ農業（VaultPositionManager 0xf9cfb8a6…）の清算を 21 日ぶん数える。12-23 のノートは 12-05 の半日 24 件・1 件 3 ドル以下・だれでも呼べるか未確認で止まっている。公開ノードは 232 区間のうち 199 を断った。",
- "answered_at": "2026-12-26 00:21:37 JST",
+ "answered_at": "2026-12-26 01:05:30 JST",
  "lane": "research",
  "calls": [
   {
@@ -5392,9 +5392,12 @@
      "toBlock": "0x42435bf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 37,
+   "chunks": 38,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4222668",
    "max_calls": 300
@@ -5703,10 +5706,7 @@
      "toBlock": "0x44440df"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 34,
    "chunk_blocks": 5000,
@@ -5843,12 +5843,9 @@
      "toBlock": "0x468dfdf"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4644c00",
    "max_calls": 300
@@ -5867,7 +5864,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 10,
+   "chunks": 11,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4691a78",
    "max_calls": 300
@@ -5881,9 +5878,12 @@
      "toBlock": "0x472079f"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 16,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46e8530",
    "max_calls": 300
@@ -5897,9 +5897,12 @@
      "toBlock": "0x4769b7f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 12,
+   "chunks": 13,
    "chunk_blocks": 5000,
    "failed_from_block": "0x472f200",
    "max_calls": 300
