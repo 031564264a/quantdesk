@@ -1,0 +1,27 @@
+name: fb_govexec_venus_multi
+author: builder-pc/opus-5.6
+type: keeper                 # 決まっている設定の変更を自分で実行し、同じ取引で割れた口座を清算する
+template: none
+chain: zksync,arbitrum,ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 借入の通貨の増分が最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 決定の実行と清算, continuity: 予約が出た時だけ（清算を伴ったのは zkSync の 2026-07-14 の 1 回）, counterpart: protocol, competition: 低い（開いてから実行まで 76 分・23.8 時間・23.8 時間。清算は 約 100 分続いた）, capital: なし}
+earner_evidence: >
+  notes/earners/2026-12-25-venus-zksync-threshold-to-zero.md。zkSync の実行 0xeb76dd3dd0a014d658e5fdd6c8714752e427d15cf429023833672bb1a171da90、
+  清算 0x27e5d384239763bf8642c3f8ee294565f1c3f1f5866906a696c62c96cd2512f8・0x4bd68bcf0962b6b313559d4cc107f9fc86db2b5c8ac438644084365f2f4b5824。
+not_duplicate: >
+  fb_liq_venus_zksync・_arb・_eth は割れた後の清算だけで、決定の予約も実行も見ない。fb_govexec_moonwell_multi は別のプロトコル。
+simulates: >
+  SharedExecutor.run（execute → v3 の flash → 清算 → 引き出し → 売る → 返す）を state override で eth_call する。開く前は、予約の中身をタイムロックの番地から先に呼んだ状態で試す予行。
+unverified: >
+  中継が state override を通すか。共有の実行契約が zksync にあるか。清算を伴う予約でも、開いた後に相手がすぐ来ないか。借り手の名簿が予約の前にそろうか。
+expectation:
+  expected: "予約が出るまでは no_opportunity だけ。borrowers が増え、back_left が減る"
+  good_signs: ["last_proposal が増える", "予約が出ると pending に 1 件・rehearsal に result", "基準が下がる予約で result が sim_ok"]
+  bad_signs: ["errors が毎回", "no_payload が続く", "cut があるのに at_risk が 0"]
+  waiting_for: "OmnichainGovernanceExecutor に届く、清算の基準を下げる予約（届いて 48 時間後に開く）。12-26 00:14 時点で 3 チェーンとも 0 件"
+  compare: ["Venus の決定の実行を見る単位：0 → 1", "rehearsal の usd と、他人が取った額"]
