@@ -229,6 +229,9 @@ def rpc_kind(e):
         return "rpc_denied"
     if "range" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m):
         return "rpc_range"
+    # 12-25：「番地の数 × ブロックの幅」が大きいと断る提供元の文（Optimism の中継で実際に出た 2 つ）。前は rpc_denied に数え、幅を狭めずに同じ幅でやり直していた
+    if "too complex" in m or "too large" in m or "lesser input" in m:
+        return "rpc_range"
     if "beyond" in m or "above the latest" in m or "not found" in m or "lag" in m:
         return "rpc_lag"
     return "rpc_denied"
@@ -475,6 +478,9 @@ def parse_logs(logs):
 # 12-20 オーナー指示「全ての bot が同じブロックに届くように」：本番の単位は新しいブロックごとに動く（runner の fast）。
 # さかのぼり（古い借り手を増やす）は急がないので BACK_EVERY_SEC に 1 回だけにし、毎ブロックの回を短くする（前は毎回 4 秒前後）
 BACK_EVERY_SEC = 30
+BACK_TRIES = 14           # 12-25：1 回のさかのぼりで試す区間の数（幅で断られた分も数える）
+BACK_CHUNKS_MAX = 10      # そのうち読めた区間がこの数になったら終わり
+BACK_BUDGET_SEC = 8       # さかのぼりに使う時間の上限（30 秒に 1 回だけなので、毎ブロックの回は長くならない）
 DEBT_EVERY_SEC = 30       # 見えている借金を数える間隔（まとめ読み 1 回ずつ）
 
 
@@ -509,7 +515,13 @@ def scan(state, head, res):
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
-    for _ in range(BACK_CHUNKS if back_due(state) else 0):
+    # 12-25：前は 1 回に 4 区間・失敗したらその回は終わり。サーバーでは「重すぎる」の断りで 1 回 平均 6,240 ブロックしか進まず
+    # （14:49〜16:38 の 109 分で 136 万ブロック。計算の 8 万の 約 13 分の 1）、残り 1,549 万ブロックに 約 20 時間かかる所だった。
+    # 幅のせいで断られた時は、幅を半分にして同じ回の中で続ける。回数は BACK_TRIES、時間は BACK_BUDGET_SEC まで（幅以外の失敗はその回は終わり）。
+    t_back, got = time.time(), 0
+    for _ in range(BACK_TRIES if back_due(state) else 0):
+        if got >= BACK_CHUNKS_MAX or time.time() - t_back > BACK_BUDGET_SEC:
+            break
         to = state["back"] - 1
         width = state.get("back_chunk", BACK_CHUNK)
         frm = max(state["back_floor"], to - width + 1)
@@ -520,12 +532,14 @@ def scan(state, head, res):
         except Exception as e:  # noqa: BLE001
             kind = rpc_kind(e)
             fail(res, kind, "logs_back:" + str(e)[:120])
-            if kind == "rpc_range":
+            if kind == "rpc_range" and width > BACK_CHUNK_MIN:
                 state["back_chunk"] = max(BACK_CHUNK_MIN, width // 2)
+                continue
             break
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
+        got += 1
     if len(known) > MAX_BORROWERS:
         keep = sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS]
         state["borrowers"] = dict(keep)

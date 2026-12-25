@@ -128,6 +128,68 @@ def test_classify_revert_and_rpc_kind():
     assert u.rpc_kind(RuntimeError("block 5 is beyond the latest block 4")) == "rpc_lag"
     assert u.rpc_kind(RuntimeError("HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url")) == "rpc_denied"
     assert u.rpc_kind(RuntimeError("rate limit exceeded")) == "rpc_denied"
+    # 12-25：Optimism の中継で実際に出た「幅が広すぎる」の 2 つの文。前は rpc_denied に数え、幅を狭めなかった
+    assert u.rpc_kind(RuntimeError('{"code": -32602, "message": "request is too complex/large, try lesser input"}')) == "rpc_range"
+    assert u.rpc_kind(RuntimeError('{"code": -32602, "message": "Invalid params", "data": "getLogs scan work too large: addresses x blocks"}')) == "rpc_range"
+
+
+def _back_world(monkeypatch, max_width, fail_msg, t=1000.0):
+    """古い側の getLogs が、幅が max_width を超えると fail_msg で断る世界。→ 呼ばれた幅の一覧"""
+    seen = []
+
+    def fake_logs(markets, frm, to):
+        seen.append(to - frm + 1)
+        if to - frm + 1 > max_width:
+            raise u.RpcError({"code": -32602, "message": fail_msg})
+        return []
+    monkeypatch.setattr(u, "get_logs", fake_logs)
+    monkeypatch.setattr(u.time, "time", lambda: t)
+    return seen
+
+
+def _back_state(back=10_000_000):
+    return {"markets": {A(1): A(2)}, "borrowers": {}, "fwd": back + 10, "back": back, "back_floor": 0, "back_t": 0}
+
+
+def test_back_scan_narrows_and_continues_in_same_run(monkeypatch):
+    """12-25：幅で断られたら半分にして同じ回の中で続ける（前は断られた回は 0 ブロックで終わり、同じ幅でやり直していた）。"""
+    seen = _back_world(monkeypatch, 5000, "request is too complex/large, try lesser input")
+    st, res = _back_state(), {"fail_kind": {}, "errors": 0}
+    u.scan(st, st["fwd"] - 1, res)          # 新しい側は読む所が無い（fwd > head）
+    assert seen[:3] == [20_000, 10_000, 5000]
+    assert st["back_chunk"] == 5000
+    assert seen.count(5000) == u.BACK_CHUNKS_MAX and len(seen) == 2 + u.BACK_CHUNKS_MAX <= u.BACK_TRIES
+    assert st["back"] == 10_000_000 - 5000 * u.BACK_CHUNKS_MAX      # 前の形なら 0 ブロック
+    assert res["fail_kind"] == {"rpc_range": 2} and res["errors"] == 2
+
+
+def test_back_scan_stops_on_other_errors_and_at_min_width(monkeypatch):
+    seen = _back_world(monkeypatch, 0, "upstream unavailable")
+    st, res = _back_state(), {"fail_kind": {}, "errors": 0}
+    u.scan(st, st["fwd"] - 1, res)
+    assert seen == [20_000] and st["back"] == 10_000_000 and "back_chunk" not in st     # 幅のせいでない失敗は、その回は終わり・幅はそのまま
+    seen = _back_world(monkeypatch, 0, "request is too complex/large, try lesser input", t=2000.0)
+    st, res = _back_state(), {"fail_kind": {}, "errors": 0}
+    u.scan(st, st["fwd"] - 1, res)
+    assert seen == [20_000, 10_000, 5000, 2500, 2000] and st["back_chunk"] == u.BACK_CHUNK_MIN      # いちばん狭い幅でも断られたら終わり（回り続けない）
+    assert st["back"] == 10_000_000
+
+
+def test_back_scan_respects_time_budget_and_interval(monkeypatch):
+    seen = []
+    clock = {"t": 5000.0}
+
+    def slow_logs(markets, frm, to):
+        seen.append(to - frm + 1)
+        clock["t"] += 3.0
+        return []
+    monkeypatch.setattr(u, "get_logs", slow_logs)
+    monkeypatch.setattr(u.time, "time", lambda: clock["t"])
+    st, res = _back_state(), {"fail_kind": {}, "errors": 0}
+    u.scan(st, st["fwd"] - 1, res)
+    assert len(seen) == 3 and st["back"] == 10_000_000 - 60_000      # 3 秒 × 3 区間で 8 秒を超えたら終わり
+    u.scan(st, st["fwd"] - 1, res)
+    assert len(seen) == 3                                            # BACK_EVERY_SEC の間はさかのぼらない
 
 
 def test_parse_logs():
