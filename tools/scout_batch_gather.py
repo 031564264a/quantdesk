@@ -60,7 +60,7 @@ def main():
 
     asked = set()
     for f in glob.glob("requests/rpc/*.json"):
-        asked |= set(HASH.findall(open(f, encoding="utf-8").read().lower()))
+        asked |= set(HASH.findall(open(f, encoding="utf-8", errors="replace").read().lower()))
 
     by = defaultdict(dict)  # chain -> tx -> source
 
