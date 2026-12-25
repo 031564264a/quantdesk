@@ -20,7 +20,7 @@ from eth_abi import encode
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 UNITS = ("fb_liq_aave3_metis", "fb_liq_aave3_soneium", "fb_liq_aavefork_kaskad_robinhood", "fb_liq_aavefork_zona_robinhood",
-         "fb_liq_aavefork_superlend_etherlink", "fb_liq_aavefork_dlend_eth")
+         "fb_liq_aavefork_superlend_etherlink", "fb_liq_aavefork_dlend_eth", "fb_liq_aave3_sonic")
 E18 = 10 ** 18
 
 
@@ -86,13 +86,41 @@ def test_addresses_are_wellformed(u):
 
 
 def test_units_differ_only_in_config():
-    """6 つの単位は設定だけが違う（片方だけ直すと、もう片方が古いまま残る）。例外は zona の paid_usd の 2 行だけ（12-25）。"""
+    """UNITS の単位は設定だけが違う（片方だけ直すと、もう片方が古いまま残る）。例外は zona の paid_usd の 2 行だけ（12-25）。"""
     z = (ROOT / "bots" / "fb_liq_aavefork_zona_robinhood" / "unit.py").read_text(encoding="utf-8")
     only = z[z.index("    if px <= 0 and CASH_OUT == WNATIVE"):z.index("    return value_usd(profit, CASH_DEC, px")]
     assert only.count("\n") == 2 and only.endswith("        return profit / 10 ** CASH_DEC * NATIVE_USD_FALLBACK\n")
     cut = lambda n: (lambda s: s[s.index("# ---------- ここから下は"):])((ROOT / "bots" / n / "unit.py").read_text(encoding="utf-8"))  # noqa: E731
     assert all(only not in cut(n) for n in UNITS if n != "fb_liq_aavefork_zona_robinhood")
-    assert len({cut(n).replace(only, "") for n in UNITS}) == 1
+    # 例外：sonic（12-25）。USDC の現金が貸し借りの側に無く、いちばん深いプールは tickSpacing で引く工場にある。審査済みの単位は unit.py の版で固定なので、そちらは変えない
+    own = (("q[0] in V3_FACTORIES + CL_FACTORIES]", "q[0] in V3_FACTORIES]"), ("TOP_ROUTES = 3\n", "TOP_ROUTES = 2\n"))
+    sonic = cut("fb_liq_aave3_sonic")
+    for new, old in own:
+        assert sonic.count(new) == 1 and all(new not in cut(n) for n in UNITS if n != "fb_liq_aave3_sonic")
+        sonic = sonic.replace(new, old)
+    assert len({cut(n).replace(only, "") for n in UNITS if n != "fb_liq_aave3_sonic"} | {sonic}) == 1
+
+
+def test_sonic_can_borrow_usdc_from_a_tickspacing_pool(monkeypatch):
+    """Sonic の Aave は USDC の現金が 0。Shadow（tickSpacing の工場）のプールも貸し手に数え、足りない所と売る道のプールは外す。S は 0.02 ドルでも値段ありと数える。"""
+    s = load("fb_liq_aave3_sonic")
+    pools = {("uint24", 500, s.WETH): A(1), ("int24", 50, s.WNATIVE): A(2), ("int24", 100, s.WETH): A(3)}
+    bal = {A(1): 4_000 * 10 ** 6, A(2): 28_000 * 10 ** 6, A(3): 22_000 * 10 ** 6}
+
+    def one(to, d):
+        if d[:4] == s.S_BALANCE:
+            return bal[s.word_addr(d[4:36])].to_bytes(32, "big")
+        x, y = s.word_addr(d[4:36]), s.word_addr(d[36:68])
+        other = y if x == s.USDC else x
+        kind = {s.S_V3POOL: "uint24", s.S_CLPOOL: "int24"}.get(d[:4])
+        return bytes.fromhex(pools.get((kind, int.from_bytes(d[68:100], "big"), other), s.ZERO)[2:].rjust(64, "0"))
+    monkeypatch.setattr(s, "multicall", lambda calls, block="latest": [(True, one(to, d)) for to, d in calls])
+    got = [f[1] for f in s.v3_lenders({}, s.USDC, 0)]
+    assert got == [A(2), A(3), A(1)]
+    fl = s.flashes_for({}, s.USDC, 5_000 * 10 ** 6, [[A(2), 0, s.USDC, None]], [], 0)
+    assert [f[:2] for f in fl] == [["simple", s.POOL], ["v3", A(3)]]
+    px = {s.USDC: 99_974_000, s.WNATIVE: 2_176_805}
+    assert s.base_and_native(px, 10 ** 8) == (1.0, pytest.approx(0.02176805))
 
 
 def test_zona_counts_weth_profit_without_oracle_price():

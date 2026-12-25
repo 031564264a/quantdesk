@@ -4,7 +4,7 @@
 出どころは DefiLlama の公開の一覧（本家とフォーク）。金額は借入の残高（無ければ預かり）で、**推定の目安**。「単位」は bots/ の名前に型の語とチェーンの語が両方あるかの粗い突き合わせ。
 「見た」＝単位は無いが、type_by_chain_skip.md に理由を書いた行（取り直さない。理由が古くなったら読み直す）。
 稼ぎ手は「単位 無し」の行を、金額の大きい順に 1 行ずつ埋める（同じプロトコルの別のチェーンは同じ unit.py の設定を変えるだけで足りることが多い）。
-合計 377 行、うち単位が無くまだ見ていないのは **0 行**（見て作らないと決めた・保留は 127 行）。ほかに、止めた単位しか無い行が 25 行（止めた理由が今も正しいかを、大きい順に読み直す）。
+合計 377 行、うち単位が無くまだ見ていないのは **0 行**（見て作らないと決めた・保留は 127 行）。ほかに、止めた単位しか無い行が 22 行（止めた理由が今も正しいかを、大きい順に読み直す）。
 
 ## Aave v3 型の清算（76 行）
 
@@ -21,7 +21,7 @@
 | Aave V3 | X Layer | 77,475,543 | fb_liq_aave3_xlayer |
 | Aave V3 | Binance | 52,322,398 | live:liq_flash_l2_aave3_bsc、fb_liq_aavefork_bsc_cb06 |
 | Seamless V2 | Ethereum | 41,695,948 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
-| Aave V3 | Polygon | 35,173,156 | live:liq_flash_l2_aave3_poly、fb_liq_aave2_curve_poly、fb_liq_aave2_poly_3f4a |
+| Aave V3 | Polygon | 35,173,156 | live:liq_flash_l2_aave3_poly、fb_liq_aave2_curve_poly、fb_liq_aave2_loop_poly |
 | Aave V3 | Optimism | 18,510,025 | live:liq_flash_l2_aave3_op、fb_liq_aave4_op |
 | RealT RMM Marketplace V2 | xDai | 14,918,297 | 止めた単位だけ：fb_hold_aavefork_gnosis |
 | Mystic Finance Lending | Flare | 14,317,299（預かり） | 見た（12-25 Flare は単位あり） |
@@ -35,7 +35,7 @@
 | Aave V3 | Linea | 2,743,108 | fb_liq_aave3_linea |
 | HypurrFi Pooled | Hyperliquid L1 | 1,835,114 | fb_liq_hypurrfi_hyperevm |
 | Aave V3 | MegaETH | 1,830,487 | fb_liq_aave3_megaeth |
-| Aave V3 | Sonic | 1,037,891 | 止めた単位だけ：ds_scout_liq_aave_sonic |
+| Aave V3 | Sonic | 1,037,891 | fb_liq_aave3_sonic、ds_scout_liq_aave_sonic |
 | Vena Finance | Fluent | 623,784 | fb_liq_aavefork_vena_fluent |
 | Kinza Finance | Binance | 554,787 | live:liq_flash_l2_aave3_bsc、fb_liq_aavefork_bsc_cb06 |
 | Aave V3 | Celo | 456,167 | fb_liq_aave3_celo |
@@ -44,7 +44,7 @@
 | Mystic Finance Lending | Plume Mainnet | 265,904（預かり） | 見た（12-25 Aave 型ではない） |
 | Extra Finance Xlend | Base | 256,054 | live:liq_flash_l2_aave3_base |
 | Aave V3 | Scroll | 175,982 | fb_liq_aave3_scroll、live:liq_flash_l2_aave3_scroll |
-| dTRINITY dLEND | Sonic | 174,944（預かり） | 止めた単位だけ：ds_scout_liq_aave_sonic |
+| dTRINITY dLEND | Sonic | 174,944（預かり） | fb_liq_aave3_sonic、ds_scout_liq_aave_sonic |
 | dTRINITY dLEND | Fraxtal | 150,772（預かり） | 見た（12-25 単位あり） |
 | SakeFinance | Soneium | 106,370 | fb_liq_aave3_soneium、fb_liq_aavefork_sake_soneium |
 | Colend Protocol | CORE | 91,484（預かり） | 見た（12-25 作らない） |
@@ -66,7 +66,7 @@
 | Avalon Finance | Bitlayer | 23,404 | 見た（12-24 Pool 0xea5c9） |
 | Aave V3 | Metis | 19,810 | fb_liq_aave3_metis |
 | YLDR | Arbitrum | 17,509 | live:liq_flash_l2_aave3_arb、fb_liq_aavefork_arb、fb_liq_aavefork_arb_ee40 |
-| Vicuna Lending | Sonic | 15,067（預かり） | 止めた単位だけ：ds_scout_liq_aave_sonic |
+| Vicuna Lending | Sonic | 15,067（預かり） | fb_liq_aave3_sonic、ds_scout_liq_aave_sonic |
 | Rhombus Protocol | Klaytn | 14,283 | fb_liq_aavefork_avalon_kaia |
 | Aave V3 | Soneium | 11,533 | fb_liq_aave3_soneium、fb_liq_aavefork_sake_soneium |
 | Avalon Finance | Plume Mainnet | 9,716 | 見た（12-25 作らない） |
@@ -92,7 +92,7 @@
 | プロトコル | チェーン | 金額（ドル） | 単位 |
 |---|---|---|---|
 | Aave V2 | Ethereum | 12,691,275 | fb_liq_aave2_eth、fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth |
-| Aave V2 | Polygon | 1,584,414 | fb_liq_aave2_curve_poly、fb_liq_aave2_poly_3f4a、live:liq_flash_l2_aave3_poly |
+| Aave V2 | Polygon | 1,584,414 | fb_liq_aave2_curve_poly、live:liq_flash_l2_aave3_poly、fb_liq_aave2_loop_poly |
 | Aave V2 | Avalanche | 1,253,961 | fb_liq_aave2_avax、fb_liq_aave2_curve_avax、fb_liq_aave2_tri_avax |
 | Phiat Protocol | Pulse | 733,158 | fb_liq_aave2_phiat_pls |
 | Granary Finance | Base | 373,992 | fb_liq_aave2_radiant_base |

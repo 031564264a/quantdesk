@@ -1,0 +1,20 @@
+name: fb_liq_aave3_sonic
+author: earner/opus-5.6
+type: liquidation            # Aave v3 型の清算。借りる → 返済して担保を受け取る → 売る → 返す、を 1 取引
+template: none
+chain: sonic
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: 値下がりの日, counterpart: active, competition: 強い（大口は値段の更新と同じブロックで取られる）, capital: フラッシュ}
+earner_evidence: >
+  0x89d162b16540d73b124a234787e9fc2ff6d1332c の 0x7f17858ffb67ce7a75d6bfa98474919ac04d7ce638a7c23ec2e01cafda7039b3（+100.98 wS）。
+  33 日で 61 件・返済 約 3 万ドル（notes/fb/2026-12-25-1112-fb_liq_aave3_sonic.md）
+expectation:
+  expected: "33 日で最大 約 150〜350 ドル（競争なしの場合。小口だけ。大口は間に合わない）"
+  good_signs: ["accounts_known が増え、debt_total_usd が 104 万ドルに近づく", "清算が出た日に sim_positive_step が 1 以上"]
+  bad_signs: ["errors が毎回", "sim_revert_swap・sim_revert_route だけ", "race_cum が lost_race だけ"]
+  waiting_for: "WETH・S の値下がりと USDC の利息（最後の清算は 2026-12-23 ごろ、ブロック 84521693）"
