@@ -1,0 +1,130 @@
+{
+ "id": "earner-fable-pc-20261225-1032-guard-manta",
+ "chain": "manta",
+ "by": "earner-fable-pc",
+ "asked": "manta で、送る直前の閉じ込めの確認（eth_simulateV1・debug_traceCall・eth_createAccessList）と state override つきの eth_call が中継で通るか。live/ のある未審査の単位 fb_liq_aavefork_manta_2f9b が、live/ai_live.py の CASH に manta が無くて送れない。3 つのどれかが通れば CASH・NATIVE_CG に足す（通らなければ足しても送れないので足さない。Metis・Etherlink・Astar は 3 つとも断られた）。相手は Multicall3 の getBlockNumber()",
+ "answered_at": "2026-12-25 10:37:33 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x00000000000000000000000000000000000fb0e4",
+         "to": "0xca11bde05977b3631167028862be2a173976ca11",
+         "data": "0x42cbb15c"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "result": [
+    {
+     "hash": "0x4d14e6835f76f68116359a5aff69109e91809399728b8d008058a315dc7304ac",
+     "parentHash": "0x05ec9cd1232497e82d7320b4e495ee11fce5ae082fc223274d17cb519aa9af44",
+     "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+     "miner": "0x4200000000000000000000000000000000000011",
+     "stateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "transactionsRoot": "0x074e865dde5b6a29cdc82d145b55a061dc6d20fcb61075d811654e6c5630ba12",
+     "receiptsRoot": "0xb1552aaca6490e9612437d7fc30ef8d29c6c7f15e6529790144de1a09557e3dd",
+     "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "difficulty": "0x0",
+     "number": "0x9e990e",
+     "gasLimit": "0x2faf080",
+     "gasUsed": "0x5355",
+     "timestamp": "0x6b2dc8e5",
+     "extraData": "0x00000000fa0000000a",
+     "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "nonce": "0x0000000000000000",
+     "baseFeePerGas": "0x0",
+     "withdrawalsRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "blobGasUsed": "0x0",
+     "excessBlobGas": "0x0",
+     "parentBeaconBlockRoot": "0x961dec5d7fc29fce6f5419f5296c15c3aaeb85f623d88f1d5ad5ebf252794026",
+     "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "size": "0x29e",
+     "uncles": [],
+     "transactions": [
+      "0xcf987c7040f125ab3138881c48a1161e07d84765387f043c2297aa4adc5eac11"
+     ],
+     "withdrawals": [],
+     "calls": [
+      {
+       "returnData": "0x00000000000000000000000000000000000000000000000000000000009e990e",
+       "logs": [],
+       "gasUsed": "0x5355",
+       "maxUsedGas": "0x5355",
+       "status": "0x1"
+      }
+     ]
+    }
+   ],
+   "ms": 451.4
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e4",
+     "to": "0xca11bde05977b3631167028862be2a173976ca11",
+     "data": "0x42cbb15c"
+    },
+    "latest",
+    {
+     "tracer": "callTracer"
+    }
+   ],
+   "result": {
+    "from": "0x00000000000000000000000000000000000fb0e4",
+    "gas": "0x2faf080",
+    "gasUsed": "0x5355",
+    "to": "0xca11bde05977b3631167028862be2a173976ca11",
+    "input": "0x42cbb15c",
+    "output": "0x00000000000000000000000000000000000000000000000000000000009e990d",
+    "value": "0x0",
+    "type": "CALL"
+   },
+   "ms": 313.7
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e4",
+     "to": "0xca11bde05977b3631167028862be2a173976ca11",
+     "data": "0x42cbb15c"
+    },
+    "latest"
+   ],
+   "result": {
+    "accessList": [],
+    "gasUsed": "0x5355"
+   },
+   "ms": 273.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb1e4",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb1e4": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002a",
+   "ms": 872.9
+  }
+ ]
+}

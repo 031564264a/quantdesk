@@ -1,0 +1,124 @@
+{
+ "id": "earner-fable-pc-20261225-1032-guard-katana",
+ "chain": "katana",
+ "by": "earner-fable-pc",
+ "asked": "katana で、送る直前の閉じ込めの確認（eth_simulateV1・debug_traceCall・eth_createAccessList）と state override つきの eth_call が中継で通るか。live/ のある未審査の単位 fb_liq_morpho_katana が、live/ai_live.py の CASH に katana が無くて送れない。3 つのどれかが通れば CASH・NATIVE_CG に足す（通らなければ足しても送れないので足さない。Metis・Etherlink・Astar は 3 つとも断られた）。相手は Multicall3 の getBlockNumber()",
+ "answered_at": "2026-12-25 10:37:33 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x00000000000000000000000000000000000fb0e4",
+         "to": "0xca11bde05977b3631167028862be2a173976ca11",
+         "data": "0x42cbb15c"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "result": [
+    {
+     "hash": "0xc5a13f30dc69c4ebfd6d6c22068855fcf89bac844966b838e18ebb5b99658562",
+     "parentHash": "0xe4e45d41e823e55850c33efcb2e125c43a2ac94af011531d9296cc921fd9ca30",
+     "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+     "miner": "0x4200000000000000000000000000000000000011",
+     "stateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "transactionsRoot": "0x2633d5df5f1f0e6979edee10f2411b2a49bcef0793c7b9f3cfcbf555fef19b5e",
+     "receiptsRoot": "0xb1552aaca6490e9612437d7fc30ef8d29c6c7f15e6529790144de1a09557e3dd",
+     "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "difficulty": "0x0",
+     "number": "0x3109ac3",
+     "gasLimit": "0x7270e00",
+     "gasUsed": "0x5355",
+     "timestamp": "0x6b2dc8de",
+     "extraData": "0x0100000032000000060000000002faf080",
+     "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "nonce": "0x0000000000000000",
+     "baseFeePerGas": "0x0",
+     "withdrawalsRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "blobGasUsed": "0x9c40",
+     "excessBlobGas": "0x0",
+     "parentBeaconBlockRoot": "0x801f35c1f3a0fd161e7448abd1da160f86f1ec3405b77cace6d3cdc90da601a5",
+     "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "size": "0x2ab",
+     "uncles": [],
+     "transactions": [
+      "0xeb64f1c9693a7322535625bd96aaa945c0428487e7b1cc381dacd7cb75d67c26"
+     ],
+     "withdrawals": [],
+     "calls": [
+      {
+       "returnData": "0x0000000000000000000000000000000000000000000000000000000003109ac3",
+       "logs": [],
+       "gasUsed": "0x5355",
+       "maxUsedGas": "0x5355",
+       "status": "0x1"
+      }
+     ]
+    }
+   ],
+   "ms": 460.0
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e4",
+     "to": "0xca11bde05977b3631167028862be2a173976ca11",
+     "data": "0x42cbb15c"
+    },
+    "latest",
+    {
+     "tracer": "callTracer"
+    }
+   ],
+   "error": {
+    "code": -32401,
+    "message": "authenticated API key required for method"
+   },
+   "ms": 447.0
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e4",
+     "to": "0xca11bde05977b3631167028862be2a173976ca11",
+     "data": "0x42cbb15c"
+    },
+    "latest"
+   ],
+   "result": {
+    "accessList": [],
+    "gasUsed": "0x5355"
+   },
+   "ms": 174.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb1e4",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb1e4": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002a",
+   "ms": 86.3
+  }
+ ]
+}
