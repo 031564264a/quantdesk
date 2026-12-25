@@ -79,6 +79,100 @@ SEED = Path(os.environ.get("RUNNER_SEED", str(Path(__file__).resolve().parent / 
 FAST_ALIVE_SEC = 180
 SCAN_SEC = float(os.environ.get("RUNNER_SCAN_SEC", "60"))
 HANDOVER_SEC = 3             # 引き継ぎの時、前の runner が手を離すのを待つ
+# 12-25 オーナー許可「はい」（notes/proposals/2026-12-25-runner-fast-split.md の 1）：本番の単位を 2 つのプロセスに分ける。
+#   - 組 2（qd-runner-fast2、runner/fast2.py、RUNNER_FAST_GROUP=2）が、runner/fast_split.json の chains2 だけを使う単位を受け持つ。
+#   - 組 1（qd-runner-fast）は「組 2 が受け持つと言っていない本番の単位」を全部動かす。組 2 が止まる・割り当てが読めないときも、残る単位は無い。
+#   - どの瞬間も 1 単位は 1 か所：単位ごとのロック（runner/own/<単位>.lock。プロセスが死ねば OS が外す）を持つ者だけが動かす。取れなければ動かさない。
+#   - 1 つに戻す：fast_split.json の groups を 1 にする（戻し方は notes/2026-12-25-runner-fast-split.md）。
+FAST_GROUP = int(os.environ.get("RUNNER_FAST_GROUP", "1"))
+FAST2_OUT = Path(os.environ.get("RUNNER_FAST2_OUT", str(Path(__file__).resolve().parent / "scoreboard_fast2.json")))
+SPLIT = Path(os.environ.get("RUNNER_SPLIT", str(Path(__file__).resolve().parent / "fast_split.json")))
+OWN_DIR = Path(os.environ.get("RUNNER_OWN", str(OUT.parent / "own")))
+OWN_RETRY_SEC = 0.5          # ロックが取れなかった単位を、次に試すまで
+STALL_SEC = float(os.environ.get("RUNNER_STALL_SEC", "300"))      # 主ループがこの秒数進まなければ自分で終わる（ロックを持ったまま固まって、単位が止まるのを防ぐ）
+
+
+def read_split(path=None):
+    """組分け。ファイルが無い＝"gone"、読めない・形が違う＝None（呼ぶ側は前に読んだものを使う）、読めた＝組 2 のチェーンの集合（groups が 1 なら空）。"""
+    try:
+        d = json.loads((path or SPLIT).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return "gone"
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(d, dict) or d.get("groups") not in (1, 2) or not isinstance(d.get("chains2"), list) \
+            or not all(isinstance(c, str) for c in d["chains2"]):
+        return None
+    return frozenset(d["chains2"]) if d["groups"] == 2 else frozenset()
+
+
+def in_group2(chains, split):
+    """使うチェーンが全部 chains2 に入っている単位だけが組 2。1 つでも外れれば（複数チェーン・新しいチェーン・分からない）組 1。"""
+    return isinstance(split, frozenset) and bool(chains) and all(c in split for c in chains)
+
+
+def _lock_fd(fd):
+    """待たずにロックを取る。ほかが持っていれば OSError。サーバーは flock、手元の Windows（テスト）は msvcrt。どちらもプロセスが死ねば外れる。"""
+    try:
+        import fcntl
+    except ImportError:
+        import msvcrt
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        return
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+class Own:
+    """単位ごとのロック。持っている間だけ動かしてよい。手放すときに成績（1 件）を <単位>.json に残し、次に取った runner が累計を引き継ぐ。"""
+
+    def __init__(self, path=None):
+        self.dir, self.held, self.retry, self.error, self.lock = path or OWN_DIR, {}, {}, "", threading.Lock()
+
+    def take(self, name, now=None):
+        now = time.time() if now is None else now
+        with self.lock:
+            if name in self.held:
+                return True
+            if now < self.retry.get(name, 0):
+                return False
+            fd = None
+            try:
+                self.dir.mkdir(parents=True, exist_ok=True)
+                fd = os.open(self.dir / f"{name}.lock", os.O_RDWR | os.O_CREAT, 0o664)
+            except OSError as e:                  # 場所が作れない・開けない：動かさない側に倒し、成績表に出す
+                self.error = f"{type(e).__name__}: {str(e)[:160]}"
+                self.retry[name] = now + OWN_RETRY_SEC
+                return False
+            try:
+                _lock_fd(fd)
+            except OSError:
+                os.close(fd)
+                self.retry[name] = now + OWN_RETRY_SEC
+                return False
+            self.held[name] = fd
+            self.retry.pop(name, None)
+            return True
+
+    def left(self, name):
+        """前の持ち主が残した成績。無ければ None。"""
+        try:
+            d = json.loads((self.dir / f"{name}.json").read_text())
+            return d if isinstance(d, dict) and "runs" in d else None
+        except Exception:  # noqa: BLE001
+            return None
+
+    def drop(self, name, sb=None):
+        with self.lock:
+            fd = self.held.get(name)
+            if fd is None:
+                return
+            if sb:
+                try:
+                    write_board(self.dir / f"{name}.json", sb)
+                except Exception as e:  # noqa: BLE001
+                    self.error = f"{type(e).__name__}: {str(e)[:160]}"
+            self.held.pop(name)
+            os.close(fd)                          # 閉じればロックも外れる
 
 
 class Elsewhere:
@@ -88,6 +182,7 @@ class Elsewhere:
         self.path, self.key, self.serving, self.board, self.mtime = path or FAST_OUT, None, frozenset(), {}, 0
         self.since = {}          # 単位 → 向こうに移ったと最初に知った時刻
         self.alert = {}          # qd-runner-fast が書いた警報（急落の間、paper の回を始めない）
+        self.locks = False       # 向こうがロックを使う版か（使わない古い版が動いている間は、組 2 は何も取らない）
 
     def crash(self, now):
         """qd-runner-fast が「急落」と言っているか。成績表が古い・期限を過ぎた・長すぎる（CRASH_HOLD_SEC）ときは False＝paper を止めたままにしない。"""
@@ -105,6 +200,7 @@ class Elsewhere:
                 d = json.loads(self.path.read_text())
                 self.serving, self.board = frozenset(d.get("serving") or []), d.get("board") or {}
                 self.alert = d.get("alert") or {}
+                self.locks = d.get("locks") == 1
                 self.key, self.mtime = (st.st_mtime_ns, st.st_size), st.st_mtime
                 self.since = {n: self.since.get(n, now) for n in self.serving}
         except Exception:  # noqa: BLE001 — 無い・書いている途中：前に読んだものを、古くなるまで使う
@@ -116,6 +212,41 @@ class Elsewhere:
         return name in self.refresh(now) and now - self.since.get(name, now) > HANDOVER_SEC / 2
 
 
+class Elsewheres:
+    """qd-runner-fast と qd-runner-fast2 の両方を 1 つに見せる（Elsewhere と同じ使い方）。"""
+
+    def __init__(self, paths):
+        self.all, self.board = [Elsewhere(p) for p in paths], {}
+
+    def refresh(self, now):
+        names, self.board = frozenset(), {}
+        for e in self.all:
+            got = e.refresh(now)
+            names |= got
+            for n in got:
+                self.board[n] = more_runs(self.board.get(n), e.board.get(n))
+        return names
+
+    def crash(self, now):
+        return any(e.crash(now) for e in self.all)
+
+    def taken(self, name, now):
+        """ロックを使わない古い版の runner へ移ったか。使う版なら、こちらがロックを持っている間は向こうは動かないので、終わった回は捨てない。"""
+        return any(e.taken(name, now) and not e.locks for e in self.all)
+
+
+def runs_without_locks(path, now):
+    """この成績表を書いている runner が、ロックを使わない古い版かもしれないか。新しい（動いている）のに印が無い・読めないときは True。"""
+    try:
+        if now - path.stat().st_mtime > FAST_ALIVE_SEC:
+            return False
+        return json.loads(path.read_text()).get("locks") != 1
+    except FileNotFoundError:
+        return False
+    except Exception:  # noqa: BLE001
+        return True
+
+
 def more_runs(a, b):
     """同じ単位の成績 2 つのうち、回数の多い方（引き継ぎで累計を減らさない）。"""
     return b if (b or {}).get("runs", 0) > (a or {}).get("runs", 0) else a
@@ -125,7 +256,23 @@ def write_board(path, d):
     """読む側が書きかけを読まないように、別名で書いてから置き換える。"""
     tmp = path.with_name(f".{path.name}.tmp")
     tmp.write_text(json.dumps(d, indent=1))
-    os.replace(tmp, path)
+    for i in range(50):
+        try:
+            return os.replace(tmp, path)
+        except PermissionError:                   # Windows だけ：ほかのプロセスが読んでいる間は置き換えられない（サーバーの Linux では起きない）
+            if os.name != "nt" or i == 49:
+                raise
+            time.sleep(0.02)
+
+
+def write_state(path, blob):
+    """単位の状態を、別名で書いてから置き換える（12-25：書いている途中で runner が止まっても、前の状態が残る）。"""
+    tmp = path.with_name(".state.json.tmp")
+    try:
+        tmp.write_text(blob)
+        os.replace(tmp, path)
+    except OSError:                               # 置き換えられない所では、前と同じくそのまま書く
+        path.write_text(blob)
 
 
 def crash_keep():
@@ -292,10 +439,41 @@ class Pace:
                     n = sum(1 for t in self.movers.values() if t > now)
                     if n >= 2:
                         self.crash_until, self.crash_why = now + ALERT_SEC, f"{n} 本の単位で値段が {ALERT_SEC // 60} 分に {CRASH_MOVE * 100:.0f}% 以上動いた"
-            # 12-24 meta：機会の警報は数えない。機会はふだんから 3 チェーンで重なり、過去 26 時間に当てはめると値動きが無くても急落が 6 回・時間の 12.8% になり、paper が止まる
-            live = [c for c, t in self.moved.items() if t > now]
-            if len(live) >= ALERT_CHAINS and self.crash_until < now + ALERT_SEC / 2:
-                self.crash_until, self.crash_why = now + ALERT_SEC, f"{len(live)} チェーンで値段が {ALERT_SEC // 60} 分に {ALERT_MOVE * 100:.0f}% 以上動いた"
+            self._judge(now)
+
+    def _judge(self, now):
+        """チェーンの数で急落を決める（lock を持って呼ぶ）。"""
+        # 12-24 meta：機会の警報は数えない。機会はふだんから 3 チェーンで重なり、過去 26 時間に当てはめると値動きが無くても急落が 6 回・時間の 12.8% になり、paper が止まる
+        live = [c for c, t in self.moved.items() if t > now]
+        if len(live) >= ALERT_CHAINS and self.crash_until < now + ALERT_SEC / 2:
+            self.crash_until, self.crash_why = now + ALERT_SEC, f"{len(live)} チェーンで値段が {ALERT_SEC // 60} 分に {ALERT_MOVE * 100:.0f}% 以上動いた"
+
+    def share(self):
+        """もう 1 つの組に渡す警報（12-25：2 つに分けても、3 チェーン・2 単位で数える急落を今までどおり合わせて数える）。"""
+        with self.lock:
+            return {"chain_alert": {c: list(v) for c, v in self.chain_alert.items()}, "moved": dict(self.moved), "movers": dict(self.movers),
+                    "crash_until": self.crash_until, "crash_why": self.crash_why}
+
+    def learn(self, d, now):
+        """もう 1 つの組の警報を合わせる。期限は長い方を残すだけなので、2 つの間で行き来しても延び続けない。"""
+        top = now + ALERT_SEC
+        try:
+            with self.lock:
+                for c, (t, w) in (d.get("chain_alert") or {}).items():
+                    if self.chain_alert.get(c, (0, ""))[0] < float(t) <= top:
+                        self.chain_alert[c] = (float(t), str(w))
+                for mine, k in ((self.moved, "moved"), (self.movers, "movers")):
+                    for n, t in (d.get(k) or {}).items():
+                        if mine.get(n, 0) < float(t) <= top:
+                            mine[n] = float(t)
+                n = sum(1 for t in self.movers.values() if t > now)
+                if n >= 2 and self.crash_until < max(self.movers.values()):
+                    self.crash_until, self.crash_why = max(self.movers.values()), f"{n} 本の単位で値段が {ALERT_SEC // 60} 分に {CRASH_MOVE * 100:.0f}% 以上動いた"
+                if self.crash_until < float(d.get("crash_until") or 0) <= top:
+                    self.crash_until, self.crash_why = float(d["crash_until"]), str(d.get("crash_why") or "")
+                self._judge(now)
+        except (TypeError, ValueError, AttributeError):
+            pass
 
     def crash(self, now):
         return self.crash_until > now
@@ -571,7 +749,30 @@ def main():
     fast, last_heads, last_start = {}, {}, {}
     pace, tiers, start_ms, crash_since = Pace(), {}, [], [0.0]
     last_scan = 0
-    other, away, last_away = (None if FAST_ONLY else Elsewhere()), frozenset(), 0
+    # 12-25：組 1 は組 2 だけを見る。組 2 は誰にも譲らない（受け持つのは自分の割り当てだけ）。paper の runner は両方を見る
+    other = Elsewheres([FAST2_OUT] if FAST_ONLY and FAST_GROUP == 1 else [] if FAST_ONLY else [FAST_OUT, FAST2_OUT])
+    away, last_away = frozenset(), 0
+    own = Own() if ONLY or FAST_ONLY else None      # qd-runner（ubuntu で動く 12 本。本番の単位は無い）はロックを使わない
+    split, gone, tick, shared_was = read_split(), 0, [time.time()], None
+    old_peers = [FAST_OUT, SEED] if FAST_ONLY and FAST_GROUP == 2 else []
+
+    def mine(name):
+        """この本番の単位を、このプロセスが受け持つか。"""
+        if FAST_GROUP == 2:
+            return not old_peers and in_group2(fast.get(name), split)
+        return name not in away
+
+    def give_back():
+        """受け持ちでなくなった単位を、動いていないものから手放す。"""
+        for n in [n for n in own.held if n not in running and not (n in fast and n in units and mine(n))]:
+            own.drop(n, board.get(n))
+
+    if FAST_ONLY:
+        def stall():
+            while time.time() - tick[0] < STALL_SEC:
+                time.sleep(min(5, STALL_SEC / 4))
+            os._exit(3)                           # systemd が入れ直す
+        threading.Thread(target=stall, daemon=True, name="stall").start()
 
     def run(name):
         u = units[name]
@@ -597,11 +798,11 @@ def main():
                 del start_ms[:-2000]
         try:
             res = sanitize(name, u["dir"], u["mod"].step(st) or {})
-            if other and other.taken(name, time.time()):
+            if other.taken(name, time.time()):
                 return              # 動かしている間に qd-runner-fast へ移った：状態も依頼も上書きしない
             s1 = time.thread_time()
             blob = json.dumps(st)
-            statef.write_text(blob)
+            write_state(statef, blob)
             state_ms = load_ms + (time.thread_time() - s1) * 1000      # 状態の読み書きの CPU。この間は GIL を持つので、ほかの単位も止まる
             with lock:
                 sb["runs"] += 1
@@ -634,14 +835,39 @@ def main():
                     sb["paused_until"] = int(time.time() + 3600)
                     sb["fail_streak"] = 0
         finally:
+            if own and not FAST_ONLY:             # paper の runner は 1 回ごとに手放す（本番に移った単位を、qd-runner-fast がすぐ取れる）
+                own.drop(name, board.get(name) if name in fast else None)
             running.discard(name)
 
+    def may_run(name):
+        """ロックを取れたときだけ動かす。初めて取った本番の単位は、前の持ち主の成績から続ける。"""
+        if own is None or name in own.held:
+            return True
+        if not own.take(name):
+            return False
+        if name in fast:
+            with lock:
+                got = more_runs(board.get(name), own.left(name))
+                if got:
+                    board[name] = got
+        return True
+
     while True:
-        now = time.time()
+        now = tick[0] = time.time()
+        if FAST_ONLY and FAST_GROUP == 2 and now - last_away >= 1:
+            new = read_split()
+            gone = gone + 1 if new == "gone" else 0
+            if gone >= 2:                         # 組分けごと無くなった（コミットを戻した）：古い版の qd-runner-fast が全部を動かし始める前に、すぐ終わる
+                os._exit(0)
+            split = new if isinstance(new, frozenset) else split
+            if old_peers:
+                old_peers = [f for f in old_peers if runs_without_locks(f, now)]
+                last_scan = last_scan if old_peers else 0
         if now - last_scan > SCAN_SEC:
             last_scan = now
             fast = fast_units() or (fast if FAST_ONLY else {})      # 書きかけで読めない回に、本番の単位を手放さない
-            heads.chains = {c for n, cs in fast.items() if n not in away for c in cs}
+            away = other.refresh(now)
+            heads.chains = {c for n, cs in fast.items() if mine(n) for c in cs}
             seed = None
             for f in sorted(BOTS.glob("*/unit.py")):
                 name, m = f.parent.name, f.stat().st_mtime
@@ -649,10 +875,10 @@ def main():
                     continue
                 if (f.parent / "DISABLED").exists() and not is_research(f.parent):
                     continue
-                if FAST_ONLY and (name not in fast or is_research(f.parent)):
+                if FAST_ONLY and (name not in fast or is_research(f.parent) or not mine(name)):
                     continue
                 if FAST_ONLY and name not in units:                 # 初めて受け持つ：今までの累計を引き継ぐ
-                    seed = load_board(SEED) if seed is None else seed
+                    seed = load_board(SEED) if seed is None else seed      # 直前の持ち主の分は、ロックを取った時にもう 1 度合わせる（may_run）
                     if more_runs(board.get(name), seed.get(name)):
                         board[name] = more_runs(board.get(name), seed.get(name))
                 if mtimes.get(name) == m:
@@ -668,17 +894,23 @@ def main():
             for name in [n for n in units if not (BOTS / n / "unit.py").exists()
                          or ((BOTS / n / "DISABLED").exists() and not is_research(BOTS / n))
                          or units[n].get("research") != is_research(BOTS / n)
-                         or (FAST_ONLY and n not in fast)]:
+                         or (FAST_ONLY and (n not in fast or not mine(n)))]:
+                if name in running:               # 動いている間は外さない（次の見直しで外す）
+                    continue
                 units.pop(name)
                 mtimes.pop(name, None)
             with lock:
-                for name in away:                                   # 成績表は 1 枚のまま：qd-runner-fast の成績を写す
+                for name in (() if FAST_ONLY else away):            # 成績表は 1 枚のまま：qd-runner-fast・fast2 の成績を写す
                     if other.board.get(name):
                         board[name] = more_runs(board.get(name), other.board[name])
                 rep = {"updated": int(now), "units": len(units),
                        "active": sum(1 for n in units if getattr(units[n]["mod"], "ENABLED", True)),
                        "board": {n: board[n] for n in units if n in board} if FAST_ONLY else board}
+                if own:                           # 12-25：ロックを使う版の印。held＝いま持っている本番の単位、waiting＝受け持ちなのに取れていない単位
+                    rep["locks"], rep["own_error"] = 1, own.error
                 if FAST_ONLY:
+                    rep["group"], rep["held"] = FAST_GROUP, sorted(own.held)
+                    rep["waiting"] = sorted(n for n in units if n not in own.held and getattr(units[n]["mod"], "ENABLED", True))
                     rep["serving"] = sorted(n for n in units if getattr(units[n]["mod"], "ENABLED", True))
                 if fast:      # 12-24 計測と警報：段ごとの本数・ブロックに気づいてから動かし始めるまで・見張りの回数。alert は paper の runner が読む
                     al = pace.report(now)
@@ -695,12 +927,24 @@ def main():
                         if n in board:
                             board[n]["tier"] = k
                 write_board(OUT, rep)
-        if other and now - last_away >= 1:
+        if now - last_away >= 1:
             last_away, was = now, away
             away = other.refresh(now)
-            if away != was:
-                heads.chains = {c for n, cs in fast.items() if n not in away for c in cs}
-        hold = bool(other) and other.crash(now)      # 急落の間、paper の回は始めない（本番の単位は qd-runner-fast が動かす）
+            if away != was or (FAST_GROUP == 2 and FAST_ONLY):
+                heads.chains = {c for n, cs in fast.items() if mine(n) for c in cs}
+            if FAST_ONLY:
+                if away != was:                   # 組 2 が止まった・戻った：次の見直しを待たずに読み込み、成績表を書く
+                    last_scan = 0
+                give_back()
+                sh = pace.share()                 # 警報はもう 1 つの組と分け合う（変わったときだけ書く）
+                try:
+                    if sh != shared_was:
+                        write_board(own.dir / f"alert-{FAST_GROUP}.json", sh)
+                        shared_was = sh
+                    pace.learn(json.loads((own.dir / f"alert-{3 - FAST_GROUP}.json").read_text()), now)
+                except (OSError, ValueError):
+                    pass
+        hold = not FAST_ONLY and other.crash(now)      # 急落の間、paper の回は始めない（本番の単位は qd-runner-fast が動かす）
         keep = crash_keep() if hold else frozenset()      # 審査済みでまだ置かれていない単位だけは動かし続ける
         order = list(units.items())
         if fast:      # 熱い単位（機会・依頼が出たばかり）から先に動かす。同時に動かせる本数が足りないときに効く
@@ -712,6 +956,8 @@ def main():
                 continue
             if name in away and not u.get("research"):
                 continue
+            if FAST_ONLY and not mine(name):
+                continue
             if name in fast and not u.get("research"):
                 tiers[name], gap = pace.tier(name, u["mod"], fast[name], board.get(name), now)
                 if gap and now - last_start.get(name, 0) < gap:
@@ -719,6 +965,8 @@ def main():
                     last_heads[name] = {c: heads.h.get(c, -1) for c in fast[name]}
                     continue
                 if not fast_due(fast[name], heads.h, last_heads.get(name, {}), last_start.get(name, 0), now):
+                    continue
+                if not may_run(name):
                     continue
                 last_heads[name] = {c: heads.h.get(c, -1) for c in fast[name]}
                 last_start[name] = now
@@ -730,9 +978,13 @@ def main():
             if u.get("research"):
                 if sum(1 for n in running if units.get(n, {}).get("research")) >= RESEARCH_WORKERS:
                     continue
+                if not may_run(name):
+                    continue
                 next_run[name] = now + max(RESEARCH_INTERVAL_SEC, int(getattr(u["mod"], "INTERVAL_SEC", 300)))
                 running.add(name)
                 pool.submit(run, name)
+                continue
+            if not may_run(name):
                 continue
             next_run[name] = now + max(30, int(getattr(u["mod"], "INTERVAL_SEC", 300)))
             running.add(name)

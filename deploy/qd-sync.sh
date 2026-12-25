@@ -123,7 +123,8 @@ if [ -d $R/bots/u_scout_tx_earners/hits ]; then
 fi
 [ -f $R/runner/scoreboard_ds.json ] && cp $R/runner/scoreboard_ds.json $R/wiki/status/runner_ds.scoreboard.json
 # 12-24 07:00 meta（P186）：本番の単位を動かす qd-runner-fast の警報・段・動かし始めるまでの時間（上の表の同じ欄は qd-runner-ds の分で、いつも 0）
-[ -f $R/runner/scoreboard_fast.json ] && jq -c '{updated, units, active, alert, tiers, start_ms, heads, cpu_sample, no_env}' $R/runner/scoreboard_fast.json > $R/wiki/status/runner_fast.json 2>/dev/null || true
+[ -f $R/runner/scoreboard_fast.json ] && jq -c '{updated, units, active, alert, tiers, start_ms, heads, cpu_sample, no_env, group, locks, held, waiting, serving, own_error}' $R/runner/scoreboard_fast.json > $R/wiki/status/runner_fast.json 2>/dev/null || true
+[ -f $R/runner/scoreboard_fast2.json ] && jq -c '{updated, units, active, alert, tiers, start_ms, heads, cpu_sample, no_env, group, locks, held, waiting, serving, own_error}' $R/runner/scoreboard_fast2.json > $R/wiki/status/runner_fast2.json 2>/dev/null || true   # 12-25：組 2
 [ -f $R/agents_ds/builder_log.jsonl ] && tail -n 50 $R/agents_ds/builder_log.jsonl > $R/wiki/status/deepseek_builder.tail.jsonl
 [ -f $R/agents_cx/builder_log.jsonl ] && tail -n 50 $R/agents_cx/builder_log.jsonl > $R/wiki/status/codex_builder.tail.jsonl
 [ -f $R/agents_local/labels.json ] && cp $R/agents_local/labels.json $R/wiki/status/unit_labels.json || { [ -f $R/agents_local/labels_seed.json ] && cp $R/agents_local/labels_seed.json $R/wiki/status/unit_labels.json; }
@@ -237,7 +238,7 @@ chown ubuntu:ubuntu $R/wiki/status/relay_stats.json 2>/dev/null
   for s in $(systemctl list-units --type=service --state=active --plain --no-legend 'qd-*' | awk '{print $1}'); do
     case "$s" in
       qd-live-*|qd-relay.service|qd-ai-exec.service) w=1000 ;;
-      qd-runner-fast.service) w=500 ;;      # 12-23：本番に契約がある単位だけの runner。本番 bot・中継の次に優先
+      qd-runner-fast2.service|qd-runner-fast.service) w=500 ;;      # 12-23：本番に契約がある単位だけの runner。本番 bot・中継の次に優先
       qd-runner.service|qd-tx-skim.service) w=10 ;;   # 12-23：調査用。混む時間と重なっていた 2 つを一番後ろに
       qd-runner*|qd-llama-survey.service|qd-bot-*|qd-*-builder.service|qd-gpt-judge.service|qd-ledger.service|qd-local-label.service|qd-rpc-requests.service) w=30 ;;
       *) continue ;;
@@ -375,6 +376,11 @@ st=$(started_at qd-runner-fast); st=${st:-$ct}
 if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner-fast.service' || [ "$ct" -gt "$st" ]; then
   systemctl is-active -q qd-runner-fast && { systemctl restart qd-runner-fast; echo "restarted qd-runner-fast"; }
 fi
+# 12-25：本番の単位の 2 つ目の組（runner/fast_split.json）。二重に動かないことは runner.py の単位ごとのロックが守る
+st=$(started_at qd-runner-fast2); st=${st:-$ct}
+if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner-fast2.service' || [ "$ct" -gt "$st" ]; then
+  systemctl is-active -q qd-runner-fast2 && { systemctl restart qd-runner-fast2; echo "restarted qd-runner-fast2"; }
+fi
 # 止める bot：deploy/stopped.txt に書かれたサービスを停止・無効化する（成績の悪い bot、runner の単位に移した bot）。
 # 有効化より先に行い、空いたメモリで次の有効化ができるようにする。
 if [ -f deploy/stopped.txt ]; then
@@ -387,7 +393,7 @@ if [ -f deploy/stopped.txt ]; then
 fi
 # 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）。
 # runner を先に判定する（1プロセスで多数の単位を動かすので、メモリが少ない時ほど先に通したい）
-for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-runner-fast.service deploy/qd-ds-builder.timer deploy/qd-free-builder.timer deploy/qd-gpt-judge.timer deploy/qd-cx-builder.timer deploy/qd-bot-*.service; do
+for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-runner-fast.service deploy/qd-runner-fast2.service deploy/qd-ds-builder.timer deploy/qd-free-builder.timer deploy/qd-gpt-judge.timer deploy/qd-cx-builder.timer deploy/qd-bot-*.service; do
   [ -f "$f" ] || continue
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する

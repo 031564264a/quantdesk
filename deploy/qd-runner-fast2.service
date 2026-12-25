@@ -1,0 +1,27 @@
+[Unit]
+# 12-25 オーナー許可「はい」：本番の単位の 2 つ目の組。受け持つチェーンは runner/fast_split.json。qd-runner-fast と同じ権限の無い利用者（鍵にも AWS にも届かない）。
+# 1 つに戻す：runner/fast_split.json の groups を 1 にして push（notes/2026-12-25-runner-fast-split.md）
+Description=quantdesk runner for deployed AI-made units, second group (restricted user qdbot, no AWS credentials, no secrets)
+After=qd-relay.service
+
+[Service]
+User=qdbot
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/runner
+Environment=RUNNER_ONLY_PREFIX=ds_,cx_,fb_
+Environment=RUNNER_FAST_ONLY=1
+Environment=RUNNER_FAST_GROUP=2
+Environment=RUNNER_OUT=/home/ubuntu/quantdesk/runner/scoreboard_fast2.json
+Environment=RUNNER_WORKERS=1
+Environment=RUNNER_FAST_WORKERS=32
+Environment=RUNNER_NICE=0
+ExecStart=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/runner/fast2.py
+Restart=always
+RestartSec=5
+CPUWeight=500
+MemoryMax=2G
+NoNewPrivileges=true
+UMask=0002
+
+[Install]
+WantedBy=multi-user.target
