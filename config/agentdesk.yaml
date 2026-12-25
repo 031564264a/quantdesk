@@ -147,7 +147,7 @@ rpc:
     - {name: fantom_pub1, chains: [fantom], url: "https://rpcapi.fantom.network", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_fantom, chains: [fantom], url: "${DRPC_FANTOM_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}
     # 2026-12-13 追加（arb_paper_robinhood。公開 RPC は枠が小さいので rps を低く）
-    - {name: robinhood_pub0, chains: [robinhood], url: "https://rpc.mainnet.chain.robinhood.com", rps: 2, monthly: 3000000, lanes: [paper, research]}
+    - {name: robinhood_pub0, chains: [robinhood], url: "https://rpc.mainnet.chain.robinhood.com", rps: 2, monthly: 3000000, lanes: [live, paper, research]}  # 12-25 live を足した：口が 1 つだけで、public_rpcs.json の自動の追加（live つき）が同じ URL で飛ばされ、審査済みの 2 単位が「no capacity for lane live」で置けなかった
     # 2026-12-14 追加（HyperEVM：HyperLend の清算が 90 日でボーナス約 23.5 万ドル。公式の公開 RPC は 1 IP あたり毎分 100 件までなので rps 1）
     # 中継で eth_chainId = 0x3e7（999）が返ることを確かめてから HyperLend を markets.json に足す（notes/earners/hyperevm-0x7a0ea1f7.md）
     - {name: hyperevm_pub0, chains: [hyperevm], url: "https://rpc.hyperliquid.xyz/evm", rps: 1, monthly: 3000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
