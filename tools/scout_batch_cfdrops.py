@@ -58,10 +58,10 @@ def main():
     ap.add_argument("--json", default="")
     a = ap.parse_args()
     from eth_abi import decode
-    q = quick(a.chain, [{"method": "eth_call", "params": [{"to": a.comptroller, "data": "0xb0772d0b"}, "latest"]}, {"method": "eth_blockNumber", "params": []}], "cfm")
+    q = quick(a.chain, [{"method": "eth_call", "params": [{"to": a.comptroller, "data": "0xb0772d0b"}, "latest"]}, {"method": "eth_blockNumber", "params": []}], f"cfm{a.comptroller[2:8]}")
     ms = decode(["address[]"], bytes.fromhex(q[0]["result"][2:]))[0]
     head = int(q[1]["result"], 16) - 20
-    names = quick(a.chain, [{"method": "eth_call", "params": [{"to": MC, "data": agg([(m, "0x95d89b41") for m in ms])}, "latest"]}], "cfs")[0]["result"]
+    names = quick(a.chain, [{"method": "eth_call", "params": [{"to": MC, "data": agg([(m, "0x95d89b41") for m in ms])}, "latest"]}], f"cfs{a.comptroller[2:8]}")[0]["result"]
     sym = [decode(["string"], b)[0] if ok and len(b) >= 96 else m[:8] for m, (ok, b) in zip(ms, unagg(names))]
     data = agg([(a.comptroller, "0x8e8f294b" + m[2:].rjust(64, "0")) for m in ms])
 
@@ -98,7 +98,9 @@ def main():
         return row
 
     with ThreadPoolExecutor(6) as ex:
-        exact = [y for z in ex.map(narrow, changes(points(head - a.back, head, "cf0"))) for y in z]
+        first = points(head - a.back, head, f"cf0{a.comptroller[2:8]}")
+        print(f"{a.chain} {a.comptroller[:10]}：市場 {len(ms)}、読めた点 {sum(p[1] is not None for p in first)}/{len(first)}（{a.back} ブロック）、変わった区間 {len(changes(first))}", flush=True)
+        exact = [y for z in ex.map(narrow, changes(first)) for y in z]
         rows = list(ex.map(after, exact))
     for r in rows:
         if not r["drop"]:
