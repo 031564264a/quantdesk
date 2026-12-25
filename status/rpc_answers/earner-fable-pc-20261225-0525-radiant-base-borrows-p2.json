@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-fable-pc",
  "asked": "Base の Radiant V2（Aave v2 型、Pool 0x30798cfe…）の Borrow のログ（2 つに分けた 2 つ目）。単位 fb_liq_aave2_radiant_base は 117 回動いて借り手 0 人（さかのぼりが 1 回 約 5,000 ブロックで、残り 5,940 万ブロック＝約 8 日かかる。logs_back の時間切れ 66 回）。答えを SEED_HEX に入れる",
- "answered_at": "2026-12-25 13:02:48 JST",
+ "answered_at": "2026-12-25 13:38:18 JST",
  "lane": "research",
  "calls": [
   {
@@ -742,9 +742,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 11,
+   "chunks": 16,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x320ceb6",
+   "failed_from_block": "0x320f5c6",
    "max_calls": 30
   },
   {
@@ -761,9 +761,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 5,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x32464ae",
+   "failed_from_block": "0x3247c1e",
    "max_calls": 30
   },
   {
@@ -780,9 +780,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 9,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3283926",
+   "failed_from_block": "0x3285866",
    "max_calls": 30
   },
   {
@@ -1038,10 +1038,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x355e876",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1055,9 +1055,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 19,
+   "chunks": 20,
    "chunk_blocks": 2000,
    "failed_from_block": "0x35af956",
    "max_calls": 30
@@ -1120,10 +1123,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
-   "chunk_blocks": 5000,
+   "chunks": 6,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x36578d6",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1175,11 +1178,14 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 17,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3711196",
+   "failed_from_block": "0x371c15e",
    "max_calls": 300
   },
   {
@@ -1240,9 +1246,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 18,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x37c8346",
+   "failed_from_block": "0x37cd936",
    "max_calls": 30
   },
   {
@@ -1279,7 +1285,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 7,
    "chunk_blocks": 2000,
@@ -1399,12 +1405,12 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 10,
-   "chunk_blocks": 5000,
+   "chunks": 11,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x39b425e",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2433,6 +2439,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 67,
- "busy": 3
+ "incomplete": 68,
+ "busy": 2
 }

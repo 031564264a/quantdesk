@@ -3,7 +3,7 @@
  "chain": "arbitrum",
  "by": "live-ops",
  "asked": "本番の liq_flash_l2 が見る全市場の 12-04〜12-06（UTC）の LiquidationCall を数え、うちの形で取れたかを比べる",
- "answered_at": "2026-12-25 13:17:51 JST",
+ "answered_at": "2026-12-25 13:33:07 JST",
  "lane": "research",
  "calls": [
   {
@@ -73289,8 +73289,7 @@
      "toBlock": "0x1fa0c9c8"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "removed": false,
      "logIndex": "0x19",
@@ -73359,10 +73358,8 @@
      "removed": false
     }
    ],
-   "chunks": 19,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa0a2b9",
-   "max_calls": 300
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -73392,11 +73389,14 @@
      "toBlock": "0x1fa3d708"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 19,
+   "chunks": 21,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa3aff9",
+   "failed_from_block": "0x1fa3c381",
    "max_calls": 300
   },
   {
@@ -73460,15 +73460,9 @@
      "toBlock": "0x1f97a208"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 16,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1f972cd9",
-   "max_calls": 300
+   "result": [],
+   "chunks": 22,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -73536,12 +73530,9 @@
      "toBlock": "0x1f9dbc88"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 13,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1f9d2049",
-   "max_calls": 300
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -73615,15 +73606,9 @@
      "toBlock": "0x1fa3d708"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 20,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa388e9",
-   "max_calls": 300
+   "result": [],
+   "chunks": 24,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -73663,6 +73648,5 @@
    "ms": 3500.5
   }
  ],
- "incomplete": 3,
- "busy": 2
+ "busy": 1
 }

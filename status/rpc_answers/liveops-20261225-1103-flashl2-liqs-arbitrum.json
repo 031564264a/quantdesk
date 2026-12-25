@@ -3,7 +3,7 @@
  "chain": "arbitrum",
  "by": "live-ops",
  "asked": "本番の liq_flash_l2 が見る全市場の 12-04〜12-06（UTC）の LiquidationCall を数え、うちの形で取れたかを比べる（10:50 は中継のつなぎ直しなどで全部失敗。出し直し）",
- "answered_at": "2026-12-25 13:12:31 JST",
+ "answered_at": "2026-12-25 13:27:36 JST",
  "lane": "research",
  "calls": [
   {
@@ -100,8 +100,7 @@
      "toBlock": "0x1f9928a8"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
      "topics": [
@@ -1164,10 +1163,8 @@
      "removed": false
     }
    ],
-   "chunks": 18,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1f98da89",
-   "max_calls": 300
+   "chunks": 22,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -72700,8 +72697,7 @@
      "toBlock": "0x1fa0c9c8"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
      "topics": [
@@ -72768,10 +72764,8 @@
      ]
     }
    ],
-   "chunks": 20,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa08f31",
-   "max_calls": 300
+   "chunks": 23,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -72785,12 +72779,9 @@
      "toBlock": "0x1fa25068"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 12,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa1a0a1",
-   "max_calls": 300
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -72809,9 +72800,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 14,
+   "chunks": 21,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa32741",
+   "failed_from_block": "0x1fa39c71",
    "max_calls": 300
   },
   {
@@ -72831,9 +72822,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa411a1",
+   "failed_from_block": "0x1fa44c39",
    "max_calls": 300
   },
   {
@@ -72863,15 +72854,9 @@
      "toBlock": "0x1f97a208"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 12,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1f96deb9",
-   "max_calls": 300
+   "result": [],
+   "chunks": 22,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -72923,11 +72908,14 @@
      "toBlock": "0x1f9c35e8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 10,
+   "chunks": 19,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1f9b5f11",
+   "failed_from_block": "0x1f9bfb51",
    "max_calls": 300
   },
   {
@@ -72944,9 +72932,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1f9cbea1",
+   "failed_from_block": "0x1f9cd229",
    "max_calls": 300
   },
   {
@@ -72963,9 +72951,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 11,
+   "chunks": 12,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1f9e7fd9",
+   "failed_from_block": "0x1f9e9361",
    "max_calls": 300
   },
   {
@@ -72980,11 +72968,14 @@
      "toBlock": "0x1fa0c9c8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1f9fcbe1",
+   "failed_from_block": "0x1f9ff2f1",
    "max_calls": 300
   },
   {
@@ -72999,14 +72990,11 @@
      "toBlock": "0x1fa25068"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 12,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa117e9",
+   "failed_from_block": "0x1fa17991",
    "max_calls": 300
   },
   {
@@ -73048,9 +73036,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 17,
+   "chunks": 21,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa50f89",
+   "failed_from_block": "0x1fa54a21",
    "max_calls": 300
   },
   {
@@ -73069,6 +73057,6 @@
    "ms": 23817.8
   }
  ],
- "incomplete": 7,
- "busy": 5
+ "incomplete": 2,
+ "busy": 6
 }
