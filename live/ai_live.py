@@ -2469,6 +2469,7 @@ def ask_all(chain, to, data, limits, stage, over=None, tag="latest"):
 # 本番と同じ関数（ask_all・fit_fee・no_trap_check・取引の組み立て）に通し、工程ごとの所要を ai_live_practice.json に残す
 PRACTICE_SEC = 45
 PRACTICE_KEEP = 300
+PRACTICE_GAP_SEC = 3      # 単位と単位の間。続けて流すと、1 本目が同じ 1 秒の読み取りの枠を使い、2 本目だけが空きを待つ（12-26：p95 が 70 ms と 613 ms）。本番は 1 本ずつ送る
 _PRACTICE = {}
 
 
@@ -2534,6 +2535,10 @@ def practice_once():
         to = (reg.get(unit) or {}).get(chain)
         if not to or not re.fullmatch(r"0x[0-9a-fA-F]+", data) or chain_busy(chain) or _hot(b, unit, time.time()):
             continue
+        if n:
+            time.sleep(PRACTICE_GAP_SEC)
+            if chain_busy(chain) or _hot(b, unit, time.time()):
+                continue
         st = practice(unit, chain, to, data, practice_over(pr["cash"]), limits)
         rows = _PRACTICE.setdefault(unit, [])
         rows.append(st)
