@@ -237,6 +237,9 @@ NULL_RETRY_MAX = 2
 LANE_RANK = {"live": 0, "paper": 1, "research": 2}
 # キャッシュの上限。以前は期限切れの項目も消さずに溜め続け、eth_getLogs の大きな結果で中継が 400MB 近くまで膨らみ
 # OOM で落ちていた（2026-12-13 12:37Z・12:48Z）。ログはキャッシュせず、件数と大きさに上限を設けて古い順に捨てる。
+RACE_N = 3             # 並走で聞く数
+RACE_KEEP_SEC = 600    # 速さの実測を使う秒数（過ぎたら平均に戻して、もう一度試す）
+RACE_OK = frozenset({"eth_call", "eth_estimateGas", "eth_simulateV1", "eth_getBalance", "eth_getTransactionCount", "eth_getBlockByNumber", "eth_maxPriorityFeePerGas"})
 SEND_POOL = ThreadPoolExecutor(max_workers=96)      # 送信を複数の提供元に同時に出す。12-23：24 → 96（RAIN は 0.6 秒に 8 本 × 9 か所。遅い提供元が 3 つあると、最後の 1 本が 0.2 秒待たされた）
 NO_CACHE = {"eth_getLogs", "eth_estimateGas", "eth_sendRawTransaction"}
 PINNED_READS = {"eth_call", "eth_getBalance", "eth_getCode", "eth_getStorageAt"}
@@ -468,6 +471,7 @@ class Router:
         self.empty_logs_caught = 0
         self.refusal_skips = 0      # 12-22 meta（P135）：断ると分かっている提供元に送らずに済ませた回数
         self.pending_fallback = defaultdict(int)   # 12-20：pending を Flashblocks の提供元で読めず、ふつうの提供元に戻した回数
+        self.race_ms, self.race_n = {}, defaultdict(float)      # 並走：（提供元, メソッド）→ 速さのならし・数（12-26）
         self.callers = defaultdict(int)   # (呼び出し元, レーン, チェーン) -> 回数。bot は X-QD-Caller ヘッダで名乗る
         # 12-24（Phase 2）
         self.live_real = {}                  # チェーン -> 本番 bot（live の列そのもの。unit は含めない）が最後に呼んだ時刻
@@ -1038,6 +1042,75 @@ class Router:
                 self._cache_put(key, res, ttl)
             return res
 
+    def _race_score(self, p, method, now):
+        """小さいほど速い（ms）。並走での実測があればそれ、無い・古い（RACE_KEEP_SEC）ときは提供元の平均。"""
+        hit = self.race_ms.get((p.name, method))
+        if hit and now - hit[1] <= RACE_KEEP_SEC:
+            return hit[0]
+        return p.latency_ms_sum / p.calls if p.calls else 100.0
+
+    def race(self, lane, chain, method, params, send):
+        """12-26 オーナー指示「0.4秒になるまで改善」：同じ読み取りを速い順に RACE_N か所へ同時に出し、最初の成功を返す（X-QD-Race: 1、live の列だけ）。
+        前は 1 か所にだけ聞き、選び方が「残りの枠の多い順」だったので、遅い所（150〜750 ms）に当たると確認の全部がそれを待っていた。
+        取り消し（revert）などの断りは、ほかの所の成功を待ってから返す。誰も答えなければ None（ふつうの道へ）。"""
+        now = self.clock()
+        with self.lock:
+            self.live_seen[chain] = self.live_real[chain] = now
+            skip = self._behind(chain, method)
+            ps = [p for p in self.on_chain(chain) if lane in p.lanes and not p.pending and now >= p.cooldown_until and p.name not in skip
+                  and p.bad_methods.get(method, 0) <= now and p.fail_score(now) <= FAIL_DEMOTE and p.rps_ok(now)]
+            ps = sorted(ps, key=lambda p: self._race_score(p, method, now))[:RACE_N]
+            for p in ps:
+                p.window.append(now)
+                p.used_month += 1
+                p.calls += 1
+                self.usage[(lane, p.name)] += 1
+            if len(ps) >= 2:
+                self.race_n["races"] += 1
+        if len(ps) < 2:
+            return None
+
+        def one(p):
+            t = self.clock()
+            try:
+                res, ms = send(p, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+            except Exception as e:  # noqa: BLE001
+                self.report_error(p, "timeout" if isinstance(e, TimeoutError) else "server_error")
+                with self.lock:
+                    self.race_ms[(p.name, method)] = (max(1000.0, (self.clock() - t) * 1000), self.clock())
+                return p, None
+            p.latency_ms_sum += ms
+            err = res.get("error") if isinstance(res, dict) else None
+            if isinstance(res, dict) and ("result" in res or "_raw" in res) and not err:
+                with self.lock:
+                    old = self.race_ms.get((p.name, method))
+                    self.race_ms[(p.name, method)] = (ms if old is None else old[0] * 0.7 + ms * 0.3, self.clock())
+                    p.note_result(self.clock(), False)
+                return p, res
+            if isinstance(err, dict) and (err.get("code") == 3 or "revert" in str(err.get("message", "")).lower()):
+                return p, res                      # 契約の取り消し：提供元のせいではない
+            if isinstance(err, dict) and is_rate_error(err):
+                self.report_error(p, "rate_limited", err, method)
+            else:                                  # そのメソッドに答えない所は、しばらく並走に入れない（ふつうの道の選び方は変えない）
+                with self.lock:
+                    p.errors["race_refused"] += 1
+            with self.lock:
+                self.race_ms[(p.name, method)] = (5000.0, self.clock())
+            return p, None
+        said = None
+        for f in as_completed([SEND_POOL.submit(one, p) for p in ps]):
+            p, res = f.result()
+            if res is None:
+                continue
+            if not res.get("error"):
+                with self.lock:
+                    self.race_n["ok"] += 1
+                    self.race_n["first:" + p.name] += 1
+                    self.race_n["ms_sum"] += (self.clock() - now) * 1000
+                return res
+            said = said or res
+        return said
+
     def _broadcast(self, chain, params, send):
         """12-23（速さ）：署名済みの取引を、本番用の提供元の全部に同時に出し、最初の成功を返す。
         前は読み取りと同じ「毎秒の上限」の空きを待ち（0.05 秒刻み）、1 つの提供元にだけ出していた。
@@ -1138,6 +1211,7 @@ class Router:
     def stats(self) -> dict:
         return {
             "live_send": self.send_stats(),
+            "race": {k: round(v, 1) for k, v in self.race_n.items()},
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
                            "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "last_err": dict(p.last_err),
@@ -1946,7 +2020,7 @@ class Shards:
                 self.fallback[i] += 1
             return None
         h = {"Content-Type": "application/json"}
-        for k in ("X-QD-Caller", "X-QD-Fresh"):
+        for k in ("X-QD-Caller", "X-QD-Fresh", "X-QD-Race"):
             v = headers.get(k)
             if v:
                 h[k] = v
@@ -2063,8 +2137,13 @@ def serve(cfg: dict):
             else:
                 if lane == "research":
                     gate.enter()                 # 待たせた時間は handler_ms に含める（t0 の後）
-                res = router.call(lane, parts[1], body["method"], body.get("params", []),
-                                  lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p)), fresh=fresh)
+                out_send = lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p))  # noqa: E731
+                res = None
+                if lane == "live" and self.headers.get("X-QD-Race") == "1" and body["method"] in RACE_OK:
+                    res = router.race(lane, parts[1], body["method"], body.get("params", []), out_send)
+                    res = dict(res) if res is not None else None
+                if res is None:
+                    res = router.call(lane, parts[1], body["method"], body.get("params", []), out_send, fresh=fresh)
                 note_handler_ms(lane, (time.monotonic() - t0) * 1000, parts[1])
             if "_raw" in res and body.get("id", 1) == 1:
                 out = res["_raw"]
