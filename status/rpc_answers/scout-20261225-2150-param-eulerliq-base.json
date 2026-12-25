@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Euler v2 で清算の基準を段階的に 0 へ下げた金庫（LTVFull）の、下げている間の清算（Liquidate）",
- "answered_at": "2026-12-26 01:55:10 JST",
+ "answered_at": "2026-12-26 02:29:31 JST",
  "lane": "research",
  "calls": [
   {
@@ -2096,9 +2096,12 @@
      "toBlock": "0x342d1a4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 2000,
    "failed_from_block": "0x3415e8d",
    "max_calls": 30
@@ -2199,8 +2202,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 54911043 is older than that; use an API key for older blocks"
    },
    "result_so_far": [],
    "chunks": 2,
@@ -2269,14 +2272,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "invalid argument 0: 'address' filter exceeds the maximum of 10 addresses per request"
    },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
+   "chunks": 1,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x348ec25",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -2653,12 +2656,9 @@
      "toBlock": "0x35b3ba4"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 1,
    "chunk_blocks": 2000,
    "failed_from_block": "0x359b505",
    "max_calls": 30
@@ -3137,9 +3137,12 @@
      "toBlock": "0x3709864"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 2000,
    "failed_from_block": "0x36f11c5",
    "max_calls": 30
@@ -3204,9 +3207,12 @@
      "toBlock": "0x373a5a4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3721f05",
    "max_calls": 300
@@ -3376,9 +3382,12 @@
      "toBlock": "0x37b46c4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 2000,
    "failed_from_block": "0x379c025",
    "max_calls": 30
@@ -3478,12 +3487,15 @@
      "toBlock": "0x37fdaa4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: 'address' filter exceeds the maximum of 10 addresses per request"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x37e5405",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3511,14 +3523,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 58710693 is older than that; use an API key for older blocks"
    },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
+   "chunks": 1,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x37fdaa5",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -3546,8 +3558,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "invalid argument 0: 'address' filter exceeds the maximum of 10 addresses per request"
    },
    "result_so_far": [],
    "chunks": 2,
@@ -3582,10 +3594,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x382e7e5",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3612,12 +3624,15 @@
      "toBlock": "0x385f524"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 59011093 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3846e85",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3644,12 +3659,15 @@
      "toBlock": "0x3877bc4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: 'address' filter exceeds the maximum of 10 addresses per request"
+   },
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x385f525",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -3676,12 +3694,15 @@
      "toBlock": "0x3890264"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: 'address' filter exceeds the maximum of 10 addresses per request"
+   },
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x3877bc5",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -3710,10 +3731,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x3890265",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -3742,10 +3763,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x38a8905",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -3842,15 +3863,12 @@
      "toBlock": "0x390a384"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x38f1ce5",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3914,10 +3932,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3922a25",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3946,10 +3964,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x393b0c5",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3978,10 +3996,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3953765",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4040,9 +4058,12 @@
      "toBlock": "0x399cb44"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: 'address' filter exceeds the maximum of 10 addresses per request"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x39844a5",
    "max_calls": 300
@@ -4104,9 +4125,12 @@
      "toBlock": "0x39cd884"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x39b51e5",
    "max_calls": 300
@@ -4880,6 +4904,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 44,
- "busy": 8
+ "incomplete": 36,
+ "busy": 5
 }
