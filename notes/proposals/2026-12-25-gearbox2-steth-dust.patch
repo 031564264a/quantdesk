@@ -1,0 +1,143 @@
+diff --git a/bots/fb_liq_gearbox2_copy_pls/contracts/test/Mocks.sol b/bots/fb_liq_gearbox2_copy_pls/contracts/test/Mocks.sol
+index 4278c39d6..928f256a8 100644
+--- a/bots/fb_liq_gearbox2_copy_pls/contracts/test/Mocks.sol
++++ b/bots/fb_liq_gearbox2_copy_pls/contracts/test/Mocks.sol
+@@ -25,6 +25,20 @@ contract Token {
+     }
+ }
+ 
++// stETH のまね：株の数で持つので、残高を全部送っても 1 株（1 wei）が手元に残る。株の数で送れば 0 になる（まねのルーターは名目の額で計算するので、受け手には名目どおり足す）
++contract Steth {
++    uint8 public constant decimals = 18;
++    mapping(address => uint256) public balanceOf;
++    mapping(address => mapping(address => uint256)) public allowance;
++
++    function mint(address to, uint256 a) external { balanceOf[to] += a; }
++    function approve(address s, uint256 a) external returns (bool) { allowance[msg.sender][s] = a; return true; }
++    function _move(address f, address to, uint256 a) private { uint256 m = a > 0 && a == balanceOf[f] ? a - 1 : a; balanceOf[f] -= m; balanceOf[to] += a; }
++    function transfer(address to, uint256 a) external returns (bool) { _move(msg.sender, to, a); return true; }
++    function transferFrom(address f, address to, uint256 a) external returns (bool) { allowance[f][msg.sender] -= a; _move(f, to, a); return true; }
++    function transferShares(address to, uint256 s) external returns (uint256) { balanceOf[msg.sender] -= s; balanceOf[to] += s; return s; }
++}
++
+ interface ICallee { function uniswapV2Call(address, uint256, uint256, bytes calldata) external; }
+ 
+ contract Pair {
+diff --git a/bots/fb_liq_gearbox2_copy_pls/unit.py b/bots/fb_liq_gearbox2_copy_pls/unit.py
+index 36644593c..a6ca57ded 100644
+--- a/bots/fb_liq_gearbox2_copy_pls/unit.py
++++ b/bots/fb_liq_gearbox2_copy_pls/unit.py
+@@ -76,6 +76,7 @@ ACCOUNTS = (
+     ("WETH", "0x4347dd04a5a83228e65894c4f476612e66d90585", False), ("WETH", "0xe129ca4f92167c315d38f80a301b8d78eb16292c", False),
+ )
+ MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
++DEAD = "0x000000000000000000000000000000000000dEaD"
+ ZERO = "0x" + "0" * 40
+ DRY_ADDR = "0x00000000000000000000000000000000000fb2c6"    # 仮の置き場所（共有の実行契約をここに置いて試す）
+ DRY_OWNER = "0x00000000000000000000000000000000000fb0e4"   # 仮の owner（RUNTIME の owner と同じ。鍵は無い）
+@@ -117,6 +118,7 @@ S_UNWRAP, S_ONE = sel("withdrawAllAndUnwrap(bool)"), sel("remove_all_liquidity_o
+ S_UNDER = sel("exchange_underlying(int128,int128,uint256,uint256)")
+ S_APPROVE, S_BALANCE = sel("approve(address,uint256)"), sel("balanceOf(address)")
+ S_SELL = sel("swapExactTokensForTokensSupportingFeeOnTransferTokens(uint256,uint256,address[],address,uint256)")
++S_SHARES = sel("transferShares(address,uint256)")
+ S_BUY = sel("swapTokensForExactTokens(uint256,uint256,address[],address,uint256)")
+ S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
+ S_PAIR, S_NOW = sel("getPair(address,address)"), sel("getCurrentBlockTimestamp()")
+@@ -240,12 +242,15 @@ def approve(tok, to, amt=0, all_of=False):
+     return tok, ZERO, tok if all_of else ZERO, 36 if all_of else 0, S_APPROVE + encode(["address", "uint256"], [to, amt])
+ 
+ 
+-def sell_all(me, tok):
++def sell_all(me, tok, dust=True):
+     """手元の tok を全部 WPLS に。FRAX は先に Curve で USDC にする（FRAX/WPLS の池は浅い）。"""
+     if tok == FRAX:
+         return [approve(FRAX, CURVE, all_of=True), (CURVE, ZERO, FRAX, 68, S_UNDER + encode(["int128", "int128", "uint256", "uint256"], [0, 2, 0, 0]))]
+     r = ROUTERS[SELL_VIA[tok]]
+-    return [approve(tok, r, all_of=True), (r, ZERO, tok, 4, S_SELL + encode(["uint256", "uint256", "address[]", "address", "uint256"], [0, 0, [tok, WPLS], me, DEADLINE]))]
++    out = [approve(tok, r, all_of=True), (r, ZERO, tok, 4, S_SELL + encode(["uint256", "uint256", "address[]", "address", "uint256"], [0, 0, [tok, WPLS], me, DEADLINE]))]
++    if tok == STETH and dust:      # stETH は株の数で持つので、全部売っても 1 株（1 wei）残り、送る直前の閉じ込めの確認に断られる。その 1 株だけを捨てる
++        out.append((STETH, ZERO, ZERO, 0, S_SHARES + encode(["address", "uint256"], [DEAD, 1])))
++    return out
+ 
+ 
+ def run_data(me, plan, min_profit=1):
+@@ -257,7 +262,7 @@ def run_data(me, plan, min_profit=1):
+     sells = [t for t in take if t != USDC]
+     if FRAX in take or USDC in take:
+         sells = [t for t in sells if t != FRAX] + [t for t in (FRAX,) if t in take] + [USDC]       # FRAX → USDC のあとに USDC をまとめて売る
+-    out = [s for t in sells for s in sell_all(me, t)]
++    out = [s for t in sells for s in sell_all(me, t, plan.get("dust", True))]
+     if plan["market"] == "WETH":
+         r = ROUTERS[SELL_VIA[WETH]]
+         inner = [approve(WETH, m["cm"], plan["pay"]), liq, approve(WETH, m["cm"])] + out
+@@ -396,6 +401,8 @@ def simulate(plan, reverts, at=None):
+         if data[:4] == E_NOPROFIT:
+             return {**plan, "profit": word_int(data[4:])}
+         reverts.append(classify_revert(e))
++        if plan.get("dust", True) and STETH in plan["take"] and reverts[-1][0].startswith("sim_"):      # 1 株も残らなかった時は、捨てる手順が取り消しの元になる。付けない形で 1 回だけやり直す
++            return simulate({**plan, "dust": False}, reverts, at)
+     return None
+ 
+ 
+diff --git a/tests/test_fb_liq_gearbox2_copy_pls.py b/tests/test_fb_liq_gearbox2_copy_pls.py
+index 6b985980e..3a9435120 100644
+--- a/tests/test_fb_liq_gearbox2_copy_pls.py
++++ b/tests/test_fb_liq_gearbox2_copy_pls.py
+@@ -81,7 +81,11 @@ def test_weth_market_steps(u):
+     assert decode(["address", "uint256"], inner[0][4][4:]) == (m["cm"], 1000) and decode(["address", "uint256"], inner[2][4][4:]) == (m["cm"], 0)
+     who, dest, skip, conv, calls = decode(["address", "address", "uint256", "bool", "(address,bytes)[]"], inner[1][4][4:])
+     assert (who, dest, conv, calls) == (A(0xB0), me, False, ()) and skip == 2 ** 256 - 1 - (1 | 1 << 1 | 1 << 7)      # WETH・stETH・FRAX だけ受け取る
+-    assert [s[4][:4] for s in inner[3:]] == [u.S_APPROVE, u.S_SELL, u.S_APPROVE, u.S_UNDER, u.S_APPROVE, u.S_SELL, u.S_APPROVE, u.S_BUY, u.S_APPROVE]
++    assert [s[4][:4] for s in inner[3:]] == [u.S_APPROVE, u.S_SELL, u.S_SHARES, u.S_APPROVE, u.S_UNDER, u.S_APPROVE, u.S_SELL, u.S_APPROVE, u.S_BUY, u.S_APPROVE]
++    assert inner[5][:4] == (u.STETH, u.ZERO, u.ZERO, 0) and decode(["address", "uint256"], inner[5][4][4:]) == (u.DEAD.lower(), 1)      # 売った後に残る 1 株だけを捨てる
++    no = decode([u.STEP, "address", "uint256", "address[]"], u.run_data(me, {**plan(u, "WETH", [u.STETH, u.FRAX]), "dust": False}, 77)[4:])[0]
++    assert u.S_SHARES not in [s[4][:4] for s in decode([u.STEP], decode(["address", "address[]", "uint256[]", "bytes"], no[0][4][4:])[3])[0]]
++    inner = inner[:5] + inner[6:]
+     assert [s[2] for s in inner[3:9]] == [u.STETH, u.STETH, u.FRAX, u.FRAX, u.USDC, u.USDC] and inner[6][3] == 68     # 量は全部、残高に書き換える
+     assert decode(["uint256"], inner[10][4][4:36])[0] == 1000
+ 
+@@ -161,7 +165,7 @@ RATE = 11 * 10 ** 15             # 年 1.1%。手数料（利息の半分）を
+ 
+ 
+ @pytest.fixture
+-def env(u, chain, monkeypatch):
++def env(u, chain, monkeypatch, request):
+     """係の値段は本物と同じ（WETH 1,839・stETH 1,838・FRAX 0.99935）、池では WETH ＝ 1 PLS・stETH ＝ 約 232 PLS・USDC ＝ 約 127 PLS。"""
+     url, arts = chain
+     me = _rpc(url, "eth_accounts", [])[0]
+@@ -190,6 +194,8 @@ def env(u, chain, monkeypatch):
+         return decode([out], bytes.fromhex(_rpc(url, "eth_call", [{"to": to, "data": "0x" + (u.sel(sig) + encode(ty, list(args))).hex()}, "latest"])[2:]))[0]
+ 
+     w, weth, frax, steth, bdai, lp, crv = [d("Token", ["uint8"], [18]) for _ in range(7)]
++    if getattr(request, "param", "") == "shares":
++        steth = d("Steth")
+     usdc = d("Token", ["uint8"], [6])
+     facs = [d("Factory"), d("Factory")]
+     routers = tuple(d("Router", ["address"], [f]) for f in facs)
+@@ -216,7 +222,7 @@ def env(u, chain, monkeypatch):
+                  ("SELL_VIA", {usdc: 0, steth: 1, weth: 1})):
+         monkeypatch.setattr(u, a, b)
+     u.RUNNER_CTX = {"executors": {}}
+-    return {"u": u, "url": url, "d": d, "t": t, "tx": tx, "me": me, "gf": gf, "gw": gw, "nf": nf, "nw": nw, "w": w, "weth": weth, "frax": frax, "usdc": usdc, "steth": steth, "lp": lp, "crv": crv,
++    return {"shares": getattr(request, "param", "") == "shares", "u": u, "url": url, "d": d, "t": t, "tx": tx, "me": me, "gf": gf, "gw": gw, "nf": nf, "nw": nw, "w": w, "weth": weth, "frax": frax, "usdc": usdc, "steth": steth, "lp": lp, "crv": crv,
+             "vault": vault, "bal": lambda tok, a: rd(tok, "balanceOf(address)", "uint256", a)}
+ 
+ 
+@@ -241,6 +247,7 @@ def sick(env, market):
+ 
+ 
+ @need_evm
++@pytest.mark.parametrize("env", ["plain", "shares"], indirect=True)
+ @pytest.mark.parametrize("market,lo,hi", [("FRAX", 2.4e6, 3.4e6), ("WETH", 25.5e6, 27e6)])
+ def test_liquidation_pays_wpls_and_leaves_nothing(env, monkeypatch, market, lo, hi):
+     """割れた口座：試算の利益ちょうどで通り、1 wei 多く求めると取り消し。途中の通貨は手元にも契約にも残らない。受け取らない通貨（CRV）は来ない。"""
+@@ -253,7 +260,8 @@ def test_liquidation_pays_wpls_and_leaves_nothing(env, monkeypatch, market, lo,
+     v, w, d = u.read_accounts(st)[who]
+     assert w < d and u.read_accounts(st)[env["nf"]][1] > u.read_accounts(st)[env["nf"]][2]
+     b = u.simulate(u.plan_of(st, who, v), rv)
+-    assert b and not rv, rv
++    # 株で持つ stETH なら、1 株を捨てる形で 1 回で通る。残らない通貨なら、捨てる手順が断られ、付けない形でやり直して通る
++    assert b and (not rv if env["shares"] or market == "FRAX" else len(rv) == 1 and b["dust"] is False), (rv, b)
+     assert lo < b["profit"] / E18 < hi and b["pay"] < v
+     gas, src = u.gas_of(b)
+     assert src == "estimate" and 200_000 < gas < 3_000_000
