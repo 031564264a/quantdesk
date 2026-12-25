@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Euler v2 で清算の基準を段階的に 0 へ下げた金庫（LTVFull）の、下げている間の清算（Liquidate）",
- "answered_at": "2026-12-25 22:22:53 JST",
+ "answered_at": "2026-12-25 23:08:06 JST",
  "lane": "research",
  "calls": [
   {
@@ -136,9 +136,12 @@
      "toBlock": "0x2ed5ea4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2ebd805",
    "max_calls": 30
@@ -170,10 +173,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2ed5ea5",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -234,10 +237,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2f06be5",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -264,7 +267,10 @@
      "toBlock": "0x2f37924"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 2000,
@@ -296,12 +302,15 @@
      "toBlock": "0x2f4ffc4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2f37925",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -328,9 +337,9 @@
      "toBlock": "0x2f68664"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 1,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2f4ffc5",
    "max_calls": 30
@@ -392,9 +401,9 @@
      "toBlock": "0x2f993a4"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 1,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2f80d05",
    "max_calls": 30
@@ -426,10 +435,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x2f993a5",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -458,10 +467,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2fb1a45",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -488,12 +497,15 @@
      "toBlock": "0x2fe2784"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x2fca0e5",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -522,10 +534,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2fe2785",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -762,12 +774,15 @@
      "toBlock": "0x30a5c84"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x308d5e5",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -794,12 +809,15 @@
      "toBlock": "0x30be324"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x30a5c85",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -826,12 +844,15 @@
      "toBlock": "0x30d69c4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 51110993, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x30be325",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -858,12 +879,15 @@
      "toBlock": "0x30ef064"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x30d69c5",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -890,9 +914,12 @@
      "toBlock": "0x3107704"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x30ef065",
    "max_calls": 300
@@ -922,9 +949,12 @@
      "toBlock": "0x311fda4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 51410693, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3107705",
    "max_calls": 300
@@ -954,9 +984,12 @@
      "toBlock": "0x3138444"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x311fda5",
    "max_calls": 300
@@ -986,9 +1019,12 @@
      "toBlock": "0x3150ae4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3138445",
    "max_calls": 300
@@ -1018,9 +1054,12 @@
      "toBlock": "0x3169184"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3150ae5",
    "max_calls": 300
@@ -1050,9 +1089,12 @@
      "toBlock": "0x3181824"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 51810693, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3169185",
    "max_calls": 300
@@ -1082,9 +1124,12 @@
      "toBlock": "0x3199ec4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3181825",
    "max_calls": 300
@@ -1114,9 +1159,12 @@
      "toBlock": "0x31b2564"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3199ec5",
    "max_calls": 300
@@ -1146,9 +1194,12 @@
      "toBlock": "0x31cac04"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x31b2565",
    "max_calls": 300
@@ -1178,9 +1229,12 @@
      "toBlock": "0x31e32a4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x31cac05",
    "max_calls": 300
@@ -1242,12 +1296,15 @@
      "toBlock": "0x3213fe4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x31fb945",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1274,12 +1331,15 @@
      "toBlock": "0x322c684"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3213fe5",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1308,10 +1368,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x322c685",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1340,10 +1400,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3244d25",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1372,10 +1432,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x325d3c5",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1402,9 +1462,12 @@
      "toBlock": "0x328e104"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3275a65",
    "max_calls": 300
@@ -1434,9 +1497,12 @@
      "toBlock": "0x32a67a4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x328e105",
    "max_calls": 300
@@ -1466,9 +1532,12 @@
      "toBlock": "0x32bee44"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x32a67a5",
    "max_calls": 300
@@ -1498,9 +1567,12 @@
      "toBlock": "0x32d74e4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x32bee45",
    "max_calls": 300
@@ -1530,9 +1602,12 @@
      "toBlock": "0x32efb84"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x32d74e5",
    "max_calls": 300
@@ -4610,6 +4685,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 131,
- "busy": 3
+ "incomplete": 109
 }
