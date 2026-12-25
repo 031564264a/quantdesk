@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-26 07:24:14 JST",
+ "answered_at": "2026-12-26 07:39:14 JST",
  "lane": "research",
  "calls": [
   {
@@ -205,12 +205,11 @@
      "toBlock": "0x45b3430"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 27,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x45abf01",
-   "max_calls": 30
+   "partial_to_block": "0x45ad670",
+   "note": "範囲が広すぎるので 30 回（126000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -223,9 +222,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 16,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x456d701",
+   "failed_from_block": "0x4571581",
    "max_calls": 30
   },
   {
@@ -255,10 +254,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 7,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4525a91",
-   "max_calls": 300
+   "chunks": 17,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x4530a59",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -413,10 +412,7 @@
      "toBlock": "0x43d7300"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 4,
    "chunk_blocks": 5000,
@@ -432,7 +428,7 @@
      "toBlock": "0x43b2910"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 19,
    "chunk_blocks": 2000,
@@ -448,12 +444,15 @@
      "toBlock": "0x438df20"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x436e351",
-   "max_calls": 300
+   "chunks": 12,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x4373171",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -496,9 +495,12 @@
      "toBlock": "0x4320150"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 16,
    "chunk_blocks": 2000,
    "failed_from_block": "0x4308a51",
    "max_calls": 30
@@ -551,12 +553,11 @@
      "toBlock": "0x428d990"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 27,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x4287fb9",
-   "max_calls": 30
+   "partial_to_block": "0x4289728",
+   "note": "範囲が広すぎるので 30 回（133000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -615,7 +616,7 @@
      "toBlock": "0x41fb1d0"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 8,
    "chunk_blocks": 2000,
@@ -631,12 +632,12 @@
      "toBlock": "0x41d67e0"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x41b3179",
-   "max_calls": 300
+   "chunks": 12,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x41bcdb9",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -649,10 +650,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x418e789",
-   "max_calls": 300
+   "chunks": 5,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x4192221",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -665,9 +666,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4168a11",
+   "failed_from_block": "0x4169d99",
    "max_calls": 300
   },
   {
@@ -783,6 +784,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 22,
+ "incomplete": 20,
  "busy": 3
 }
