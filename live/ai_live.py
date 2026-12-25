@@ -536,10 +536,36 @@ def chain_id(chain):
 _EARLY_NONCE = {}      # チェーン → 確認の読み取りと同時に読み始めた番号（Future）。execute が send_tx の直前に置き、send_tx が 1 回で取り出す
 
 
+# 確認と並行して進めた署名（12-26 オーナー指示「1秒から0.6秒への短縮」）。署名しただけでは何も起きない：送るのは send_tx だけで、
+# execute は確認（最新の試算・閉じ込め・純益・上限・停止スイッチ）が全部通った後にしか send_tx を呼ばない。通らなければ署名は捨てる（ファイルにも書かない）
+_PRESIGN = {}
+
+
+def tx_fields(chain, nonce, to, data, gas, max_fee, tip):
+    return [chain_id(chain), nonce, tip, max_fee, gas, bytes.fromhex(to[2:]) if to else b"", 0, bytes.fromhex(data[2:]), []]
+
+
+def presign(chain, signer, to, data, gas, max_fee, tip, f_nonce):
+    """→ (取引の中身, 署名)。停止スイッチがあれば署名もしない。"""
+    import rlp
+    if KILL.exists():
+        raise RuntimeError("停止スイッチ")
+    f = tx_fields(chain, nonce_pick(chain, int(f_nonce.result(3), 16)), to, data, gas, max_fee, tip)
+    return f, signer.sign_digest(kec(b"\x02" + rlp.encode(f)))
+
+
+def adopt_fee(pre, gas, max_fee, tip, floor):
+    """先に署名した値段を使ってよいか。確認の後に決まった値段より高くなく（＝払う額は許された額まで）、3% 以上は安くないときだけ。"""
+    if not pre or pre["gas"] != gas:
+        return False
+    return floor <= pre["max_fee"] <= max_fee and pre["max_fee"] >= max_fee * 0.97 and tip * 0.9 <= pre["tip"] <= max(tip, 0) and pre["tip"] <= pre["max_fee"]
+
+
 def send_tx(chain, signer, to, data, gas, max_fee, tip):
     """_EARLY_NONCE に番号があれば、それを使う（12-24。前は確認が全部終わってから読んでいた＝往復 1 回分遅い）。
     読めていなければ今までどおりここで読む。同じアドレスの別の送信が間に入ると番号が重なり、この 1 本は入らない（損は無い。署名の間は前も同じ）。"""
     import rlp
+    pre = _PRESIGN.pop(chain, None)            # 確認と並行して進めた署名（あれば）
     nonce = _EARLY_NONCE.pop(chain, None)      # 必ず取り出す（この先で断っても、古い番号を次の送信に残さない）
     if burst_quiet(chain):
         raise RuntimeError("時刻に合わせて送る単位に番号を譲る（開く前後の 32 秒）")
@@ -551,11 +577,17 @@ def send_tx(chain, signer, to, data, gas, max_fee, tip):
     if nonce is None:
         nonce = int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16)
     nonce = nonce_pick(chain, nonce)      # このプロセスが直前に出した番号より前には戻らない（別の提供元の pending にまだ出ていないことがある）
-    cid = chain_id(chain)
-    f = [cid, nonce, tip, max_fee, gas, bytes.fromhex(to[2:]) if to else b"", 0, bytes.fromhex(data[2:]), []]
+    f = tx_fields(chain, nonce, to, data, gas, max_fee, tip)
     digest = kec(b"\x02" + rlp.encode(f))
     t1 = time.time()
-    v, r, s = signer.sign_digest(digest)
+    sig = None
+    if pre is not None:
+        try:
+            pf, psig = pre.result(4)
+            sig = psig if pf == f else None      # 1 か所でも違えば使わない（下で署名し直す）
+        except Exception:  # noqa: BLE001
+            sig = None
+    v, r, s = sig or signer.sign_digest(digest)
     t2 = time.time()
     try:
         h = rpc(chain, "eth_sendRawTransaction", ["0x" + (b"\x02" + rlp.encode(f + [v, r, s])).hex()])
@@ -563,7 +595,7 @@ def send_tx(chain, signer, to, data, gas, max_fee, tip):
         _CID.pop(chain, None)      # 覚えた chainId が違っていた場合に備えて、次は聞き直す
         raise
     nonce_note(chain, nonce)
-    _SEND_MS.update(nonce_ms=_ms(t0, t1), sign_ms=_ms(t1, t2), send_ms=_ms(t2, time.time()))      # 計測だけ
+    _SEND_MS.update(nonce_ms=_ms(t0, t1), sign_ms=_ms(t1, t2), send_ms=_ms(t2, time.time()), presigned=bool(sig))      # 計測だけ
     return h
 
 
@@ -615,6 +647,39 @@ def _llama_usd(key):
     if px:
         _PRICES[key] = (time.time(), px)
     return px
+
+
+WARM_SEC = 15
+_WARM_MS = []
+
+
+def warm_prices(chains=("base",)):
+    """ガスの通貨の値段を、期限（PRICE_TTL）が切れる前に裏で読み直しておく（12-26）。前は送る直前に外のサイトを待っていた
+    （取引がまれなので、送るときはほぼ毎回が期限切れ）。覚えてよい秒数は変えない。読めなければ今までどおり、送る直前に読む。"""
+    for chain in chains:
+        key = f"coingecko:{NATIVE_CG[chain]}"
+        hit = _PRICES.get(key)
+        if hit and time.time() - hit[0] < PRICE_TTL / 2:
+            continue
+        t = time.time()
+        try:
+            px = requests.get(f"https://coins.llama.fi/prices/current/{key}", timeout=10).json()["coins"][key]["price"]
+        except Exception:  # noqa: BLE001
+            continue
+        _WARM_MS.append(_ms(t, time.time()))      # 計測だけ：前は送る直前にこれを待っていた
+        del _WARM_MS[:-300]
+        if px:
+            _PRICES[key] = (time.time(), px)
+
+
+def _warm_loop():
+    while True:
+        try:
+            warm_prices()
+            chain_id("base")
+        except Exception as e:  # noqa: BLE001
+            print("warm", str(e)[:160], flush=True)
+        time.sleep(WARM_SEC)
 
 
 def native_usd(chain):
@@ -2378,10 +2443,17 @@ def practice_over(cash):
             cash["holder"]: {"stateDiff": {"0x" + (20).to_bytes(32, "big").hex(): val}}}      # 市場が自分で数えている現金（getCash は残高とこの値の小さい方）
 
 
+def practice_input_of(unit):
+    """単位が成績表に置いた練習の入力。成績表は 2 つあり（SB）、止まった古いほうにも同じ単位の行が残っているので、新しいほうを読む（12-26）。"""
+    rows = [x for x in (_board_file(f).get(unit) for f in SB) if isinstance(x, dict)]
+    v = max(rows, key=lambda x: float(x.get("last_ok") or 0), default={})
+    return (v.get("latest") or {}).get("practice") or {}
+
+
 def practice_once():
     reg, b, limits, n = jload(REG, {}), board(), load_limits(), 0
     for unit in sorted(EV_UNITS):
-        pr = ((b.get(unit) or {}).get("latest") or {}).get("practice") or {}
+        pr = practice_input_of(unit)
         chain, data = pr.get("chain"), str(pr.get("data") or "")
         to = (reg.get(unit) or {}).get(chain)
         if not to or not re.fullmatch(r"0x[0-9a-fA-F]+", data) or chain_busy(chain) or _hot(b, unit, time.time()):
@@ -2394,7 +2466,7 @@ def practice_once():
     if n:
         keys_ = ("total_ms", "quote_ms", "trap_ms", "build_ms", "r_call_ms", "r_gas_ms", "r_fee_ms", "r_px_ms", "r_bal_ms", "r_nonce_ms", "r_sim_ms")
         jsave(OUT.with_name("ai_live_practice.json"), {
-            "updated": jst(), "recover_ms": recover_ms(),
+            "updated": jst(), "v": 2, "recover_ms": recover_ms(), "price_site_ms": pct(_WARM_MS),
             "units": {u: {"n": len(rs), "done": sum(1 for x in rs if "total_ms" in x), "safe": sum(1 for x in rs if x.get("safe")),
                           **{k: pct([x[k] for x in rs if k in x and "total_ms" in x]) for k in keys_}, "last": rs[-1]} for u, rs in _PRACTICE.items()}})
     return n
@@ -2408,6 +2480,58 @@ def _practice_loop():
                 practice_once()
         except Exception as e:  # noqa: BLE001
             print("practice", str(e)[:200], flush=True)
+
+
+def fee_plan(unit, chain, limits, data, call_hex, got_usd, safe, why, room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok):
+    """確かめた受け取り（got_usd、ガス代の前）から、送ってよいかと払う値段を決める。→ (断る理由か None, maxFeePerGas, チップ, 大口の入札か)"""
+    cost = gas * max_fee / 1e18 * npx
+    if not safe and got_usd is not None and max_fee < cap:
+        # 12-23：基本料金の 2 倍で数えると赤字でも、払う上限（maxFeePerGas）を受け取る額に収まるまで下げれば黒字。
+        # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）を割るなら今までどおり送らない。どう転んでもガス代は受け取る額を超えない
+        low = int(got_usd * 0.95 / npx * 1e18 / gas)
+        if floor <= low < max_fee:
+            max_fee, cost, safe = low, gas * low / 1e18 * npx, True
+    if not safe:
+        return why or "確かめられない", max_fee, tip, False
+    big = False
+    if unit in BIG_BID and got_usd is not None and fee0:
+        up = big_bid(unit, chain, limits, data, call_hex, got_usd, room, gas, fee0[0], fee0[1], npx, bal)
+        if up and unit in EV_UNITS and not ev_ok(got_usd, gas * up[0] / 1e18 * npx, p_ok):
+            up = None                  # 上げると期待純利益がマイナス：今までの値段のまま（下でもう一度確かめる）
+        if up:
+            max_fee, tip = up
+            cost, big = gas * max_fee / 1e18 * npx, True
+    if unit in EV_UNITS and (got_usd is None or not ev_ok(got_usd, cost, p_ok)):
+        low = int((got_usd or 0) * p_ok * 0.99 / npx * 1e18 / gas)      # 払う上限を下げて黒字になるなら、下げて送る
+        if low >= floor and low >= tip:
+            max_fee = min(max_fee, low)
+        else:
+            return f"期待純利益がマイナス（受け取り {got_usd or 0:.4f} × 成功の見込み {p_ok:.2f} − ガス {cost:.4f} ドル）", max_fee, tip, big
+    return None, max_fee, tip, big
+
+
+def guess_got(chain, token, call_hex):
+    """契約の答え（利益の量）と単位が書いた利益のお金の種類から、受け取りの USD の見込み。先回しの署名の値段を当てるためだけに使う（送るかの判断には使わない）。"""
+    kind = (CASH.get(chain) or {}).get(str(token or "").lower())
+    if not kind:
+        return None
+    px = _token_usd(chain, str(token).lower(), kind)
+    return int(str(call_hex)[2:66], 16) / (1e6 if kind == "usd" else 1e18) * px if px else None
+
+
+def start_presign(unit, chain, signer, to, data, it, limits, call_hex, room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok, f_nonce):
+    """閉じ込めの確認を待つ間に、見込みの値段で署名を始める。→ {"gas", "max_fee", "tip", "fut"} か None（先回ししない）。"""
+    if unit not in EV_UNITS or f_nonce is None or not npx or not cap or burst_quiet(chain):
+        return None
+    got = guess_got(chain, it.get("ptoken"), call_hex)
+    if not got:
+        return None
+    got *= 0.995                       # 決まる値段より高くならないよう、少し低く見込む
+    safe = got > gas * max_fee / 1e18 * npx
+    why, mf, tp, _ = fee_plan(unit, chain, limits, data, call_hex, got, safe, "", room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok)
+    if why or gas * mf / 1e18 * npx > min(limits.get("x_per_tx_usd", 0), room):
+        return None
+    return {"gas": gas, "max_fee": mf, "tip": tp, "fut": AUX_POOL.submit(presign, chain, signer, to, data, gas, mf, tp, f_nonce)}
 
 
 def execute(signer_cls=KmsSigner, now=None):
@@ -2509,7 +2633,9 @@ def execute(signer_cls=KmsSigner, now=None):
             try:
                 t_seen = time.time()
                 stage = stage_before(v, chain, t_seen)
-                f_nonce = f_logs = None
+                f_nonce = f_logs = pre_sig = None
+                _PRESIGN.pop(chain, None)
+                room_of = lambda: min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999  # noqa: E731
                 pre = pre_open(chain, unit, to, data, it["opens_at"], limits) if it.get("opens_at") else None
                 if pre and pre[0]:
                     report["skipped"][f"{unit}@{chain}"] = "開く前：" + pre[0]
@@ -2532,8 +2658,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     fee0 = (max_fee, tip) if max_fee < cap else None      # 大口の入札（big_bid）が基本料金を逆算する元
                     floor = min(cap, (max_fee - tip) * 9 // 16 + tip)      # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）
                     if max_fee < cap:                  # 上限で切られていないときだけ、max_fee = 基本料金 × 2 + チップ と分かる
-                        room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
-                        max_fee = fit_fee(max_fee, (max_fee - tip) * 9 // 16 + tip, gas, npx, room, bal)
+                        max_fee = fit_fee(max_fee, (max_fee - tip) * 9 // 16 + tip, gas, npx, room_of(), bal)
                 cost = gas * max_fee / 1e18 * npx
                 if KILL.exists() or not cap or not npx:
                     why = "kill・ガスの上限・価格"
@@ -2545,34 +2670,20 @@ def execute(signer_cls=KmsSigner, now=None):
                     why = "開く前：間に合わない" if time.time() > deadline else None
                 elif not why:
                     t_trap = time.time()
+                    try:                               # 閉じ込めの確認の答えを待つ間に、署名だけ先に進める（送るのは全部通った後）
+                        if ASYNC_RECEIPT:
+                            pre_sig = start_presign(unit, chain, cached_signer(signer_cls, key), to, data, it, limits, f_call.result(), room_of(), gas, max_fee, tip, cap, fee0, floor, npx, bal, win_rate(unit, led), f_nonce)
+                    except Exception as e:  # noqa: BLE001  先回しの失敗で、いつもの道を止めない
+                        stage["presign_err"] = str(e)[:100]
                     safe, why_t, net_usd = no_trap_check(chain, to, data, cost, (gas, floor), f_logs)   # 12-18 16:55：閉じ込めの守りと dry run の純益
                     stage["trap_ms"] = _ms(t_trap, time.time())
                     got_usd = None if net_usd is None else net_usd + cost      # ガス代の前の受け取り
-                    if not safe and net_usd is not None and max_fee < cap:
-                        # 12-23：基本料金の 2 倍で数えると赤字でも、払う上限（maxFeePerGas）を受け取る額に収まるまで下げれば黒字。
-                        # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）を割るなら今までどおり送らない。どう転んでもガス代は受け取る額を超えない
-                        low = int((net_usd + cost) * 0.95 / npx * 1e18 / gas)
-                        if (max_fee - tip) * 9 // 16 + tip <= low < max_fee:
-                            max_fee, cost, safe = low, gas * low / 1e18 * npx, True
-                    if not safe:
-                        why = why_t
-                    elif unit in BIG_BID and got_usd is not None and fee0:
-                        room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
-                        up = big_bid(unit, chain, limits, data, f_call.result(), got_usd, room, gas, fee0[0], fee0[1], npx, bal)
-                        if up and unit in EV_UNITS and not ev_ok(got_usd, gas * up[0] / 1e18 * npx, win_rate(unit, led)):
-                            up = None                  # 上げると期待純利益がマイナス：今までの値段のまま（下でもう一度確かめる）
-                        if up:
-                            max_fee, tip = up
-                            cost = gas * max_fee / 1e18 * npx
-                            stage["big_bid_gwei"] = round(max_fee / 1e9, 3)
-                    if not why and unit in EV_UNITS:
-                        p_ok = win_rate(unit, led)
-                        if got_usd is None or not ev_ok(got_usd, cost, p_ok):
-                            low = int((got_usd or 0) * p_ok * 0.99 / npx * 1e18 / gas)      # 払う上限を下げて黒字になるなら、下げて送る
-                            if low >= floor and low >= tip:
-                                max_fee, cost = min(max_fee, low), gas * min(max_fee, low) / 1e18 * npx
-                            else:
-                                why = f"期待純利益がマイナス（受け取り {got_usd or 0:.4f} × 成功の見込み {p_ok:.2f} − ガス {cost:.4f} ドル）"
+                    why, max_fee, tip, big = fee_plan(unit, chain, limits, data, f_call.result(), got_usd, safe, why_t, room_of(), gas, max_fee, tip, cap, fee0, floor, npx, bal, win_rate(unit, led))
+                    if big:
+                        stage["big_bid_gwei"] = round(max_fee / 1e9, 3)
+                    if not why and adopt_fee(pre_sig, gas, max_fee, tip, floor):      # 先に署名した値段（決まった値段以下）をそのまま使う
+                        max_fee, tip = pre_sig["max_fee"], pre_sig["tip"]
+                    cost = gas * max_fee / 1e18 * npx
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
                     _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}
@@ -2596,8 +2707,16 @@ def execute(signer_cls=KmsSigner, now=None):
                         done()
                         raise
                 _SEND_MS.clear()
+                if KILL.exists():                      # 署名を先に進めたので、送る直前にもう一度見る
+                    if ASYNC_RECEIPT:
+                        hold_drop(job)
+                    done()
+                    report["skipped"][f"{unit}@{chain}"] = "kill"
+                    continue
                 if f_nonce is not None:
                     _EARLY_NONCE[chain] = f_nonce
+                if pre_sig and (pre_sig["gas"], pre_sig["max_fee"], pre_sig["tip"]) == (gas, max_fee, tip):
+                    _PRESIGN[chain] = pre_sig["fut"]
                 try:
                     h = send_tx(chain, signer, to, data, gas, max_fee, tip)
                 except BaseException:
@@ -2655,6 +2774,7 @@ if __name__ == "__main__":
     elif cmd == "execute":
         threading.Thread(target=_burst_check_loop, daemon=True).start()
         threading.Thread(target=_burst_timing_loop, daemon=True).start()
+        threading.Thread(target=_warm_loop, daemon=True).start()
         threading.Thread(target=_practice_loop, daemon=True).start()
         # 12-24：受領書を別のスレッドで待つ（QD_AI_EXEC_ASYNC=0 で前の形に戻せる）。前の起動が残した結果待ちを引き継げるまで、execute は始めない
         ASYNC_RECEIPT = os.environ.get("QD_AI_EXEC_ASYNC", "1") != "0"

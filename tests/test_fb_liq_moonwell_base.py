@@ -1080,3 +1080,59 @@ def test_practice_input_is_only_a_measurement():
     if pr is not None:
         assert pr["chain"] == "base" and int(pr["cash"]["amount"]) > 0 and pr["cash"]["holder"] in next(iter(st["ready"].values()))["colls"]
     assert u.practice_input({"ready": {}, "markets": {}}) is None
+
+
+def _plan_state():
+    m = "0xf877acafa28c19b96727966690b2f44d35ad5976"      # 担保 mcbBTC・借り mWETH
+    d, t1, t2 = "0x628ff693426583d9a7fb391e54366292f509d457", "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf", "0x4200000000000000000000000000000000000006"
+    b = "0x" + "ab" * 20
+    e = {"t": 10 ** 9, "m_debt": d, "cap": 10 ** 18, "price": 1500 * 10 ** 18, "colls": {m: [10 ** 7, 60000 * 10 ** 28]}}
+    return m, b, {"inc": 107 * 10 ** 16, "cf": 5 * 10 ** 17, "markets": {m: t1, d: t2}, "ready": {b: e},
+                  "routes": {t1 + "|" + t2: {"r": [[["0x" + "61" * 20, 0, t2]], [["0x" + "62" * 20, 0, t2]]]}}}
+
+
+def test_plan_ahead_then_no_simulation_when_cash_arrives(monkeypatch):
+    """12-26：現金が入る前に「入った場合」を試算しておき、入った瞬間は試算 0 回で依頼の形を返す。2 回目（送る係が断った後）はふつうの試算。"""
+    m, b, st = _plan_state()
+    monkeypatch.setattr(u, "PLAN", {})
+    monkeypatch.setattr(u, "PLAN_USED", {})
+    monkeypatch.setattr(u, "PLAN_N", {"t": 0.0, "fast": 0})
+    seen = []
+
+    def sim(data, over=None):
+        seen.append(over)
+        return (5 if b"\x62" * 20 in data else 3) * 10 ** 16
+    monkeypatch.setattr(u, "live_now", sim)
+    now = 10 ** 9 + 5
+    assert u.plan_some(st, now) == 2 and all(o and m in o for o in seen)      # 試算は必ず「現金がある」ことにした状態で
+    assert u.plan_some(st, now + 1) == 0 and u.plan_some(st, now + 5) == 0      # 間隔をあける・新しい組は試し直さない
+    pl = u.PLAN[(b, m)]
+    assert pl["g"] == 5 * 10 ** 16 and pl["route"][0][0] == "0x" + "62" * 20      # いちばん良い道
+    amt = pl["rep"] // 2
+    tries = [(u.usd(amt, st["ready"][b]["price"]), m, b, amt, [("0x" + "61" * 20, 0, "0x" + "00" * 20)])]
+    seen.clear()
+    log, best = u.planned(st, tries, now + 10)
+    assert not seen and log["plan"] and best[2][4] == pl["route"] and best[2][3] == amt
+    assert best[1] == int(pl["g"] * (amt / pl["rep"]) * u.PLAN_HAIR)      # 額に比例させ、さらに控えめに
+    assert u.planned(st, tries, now + 11) is None                          # 同じ組を続けて出さない
+    assert u.planned(st, tries, now + 11 + u.PLAN_RETRY) is not None
+    assert u.planned(st, tries, now + u.PLAN_TTL + 1) is None              # 古い
+    u.PLAN[(b, m)] = {**pl, "g": -1, "t": now + 200}
+    assert u.planned(st, tries, now + 200) is None                         # 通らなかった組
+
+
+def test_plan_intent_keeps_min_profit_and_retries_soon(monkeypatch):
+    m, b, st = _plan_state()
+    best = (10.0, 10 ** 16, (100.0, m, b, 10 ** 17, [("0x" + "61" * 20, 0, "0x4200000000000000000000000000000000000006")]), st["ready"][b]["m_debt"])
+    for plan, back in ((True, u.BIG_AGAIN_SEC - 0.5), (False, 0)):
+        s2, res = dict(st), {}
+        assert u.big_take(s2, res, 1000.0, ({"plan": plan}, best))
+        assert s2["big_t"] == 1000.0 - back
+        data = res["intents"][0]["data"]
+        assert f"{int(10 ** 16 * u.BIG_KEEP):064x}" in data                # minProfit 付き（足りなければ取り消し）
+
+
+def test_cash_over_touches_only_the_market_and_its_token():
+    for m, (tok, key) in u.CASH_KEY.items():
+        o = u.cash_over(m, 7)
+        assert set(o) == {tok, m} and set(o[tok]["stateDiff"]) == {key} and len(o[m]["stateDiff"]) == 1

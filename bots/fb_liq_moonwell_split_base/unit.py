@@ -696,10 +696,10 @@ def ready_repay(state, e, m_coll, cash):
     return min(e["cap"], int(cap * 1e36 / e["price"])) * 9995 // 10000
 
 
-def live_now(data):
+def live_now(data, over=None):
     """live_dry と同じ取引を、固定したブロックではなく最新で確かめる。同時に何本も呼べる（PIN に触らない）。→ 利益、取り消しなら -1、読めなければ None"""
     try:
-        out = rpc_now("eth_call", [{"from": LIVE_OWNER, "to": LIVE_CONTRACT, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, "latest"], 6)
+        out = rpc_now("eth_call", [{"from": LIVE_OWNER, "to": LIVE_CONTRACT, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, "latest", *([over] if over else [])], 6)
         return int(out[2:66], 16) if len(out) >= 66 else None
     except RpcError as e:
         return -1 if "revert" in str(e).lower() else None
@@ -723,7 +723,7 @@ def practice_input(state):
             tok = str(state["markets"].get(m, "")).lower()
             rs = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
             size = min(PRACTICE_USD, usd(e["cap"], e["price"]), usd(have, price) * 0.9)
-            if tok not in BAL_SLOT or not rs or m == e["m_debt"] or size < PRACTICE_USD / 2:
+            if tok not in BAL_SLOT or not rs or m == e["m_debt"] or size < PRACTICE_USD / 20:
                 continue
             repay, cash = int(size * 1e36 / e["price"]), int(size * 1.3 * inc / 1e18 * 1e36 / price)
             return {"chain": CHAIN, "data": "0x" + las_data(SPLITTERS[m], 0, e["m_debt"], m, b, repay, [tuple(h) for h in rs[0]], 1).hex(),
@@ -761,6 +761,82 @@ def quick_best(fn, tries, good):
         ex.shutdown(wait=False, cancel_futures=True)
 
 
+# ---------------- 先に試算しておく（12-26 オーナー指示「先読み済み候補を利用して、現金増加後のRPC呼び出し回数を最小化する」） ----------------
+# 市場 → (原資産, その市場の残高の置き場所)。12-26 に 1 つずつ書き換えて getCash が変わることを確かめた。市場の帳簿の現金は slot 20。
+# 送る取引には使わない（試算のときだけ「現金がある」ことにする）
+CASH_KEY = {
+    "0x628ff693426583d9a7fb391e54366292f509d457": ("0x4200000000000000000000000000000000000006", "0x278830f2e642a03244a69d5e64387702ce2bfed951f0caefa93fc4f5323cad89"),
+    "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22": ("0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "0x9bbcc4d94f5eefaf451d554852605a29382a710d403e60f88ac5df42fb1c35b8"),
+    "0xf877acafa28c19b96727966690b2f44d35ad5976": ("0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf", "0x4dc01f26d6d8e04afad1aa258e603dccdfeb07b45be266180f8af0ba0f475ed1"),
+    "0xb682c840b5f4fc58b20769e691a6fa1305a501a2": ("0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42", "0xdc992dbb73365caf92f1b299928b5a45c604d35be8dc27c28b1371f591ab13a4"),
+}
+PLAN_TTL = 900            # 先の試算を使ってよい秒数（送る係が最新の状態で必ず確かめ直すので、古くても損にはならない）
+PLAN_GAP = 2.0            # 先の試算を足す間隔
+PLAN_PAIRS = 2            # 1 回に試算する（借り手, 担保の市場）の数
+PLAN_ROUTES = 4
+PLAN_HAIR = 0.8           # 見込みの利益をこの割合に下げて minProfit の元にする（量が違うときのずれの分）
+PLAN_RETRY = 30           # 先の試算で出した組は、この秒数はふつうの試算に戻す（送る係が断ったときに同じ依頼を繰り返さない）
+PLAN, PLAN_USED, PLAN_N = {}, {}, {"t": 0.0, "fast": 0}
+
+
+def cash_over(m, amount):
+    tok, key = CASH_KEY[m]
+    val = "0x" + int(amount).to_bytes(32, "big").hex()
+    return {tok: {"stateDiff": {key: val}}, m: {"stateDiff": {"0x" + (20).to_bytes(32, "big").hex(): val}}}
+
+
+def plan_some(state, now):
+    """用意した借り手のうち、先の試算が無い・古い組を大きい順に少しずつ「その市場に現金がある」ことにして試算し、いちばん良い道を PLAN に覚える。"""
+    if now - PLAN_N["t"] < PLAN_GAP:
+        return 0
+    PLAN_N["t"] = now
+    todo = []
+    for b, e in state.get("ready", {}).items():
+        for m in e["colls"]:
+            old = PLAN.get((b, m))
+            if m in CASH_KEY and not e.get("opens") and (not old or now - old["t"] > PLAN_TTL * 2 // 3):
+                amt = ready_repay(state, e, m, e["colls"][m][0])
+                if usd(amt, e["price"]) >= BIG_CASH_USD / 2:
+                    todo.append((bool(old), -usd(amt, e["price"]), b, m, amt))
+    jobs = []
+    for _, _, b, m, amt in sorted(todo)[:PLAN_PAIRS]:
+        e = state["ready"][b]
+        rs = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
+        jobs += [(b, m, amt, [tuple(h) for h in r]) for r in rs[:PLAN_ROUTES]]
+
+    def one(x):
+        b, m, amt, route = x
+        e = state["ready"][b]
+        return live_now(las_data(SPLITTERS[m], 0, e["m_debt"], m, b, amt, route, 1), cash_over(m, e["colls"][m][0] * 2))
+    with ThreadPoolExecutor(3) as ex:
+        got = list(ex.map(one, jobs))
+    for (b, m, amt, route), g in zip(jobs, got):
+        if g is None:
+            continue
+        best = PLAN.get((b, m))
+        if not best or best["t"] != now or g > best["g"]:
+            PLAN[(b, m)] = {"t": now, "debt": state["ready"][b]["m_debt"], "rep": amt, "g": g, "route": route}
+    for k in [k for k in PLAN if now - PLAN[k]["t"] > PLAN_TTL]:
+        PLAN.pop(k, None)
+    return len(jobs)
+
+
+def planned(state, tries, t0):
+    """現金が入ったとき、いちばん大きい候補に使える先の試算があれば、ここでは試算せずにその形を返す（最新での確かめは送る係が必ず行う）。"""
+    v, m, b, amt, _ = tries[0]
+    e, pl = state["ready"][b], PLAN.get((b, m))
+    if not pl or pl["g"] <= 0 or pl["debt"] != e["m_debt"] or t0 - pl["t"] > PLAN_TTL or e.get("opens") or t0 - PLAN_USED.get((b, m), 0) < PLAN_RETRY:
+        return None
+    g = int(pl["g"] * min(1.0, amt / pl["rep"]) * PLAN_HAIR)
+    if usd(g, e["price"]) < BIG_CASH_USD * 0.02:
+        return None
+    PLAN_USED[(b, m)] = t0
+    PLAN_N["fast"] += 1
+    log = {"t": int(t0), "before_sec": round(time.time() - t0, 2), "sim_sec": 0.0, "tries": 0, "passed": 1, "unread": 0, "plan": True, "plan_age": round(t0 - pl["t"]),
+           "repay_usd": round(v, 2), "profit_usd": round(usd(g, e["price"]), 4)}
+    return log, (usd(g, e["price"]), g, (v, m, b, amt, pl["route"]), e["m_debt"])
+
+
 def big_find(state, t0):
     """分配後の現金が BIG_CASH_USD を超えた市場があれば、用意した借り手で本番の契約への試算を同時に行う（state は読むだけ）。
     → (記録, いちばん利益の大きい形)。現金が無ければ None"""
@@ -795,6 +871,9 @@ def big_find(state, t0):
     if not tries:
         return None
     tries = sorted(tries, key=lambda x: -x[0])[:BIG_TRY]
+    fast = planned(state, tries, t0)
+    if fast:
+        return fast
     t1 = time.time()
     got = quick_best(lambda x: live_now(las_data(SPLITTERS[x[1]], 0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1)), tries,
                      lambda g, x: usd(g, ready[x[2]]["price"]) >= x[0] * max(state["inc"] - 10 ** 18, 0) / 1e18 * 0.5)
@@ -816,8 +895,8 @@ def big_take(state, res, t0, hit):
     if not best:
         return False
     p_usd, profit, (_, m, b, amt, route), m_debt = best
-    state["big_t"] = t0
-    res.setdefault("intents", []).append({"chain": CHAIN, "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
+    state["big_t"] = t0 - (BIG_AGAIN_SEC - 0.5 if log.get("plan") else 0)      # 先の試算の依頼が断られたら、すぐふつうの試算でやり直す
+    res.setdefault("intents", []).append({"chain": CHAIN, "ptoken": str(state["markets"].get(m_debt, "")).lower(), "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
                                           "data": "0x" + las_data(SPLITTERS[m], 0, m_debt, m, b, amt, route, max(1, int(profit * BIG_KEEP))).hex()})
     state.setdefault("intent_sent", {})[b] = [intent_key(m_debt, m, amt, 0, len(route)), int(t0)]
     res["opportunities"] = res.get("opportunities", 0) + 1
@@ -1592,10 +1671,11 @@ def step(state: dict) -> dict:
     snap = {k: state.get(k) for k in ("markets", "routes", "inc", "cf")}
     snap["ready"], snap["big_dead"] = dict(state.get("ready", {})), dict(state.get("big_dead", {}))
     box = {"on": True, "n": 0, "ms": [], "gap": [], "last": 0, "logs": [], "err": None}
-    ex = ThreadPoolExecutor(3)
+    ex = ThreadPoolExecutor(4)
     eye = ex.submit(watch, snap, box, t0 + STEP_BUDGET_SEC + PIN_GRACE_SEC) if snap["markets"] and snap["ready"] and t0 - state.get("big_t", 0) >= BIG_AGAIN_SEC else None
     if eye:
         ex.submit(drill, lambda: drill_calls(snap))
+        ex.submit(_quiet, plan_some, snap, t0)
     try:
         old = LATE["job"]
         if old is not None and not old.done():      # 前の回の残りが終わるまで、重い処理は始めない（PIN を取り合わない）。見張りは動いている
@@ -1627,6 +1707,7 @@ def step(state: dict) -> dict:
         res["lat_ms"] = lat_report()
         res["hedged"] = dict(HEDGED)
         res["practice"] = _quiet(practice_input, snap)
+        res["plan"] = {"n": len(PLAN), "ok": sum(1 for x in list(PLAN.values()) if x["g"] > 0), "fast": PLAN_N["fast"]}
         res["big_log"] = state.get("big_log", [])[-6:]
         return res
     finally:

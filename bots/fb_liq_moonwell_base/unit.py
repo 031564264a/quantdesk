@@ -858,10 +858,10 @@ def ready_repay(state, e, m_coll, cash):
     return min(e["cap"], int(cap * 1e36 / e["price"])) * 9995 // 10000
 
 
-def live_now(data):
+def live_now(data, over=None):
     """本番の契約と同じ中身を、固定したブロックではなく最新で確かめる。同時に何本も呼べる（PIN に触らない）。→ 利益、取り消しなら -1、読めなければ None"""
     try:
-        out = rpc_now("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, "latest", dry_override()], 6)
+        out = rpc_now("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, "latest", {**dry_override(), **(over or {})}], 6)
         return int(out[2:66], 16) if len(out) >= 66 else None
     except RpcError as e:
         return -1 if "revert" in str(e).lower() else None
@@ -885,7 +885,7 @@ def practice_input(state):
             tok = str(state["markets"].get(m, "")).lower()
             rs = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
             size = min(PRACTICE_USD, usd(e["cap"], e["price"]), usd(have, price) * 0.9)
-            if tok not in BAL_SLOT or not rs or m == e["m_debt"] or size < PRACTICE_USD / 2:
+            if tok not in BAL_SLOT or not rs or m == e["m_debt"] or size < PRACTICE_USD / 20:
                 continue
             repay, cash = int(size * 1e36 / e["price"]), int(size * 1.3 * inc / 1e18 * 1e36 / price)
             return {"chain": CHAIN, "data": "0x" + liq_data(0, e["m_debt"], m, b, repay, [tuple(h) for h in rs[0]], 1).hex(),
@@ -923,6 +923,99 @@ def quick_best(fn, tries, good):
         ex.shutdown(wait=False, cancel_futures=True)
 
 
+# ---------------- 先に試算しておく（12-26 オーナー指示「先読み済み候補を利用して、現金増加後のRPC呼び出し回数を最小化する」） ----------------
+# 市場 → (原資産, その市場の残高の置き場所)。12-26 に 1 つずつ書き換えて getCash が変わることを確かめた。市場の帳簿の現金は slot 20。
+# 送る取引には使わない（試算のときだけ「現金がある」ことにする）
+CASH_KEY = {
+    "0x703843c3379b52f9ff486c9f5892218d2a065cc8": ("0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca", "0xd635a307cd35686c12294b7c4400ebd55b0c1da5754c9e95f8d99249f2a40158"),
+    "0x628ff693426583d9a7fb391e54366292f509d457": ("0x4200000000000000000000000000000000000006", "0x278830f2e642a03244a69d5e64387702ce2bfed951f0caefa93fc4f5323cad89"),
+    "0x3bf93770f2d4a794c3d9ebefbaebae2a8f09a5e5": ("0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22", "0x6f64a31e2cdaeec86b556ce836dac322d1e870559a8a010fe54e86a705020d63"),
+    "0x73b06d8d18de422e269645eace15400de7462417": ("0x50c5725949a6f0c72e6c4a641f24049a917db0cb", "0x9ae0e705ff4058637e566a48946a8eeff672899545e8bbaf2b9b50c5036aa709"),
+    "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22": ("0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "0x9bbcc4d94f5eefaf451d554852605a29382a710d403e60f88ac5df42fb1c35b8"),
+    "0x627fe393bc6edda28e99ae648fd6ff362514304b": ("0xc1cba3fcea344f92d9239c08c0568f6f2f0ee452", "0xdd42975537540e46caca80b3cdc057570970241516711731f0df94f2d42ef091"),
+    "0xcb1dacd30638ae38f2b94ea64f066045b7d45f44": ("0xb6fe221fe9eef5aba221c348ba20a1bf5e73624c", "0x37dc035649e4461e14a6eefd5d11c9389d1dbba63c4f360d1cc77963b3dfc86f"),
+    "0x73902f619ceb9b31fd8efecf435cbdf89e369ba6": ("0x940181a94a35a4569e4529a3cdfb74e38fd98631", "0xcc392ecbe2745f64a36ba100a06fadd3e1e60a49094fea84eb3b9552453bb0ba"),
+    "0xb8051464c8c92209c92f3a4cd9c73746c4c3cfb3": ("0x04c0599ae5a44757c0af6f9ec3b93da8976c150a", "0x5710c4fb9c2f277a04d5453d5affb2faf396781625911714e4524f7285cf741a"),
+    "0xf877acafa28c19b96727966690b2f44d35ad5976": ("0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf", "0x4dc01f26d6d8e04afad1aa258e603dccdfeb07b45be266180f8af0ba0f475ed1"),
+    "0xb682c840b5f4fc58b20769e691a6fa1305a501a2": ("0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42", "0xdc992dbb73365caf92f1b299928b5a45c604d35be8dc27c28b1371f591ab13a4"),
+    "0xfc41b49d064ac646015b459c522820db9472f4b5": ("0xedfa23602d0ec14714057867a78d01e94176bea0", "0x4961f3fe677f0fac1b31cc3f9011e86e0c17ee96bcc0c8f9aae1c1550f5bb26a"),
+    "0xdc7810b47eaab250de623f0ee07764afa5f71ed1": ("0xa88594d404727625a9437c3f886c7643872296ae", "0xbe1d2490b3f01021eee5e51f0448ba4ba0e79b1094e185567f86db74fb5fb5bf"),
+    "0xb6419c6c2e60c4025d6d06ee4f913ce89425a357": ("0x820c137fa70c8691f0e44dc420a5e53c168921dc", "0x30aaa752c40753882d482a1ae321bfaa7068b1573799084e075628f76d7b3967"),
+    "0x9a858ebff1beb0d3495bb0e2897c1528ed84a218": ("0x236aa50979d5f3de3bd1eeb40e81137f22ab794b", "0x292bc3320d86d072613cb01da531a7650db8c422f24181411273924afa2cadce"),
+    "0x10ff57877b79e9bd949b3815220ec87b9fc5d2ee": ("0xecac9c5f704e954931349da37f60e39f515c11c1", "0xf47bbb486dd8ae24b7d4dc2354bfeb6b0e43c352cd0abd6b7a8750685b84cd0d"),
+    "0xde8df9d942d78ede3ca06e60712582f79cfffc64": ("0x0b3e328455c4059eeb9e3f84b5543f74e24e7e1b", "0x9afd24479938feb5ef681d90bc6b14c99b9b7fa9f64607fd521e428872acbcd4"),
+    "0x6308204872bdb7432df97b04b42443c714904f3e": ("0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842", "0xc766bd3d37632586273e28ffcfeabb0b4b2c75b1bd56be19a247abe99e2e8975"),
+    "0xb4fb8fed5b3aaa8434f0b19b1b623d977e07e86d": ("0xcb585250f852c6c6bf90434ab21a00f02833a4af", "0x9dca5203ba96c1c3a9b07eacc040becdc634a73f33fef96d61aba609c46ff448"),
+    "0x2f90bb22eb3979f5ffad31ea6c3f0792ca66da32": ("0x7300b37dfdfab110d83290a29dfb31b1740219fe", "0x249065fabb3d85055ea17b9d0e87e227b8966ff596e281750d1477671326d52d"),
+    "0xd64bcb70c613a6d1f4d7d57ba64bb4a0767a9682": ("0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf", "0x9621c8729c290ae6589e666bf2db92b179e501f1ba61ac5b30f2c83056cf31c1"),
+}
+PLAN_TTL = 900            # 先の試算を使ってよい秒数（送る係が最新の状態で必ず確かめ直すので、古くても損にはならない）
+PLAN_GAP = 2.0            # 先の試算を足す間隔
+PLAN_PAIRS = 2            # 1 回に試算する（借り手, 担保の市場）の数
+PLAN_ROUTES = 4
+PLAN_HAIR = 0.8           # 見込みの利益をこの割合に下げて minProfit の元にする（量が違うときのずれの分）
+PLAN_RETRY = 30           # 先の試算で出した組は、この秒数はふつうの試算に戻す（送る係が断ったときに同じ依頼を繰り返さない）
+PLAN, PLAN_USED, PLAN_N = {}, {}, {"t": 0.0, "fast": 0}
+
+
+def cash_over(m, amount):
+    tok, key = CASH_KEY[m]
+    val = "0x" + int(amount).to_bytes(32, "big").hex()
+    return {tok: {"stateDiff": {key: val}}, m: {"stateDiff": {"0x" + (20).to_bytes(32, "big").hex(): val}}}
+
+
+def plan_some(state, now):
+    """用意した借り手のうち、先の試算が無い・古い組を大きい順に少しずつ「その市場に現金がある」ことにして試算し、いちばん良い道を PLAN に覚える。"""
+    if now - PLAN_N["t"] < PLAN_GAP:
+        return 0
+    PLAN_N["t"] = now
+    todo = []
+    for b, e in state.get("ready", {}).items():
+        for m in e["colls"]:
+            old = PLAN.get((b, m))
+            if m in CASH_KEY and not e.get("opens") and (not old or now - old["t"] > PLAN_TTL * 2 // 3):
+                amt = ready_repay(state, e, m, e["colls"][m][0])
+                if usd(amt, e["price"]) >= BIG_CASH_USD / 2:
+                    todo.append((bool(old), -usd(amt, e["price"]), b, m, amt))
+    jobs = []
+    for _, _, b, m, amt in sorted(todo)[:PLAN_PAIRS]:
+        e = state["ready"][b]
+        rs = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
+        jobs += [(b, m, amt, [tuple(h) for h in r]) for r in rs[:PLAN_ROUTES]]
+
+    def one(x):
+        b, m, amt, route = x
+        e = state["ready"][b]
+        return live_now(liq_data(0, e["m_debt"], m, b, amt, route, 1), cash_over(m, e["colls"][m][0] * 2))
+    with ThreadPoolExecutor(3) as ex:
+        got = list(ex.map(one, jobs))
+    for (b, m, amt, route), g in zip(jobs, got):
+        if g is None:
+            continue
+        best = PLAN.get((b, m))
+        if not best or best["t"] != now or g > best["g"]:
+            PLAN[(b, m)] = {"t": now, "debt": state["ready"][b]["m_debt"], "rep": amt, "g": g, "route": route}
+    for k in [k for k in PLAN if now - PLAN[k]["t"] > PLAN_TTL]:
+        PLAN.pop(k, None)
+    return len(jobs)
+
+
+def planned(state, tries, t0):
+    """現金が入ったとき、いちばん大きい候補に使える先の試算があれば、ここでは試算せずにその形を返す（最新での確かめは送る係が必ず行う）。"""
+    v, m, b, amt, _ = tries[0]
+    e, pl = state["ready"][b], PLAN.get((b, m))
+    if not pl or pl["g"] <= 0 or pl["debt"] != e["m_debt"] or t0 - pl["t"] > PLAN_TTL or e.get("opens") or t0 - PLAN_USED.get((b, m), 0) < PLAN_RETRY:
+        return None
+    g = int(pl["g"] * min(1.0, amt / pl["rep"]) * PLAN_HAIR)
+    if usd(g, e["price"]) < BIG_CASH_USD * 0.02:
+        return None
+    PLAN_USED[(b, m)] = t0
+    PLAN_N["fast"] += 1
+    log = {"t": int(t0), "before_sec": round(time.time() - t0, 2), "sim_sec": 0.0, "tries": 0, "passed": 1, "unread": 0, "plan": True, "plan_age": round(t0 - pl["t"]),
+           "repay_usd": round(v, 2), "profit_usd": round(usd(g, e["price"]), 4)}
+    return log, (usd(g, e["price"]), g, (v, m, b, amt, pl["route"]), e["m_debt"])
+
+
 def big_find(state, t0):
     """現金が BIG_CASH_USD を超えた市場があれば、用意した借り手で本番の契約への試算を同時に行う（state は読むだけ）。
     → (記録, いちばん利益の大きい形)。現金が無ければ None"""
@@ -956,6 +1049,9 @@ def big_find(state, t0):
     if not tries:
         return None
     tries = sorted(tries, key=lambda x: -x[0])[:BIG_TRY]
+    fast = planned(state, tries, t0)
+    if fast:
+        return fast
     t1 = time.time()
     got = quick_best(lambda x: live_now(liq_data(0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1)), tries,
                      lambda g, x: usd(g, ready[x[2]]["price"]) >= x[0] * max(state["inc"] - 10 ** 18, 0) / 1e18 * 0.5)
@@ -977,8 +1073,8 @@ def big_take(state, res, t0, hit):
     if not best:
         return False
     p_usd, profit, (_, m, b, amt, route), m_debt = best
-    state["big_t"] = t0
-    res.setdefault("intents", []).append({"chain": CHAIN, "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
+    state["big_t"] = t0 - (BIG_AGAIN_SEC - 0.5 if log.get("plan") else 0)      # 先の試算の依頼が断られたら、すぐふつうの試算でやり直す
+    res.setdefault("intents", []).append({"chain": CHAIN, "ptoken": str(state["markets"].get(m_debt, "")).lower(), "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
                                           "data": "0x" + liq_data(0, m_debt, m, b, amt, route, max(1, int(profit * BIG_KEEP))).hex()})
     res["opportunities"] = res.get("opportunities", 0) + 1
     return True
@@ -1628,10 +1724,11 @@ def step(state: dict) -> dict:
     snap = {k: state.get(k) for k in ("markets", "routes", "inc", "cf")}
     snap["ready"], snap["big_dead"] = dict(state.get("ready", {})), dict(state.get("big_dead", {}))
     box = {"on": True, "n": 0, "ms": [], "gap": [], "last": 0, "logs": [], "err": None}
-    ex = ThreadPoolExecutor(3)
+    ex = ThreadPoolExecutor(4)
     eye = ex.submit(watch, snap, box, t0 + STEP_BUDGET_SEC + PIN_GRACE_SEC) if snap["markets"] and snap["ready"] and t0 - state.get("big_t", 0) >= BIG_AGAIN_SEC else None
     if eye:
         ex.submit(drill, lambda: drill_calls(snap))
+        ex.submit(_quiet, plan_some, snap, t0)
     try:
         old = LATE["job"]
         if old is not None and not old.done():      # 前の回の残りが終わるまで、重い処理は始めない（PIN を取り合わない）。見張りは動いている
@@ -1663,6 +1760,7 @@ def step(state: dict) -> dict:
         res["lat_ms"] = lat_report()
         res["hedged"] = dict(HEDGED)
         res["practice"] = _quiet(practice_input, snap)
+        res["plan"] = {"n": len(PLAN), "ok": sum(1 for x in list(PLAN.values()) if x["g"] > 0), "fast": PLAN_N["fast"]}
         res["big_log"] = state.get("big_log", [])[-6:]
         return res
     finally:
