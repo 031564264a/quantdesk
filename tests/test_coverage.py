@@ -137,3 +137,16 @@ def test_merge_chain_failed_read_keeps_old_result():
     assert sorted(m["status"] for m in r["liq_markets"]) == ["can", "can"]
     assert r["arb"]["can"] == 2 and r["arb"]["examined"] == 2
     assert E.merge_chain(old, {"state": "scan_error"})["liq_markets"] == old["liq_markets"]
+
+
+def test_empty_success_is_not_open():
+    """空の成功（何を呼んでも通る契約）を「清算できる」に数えない。"""
+    from liq_scan import classify_sim
+    for fam in ("aave", "comp2", "morpho"):
+        assert classify_sim(True, "0x", fam)[0] == "unclear"
+
+
+def test_whitelist_is_denied():
+    from liq_scan import classify_sim
+    assert classify_sim(False, "execution reverted: not liquidation whitelist", "morpho")[0] == "denied"
+    assert classify_sim(False, "execution reverted: position is healthy", "morpho")[0] == "open"

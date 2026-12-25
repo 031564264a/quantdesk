@@ -89,13 +89,15 @@ def classify_sim(ok, raw, family):
     if ok is None:
         return "unclear", "接続の失敗：" + str(raw)[:100]
     if ok is True:
-        return "open", "取り消されずに通った（権限の確認が無い）"
+        return "unclear", "取り消されずに返ったが、清算の中身を確かめられない（何を呼んでも成功を返す契約・空の返事がある）"
     r = revert_reason(raw)
     low = r.lower()
     if family == "aave" and r.strip() in AAVE_PAST_AUTH:
         return "open", f"対象の状態で取り消し（権限ではない）：{r.strip()} {AAVE_PAST_AUTH[r.strip()]}"
     if any(w in low for w in ("allowance", "transfer amount exceeds", "insufficient balance", "erc20:")):
         return "open", "トークンの受け渡しまで進んだ（権限の確認は無い。今も清算できる状態）：" + r[:60]
+    if "whitelist" in low:          # 「not liquidation whitelist」は下の健全性の語（not liquidat）にも当たるので、先に見る
+        return "denied", "権限で取り消し：" + r[:80]
     if r in HEALTHY.values() or any(w in low for w in ("health", "shortfall", "not liquidat", "healthy", "solvent")) \
             or low.strip() in ("45", "42") or "lpcm_health_factor" in low:
         return "open", "健全性の確認で取り消し：" + r[:80]

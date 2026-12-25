@@ -11,10 +11,10 @@ from common import OUT, load, now, save
 ST = ("can", "no_borrow", "paused", "infeasible", "unexplored")
 
 
-def evm_liq(en, lf):
+def evm_liq(en, lf, lb=None):
     """市場の id → 市場。列挙で判定がつかなかった物だけ、liq_families の判定で置き換える。"""
     ms = {m["id"].lower(): m for r in en.values() for m in r.get("liq_markets", [])}
-    for m in (lf.get("part1") or {}).get("markets", []):
+    for m in (lf.get("part1") or {}).get("markets", []) + (lb or {}).get("markets", []):
         k = m["id"].lower()
         if ms.get(k, {"status": "unexplored"})["status"] == "unexplored":
             ms[k] = m
@@ -50,7 +50,7 @@ def nonevm_arb():
 
 def main():
     en, lf = load("enum_scan.json", {}), load("liq_families.json", {})
-    ms, arb = evm_liq(en, lf), evm_arb(en, load("factory_scan.json", {}), load("evm_gaps.json", {}))
+    ms, arb = evm_liq(en, lf, load("liq_borrowers.json", {})), evm_arb(en, load("factory_scan.json", {}), load("evm_gaps.json", {}))
     names = {k: r.get("name") or k for k, r in en.items()}
     can = [m for m in ms.values() if m["status"] == "can"]
     lc, ac, fam = {m["chain"] for m in can}, {v[0] for v in arb.values()}, {}
@@ -80,7 +80,7 @@ def main():
     md = [f"# 可否の報告（{S['at']}）", "", "契約の読み取りと試算で確かめたものだけを「できる」に数える。どの数も「少なくとも」。利益が出るかは見ていない。", "",
           "## EVM", "", "| | できるチェーン | できる市場 |", "|---|---|---|", f"| 清算 | {L['chains_can']} | {L['can']} |",
           f"| アビトラ | {A['chains_can']} | {A['pairs_can']} 組 |", f"| 両方 | {S['evm']['both_chains']} | — |", "",
-          f"- 清算で見つけた市場 {L['found']}：できる {L['can']}／借入が無い {L['no_borrow']}／停止中 {L['paused']}／権限で止まる {L['infeasible']}／未調査 {L['unexplored']}。",
+          f"- 清算で見つけた市場 {L['found']}：できる {L['can']}／借入が無い {L['no_borrow']}／停止中 {L['paused']}／権限か値段の故障で止まる {L['infeasible']}／未調査 {L['unexplored']}。",
           "- 系統：" + "、".join(f"{k} {v}" for k, v in sorted(fam.items(), key=lambda kv: -kv[1])) + "。", f"- アビトラの未調査の候補（ログの列挙）：{A['unexamined_log']} 組。", "",
           "## 非 EVM のアビトラ", "", "| チェーン | 候補 | 調べた | できる | できない | 判定がつかない | 未調査 |", "|---|---|---|---|---|---|---|"]
     md += [f"| {r['chain']} | {r['candidates']} | {r['examined']} | {r['can']} | {r['cannot']} | {r['undetermined']} | {r['unexamined']} |" for r in ne]

@@ -1460,6 +1460,19 @@ def resolve(limit=None):
                      ensure_ascii=False, indent=1)[:5000])
 
 
+def rejudge_all():
+    """池を全部調べ終えたのに、前の回の理由のまま undetermined で残っている組を、今の池の結果で判定し直す（通信なし）。"""
+    d = load("sim_solana_more.json")
+    for r in d["pairs"]:
+        if r["status"] == "undetermined":
+            r["status"], r["reason"] = rejudge(r)
+    cnt = recount(d)
+    d.setdefault("round2", {})["after"] = cnt
+    d["at"] = now()
+    write_out(d)
+    print(json.dumps(cnt), flush=True)
+
+
 def extend(cap=30):
     """まだ undetermined の組に、1 回目で調べなかった池（残高の順で 4 つ目から）を足す。一覧を読み直す。足した池は resolve が調べる。"""
     d = load("sim_solana_more.json")
@@ -1588,6 +1601,8 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode == "resolve":
         resolve(int(sys.argv[2]) if len(sys.argv) > 2 else None)
+    elif mode == "rejudge":
+        rejudge_all()
     elif mode == "extend":
         extend()
     elif mode == "orca_far":
