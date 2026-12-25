@@ -1,0 +1,291 @@
+{
+ "id": "liveops-20261225-1103-flashl2-liqs-bsc",
+ "chain": "bsc",
+ "by": "live-ops",
+ "asked": "本番の liq_flash_l2 が見る全市場の 12-04〜12-06（UTC）の LiquidationCall を数え、うちの形で取れたかを比べる（10:50 は中継のつなぎ直しなどで全部失敗。出し直し）",
+ "answered_at": "2026-12-25 11:13:40 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6807dc923806fe8fd134338eabca509979a7e0cb",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x82ebf10",
+     "toBlock": "0x83045af"
+    }
+   ],
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x82ed298",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6807dc923806fe8fd134338eabca509979a7e0cb",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x83045b0",
+     "toBlock": "0x831cc4f"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137416296 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [
+    {
+     "removed": false,
+     "logIndex": "0x134",
+     "transactionIndex": "0x23",
+     "transactionHash": "0x13968e0271c1be152801e1d8e01e81cc5910d817731e66b5be0b073dc8726d9e",
+     "blockHash": "0xf059ab2162781e3b388d2873f1d9c758a4d59041fe226b1db9479ba4301d84b1",
+     "blockNumber": "0x830bc5f",
+     "address": "0x6807dc923806fe8fd134338eabca509979a7e0cb",
+     "data": "0x00000000000000000000000000000000000000000000000000000341c824b1fd00000000000000000000000000000000000000000000000000000001d585f5be0000000000000000000000007e252bdc2f3c63e0079e96c0a0e21926b0108dc60000000000000000000000000000000000000000000000000000000000000000",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x000000000000000000000000bb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
+      "0x0000000000000000000000008ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+      "0x0000000000000000000000002fcae3030fe351fca9d13bd45454d13ed04710b8"
+     ]
+    }
+   ],
+   "chunks": 8,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x830ce68",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6807dc923806fe8fd134338eabca509979a7e0cb",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x831cc50",
+     "toBlock": "0x83352ef"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137481296 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x831cc50",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6807dc923806fe8fd134338eabca509979a7e0cb",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x83352f0",
+     "toBlock": "0x834d98f"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137581296 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x83352f0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6807dc923806fe8fd134338eabca509979a7e0cb",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x834d990",
+     "toBlock": "0x836602f"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137716296 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [],
+   "chunks": 8,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x8356248",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6807dc923806fe8fd134338eabca509979a7e0cb",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x8366030",
+     "toBlock": "0x837807d"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137801296 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x836ae50",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x82ebf10",
+     "toBlock": "0x83045af"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137291296 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x82ee620",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x83045b0",
+     "toBlock": "0x831cc4f"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x83045b0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x831cc50",
+     "toBlock": "0x83352ef"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x831cc50",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x83352f0",
+     "toBlock": "0x834d98f"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137581296 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x83352f0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x834d990",
+     "toBlock": "0x836602f"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137691296 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x83500a0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x8366030",
+     "toBlock": "0x837807d"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137781296 is older than that; use an API key for older blocks"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x8366030",
+   "max_calls": 300
+  }
+ ]
+}

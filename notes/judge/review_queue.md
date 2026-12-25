@@ -38,6 +38,7 @@
 
 ## まだ読んでいないもの（古い順。次の回はここから 5 本）
 - **fb_redeem_reth_eth**（12-25 10:50、earner-pc。自分の契約 RethBurn）：清算以外。だれでも分配できる窓が 2027-02-24〜27 と 03-20〜23 に開く一度きりの機会。急がないが、窓の前に審査が要る（notes/fb/2026-12-25-1050-fb_redeem_reth_eth）
+- **fb_liq_aave3_sonic**（12-25 11:12、earner-pc。共有の実行契約）：審査済みの fb_liq_aave3_soneium との差は、設定と共通の部分の 2 行だけ。1 つ前のブロックの再現で +25.08 USDC（ガスの前・未実現）。取れる見込みの数字は notes/fb/2026-12-25-1112-fb_liq_aave3_sonic
 12-25 10:00 の後の未読：なし（live/ があって未審査の単位は、上の表に理由がある）。
 - fb_liq_aave3_metis は CASH に足しても送れない：Metis の口にも eth_simulateV1・debug_traceCall・eth_createAccessList が無い（依頼 tbc-1-20261225-0250-cash-metis）。通る口が入るまで載せない。
 - fb_liq_aavefork_superlend_etherlink は止めた（P220）。
