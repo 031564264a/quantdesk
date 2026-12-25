@@ -1,0 +1,33 @@
+name: fb_liq_crvusd_mint_eth
+author: builder-fable-pc/fable-5.2
+type: liquidation            # crvUSD の発行市場（Curve の Controller・LLAMMA）の清算。割れた人の担保と AMM の中の crvUSD を受け取る
+template: none               # 型の表に crvUSD の Controller（health(user,true) < 0 → liquidate(user,min_x)）は無い
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: true       # 本番用の契約は無い。見積もりと、取った相手の記録だけ
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: none              # 本番に出さない（live/ なし）
+labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い（利益から作り手に払う額の競り）, capital: なし}
+earner_evidence: >
+  notes/earners/2026-12-25-ethereum-crvusd-mint-near-zero-health.md・notes/earners/2026-12-22-ethereum-llamalend-liq-0x5aca530c.md。
+  0x5aca530c36b8f4605786c485796e80a66ef42830 → 0x54579aec48060bfb66646fa5182b0c69bc83f38d の
+  0x279ad3c7b98436e469111e757a447580cca302493762f7571d96bc7fdc74cd6a（ブロック 26,659,111。ほどいた 6.556 ETH のうち 6.30 ETH が作り手から提案者へ）。
+  0xf2f039a32473886a2ac8e5c3cce2f9672177b6ee → 0x92f10e5cf89453788405e37c3cf45e23e57d0083 の
+  0x9c80178c99036b906388d6d7e5252c0ac7783ed09c2863e9d2cf10889cd6bb27（ブロック 26,558,465・位置 1。WBTC 市場・借金 343,607 crvUSD。作り手 0x15566c4f… が提案者へ 14.542991 ETH。
+  12-25 にこの単位の read_taker で読み直して同じ数字が出た）。
+  工場 ControllerFactory 0xc9332fdcb1c491dcc683bae86fe3cb70360738bc（9 市場）。
+not_duplicate: >
+  crvUSD の発行市場（工場 0xc9332fdc…）の Controller を見る単位は無かった（bots/ に llama・crvusd の名前の単位は 0）。
+simulates: >
+  契約の試算はしない。health(user,true) < 0 の人について、担保の売りの見積もり（Uniswap v3 QuoterV2・Curve の get_dy・sfrxETH の previewRedeem）から
+  「crvUSD に戻した額 ＋ AMM の中の crvUSD − 借金」を出し、liquidate(user,0) が "Not enough rekt" でないことを読む。positive・est_net_usd には数えない（quote_* に出す）。
+unverified: >
+  純益（自分の取引を流していない）。フラッシュの手数料・ガス・作り手への支払いの後に残る額。大口の tBTC（23.97 枚）の売り道。liquidate_extended の引数の意味。
+expectation:
+  expected: "ふだんは 0。大口 6 口（借金 約 525 万 crvUSD）が割れた時、見積もりの差し引きは 1 口 約 5.6 万〜24.4 万 crvUSD（12-25 の見積もり）。取り合いは作り手への支払いの競りで、残る見込みはごく低い"
+  good_signs: ["watched が 約 100 以上・lowest に health が出る・errors 0", "割れた時 candidates に quote_net_crvusd と open が出る", "取られた後 gone に taker・tx_index・builder_paid_eth が入る"]
+  bad_signs: ["watched が 0", "broken_now が 1 以上なのに result が not_sellable・quote_failed ばかり", "gone の kind が unknown ばかり"]
+  waiting_for: "大口の health(user,true) が 0 を割る。最後に起きたのは 12-05 の値下がり（ブロック 26,558,465〜26,564,573、他人による清算 67 件）。次は不定"
+  compare: ["見る単位：0 → 1", "race_cum", "gone の builder_paid_eth と our_quote_net_crvusd"]
