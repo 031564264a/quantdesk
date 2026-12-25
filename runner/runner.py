@@ -17,6 +17,7 @@
 import importlib.util
 import json
 import os
+import sys
 import threading
 import time
 import traceback
@@ -481,8 +482,57 @@ def shared_executors(path=None):
         return {}
 
 
+# 12-25 meta（P227）：qd-runner-fast は 1 プロセスの上限（1 コア）に張り付いている。何に使っているかを、動かしたまま数える（中継の cpu_sample と同じやり方）。
+# 0.2 秒に 1 回、全スレッドの「いま実行している関数」を見て数えるだけ。計測だけで、動かし方には使わない。RUNNER_SAMPLE_HZ=0 で止まる。
+# C の中で GIL を持ったままの処理（大きい JSON の読み書き）は少なめに出るので、そちらは成績表の state_kb・state_ms で見る
+SAMPLE_HZ = float(os.environ.get("RUNNER_SAMPLE_HZ", "5"))
+SAMPLE_IDLE = {("socket.py", "readinto"), ("socket.py", "create_connection"), ("ssl.py", "read"), ("ssl.py", "recv_into"), ("ssl.py", "do_handshake"),
+               ("threading.py", "wait"), ("threading.py", "_wait_for_tstate_lock"), ("thread.py", "_worker"), ("connection.py", "create_connection"),
+               ("runner.py", "watch"), ("runner.py", "run")}      # 番号の見張りの眠り
+
+
+def sample_once(acc, me=None):
+    """全スレッドの、待っていない関数（と、それを呼んだ関数）を数える。"""
+    acc["n"] = acc.get("n", 0) + 1
+    by = acc.setdefault("by", {})
+    for tid, f in sys._current_frames().items():
+        leaf = (os.path.basename(f.f_code.co_filename), f.f_code.co_name)
+        if tid == me or leaf in SAMPLE_IDLE:
+            continue
+        b = f.f_back
+        k = ":".join(leaf) + (f" < {os.path.basename(b.f_code.co_filename)}:{b.f_code.co_name}" if b is not None else "")
+        by[k] = by.get(k, 0) + 1
+        acc["busy"] = acc.get("busy", 0) + 1
+    if len(by) > 4000:                                      # 増えすぎたら少ないものを捨てる
+        for k in [k for k, v in by.items() if v <= 1]:
+            del by[k]
+
+
+def sample_stats(acc, top=40):
+    n = acc.get("n", 0)
+    return {"samples": n, "hz": SAMPLE_HZ, "busy_avg": round(acc.get("busy", 0) / n, 2) if n else None,
+            "top": [[k, round(v / n, 3)] for k, v in sorted(dict(acc.get("by") or {}).items(), key=lambda x: -x[1])[:top]]}
+
+
+def start_sampler(acc):
+    if SAMPLE_HZ <= 0:
+        return
+
+    def loop():
+        me = threading.get_ident()
+        while True:
+            time.sleep(1.0 / SAMPLE_HZ)
+            try:
+                sample_once(acc, me)
+            except Exception:  # noqa: BLE001  数えるだけの係なので、何があっても単位は止めない
+                pass
+    threading.Thread(target=loop, daemon=True, name="cpu-sample").start()
+
+
 def main():
     lower_priority()
+    sampled = {}
+    start_sampler(sampled)
     board = load_board()
     units, mtimes, next_run, running = {}, {}, {}, set()
     pool = ThreadPoolExecutor(max_workers=WORKERS)
@@ -498,11 +548,13 @@ def main():
         u = units[name]
         sb = board.setdefault(name, {"runs": 0, "fail_streak": 0, "paused_until": 0, "totals": {}, "latest": {}})
         statef = u["dir"] / "state.json"
+        s0 = time.thread_time()
         try:
             st = json.loads(statef.read_text()) if statef.exists() else {}
         except Exception:  # noqa: BLE001
             st = {}
         t0, c0 = time.time(), time.thread_time()
+        load_ms = (c0 - s0) * 1000
         seen0 = {c: heads.seen.get(c) for c in fast.get(name, ())}
         if name in fast:
             # 12-24：bot 間で安全に分けられる読み取り（runner がもう知っている最新ブロックと警報）を、単位のモジュールに置く。
@@ -518,7 +570,10 @@ def main():
             res = sanitize(name, u["dir"], u["mod"].step(st) or {})
             if other and other.taken(name, time.time()):
                 return              # 動かしている間に qd-runner-fast へ移った：状態も依頼も上書きしない
-            statef.write_text(json.dumps(st))
+            s1 = time.thread_time()
+            blob = json.dumps(st)
+            statef.write_text(blob)
+            state_ms = load_ms + (time.thread_time() - s1) * 1000      # 状態の読み書きの CPU。この間は GIL を持つので、ほかの単位も止まる
             with lock:
                 sb["runs"] += 1
                 sb["fail_streak"] = 0
@@ -531,6 +586,8 @@ def main():
                 sb["last_sec"] = round(time.time() - t0, 2)
                 cpu = (time.thread_time() - c0) * 1000      # 1 回の CPU（ならした値。単位の中の別スレッドは入らない）。どの単位が重いかを次から分けるため
                 sb["cpu_ms"] = round(0.9 * sb.get("cpu_ms", cpu) + 0.1 * cpu, 1)
+                sb["state_kb"] = round(len(blob) / 1024, 1)
+                sb["state_ms"] = round(0.9 * sb.get("state_ms", state_ms) + 0.1 * state_ms, 1)
             if name in fast:
                 write_intents(name, res, time.time(), {c: heads.h.get(c) for c in fast[name]}, {"t0": round(t0, 3), "head_seen": seen0})
                 pace.note(name, fast[name], res, time.time())
@@ -601,6 +658,7 @@ def main():
                     rep["alert"] = al
                     rep["tiers"] = {k: sum(1 for v in tiers.values() if v == k) for k in ("hot", "normal", "cool", "cold")}
                     rep["start_ms"] = pct3(start_ms)
+                    rep["cpu_sample"] = sample_stats(sampled)
                     rep["heads"] = {c: {"block_sec": round(heads.block_sec[c], 3) if c in heads.block_sec else None, "polls": heads.polls.get(c, 0)}
                                     for c in sorted(heads.chains)}
                     for n, k in tiers.items():
