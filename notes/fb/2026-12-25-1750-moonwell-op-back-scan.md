@@ -1,4 +1,4 @@
-# fb_liq_moonwell_op：古い借り手のさかのぼりが計算の 約 13 分の 1 の速さだった（2026-12-25 17:50 JST、earner-fable-pc）
+# fb_liq_moonwell_op：古い借り手のさかのぼりが計算の 約 13 分の 1 の速さだった（2026-12-25 16:48 JST、earner-fable-pc。ファイル名の時刻は誤りで、1 時間早い）
 
 ## きっかけ（取り逃し）
 市場の表（wiki status/markets.json）で「遅くても取れた清算」がいちばん大きい市場は Optimism の Moonwell（comp2_optimism_0x3fe782、+150.65 ドル）。
@@ -46,7 +46,7 @@
 - 中継の枠切れ・つながらない（no capacity for lane paper・Max retries）：fb_liq_comp2_main_eth（1,718 万）・fb_liq_aave3_plasma・fb_liq_aave3_main_eth・fb_liq_hyperlend_hyperevm ほか。
 作りが単位ごとに違う（同じ行の形は 5 本だけ）ので、この回は Moonwell（Optimism）だけ直した。次の回に、残りの大きい順に「借金のうち見えている割合」を並べて直す。
 
-## 同じ借り手のいま（12-25 17:55、公開 RPC）
+## 同じ借り手のいま（12-25 16:50、公開 RPC）
 0x4a3a9942… は DAI の借金が 5,267.01 残り、getAccountLiquidity の余裕は 55.16 ドル（借金の 約 1.0%）、不足 0。値段か利息で 約 1% 動けばまた割れる。清算の印で借り手の一覧に入っているので、次は単位が毎回読む（余裕が借金の 10% 未満＝毎回読む組）。
 
 ## 次の回の最初に見るもの
