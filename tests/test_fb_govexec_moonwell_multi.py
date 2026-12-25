@@ -105,7 +105,8 @@ def test_steps(u):
          "buy": [(A(0x50), c["usdc"], A(0xD))], "sell": [(A(0x51), A(0xC), u.WETH), (A(0x52), u.WETH, c["usdc"])]}
     steps, profit, low, sweep = decode(u.RUN_TYPES, u.run_data("base", VAA, [q], 9, A(0xE1))[4:])
     assert profit == c["usdc"] and low == 9 and set(sweep) == {A(0xD), A(0xC), A(0x1C)} and len(steps) == 2
-    assert steps[0] == (c["governor"], u.ZERO, u.ZERO, 0, u.cd("executeProposal(bytes)", VAA))
+    assert steps[0][:4] == (u.MULTICALL3, u.ZERO, u.ZERO, 0) and steps[0][4][:4] == u.S_TRY
+    assert decode(["bool", "(address,bytes)[]"], steps[0][4][4:]) == (False, ((c["governor"], u.cd("executeProposal(bytes)", VAA)),))      # 先に実行されていても続ける
     assert steps[1][0] == steps[1][1] == c["morpho"]
     token, amt, raw = decode(["address", "uint256", "bytes"], steps[1][4][4:])
     back, inner = decode(["address", u.STEP_T], raw)
@@ -322,6 +323,25 @@ def test_someone_else_executes_first(env):
     r = u.step(env["st"])
     b = r["chains"]["base"]
     assert b["pending"] == [] and b["done"][0]["race"] == "lost_race" and r["fail_kind"].get("race_lost") == 1 and "intents" not in r, r
+
+
+@need_evm
+def test_second_place_still_liquidates(env):
+    """依頼を出した後、同じブロックで先に実行だけされた → 同じ依頼が通り、清算の分が届く。清算まで済まされていたら全部取り消し。"""
+    u = env["u"]
+    u.step(env["st"])
+    env["open"]()
+    r = u.step(env["st"])
+    data, usdc = r["intents"][0]["data"], env["c"]["usdc"]
+    env["t"](env["c"]["governor"], "executeProposal(bytes)", VAA)
+    snap, before = _rpc(env["url"], "evm_snapshot", []), env["bal"](usdc, env["me"])
+    env["tx"]({"to": env["ex"], "data": data})
+    assert env["bal"](usdc, env["me"]) - before > 38 * 10 ** 6
+    clean(env)
+    _rpc(env["url"], "evm_revert", [snap])
+    env["t"](M_USDC, "set(address,uint256,uint256)", U1, 0, 1)            # 相手が U1 をもう清算した
+    env["tx"]({"to": env["ex"], "data": data}, ok=False)
+    clean(env)
 
 
 @need_evm

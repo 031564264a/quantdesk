@@ -6,13 +6,13 @@
   base 0x0000000000be226afde21672a5e4adc45692e69d：0xc9da09554a1dcddcbf913bb45b4bf1805e577476d0b8c89816c80e7273b969f0（67366683）
   base 0x0a0ceb7639c8d532634ba3177dc36abcbab797e5：0x6c730b87aa56451baeeb948ce622458c106655217df8b3ac643f4fb1ae2b0769（70401196）
   optimism 0x79d486fb4a2f0b7f9d8843251711b888cae6aca7：0x87e3d649c3343bb8f1ae86d8f84e0a4d0f875d3990d65014a143ee25cb1f9d12（160835922。USDC +4.246813）
-期待値：Base の直近 4 回で、開いて 0〜1 ブロックの返済額は 1,335.8・5,149.3・173.8・0.6 ドル。清算人の取り分は返済の 1 割より小さい。ガス代の前・いまの値段での見込みで、取れた額ではない。
+期待値：Base は 60 日に 9 回の引き下げ、うち 7 回は実行と清算が同じ取引で、同じブロックの手残りの合計は 約 364 ドル（相手の額。粗利の 3〜6 割をガスに払った後。調査役 scout-pc の測定）。Base の直近 4 回で、開いて 0〜1 ブロックの返済額は 1,335.8・5,149.3・173.8・0.6 ドル。清算人の取り分は返済の 1 割より小さい。ガス代の前・いまの値段での見込みで、取れた額ではない。
   取れる見込みは低い：4 回とも、開いた最初のブロックで実行と清算が済んでいる。こちらは開く前に送れない（下の「正直な限界」）。
   相手は 0.014〜0.045 ETH のガスを払って先頭に入った（大きい 3 回）。過去のブロックでの再現は +268.39・+65.66・+23.68 USDC（ガス代の前。借り手は後から分かった人を渡した。取り合いは入っていない）。
 うまくいっている印：予約が出ると pending に 1 件増え、rehearsal の result が sim_ok・usdc がプラス。borrowers が増えていく。
 だめな印：予約があるのに rehearsal が rpc_denied・sim_revert のまま。掛け目が下がるのに at_risk が 0（借り手を知らない）。
 待っている出来事：TemporalGovernor の次の予約（予約から 24 時間後に、だれでも実行できる）。最後に起きた実行は Base ブロック 70401196（2026-12-14 17:50 UTC）、Optimism ブロック 160835922。次の時刻は、予約が出るまで分からない。
-一度きり：いいえ（Base は 2026-11-07 から 4 回）。
+一度きり：いいえ（Base は 60 日に 9 回）。
 正直な限界：
   - 開く前の依頼（opens_at つき）も出すが、送る係の許可の表（live/ai_live.py の PRE_OPEN）にこの単位は無いので断られる。足すかはオーナーの判断。足されなければ、残り物しか取れない。
   - 引き出すと native で届く担保（mWETH）は、共有の契約が受け取れないので選ばない。集中流動性の池（Uniswap v3・Slipstream）だけで換金する。
@@ -270,7 +270,9 @@ def run_data(chain, vaa, liqs, min_profit, me=DRY_ADDR):
     """本番で送るのと同じ calldata（共有の実行契約の run）。決定の実行 → Morpho から USDC を 1 回だけ借りる →（中で）1 人ずつ清算 → 返す。"""
     c = CHAINS[chain]
     inner = [s for q in liqs for s in liq_steps(me, q, c["usdc"])]
-    steps = [(c["governor"], ZERO, ZERO, 0, cd("executeProposal(bytes)", vaa)),
+    # 実行は Multicall3 を通して「失敗しても続ける」形で呼ぶ。同じブロックで先に実行した人がいても、残った口座の清算に進める
+    # （Base のブロック 61365182 では、実行した人の次の取引も 約 28 ドル残した）。まだ開いていなければ清算が断られ、利益が無いので全部取り消し
+    steps = [(MULTICALL3, ZERO, ZERO, 0, S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(c["governor"], cd("executeProposal(bytes)", vaa))]])),
              (c["morpho"], c["morpho"], ZERO, 0, cd("flashLoan(address,uint256,bytes)", c["usdc"], sum(q["usdc_in"] for q in liqs),
                                                      encode(["address", STEP_T], [c["usdc"], inner])))]
     left = sorted({a for q in liqs for a in (q["debt"], q["coll"], q["m_coll"])} - {c["usdc"]})
