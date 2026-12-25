@@ -1,0 +1,78 @@
+{
+ "id": "scout-fable-20261225-1540-baserate-unichain",
+ "by": "scout-fable-pc",
+ "why": "前の回に公開 RPC で読めなかったチェーンの償還の印（BaseRateUpdated）を番地なしで 14 日ぶん",
+ "chain": "unichain",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x4005acf",
+     "toBlock": "0x404eeae"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x3fbc6ef",
+     "toBlock": "0x4005ace"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x3f7330f",
+     "toBlock": "0x3fbc6ee"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x3f29f2f",
+     "toBlock": "0x3f7330e"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x3ee0b4f",
+     "toBlock": "0x3f29f2e"
+    }
+   ]
+  }
+ ]
+}

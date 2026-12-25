@@ -1,0 +1,50 @@
+{
+ "id": "scout-fable-20261225-1540-baserate-avalanche",
+ "by": "scout-fable-pc",
+ "why": "前の回に公開 RPC で読めなかったチェーンの償還の印（BaseRateUpdated）を番地なしで 14 日ぶん",
+ "chain": "avalanche",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x62ee5a4",
+     "toBlock": "0x6337983"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x62a51c4",
+     "toBlock": "0x62ee5a3"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x625bde4",
+     "toBlock": "0x62a51c3"
+    }
+   ]
+  }
+ ]
+}

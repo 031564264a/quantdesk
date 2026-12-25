@@ -1,0 +1,50 @@
+{
+ "id": "scout-fable-20261225-1540-baserate-polygon",
+ "by": "scout-fable-pc",
+ "why": "前の回に公開 RPC で読めなかったチェーンの償還の印（BaseRateUpdated）を番地なしで 14 日ぶん",
+ "chain": "polygon",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x5ebf446",
+     "toBlock": "0x5f08825"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x5e76066",
+     "toBlock": "0x5ebf445"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x5e2cc86",
+     "toBlock": "0x5e76065"
+    }
+   ]
+  }
+ ]
+}
