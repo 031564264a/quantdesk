@@ -4,6 +4,7 @@
 印の名前だけで「どのチェーンのどの契約で、何回、だれの取引で」出たかを一度に出す。
 使い方（clone の根で）:
   PYTHONUTF8=1 python tools/scout_batch_topicsweep.py ethereum,base --sig "ReserveAuction(uint256,uint256,uint256)" [--sig ...] [--step 5000] [--n 12] [--json 出力先]
+広い範囲は --request <prefix> --head <先頭> --span <ブロック数> で requests/rpc に依頼を書く（チェーンは 1 つ）。
 読むだけ。tools/rpc_quick.py（公開 RPC・1 回 60 呼び出しまで）を通す。読めなかった区間・確かめられない空の数も出す。
 """
 import argparse
@@ -51,9 +52,19 @@ def main():
     ap.add_argument("--step", type=int, default=5000)
     ap.add_argument("--n", type=int, default=12)
     ap.add_argument("--json", default="")
+    ap.add_argument("--request", default="", help="公開 RPC で読まず、requests/rpc/<prefix>-<chain>.json に依頼を書く（--head と --span が要る）")
+    ap.add_argument("--head", type=int, default=0)
+    ap.add_argument("--span", type=int, default=0, help="先頭から後ろへ読むブロック数（依頼のとき。30 万ブロックずつに分ける）")
     a = ap.parse_args()
     names = {topic(s): s for s in a.sig}
     out = {}
+    if a.request:
+        ch = a.chains
+        n = -(-a.span // 300000)
+        calls = build_calls(a.head, 300000, n, names)
+        Path(f"requests/rpc/{a.request}-{ch}.json").write_text(json.dumps({"id": f"{a.request}-{ch}", "by": "scout", "why": "印を番地なしで読む：" + " / ".join(a.sig), "chain": ch, "calls": calls}, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"{ch}: 依頼 {n} 区間（{a.head - n * 300000 + 1}〜{a.head}）")
+        return
     for ch in a.chains.split(","):
         try:
             head = int(quick(ch, ["--call", "eth_blockNumber", "[]"])[0]["result"], 16)
