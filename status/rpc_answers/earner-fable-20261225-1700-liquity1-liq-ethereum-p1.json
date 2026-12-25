@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "earner-fable-pc",
  "asked": "1545 の依頼は 26 区間を 1 本にして予算切れ（300 呼び出し）になったので 3 本に分けた。Liquity v1 本家（TroveManager 0xa39739ef…）の Liquidation の印。fb_keeper_lusd_eth の期待値の確かめ",
- "answered_at": "2026-12-25 19:02:48 JST",
+ "answered_at": "2026-12-25 19:39:31 JST",
  "lane": "research",
  "calls": [
   {
@@ -65,11 +65,14 @@
      "toBlock": "0x174665f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 12,
+   "chunks": 20,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x173ca20",
+   "failed_from_block": "0x17452d8",
    "max_calls": 300
   },
   {
@@ -84,9 +87,12 @@
      "toBlock": "0x175ecff"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 16,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1758b58",
    "max_calls": 300
@@ -125,11 +131,14 @@
      "toBlock": "0x178fa3f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 12,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x177fc58",
+   "failed_from_block": "0x1784a78",
    "max_calls": 300
   },
   {
@@ -167,13 +176,13 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
    },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x17aa7f0",
+   "failed_from_block": "0x17acf00",
    "max_calls": 300
   },
   {
@@ -192,7 +201,5 @@
    "chunks": 20,
    "chunk_blocks": 5000
   }
- ],
- "incomplete": 3,
- "busy": 1
+ ]
 }
