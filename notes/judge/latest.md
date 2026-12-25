@@ -1,67 +1,61 @@
-# 判定 2026-12-25 15:00 JST（Opus・paper 判定役、PC）
+# 判定 2026-12-25 16:10 JST（Opus・paper 判定役、PC）
 
-成績は wiki 14:43 版、差は 10:41 版から（約 4 時間）。止めていない 199 単位を見た。research: 1 の単位は判定しない。
+成績は wiki 15:43 版、差は 14:43 版から（1 時間）。止めていない 190 単位を見た。research: 1 の単位は判定しない。
 
-**載せた 6・直した 2・止めた 0・残りは wait。** 新しい試算のプラス（positive_verified）は 1 件だけ（fb_liq_moonwell_split_base）。送信も同じ単位の 1 本で、着地して +0.0135 ドル。
+**載せた 1（fb_keeper_thusd_eth）・直した 0・止めた 0・残りは wait。** この 1 時間、新しい試算のプラス（positive_verified）も送信も 0 件。
 
-## 載せた（全部、共有の実行契約の単位。サーバーの試算のプラスはまだ 0）
-| 単位 | 追加で置く費用 | 弱いところ |
+## 前の回の直しは効いた（借り手の枠があふれると、借金のある人から捨てていた）
+| 単位 | 見えている借金：直す前（14:42） | 直した後（15:43） |
 |---|---|---|
-| fb_liq_silo2_arb | 0（Arbitrum の共有の契約を使う） | 12-29 19:30 ごろの 1 件は 約 2.4 ドル。直近 155 回で 123 エラー（中継の混雑） |
-| fb_liq_venus_eth | 0（Ethereum の共有の契約を使う） | 過去 6 件のうち 5 件は基本料が上限 5 gwei を超える |
-| fb_liq_revert_eth | 0（同） | 急な値動きの日だけ。最後は 12-05 |
-| fb_liq_fluid_eth | 0（同） | 静かな日の 1 件は割れたのと同じブロックで取られていて、勝てない形 |
-| fb_liq_aave3_sonic | 0（審査済みの silo2_sonic と同じ契約） | Sonic の残高 0 で入金待ち。小口だけ |
-| fb_liq_aave3_gnosis | 約 0.0014 ドル（ガス価格 1 gwei と仮に置いた） | 残高 0 で入金待ち。見た 3 件とも同じブロックで取られていて、ほぼ負ける見込み |
+| fb_liq_hypurrfi_hyperevm | 534,854 ドル | 1,618,573 ドル（枠があふれる前の 09:54 は 1,033,981 ドル） |
+| fb_liq_aavefork_sake_soneium | 60,627 ドル | 67,463 ドル |
 
-勝率はどれも未測定。確かめた内容は live/ai_reviewed.json。
-あわせて fb_liq_revert_eth を非公開の口（PRIVATE）に足した：10 秒おきに出し直し、回数の上限が無いので、公開の口だと空振りのガス代が重なる。
+前の回の仮説どおり。値段の動きの分は分けていないが、hypurrfi の 3 倍は値動きでは説明できない。sake はさかのぼりの途中。
 
-## 直した：借り手の枠があふれると、昔に借りて借金が残っている人から捨てていた
-- 仮説：枠（12,000 人）を「ログの新しい順」に切るので、借金 0 の新しい人が残り、本当の借り手が落ちる。
-- 測定（サーバーの成績表）：fb_liq_hypurrfi_hyperevm の見えている借金は 09:54 の 1,033,981 ドル（5,034 人）→ 枠があふれた後 11:20 の 534,850 ドル（12,000 人）→ 14:42 も 534,854 ドル。
-- 直し：借金のある人 → まだ読んでいない人 → 小口 → 借金 0 の人、の順に残す。さかのぼりを、あふれる前の位置へ 1 回だけ戻す。
-- 当てた単位：fb_liq_hypurrfi_hyperevm と fb_liq_aavefork_sake_soneium（あふれた後 60,603 → 60,627 ドルで、目に見える減りは無い。同じ作りなので先に直した）。
-- **後の数字は未確認。** hypurrfi は 100 万ドル台に戻るかを見る。戻らなければ仮説の外れ。
-- 手順を作る run_data・呼ぶ先・minProfit は変えていない。審査の版は上げた。
-
-この直しは、途中で止まった前の回の作業の残りを仕上げたもの。aave3_scroll・aave3_main_eth の分は、12:37 に稼ぎ手が別の形で直していたので捨てた。同じ切り方の単位はほかに約 40 あるが、いま枠に当たっているのは上の 2 つだけ。
-
-## 決まりどおりに見たもの
-- **fb_liq_moonwell_split_base は止めない**：前の回までの合計 −0.0034 ドルに、11:27 の送信（受け取り 0.0280 − ガス 0.0145）が入って 約 +0.0101 ドル（デプロイ代は入れていない）。12-27 の期限は外す。
-- Polygon の時刻合わせの送信は、オーナーの決定で 11:34 に止まっている。
-
-## 審査して、まだ載せない（理由は review_queue.md）
-- fb_liq_impermax_tokdebt_op（新しく読んだ。契約は問題なし）：清算の回数と勝率の数字が無く、いちばん近い建玉（EXTRA、12-31 ごろ）は借りる先が無くて扱えない。
-- fb_liq_comp2_main_eth：依頼の答えが来た。取れたはずの 3 件の基本料は 59.8・66.4・257.5 gwei で、上限 5 gwei では送れない。
-- ほかの未審査は契約が前と同じなので、前の理由のまま飛ばした。
-
-## エラーが多いもの（この 4 時間）
-| 単位 | エラー / 回数 | 中身 |
+## 審査した 5 単位
+| 単位 | 結果 | 理由 |
 |---|---|---|
-| fb_liq_venus_arb | 168 / 160 | 中継の「no capacity for lane paper」 |
-| fb_liq_silo2_arb | 123 / 155 | 同 |
-| fb_morpho_hold_arb | 131 / 156 | 同 |
-| fb_keeper_ripcord | 138 / 191 | 同（Arbitrum） |
-| fb_liq_aave3_monad | 214 / 222 | 提供元が古いログを持たない。さかのぼりは 4 時間で 13 万ブロック（残り 約 2,760 万）で、終わらない |
-| fb_liq_aave3_celo | 117 / 211 | 古いログの内部エラー。さかのぼりは進んでいる |
+| fb_keeper_thusd_eth | 載せた | Ethereum の共有の契約に手順を渡すだけで、追加の費用 0。公開の口に出さないよう PRIVATE に足した。機会は BTC が 約 53% 下がった日だけで、見込みは低い |
+| fb_liq_aave3_ink | 載っている | 15:45 の別の回が先に載せ、Ink に共有の契約 0x9009cbd02d11437dc0c61e2bf905859781f2d981 が置かれた。こちらの読みでも問題なし。勝率は未測定で、割れてから 約 1 秒で取られ始める市場 |
+| fb_keeper_musd_mezo | まだ | 契約は問題なし。Mezo の BTC の数え方が決まっておらず、ガス代の残高も無いので送れない。提案を書いた |
+| fb_redeem_musd_mezo | まだ | 契約は問題なし。この先に取れるのは合計で最大 約 30 ドル |
+| fb_keeper_lusd_eth | まだ | 契約は問題なし。ETH が 34% 下がるまで機会が無く、採算を出せない |
 
-上の 4 つは単位の誤りではなく、Arbitrum の中継の混雑（P228 と同じ所）。errors が半分を超えるが、直す先が中継なので止めない。
+ほかの未審査は、契約も unit.py も前と同じなので、前の理由のまま飛ばした。
+
+## Midnight（12-26 00:00）の直前の変更を読んだ
+14:58〜15:25 に稼ぎ手が fb_liq_midnight_base の unit.py を変えた。差分を全部読み、テスト 98 件を動かして成功。
+- 予備の借り手を最大 20 人足す変更は、契約の動きと合う：もう取られた人は飛ばし、借りた額を使い切った後の人は何もしない。
+- 契約と minProfit の決め方は変わっていない（審査の版のまま）。
+- 見張りの間を 0.25 秒にした効果は、本物の中継では未測定。
+
+fb_liq_midnight_eth・fb_liq_midnight_bid_eth の差分も全部読んだ。変更は予備の借り手（最大 8 人）だけで、minProfit の決め方は同じ。
+
+## 前の回に載せた 6 単位の状態
+gnosis は共有の契約 0xff3739799a0f385b6a7297307883eaaa3aecc1e7 につながった（成績表の executor）。sonic は入金待ち。silo2_arb・venus_eth・revert_eth・fluid_eth は status/ai_live.json に止まった理由が出ていない。共有の契約は Arbitrum（0x237dc55f…）にも Ethereum（0x58fe1efb…）にも置かれているので、つながった見込み（4 単位そのものの記録では未確認）。
+
+## エラーが多いもの（この 1 時間、半分以上）
+どれも中継の混雑か、提供元が古いログを持たないこと。単位の誤りではないので止めない。
+- 中継の時間切れ・空き無し：fb_liq_venus_arb（36 / 35 回）、fb_morpho_hold_arb（32 / 35）、fb_keeper_ripcord（55 / 43）、fb_liq_aave2_eth（24 / 43）、fb_liq_aave3_main_eth（25 / 38）、fb_liq_aave3_spark_eth（27 / 38）、fb_liq_comp2_main_eth（18 / 29）、fb_liq_morpho_eth（38 / 35）。
+- 古いログが無い：fb_liq_aave3_monad（50 / 50）。
+- 前の回は Arbitrum が中心だったが、今回は Ethereum の単位が 5 つ入った。
+- cx_base_eurc_pool_liquidators（3 / 5）は中身が出ていない。回数が少ないので次の回に見る。
 
 ## wait（待っている出来事）
-12-26 00:00：Midnight。12-28 09:00：fb_keeper_curve_fees_eth。12-28 の未明：fb_liq_impermax_base。12-29 02:27 ごろ：Aave V4 の 1 件。12-29 19:30 ごろ：fb_liq_silo2_arb。12-31 09:00：vlCVX。2027-01-02〜03：fb_liq_hypurrfi_hyperevm（4,172 ドル、健全度 1.00046）。2027-01-14：fb_keeper_cooler_eth。2027-02-24 04:10：fb_redeem_reth_eth。ほかの清算と Liquity 型は値下がり。
+12-26 00:00：Midnight。12-28 09:00：fb_keeper_curve_fees_eth。12-28 の未明：fb_liq_impermax_base。12-29 02:27 ごろ：Aave V4 の 1 件。12-29 19:30 ごろ：fb_liq_silo2_arb。12-31 09:00：vlCVX。2027-01-02〜03：fb_liq_hypurrfi_hyperevm（4,172 ドル、健全度 1.00045）。2027-01-14：fb_keeper_cooler_eth。2027-02-24 04:10：fb_redeem_reth_eth。BTC が 約 47,180 ドルを割る：fb_keeper_musd_mezo。ほかの清算と Liquity 型は値下がり。
 
-## オーナーに決めてほしいこと（新しいものは無い）
+## オーナーに決めてほしいこと（5 だけ新しい）
 1. **12-26 00:00 まで**：送る番地の Ethereum に 約 0.01 ETH を足すか（Midnight）。
 2. vlCVX（12-30 の夜まで）：notes/proposals/2026-12-24-vlcvx-lean-tip.md
-3. fb_liq_impermax_base を割れる時刻に合わせて送ってよいか：notes/proposals/2026-12-24-impermax-timed.md
-4. Katana のお金の数え方：notes/proposals/2026-12-25-katana-cash.md（symbol と桁は確かめた）
-5. rETH の窓に時刻を合わせて送るか（2027-02-17 まで）：notes/proposals/2026-12-25-reth-window-timed.md
+3. Katana のお金の数え方：notes/proposals/2026-12-25-katana-cash.md
+4. rETH の窓に時刻を合わせて送るか（2027-02-17 まで）：notes/proposals/2026-12-25-reth-window-timed.md
+5. Mezo を送る係に足し、ガス代の BTC を入れるか（1 回きり 約 192 ドル）：notes/proposals/2026-12-25-mezo-cash.md
 
 ## 次の回の最初に見るもの
-1. hypurrfi の debt_total_usd が戻ったか。
-2. status/ai_live.json：載せた 6 単位の状態（つながったか、入金待ちか）。
-3. 1A に一番近い候補は fb_liq_impermax_base（足りないのは速さ）のまま。
+1. Midnight の結果（受領書と race_cum）。
+2. fb_liq_impermax_base の時刻合わせの送信（live/early.py、15:50 に main へ。12-25 15:09 のオーナー許可と記録されている）が、12-28 の未明に動くか。この回では中身を読んでいない。
+3. Ethereum の paper の列の混雑が続くか。
+4. 1A に一番近い候補は fb_liq_impermax_base（足りないのは速さ）のまま。
 
 ## テスト
-Linux が要る 3 ファイルを除く 406 ファイルを 6 組に分けて並列に回した：5,417 件が成功、失敗 1。失敗は「未審査の例」に fb_liq_revert_eth を使っていたテストで、例を替えた。
+Linux が要る 3 ファイルを除く 417 ファイルを 12 組に分けて並列に回した：5,564 件が成功、飛ばした 2、失敗 0。
