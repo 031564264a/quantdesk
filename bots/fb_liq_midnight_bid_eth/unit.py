@@ -597,6 +597,8 @@ def gas_usd(best, eth_usd, gas_price):
     try:
         over = {**dry_override(), DRY_OWNER: {"balance": hex(10 ** 24)}}
         gas, src = int(rpc("eth_estimateGas", [tx, "latest", over]), 16), "estimate"
+        if gas < 21_000:                  # 12-26 判定役：提供元が 0 を返すことがあった（00:26、ガス代 0 で偽のプラス +0.02 ドル）。取引の最低より小さい答えは使わない
+            raise ValueError("estimate_too_small")
     except Exception:  # noqa: BLE001
         gas, src = GAS_FIRST + GAS_NEXT * (best.get("n", len(best["users"])) - 1) + GAS_BID, "fallback"
     return gas * gas_price / 1e18 * eth_usd, gas, src

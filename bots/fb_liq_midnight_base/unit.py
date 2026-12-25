@@ -482,6 +482,8 @@ def gas_usd(best, eth_usd, gas_price):
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + liq_data(best["mid"], best["index"], best["users"], best["borrow"], best["route"]).hex()}
     try:
         gas, src = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16), "estimate"
+        if gas < 21_000:                  # 12-26 判定役：提供元が 0 を返すことがあった（00:26、ガス代 0 で偽のプラス +0.02 ドル）。取引の最低より小さい答えは使わない
+            raise ValueError("estimate_too_small")
     except Exception:  # noqa: BLE001
         gas, src = GAS_FALLBACK * best.get("n", len(best["users"])), "fallback"
     return gas * gas_price / 1e18 * eth_usd + L1_FEE_USD, gas, src
