@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-25 16:16:59 JST",
+ "answered_at": "2026-12-25 17:01:55 JST",
  "lane": "research",
  "calls": [
   {
@@ -16272,14 +16272,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": 4444,
+    "message": "pruned history unavailable: requested 49692000, earliest available 61500000"
    },
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2f63d60",
-   "max_calls": 30
+   "ms": 5958.7
   },
   {
    "method": "eth_getLogs",
@@ -16732,7 +16728,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 6042.9
   },
   {
    "method": "eth_getLogs",
@@ -16862,10 +16862,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
    },
-   "ms": 40190.4
+   "ms": 6035.9
   },
   {
    "method": "eth_getLogs",
@@ -16896,7 +16896,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2f8c1e8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -16953,7 +16958,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -16968,15 +16973,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2f91008",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -17503,12 +17500,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2fb9490",
-   "max_calls": 30
+   "result": [],
+   "ms": 8919.5
   },
   {
    "method": "eth_getLogs",
@@ -17555,12 +17548,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2fbcf28",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -17860,7 +17848,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 10061.5
   },
   {
    "method": "eth_getLogs",
@@ -18074,12 +18063,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2fdcaf8",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -18094,11 +18078,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 40906.3
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -18128,7 +18108,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2fe0590",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -18196,7 +18181,43 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0xadedd8ab6de832766fedf0fac4992e5c4d3ea18a",
+     "topics": [
+      "0x968f3d07613cff19e0b1a7b034a330cfc3c90e73c1112e14495b79f436a4a074",
+      "0x9593c3a6dba45b6106af8dc8b45ba8c505d90d3d68a3d33f7c278dd921b637da",
+      "0x000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "0x0000000000000000000000005149c51185b154e1ce1444acb4da84055f5f6b13"
+     ],
+     "data": "0x0000000000000000000000005149c51185b154e1ce1444acb4da84055f5f6b13000000000000000000000000000000000000000000000000000000000000c350",
+     "blockHash": "0x3607bb7c3c47afa1abea3069f5836a81bf42f3453718fd5b51a1b98664bb841e",
+     "blockNumber": "0x2fe5db4",
+     "blockTimestamp": "0x6a87184b",
+     "transactionHash": "0x90ef505b05293bff2080c4d16898f213a9248ac9f5865b011d21f32c70732316",
+     "transactionIndex": "0x9a",
+     "logIndex": "0x1d1",
+     "removed": false
+    },
+    {
+     "address": "0xadedd8ab6de832766fedf0fac4992e5c4d3ea18a",
+     "topics": [
+      "0x968f3d07613cff19e0b1a7b034a330cfc3c90e73c1112e14495b79f436a4a074",
+      "0x9593c3a6dba45b6106af8dc8b45ba8c505d90d3d68a3d33f7c278dd921b637da",
+      "0x000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "0x0000000000000000000000007575e4f77ff4f650dda9c89f5573bcc9c145d13f"
+     ],
+     "data": "0x000000000000000000000000091183d729be9f808c212b475e387a12e67850a70000000000000000000000000000000000000000000000000000000000007530",
+     "blockHash": "0x006d802da3ef74632b5a4d6be1bdcc000a177ec70c152dbbd3d924a46d3dbad7",
+     "blockNumber": "0x2fe5efa",
+     "blockTimestamp": "0x6a871ad7",
+     "transactionHash": "0x2f3e5225781f42bf7166d6bd59ae0380444da4917c744b3b746e233ba05fc4b7",
+     "transactionIndex": "0xd6",
+     "logIndex": "0x23c",
+     "removed": false
+    }
+   ],
+   "ms": 8389.8
   },
   {
    "method": "eth_getLogs",
@@ -18211,7 +18232,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 15923.6
   },
   {
    "method": "eth_getLogs",
@@ -18226,7 +18251,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "message": "ranges over 100 blocks are not supported on free plan",
+    "code": 35
+   },
+   "ms": 13323.9
   },
   {
    "method": "eth_getLogs",
@@ -18241,7 +18270,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1047.8
   },
   {
    "method": "eth_getLogs",
@@ -18256,7 +18286,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 32183.3
   },
   {
    "method": "eth_getLogs",
@@ -18271,7 +18302,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 28182.0
   },
   {
    "method": "eth_getLogs",
@@ -18286,7 +18318,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 15679.9
   },
   {
    "method": "eth_getLogs",
@@ -18301,7 +18334,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 17914.7
   },
   {
    "method": "eth_getLogs",
@@ -18316,7 +18353,26 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "address": "0xadedd8ab6de832766fedf0fac4992e5c4d3ea18a",
+     "topics": [
+      "0x968f3d07613cff19e0b1a7b034a330cfc3c90e73c1112e14495b79f436a4a074",
+      "0x9593c3a6dba45b6106af8dc8b45ba8c505d90d3d68a3d33f7c278dd921b637da",
+      "0x000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "0x0000000000000000000000005149c51185b154e1ce1444acb4da84055f5f6b13"
+     ],
+     "data": "0x0000000000000000000000005149c51185b154e1ce1444acb4da84055f5f6b13000000000000000000000000000000000000000000000000000000000000c350",
+     "blockHash": "0xb0424ef0e8878ca1e5e84d04c04491d160339042cc8b670d078039e236467005",
+     "blockNumber": "0x2fef9e9",
+     "blockTimestamp": "0x6a8850b5",
+     "transactionHash": "0x036effe63c6468278c22ab999b5e5981f3962fbc0221757ef3d4bacee0800873",
+     "transactionIndex": "0x85",
+     "logIndex": "0x1b4",
+     "removed": false
+    }
+   ],
+   "ms": 3113.7
   },
   {
    "method": "eth_getLogs",
@@ -18346,7 +18402,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 8204.4
   },
   {
    "method": "eth_getLogs",
@@ -18361,7 +18418,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3075.1
   },
   {
    "method": "eth_getLogs",
@@ -18376,7 +18434,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 6165.1
   },
   {
    "method": "eth_getLogs",
@@ -18406,7 +18465,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 5122.8
   },
   {
    "method": "eth_getLogs",
@@ -18421,7 +18481,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 28778.0
   },
   {
    "method": "eth_getLogs",
@@ -18436,7 +18500,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 50302000, earliest available 61500000"
+   },
+   "ms": 15812.6
   },
   {
    "method": "eth_getLogs",
@@ -18481,7 +18549,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 7234.3
   },
   {
    "method": "eth_getLogs",
@@ -18496,7 +18565,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 7331.5
   },
   {
    "method": "eth_getLogs",
@@ -18511,7 +18581,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -18526,7 +18596,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 5227.6
   },
   {
    "method": "eth_getLogs",
@@ -18541,7 +18612,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -45484,6 +45555,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 1831,
- "busy": 4
+ "incomplete": 1809,
+ "busy": 3
 }
