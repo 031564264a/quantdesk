@@ -98,7 +98,15 @@ def test_units_differ_only_in_config():
     for new, old in own:
         assert sonic.count(new) == 1 and all(new not in cut(n) for n in UNITS if n != "fb_liq_aave3_sonic")
         sonic = sonic.replace(new, old)
-    assert len({cut(n).replace(only, "") for n in UNITS if n != "fb_liq_aave3_sonic"} | {sonic}) == 1
+    # 例外：gnosis（12-25）。借りて同じ取引で返す人が 1,000 ブロックに 1,925 組いて借り手の枠を埋めていた（tests/test_fb_liq_aave3_gnosis_transient_1225.py）。
+    # 審査済みの単位は unit.py の版で固定なので、そちらは変えない。差は「# gnosis-only ここから／ここまで」で挟んだ 3 か所と、数字の 1 項目だけ
+    gnosis = cut("fb_liq_aave3_gnosis")
+    assert gnosis.count("# gnosis-only ここから\n") == 3 and all("# gnosis-only" not in cut(n) for n in UNITS if n != "fb_liq_aave3_gnosis")
+    gnosis = re.sub(r"[ ]*# gnosis-only ここから\n.*?# gnosis-only ここまで\n", "", gnosis, flags=re.S)
+    stat = '"dropped_zero": state["dropped_zero"], '
+    assert gnosis.count(stat) == 1
+    gnosis = gnosis.replace(stat, "")
+    assert len({cut(n).replace(only, "") for n in UNITS if n not in ("fb_liq_aave3_sonic", "fb_liq_aave3_gnosis")} | {sonic, gnosis}) == 1
 
 
 def test_sonic_can_borrow_usdc_from_a_tickspacing_pool(monkeypatch):

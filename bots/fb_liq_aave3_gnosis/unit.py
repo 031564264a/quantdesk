@@ -8,7 +8,7 @@
   **速さ：見た 3 件とも、値段が動いたのと同じブロックで取られていた**（0xf74ae7ea…・0x48e43ad1…・0x67edac34… を 1 つ前のブロックの状態でこの単位の取引に通すと、
   3 件とも HealthFactorNotBelowThreshold＝まだ割れていない。37 人のうち 28 人は 1 ブロックの中だけで清算が終わった）。30 秒おきの見張りでは、ほぼ負ける見込み。
   この単位は「Gnosis で先に出せる清算が 1 件でもあるか」を race_cum で数えるためのもの。won_race が出るまで、本番に置く理由は無い。
-うまくいっている印：accounts_known が増え、debt_total_usd が数百万ドルに近づく。値下がりの日に sim_positive_step が 1 以上。
+うまくいっている印：with_debt が増え、debt_total_usd が数百万ドルに近づく（12-25 12:10 の直しの前は accounts_known 3,000・with_debt 0。借りて同じ取引で返す人が枠を埋めていた）。値下がりの日に sim_positive_step が 1 以上。
 だめな印：fail_kind に rpc_range・rpc_denied が毎回。sim_revert_swap だけ（売り場が浅い）。race_cum が lost_race だけ（清算者が 8 人以上いるので、まずこれを見る）。
 待っている出来事：WETH・wstETH・GNO の値下がり。最後に起きたのは 2026-12-05（ブロック 49,622,043〜49,632,250。この 3 日で 74 件）。次は値段しだい。
 
@@ -565,11 +565,26 @@ def get_logs(frm, to, timeout=30):
 def parse_logs(logs):
     """→ (借り手 {addr: block}, 清算 [{block, tx, liquidator, user, coll, debt, amount}])"""
     borrowers, liqs = {}, []
+    # gnosis-only ここから
+    # 12-25：Gnosis では「借りて同じ取引で返す」人が 1,000 ブロックに 1,925 組いて（公開 RPC で数えた。Borrow 1,925・Repay 1,925・全部が同じ取引・同じ人）、
+    # 12,000 人の枠を埋めていた（サーバーの 4 回目：accounts_known 3,000・with_debt 0）。同じ取引で Borrow と Repay が同じ数の人は、借金が残らないので入れない。
+    pair = {}
+    for lg in logs:
+        t = lg.get("topics") or [""]
+        if t[0] in USER_TOPICS and len(t) >= 3:
+            c = pair.setdefault((lg.get("transactionHash"), t[2][-40:].lower()), [0, 0])
+            c[0 if t[0] in (T_BORROW_V3, T_BORROW_V2) else 1] += 1
+    # gnosis-only ここまで
     for lg in logs:
         t = lg.get("topics") or [""]
         d = bytes.fromhex((lg.get("data") or "0x")[2:])
         blk = int(lg["blockNumber"], 16)
         if t[0] in USER_TOPICS and len(t) >= 3:
+            # gnosis-only ここから
+            c = pair[(lg.get("transactionHash"), t[2][-40:].lower())]
+            if lg.get("transactionHash") and c[0] > 0 and c[0] == c[1]:
+                continue
+            # gnosis-only ここまで
             b = "0x" + t[2][-40:].lower()
             borrowers[b] = max(borrowers.get(b, 0), blk)
         elif t[0] == T_LIQ and len(t) >= 4 and len(d) >= 96:
@@ -671,9 +686,17 @@ def unhealthy(state, res):
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "accounts:" + str(e)[:120])
         seen.update(read_accounts(state, hot[:MC_CHUNK]))       # 重いときも、いちばん割れそうな人だけは読む
+    # gnosis-only ここから
+    # 借金が 0 と読めた人は枠から外す（もう一度借りれば、前向きのログでまた入る）。前は 0 の人が枠に残り、本当の借り手が入れなかった
+    gone = [b for b, v in seen.items() if v is None]
+    for b in gone:
+        seen.pop(b)
+        known.pop(b, None)
+    state["dropped_zero"] = state.get("dropped_zero", 0) + len(gone)
+    # gnosis-only ここまで
     live = {b: v for b, v in seen.items() if v}
     near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
-    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
+    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "dropped_zero": state["dropped_zero"], "debt_total_usd": round(sum(v[0] for v in live.values())),
                 "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
     fresh = set(hot) | set(todo)
     return sorted(((b, v[0], int(v[1] * 1e18)) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
