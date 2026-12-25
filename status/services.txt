@@ -1,5 +1,6 @@
-更新: 2026-12-26 02:24 JST
+更新: 2026-12-26 02:33 JST
 qd-ai-exec.service active
+qd-livestatus.service activating
 qd-notify.service active
 qd-relay.service active
 qd-rpc-requests.service active
@@ -11,74 +12,61 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:           15827        3509        2590           2       10082       12317
+Mem:           15827        3847        2238           2       10096       11980
 mem qd-ai-exec.service 50MB
 mem qd-notify.service 17MB
-mem qd-relay.service 1121MB
-mem qd-rpc-requests.service 159MB
-mem qd-runner-ds.service 1368MB
-mem qd-runner-fast.service 48MB
-loadavg 3.55 4.78 12.93 17/820 3645609 nproc 4
+mem qd-relay.service 1167MB
+mem qd-rpc-requests.service 190MB
+mem qd-runner-ds.service 1554MB
+mem qd-runner-fast.service 49MB
+loadavg 3.45 2.82 8.22 6/830 3668807 nproc 4
 weight qd-ai-exec.service 1000
 weight qd-relay.service 1000
 weight qd-rpc-requests.service 30
 weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
-cpu qd-ai-exec.service 22s since Fri 2026-12-25 17:12:26 UTC
+cpu qd-ai-exec.service 37s since Fri 2026-12-25 17:12:26 UTC
 cpu qd-notify.service 10s since Fri 2026-12-25 06:58:16 UTC
-cpu qd-relay.service 6873s since Fri 2026-12-25 15:37:30 UTC
-cpu qd-rpc-requests.service 2s since Fri 2026-12-25 17:24:13 UTC
-cpu qd-runner-ds.service 685s since Fri 2026-12-25 17:03:48 UTC
-cpu qd-runner-fast.service 70s since Fri 2026-12-25 17:18:58 UTC
-cpu_pressure some avg10=13.58 avg60=11.94 avg300=15.62 total=122159391698
-proc_stat cpu  42954032 8877313 8456407 4751188 370016 0 1671877 938808 0 0
-io_pressure some avg10=0.05 avg60=0.41 avg300=0.35 total=2874421317
+cpu qd-relay.service 7186s since Fri 2026-12-25 15:37:30 UTC
+cpu qd-rpc-requests.service 4s since Fri 2026-12-25 17:24:13 UTC
+cpu qd-runner-ds.service 1100s since Fri 2026-12-25 17:03:48 UTC
+cpu qd-runner-fast.service 182s since Fri 2026-12-25 17:18:58 UTC
+cpu_pressure some avg10=11.28 avg60=10.21 avg300=8.47 total=122197647076
+proc_stat cpu  42993052 8912818 8469415 4866836 370206 0 1675253 942823 0 0
+io_pressure some avg10=0.07 avg60=0.21 avg300=0.11 total=2875145177
 mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2511607564
-vmstat pswpin 628262 pswpout 648023 pgmajfault 274662 pgscan_direct 21076 oom_kill 0 
+vmstat pswpin 628262 pswpout 648023 pgmajfault 274713 pgscan_direct 21076 oom_kill 0 
 swap SwapTotal:2097148 SwapFree:2096912 
-ctxt ctxt=3545515042 processes=20421112 procs_running=2 procs_blocked=0 
-disk nvme0n1 reads=17392510 read_sectors=179469303 writes=27329841 write_sectors=1985983819 io_ms=16590748
-cg qd-ai-exec.service threads=3 cpu_wait_usec=790984 io_wait_usec=93962 
-cg qd-notify.service threads=1 cpu_wait_usec=24753982 io_wait_usec=282518 
-cg qd-relay.service threads=481 cpu_wait_usec=2800442241 io_wait_usec=59814 
-cg qd-rpc-requests.service threads=52 cpu_wait_usec=253088 io_wait_usec=0 
-cg qd-runner-ds.service threads=76 cpu_wait_usec=156290547 io_wait_usec=856036 
-cg qd-runner-fast.service threads=9 cpu_wait_usec=1959331 io_wait_usec=3671 
-runnable 2 python
+ctxt ctxt=3550428481 processes=20444310 procs_running=3 procs_blocked=0 
+disk nvme0n1 reads=17392587 read_sectors=179471367 writes=27385299 write_sectors=1990378547 io_ms=16609374
+cg qd-ai-exec.service threads=3 cpu_wait_usec=1085079 io_wait_usec=95804 
+cg qd-notify.service threads=1 cpu_wait_usec=24767742 io_wait_usec=282518 
+cg qd-relay.service threads=479 cpu_wait_usec=2815592383 io_wait_usec=59814 
+cg qd-rpc-requests.service threads=38 cpu_wait_usec=448247 io_wait_usec=0 
+cg qd-runner-ds.service threads=93 cpu_wait_usec=177464183 io_wait_usec=1101435 
+cg qd-runner-fast.service threads=10 cpu_wait_usec=3969637 io_wait_usec=6431 
+runnable 1 python
 runnable 1 ps
+runnable 1 git
 bots_running 0
 -- No entries --
 relay: 0 0 active running 
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:     self.handle()
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:   File "/usr/lib/python3.12/http/server.py", line 438, in handle
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:     self.handle_one_request()
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:     method()
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 2043, in do_POST
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:     self._reply(out)
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 2080, in _reply
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:     self.wfile.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\n%s\r\n"
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:   File "/usr/lib/python3.12/socket.py", line 725, in write
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:     return self._sock.send(b)
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]:            ^^^^^^^^^^^^^^^^^^
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]: BrokenPipeError: [Errno 32] Broken pipe
-Dec 25 17:23:08 ip-172-31-22-67 start_relay.sh[2970018]: ----------------------------------------
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:     self.handle()
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:   File "/usr/lib/python3.12/http/server.py", line 438, in handle
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:     self.handle_one_request()
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:     method()
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 2043, in do_POST
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:     self._reply(out)
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 2080, in _reply
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:     self.wfile.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\n%s\r\n"
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:   File "/usr/lib/python3.12/socket.py", line 725, in write
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:     return self._sock.send(b)
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]:            ^^^^^^^^^^^^^^^^^^
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]: BrokenPipeError: [Errno 32] Broken pipe
+Dec 25 17:33:16 ip-172-31-22-67 start_relay.sh[2970018]: ----------------------------------------
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-runner-ds.service qd-runner-fast.service 
-Dec 25 17:12:32 ip-172-31-22-67 bash[3561688]: stopped qd-live-liq-morpho-base.service
-Dec 25 17:12:33 ip-172-31-22-67 bash[3561688]: stopped qd-bot-liq-flash-dryrun.service
-Dec 25 17:12:34 ip-172-31-22-67 bash[3561688]: stopped qd-bot-fast-aave-small.service
-Dec 25 17:12:35 ip-172-31-22-67 bash[3561688]: stopped qd-runner.service
-Dec 25 17:12:35 ip-172-31-22-67 bash[3561688]: stopped qd-runner-fast2.service
-Dec 25 17:12:36 ip-172-31-22-67 bash[3561688]: stopped qd-ds-builder.timer
-Dec 25 17:12:37 ip-172-31-22-67 bash[3561688]: stopped qd-cx-builder.timer
-Dec 25 17:12:38 ip-172-31-22-67 bash[3561688]: stopped qd-free-builder.timer
-Dec 25 17:12:38 ip-172-31-22-67 bash[3561688]: stopped qd-fable-builder.timer
-Dec 25 17:12:39 ip-172-31-22-67 bash[3561688]: stopped qd-fable-earner.timer
-Dec 25 17:12:40 ip-172-31-22-67 bash[3561688]: stopped qd-gpt-judge.timer
-Dec 25 17:12:40 ip-172-31-22-67 bash[3561688]: stopped qd-ledger.timer
-Dec 25 17:12:41 ip-172-31-22-67 bash[3561688]: stopped qd-local-label.timer
-Dec 25 17:12:42 ip-172-31-22-67 bash[3561688]: stopped qd-tx-skim.service
 Dec 25 17:18:58 ip-172-31-22-67 bash[3599716]: restarted qd-runner-fast
