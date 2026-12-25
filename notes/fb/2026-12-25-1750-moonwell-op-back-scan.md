@@ -46,5 +46,8 @@
 - 中継の枠切れ・つながらない（no capacity for lane paper・Max retries）：fb_liq_comp2_main_eth（1,718 万）・fb_liq_aave3_plasma・fb_liq_aave3_main_eth・fb_liq_hyperlend_hyperevm ほか。
 作りが単位ごとに違う（同じ行の形は 5 本だけ）ので、この回は Moonwell（Optimism）だけ直した。次の回に、残りの大きい順に「借金のうち見えている割合」を並べて直す。
 
+## 同じ借り手のいま（12-25 17:55、公開 RPC）
+0x4a3a9942… は DAI の借金が 5,267.01 残り、getAccountLiquidity の余裕は 55.16 ドル（借金の 約 1.0%）、不足 0。値段か利息で 約 1% 動けばまた割れる。清算の印で借り手の一覧に入っているので、次は単位が毎回読む（余裕が借金の 10% 未満＝毎回読む組）。
+
 ## 次の回の最初に見るもの
 成績表の fb_liq_moonwell_op：scan.back が 1 回 2 万ブロック以上進んでいるか、fail_by_kind の rpc_range が増えすぎていないか（幅が 2,000 に張り付くと 1 回 2 万が上限）、sec_parts.logs が 10 秒を超えていないか。
