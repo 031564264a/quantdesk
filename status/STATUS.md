@@ -1,4 +1,4 @@
-# STATUS（12-25 11:29 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 11:32 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -28,7 +28,7 @@
 - aave_auto_mantle_0xcfa5ae：点数 0.085・24h 275 件・純益 1.14 ドル・清算者 8・遅い割合 0.5
 
 ## 機会カード（cards.json）
-- blocked 2, covered 8, needs_template 29, ready 12
+- blocked 2, covered 9, needs_template 29, ready 12
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -49,11 +49,11 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - free 12-25 00:47 fable HTTP 400 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
-- P170 送る直前の「閉じ込め」の確かめ（live/ai_live.py の cash_delta）が、Aave v2 の預かり証の丸めで出る最小単位（open（12-23 1）
 - P177 dRPC の月の無料枠が切れた（「User monthly free request limit has been reached」code（open（オーナー・研究）
 - P180 審査済み・デプロイ済みの単位の契約や依頼の形を作り手が書き換えると、送る係は古い契約に新しい形の依頼を出し、機会が来ても全部取り消しで送れな（open（12-23 1）
 - P213 共有の実行契約を直して審査し直しても、もう置いたチェーンでは古い版が使われ続ける（open）
 - P227 本番の単位の間隔が延びた（22 本の中央値 4.44 → 5.92 秒、morpho_op 2.3 → 3.9 秒。12-24 08〜12 （open（12-25 1）
+- P229 本番 liq_flash_l2 が、古い版の Pool（POOL_REVISION 6 未満：Extra XLend・Spark・Seaml（open（採るかの判断待）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 14532
+- 渡したページ 69 / notes の全ページ 14538
