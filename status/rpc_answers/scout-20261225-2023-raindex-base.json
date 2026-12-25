@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-26 02:17:15 JST",
+ "answered_at": "2026-12-26 02:47:57 JST",
  "lane": "research",
  "calls": [
   {
@@ -284,9 +284,12 @@
      "toBlock": "0x4520c70"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x44fc281",
    "max_calls": 300
@@ -495,9 +498,12 @@
      "toBlock": "0x4344b40"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4320151",
    "max_calls": 300
@@ -807,6 +813,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 34,
- "busy": 2
+ "incomplete": 32,
+ "busy": 4
 }
