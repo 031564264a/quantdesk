@@ -6,9 +6,9 @@ chain: ethereum
 runner_unit: true
 interval_sec: 30
 enabled: true
-exploration_only: true       # 本番用の契約は無い。見積もりと、取った相手の記録だけ
+exploration_only: false      # 12-25 16:50：本番用の契約 live/Contract.sol（CrvusdLiquidator、審査前・未デプロイ）を付けた。割れて試算がプラスの時だけ依頼を出す
 balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
-guarantor: none              # 本番に出さない（live/ なし）
+guarantor: atomic_revert     # フラッシュローン。利益が下限に届かない・売り残しは取り消し（失うのはガス代だけ）
 labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い（利益から作り手に払う額の競り）, capital: なし}
 earner_evidence: >
   notes/earners/2026-12-25-ethereum-crvusd-mint-near-zero-health.md・notes/earners/2026-12-22-ethereum-llamalend-liq-0x5aca530c.md。
@@ -21,13 +21,15 @@ earner_evidence: >
 not_duplicate: >
   crvUSD の発行市場（工場 0xc9332fdc…）の Controller を見る単位は無かった（bots/ に llama・crvusd の名前の単位は 0）。
 simulates: >
-  契約の試算はしない。health(user,true) < 0 の人について、担保の売りの見積もり（Uniswap v3 QuoterV2・Curve の get_dy・sfrxETH の previewRedeem）から
-  「crvUSD に戻した額 ＋ AMM の中の crvUSD − 借金」を出し、liquidate(user,0) が "Not enough rekt" でないことを読む。positive・est_net_usd には数えない（quote_* に出す）。
+  CrvusdLiquidator.liquidate(controller, user, flash, unwrap, route, minProfit, bidBps)（live/Contract.sol、未デプロイ）を state override で eth_call する（health(user,true) < 0 で liquidate が開いている人だけ）。
+  流れ：Morpho の flashLoan（USDC）→ Curve crvUSD/USDC → Controller.liquidate(user,0) → 担保を USDC に売る → 残った crvUSD を戻す → 返す。
+  positive・est_net_usd は、下限（ガス代の 1.5 倍）と作り手への払い（BID_BPS 9,990）を入れた同じ calldata の試算が通った分だけ。利益は払いの後に owner に残る USDC − ガス代。売り場の見積もりは quote_* に別に出す。
 unverified: >
-  純益（自分の取引を流していない）。フラッシュの手数料・ガス・作り手への支払いの後に残る額。大口の tBTC（23.97 枚）の売り道。liquidate_extended の引数の意味。
+  純益（大口が割れた時の本番と同じ取引は 1 回も流れていない）。12-25 に本物の状態で通しで流せたのは端数の人 3 人（sfrxETH の 0 番・wstETH・ETH の市場。どれも不良債権で SwapShort、戻りの額は見積もりと 0.02 USDC 以内）。
+  WBTC・cbBTC・tBTC・weETH・sfrxETH の 4 番は通しでは未確認。99.9% を払って勝てるか（相手は 99.90〜99.99%）。大口の tBTC（23.97 枚）の売り道。中継の paper レーンが state override を通すか。
 expectation:
-  expected: "ふだんは 0。大口 6 口（借金 約 525 万 crvUSD）が割れた時、見積もりの差し引きは 1 口 約 5.6 万〜24.4 万 crvUSD（12-25 の見積もり）。取り合いは作り手への支払いの競りで、残る見込みはごく低い"
-  good_signs: ["watched が 約 100 以上・lowest に health が出る・errors 0", "割れた時 candidates に quote_net_crvusd と open が出る", "取られた後 gone に taker・tx_index・builder_paid_eth が入る"]
-  bad_signs: ["watched が 0", "broken_now が 1 以上なのに result が not_sellable・quote_failed ばかり", "gone の kind が unknown ばかり"]
+  expected: "ふだんは 0。大口 6 口（借金 約 525 万 crvUSD）が割れた時の差し引きは 1 口 約 5.6 万〜24.4 万 crvUSD だが、勝者は 99.90〜99.99% を作り手に払う。99.9% を払って勝てた時に残るのはガス代の後で 1 回 数ドル〜数十ドル（相手の実績は 約 0.1〜8.5 ドル）"
+  good_signs: ["watched が 約 100 以上・lowest に health が出る・errors 0", "割れた時 candidates に quote_net_crvusd・open・sim_usdc・kept_usdc が出て intents が 1 回出る", "取られた後 gone に taker・tx_index・taker_unwrapped_eth・builder_paid_eth が入る"]
+  bad_signs: ["watched が 0", "broken_now が 1 以上なのに result が not_sellable・quote_failed ばかり", "gone の kind が unknown ばかり", "見積もりがプラスなのに sim が sim_revert・bid_revert ばかり"]
   waiting_for: "大口の health(user,true) が 0 を割る。最後に起きたのは 12-05 の値下がり（ブロック 26,558,465〜26,564,573、他人による清算 67 件）。次は不定"
-  compare: ["見る単位：0 → 1", "race_cum", "gone の builder_paid_eth と our_quote_net_crvusd"]
+  compare: ["見る単位：0 → 1", "race_cum", "gone の taker_unwrapped_eth と our_quote_net_crvusd（相手が払った割合）", "本番用の契約：無し → あり（Foundry のテスト 7 本）"]
