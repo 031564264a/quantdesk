@@ -6,13 +6,13 @@
 
 | | できる | 確認した数 |
 |---|---|---|
-| 清算（EVM） | **1,462 市場・94 チェーン** | 6,449 市場 |
+| 清算（EVM） | **1,438 市場・91 チェーン** | 6,449 市場 |
 | 清算（EVM 以外） | **11 対象** | 26 対象 |
-| アビトラ（EVM） | **38,252 組・138 チェーン** | 16 万組以上 |
+| アビトラ（EVM） | **38,173 組・134 チェーン** | 16 万組以上 |
 | アビトラ（EVM 以外） | **42,035 組** | 約 14 万組 |
 | 取引所 | 気配を直接読めた 129、2 つ以上で気配がある銘柄 6,146 | 1,572 |
 
-清算とアビトラの両方ができる EVM のチェーンは 72。
+清算とアビトラの両方ができる EVM のチェーンは 69。
 
 ## 清算ができない理由（EVM）
 
@@ -27,6 +27,7 @@
 
 - アビトラは小さい池が多い。Solana の 30,468 組のうち、2 番目に大きい池に 100 ドル以上あるのは 3,161 組。
 - 確かめ方の強さが違う。Solana・Stellar・XRPL と Algorand の大半は、取引の試算ではなく計算式で確かめた。取引所は気配を見ただけ。
+- テスト用とみられる 4 チェーン（XDC Apothem・Fuse Sparknet・Pione Zero・Base Vibenet）の、清算 24 市場とアビトラ 79 組は「できる」から外した。「確認した数」と下の「できない理由」には、テスト用のチェーンの分が残っている。
 - まだ見つけていない市場がある。過去の記録を最後まで読めた EVM のチェーンは約 6 割。
 
 ## EVM のチェーンごとの数（できるものだけ）
@@ -44,7 +45,6 @@
 | Avalanche C-Chain | 30 | 564 |
 | Linea | 27 | 103 |
 | BNB Smart Chain Mainnet | 17 | 1708 |
-| XDC Apothem Network | 17 | 68 |
 | Kaia Mainnet | 17 | 31 |
 | Metis Andromeda Mainnet | 16 | 92 |
 | zkSync Mainnet | 15 | 207 |
@@ -63,7 +63,6 @@
 | Plume Mainnet | 7 | 23 |
 | Boba Network | 7 | 17 |
 | Hemi | 7 | 14 |
-| Base Vibenet | 6 | 2 |
 | Ethpar Mainnet | 6 | — |
 | Abstract | 5 | 92 |
 | Ink | 5 | 26 |
@@ -109,7 +108,6 @@
 | Arc | 1 | 5 |
 | Igra Network | 1 | 2 |
 | BOT Chain Mainnet | 1 | 2 |
-| Fuse Sparknet | 1 | 2 |
 | Mitosis | 1 | 1 |
 | Redbelly Network Mainnet | 1 | 1 |
 | Incentiv Mainnet | 1 | 1 |
@@ -145,7 +143,6 @@
 | MintMe.com Coin | — | 8 |
 | DBK Chain | — | 7 |
 | Kasplex zkEVM Mainnet | — | 7 |
-| Pione Zero | — | 7 |
 | MAP Protocol | — | 6 |
 | Celo Mainnet | — | 6 |
 | Mars Chain | — | 6 |
