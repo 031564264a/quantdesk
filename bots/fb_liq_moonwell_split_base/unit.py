@@ -607,6 +607,46 @@ def fast_intents(state, res, t0):
     return True
 
 
+def pctl(xs, q):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(len(xs) * q))] if xs else None
+
+
+# 工程ごとの所要（ms、最近 LAT_KEEP 件。計測だけで、送るかどうかには使わない）。gap＝見る間隔、read＝現金の読み取り、sim＝同時の試算（練習を含む）、
+# hit＝現金を読み始めてから、通る形が決まるまで（本物の機会だけ）
+LAT_KEEP, DRILL_SEC = 2000, 60.0
+LAT_MS = {"gap": [], "read": [], "sim": [], "hit": []}
+DRILL = {"t": 0.0}
+
+
+def lat(kind, ms):
+    xs = LAT_MS[kind]
+    xs.append(round(ms))
+    del xs[:-LAT_KEEP]
+
+
+def lat_report():
+    return {k: {"n": len(xs), "p50": pctl(xs, 0.5), "p95": pctl(xs, 0.95), "p99": pctl(xs, 0.99)} for k, xs in LAT_MS.items() if xs}
+
+
+def drill(tries_of):
+    """DRILL_SEC に 1 回、機会が無くても同じ本数の試算を同時に出して、掛かる時間を測る（結果は使わない）。"""
+    now = time.time()
+    if now - DRILL["t"] < DRILL_SEC:
+        return
+    DRILL["t"] = now
+    try:
+        calls = tries_of()
+        if calls:
+            t = time.time()
+            with ThreadPoolExecutor(BIG_TRY) as ex:
+                got = list(ex.map(lambda d: live_now(d), calls))
+            if any(g is not None for g in got):
+                lat("sim", (time.time() - t) * 1000)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def note_ready(state, borrower, positions, now):
     """現金が増えた瞬間にすぐ試せるよう、借り手ごとに（借入の市場・返せる上限・分配口のある担保の市場と量）を覚えておく。"""
     ready = state.setdefault("ready", {})
@@ -624,8 +664,8 @@ def note_ready(state, borrower, positions, now):
 def ready_repay(state, e, m_coll, cash):
     """用意した借り手の返済額：返せる上限と、取れる担保（分配後の現金と借り手の担保の小さい方）の小さい方。"""
     have, price = e["colls"][m_coll]
-    cap = usd(min(have, cash), price) * 0.98 * 1e18 / max(state["inc"], 10 ** 18)
-    return min(e["cap"], int(cap * 1e36 / e["price"])) * 999 // 1000
+    cap = usd(min(have, cash), price) * 1e18 / max(state["inc"], 10 ** 18)
+    return min(e["cap"], int(cap * 1e36 / e["price"])) * 9995 // 10000
 
 
 def live_now(data):
@@ -637,6 +677,18 @@ def live_now(data):
         return -1 if "revert" in str(e).lower() else None
     except Exception:  # noqa: BLE001
         return None
+
+
+def drill_calls(state):
+    """練習用の手順：用意した借り手の、返せる額が大きい順に BIG_TRY 本（現金が無いので取り消される）。"""
+    out = []
+    for b, e in sorted(state.get("ready", {}).items(), key=lambda x: -usd(x[1]["cap"], x[1]["price"])):
+        for m in e["colls"]:
+            routes = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
+            out += [las_data(SPLITTERS[m], 0, e["m_debt"], m, b, max(1, e["cap"]), [tuple(h) for h in r], 1) for r in routes[:2]]
+        if len(out) >= BIG_TRY:
+            break
+    return out[:BIG_TRY]
 
 
 def big_find(state, t0):
@@ -668,7 +720,7 @@ def big_find(state, t0):
                 continue
             routes = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
             repay = ready_repay(state, e, m, cash)
-            for route, amt in [(x, repay) for x in routes[:2]] + ([(routes[0], repay // 2)] if routes and n == 0 else []):
+            for route, amt in [(x, repay) for x in routes[:2]] + ([(routes[0], repay * 98 // 100), (routes[0], repay // 2)] if routes and n == 0 else []):
                 tries.append((v, m, b, amt, [tuple(h) for h in route]))
     if not tries:
         return None
@@ -677,6 +729,7 @@ def big_find(state, t0):
     with ThreadPoolExecutor(BIG_TRY) as ex:
         got = list(ex.map(lambda x: live_now(las_data(SPLITTERS[x[1]], 0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1)), tries))
     best = max(((usd(g, ready[x[2]]["price"]), g, x) for g, x in zip(got, tries) if g and g > 0), default=None, key=lambda y: y[0])
+    lat("sim", (time.time() - t1) * 1000)
     log = {"t": int(t1), "before_sec": round(t1 - t0, 2), "sim_sec": round(time.time() - t1, 2), "tries": len(tries), "passed": sum(1 for g in got if g and g > 0), "unread": sum(1 for g in got if g is None),
            "repay_usd": round(tries[0][0], 2), "profit_usd": round(best[0], 4) if best else None}
     if best and best[0] < BIG_CASH_USD * 0.02:
@@ -716,6 +769,9 @@ def watch(snap, box, until):
             box["n"] += 1
             box["ms"].append(round((time.time() - t) * 1000))
             box["gap"].append(round((t - box["last"]) * 1000) if box["last"] else 0)
+            lat("hit" if hit else "read", (time.time() - t) * 1000)
+            if box["last"]:
+                lat("gap", (t - box["last"]) * 1000)
             box["last"] = t
             if hit:
                 box["logs"].append(hit[0])
@@ -1447,11 +1503,6 @@ def _step(state, res):
     })
 
 
-def pctl(xs, q):
-    xs = sorted(xs)
-    return xs[min(len(xs) - 1, int(len(xs) * q))] if xs else None
-
-
 LATE = {"job": None}      # 先回しで先に返した回の、まだ終わっていない重い処理（結果は捨てる）
 
 
@@ -1461,8 +1512,10 @@ def step(state: dict) -> dict:
     snap = {k: state.get(k) for k in ("markets", "routes", "inc", "cf")}
     snap["ready"], snap["big_dead"] = dict(state.get("ready", {})), dict(state.get("big_dead", {}))
     box = {"on": True, "n": 0, "ms": [], "gap": [], "last": 0, "logs": [], "err": None}
-    ex = ThreadPoolExecutor(2)
+    ex = ThreadPoolExecutor(3)
     eye = ex.submit(watch, snap, box, t0 + STEP_BUDGET_SEC + PIN_GRACE_SEC) if snap["markets"] and snap["ready"] and t0 - state.get("big_t", 0) >= BIG_AGAIN_SEC else None
+    if eye:
+        ex.submit(drill, lambda: drill_calls(snap))
     try:
         old = LATE["job"]
         if old is not None and not old.done():      # 前の回の残りが終わるまで、重い処理は始めない（PIN を取り合わない）。見張りは動いている
@@ -1491,6 +1544,7 @@ def step(state: dict) -> dict:
         state["big_dead"] = {**state.get("big_dead", {}), **dict(snap["big_dead"])}
         res["watch"] = {"n": box["n"], "gap_p50": pctl(box["gap"][1:], 0.5), "gap_p95": pctl(box["gap"][1:], 0.95),
                         "ms_p50": pctl(box["ms"], 0.5), "ms_p95": pctl(box["ms"], 0.95), "err": box["err"]}
+        res["lat_ms"] = lat_report()
         res["big_log"] = state.get("big_log", [])[-6:]
         return res
     finally:

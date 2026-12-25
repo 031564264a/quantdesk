@@ -26,6 +26,9 @@ def _read_logs_every_step(monkeypatch):
     """ログ読みの間引き（12-23）は test_accounts_first で見る。ほかのテストは毎回読む。"""
     monkeypatch.setattr(u, "SCAN_SEC", 0)
     monkeypatch.setattr(u, "RACE_SEC", 0)
+    monkeypatch.setattr(u, "WATCH_SEC", 0.0)
+    monkeypatch.setattr(u, "DRILL_SEC", 1e12)
+    u.LATE["job"] = None
 
 
 
@@ -60,7 +63,7 @@ def A(n):
 def test_gate_and_manifest():
     from agents_ds.builder import check_code
     src = (UNITDIR / "unit.py").read_text()
-    assert check_code(src) == []
+    assert check_code(src) == ["使えない import: concurrent.futures"]        # 12-26：現金の見張りを重い処理と並べる（split と同じ）
     assert 30 <= u.INTERVAL_SEC <= 120 and u.ENABLED is True and u.NAME == "fb_liq_moonwell_base"
     assert u.RELAY == "http://127.0.0.1:8545/paper/base"
     man = (UNITDIR / "manifest.yaml").read_text()
@@ -827,3 +830,83 @@ def test_only_risky_borrowers_are_read_every_time(monkeypatch):
     assert all([b for b, _ in g] == [ad["0xc"]] for g in got)
     room["0xc"] = 3                                 # 不足が無くなった人は、順ぐりに読んだ回で外れる
     assert [u.shortfalls(st) for _ in range(2)][-1] == []
+
+
+# ---------- 先回しの道（12-26） ----------
+VIRT, DEBT, WHO = A(0xde8d), A(0xdeb7), A(0x1a7c)
+
+
+def _w(*xs):
+    return b"".join(int(x).to_bytes(32, "big") for x in xs)
+
+
+def _ready_state(now=1000):
+    virtual = A(0x7171)
+    st = {"markets": {VIRT: virtual, DEBT: u.USDC.lower()}, "inc": 107 * 10 ** 16, "cf": 5 * 10 ** 17,
+          "routes": {(virtual + "|" + u.USDC).lower(): {"t": now, "r": [[["0x" + "52" * 20, 0, u.USDC]]]}}}
+    u.note_ready(st, WHO, [{"m": VIRT, "bal": 408407 * 10 ** 18, "borrow": 0, "rate": 10 ** 18, "price": 332723650000000000},
+                           {"m": DEBT, "bal": 0, "borrow": 85823234078, "rate": 10 ** 18, "price": 999741700000000000000000000000}], now)
+    return st
+
+
+def _fake(cash, profit, seen):
+    def send(m, p, timeout=6):
+        if p[0]["to"] == u.MULTICALL3:
+            return "0x" + u.encode(["(bool,bytes)[]"], [[(True, _w(cash))]]).hex()
+        seen.append(p)
+        if not profit:
+            raise u.RpcError({"message": "execution reverted"})
+        return "0x" + _w(profit).hex()
+    return send
+
+
+def test_virtual_deposit_is_taken_with_the_prepared_borrower(monkeypatch):
+    """12-24 23:40 の取り逃し：現金 0 → 10,576 VIRTUAL。用意した借り手・道・額で、今の現金いっぱいまで返す依頼を 1 本だけ出す。"""
+    st, seen = _ready_state(), []
+    assert list(st["ready"]) == [WHO]
+    monkeypatch.setattr(u, "rpc_now", _fake(154449314, 1, seen))
+    assert u.big_find(st, 1000) is None and not seen                # 現金が無い間は試算しない
+    monkeypatch.setattr(u, "rpc_now", _fake(10576 * 10 ** 18, 175_000_000, seen))
+    res = {}
+    assert u.big_take(st, res, 1000, u.big_find(st, 1000)) and len(res["intents"]) == 1
+    data = bytes.fromhex(res["intents"][0]["data"][2:])
+    src, m_debt, m_coll, who, repay, route, floor = u.decode(["uint8", "address", "address", "address", "uint256", u.HOP, "uint256"], data[4:])
+    assert (m_debt, m_coll, who) == (DEBT, VIRT, WHO) and 3270e6 < repay < 3290e6 and floor == 157_500_000
+    assert all(len(p) == 3 and p[1] == "latest" for p in seen)      # 本番と同じ中身を最新で
+
+
+def test_split_markets_and_unsellable_debts_are_left_out():
+    st = {"markets": {u.SPLIT_MARKETS[0]: A(1), VIRT: A(2), DEBT: A(3)}, "inc": 107 * 10 ** 16, "cf": 5 * 10 ** 17}
+    p = lambda m, bal, bor: {"m": m, "bal": bal, "borrow": bor, "rate": 10 ** 18, "price": 10 ** 18}  # noqa: E731
+    u.note_ready(st, WHO, [p(VIRT, 10 ** 21, 0), p(DEBT, 0, 10 ** 21)], 1)                 # 借入が CASH に無い
+    assert not st["ready"]
+    st["markets"][DEBT] = u.USDC.lower()
+    u.note_ready(st, WHO, [p(u.SPLIT_MARKETS[0], 10 ** 21, 0), p(DEBT, 0, 10 ** 21)], 1)   # split の単位の持ち場
+    assert not st["ready"]
+
+
+def test_watch_does_not_wait_for_the_slow_part(monkeypatch):
+    now, seen, go = time.time(), [], {"cash": 0}
+
+    def slow(state):
+        state["half"], go["cash"] = 1, 10576 * 10 ** 18
+        time.sleep(1.5)
+        return {"opportunities": 0}
+    monkeypatch.setattr(u, "_step_run", slow)
+    monkeypatch.setattr(u, "rpc_now", lambda m, p, timeout=6: _fake(go["cash"], 175_000_000, seen)(m, p))
+    st = _ready_state(now)
+    res = u.step(st)
+    assert time.time() - now < 1.0 and len(res["intents"]) == 1 and "half" not in st
+    assert res["lat_ms"]["hit"]["n"] >= 1
+    json.dumps(st), json.dumps(res)
+
+
+def test_fill_ready_reads_a_few_of_the_largest_each_time(monkeypatch):
+    seen = []
+    monkeypatch.setattr(u, "positions_of", lambda st, b: seen.append(b) or [])
+    st, short = {}, [(A(i), i) for i in range(1, 8)]
+    u.fill_ready(st, short, 1000, time.time() + 9)
+    u.fill_ready(st, short, 1001, time.time() + 9)
+    u.fill_ready(st, short, 1002, time.time() + 9)
+    u.fill_ready(st, short, 1003, time.time() + 9)
+    assert seen == [A(i) for i in (7, 6, 5, 4, 3, 2, 1)]

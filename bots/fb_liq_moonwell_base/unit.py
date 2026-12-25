@@ -19,6 +19,7 @@
 """
 import json
 import time
+from concurrent.futures import ALL_COMPLETED, FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 import requests
 from Crypto.Hash import keccak
@@ -297,7 +298,26 @@ SKIP_FAIL_SEC = 1800      # 試算が全部リバート・ガス後マイナス�
 GAS_FALLBACK = 900_000    # eth_estimateGas が使えないときの見積もり
 L1_FEE_USD = 0.001        # L1 に載せる分。12-22：Base の自分の受領書 6 件の l1Fee は最大 1.04e-8 ETH（約 0.000015 ドル）。前の 0.02 は多すぎた
 
+# 先回しの道（12-26、fb_liq_moonwell_split_base の写し）：取り逃した 12-24 の VIRTUAL の清算（0x25189fe2…、受け取り 182.70 ドル）は、
+# 担保の市場の現金が 0 で待っていた借り手（不足 17,858 ドル）を、預け入れで現金が入った同じブロックで取られた。
+# 現金を約 0.1 秒ごとに読み、増えたら、用意しておいた借り手・額・道ですぐ試算する。分配口のある 4 市場は split の単位が見る（2 本で重ねない）
+SPLIT_MARKETS = ("0x628ff693426583d9a7fb391e54366292f509d457", "0xb682c840b5f4fc58b20769e691a6fa1305a501a2",
+                 "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22", "0xf877acafa28c19b96727966690b2f44d35ad5976")
+LIVE_CASH = ("0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913")   # 利益が残る借入の資産（送る係の CASH）
+BIG_CASH_USD = 5.0
+BIG_TRY = 6               # 同時に試す数（借り手 × 道 × 額）
+BIG_KEEP = 0.9            # minProfit ＝ 試算の利益のこの割合
+READY_MAX = 120           # 用意しておく借り手の数
+READY_TTL = 12 * 3600
+READY_FILL = 3            # 現金を待っている人のうち、まだ用意の無い人を 1 回に読む数
+BIG_DEAD_SEC = 30         # 全部取り消しだった市場は、現金が 2% 以上変わるか、この秒数がたつまで試し直さない
+BIG_AGAIN_SEC = 3         # 依頼を出した直後は見張りを休む
+WATCH_GAP = 0.1
+WATCH_SEC = 2.0
+NO_COOL = True            # runner に間隔を空けさせない
+
 SESSION = requests.Session()
+WATCH_SESSION = requests.Session()      # 見張りの接続（重い処理の接続と分ける）
 
 
 def kec(b):
@@ -381,6 +401,16 @@ def rpc(method, params, timeout=20):
                     time.sleep(0.3)
         PIN["block"], PIN["lost"] = None, PIN["lost"] + 1      # そのブロックの状態を持つノードが無い → この回の残りは今までどおり最新で読む
     return _rpc_send(method, params, timeout)
+
+
+def rpc_now(method, params, timeout=6):
+    """中継の使い回し（最長 2 秒前の答え）を使わずに、いまの答えを読む。Base は 0.2 秒ごとにブロックが進むので、先回しの道はこれだけを使う。"""
+    r = WATCH_SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                           headers={"X-QD-Caller": NAME, "X-QD-Fresh": "1"}, timeout=timeout)
+    j = r.json()
+    if "error" in j:
+        raise RpcError(j["error"])
+    return j["result"]
 
 
 def _rpc_send(method, params, timeout=20):
@@ -611,6 +641,196 @@ def find_routes(coll, debt):
         n += 1
     routes += direct[DIRECT_KEEP:]   # 2 段の道が少なくて枠が余れば、残りの直のプールも入れる（前と同じ本数を保つ）
     return routes[:MAX_ROUTES]
+
+
+def pctl(xs, q):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(len(xs) * q))] if xs else None
+
+
+# 工程ごとの所要（ms、最近 LAT_KEEP 件。計測だけで、送るかどうかには使わない）。gap＝見る間隔、read＝現金の読み取り、sim＝同時の試算（練習を含む）、
+# hit＝現金を読み始めてから、通る形が決まるまで（本物の機会だけ）
+LAT_KEEP, DRILL_SEC = 2000, 60.0
+LAT_MS = {"gap": [], "read": [], "sim": [], "hit": []}
+DRILL = {"t": 0.0}
+
+
+def lat(kind, ms):
+    xs = LAT_MS[kind]
+    xs.append(round(ms))
+    del xs[:-LAT_KEEP]
+
+
+def lat_report():
+    return {k: {"n": len(xs), "p50": pctl(xs, 0.5), "p95": pctl(xs, 0.95), "p99": pctl(xs, 0.99)} for k, xs in LAT_MS.items() if xs}
+
+
+def drill(tries_of):
+    """DRILL_SEC に 1 回、機会が無くても同じ本数の試算を同時に出して、掛かる時間を測る（結果は使わない）。"""
+    now = time.time()
+    if now - DRILL["t"] < DRILL_SEC:
+        return
+    DRILL["t"] = now
+    try:
+        calls = tries_of()
+        if calls:
+            t = time.time()
+            with ThreadPoolExecutor(BIG_TRY) as ex:
+                got = list(ex.map(lambda d: live_now(d), calls))
+            if any(g is not None for g in got):
+                lat("sim", (time.time() - t) * 1000)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def note_ready(state, borrower, positions, now):
+    """現金が増えた瞬間にすぐ試せるよう、借り手ごとに（借入の市場・返せる上限・担保の市場と量）を覚えておく。"""
+    ready = state.setdefault("ready", {})
+    ready.pop(borrower, None)
+    debts = [p for p in positions if p["borrow"] > 0 and p["price"] > 0 and str(state["markets"].get(p["m"], "")).lower() in LIVE_CASH]
+    colls = {p["m"]: [p["bal"] * p["rate"] // 10 ** 18, p["price"]] for p in positions
+             if p["m"] not in SPLIT_MARKETS and p["bal"] > 0 and p["price"] > 0 and usd(p["bal"] * p["rate"] // 10 ** 18, p["price"]) >= BIG_CASH_USD}
+    if not debts or not colls:
+        return
+    d = max(debts, key=lambda p: usd(p["borrow"], p["price"]))
+    cap = d["borrow"] * state["cf"] // 10 ** 18
+    if usd(cap, d["price"]) < BIG_CASH_USD:
+        return
+    ready[borrower] = {"t": int(now), "m_debt": d["m"], "cap": cap, "price": d["price"], "colls": colls}
+    for m in colls:
+        routes_for(state, state["markets"][m], state["markets"][d["m"]], now)      # 道は先に探しておく
+    size = lambda b: min(usd(ready[b]["cap"], ready[b]["price"]), sum(usd(a, p) for a, p in ready[b]["colls"].values()))  # noqa: E731
+    for b in sorted(ready, key=size)[:max(0, len(ready) - READY_MAX)]:
+        ready.pop(b)
+
+
+def fill_ready(state, short, now, deadline):
+    """割れている人のうち、まだ用意が無い（か古い）人を 1 回に READY_FILL 人ずつ、不足の大きい順に読む。用意できない人も印を付けて、毎回は読まない。"""
+    seen = {b: t for b, t in state.get("ready_seen", {}).items() if now - t < READY_TTL / 2}
+    state["ready_seen"] = seen
+    n = 0
+    for b, _ in sorted(short, key=lambda x: -x[1]):
+        if n >= READY_FILL or time.time() > deadline:
+            break
+        if b in seen:
+            continue
+        n += 1
+        note_ready(state, b, positions_of(state, b), now)
+        seen[b] = int(now)
+
+
+def ready_repay(state, e, m_coll, cash):
+    """用意した借り手の返済額：返せる上限と、取れる担保（市場の現金と借り手の担保の小さい方）の小さい方。"""
+    have, price = e["colls"][m_coll]
+    cap = usd(min(have, cash), price) * 1e18 / max(state["inc"], 10 ** 18)
+    return min(e["cap"], int(cap * 1e36 / e["price"])) * 9995 // 10000
+
+
+def live_now(data):
+    """本番の契約と同じ中身を、固定したブロックではなく最新で確かめる。同時に何本も呼べる（PIN に触らない）。→ 利益、取り消しなら -1、読めなければ None"""
+    try:
+        out = rpc_now("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, "latest", dry_override()], 6)
+        return int(out[2:66], 16) if len(out) >= 66 else None
+    except RpcError as e:
+        return -1 if "revert" in str(e).lower() else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def drill_calls(state):
+    """練習用の手順：用意した借り手の、返せる額が大きい順に BIG_TRY 本（現金が無いので取り消される）。"""
+    out = []
+    for b, e in sorted(state.get("ready", {}).items(), key=lambda x: -usd(x[1]["cap"], x[1]["price"])):
+        for m in e["colls"]:
+            routes = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
+            out += [liq_data(0, e["m_debt"], m, b, max(1, e["cap"]), [tuple(h) for h in r], 1) for r in routes[:2]]
+        if len(out) >= BIG_TRY:
+            break
+    return out[:BIG_TRY]
+
+
+def big_find(state, t0):
+    """現金が BIG_CASH_USD を超えた市場があれば、用意した借り手で本番の契約への試算を同時に行う（state は読むだけ）。
+    → (記録, いちばん利益の大きい形)。現金が無ければ None"""
+    ready = {b: e for b, e in state.get("ready", {}).items() if t0 - e["t"] < READY_TTL}
+    ms = sorted({m for e in ready.values() for m in e["colls"]})
+    if not ms:
+        return None
+    tx = {"from": DRY_OWNER, "to": MULTICALL3, "gas": hex(SIM_GAS),
+          "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(m, S_CASH) for m in ms]])).hex()}
+    rs = decode(["(bool,bytes)[]"], bytes.fromhex(rpc_now("eth_call", [tx, "latest"], 3)[2:]))[0]
+    tries, cashes = [], {}
+    for m, (ok, r) in zip(ms, rs):
+        if not (ok and len(r) >= 32):
+            continue
+        cash = int.from_bytes(r[:32], "big")
+        es = sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"]), reverse=True)[:2]
+        if not es or usd(cash, ready[es[0][1]]["colls"][m][1]) < BIG_CASH_USD:
+            continue
+        dead = state.get("big_dead", {}).get(m)
+        if dead and t0 - dead[1] < BIG_DEAD_SEC and abs(cash - dead[0]) <= dead[0] * 0.02:
+            continue                     # さっき全部取り消しだった現金のまま。0.1 秒ごとに試し直さない
+        cashes[m] = cash
+        for n, (v, b) in enumerate(es):
+            e = ready[b]
+            if v < BIG_CASH_USD / 2:
+                continue
+            routes = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
+            repay = ready_repay(state, e, m, cash)
+            for route, amt in [(x, repay) for x in routes[:2]] + ([(routes[0], repay * 98 // 100), (routes[0], repay // 2)] if routes and n == 0 else []):
+                tries.append((v, m, b, amt, [tuple(h) for h in route]))
+    if not tries:
+        return None
+    tries = sorted(tries, key=lambda x: -x[0])[:BIG_TRY]
+    t1 = time.time()
+    with ThreadPoolExecutor(BIG_TRY) as ex:
+        got = list(ex.map(lambda x: live_now(liq_data(0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1)), tries))
+    best = max(((usd(g, ready[x[2]]["price"]), g, x) for g, x in zip(got, tries) if g and g > 0), default=None, key=lambda y: y[0])
+    lat("sim", (time.time() - t1) * 1000)
+    log = {"t": int(t1), "before_sec": round(t1 - t0, 2), "sim_sec": round(time.time() - t1, 2), "tries": len(tries), "passed": sum(1 for g in got if g and g > 0), "unread": sum(1 for g in got if g is None),
+           "repay_usd": round(tries[0][0], 2), "profit_usd": round(best[0], 4) if best else None}
+    if best and best[0] < BIG_CASH_USD * 0.02:
+        best = None
+    if not best and not log["unread"]:
+        state.setdefault("big_dead", {}).update({m: [c, t0] for m, c in cashes.items()})
+    return log, best and (best[0], best[1], best[2], ready[best[2][2]]["m_debt"])
+
+
+def big_take(state, res, t0, hit):
+    """見つけた形を記録し、通ったものがあれば依頼にする。→ 出したら True"""
+    log, best = hit
+    state["big_log"] = (state.get("big_log", []) + [log])[-20:]
+    if not best:
+        return False
+    p_usd, profit, (_, m, b, amt, route), m_debt = best
+    state["big_t"] = t0
+    res.setdefault("intents", []).append({"chain": CHAIN, "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
+                                          "data": "0x" + liq_data(0, m_debt, m, b, amt, route, max(1, int(profit * BIG_KEEP))).hex()})
+    res["opportunities"] = res.get("opportunities", 0) + 1
+    return True
+
+
+def watch(snap, box, until):
+    """重い処理と並んで、WATCH_GAP 秒ごとに現金を見続ける。通る形を見つけたら返す（それまで返らない）。box["on"] が False か until で終わる。"""
+    while box["on"] and time.time() < until:
+        t = time.time()
+        try:
+            hit = big_find(snap, t)
+            box["n"] += 1
+            box["ms"].append(round((time.time() - t) * 1000))
+            box["gap"].append(round((t - box["last"]) * 1000) if box["last"] else 0)
+            lat("hit" if hit else "read", (time.time() - t) * 1000)
+            if box["last"]:
+                lat("gap", (t - box["last"]) * 1000)
+            box["last"] = t
+            if hit:
+                box["logs"].append(hit[0])
+                if hit[1]:
+                    return hit
+        except Exception as e:  # noqa: BLE001
+            box["err"] = (type(e).__name__ + ": " + str(e))[:160]
+        time.sleep(max(0.0, WATCH_GAP - (time.time() - t)))
+    return None
 
 
 def routes_for(state, coll, debt, now):
@@ -1086,6 +1306,7 @@ def _step(state, res):
         blocked = {m for m, u in state.setdefault("redeem_block", {}).items() if u > t0}
         try:
             positions = positions_of(state, borrower)
+            note_ready(state, borrower, positions, t0)
             pair = pick_pair(positions, state["cf"], state["inc"], exclude=blocked)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
@@ -1180,6 +1401,11 @@ def _step(state, res):
     parts["logs"] = round(parts["logs"] + time.time() - t1, 2)
     if not res.get("intents"):
         note_debts(state, res, t0)
+        try:
+            fill_ready(state, short, t0, deadline)
+        except Exception as e:  # noqa: BLE001
+            res["ready_error"] = (type(e).__name__ + ": " + str(e))[:160]
+    res["ready"] = len(state.get("ready", {}))
     by = state.get("liquidators", {})
     res.update({
         "sec_parts": parts,
@@ -1199,7 +1425,56 @@ def _step(state, res):
     })
 
 
+LATE = {"job": None}      # 先回しで先に返した回の、まだ終わっていない重い処理（結果は捨てる）
+
+
 def step(state: dict) -> dict:
+    """重い処理（写しの state で動く）と先回しの見張りを並べて動かす。見張りが見つけたら、重い処理を待たずに依頼を返す。"""
+    t0 = time.time()
+    snap = {k: state.get(k) for k in ("markets", "routes", "inc", "cf")}
+    snap["ready"], snap["big_dead"] = dict(state.get("ready", {})), dict(state.get("big_dead", {}))
+    box = {"on": True, "n": 0, "ms": [], "gap": [], "last": 0, "logs": [], "err": None}
+    ex = ThreadPoolExecutor(3)
+    eye = ex.submit(watch, snap, box, t0 + STEP_BUDGET_SEC + PIN_GRACE_SEC) if snap["markets"] and snap["ready"] and t0 - state.get("big_t", 0) >= BIG_AGAIN_SEC else None
+    if eye:
+        ex.submit(drill, lambda: drill_calls(snap))
+    try:
+        old = LATE["job"]
+        if old is not None and not old.done():      # 前の回の残りが終わるまで、重い処理は始めない（PIN を取り合わない）。見張りは動いている
+            wait([x for x in (old, eye) if x], timeout=PIN_GRACE_SEC, return_when=FIRST_COMPLETED if eye else ALL_COMPLETED)
+        work, job = None, None
+        if old is None or old.done():
+            LATE["job"] = None
+            work = json.loads(json.dumps(state))
+            job = ex.submit(_step_pinned, work)
+            wait([x for x in (job, eye) if x], return_when=FIRST_COMPLETED if eye else ALL_COMPLETED)
+        res = job.result() if job is not None and job.done() else None
+        if res is not None:
+            state.clear()
+            state.update(work)
+        if eye and res is not None and not res.get("intents") and not eye.done():
+            wait([eye], timeout=max(0.0, WATCH_SEC - (time.time() - t0)))
+        hit = eye.result() if eye and eye.done() else None
+        if res is None:
+            res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
+            if job is not None:
+                PIN["until"], LATE["job"] = 0, job      # 重い処理は次の読み取りで止まる
+        if hit and not res.get("intents"):
+            big_take(state, res, t0, hit)
+        elif box["logs"]:
+            state["big_log"] = (state.get("big_log", []) + box["logs"][:5])[-20:]
+        state["big_dead"] = {**state.get("big_dead", {}), **dict(snap["big_dead"])}
+        res["watch"] = {"n": box["n"], "gap_p50": pctl(box["gap"][1:], 0.5), "gap_p95": pctl(box["gap"][1:], 0.95),
+                        "ms_p50": pctl(box["ms"], 0.5), "ms_p95": pctl(box["ms"], 0.95), "err": box["err"]}
+        res["lat_ms"] = lat_report()
+        res["big_log"] = state.get("big_log", [])[-6:]
+        return res
+    finally:
+        box["on"] = False
+        ex.shutdown(wait=False)
+
+
+def _step_pinned(state: dict) -> dict:
     PIN.update(block=None, until=time.time() + STEP_BUDGET_SEC + PIN_GRACE_SEC, read=set(), lost=0)
     try:
         res = _step_run(state)

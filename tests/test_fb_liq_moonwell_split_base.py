@@ -36,6 +36,7 @@ def no_network(monkeypatch):
     monkeypatch.setattr(u.requests, "post", refuse)
     monkeypatch.setattr(u.WATCH_SESSION, "post", refuse)
     monkeypatch.setattr(u, "WATCH_SEC", 0.0)
+    monkeypatch.setattr(u, "DRILL_SEC", 1e12)
     u.LATE["job"] = None
 
 MUSDC = "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22"
