@@ -135,12 +135,14 @@ def test_prices_are_refreshed_before_they_expire(tmp_path, monkeypatch):
 
     class R:
         def json(self):
-            return {"coins": {"coingecko:ethereum": {"price": 2000.0 + len(asked)}}}
+            return {"coins": {k: {"price": 2000.0 + len(asked)} for k in asked[-1].rsplit("/", 1)[1].split(",")}}
     monkeypatch.setattr(m.requests, "get", lambda url, timeout=0: asked.append(url) or R())
     m._PRICES.clear()
     m.warm_prices()
     m.warm_prices()
     assert len(asked) == 1 and m._llama_usd("coingecko:ethereum") == 2001.0 and len(asked) == 1
+    weth = "0x4200000000000000000000000000000000000006"
+    assert m._token_usd("base", weth, "price") == 2001.0 and len(asked) == 1      # WETH は別の名前で覚える。前はこれだけ送る直前に聞いていた
     t, px = m._PRICES["coingecko:ethereum"]
     m._PRICES["coingecko:ethereum"] = (t - m.PRICE_TTL / 2 - 1, px)
     m.warm_prices()
@@ -258,3 +260,13 @@ def test_pending_mark_only_changes_the_state_that_is_read(tmp_path, monkeypatch,
     assert set(by) == {"eth_call", "eth_estimateGas", "eth_simulateV1", "eth_getBalance", "eth_getTransactionCount", "fees"}
     assert by["eth_call"][1] == by["eth_simulateV1"][1] == tag
     assert by["eth_estimateGas"][1:] == ([tag] if tag == "pending" else [])
+
+
+def test_decimals_are_asked_once_before_they_are_needed(tmp_path, monkeypatch):
+    m = P.B._load(tmp_path, monkeypatch)
+    asked = []
+    monkeypatch.setattr(m, "rpc", lambda c, me, p, **k: asked.append(p[0]["to"]) or "0x8")
+    m._DEC.clear()
+    m.warm_decimals()
+    m.warm_decimals()
+    assert sorted(asked) == sorted(m.CASH["base"]) and set(m._DEC.values()) == {8}

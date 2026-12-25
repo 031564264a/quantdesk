@@ -665,22 +665,37 @@ _WARM_MS, _KMS_MS = [], []
 
 
 def warm_prices(chains=("base",)):
-    """ガスの通貨の値段を、期限（PRICE_TTL）が切れる前に裏で読み直しておく（12-26）。前は送る直前に外のサイトを待っていた
-    （取引がまれなので、送るときはほぼ毎回が期限切れ）。覚えてよい秒数は変えない。読めなければ今までどおり、送る直前に読む。"""
+    """ガスの通貨と、値段で数えるお金（CASH の price。Base では WETH）の値段を、期限（PRICE_TTL）が切れる前に裏で読み直しておく（12-26）。
+    前は送る直前に外のサイトを待っていた（取引がまれなので、送るときはほぼ毎回が期限切れ）。ガスの通貨だけ温めた後も、WETH は別の名前
+    （base:0x4200…0006）で覚えるので、利益が WETH で残る形だけ閉じ込めの確認で 61〜95 ms 待っていた。
+    値段の出どころと、覚えてよい秒数は変えない。読めなければ今までどおり、送る直前に読む。"""
     for chain in chains:
-        key = f"coingecko:{NATIVE_CG[chain]}"
-        hit = _PRICES.get(key)
-        if hit and time.time() - hit[0] < PRICE_TTL / 2:
+        toks = [t for t, kind in CASH.get(chain, {}).items() if kind == "price" and t != WRAPPED_NATIVE.get(chain)]
+        keys = [f"coingecko:{NATIVE_CG[chain]}"] + [f"{LLAMA_CHAIN.get(chain, chain)}:{t}" for t in toks]
+        if all(k in _PRICES and time.time() - _PRICES[k][0] < PRICE_TTL / 2 for k in keys):
             continue
-        t = time.time()
+        t0 = time.time()
         try:
-            px = requests.get(f"https://coins.llama.fi/prices/current/{key}", timeout=10).json()["coins"][key]["price"]
+            got = requests.get("https://coins.llama.fi/prices/current/" + ",".join(keys), timeout=10).json()["coins"]
         except Exception:  # noqa: BLE001
             continue
-        _WARM_MS.append(_ms(t, time.time()))      # 計測だけ：前は送る直前にこれを待っていた
+        _WARM_MS.append(_ms(t0, time.time()))      # 計測だけ：前は送る直前にこれを待っていた
         del _WARM_MS[:-300]
-        if px:
-            _PRICES[key] = (time.time(), px)
+        for k in keys:
+            px = (got.get(k) or {}).get("price")
+            if px:
+                _PRICES[k] = (time.time(), px)
+
+
+def warm_decimals(chains=("base",)):
+    """換金できるお金の桁（変わらない）を、起動の後に 1 回だけ先に聞いておく。読めなければ、使うときに聞く。"""
+    for chain in chains:
+        for tok in CASH.get(chain, {}):
+            if (chain, tok) not in _DEC:
+                try:
+                    _DEC[(chain, tok)] = int(rpc(chain, "eth_call", [{"to": tok, "data": "0x313ce567"}, "latest"]), 16)
+                except Exception:  # noqa: BLE001
+                    pass
 
 
 HOT_SEC, HOT_KEEP = 2.0, 6.0
@@ -701,6 +716,7 @@ def _warm_loop():
             if time.time() - last >= WARM_SEC:
                 last = time.time()
                 warm_prices()
+                warm_decimals()
                 chain_id("base")
             for sg in list(_SIGNERS.values()):
                 if hasattr(sg, "warm") and time.time() - last < HOT_SEC:      # 値段と同じ WARM_SEC ごと
