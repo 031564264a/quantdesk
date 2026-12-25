@@ -116,6 +116,32 @@ def test_steps(u):
         assert s[2] == u.ZERO or s[3] + 32 <= len(s[4])
 
 
+def test_log_width_narrows_and_recovers(u, monkeypatch):
+    """幅が広すぎると断られたら半分に、読めたら少しずつ戻す。断られた区間は飛ばさない。"""
+    seen, limit = [], [4000]
+
+    def fake(chain, method, params, timeout=20):
+        f = params[0]
+        a, b = int(f["fromBlock"], 16), int(f["toBlock"], 16)
+        if b - a + 1 > limit[0]:
+            raise u.RpcError({"message": "block range is too large"})
+        seen.append((a, b))
+        return []
+
+    monkeypatch.setattr(u, "rpc", fake)
+    st, res = {"markets": {A(1): A(2)}}, {"fail_kind": {}, "errors": 0}
+    head = 200 * 86400 * 5 + 10 ** 6
+    for _ in range(3):
+        u.scan_borrowers("base", st, head, res)
+    assert res["fail_kind"] == {"rpc_range": 3} and 1000 <= st["bor_chunk"] <= 4000 and st["back"] < head
+    limit[0] = 10 ** 9
+    for _ in range(3):
+        u.scan_borrowers("base", st, head, res)
+    assert st["bor_chunk"] == u.LOG_CHUNK
+    back = sorted(x for x in seen if x[1] < head)
+    assert back[-1][1] == head - 1 and all(x[1] + 1 == y[0] for x, y in zip(back, back[1:])) and back[0][0] == st["back"]
+
+
 def test_dead_relay(u, monkeypatch):
     monkeypatch.setattr(u, "rpc", lambda *a, **k: (_ for _ in ()).throw(ConnectionError("Max retries exceeded")))
     r = u.step({})
@@ -311,6 +337,15 @@ def test_reverts_when_profit_is_gone(env):
     env["tx"]({"to": env["ex"], "data": data}, ok=False)
     clean(env)
     assert int(_rpc(env["url"], "eth_call", [{"to": env["c"]["governor"], "data": "0x" + u.cd("done()").hex()}, "latest"]), 16) == 0
+
+
+@need_evm
+def test_slow_reading_leaves_time_for_the_simulation(env):
+    """借り手の読みで持ち時間を使い切っても、試算はする（12-25 の Optimism の再現で、読みに時間を取られて 1 人しか試せなかった）。"""
+    u, row = env["u"], {}
+    u.step(env["st"])
+    top = u.plan("base", env["st"]["base"], VAA, row, time.time() - 1, env["opens"] + 1)
+    assert top and len(top[1]) == 2 and row["result"] == "sim_ok", row
 
 
 @need_evm

@@ -61,6 +61,7 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e4"  # 仮の owner（eth_c
 
 E18 = 10 ** 18
 CHAIN_BUDGET_SEC = 45         # 1 回・1 チェーンに使ってよい時間
+SIM_MIN_SEC = 20
 LOG_CHUNK, LOG_MIN = 10_000, 1_000
 GOV_BACK_SEC = 26 * 3600      # 初回に予約を探す範囲（予約から開くまで 24 時間）
 GOV_CHUNKS = 6
@@ -326,6 +327,12 @@ def narrow(st, key, e, res, what):
         st[key] = max(LOG_MIN, st.get(key, LOG_CHUNK) // 2)
 
 
+def widen(st, key):
+    """狭めた幅は、読めるたびに少しずつ戻す（一度断られただけで、さかのぼりが 10 倍遅いままにならないように）。"""
+    if st.get(key, LOG_CHUNK) < LOG_CHUNK:
+        st[key] = min(LOG_CHUNK, st[key] * 5 // 4)
+
+
 def add_queued(chain, st, lg, res):
     """予約 1 件：取引の入力から中身を取り出し、開く時刻（予約のブロックの時刻 + proposalDelay）を付けて覚える。"""
     tx = rpc(chain, "eth_getTransactionByHash", [lg["transactionHash"]])
@@ -357,6 +364,7 @@ def scan_gov(chain, st, head, res):
             narrow(st, "gov_chunk", e, res, "gov")
             break
         st["gov"] = to + 1
+        widen(st, "gov_chunk")
 
 
 def borrowers_in(lgs):
@@ -384,6 +392,7 @@ def scan_borrowers(chain, st, head, res):
         except Exception as e:  # noqa: BLE001
             narrow(st, "bor_chunk", e, res, "borrow")
             break
+        widen(st, "bor_chunk")
         for u, b in got.items():
             known[u] = max(b, known.get(u, 0))
         if i == 0:
@@ -494,6 +503,7 @@ def plan(chain, st, vaa, row, deadline, at=None, watch=None):
     if not cut or not risk:
         row["result"] = "no_cut" if not cut else "no_one_at_risk"
         return None
+    deadline = max(deadline, time.time() + SIM_MIN_SEC)       # 借り手の読みが長引いても、試算の時間は残す
     pos, todo = positions(chain, st, [u for _, u in risk[:60]], after), []
     for u, p in pos.items():
         q = pick_pair(p, st["cf"], st["inc"], c["native_out"])
