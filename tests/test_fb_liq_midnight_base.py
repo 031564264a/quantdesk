@@ -543,3 +543,37 @@ def test_gas_guess_counts_only_the_picked_borrowers(monkeypatch):
     best = {"mid": MID, "index": 0, "users": [A(1)], "borrow": 1, "route": [[A(9), A(8)]]}
     one = u.gas_usd(best, 1500.0, 10 ** 9)
     assert one[2] == "fallback" and u.gas_usd({**best, "users": [A(n) for n in range(1, 9)], "n": 1}, 1500.0, 10 ** 9) == one
+
+
+def test_independent_reads_go_out_together(monkeypatch):
+    """12-25：382 人の借金・ETH の値段・ガス価格を同時に読む（前は 6 往復を順番に待っていた）。答えの並びは変わらない。"""
+    import threading
+    gate = threading.Barrier(6, timeout=5)                                 # 6 本が同時に飛んでいなければ、ここで止まって落ちる
+    people = {A(n + 1): n for n in range(382)}
+
+    def fake_rpc(method, params, timeout=20):
+        gate.wait()
+        if method == "eth_gasPrice":
+            return "0x64"
+        if params[0]["to"] == u.ETH_FEED:
+            return "0x" + encode(["int256"], [1500 * 10 ** 8]).hex()
+        calls = decode(["bool", "(address,bytes)[]"], bytes.fromhex(params[0]["data"][10:]))[1]
+        return "0x" + encode(["(bool,bytes)[]"], [[(True, encode(["uint256"], [people["0x" + d[-20:].hex()]])) for _t, d in calls]]).hex()
+    seen = {}
+    monkeypatch.setattr(u, "rpc", fake_rpc)
+    monkeypatch.setattr(u, "try_pools", lambda mid, m, i, debts, users, coll: (seen.update(debts), ([], []))[1])
+    row = u.look({"users": {MID: {a: "0xc" for a in people}}}, MID, {"colls": ["0xc"], "maturity": 1000, "pools": {}}, 1100, new_res())
+    assert seen == people and list(seen) == list(people) and row["left_users"] == 381
+
+
+def test_price_errors_matter_only_when_something_was_found(monkeypatch):
+    def fake_rpc(method, params, timeout=20):
+        raise u.RpcError("down")
+    monkeypatch.setattr(u, "rpc", fake_rpc)
+    monkeypatch.setattr(u, "read_debts", lambda mid, us: {x: 5 for x in us})
+    m, st = {"colls": ["0xc"], "maturity": 1000, "pools": {}}, {"users": {MID: {A(1): "0xc"}}}
+    assert u.look(st, MID, m, 1100, new_res())["best_usd"] is None         # 前と同じく、案が無ければ値段は読めなくてよい
+    good = {"profit": 9, "route": [[A(9), u.USDC]], "users": [A(1)], "borrow": 5, "index": 0, "mid": MID}
+    monkeypatch.setattr(u, "try_pools", lambda *a: ([good], []))
+    with pytest.raises(u.RpcError):                                        # 案があるのに値段が読めなければ、依頼を出さない
+        u.look(st, MID, m, 1100, new_res())

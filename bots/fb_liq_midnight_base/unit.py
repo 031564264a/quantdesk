@@ -345,7 +345,13 @@ def scan(state, head, res, back=True):
 
 
 def read_debts(mid, users):
-    res = multicall([(MIDNIGHT, S_DEBT + id_bytes(mid) + addr_word(u)) for u in users])
+    """借り手ごとの残り。MC_CHUNK 人ずつ、同時に読む（12-25：382 人を順番に読むと 4 往復で、1〜2 秒の取り合いに遅れる）。"""
+    calls = [(MIDNIGHT, S_DEBT + id_bytes(mid) + addr_word(u)) for u in users]
+    if len(calls) <= MC_CHUNK:
+        res = multicall(calls)
+    else:
+        with ThreadPoolExecutor(max_workers=SIM_WORKERS) as ex:                 # 順番は保たれる
+            res = [x for r in ex.map(multicall, [calls[i:i + MC_CHUNK] for i in range(0, len(calls), MC_CHUNK)]) for x in r]
     return {u: int.from_bytes(r[:32], "big") for u, (ok, r) in zip(users, res) if ok and len(r) >= 32}
 
 
@@ -483,7 +489,10 @@ def gas_usd(best, eth_usd, gas_price):
 def look(state, mid, m, now, res):
     """期限の後の 1 回分：残っている借金を読み、組ごとに試算し、いちばん良いものを数える。"""
     users = state["users"].get(mid, {})
-    debts = read_debts(mid, [u for u in users if state.get("alive", {}).get(u, 1)])
+    with ThreadPoolExecutor(max_workers=3) as ex:      # ETH の値段とガス価格は借金と関係ないので、同時に聞いておく（使うのは案が見つかったときだけ）
+        f_debts = ex.submit(read_debts, mid, [u for u in users if state.get("alive", {}).get(u, 1)])
+        f_eth, f_gas = ex.submit(call, ETH_FEED, S_ANSWER), ex.submit(rpc, "eth_gasPrice", [])
+    debts = f_debts.result()
     state["alive"] = {u: (1 if d > 0 else 0) for u, d in debts.items()}
     cands, whys = [], {}
     for index, coll in enumerate(m["colls"]):
@@ -497,12 +506,12 @@ def look(state, mid, m, now, res):
            "left_usd": round(sum(debts.values()) / 1e6, 2), "best_usd": None, "why": whys}
     if cands:
         best = max(cands, key=lambda b: b["profit"])
-        eth = int.from_bytes(call(ETH_FEED, S_ANSWER)[:32], "big") / 1e8
+        eth = int.from_bytes(f_eth.result()[:32], "big") / 1e8
         if not 100 < eth < 100_000:
             fail(res, "price_unreliable", "ETH の価格が読めない")
             return row
         line = with_spares(best, debts, users, m["colls"][best["index"]])
-        cost, gas, src = gas_usd({**best, "users": line, "n": len(best["users"])}, eth, int(rpc("eth_gasPrice", []), 16))
+        cost, gas, src = gas_usd({**best, "users": line, "n": len(best["users"])}, eth, int(f_gas.result(), 16))
         p = best["profit"] / 1e6
         net = p - cost
         row.update({"best_usd": round(p, 4), "gas_usd": round(cost, 4), "gas": gas, "gas_src": src, "net_usd": round(net, 4), "n": len(best["users"]), "spares": len(line) - len(best["users"]), "borrow_usd": round(best["borrow"] / 1e6, 2)})
