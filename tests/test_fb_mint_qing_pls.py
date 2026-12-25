@@ -198,7 +198,7 @@ def env(u, chain, monkeypatch):
         pools[p] = (a, b)
     ps = list(pools)
     for a, b in (("RELAY", url), ("WPLS", w), ("AFF", aff), ("FACTORY", fac), ("REACTOR", reactor), ("MULTICALL", d("Multi")), ("USD_PAIR", ps[0]), ("FLASH_PAIRS", (ps[0],)),
-                 ("QING", {q: [pay]}), ("REACT_DOORS", [c]), ("AFF_DOORS", [c]), ("POOLS", pools), ("MIN_LOOK_PLS", 100)):
+                 ("QING", {q: [pay]}), ("REACT_DOORS", [c]), ("AFF_DOORS", [c]), ("POOLS", pools), ("MIN_LOOK_PLS", 100), ("MINT_OK", True)):
         monkeypatch.setattr(u, a, b)
     u.RUNNER_CTX = {"executors": {}}
     return {"u": u, "url": url, "d": d, "t": t, "tx": tx, "me": me, "w": w, "aff": aff, "pay": pay, "mid": mid, "tax": tax, "q": q, "c": c, "pools": pools, "fac": fac, "rd": rd,
@@ -251,6 +251,20 @@ def test_real_send_react(env):
         assert env["bal"](tok, me) == 0 == env["bal"](tok, ex)
     assert env["bal"](env["w"], ex) == 0
     assert env["tx"]({"to": ex, "data": r["intents"][0]["data"]})["status"] == "0x0"      # 2 回目は取り消し（失うのはガスだけ）
+
+
+def test_mint_is_held_by_default(u):
+    assert u.MINT_OK is False
+
+
+@need_evm
+def test_no_mint_intent_until_confirmed(env, monkeypatch):
+    """発行の口を確かめるまでは、共有の契約があっても発行を含む依頼を出さない。試算と成績は続ける。"""
+    u = env["u"]
+    u.RUNNER_CTX = {"executors": {"pls": deploy(env)}}
+    monkeypatch.setattr(u, "MINT_OK", False)
+    r = u.step({})
+    assert "intents" not in r and r["mint_unconfirmed"] == 1 and r["positive"] == 2
 
 
 @need_evm

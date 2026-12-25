@@ -38,6 +38,8 @@ ZERO = "0x" + "0" * 40
 # 送る番地が持つ利用者トークン（1 回だけ工場で作り、名前を付けたもの）。空の間、QING の依頼は出さない：
 # 取引の中で作ると、おまけのコイン 4 種が送り主に配られ（12-25 の callTracer）、送る係の「換金できないコインが増える取引は送らない」守りで必ず断られるため。試算は取引の中で作る形で流す
 OWN_LAU = ""
+# 12-25 paper-judge：発行の口（0x0764c80c・0xcb4157bd）を、作った側が「だれでも何度でも」使わせるつもりの口だと確かめるまで、発行を含む依頼は出さない（試算は続ける。在庫を定価で買うだけの依頼は今までどおり）
+MINT_OK = False
 DRY_ADDR, DRY_OWNER = "0x00000000000000000000000000000000000fb3f5", "0x00000000000000000000000000000000000fb0e4"   # 仮の契約と仮の owner（RUNTIME の owner と同じ。鍵は無い）
 E18 = 10 ** 18
 MAX_MINT = {"join": 300, "react": 150, "stock": 0}             # 1 取引で発行させる回数（取引の大きさの上限 128 KB に収まる数）
@@ -483,6 +485,9 @@ def _step(state, res):
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
         if b["kind"] == "join" and b["mints"] and not OWN_LAU:
             res["needs_lau"] = 1
+            continue
+        if b["mints"] and not MINT_OK:
+            res["mint_unconfirmed"] = 1
             continue
         me, asked = executor(), state.setdefault("asked", {})
         if me is None:
