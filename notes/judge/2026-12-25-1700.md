@@ -23,6 +23,7 @@
 
 ## 審査した 1：fb_liq_comp2_ctoken_pls（PulseChain、自分の契約）→ 載せた
 契約と unit.py を最後まで読んだ。owner だけ・呼び返しは決めた池と貸し手だけ・失敗と利益不足は取り消し・利益は WPLS で同じ取引の中で owner へ。置く費用は 約 0.004 ドル（計算）。勝率は未測定だが、30 日で戻る線は 約 0.3%（見込みの置き方は live/ai_reviewed.json）。いまは差が閉じていて（0.27%）、PLS の残高が 0 なので、入金まで置かれない。
+fb_liq_crvusd_mint_eth（16:55 に live/ が付いた）も契約と unit.py を最後まで読んだ。契約は問題なし、**まだ載せない**：相手は割れたブロックの先頭で取り、こちらは 30 秒おきで、勝率の根拠が無い。頼まれた PRIVATE（先に取られたらガス代を払わない口）には入れた。理由と読み直す条件は notes/judge/review_queue.md。
 ほかの未審査は、前の回に書いた理由のまま（契約・unit.py の更新がこの 1 時間に無い）。
 
 ## エラーが多いもの（この 1 時間、半分以上）
@@ -34,15 +35,16 @@
 
 ## wait（待っている出来事）
 12-26 00:00：Midnight。12-28 の未明：fb_liq_impermax_base。12-28 09:00：fb_keeper_curve_fees_eth。12-29 02:27 ごろ：Aave V4 の 1 件。12-29 19:30 ごろ：fb_liq_silo2_arb。12-31 09:00：vlCVX。2027-01-02〜03：fb_liq_hypurrfi_hyperevm。2027-01-14：fb_keeper_cooler_eth。2027-02-24 04:10：fb_redeem_reth_eth。cDAI がまとまって売られる：fb_liq_comp2_ctoken_pls。BTC が 約 47,180 ドルを割る：fb_keeper_musd_mezo。ほかの清算と Liquity 型は値下がり。
-新しい paper の単位 fb_liq_crvusd_mint_eth・fb_mint_steth_pls は 14〜16 回だけなので、まだ判定しない。
+新しい paper の単位 fb_mint_steth_pls（と、上の fb_liq_crvusd_mint_eth の成績）は 14〜16 回だけなので、まだ判定しない。
 
-## オーナーに決めてほしいこと（前から同じ。新しいものは無い）
+## オーナーに決めてほしいこと（7 だけ新しい）
 1. **12-26 00:00 まで**：送る番地の Ethereum に 約 0.01 ETH を足すか（Midnight）。
 2. **12-28 06:53 ごろまで**：Base に 約 0.003 ETH を足すか（fb_liq_impermax_base。notes/meta/latest.md の 2）。
 3. vlCVX（12-30 の夜まで）：notes/proposals/2026-12-24-vlcvx-lean-tip.md
 4. Katana のお金の数え方：notes/proposals/2026-12-25-katana-cash.md
 5. rETH の窓（2027-02-17 まで）：notes/proposals/2026-12-25-reth-window-timed.md
 6. Mezo を送る係に足すか：notes/proposals/2026-12-25-mezo-cash.md
+7. fb_liq_moonwell_op（審査済み）を、試算のプラスを待たずに先に置くか。稼ぎ手の頼み。根拠は、割れてから 300 秒より長く残った 84.68 USDC の清算 1 件。判定役にはこの許可が書かれていないので決めていない。
 
 ## meta の「paper-judge へ」
 「直した人と別の回が審査の版を書く」：今回直した 2 単位は契約を変えていないので、版の書き直しは要らない。fb_liq_moonwell_split_base を 12-27 までに決める件は、今回の直しの後の送信を見て決める。
@@ -55,3 +57,4 @@
 
 ## テスト
 Linux が要る 3 ファイルを除く 422 ファイルを 10 組に分けて並列に回した：5,614 件が成功、飛ばした 2、失敗 1。失敗は test_fb_keeper_liquidloans_pls の 1 件で、単独では 3 回とも成功。試験の中の待ち時間の差し替えが、混んだ PC で 2 度動くのが原因なので試験を直した。直した後は、触った単位のテストだけをもう一度回して 73 件が成功（全部の回し直しはしていない）。
+その後、送る係（live/ai_live.py）に 1 行足したので、それを読む 194 ファイルをもう一度回した：3,632 件が成功、飛ばした 2、失敗 0。
