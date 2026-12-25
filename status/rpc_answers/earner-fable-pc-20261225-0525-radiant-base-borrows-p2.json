@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-fable-pc",
  "asked": "Base の Radiant V2（Aave v2 型、Pool 0x30798cfe…）の Borrow のログ（2 つに分けた 2 つ目）。単位 fb_liq_aave2_radiant_base は 117 回動いて借り手 0 人（さかのぼりが 1 回 約 5,000 ブロックで、残り 5,940 万ブロック＝約 8 日かかる。logs_back の時間切れ 66 回）。答えを SEED_HEX に入れる",
- "answered_at": "2026-12-25 11:33:03 JST",
+ "answered_at": "2026-12-25 12:20:04 JST",
  "lane": "research",
  "calls": [
   {
@@ -102,11 +102,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 45251818, earliest available 73500000"
+   },
    "result_so_far": [],
-   "chunks": 16,
+   "chunks": 24,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2b245d6",
+   "failed_from_block": "0x2b27c86",
    "max_calls": 30
   },
   {
@@ -715,11 +718,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 19,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x31cea9e",
+   "failed_from_block": "0x31e0f96",
    "max_calls": 300
   },
   {
@@ -736,9 +742,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 11,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3209036",
+   "failed_from_block": "0x320ceb6",
    "max_calls": 30
   },
   {
@@ -755,10 +761,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3245126",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1032,10 +1038,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x355e876",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1112,9 +1118,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 5000,
    "failed_from_block": "0x36578d6",
    "max_calls": 300
@@ -1133,9 +1139,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 18,
+   "chunks": 19,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x36a280e",
+   "failed_from_block": "0x36a2fde",
    "max_calls": 30
   },
   {
@@ -1251,11 +1257,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x37fdea6",
+   "failed_from_block": "0x380193e",
    "max_calls": 300
   },
   {
@@ -1270,12 +1279,12 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 5000,
+   "chunks": 3,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x383c2be",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1310,10 +1319,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x38b5056",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1329,9 +1338,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x38f20e6",
+   "failed_from_block": "0x38f6f06",
    "max_calls": 300
   },
   {
@@ -1348,9 +1357,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x392f176",
+   "failed_from_block": "0x39304fe",
    "max_calls": 300
   },
   {
@@ -2418,6 +2427,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 74,
+ "incomplete": 71,
  "busy": 1
 }

@@ -2073,12 +2073,12 @@
   "kind": "aave_auto",
   "addr": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
   "native": null,
-  "count_24h": 27,
-  "net_pos_usd": 0.4,
+  "count_24h": 29,
+  "net_pos_usd": 0.49,
   "max_net_usd": 0.11,
   "n_liquidators": 6,
-  "slow_share": 0.88,
-  "slow_catchable_net_usd": 0.4,
+  "slow_share": 0.89,
+  "slow_catchable_net_usd": 0.49,
   "slow_self_funded_net_usd": null,
   "slow_unrealized_net_usd": null,
   "bad_debt": 0,
@@ -2175,47 +2175,52 @@
     "builder_pay_usd": null
    },
    {
-    "tx": "0xff3c3d2d97a9d8a0e302eff88e645007f96f101c51bcff7e21f8728b927a67f5",
-    "block": 250534324,
-    "liquidator": "0x6399dd2fd6f21b30fff8104e2e5518435831a726",
+    "tx": "0xd3228168c33d9ef2a55f0018713a6e1ba13b407455f55677d39b1e97738b9533",
+    "block": 250690630,
+    "liquidator": "0x07ddc4cbbafc4d2db6af882968f5546105a77bad",
     "sender": "0x241e35877c66f63a9ae0bfe4df0e908582314b73",
-    "user": "0x26ca4fd5e5f3dfd6d6e6ea873657648cfbabf296",
-    "coll": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
-    "debt": "0x80eede496655fb9047dd39d9f418d5483ed600df",
-    "debt_amt": "605606054633156911",
-    "net_usd": 0.0434,
+    "user": "0xc8b19839ae371bd541f20b15c3a3cb82bfb6a6c6",
+    "coll": "0x3ec3849c33291a9ef4c5db86de593eb4a37fde45",
+    "debt": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+    "debt_amt": "603386",
+    "net_usd": 0.0459,
     "bucket": ">300s",
     "market_id": null,
     "c_coll": null,
     "route": {
-     "contract": "",
-     "flash": [],
+     "contract": "0x07ddc4cbbafc4d2db6af882968f5546105a77bad",
+     "flash": [
+      {
+       "by": "morpho",
+       "lender": "0xc9cdac20fceaaf616f7eb0bb6cd2c69dcfa9094c"
+      }
+     ],
      "swaps": [
       {
-       "pool": "0x48904b7b93f4af97a687168fdbfaab80f28eae54",
+       "pool": "0xcca2352200a63eb0aaba2d40ba69b1d32174f285",
        "kind": "v3",
        "in": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
-       "in_amt": "18000000000000000000",
-       "out": "0xb75d0b03c06a926e488e2659df1a861f860bd3d1",
-       "out_amt": "7561931"
+       "in_amt": "19683008244195647488",
+       "out": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+       "out_amt": "603386"
       },
       {
-       "pool": "0x111a28ee3035e067",
-       "kind": "balancer",
-       "in": "0xb75d0b03c06a926e488e2659df1a861f860bd3d1",
-       "in_amt": "7561931",
-       "out": "0x80eede496655fb9047dd39d9f418d5483ed600df",
-       "out_amt": "605606054633156911"
+       "pool": "0x942fc5a0b414a815f84542489ae20977c3ebb123",
+       "kind": "v2",
+       "in": "0x5cf6826140c1c56ff49c808a1a75407cd1df9423",
+       "in_amt": "23253852",
+       "out": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+       "out_amt": "23020821393764212752"
       }
      ],
      "kept": {
-      "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7": "21129245406141319755"
+      "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7": "26274799883433097876"
      },
      "paid": {},
-     "selector": "0x60806040"
+     "selector": "0xcb6cf038"
     },
     "self_funded": false,
-    "kept_usd": 0.6475,
+    "kept_usd": 0.808,
     "unrealized": false,
     "builder_pay_usd": null
    }
@@ -2449,11 +2454,11 @@
     ]
    },
    "0x07ddc4cbbafc4d2db6af882968f5546105a77bad": {
-    "n": 5,
+    "n": 7,
     "contract": "0x07ddc4cbbafc4d2db6af882968f5546105a77bad",
     "selector": "0xcb6cf038",
     "flash": {
-     "morpho": 5
+     "morpho": 7
     },
     "pools": {
      "v3:0xe0f20947365d2fcf5fabd14ad4415ab18191bd3a": 2,
@@ -2468,7 +2473,9 @@
      "v2:0x1b9331e65526ba27990fa73fe6c882ef5200bf07": 1,
      "balancer:0x24fcca41945f869a": 1,
      "v3:0xb243320bcf9c95db7f74108b6773b8f4dc3adaf5": 1,
-     "v3:0xf62bd525e82577a162de88bd70de032a62675237": 1
+     "v3:0xf62bd525e82577a162de88bd70de032a62675237": 1,
+     "v3:0xcca2352200a63eb0aaba2d40ba69b1d32174f285": 2,
+     "v2:0x942fc5a0b414a815f84542489ae20977c3ebb123": 2
     },
     "examples": [
      {
@@ -2641,7 +2648,7 @@
    }
   },
   "price_suspect": 0,
-  "score": 0.065,
+  "score": 0.081,
   "target": true
  },
  {
