@@ -90,3 +90,12 @@ def test_past_state_is_not_asked_to_a_node_that_answers_with_now():
     for params in ([c, "latest"], [c]):                       # 今の状態なら今までどおり
         assert _rpc(a)("eth_call", params)["node"] == "rpc.hyperliquid.xyz"
     assert _rpc({now: {"result": "0xaa"}})("eth_call", [c, "0x1"]) == {"error": "no_node"}   # 読めるノードが無ければ、間違った答えではなくエラー
+
+
+def test_degenprotocol_is_not_used_for_past_state():
+    """12-25：rpc.degenprotocol.io（pls）は、引き出しの 1 つ前のブロックを指定しても、引き出した後の残高 0 を返した（別のノードは 912 万 PLS）。"""
+    now, old = "https://rpc.degenprotocol.io/", "https://b/"
+    a = {now: {"result": "0x0"}, old: {"result": "0x7ba"}}
+    c = {"to": "0x" + "11" * 20, "data": "0x"}
+    assert _rpc(a)("eth_call", [c, hex(28067477)])["node"] == "b"
+    assert _rpc(a)("eth_call", [c, "latest"])["node"] == "rpc.degenprotocol.io"

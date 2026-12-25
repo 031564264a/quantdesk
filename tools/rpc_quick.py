@@ -27,7 +27,8 @@ from rpc_requests import LOG_CHUNK, READ_METHODS, Budget, get_logs_split, tx_flo
 ROOT = Path(__file__).resolve().parents[1]
 MAX_CALLS, DEADLINE_SEC, GAP_SEC, TIMEOUT = 60, 50, 0.25, 8
 # 過去のブロックを指定しても、黙って今の状態で答えるノード（12-23：0x3294c49 を指定した getBlockNumber() に今の 0x3414d7b を返した）。過去の再現には使わない
-LATEST_ONLY = ("rpc.hyperliquid.xyz",)
+LATEST_ONLY = ("rpc.hyperliquid.xyz",
+               "rpc.degenprotocol.io")   # 12-25（pls）：引き出しの 1 つ前のブロック 28067477 を指定しても、引き出した後の残高 0 を返した
 STATE_AT = {"eth_call": 1, "eth_estimateGas": 1, "eth_getBalance": 1, "eth_getCode": 1, "eth_getTransactionCount": 1, "eth_getStorageAt": 2}
 PUBLICNODE = {"ethereum": "ethereum-rpc", "base": "base-rpc", "arbitrum": "arbitrum-one-rpc", "optimism": "optimism-rpc", "polygon": "polygon-bor-rpc",
               "bsc": "bsc-rpc", "avalanche": "avalanche-c-chain-rpc", "gnosis": "gnosis-rpc", "scroll": "scroll-rpc", "sonic": "sonic-rpc"}
