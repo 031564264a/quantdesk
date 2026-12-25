@@ -1,4 +1,4 @@
-# STATUS（12-25 16:56 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 17:04 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -16,7 +16,7 @@
 - これまでの全部の本番（単位の送る係も含む）：送信 33 回・デプロイ 74 回
 
 ## 歩留まり（calibration.json。本番の側は常駐の bot だけで、単位の送信は入っていない）
-- paper 推定プラスの単位 27 → 同じ取引の試算プラス 10 → 本番 試算プラス 45・着地 1
+- paper 推定プラスの単位 27 → 同じ取引の試算プラス 11 → 本番 試算プラス 45・着地 1
 - 判断：本番の着地が少ない（試算プラスに対して着地 1/45）
 - 型×チェーンで機会 0（止める候補）：arb:ink, liq:polygon, liq:linea, keeper:base, keeper:scroll, liq:gnosis, liq:ink, scout:multi, scout:base, scout:arbitrum, scout:optimism, scout:polygon
 
