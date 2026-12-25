@@ -36,6 +36,9 @@ SIGS = {  # 名前 → 印の元
     "dolomite": "LogAddMarket(uint256,address)",
     "cauldron": "LogDeploy(address,bytes,address)",
 }
+# --sigs accrue：放置された Compound v2 型の分家を探す（12-26 scout-pc）。利息の印は、だれかが預け・引き出し・返済・清算をすると必ず出るので、
+# 清算が 1 件も無く、調査の表にも番地が無い市場（EasyFi の Polygon など）が見つかる。
+ACCRUE = {"accrue4": "AccrueInterest(uint256,uint256,uint256,uint256)", "accrue3": "AccrueInterest(uint256,uint256,uint256)"}
 SKIP = {"filecoin", "hedera-mainnet", "data"}
 
 
@@ -100,7 +103,7 @@ def make(a):
             continue
         rs = ranges(*sp[n], a.days, a.parts)
         rid = f"{a.prefix}-{n}"
-        d = {"id": rid, "by": "scout-pc", "why": f"貸し借りの市場の作成の印を直近 {a.days} 日", "chain": n, "txs": [],
+        d = {"id": rid, "by": "scout-pc", "why": f"貸し借りの市場の印（{a.sigs}）を直近 {a.days} 日", "chain": n, "txs": [],
              "calls": [{"method": "eth_getLogs", "params": [{"topics": [list(TOPICS)], "fromBlock": hex(lo), "toBlock": hex(hi)}]} for lo, hi in rs]}
         with open(f"requests/rpc/{rid}.json", "w", encoding="utf8") as f:
             json.dump(d, f, ensure_ascii=False)
@@ -143,5 +146,8 @@ if __name__ == "__main__":
     q.add_argument("--parts", type=int, default=30)
     q.add_argument("--chains", type=int, default=60)
     q.add_argument("--only")
+    q.add_argument("--sigs", choices=["markets", "accrue"], default="markets")
     b = q.parse_args()
+    if b.sigs == "accrue":
+        TOPICS = {topic(v): k for k, v in ACCRUE.items()}
     make(b) if b.make else read(b)
