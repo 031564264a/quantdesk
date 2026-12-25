@@ -646,6 +646,32 @@ def fit_fee(max_fee, floor, gas, native, room_usd, balance=None):
     return min(max_fee, top) if top >= floor else max_fee
 
 
+# 12-26 オーナー許可「はい」（Base の Moonwell の bot の、大口だけのガス代の引き上げ）。この表の単位だけ。値は「受け取りのうちガス代に回してよい割合」の上限
+BIG_BID = {"fb_liq_moonwell_split_base": 0.8}
+BIG_BID_MIN_USD = 1.0        # 受け取り（ガス代の前）がこれ未満なら、今までの値段のまま
+
+
+def big_bid(unit, chain, limits, data, profit_hex, got_usd, room_usd, gas, max_fee, tip, native, balance):
+    """大口のときだけ、払う上限とチップを上げる。→ (maxFeePerGas, チップ) か None（今までの値段のまま）。
+    払うのは「受け取りの BIG_BID の割合」「契約の minProfit が守る割合 − 5%」「room_usd（1 回・1 日の上限の残り）」のいちばん小さい所まで。
+    だから、取引が通れば必ず黒字、取り消されても 1 回の上限（x_per_tx_usd）まで。ガス価格の上限は limits.yaml の big_bid_max_gwei（無いチェーンは上げない）。"""
+    top_gwei = float((limits.get("big_bid_max_gwei") or {}).get(chain) or 0)
+    if unit not in BIG_BID or top_gwei <= 0 or got_usd < BIG_BID_MIN_USD or gas <= 0 or native <= 0 or not balance:
+        return None
+    try:
+        profit, floor = int(str(profit_hex)[2:66], 16), int(data[10 + 64 * 7:10 + 64 * 8], 16)      # liquidateAfterSplit の 8 番目の引数が minProfit
+    except ValueError:
+        return None
+    if profit <= 0 or floor > profit:
+        return None
+    pay = min(got_usd * min(BIG_BID[unit], floor / profit - 0.05), room_usd)
+    if pay <= 0:
+        return None
+    new = min(int(pay / native * 1e18 / gas), int(top_gwei * 1e9), balance // gas)
+    base = max(0, max_fee - tip) // 2                       # fees() は 基本料金 × 2 ＋ チップ
+    return (new, max(tip, new - base * 9 // 8)) if new > max_fee else None
+
+
 def ledger():
     d = jload_strict(LEDGER)
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -2343,6 +2369,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     except Exception:  # noqa: BLE001
                         bal = None
                     stage["quote_ms"] = _ms(t_seen, time.time())
+                    fee0 = (max_fee, tip) if max_fee < cap else None      # 大口の入札（big_bid）が基本料金を逆算する元
                     floor = min(cap, (max_fee - tip) * 9 // 16 + tip)      # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）
                     if max_fee < cap:                  # 上限で切られていないときだけ、max_fee = 基本料金 × 2 + チップ と分かる
                         room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
@@ -2360,6 +2387,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     t_trap = time.time()
                     safe, why_t, net_usd = no_trap_check(chain, to, data, cost, (gas, floor), f_logs)   # 12-18 16:55：閉じ込めの守りと dry run の純益
                     stage["trap_ms"] = _ms(t_trap, time.time())
+                    got_usd = None if net_usd is None else net_usd + cost      # ガス代の前の受け取り
                     if not safe and net_usd is not None and max_fee < cap:
                         # 12-23：基本料金の 2 倍で数えると赤字でも、払う上限（maxFeePerGas）を受け取る額に収まるまで下げれば黒字。
                         # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）を割るなら今までどおり送らない。どう転んでもガス代は受け取る額を超えない
@@ -2368,6 +2396,13 @@ def execute(signer_cls=KmsSigner, now=None):
                             max_fee, cost, safe = low, gas * low / 1e18 * npx, True
                     if not safe:
                         why = why_t
+                    elif unit in BIG_BID and got_usd is not None and fee0:
+                        room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
+                        up = big_bid(unit, chain, limits, data, f_call.result(), got_usd, room, gas, fee0[0], fee0[1], npx, bal)
+                        if up:
+                            max_fee, tip = up
+                            cost = gas * max_fee / 1e18 * npx
+                            stage["big_bid_gwei"] = round(max_fee / 1e9, 3)
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
                     _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}

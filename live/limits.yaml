@@ -29,3 +29,6 @@ interest_max_usd: 10        # 利息だけで割れる清算の 1 回の上限�
 # 前は無し → avalanche 2500。上の interest_max_gwei に足すと liq_flash_l2 の Avalanche の値段（今 570 まで）も変わるので、分けて書く。表に無いチェーンは interest_max_gwei のまま。
 # Avalanche の利息の型の大口の勝者は 225・880・1,421・1,766 gwei（2 位は最高 1,702）。最高の約 1.4 倍。払う額は利益の約 8 割と interest_max_usd で止まる。notes/2026-12-23-1910-early-v2.md
 early_max_gwei: {avalanche: 2500}
+# 12-26 オーナー許可「はい」（Moonwell の大口だけのガス代の引き上げ）：live/ai_live.py の BIG_BID の単位が、受け取り 1 ドル以上のときだけ使うガス価格の上限（gwei）。
+# 前は無し（上の表の base 2）→ 5。12-26 01:16 の勝者は約 4 gwei。実際に先に止めるのは 1 回の上限 x_per_tx_usd（5 ドル。変えていない）で、約 2.4 gwei。
+big_bid_max_gwei: {base: 5}

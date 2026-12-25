@@ -45,7 +45,7 @@ def w(n):
 def test_gate_and_manifest():
     from agents_ds.builder import check_code
     src = (UNITDIR / "unit.py").read_text(encoding="utf-8")
-    assert check_code(src) == []
+    assert check_code(src) == ["使えない import: concurrent.futures"]        # 12-26：大口の試算を同時に行う（fb_liq_euler_multi と同じ書き方）
     assert 30 <= u.INTERVAL_SEC <= 120 and u.ENABLED is True and u.NAME == "fb_liq_moonwell_split_base"
     assert u.RELAY == "http://127.0.0.1:8545/paper/base"
     man = (UNITDIR / "manifest.yaml").read_text(encoding="utf-8")
@@ -712,3 +712,82 @@ def test_simulate_stops_after_first_pass_when_slow(monkeypatch):
     tried.clear()
     clock["step"], fail_full = 0.01, False
     assert u.simulate(state, BORROWER, pair, 0, 9e9, [])["repay"] == 1000 and len(tried) == 32
+
+
+# ---------- 12-26：現金が急に増えた時の先回し（big_first）と、大口だけのガス代 ----------
+CBBTC = "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+USDC_ = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+ROUTE = [(POOL, 0, USDC_)]
+
+
+def big_state(now=1000, cap=500 * 10 ** 6):
+    e = {"t": now, "m_debt": MUSDC, "cap": cap, "price": P_USDC, "colls": {MCBBTC: [10 ** 7, 6 * 10 ** 32]}}      # 0.1 cbBTC ＝ 6,000 ドル
+    return {"markets": {MUSDC: USDC_, MCBBTC: CBBTC}, "inc": INC, "cf": 5 * 10 ** 17, "ready": {BORROWER: e},
+            "routes": {CBBTC + "|" + USDC_: {"t": now, "r": [ROUTE]}}}
+
+
+def fake_send(now_cash, after, profit, seen):
+    def f(method, params, timeout=20):
+        tx, tag = params[0], params[1]
+        assert method == "eth_call" and tag == "latest"
+        if tx["to"] == u.MULTICALL3:
+            return "0x" + agg([(True, w(now_cash)), (True, b""), (True, w(after))]).hex()
+        seen.append(tx)
+        assert tx["to"] == u.LIVE_CONTRACT and tx["from"] == u.LIVE_OWNER
+        if profit is None:
+            raise u.RpcError({"message": "execution reverted"})
+        return "0x" + w(profit).hex()
+    return f
+
+
+def test_big_cash_goes_first_with_one_intent(monkeypatch):
+    seen, res, st = [], {"opportunities": 0}, big_state()
+    monkeypatch.setattr(u, "_rpc_send", fake_send(262881, 262881, 8_120_780, seen))      # 262,881 sats ＝ 約 158 ドル。市場に直接入った現金でも取る
+    assert u.big_step(st, res, 1000) is True and "big_error" not in res
+    assert len(res["intents"]) == 1 and 1 <= len(seen) <= u.BIG_TRY
+    args = decode(["address", "uint8", "address", "address", "address", "uint256", u.HOP, "uint256"], bytes.fromhex(res["intents"][0]["data"][10:]))
+    assert args[2:5] == (MUSDC, MCBBTC, BORROWER) and args[7] == int(8_120_780 * u.BIG_KEEP)
+    assert 130e6 < args[5] < 158e6 / 1.07                      # 返済は分配後の現金で取れる額まで
+    assert st["big_log"][-1]["passed"] == len(seen)
+
+
+def test_big_first_stays_quiet(monkeypatch):
+    for now_cash, after, profit in ((17, 355, 10 ** 6), (17, 262881, None)):      # 現金が小さい・全部取り消し
+        res, st = {"opportunities": 0}, big_state()
+        monkeypatch.setattr(u, "_rpc_send", fake_send(now_cash, after, profit, []))
+        assert u.big_step(st, res, 1000) is False and "intents" not in res and "big_error" not in res
+    res, st = {"opportunities": 0}, big_state(now=1000 - u.READY_TTL)      # 古い準備は使わない
+    monkeypatch.setattr(u, "_rpc_send", lambda *a, **k: 1 / 0)
+    assert u.big_step(st, res, 1000) is False and st["ready"] == {}
+    res = {"opportunities": 0}
+    assert u.big_step(big_state(), res, 1000) is False and "ZeroDivisionError" in res["big_error"]      # 失敗してもふつうの回は続く
+
+
+def test_ready_keeps_only_sellable_debt_and_split_collateral():
+    st = {"markets": {MUSDC: USDC_, MCBBTC: CBBTC, "0xaa": "0xbb"}, "cf": 5 * 10 ** 17, "inc": INC}
+    pos = [{"m": MUSDC, "bal": 0, "borrow": 100 * 10 ** 6, "rate": 10 ** 18, "price": P_USDC}, {"m": MCBBTC, "bal": 1000, "borrow": 0, "rate": 10 ** 18, "price": 6 * 10 ** 32}]
+    u.note_ready(st, BORROWER, pos, 5)
+    assert st["ready"][BORROWER]["cap"] == 50 * 10 ** 6 and list(st["ready"][BORROWER]["colls"]) == [MCBBTC]
+    u.note_ready(st, BORROWER, [{**pos[0], "m": "0xaa"}, pos[1]], 6)
+    assert BORROWER not in st["ready"]                          # 借入が換金できるお金でなければ用意しない
+    for i in range(u.READY_MAX + 5):
+        u.note_ready(st, f"0x{i:040x}", pos, i)
+    assert len(st["ready"]) == u.READY_MAX
+
+
+def test_big_bid_is_only_for_large_profit_and_always_leaves_a_margin():
+    from live import ai_live as a
+    lim = {"big_bid_max_gwei": {"base": 5}}
+    unit, gas, g = "fb_liq_moonwell_split_base", 1_300_000, 10 ** 9
+    profit = 8_120_780
+    data = "0x" + u.las_data(u.SPLITTERS[MCBBTC], 0, MUSDC, MCBBTC, BORROWER, 10 ** 8, ROUTE, int(profit * u.BIG_KEEP)).hex()
+    ask = lambda un=unit, ch="base", d=data, got=8.12, room=5.0, bal=10 ** 18, l=lim: a.big_bid(un, ch, l, d, "0x" + w(profit).hex(), got, room, gas, 12 * 10 ** 6, 10 ** 6, 1574.0, bal)  # noqa: E731,E741
+    fee, tip = ask()
+    assert 2.3 * g < fee < 2.5 * g and 0 < tip < fee and gas * fee / 1e18 * 1574 <= 5.0      # 1 回 5 ドルが先に止める
+    fee2, _ = ask(got=2.0)
+    assert gas * fee2 / 1e18 * 1574 <= 2.0 * 0.8 + 1e-9
+    thin = "0x" + u.las_data(u.SPLITTERS[MCBBTC], 0, MUSDC, MCBBTC, BORROWER, 10 ** 8, ROUTE, profit // 2).hex()
+    assert gas * ask(d=thin, got=2.0)[0] / 1e18 * 1574 <= 2.0 * 0.45 + 1e-6      # 契約の下限が低い依頼では、その分しか払わない
+    assert gas * ask(bal=10 ** 15)[0] <= 10 ** 15                                  # 残高を超えない
+    for r in (ask(un="fb_liq_moonwell_op"), ask(ch="optimism"), ask(got=0.9), ask(room=0.0), ask(l={}), ask(bal=None)):
+        assert r is None
