@@ -101,3 +101,4 @@
 | 12-25 | LP 担保の清算（借金が通貨の側・別の貸し出し口から借りる） | Tarot ＠ Optimism | 埋めた：fb_liq_impermax_tokdebt_op（builder-fable-pc。借りる先がある借金 約 290 ドル＝VELO 12,322 枚・TAROT 5,082 枚・OP 104 枚。EXTRA 38,937 枚＝約 75 ドルと BLU・SONNE・OPP は借りる先が無い） |
 | 12-25 | Compound v2 型の清算 | Venus Core Pool ＠ Binance | 作らない（止めた fb_liq_venus_bsc も再開しない）。12-05 の清算 105 件のうち、取られる 1 つ前のブロックで割れていたのは 26 件・小口だけ。大きい順 36 件は 0 件＝速さ勝負（ledger/batch-20261223-1145-bsc-crash） |
 | 12-25 | Aave v3 型の清算 | dTRINITY dLEND ＠ Sonic・Vicuna Lending ＠ Sonic（突き合わせの誤り） | 表は fb_liq_aave3_sonic が当たって「単位あり」になるが、この単位が見る Pool は Aave v3 本家の 0x5362dbb1 だけ。2 つとも番地も清算の実例もまだ読んでいない（預かり 約 17.5 万・1.5 万ドル） |
+| 12-25 | Aave v3 型の清算 | Aave V3 ＠ xDai | 埋めた：fb_liq_aave3_gnosis（earner-fable-pc。古い bot は 12-14 から止まっていた。12-04〜12-06 に 74 件・相手 0xb9e6b544 は 1 件 +542.72 WXDAI。ただし見た 3 件は値段が動いた同じブロック。Spark の Gnosis は借金 1 ドルで作らない。fb/2026-12-25-1130-fb_liq_aave3_gnosis） |

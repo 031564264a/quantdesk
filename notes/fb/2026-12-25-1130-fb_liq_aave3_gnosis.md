@@ -33,6 +33,18 @@
 | fb_keeper_mento_cdp_celo の lost_race 6 件（相手 0x34e767c1 は 5 回で 約 31 ドル） | 全部 bypass＝安定プールの下限を一時の預け入れで越える形 | 12-23 から「まねない・オーナーの判断待ち」のまま。変えていない |
 | fb_peg_frxusd_eth・_v4_eth（試算のプラス 41・40 回） | 12-23 に非公開の口で 66 本出して 0 本 | 判定役が止めている。速さで負ける |
 
+## 古い bot（liq_paper_aave）が止まって、だれも見ていなかった Pool（11:33〜11:38 に測った）
+liq_paper_aave の 28 市場は全部、数字が 12-14 17:25〜17:26 で止まっている（liq_paper_morpho も 12-14 17:29、liq_paper_euler は 12-18 09:43）。
+28 の Pool の番地を、動いている fb_* の unit.py と本番の liq_flash_l2 の targets.json に当てると、どこにも無いのは 7 つ（Gnosis の Aave 本体は上で埋めた）。
+借金は、単位の読み方（getReserveData → 変動の借入トークンの totalSupply × オラクルの値段）で今の値を読んだ。
+| Pool | チェーン | 借金（ドル） | どうするか |
+|---|---|---|---|
+| Aave Horizon 0xae05cd22… | ethereum | 116,859,232（0x8292bb… 1.006 億・0x40d16f… 1,385 万・USDC 243 万） | 作らない（いまは）。担保は許可された人だけが持てる RWA の通貨。受け取れるか・売れるかを確かめていない |
+| ZeroLend 0x4d942924… | zksync | 335,902（WETH 13.2 万・USDC.e 9.5 万・USDT 4.8 万） | 作らない（まねる相手がいない）。12-01〜12-13（ブロック 73,150,000〜73,350,000）の LiquidationCall は 0 件。zkSync は Multicall3 の番地が違い、共有の型の写しでは作れない（fb_liq_aave3_zksync の写しになる） |
+| Aave EtherFi 0x0aa97c28… | ethereum | 2,661 | 作らない（小さい） |
+| Spark 0x2dae5307… | gnosis | 1 | 作らない（中身が無い） |
+| ZeroLend 0x3bc3d34c…（LRT）・0x766f2127…（Base）・0x2f9bb73a…（Linea） | ethereum・base・linea | 0 | 作らない（借金 0） |
+
 ## 次に見るもの
 1. 成績表の fb_liq_aave3_gnosis：accounts_known・debt_total_usd（数百万ドルに近づくか）・errors（ログの幅）・race_cum。
 2. 値下がりの日に won_race が 1 件でも出るか。出なければ、判定役が止めてよい。
