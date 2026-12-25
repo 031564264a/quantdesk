@@ -67,6 +67,7 @@ WATCH_TO = 660
 HOT_BEFORE = 120
 WATCH_SEC = 24            # 細かく見る 1 回の長さ
 WATCH_GAP = 0.8
+RACE_GAP, RACE_TO = 0.25, 240      # 期限からこの秒数までは、回と回の間を短くする（12-25。11-27 の取り合いは期限の約 105 秒後に始まり、約 1.6 秒で終わった）
 BATCHES = (1, 3, 10, 30)  # まとめる人数
 SMALL_BATCHES = ((3, 20), (10, 40))     # 大きい人を先に取られたあとの、小さい人だけの組（何番目から何番目まで）
 PROBE = 2_000 * 10 ** 6   # 売り場ごとに最初に試す額。これで返す額に届かなければ、その売り場では大きい額も届かないので飛ばす
@@ -561,9 +562,9 @@ def _step(state, res):
             log.append(row)
             if res.get("intents"):
                 break                        # 依頼はこの回が終わると送る係に渡る。早く終えて渡す
-            time.sleep(WATCH_GAP)
-    if len(log) > 600:
-        state["watch_log"] = log = log[-600:]
+            time.sleep(RACE_GAP if now < m["maturity"] + RACE_TO else WATCH_GAP)
+    if len(log) > 1500:                      # 12-25：間を短くしたので、期限の直後の行（first_positive）が押し出されないように 600 → 1500
+        state["watch_log"] = log = log[-1500:]
     if not due:
         fail(res, "no_opportunity")
         if t0 - state.get("debts_t", 0) > 1800:      # ふだんは 30 分ごとに残りを数える

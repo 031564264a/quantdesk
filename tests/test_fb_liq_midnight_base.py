@@ -577,3 +577,18 @@ def test_price_errors_matter_only_when_something_was_found(monkeypatch):
     monkeypatch.setattr(u, "try_pools", lambda *a: ([good], []))
     with pytest.raises(u.RpcError):                                        # 案があるのに値段が読めなければ、依頼を出さない
         u.look(st, MID, m, 1100, new_res())
+
+
+def test_looks_are_closer_together_in_the_race_window(monkeypatch):
+    clock = [10_000.0]
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(u, "rpc", lambda *a, **k: "0x64")
+    monkeypatch.setattr(u, "scan", lambda *a, **k: [])
+    looks = []
+    monkeypatch.setattr(u, "look", lambda st, i, m, now, res: looks.append(now) or {"net_usd": None})
+    for after, gap in ((100, u.RACE_GAP), (u.RACE_TO + 1, u.WATCH_GAP)):
+        looks.clear()
+        u.step({"markets_t": clock[0], "markets_v": u.MARKETS_V, "users": {}, "fwd": 1, "back": 1, "back_floor": 1, "debts_t": clock[0],
+                "markets": {MID: {"maturity": clock[0] - after, "pools": {}, "colls": []}}})
+        assert looks[1] - looks[0] == pytest.approx(gap)
