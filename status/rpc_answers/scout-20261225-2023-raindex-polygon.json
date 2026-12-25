@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-25 21:15:18 JST",
+ "answered_at": "2026-12-25 21:25:00 JST",
  "lane": "research",
  "calls": [
   {
@@ -239,12 +239,15 @@
      "toBlock": "0x5ce5fb8"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5cc15c9",
-   "max_calls": 300
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5cc2569",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -255,12 +258,12 @@
      "toBlock": "0x5cc15c8"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 5,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5ca0671",
-   "max_calls": 300
+   "chunks": 9,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5ca25b1",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -480,7 +483,10 @@
      "toBlock": "0x5b09e88"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -496,11 +502,11 @@
      "toBlock": "0x5ae5498"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 10,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5ac6099",
+   "failed_from_block": "0x5ac7039",
    "max_calls": 30
   },
   {
@@ -512,11 +518,11 @@
      "toBlock": "0x5ac0aa8"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5a9e7c9",
+   "failed_from_block": "0x5a9f769",
    "max_calls": 30
   },
   {
@@ -566,7 +572,7 @@
      "toBlock": "0x5a52cd8"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 4,
    "chunk_blocks": 4000,
@@ -582,7 +588,10 @@
      "toBlock": "0x5a2e2e8"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 4000,
@@ -598,9 +607,9 @@
      "toBlock": "0x5a098f8"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 1,
    "chunk_blocks": 4000,
    "failed_from_block": "0x59e4f09",
    "max_calls": 30
@@ -614,7 +623,10 @@
      "toBlock": "0x59e4f08"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 94111101 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 4000,
@@ -679,6 +691,6 @@
    "max_calls": 300
   }
  ],
- "relay_down": 9,
- "incomplete": 9
+ "incomplete": 3,
+ "busy": 2
 }
