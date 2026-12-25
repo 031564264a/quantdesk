@@ -51,7 +51,7 @@ SIM_GAS, GAS_FALLBACK = 6_000_000, 1_500_000
 
 WORKERS = 8                  # 同時に見るチェーンの数
 STEP_BUDGET_SEC = 24         # 1 回の持ち時間。過ぎたチェーンは次の回へ
-CHAIN_BUDGET_SEC = 14        # 1 チェーンの持ち時間
+CHAIN_BUDGET_SEC = 20        # 1 チェーンの持ち時間
 SIM_BUDGET_SEC = 9           # そのうち試算に使う時間
 TTL = 6 * 3600               # 市場の設定・道・借り先を覚えておく時間
 TIERS = ((1.03, 0), (1.10, 120), (1.50, 600), (1e30, 3600))      # (健全度の上限, 1 周の秒)。0 は毎回
@@ -126,7 +126,7 @@ class RpcError(RuntimeError):
         return d if isinstance(d, str) and d.startswith("0x") else ""
 
 
-def rpc(chain, method, params, timeout=10):
+def rpc(chain, method, params, timeout=18):
     left = getattr(LOCAL, "until", time.time() + timeout) - time.time()
     if left <= 0.2:
         raise TimeoutError("timed out: このチェーンの持ち時間が終わった")
@@ -364,32 +364,51 @@ def scale(px, stables, unit):
     return unit, (1.0 if not v or 0.9 < v < 1.1 else 1.0 / v)
 
 
-def load_market(chain, cfg, pool):
-    """Pool から資産・オラクル・aToken／借入トークン・目盛りを読む。読めなければ ValueError。"""
-    r = multicall(chain, [(pool, S_RESERVES), (pool, S_PROVIDER_V3), (pool, S_PROVIDER_V2)])
-    prov = next((adr(x) for ok, x in r[1:] if ok and len(x) >= 32 and num(x)), None)
-    if not r[0][0] or not prov:
-        raise ValueError("market_config_bad")
-    assets = [a.lower() for a in decode(["address[]"], r[0][1])[0]]
-    oracle = adr(call(chain, prov, S_ORACLE))
-    r = multicall(chain, [(oracle, S_UNIT)] + [(pool, S_RDATA + pad(a)) for a in assets] + [(a, S_DECIMALS) for a in assets])
-    rs, n = {}, len(assets)
-    for i, a in enumerate(assets):
-        (okr, x), (okd, d) = r[1 + i], r[1 + n + i]
-        if not okr or not okd or len(x) < 32 * 11 or len(d) < 32:
-            continue
-        v3 = num(x, 7) < 2 ** 16                          # v3 は 8 番目の語が資産の番号（小さい数）、v2 は aToken
-        j = 8 if v3 else 7
-        if adr(x, j) == ZERO:
-            continue
-        # v2 は清算の線（設定の 16〜31 ビット）が 0 の資産を担保に選ぶと必ず取り消される（Error 43）。v3 は eMode だけの担保があるので借り手の設定で見る
-        rs[a] = {"toks": [adr(x, j), adr(x, j + 1), adr(x, j + 2)], "dec": num(d),
-                 "id": num(x, 7) if v3 else (num(x, 11) if len(x) >= 32 * 12 else None), "off": not v3 and (num(x) >> 16) & 0xFFFF == 0}
-    if not rs or oracle == ZERO:
-        raise ValueError("market_config_bad")
-    info = {"reserves": rs, "oracle": oracle, "unit": 1, "base": 1.0}
-    info["unit"], info["base"] = scale(prices(chain, cfg, info), cfg["stables"], num(r[0][1]) if r[0][0] and len(r[0][1]) >= 32 else 0)
-    return info
+def staged(chain, setup, key, calls):
+    """準備の読み取り。読めた分は setup に残すので、持ち時間が終わっても次の回は続きから読める（混むチェーンは 1 回 2〜5 秒かかる）。"""
+    out = []
+    for i in range(0, len(calls), MC_CHUNK):
+        if (key, i) not in setup:
+            setup[key, i] = _part(chain, calls[i:i + MC_CHUNK])
+        out += setup[key, i]
+    return out
+
+
+def load_markets(chain, cfg, pools, setup):
+    """そのチェーンの Pool をまとめて：資産・オラクル・aToken／借入トークン・目盛り → {pool: 設定（読めない市場は None）}。"""
+    ok32 = lambda x: x[0] and len(x[1]) >= 32  # noqa: E731
+    r = staged(chain, setup, "head", [(p, s) for p in pools for s in (S_RESERVES, S_PROVIDER_V3, S_PROVIDER_V2)])
+    mk = {}
+    for i, p in enumerate(pools):
+        prov = next((adr(x[1]) for x in r[3 * i + 1:3 * i + 3] if ok32(x) and num(x[1])), None)
+        if r[3 * i][0] and prov:
+            mk[p] = {"assets": [a.lower() for a in decode(["address[]"], r[3 * i][1])[0]], "prov": prov}
+    for m, x in zip(mk.values(), staged(chain, setup, "oracle", [(m["prov"], S_ORACLE) for m in mk.values()])):
+        m["oracle"] = adr(x[1]) if ok32(x) else ZERO
+    mk = {p: m for p, m in mk.items() if m["oracle"] != ZERO}
+    r = iter(staged(chain, setup, "data", [c for p, m in mk.items() for c in
+                    [(m["oracle"], S_UNIT)] + [(p, S_RDATA + pad(a)) for a in m["assets"]] + [(a, S_DECIMALS) for a in m["assets"]]]))
+    infos = {}
+    for p, m in mk.items():
+        u, data, decs, rs = next(r), [next(r) for _ in m["assets"]], [next(r) for _ in m["assets"]], {}
+        for a, (okr, x), d in zip(m["assets"], data, decs):
+            if not okr or not ok32(d) or len(x) < 32 * 11:
+                continue
+            v3 = num(x, 7) < 2 ** 16                          # v3 は 8 番目の語が資産の番号（小さい数）、v2 は aToken
+            j = 8 if v3 else 7
+            if adr(x, j) == ZERO:
+                continue
+            # v2 は清算の線（設定の 16〜31 ビット）が 0 の資産を担保に選ぶと必ず取り消される（Error 43）。v3 は eMode だけの担保があるので借り手の設定で見る
+            rs[a] = {"toks": [adr(x, j), adr(x, j + 1), adr(x, j + 2)], "dec": num(d[1]),
+                     "id": num(x, 7) if v3 else (num(x, 11) if len(x) >= 32 * 12 else None), "off": not v3 and (num(x) >> 16) & 0xFFFF == 0}
+        if rs:
+            infos[p] = {"reserves": rs, "oracle": m["oracle"], "unit": num(u[1]) if ok32(u) else 0, "base": 1.0}
+    ts = cfg["stables"]
+    r = iter(staged(chain, setup, "px", [(i["oracle"], S_PRICE + pad(t)) for i in infos.values() for t in ts]))
+    for i in infos.values():
+        px = {t: num(x[1]) if ok32(x) else 0 for t, x in [(t, next(r)) for t in ts]}
+        i["unit"], i["base"] = scale(px, ts, i["unit"])
+    return {p: infos.get(p) for p in pools}
 
 
 def prices(chain, cfg, info):
@@ -565,7 +584,9 @@ def scan(chain, cm, out, now):
             try:
                 who, liqs = parse_logs(get_logs(chain, cm, pos["fwd"], to, 10))
             except Exception as e:  # noqa: BLE001
-                pos["fcap"] = pos["chunk"] = max(CHUNK_MIN, pos["chunk"] // 2)      # 断られた幅には戻らない
+                pos["chunk"] = max(CHUNK_MIN, pos["chunk"] // 2)
+                if rpc_kind(e) == "rpc_range":
+                    pos["fcap"] = pos["chunk"]      # 断られた幅には戻らない（混雑の時間切れだけなら、読めたら戻す）
                 raise RuntimeError("logs_fwd " + rpc_kind(e) + ": " + str(e)[:100]) from None
             judge(cm, liqs, out)     # 一覧に足す前に見比べる（知っていた人か）
             add_users(cm, who)
@@ -581,7 +602,9 @@ def scan(chain, cm, out, now):
                 pos["bchunk"], cm["back_ok"] = min(cm.get("cap", CHUNK_MAX), pos["bchunk"] * 2), 0
         except Exception as e:  # noqa: BLE001
             if pos["bchunk"] > CHUNK_MIN:
-                cm["cap"] = pos["bchunk"] = max(CHUNK_MIN, pos["bchunk"] // 2)      # 断られた幅には戻らない
+                pos["bchunk"] = max(CHUNK_MIN, pos["bchunk"] // 2)
+                if rpc_kind(e) == "rpc_range":
+                    cm["cap"] = pos["bchunk"]
             else:
                 cm["back_t"] = now + 600
             cm["back_ok"], out["back_err"] = 0, str(e)[:80]
@@ -705,13 +728,22 @@ def _one_chain(chain, cfg, rows, st, now, out):
         s = saved.setdefault(pool, {})
         for k in ("skip", "seen", "race", "by"):
             s[k] = mm[k]
-        if now - mm.get("info_t", 0) > TTL:
-            try:
-                mm["info"], mm["info_t"] = load_market(chain, cfg, pool), now
-            except (ValueError, RpcError) as e:
-                out["fail"]["market_config_bad"] = out["fail"].get("market_config_bad", 0) + 1
-                out["bad_market"] = mm["name"] + ": " + str(e)[:60]
-                mm["info_t"] = now - TTL + 600      # 10 分後にやり直す
+    old = tuple(p for p, m in cm["m"].items() if now - m.get("info_t", 0) > TTL)
+    if old and now >= cm.get("setup_t", 0):
+        if cm.get("setup_for") != old:
+            cm["setup"], cm["setup_for"] = {}, old
+        try:
+            for p, i in load_markets(chain, cfg, old, cm["setup"]).items():
+                mm = cm["m"][p]
+                mm["info"], mm["info_t"] = i or mm.get("info"), now if i else now - TTL + 600      # 読めない市場は 10 分後にやり直す
+                if not i:
+                    out["fail"]["market_config_bad"] = out["fail"].get("market_config_bad", 0) + 1
+                    out["bad_market"] = mm["name"]
+            cm["setup"], cm["setup_for"] = {}, None
+        except Exception:
+            if not any(m.get("info") for m in cm["m"].values()):
+                raise                # まだ 1 つも読めていない。続きは次の回
+            cm["setup_t"] = now + 300      # 前の設定で見張りを続ける
     ready = [(p, m) for p, m in cm["m"].items() if m.get("info")]
     ask = [(p, a) for p, m in ready for a in due(m, now)][:READ_MAX]
     bad = []

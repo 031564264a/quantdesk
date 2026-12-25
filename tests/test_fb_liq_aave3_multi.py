@@ -255,3 +255,22 @@ def test_no_reading_past_the_time_limit(u):
     u.LOCAL.until = time.time() - 1
     with pytest.raises(TimeoutError):
         u.rpc("a", "eth_blockNumber", [])
+
+
+def test_slow_setup_continues_where_it_stopped(u, world, monkeypatch):
+    """混むチェーンでは準備の 4 段が 1 回に収まらない。読めた段は残し、次の回は続きから読む。"""
+    real, budget, asked = u._part, [0], []
+
+    def slow(chain, part):
+        if budget[0] <= 0:
+            raise TimeoutError("timed out")
+        budget[0] -= 1
+        asked.append((chain, part[0][1][:4]))
+        return real(chain, part)
+    monkeypatch.setattr(u, "_part", slow)
+    monkeypatch.setattr(u, "WORKERS", 1)
+    st, n = {}, 0
+    while n < 12 and not (st and all(m.get("info") for c in "ab" for m in u.MEM[c]["m"].values())):
+        budget[0], n = 1, n + 1
+        st, r = run(u, st)
+    assert n == 8 and len([a for a in asked if a[1] == u.S_RESERVES]) == 2      # 2 チェーン × 4 段。同じ段を読み直していない
