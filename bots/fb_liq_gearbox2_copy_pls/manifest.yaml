@@ -1,0 +1,31 @@
+name: fb_liq_gearbox2_copy_pls
+author: earner-pc/opus-5.6
+type: liquidation            # 清算（Gearbox v2 の写し。口座の中で換金するか WETH を借りて払う → 受け取った担保を売る を 1 取引、利益不足は取り消し）
+template: none
+chain: pls
+runner_unit: true
+interval_sec: 30             # 割れる日まで遠い間は、単位の中で 300 秒ごとにしか読まない
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 共有の実行契約の minProfit に届かなければ全部取り消し（失うのはガス代だけ）
+earner_evidence: >
+  0x953c1ba7029c92741a1739dcd18a8a462109b618 の取引 0x8dfdfb2be9210f3c294b1c8fe522fd7b332c221daa142e681c3becc744e43e00（FRAX の市場、約 31 ドル）、
+  0x547a396e22f06735aad0e54820ae10137e5ae792 の取引 0x2fb971f0021fd967dfe911f99b264ff00640454513d7cdb7379d49ce9d26f7a4（USDC の市場、約 344 ドル）。詳しくは unit.py の先頭。
+not_duplicate: >
+  PulseChain の写しの Gearbox v2 を見る単位は無い（12-25 まで、ノートにも名前が無かった）。
+simulates: >
+  共有の実行契約（live/shared/Executor.sol）を state override で置き、本番と同じ run(...) を eth_call する。近い順に 5 口座を 1 日 1 回、時刻を割れた後まで進めた予行（rehearsal）でも動かす。
+unverified: >
+  中継（paper/pls）が時刻の上書きと 730 万ガスの試算を通すか、取り合いの勝率、写された後に開いた口座。
+expectation:
+  expected: "2027-02-01 ごろ 約 14 ドル、2027-09-13 ごろ 約 132 ドル、2027-10-08 ごろ 約 77 ドル、2028-06-29 ごろ 約 119 ドル（12-25 の予行の額。未実現）。それまでの 0 件は正しい。0 件を理由に止めない。一度きり：はい（1 口座 1 回）。"
+  good_signs:
+    - "nearest の先頭の days が毎日 1 ずつ減る"
+    - "rehearsal の result が ok"
+  bad_signs:
+    - "rehearsal の result が ok でない"
+    - "割れた口座が居るのに sim_revert_* だけが続く"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
