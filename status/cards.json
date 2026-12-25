@@ -1,5 +1,5 @@
 {
- "updated": 1798181101,
+ "updated": 1798181381,
  "cards": [
   {
    "id": "liq_aave_fork:aave_ethereum",
@@ -1853,8 +1853,8 @@
    "market": "aave_auto_sei_0x4a4d9a",
    "pool": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
    "wnative": null,
-   "count_24h": 36,
-   "net_pos_usd": 0.48,
+   "count_24h": 40,
+   "net_pos_usd": 0.47,
    "n_liquidators": 6,
    "slow_share": 0.88,
    "liquidators": [
@@ -1960,12 +1960,9 @@
     "0x6e8f0ac28124665b62fcc62b171c20e4b7c3848e": {
      "n": 7,
      "contract": "0x6e8f0ac28124665b62fcc62b171c20e4b7c3848e",
-     "selector": "0x1c0dc9be",
+     "selector": "0x0b3e4005",
      "flash": {},
      "pools": {
-      "v2:0xfd1ca2735bc49ba8f1442059bbf44d4326f882d5": 1,
-      "v3:0x48904b7b93f4af97a687168fdbfaab80f28eae54": 1,
-      "v2:0x192655a6a938eb9eeb0489fd2f43f50ec8530de6": 1,
       "v3:0xc1b96fa8421807c5bac89ba699c75737c81feea5": 2,
       "v3:0xf62bd525e82577a162de88bd70de032a62675237": 1,
       "v3:0x361ccee286ba3cb7ab7af3f193d2c2b47168f89f": 1,
@@ -1975,44 +1972,11 @@
       "v3:0xe62fd4661c85e126744cc335e9bca8ae3d5d19d1": 1,
       "v3:0xfbabdda9985ee4dd913e53f395cc44f9de583be5": 1,
       "v3:0x3e00dd875fef6ce2209007c1e625d9a656e32556": 2,
-      "v3:0xa3a573c8d14c93fca8fdecb7db168619563d9b00": 1
+      "v3:0xa3a573c8d14c93fca8fdecb7db168619563d9b00": 1,
+      "v3:0x25faf16351e714f669c0f472331fe50cf5af30a3": 2,
+      "v2:0x6ab6d61892a9e59d679e589bfbf6a7a554abc9fc": 1
      },
      "examples": [
-      {
-       "tx": "0x765cd8009b62f94a7247d1b54d95cb7513c69e6c9da768bc1e85bcb1ddde233a",
-       "net_usd": 0.0071,
-       "contract": "0x6e8f0ac28124665b62fcc62b171c20e4b7c3848e",
-       "flash": [],
-       "swaps": [
-        {
-         "pool": "0xfd1ca2735bc49ba8f1442059bbf44d4326f882d5",
-         "kind": "v2",
-         "in": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
-         "in_amt": "2965919340514736172",
-         "out": "0x3894085ef7ff0f0aedf52e2a2704928d1ec074f1",
-         "out_amt": "1023531"
-        },
-        {
-         "pool": "0x48904b7b93f4af97a687168fdbfaab80f28eae54",
-         "kind": "v3",
-         "in": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
-         "in_amt": "862036912066069148",
-         "out": "0xb75d0b03c06a926e488e2659df1a861f860bd3d1",
-         "out_amt": "362193"
-        },
-        {
-         "pool": "0x192655a6a938eb9eeb0489fd2f43f50ec8530de6",
-         "kind": "v2",
-         "in": "0xb75d0b03c06a926e488e2659df1a861f860bd3d1",
-         "in_amt": "362193"
-        }
-       ],
-       "kept": {},
-       "paid": {
-        "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7": "343460533047386819"
-       },
-       "selector": "0x1c0dc9be"
-      },
       {
        "tx": "0xeb30463c030e03ca364a71f4ab9edc61bc2fd19364f4163008177e75e3148e32",
        "net_usd": 0.001,
@@ -2057,6 +2021,41 @@
         "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7": "114312903721810807"
        },
        "selector": "0x0b3e4005"
+      },
+      {
+       "tx": "0xbb33e79b8035db11f01671dafa75bc14ff369e21227c51f0a18efeb36e551872",
+       "net_usd": 0.0397,
+       "contract": "0x6e8f0ac28124665b62fcc62b171c20e4b7c3848e",
+       "flash": [],
+       "swaps": [
+        {
+         "pool": "0x3d20e9286c1bccf210aa4b3d31c3b70b69a9cb04",
+         "kind": "v3",
+         "in": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+         "in_amt": "1024"
+        },
+        {
+         "pool": "0x8017ad281f703065dc04a1a7255aaa5489c6c929",
+         "kind": "v2",
+         "in": "0x3894085ef7ff0f0aedf52e2a2704928d1ec074f1",
+         "in_amt": "127677",
+         "out": "0xb75d0b03c06a926e488e2659df1a861f860bd3d1",
+         "out_amt": "155798"
+        },
+        {
+         "pool": "0x22aa41dc8e1c5adecfa92c6a4aedf53d936fd45f",
+         "kind": "v3",
+         "in": "0xb75d0b03c06a926e488e2659df1a861f860bd3d1",
+         "in_amt": "155798",
+         "out": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+         "out_amt": "370899886988581917"
+        }
+       ],
+       "kept": {},
+       "paid": {
+        "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7": "370899886988581917"
+       },
+       "selector": "0x50cb3112"
       }
      ]
     },
