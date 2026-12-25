@@ -1,4 +1,4 @@
-# STATUS（12-25 23:59 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-26 00:03 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -35,18 +35,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-25 00:43 fable claimed liq_aave_fork:aave_auto_mode_0x04c3f4
-- card 12-25 00:43 fable error liq_aave_fork:aave_auto_mode_0x04c3f4
-- card 12-25 00:44 auto rejected liq_aave_fork:aave_auto_arbitrum_0xd059c
+- card 12-26 00:02 fable error liq_aave_fork:hyperlend_hyperevm
+- card 12-26 00:03 fable claimed liq_aave_fork:aave_soneium
+- card 12-26 00:03 fable error liq_aave_fork:aave_soneium
 - codex 12-24 04:47  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-24 05:18  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-24 05:49  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-25 00:46 fable HTTP 400 
-- free 12-25 00:47 fable  earner:gnosis-0x10497611.md
-- free 12-25 00:47 fable HTTP 400 
+- free 12-26 00:02 fable cardfill: HTTP 401 
+- free 12-26 00:03 fable HTTP 401 
+- free 12-26 00:03 fable cardfill: HTTP 401 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P170 送る直前の「閉じ込め」の確かめ（live/ai_live.py の cash_delta）が、Aave v2 の預かり証の丸めで出る最小単位（open（12-23 1）
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P228 本番に出た単位の列（unit）が Arbitrum で遅い。0.5 秒超えは 15.7%〔12-25 10:20〕・20.1%〔10:36〕（fixing（12-25）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 15074
+- 渡したページ 70 / notes の全ページ 15082

@@ -1,0 +1,4 @@
+# zksync 0x6af6ae0d90ab7abf6ec8dbd9f1da69e9d07d6c28
+Venus の清算の基準が 0 になった日の取り手（notes/earners/2026-12-25-venus-zksync-threshold-to-zero.md）。
+呼び出し先：0x5ae15eabb65d8be11d368beb6ae843fa1b7d7ee5
+証拠の取引：0x4bd68bcf0962b6b313559d4cc107f9fc86db2b5c8ac438644084365f2f4b5824
