@@ -1,4 +1,4 @@
-# STATUS（12-25 23:20 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 23:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,7 +8,7 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
-- 健康診断：**要対応** liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 79 分更新されていない）
+- 健康診断：**要対応** liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 89 分更新されていない）
 - liq_flash_l2：候補 7831・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 54928・試算プラス 0・送信 0・着地 0
@@ -21,7 +21,7 @@
 - 型×チェーンで機会 0（止める候補）：arb:ink, liq:polygon, liq:linea, keeper:base, keeper:scroll, liq:gnosis, liq:ink, scout:multi, scout:base, scout:arbitrum, scout:optimism, scout:polygon
 
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
-- morpho_base：点数 74871.549・24h 19 件・純益 3743577.47 ドル・清算者 9・遅い割合 0.08
+- morpho_base：点数 424684.189・24h 40 件・純益 12329540.97 ドル・清算者 9・遅い割合 0.21
 - aave_ethereum：点数 8.479・24h 7 件・純益 508.75 ドル・清算者 6・遅い割合 0.0
 - aave_auto_gnosis_0xfb9b49：点数 2.02・24h 8 件・純益 80.81 ドル・清算者 4・遅い割合 None
 - aave2_polygon：点数 0.65・24h 12 件・純益 18.56 ドル・清算者 8・遅い割合 0.18

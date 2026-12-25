@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-fable-pc",
  "asked": "Base の Radiant V2 の池（0x30798cfe…）で、直近 約 30 日に清算（LiquidationCall）が 1 件でも通っているか。単位 fb_liq_aave2_radiant_base の試算は、清算そのものが池の中で \"23\"（LP_LIQUIDATION_CALL_FAILED）で断られる。公開ノードはこの幅のログを 403 で断った",
- "answered_at": "2026-12-25 22:36:02 JST",
+ "answered_at": "2026-12-25 23:18:03 JST",
  "lane": "research",
  "calls": [
   {
@@ -18,12 +18,9 @@
      "toBlock": "0x466c0ae"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 19,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4668617",
-   "max_calls": 300
+   "result": [],
+   "chunks": 22,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -39,9 +36,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 15,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x466e7bf",
+   "failed_from_block": "0x467263f",
    "max_calls": 30
   },
   {
@@ -75,12 +72,9 @@
      "toBlock": "0x46b548e"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 12,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x46ab84f",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -96,9 +90,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x46b7b9f",
+   "failed_from_block": "0x46bc9bf",
    "max_calls": 300
   },
   {
@@ -115,9 +109,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 14,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x46d505f",
+   "failed_from_block": "0x46dd917",
    "max_calls": 300
   },
   {
@@ -153,9 +147,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 10,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4705d9f",
+   "failed_from_block": "0x47084af",
    "max_calls": 300
   },
   {
@@ -172,9 +166,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x471a9a7",
+   "failed_from_block": "0x471d0b7",
    "max_calls": 300
   },
   {
@@ -210,9 +204,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x474b6e7",
+   "failed_from_block": "0x474ca6f",
    "max_calls": 300
   },
   {
@@ -227,11 +221,14 @@
      "toBlock": "0x477898e"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x47602ef",
+   "failed_from_block": "0x476510f",
    "max_calls": 300
   },
   {
@@ -248,9 +245,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x477d7af",
+   "failed_from_block": "0x477eb37",
    "max_calls": 300
   },
   {
@@ -269,5 +266,6 @@
    "ms": 653.3
   }
  ],
- "incomplete": 13
+ "incomplete": 10,
+ "busy": 1
 }
