@@ -33,4 +33,4 @@ def test_profit_token_is_cash(u, chain):
 
 def test_not_listed():
     """12-24 20:15 に載せないと決めたもの（理由は notes/judge/review_queue.md）。載せるときはこの行を消す。"""
-    assert not {"fb_liq_aave3_main_eth", "fb_liq_aave3_spark_eth", "fb_liq_silo1_op"} & set(_rev())
+    assert not {"fb_liq_aave3_spark_eth", "fb_liq_silo1_op"} & set(_rev())
