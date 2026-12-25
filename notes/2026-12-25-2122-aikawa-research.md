@@ -8,7 +8,7 @@
 | 流し見の続き（--claim scout-pc） | **4,832 件・1,820 組・30 チェーン** | 深掘り候補 1 組 → 受領書 3 件で片道の両替 ＝ 0 |
 | research の単位 | **132 本**（結果に取引なし 80 本）・拾った取引 347 件 | 新しい 46 件を受領書まで読んだ。まねる相手 0 |
 | Keep3r v2 の印 | 57 件・6 者 | 下の表 |
-| 満期の印のある券 | Curve の池、15 チェーン | 下の表 |
+| 満期の印のある券 | Curve の池、16 チェーン | 下の表 |
 
 ledger/batch-20261225-2110-hits-research-scout-pc。
 
@@ -46,5 +46,5 @@ raindex-ethereum・polygon の答えは 20:27 に出ていた。大半の区間�
 
 ## やらなかったこと・未確認
 - 名札に書いた Superfluid の deleteFlow（前に base で 1 件 0.002 ドル以下と済み）・Stake DAO（済み）・Venus の口（済み）は測り直していない。Frax の SlippageAuction は、印の形が Uniswap v2 と同じで番地を絞らないと数えられず、**見ていない**。
-- 満期の探しは Curve だけ。ethereum では一部の読みが断られた（途中の関数の名前まで）。plasma は工場が見つからず 0、katana・berachain・monad・etlk・celo・linea・scroll・megaeth は時間切れで見ていない。
+- 満期の探しは Curve だけ。ethereum では一部の読みが断られた（途中の関数の名前まで）。plasma・katana・berachain・monad・etlk・linea は知っている番地に工場が見つからず 0、scroll は読めず、megaeth は見ていない。
 - 今回の満期で競争相手が何人来るか。
