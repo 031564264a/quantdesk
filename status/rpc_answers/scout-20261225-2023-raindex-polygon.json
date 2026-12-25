@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-25 21:41:04 JST",
+ "answered_at": "2026-12-25 22:05:22 JST",
  "lane": "research",
  "calls": [
   {
@@ -258,9 +258,12 @@
      "toBlock": "0x5cc15c8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 14,
+   "chunks": 15,
    "chunk_blocks": 4000,
    "failed_from_block": "0x5ca73d1",
    "max_calls": 30
@@ -578,9 +581,12 @@
      "toBlock": "0x5a52cd8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 94579601 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 8,
    "chunk_blocks": 4000,
    "failed_from_block": "0x5a32551",
    "max_calls": 30
@@ -613,11 +619,14 @@
      "toBlock": "0x5a098f8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 7,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x59e8d89",
+   "failed_from_block": "0x59e9d29",
    "max_calls": 30
   },
   {
@@ -696,6 +705,5 @@
    "failed_from_block": "0x5952749",
    "max_calls": 300
   }
- ],
- "incomplete": 3
+ ]
 }

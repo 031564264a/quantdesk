@@ -1,0 +1,76 @@
+{
+ "id": "earner-20261225-2145-teller-ends-ethereum",
+ "chain": "ethereum",
+ "by": "earner-pc",
+ "asked": "Teller v2 の貸し付けの清算・終了の印を約 60 日分（2 つの区間）読み、期限切れの担保の競りが直近 14 日に何回あり、だれが取ったかを数える（単位 fb_auction_teller_multi の期待値）",
+ "answered_at": "2026-12-25 21:58:10 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x00182fdb0b880ee24d428e3cc39383717677c37e",
+     "topics": [
+      [
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x50d3f9b87161fe68d44f1df9c50ec05198e280f710299688dccdd0dea547266c"
+      ]
+     ],
+     "fromBlock": "0x1910c68",
+     "toBlock": "0x19448e7"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1913378",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x00182fdb0b880ee24d428e3cc39383717677c37e",
+     "topics": [
+      [
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x50d3f9b87161fe68d44f1df9c50ec05198e280f710299688dccdd0dea547266c"
+      ]
+     ],
+     "fromBlock": "0x19448e8",
+     "toBlock": "0x1978568"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [
+    {
+     "removed": false,
+     "logIndex": "0x1aa",
+     "transactionIndex": "0xb7",
+     "transactionHash": "0xc5771fd688977192c7e8a9a1bc85e2f685b06de13a1f3ebf042868469dff6880",
+     "blockHash": "0x27ee3d996dea3a54d6e163a9fdcda37546f455adf2f73eee9b47632c5a32e1f8",
+     "blockNumber": "0x1955a7c",
+     "blockTimestamp": "0x6b143f1f",
+     "address": "0x00182fdb0b880ee24d428e3cc39383717677c37e",
+     "data": "0x",
+     "topics": [
+      "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+      "0x0000000000000000000000000000000000000000000000000000000000001332",
+      "0x0000000000000000000000005aa3f56621cd456993decc1987c337c4d6804a29"
+     ]
+    }
+   ],
+   "chunks": 22,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x195f698",
+   "max_calls": 300
+  }
+ ],
+ "incomplete": 1,
+ "busy": 1
+}
