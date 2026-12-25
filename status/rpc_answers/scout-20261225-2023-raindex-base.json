@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-25 22:45:33 JST",
+ "answered_at": "2026-12-25 23:28:50 JST",
  "lane": "research",
  "calls": [
   {
@@ -15,12 +15,9 @@
      "toBlock": "0x478f560"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 26,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x47893b9",
-   "max_calls": 300
+   "result": [],
+   "chunks": 31,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -52,9 +49,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 19,
+   "chunks": 20,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4738aa9",
+   "failed_from_block": "0x4739e31",
    "max_calls": 300
   },
   {
@@ -68,9 +65,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 17,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x470df11",
+   "failed_from_block": "0x4710621",
    "max_calls": 300
   },
   {
@@ -146,11 +143,14 @@
      "toBlock": "0x466a5e0"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 8,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4645bf1",
+   "failed_from_block": "0x464e4a9",
    "max_calls": 300
   },
   {
@@ -183,9 +183,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45fc811",
+   "failed_from_block": "0x46029b9",
    "max_calls": 300
   },
   {
@@ -277,11 +277,14 @@
      "toBlock": "0x4545660"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4520c71",
+   "failed_from_block": "0x4521ff9",
    "max_calls": 300
   },
   {
@@ -309,11 +312,14 @@
      "toBlock": "0x44fc280"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x44d8c19",
+   "failed_from_block": "0x44e0149",
    "max_calls": 300
   },
   {
@@ -813,5 +819,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 48
+ "incomplete": 44,
+ "busy": 3
 }
