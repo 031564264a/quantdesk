@@ -1,4 +1,4 @@
-# STATUS（12-25 17:37 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 17:41 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -28,7 +28,7 @@
 - aave2_ethereum：点数 0.391・24h 9 件・純益 9.3 ドル・清算者 5・遅い割合 0.11
 
 ## 機会カード（cards.json）
-- blocked 1, covered 9, needs_template 30, ready 13
+- blocked 1, covered 9, needs_template 29, ready 13
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P228 本番に出た単位の列（unit）が Arbitrum で遅い。0.5 秒超えは 15.7%〔12-25 10:20〕・20.1%〔10:36〕（fixing（12-25）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 14833
+- 渡したページ 69 / notes の全ページ 14852

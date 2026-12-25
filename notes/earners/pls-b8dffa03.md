@@ -41,3 +41,6 @@ tools/scout_batch_copyarb.py：写しの Uniswap V2 の始めの 900 組（WETH 
 - 良い所：元手なし、1 取引で取り消せる、だれでも使える売り場、大きい差が数時間残っていた例がある。
 - 弱い所：44% は始めの 4 時間の掃き取り。終わりの 約 2,500 ブロックは 17 件・約 3.1 万 PLS（約 0.16 ドル）まで減った。14 日の実績は無い。PLS は CASH に無いので本番には出せない。
 - 作るなら：まず状態だけの見張り（V3・Mooniswap・Curve の写しを足した差の表）で、相手が取る前に 60 秒以上残る差が 1 日いくら出るかを数える。
+
+## 続き（12-25 17:32、earner-pc）：いまは作らない
+V3・Mooniswap・Curve・Balancer の写しと預かり証の往復を数え、取れる差は 0.05 ドル未満だけだった（ledger/batch-20261225-1735-pls-old-venues-empty）。上の「PLS は CASH に無い」は誤りで、WPLS は live/ai_live.py の CASH にある。
