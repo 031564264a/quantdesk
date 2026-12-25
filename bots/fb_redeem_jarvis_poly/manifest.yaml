@@ -1,0 +1,28 @@
+name: fb_redeem_jarvis_poly
+author: earner-pc/opus-5.6
+type: redeem                 # 市場で安いトークンを買い、公式の口で為替どおりに払い戻す（清算以外）
+template: none
+chain: polygon
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # USDC.e の増分が最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 償還と市場の差, continuity: 値動きのたびに, counterpart: protocol, competition: 4 者（大きい差は 1 ブロックで取られる）, capital: なし}
+earner_evidence: >
+  notes/earners/2026-12-25-polygon-jarvis-jjpy-redeem.md。4 つの契約が 7.1 日に 78 回、jJPY を払い戻して合計 38.09 USDC.e を残した（ガスは 44.93 POL ＝ 約 2.6 ドル）。
+  例：0xecd23dc637a21b20edfa35a793aa77feef3c833ad886e22fe2ded7b28c9eb977（+4.68）・0x40d4372b044826d40014610b0ec5f3ce5c67021ee4f8aa46d5c6362bced57eb2（+2.16）。
+not_duplicate: >
+  Jarvis（Synthereum）の口を呼ぶ単位は無かった（0 → 1）。Polygon の償還の単位も初めて。
+simulates: >
+  SharedExecutor.run（QuickSwap v2 の組の flash swap → Curve → Jarvis の redeem → 組へ払う）を state override で eth_call する。利益は USDC.e の増分 − ガス代。
+  過去のブロックの再現（公開 RPC）：99199788 で +15.412056 USDC.e（2 本の道）、99254784 で +0.339011。12-25 23:30 のブロック 99669001 では差なし。
+unverified: >
+  うちの依頼が Polygon で何ブロック後に入るか（12-25 の Base の送信は 約 4.2 秒。Polygon なら 4〜5 ブロックで、相手はほぼ 1〜3 ブロックで取る＝今の速さでは取れる見込みはほぼ 0）。中継の paper の列での 1 回の時間。Polygon の共有の契約はまだ無い（審査が通れば置かれる。費用は 1 回だけ）。
+expectation:
+  expected: "ふだんは no_opportunity だけ。円か JPYC が動いた日に sim_positive_step が出る。相手の合計で 7 日 約 38 USDC.e"
+  good_signs: ["errors が少ない", "last_takes に won_race が出る", "sim_positive_step が出た時の net_usd が 0.3 以上"]
+  bad_signs: ["last_takes が 100 件増えても won_race が 0 のまま（その時は止める）", "candidate の result が sim_ok でない", "left_jjpy が 0 に近づく"]
+  waiting_for: "JPYC の大口の売り・円の値動き。最後は 2026-12-24 20:30〜12-25 05:30 JST ごろ（ブロック 99564001〜99599001 の間）。一度きり：いいえ"
+  compare: ["Jarvis の口を見る単位：0 → 1", "race_cum の won_race と lost_race", "left_jjpy（12-25 23:30：4,272,310）"]
