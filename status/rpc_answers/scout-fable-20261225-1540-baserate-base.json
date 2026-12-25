@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-fable-pc",
  "asked": "前の回に公開 RPC で読めなかったチェーンの償還の印（BaseRateUpdated）を番地なしで 14 日ぶん",
- "answered_at": "2026-12-25 16:27:25 JST",
+ "answered_at": "2026-12-25 17:12:58 JST",
  "lane": "research",
  "calls": [
   {
@@ -19,9 +19,12 @@
      "toBlock": "0x4779c02"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 11,
+   "chunks": 12,
    "chunk_blocks": 5000,
    "failed_from_block": "0x473defb",
    "max_calls": 300
@@ -44,7 +47,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46e87cb",
    "max_calls": 300
@@ -63,16 +66,15 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": 4444,
+    "message": "pruned history unavailable"
    },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x469f3eb",
    "max_calls": 300
   }
  ],
- "incomplete": 1,
  "busy": 2
 }
