@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-fable-pc",
  "asked": "Extra Finance のレバレッジ農業（VaultPositionManager 0xf9cfb8a6…）の清算を 21 日ぶん数える。12-23 のノートは 12-05 の半日 24 件・1 件 3 ドル以下・だれでも呼べるか未確認で止まっている。公開ノードは 232 区間のうち 199 を断った。",
- "answered_at": "2026-12-26 01:05:30 JST",
+ "answered_at": "2026-12-26 01:46:38 JST",
  "lane": "research",
  "calls": [
   {
@@ -5216,11 +5216,14 @@
      "toBlock": "0x40d525f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 55,
+   "chunks": 60,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x40ca298",
+   "failed_from_block": "0x40cf0b8",
    "max_calls": 300
   },
   {
@@ -5232,7 +5235,10 @@
      "toBlock": "0x411e63f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5325,9 +5331,9 @@
      "blockTimestampMs": "0x1a25b203560"
     }
    ],
-   "chunks": 51,
+   "chunks": 57,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x410e858",
+   "failed_from_block": "0x4114a00",
    "max_calls": 300
   },
   {
@@ -5397,9 +5403,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 38,
+   "chunks": 43,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4222668",
+   "failed_from_block": "0x4227488",
    "max_calls": 300
   },
   {
@@ -5411,8 +5417,7 @@
      "toBlock": "0x428c99f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
      "topics": [
@@ -5450,10 +5455,8 @@
      "blockTimestampMs": "0x1a26dcf75e0"
     }
    ],
-   "chunks": 62,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x428a290",
-   "max_calls": 300
+   "chunks": 64,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -5479,7 +5482,10 @@
      "toBlock": "0x431f15f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5626,7 +5632,7 @@
      "blockTimestampMs": "0x1a27414ba50"
     }
    ],
-   "chunks": 61,
+   "chunks": 62,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4318fb8",
    "max_calls": 300
@@ -5640,9 +5646,12 @@
      "toBlock": "0x436853f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 9,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4326690",
    "max_calls": 300
@@ -5656,7 +5665,10 @@
      "toBlock": "0x43b191f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5677,9 +5689,9 @@
      "blockTimestampMs": "0x1a279164eb0"
     }
    ],
-   "chunks": 13,
+   "chunks": 25,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4375c18",
+   "failed_from_block": "0x43832f0",
    "max_calls": 300
   },
   {
@@ -5706,9 +5718,12 @@
      "toBlock": "0x44440df"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [],
-   "chunks": 34,
+   "chunks": 35,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4421e00",
    "max_calls": 300
@@ -5722,9 +5737,12 @@
      "toBlock": "0x448d4bf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [],
-   "chunks": 11,
+   "chunks": 12,
    "chunk_blocks": 5000,
    "failed_from_block": "0x444dd20",
    "max_calls": 300
@@ -5795,9 +5813,12 @@
      "toBlock": "0x45b243f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x456a3e8",
    "max_calls": 300
@@ -5811,11 +5832,14 @@
      "toBlock": "0x45fb81f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [],
-   "chunks": 20,
+   "chunks": 29,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45caae0",
+   "failed_from_block": "0x45d4720",
    "max_calls": 300
   },
   {
@@ -5827,11 +5851,14 @@
      "toBlock": "0x4644bff"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 10,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45fdf30",
+   "failed_from_block": "0x46019c8",
    "max_calls": 300
   },
   {
@@ -5843,11 +5870,14 @@
      "toBlock": "0x468dfdf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4644c00",
+   "failed_from_block": "0x4649a20",
    "max_calls": 300
   },
   {
@@ -5864,9 +5894,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 11,
+   "chunks": 25,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4691a78",
+   "failed_from_block": "0x46a1860",
    "max_calls": 300
   },
   {
@@ -5883,7 +5913,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 16,
+   "chunks": 17,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46e8530",
    "max_calls": 300
@@ -5902,12 +5932,11 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 13,
+   "chunks": 15,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x472f200",
+   "failed_from_block": "0x4730588",
    "max_calls": 300
   }
  ],
- "incomplete": 12,
- "busy": 4
+ "busy": 6
 }

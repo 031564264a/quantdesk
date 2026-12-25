@@ -1,0 +1,74 @@
+{
+ "id": "claude-20261226-reserves-added-ink",
+ "chain": "ink",
+ "by": "claude",
+ "asked": "本番で利益が出ている fb_liq_moonwell_split_base の型（誰でも呼べる分配口が、貸し借りの市場に現金を足す）を他のチェーンで探す：ReservesAdded を出した契約の一覧（最長 14 日）",
+ "answered_at": "2026-12-26 01:51:43 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x3c9cdc6",
+     "toBlock": "0x3ce3a95",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 58,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x3ce3a96",
+     "toBlock": "0x3d2a765",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 58,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x3d2a766",
+     "toBlock": "0x3d71435",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 15,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x3d3cc5e",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x3d71436",
+     "toBlock": "0x3db8105",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 58,
+   "chunk_blocks": 5000
+  }
+ ],
+ "incomplete": 1
+}
