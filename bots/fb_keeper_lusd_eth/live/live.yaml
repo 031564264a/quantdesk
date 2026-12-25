@@ -1,0 +1,11 @@
+# 12-25 作り手（earner-fable-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：LiquityLiquidateKeeper。TroveManager.liquidate で割れた Trove を清算し、呼んだ人への報酬（LUSD 200 ＋ 担保の 0.5% の ETH）を、
+#   ETH は WETH に包み、LUSD は同じ取引で Uniswap v3 の LUSD/USDC で売る。
+# LUSD が 1 wei でも残る・WETH の増分が minWeth 未満・売って得た額が minOut 未満なら取り消し。元手なし・借りない。WETH と USDC は、その取引の中で owner へ。
+# 共有の実行契約は使えない：報酬の一部が native の ETH で届くが、Executor.sol に受け口（receive）が無い。
+guarantor: atomic_revert
+entry: keep
+contract: LiquityLiquidateKeeper
+chains: [ethereum]
+# constructor(owner, weth) の 2 番目以降
+args_ethereum: [0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2]

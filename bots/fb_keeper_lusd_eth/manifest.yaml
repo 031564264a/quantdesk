@@ -1,0 +1,32 @@
+name: fb_keeper_lusd_eth
+author: earner-fable-pc/fable-5.2
+type: keeper                 # 割れた Trove の清算を呼んだ人に出る報酬（Liquity v1 の本家：LUSD 200 ＋ 担保の 0.5%）
+template: none               # 型の表に Liquity v1 型の清算の報酬（native で届く形）は無い
+chain: ethereum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手は使わない。LUSD が残る・増分が不足なら取り消し（失うのはガス代だけ）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い（同じブロックの取り合い）, capital: なし}
+earner_evidence: >
+  Liquity v1 の分家の清算の勝者（notes/earners/2026-12-23-ethereum-liquity1-forks-thusd-lcny.md）：0xc0ffeebabe5d496b2dde509f9fa189c25cf29671 の
+  0xd0db1c4df95bd13677da400508fdf2513b3f9a6d6e372740ce41970bcf151d63（ブロック 26,568,830、担保の 0.5% ＋ 200 thUSD → +0.4945 ETH）、
+  0x3671d59291423c6151eb61205385aa11c541ae0a の 0x3e754002c341574ec0cebf59ada8ac4002b636f3e80d3878c1e957cc65af740d（LCNY、約 30 分残っていた）。
+  同じ関数・同じ報酬の形の本家 TroveManager 0xa39739ef8b0231dbfa0dcda07d7e29faabcf4bb2 に当てた。本家での清算の実例は読んでいない。
+not_duplicate: >
+  fb_keeper_liquity2_eth・fb_liq_trove_eth は Liquity v2（BOLD）。redeem_paper_liquity2 は v2 の償還。本家 v1 の TroveManager 0xa39739ef… を見る単位は無かった
+  （型 × チェーンの表は名前の突き合わせで「あり」と出していた）。fb_keeper_thusd_eth は分家の thUSD（担保 tBTC）。
+simulates: >
+  LiquityLiquidateKeeper.keep(pool, troveManager, stable, borrower, minWeth, minOut)（live/Contract.sol、未デプロイ）を state override で eth_call する。
+  利益は WETH の増分 ＋ USDC の増分。12-25 に公開 RPC で、PriceFeed だけ仮に 1,006 ドルと置いて WETH +0.2・USDC +200.91（約 402 ドル）、いまの値段では nothing to liquidate を確かめた
+  （notes/fb/2026-12-25-1540-fb_keeper_lusd_eth.md）。
+unverified: >
+  本家の清算で勝っている相手と、割れてからの長さ（同じブロックの取り合いの見込み）。本当に値段が下がった時の LUSD の売値。安定プールが尽きた時の清算。
+expectation:
+  expected: "ふだんは 0（nearest の drop_pct が 約 34）。末尾の Trove が割れた時に 1 回 約 400 ドル。2 番目は ETH 851 ドルで 11.9 ETH ＋ 200 LUSD。取れる見込みは低い（取り合い）"
+  good_signs: ["rehearsal の result が sim_ok・weth が 約 0.2・out が 約 200", "nearest の drop_pct が毎回出る"]
+  bad_signs: ["rehearsal が sim_revert_*", "broken_now が 1 以上なのに sim_revert が続く", "race_cum の lost_race ばかり"]
+  waiting_for: "係の ETH の値段が 約 1,037 ドル（12-25 の 1,571.7 ドルから 約 −34%）を割る。本家で最後に起きた時は未確認（分家では 12-05〜06、ブロック 26,565,122〜26,568,830）"
+  compare: ["positive_verified：0 → 1", "race_cum", "rehearsal の weth・out"]
