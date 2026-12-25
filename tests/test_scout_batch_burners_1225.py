@@ -34,3 +34,19 @@ def test_kind():
     assert bc.kind({}) == "flat" and bc.kind({"x": 3}) == "flat"
     assert bc.kind({"x": 5000, "y": -2}) == "gain"
     assert bc.kind({"x": 5000, "y": -5000}) == "swap" and bc.kind({"x": -5000}) == "cost"
+
+
+def test_group_mint_side_uses_recipient():
+    """--mint：発行（送り元 0）は受け取った人でまとめ、焼却の側と混ざらない。"""
+    z = "0x" + "0" * 64
+    who = "0x" + "0" * 24 + "ab" * 20
+    log = {"address": "0x" + "11" * 20, "topics": ["0xdd", z, who], "data": "0x" + "5".rjust(64, "0"), "transactionHash": "0xt1"}
+    import importlib.util
+    import os
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "scout_batch_burners.py")
+    s = importlib.util.spec_from_file_location("burners_mint", p)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    g = m.group([log], 2)
+    assert g[("0x" + "11" * 20, "0x" + "ab" * 20)]["sum"] == 5
+    assert not m.group([log], 1)

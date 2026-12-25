@@ -59,7 +59,7 @@ def main():
             if "from" not in t:
                 unread += 1
                 continue
-            n = net(t, r["burner"])
+            n = net(t, t["from"] if r.get("side") == "mint" else r["burner"])  # 発行を受けた人は池のことがあるので足さない
             k = kind(n)
             cnt[k] += 1
             got.append({**{x: r[x] for x in ("chain", "token", "symbol", "burner", "code", "n")}, "kind": k, "net": {x: str(v) for x, v in n.items()},
