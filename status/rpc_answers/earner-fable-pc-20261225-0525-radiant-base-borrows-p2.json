@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-fable-pc",
  "asked": "Base の Radiant V2（Aave v2 型、Pool 0x30798cfe…）の Borrow のログ（2 つに分けた 2 つ目）。単位 fb_liq_aave2_radiant_base は 117 回動いて借り手 0 人（さかのぼりが 1 回 約 5,000 ブロックで、残り 5,940 万ブロック＝約 8 日かかる。logs_back の時間切れ 66 回）。答えを SEED_HEX に入れる",
- "answered_at": "2026-12-25 14:47:56 JST",
+ "answered_at": "2026-12-25 15:23:21 JST",
  "lane": "research",
  "calls": [
   {
@@ -1250,9 +1250,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 58513718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 18,
+   "chunks": 19,
    "chunk_blocks": 2000,
    "failed_from_block": "0x37cd936",
    "max_calls": 30
@@ -1293,9 +1296,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 14,
+   "chunks": 20,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x384090e",
+   "failed_from_block": "0x38437ee",
    "max_calls": 30
   },
   {
@@ -1311,13 +1314,13 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
    },
    "result_so_far": [],
-   "chunks": 13,
+   "chunks": 17,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x388375e",
+   "failed_from_block": "0x3884ece",
    "max_calls": 30
   },
   {
@@ -1455,9 +1458,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3a233b6",
    "max_calls": 300
@@ -1496,9 +1502,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3a9d4d6",
    "max_calls": 300
@@ -1517,9 +1523,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 10,
+   "chunks": 12,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3ae68b6",
+   "failed_from_block": "0x3ae8fc6",
    "max_calls": 300
   },
   {
@@ -1555,9 +1561,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3b5811e",
+   "failed_from_block": "0x3b594a6",
    "max_calls": 300
   },
   {
@@ -1574,9 +1580,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3b91716",
+   "failed_from_block": "0x3b92a9e",
    "max_calls": 300
   },
   {
@@ -2454,6 +2460,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 63,
- "busy": 1
+ "incomplete": 60,
+ "busy": 2
 }
