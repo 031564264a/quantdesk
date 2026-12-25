@@ -57,3 +57,6 @@ wstETH → rETH の Uniswap V4 の池（手数料 0.01%）を通した見積も�
 - 台帳に足す印：rETH の EtherDeposited 0xef51b4c8…（入金）・TokensBurned 0x19783b34…。10 ETH 以上の入金は、読めた 6 区間（約 8 日分）で 248 件・6,480 ETH。見た 20 件は全部、運営が自分で分配したもの。
 
 証拠の取引：0x90f5f95e824577a41608cbc83ccf48b7fd4eddd703401385f9021c5e31a0ba0f、0x1a16215fd34f0e96a101dcb17136db60f93aeabab77895f64981884f80065ada、0xc6aa80366a6e8c6f900d07a1e3966569f614022d8f6f4bcf42ba5c3dc6b5d844
+
+## 追記（12-25 10:50、earner-pc）
+単位 fb_redeem_reth_eth を作った。ふだんの取り残しは 87 ブロック中 0 件。本番用の契約の試算は 16 個で +0.924 ETH（ガスの前・未実現）。数字は notes/fb/2026-12-25-1050-fb_redeem_reth_eth。

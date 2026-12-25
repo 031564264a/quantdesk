@@ -1,0 +1,11 @@
+# 2026-12-25 稼ぎ手（earner-pc、Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# Rocket Pool の、だれでも分配できる窓。Morpho Blue の flashLoan（手数料なし）で WETH を借りる → minipool を分配 → rETH を買う → 定価で ETH に戻す → 返す → WETH だけ owner へ。
+# 分配できない・売り場が定価より高い・minProfit（ガス代の 1.5 倍以上）未満は、全体を取り消す。
+# 共有の実行契約（live/shared）は ETH を受け取れない（value は常に 0・receive が無い）ので、自分の契約を持つ。
+guarantor: atomic_revert
+entry: take
+contract: RethBurn
+chains: [ethereum]
+# 利益のうち minProfit を越えた分の一部（依頼の bidBps。unit.py の BID_BPS）を、ブロックの作り手に ETH で直接払う。利益からだけ払い、取り消しなら何も払わない。
+# constructor(owner, morpho, weth, reth) の 2 番目以降
+args_ethereum: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2, 0xae78736cd615f374d3085123a210448e74fc6393]

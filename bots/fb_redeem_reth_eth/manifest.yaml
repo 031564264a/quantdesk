@@ -1,0 +1,24 @@
+name: fb_redeem_reth_eth
+author: earner/opus-5.6
+type: redeem                 # rETH を市場で割安に買い、Rocket Pool の定価で ETH に戻す（清算以外）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # フラッシュローン。利益が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 償還と市場の差, continuity: 窓ごとに 1 回（2027-02-24〜27 と 03-20〜23）, counterpart: protocol, competition: 強い見込み（時計を始めた人が居る）, capital: なし}
+earner_evidence: >
+  0x26316184…（送り主 0x287a041489a735e51224229a9f997620c4f48c6b）が 7 日で 100 回・+45.407 ETH。
+  例 0x90f5f95e824577a41608cbc83ccf48b7fd4eddd703401385f9021c5e31a0ba0f（+0.3525 ETH）。notes/earners/2026-12-25-ethereum-reth-burn-arb.md
+simulates: >
+  RethBurn.take(legs, pools, borrow, minProfit, bidBps)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は、作り手への払いの後に残る WETH − ガス代。
+unverified: >
+  2 月の割安の幅。開いた直後の取り合いに勝てるか。運営が先に自分で分配して減る分。サーバーの中継で時刻の上書き（予行）が通るか。
+expectation:
+  expected: "2027-02-24 04:10 JST までは no_opportunity だけ。6 時間に 1 回の予行（survey.rehearsal）がプラス"
+  good_signs: ["errors がほぼ 0", "survey.pools_ready が 81 の近く", "survey.rehearsal.gross_eth がプラス", "窓の間に依頼が出る"]
+  bad_signs: ["survey_error が続く", "rehearsal の why が rpc_denied（時刻の上書きが通らない）", "pools_ready が大きく減る"]
+  compare: ["12-25 の予行：1 個 +0.0871 ETH、16 個 +0.9238 ETH（ガスの前・未実現）"]

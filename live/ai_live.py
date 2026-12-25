@@ -74,6 +74,7 @@ PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum",
            "fb_liq_fluid_eth": "ethereum",           # 12-24 10:35 稼ぎ手：黒字の窓は 1 ブロックだけで取り合い。先に取られても損 0 にする（審査前）
            "fb_liq_aave4_eth": "ethereum",           # 12-24 10:20 稼ぎ手：取れるのは割れた次のブロックだけで取り合い。先に取られても損 0 にする（審査前）
            "fb_redeem_etherfi_eth": "ethereum",      # 12-24 11:30 稼ぎ手：窓の多くは開いた次のブロックまでに取られる。先に取られても損 0 にする（審査前）
+           "fb_redeem_reth_eth": "ethereum",         # 12-25 稼ぎ手：窓が開いた直後は取り合いの見込み。先に取られても損 0 にする（審査前）
            "fb_liq_aave4_weeth_eth": "ethereum",     # 12-24 11:25 稼ぎ手：fb_liq_aave4_eth と同じ理由（審査前）
            "fb_liq_aave4_ethena_eth": "ethereum",    # 12-24 11:40 稼ぎ手：fb_liq_aave4_eth と同じ理由（審査前）
            "fb_liq_aave4_xaut_eth": "ethereum",      # 12-24 12:20 稼ぎ手：fb_liq_aave4_eth と同じ理由（審査前）
