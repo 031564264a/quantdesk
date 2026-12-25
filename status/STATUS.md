@@ -1,4 +1,4 @@
-# STATUS（12-25 11:05 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 11:08 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,7 +8,7 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
-- 健康診断：問題なし
+- 健康診断：**要対応** relay live_denied（本番の呼び出しを断った回数が 2 回増えた（容量切れ））
 - liq_flash_l2：候補 7741・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 52320・試算プラス 0・送信 0・着地 0
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P227 本番の単位の間隔が延びた（22 本の中央値 4.44 → 5.92 秒、morpho_op 2.3 → 3.9 秒。12-24 08〜12 （open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 14510
+- 渡したページ 69 / notes の全ページ 14516
