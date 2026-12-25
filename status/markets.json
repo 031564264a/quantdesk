@@ -262,10 +262,10 @@
   "kind": "aave",
   "addr": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
   "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-  "count_24h": 4,
+  "count_24h": 5,
   "net_pos_usd": 506.92,
   "max_net_usd": 505.6,
-  "n_liquidators": 3,
+  "n_liquidators": 4,
   "slow_share": 0.0,
   "slow_catchable_net_usd": 0.0,
   "slow_self_funded_net_usd": null,
@@ -512,10 +512,125 @@
       "selector": "0x0097775b"
      }
     ]
+   },
+   "0x031e8f07611322c57effc3c71b86ff71ef2f18cf": {
+    "n": 1,
+    "contract": "0x031e8f07611322c57effc3c71b86ff71ef2f18cf",
+    "selector": "0x3bb52701",
+    "flash": {
+     "morpho": 5
+    },
+    "pools": {
+     "curve:0x9efe1a1cbd6ca51ee8319afc4573d253c3b732af": 1,
+     "v3:0x60594a405d53811d3bc4766596efd80fd545a270": 2,
+     "v3:0x56534741cd8b152df6d48adf7ac51f75169a83b2": 1,
+     "v3:0xe0554a476a092703abdb3ef35c80e0d76d32939f": 1,
+     "curve:0xdc24316b9ae028f1497c275eb9192a3ea0f67022": 1,
+     "v3:0x11b815efb8f581194ae79006d24e0d814b7697f6": 1,
+     "v3:0x7a27c7b7e2536e452c57d3e8b909d9ecba2e2eee": 1
+    },
+    "examples": [
+     {
+      "tx": "0xd110ce10b1acef67ffebdaca52010863449dde1d339937c55dd82b8182ac4b2e",
+      "net_usd": -0.4408,
+      "contract": "0x031e8f07611322c57effc3c71b86ff71ef2f18cf",
+      "flash": [
+       {
+        "by": "morpho",
+        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+       },
+       {
+        "by": "morpho",
+        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+       },
+       {
+        "by": "morpho",
+        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+       },
+       {
+        "by": "morpho",
+        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+       },
+       {
+        "by": "morpho",
+        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+       }
+      ],
+      "swaps": [
+       {
+        "pool": "0x9efe1a1cbd6ca51ee8319afc4573d253c3b732af",
+        "kind": "curve",
+        "in": "0xae78736cd615f374d3085123a210448e74fc6393",
+        "in_amt": "93115453417969",
+        "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "out_amt": "109108914895276"
+       },
+       {
+        "pool": "0x60594a405d53811d3bc4766596efd80fd545a270",
+        "kind": "v3",
+        "in": "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "in_amt": "9526240692923818",
+        "out": "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "out_amt": "170667153317874599"
+       },
+       {
+        "pool": "0x60594a405d53811d3bc4766596efd80fd545a270",
+        "kind": "v3",
+        "in": "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "in_amt": "9526240692923818",
+        "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "out_amt": "6084117343924"
+       },
+       {
+        "pool": "0x56534741cd8b152df6d48adf7ac51f75169a83b2",
+        "kind": "v3",
+        "in": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "in_amt": "200",
+        "out": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+        "out_amt": "98511"
+       },
+       {
+        "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+        "kind": "v3",
+        "in": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "in_amt": "1338822037",
+        "out": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "out_amt": "2"
+       },
+       {
+        "pool": "0xdc24316b9ae028f1497c275eb9192a3ea0f67022",
+        "kind": "curve",
+        "in": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+        "in_amt": "677447064"
+       },
+       {
+        "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+        "kind": "v3",
+        "in": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "in_amt": "676926167",
+        "out": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+        "out_amt": "1"
+       },
+       {
+        "pool": "0x7a27c7b7e2536e452c57d3e8b909d9ecba2e2eee",
+        "kind": "v3",
+        "in": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+        "in_amt": "48004915",
+        "out": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "out_amt": "44294481"
+       }
+      ],
+      "kept": {
+       "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "7803300986356"
+      },
+      "paid": {},
+      "selector": "0x3bb52701"
+     }
+    ]
    }
   },
   "price_suspect": 0,
-  "score": 16.897,
+  "score": 12.673,
   "target": true
  },
  {
