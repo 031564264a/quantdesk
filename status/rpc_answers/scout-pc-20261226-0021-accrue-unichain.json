@@ -3,7 +3,7 @@
  "chain": "unichain",
  "by": "scout-pc",
  "asked": "貸し借りの市場の印（accrue）を直近 3.0 日",
- "answered_at": "2026-12-26 02:50:51 JST",
+ "answered_at": "2026-12-26 03:34:17 JST",
  "lane": "research",
  "calls": [
   {
@@ -110,8 +110,7 @@
      "toBlock": "0x40450ad"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0xb953f92b9f759d97d2f2dec10a8a3cf75fce3a95",
      "blockHash": "0xb2b7e72a3d3bc394ad05093bfb318abe6548397cde76a13b4e87e9070c092ffe",
@@ -127,10 +126,8 @@
      "transactionIndex": "0x5"
     }
    ],
-   "chunks": 4,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x4044f1e",
-   "max_calls": 30
+   "chunks": 5,
+   "chunk_blocks": 4000
   },
   {
    "method": "eth_getLogs",
@@ -233,12 +230,9 @@
      "toBlock": "0x403376d"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x403263e",
-   "max_calls": 300
+   "result": [],
+   "chunks": 3,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -290,12 +284,24 @@
      "toBlock": "0x4028ead"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4027d7e",
-   "max_calls": 300
+   "result": [
+    {
+     "address": "0xb953f92b9f759d97d2f2dec10a8a3cf75fce3a95",
+     "blockHash": "0x96fd4630009e6960eb93415204abb6ce136ef8814774b63fdc20eb66ba778c56",
+     "blockNumber": "0x402864c",
+     "blockTimestamp": "0x6b2ba613",
+     "data": "0x000000000000000000000000000000000000000000000000000000023b90911a00000000000000000000000000000000000000000000000000000000000018c400000000000000000000000000000000000000000000000044302a5f2f6281b50000000000000000000000000000000000000000000000000000000000041135",
+     "logIndex": "0x3",
+     "removed": false,
+     "topics": [
+      "0x4dec04e750ca11537cabcd8a9eab06494de08da3735bc8871cd41250e190bc04"
+     ],
+     "transactionHash": "0x86ba9efe5a080f69d5f4ff60ca52242e0f59aecdcc5c9fdf34de0eec57dbb998",
+     "transactionIndex": "0xe"
+    }
+   ],
+   "chunks": 3,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -384,6 +390,5 @@
    "chunks": 3,
    "chunk_blocks": 5000
   }
- ],
- "incomplete": 3
+ ]
 }
