@@ -1,0 +1,30 @@
+diff --git a/bots/fb_liq_aave2_radiant_base/unit.py b/bots/fb_liq_aave2_radiant_base/unit.py
+index 30fe90d8d..712808b6b 100644
+--- a/bots/fb_liq_aave2_radiant_base/unit.py
++++ b/bots/fb_liq_aave2_radiant_base/unit.py
+@@ -134,6 +134,7 @@ SEED_FROM, SEED_TO = 0, 0
+ SEED_HEX = ""
+ STEP_BUDGET_SEC = 24
+ SKIP_DUST_SEC = 6 * 3600
++STUCK_AFTER, STUCK_SKIP_SEC = 3, 1800      # 清算そのものが同じ理由で続けて断られた回数 → 数えずに休む秒
+ SKIP_FAIL_SEC = 25         # 売り場の値段が戻った瞬間に利益が出るので、次の回にはもう一度試す
+ GAS_FALLBACK = 1_200_000
+ 
+@@ -990,6 +991,17 @@ def _step(state, res):
+             c["result"] = top
+             cands.append(c)
+             skip[user] = t0 + SKIP_FAIL_SEC
++            # 12-25：どの道でも清算そのものが同じ理由で断られる口座（Radiant の Base は池が清算を "23" で断る）は、
++            # STUCK_AFTER 回続いたら機会に数えず、STUCK_SKIP_SEC の間は試算しない。売り場が理由の取り消し（sim_revert_swap）は今までどおり
++            stuck = state.setdefault("stuck", {})
++            if top == "sim_revert_protocol" and len({n for _, n in reverts}) == 1:
++                stuck[user] = stuck.get(user, 0) + 1
++                if stuck[user] >= STUCK_AFTER:
++                    res["opportunities"] -= 1
++                    c["stuck"] = stuck[user]
++                    skip[user] = t0 + STUCK_SKIP_SEC
++            else:
++                stuck.pop(user, None)
+             continue
+         gas, gas_src = gas_of(best["data"])
+         p_usd = paid_usd(best["profit"], best, pair, prices, state["unit"], base_usd)      # 受け取る通貨で数える
