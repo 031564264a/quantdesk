@@ -1,7 +1,7 @@
-# bsc 0xd83bdb1b83c98edc9354f58e209f77e93dc067f9（scout: u_scout_tx_earners、2026-12-25 10:20 JST 更新）
+# bsc 0xd83bdb1b83c98edc9354f58e209f77e93dc067f9（scout: u_scout_tx_earners、2026-12-25 11:56 JST 更新）
 
 - 手口：selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x8955a9dd4a496a775ea662bdb0a43266ce1231de）
-- 直近24時間：37 回、推定利益 1592.46 ドル、平均ガス代 0.0042 ドル
+- 直近24時間：39 回、推定利益 1313.52 ドル、平均ガス代 0.0045 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x8d587a36890c481222ab165ede60f3e65785ce63010d5ac0412a63856d2bd4a0, 0x5aea4d3ac48300b7c755b97d4c5355a1b7ffc1e308b3fa2418cf9e84eba8f374, 0x0a97cfdd2e34dac04ff24c001852b2922ef4cb7224e2a88a47e6ff42a00eb565, 0x5d4c0180bdc14b0a072274d75fb9053e3f1f3b0218d5845aba55d2c8de6949cb, 0xdcc55a2270dff743fe1929f49c0d84be3f305a0144486fa608ff97d687cfb9f3
+- 証拠の取引：0x1510f4b16584e83c59be4fe45f1ac6a7de1504ae7b61ab1db6575498fb9d5ee6, 0x11d90a83585839f5e6b8a7ff3afadad1195ca7ff6211f7f5d9d6f3d1c19027bc, 0x0735ac5798654ffc5dd2f50a87b170c51abd9a4746222e44f3f88eaa49fcbec1, 0xea09551a3a80c1f8c82f58166949211580087c9b6588e01b7e54ba7ff5bbbae5, 0xbce18e9cb33b23954a4322f99ef73573c38eb19ed49adb54db7c639de9ecea5d
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

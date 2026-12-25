@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-25 11:18:52 JST",
+ "answered_at": "2026-12-25 11:53:33 JST",
  "lane": "research",
  "calls": [
   {
@@ -10698,11 +10698,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 48030424, earliest available 73500000"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 3,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2dcd578",
+   "failed_from_block": "0x2dcdd48",
    "max_calls": 30
   },
   {
@@ -10935,11 +10938,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 48090174 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 3,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2ddbfd8",
+   "failed_from_block": "0x2ddc7a8",
    "max_calls": 30
   },
   {
@@ -11274,12 +11280,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2df2738",
-   "max_calls": 30
+   "result": [],
+   "chunks": 5,
+   "chunk_blocks": 2000
   },
   {
    "method": "eth_getLogs",
@@ -11807,12 +11810,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2e19068",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -14529,7 +14527,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2ee61a8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -14544,7 +14547,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -14636,7 +14639,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 2011.6
   },
   {
    "method": "eth_getLogs",
@@ -44954,6 +44958,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 2037,
+ "incomplete": 2033,
  "busy": 1
 }
