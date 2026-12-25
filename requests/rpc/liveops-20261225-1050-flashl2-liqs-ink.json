@@ -1,0 +1,47 @@
+{
+ "id": "liveops-20261225-1050-flashl2-liqs-ink",
+ "by": "live-ops",
+ "chain": "ink",
+ "why": "本番の liq_flash_l2 が見る全市場の 12-04〜12-06（UTC）の LiquidationCall を数え、うちの形で取れたかを比べる",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x2816cf15f6d2a220e789aa011d5ee4eb6c47feba",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x3beec55",
+     "toBlock": "0x3c072f4"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x2816cf15f6d2a220e789aa011d5ee4eb6c47feba",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x3c072f5",
+     "toBlock": "0x3c1f994"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x2816cf15f6d2a220e789aa011d5ee4eb6c47feba",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x3c1f995",
+     "toBlock": "0x3c2e0d5"
+    }
+   ]
+  }
+ ]
+}

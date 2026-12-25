@@ -1,0 +1,47 @@
+{
+ "id": "liveops-20261225-1050-flashl2-liqs-avalanche",
+ "by": "live-ops",
+ "chain": "avalanche",
+ "why": "本番の liq_flash_l2 が見る全市場の 12-04〜12-06（UTC）の LiquidationCall を数え、うちの形で取れたかを比べる",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x61674cc",
+     "toBlock": "0x617fb6b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x617fb6c",
+     "toBlock": "0x619820b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x619820c",
+     "toBlock": "0x61af3bb"
+    }
+   ]
+  }
+ ]
+}
