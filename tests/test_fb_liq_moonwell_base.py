@@ -1056,3 +1056,19 @@ def test_soon_reports_why_it_could_not_read(monkeypatch):
     res = {}
     u.find_soon(st, res, [], 1000)
     assert res["soon"]["read"] == 0 and "out of gas" in res["soon"]["err"][0] and n.count("eth_call") == 3      # 60 人は 25 人ずつ 3 組
+
+
+def test_quick_best_does_not_wait_for_the_slow_answers():
+    import threading
+    import time
+    ev = threading.Event()
+
+    def ask(x):
+        if x == "slow":
+            ev.wait(5)
+        return {"good": 100, "poor": 1, "slow": 200, "none": 0}[x]
+    t = time.time()
+    got = u.quick_best(ask, ["none", "good", "slow"], lambda g, x: g >= 50)
+    assert got == [0, 100, None] and time.time() - t < 2             # 良い形が 1 つ：遅い答えを待たない
+    threading.Timer(0.3, ev.set).start()
+    assert u.quick_best(ask, ["poor", "slow"], lambda g, x: g >= 50) == [1, 200]      # 安い形だけなら全部待つ

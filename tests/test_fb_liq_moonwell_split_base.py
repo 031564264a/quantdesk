@@ -882,3 +882,19 @@ def test_slow_first_read_is_backed_up(monkeypatch):
     monkeypatch.setattr(u, "rpc_now", broken)
     with pytest.raises(u.RpcError):
         u.read_first({"gas": "0x10"})
+
+
+def test_quick_best_does_not_wait_for_the_slow_answers():
+    import threading
+    import time
+    ev = threading.Event()
+
+    def ask(x):
+        if x == "slow":
+            ev.wait(5)
+        return {"good": 100, "poor": 1, "slow": 200, "none": 0}[x]
+    t = time.time()
+    got = u.quick_best(ask, ["none", "good", "slow"], lambda g, x: g >= 50)
+    assert got == [0, 100, None] and time.time() - t < 2             # 良い形が 1 つ：遅い答えを待たない
+    threading.Timer(0.3, ev.set).start()
+    assert u.quick_best(ask, ["poor", "slow"], lambda g, x: g >= 50) == [1, 200]      # 安い形だけなら全部待つ

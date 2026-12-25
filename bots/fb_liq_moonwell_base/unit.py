@@ -306,6 +306,7 @@ LIVE_CASH = ("0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f
 BIG_CASH_USD = 5.0
 BIG_TRY = 12              # 同時に試す数（借り手 × 道 × 額）。12-26：6 → 12。いちばん大きい借り手は道を全部（8 本まで）試す。
 # 前は深い順の上 2 本だけで、残高はあるのに今の値段では売れないプールに当たり、cbXRP・wstETH の件を落としていた（12-05 の 0x4f571999 は 7 本目だけが通る）
+BIG_GRACE = 0.08          # 見込みの半分以上の利益が出る形が 1 つ通ったら、ほかの答えを待つ秒数
 BIG_KEEP = 0.9            # minProfit ＝ 試算の利益のこの割合
 READY_MAX = 120           # 用意しておく借り手の数
 READY_TTL = 12 * 3600
@@ -880,6 +881,24 @@ def drill_calls(state):
     return out[:BIG_TRY]
 
 
+def quick_best(fn, tries, good):
+    """全部を同時に試し、良い答え（good）が 1 つ出たら BIG_GRACE 秒だけ待って進む。答えの無いものは None（読めなかった扱い）。
+    12-26 03:28 の実例：相手は現金が入った次のブロック（0.2 秒後）に取った。うちは全部の答えを待って 0.64 秒かかった"""
+    ex = ThreadPoolExecutor(BIG_TRY)
+    try:
+        fs = [ex.submit(fn, x) for x in tries]
+        left, end = set(fs), None
+        while left:
+            done, left = wait(left, timeout=None if end is None else max(0, end - time.time()), return_when=FIRST_COMPLETED)
+            if end is None and any(not f.exception() and f.result() and f.result() > 0 and good(f.result(), x) for f, x in zip(fs, tries) if f in done):
+                end = time.time() + BIG_GRACE
+            if not done:
+                break
+        return [f.result() if f.done() else None for f in fs]
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+
+
 def big_find(state, t0):
     """現金が BIG_CASH_USD を超えた市場があれば、用意した借り手で本番の契約への試算を同時に行う（state は読むだけ）。
     → (記録, いちばん利益の大きい形)。現金が無ければ None"""
@@ -914,8 +933,8 @@ def big_find(state, t0):
         return None
     tries = sorted(tries, key=lambda x: -x[0])[:BIG_TRY]
     t1 = time.time()
-    with ThreadPoolExecutor(BIG_TRY) as ex:
-        got = list(ex.map(lambda x: live_now(liq_data(0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1)), tries))
+    got = quick_best(lambda x: live_now(liq_data(0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1)), tries,
+                     lambda g, x: usd(g, ready[x[2]]["price"]) >= x[0] * max(state["inc"] - 10 ** 18, 0) / 1e18 * 0.5)
     best = max(((usd(g, ready[x[2]]["price"]), g, x) for g, x in zip(got, tries) if g and g > 0), default=None, key=lambda y: y[0])
     lat("sim", (time.time() - t1) * 1000)
     log = {"t": int(t1), "before_sec": round(t1 - t0, 2), "sim_sec": round(time.time() - t1, 2), "tries": len(tries), "passed": sum(1 for g in got if g and g > 0), "unread": sum(1 for g in got if g is None),
