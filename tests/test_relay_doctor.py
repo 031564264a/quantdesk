@@ -31,8 +31,20 @@ def test_clog_is_reported_and_node_is_excluded_after_three_checks():
         assert bool(bad) == (i == 3) == rebuild
     assert list(bad) == ["https://a"]
     rep, state, bad, rebuild = m.examine(_st(4), PUB, state, 1e9 + 4 * 900)
-    assert not rebuild and state["want"]                       # 作り直しは 6 時間に 1 回まで
-    assert m.examine(_st(5), PUB, state, 1e9 + 8 * 3600)[3]
+    assert not rebuild and state["want"]
+    assert not m.examine(_st(5), PUB, state, 1e9 + 8 * 3600)[3]          # 12-25 P233：paper の詰まりだけなら 24 時間に 1 回まで
+    assert m.examine(_st(5), PUB, state, 1e9 + 25 * 3600)[3]
+
+
+def test_live_clog_still_rebuilds_every_six_hours():
+    """本番の列（live）が 3 回続けて詰まったら、6 時間で作り直す。それより前はしない（P233）。"""
+    m, state = _doc(), {"rebuilt": 1e9}
+    def st(k):
+        return {**_st(k, wait=0, fail=0), "rps_wait_by": {"live:base": 500 * k}}
+    for i in range(1, 4):
+        rep, state, _, rebuild = m.examine(st(i), PUB, state, 1e9 + i * 900)
+        assert [c["lane"] for c in rep["clogged"]] == ["live"] and not rebuild
+    assert m.examine(st(4), PUB, state, 1e9 + 7 * 3600)[3]
 
 
 def test_restart_of_relay_does_not_make_negative_counts():

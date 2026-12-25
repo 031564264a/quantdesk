@@ -4,7 +4,7 @@
 秒単位の対策（断られたら速さを半分・外す時間を倍々・失敗の多い提供元は後回し）は中継（quantdesk/agentdesk/rpc_relay.py）が自分でする。
 ここでは前回からの増分で、(1) どのレーン・チェーンが詰まったかを記録し、(2) 失敗し続ける公開ノードを 24 時間外す一覧
 （config/rpc_bad.json）に載せ、(3) 要るときだけ公開ノードの作り直しを頼む（config/rpc_rebuild。qd-sync が読んで作り直し、中継を再起動）。
-作り直しは 6 時間に 1 回まで。鍵付きの提供元・本番の設定（limits.yaml）には触らない。
+作り直しは、本番の列（live）が詰まり続けた時だけ 6 時間に 1 回まで、ほかは 24 時間に 1 回まで（P233：paper・research はいつも詰まっていて、作り直しても遅れは減らなかった）。鍵付きの提供元・本番の設定（limits.yaml）には触らない。
 
 使い方: relay_doctor.py [リポジトリ]　出力: wiki/status/relay_health.json（今回・問題・対策・直近 2 日の履歴）
 """
@@ -20,7 +20,7 @@ DENIED = 10              # 断り（どこにも送れなかった）の回数
 NODE_MIN, NODE_FAIL, NODE_STRIKES = 20, 0.30, 3   # 公開ノード：20 回以上で失敗 3 割以上が 3 回続けば外す
 CLOG_STREAK = 3
 UNIT_SLOW = 0.10         # 12-24 meta（P207）：本番に出た単位の列（unit）で、0.5 秒を超えた呼び出しがこの割合以上なら「遅い」
-BAD_SEC, REBUILD_SEC = 86400, 6 * 3600
+BAD_SEC, REBUILD_SEC, REBUILD_IDLE_SEC = 86400, 6 * 3600, 24 * 3600   # 12-25 meta（P233）：6 時間ごとは本番の列（live）が詰まり続けた時だけ。ほかは 24 時間
 HISTORY = 192
 KEY_DEAD = re.compile(r"api key (?:is |has been |was )?(?:disabled|deactivated|suspended|revoked|expired)", re.I)   # 12-23 meta（P176）：直せるのはオーナーだけなので、名前を出す
 QUOTA_OUT = re.compile(r"monthly (?:free )?(?:request |usage |credit )?(?:limit|quota)|payment required", re.I)   # 12-23 meta（P177）：無料枠の使い切り・支払い待ち。点検には何も出ていなかった
@@ -129,7 +129,8 @@ def examine(st, public, state, now):
                 new_bad.append(name)
     long_clog = [c for c in clogged if c["in_a_row"] >= CLOG_STREAK]
     pending = bool(new_bad or long_clog or state.get("want"))
-    rebuild = pending and now - state.get("rebuilt", 0) >= REBUILD_SEC
+    live_clog = any(c["lane"] == "live" for c in long_clog)
+    rebuild = pending and now - state.get("rebuilt", 0) >= (REBUILD_SEC if live_clog else REBUILD_IDLE_SEC)
     n_all = sum(d["n"].values())
     unit_ms, unit_slow, unit_row = unit_delays(d["ms"], state.get("unit_slow"))
     row = {"t": round(now), "calls": n_all, "waits": sum(d["waits"].values()), "denied": sum(d["denied"].values()),
