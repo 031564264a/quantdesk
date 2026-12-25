@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "earner-fable-pc",
  "asked": "Liquity v1 の本家（TroveManager 0xa39739ef…）の清算（Liquidation の印）を直近 約 1 年ぶん。fb_keeper_lusd_eth の期待値の確かめ：だれが取ったか・何件か・割れてからの長さを読む取引を選ぶ",
- "answered_at": "2026-12-25 19:20:38 JST",
+ "answered_at": "2026-12-25 19:40:57 JST",
  "lane": "research",
  "calls": [
   {
@@ -261,9 +261,12 @@
      "toBlock": "0x183a89f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 9,
    "chunk_blocks": 5000,
    "failed_from_block": "0x182be40",
    "max_calls": 300
@@ -280,12 +283,9 @@
      "toBlock": "0x1852f3f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 14,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x184ba10",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 2000
   },
   {
    "method": "eth_getLogs",
@@ -299,12 +299,9 @@
      "toBlock": "0x186b5df"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 10,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x185f290",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -394,12 +391,9 @@
      "toBlock": "0x18e56ff"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x18d3208",
-   "max_calls": 300
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -413,12 +407,9 @@
      "toBlock": "0x18fdd9f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 10,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x18f1a50",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -454,12 +445,9 @@
      "toBlock": "0x192eadf"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 7,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x191ecf8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -473,12 +461,9 @@
      "toBlock": "0x194717f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x192eae0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -494,9 +479,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 14,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x194fa38",
+   "failed_from_block": "0x1956f68",
    "max_calls": 300
   },
   {
@@ -511,13 +496,10 @@
      "toBlock": "0x1977ebf"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 10,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x196a7e8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
   }
  ],
- "incomplete": 9
+ "incomplete": 1
 }
