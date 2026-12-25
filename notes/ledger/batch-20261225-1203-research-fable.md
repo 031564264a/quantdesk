@@ -19,7 +19,7 @@ tools/scout_batch_hits.py --claim scout-fable-pc：scout-pc が同じ続きを 1
 ## レバレッジ農業の位置の清算（Extra Finance、base の VaultPositionManager 0xf9cfb8a62f50e10adde5aa888b44cf01c5957055）
 きっかけ：protocols/llama-20261223-1840-names-never-seen の「12-05 の半日に清算らしい印 24 件・1 件 3 ドル以下・だれでも呼べるかは未確認」のまま。14〜21 日で測り直す。
 測った（公開 RPC・tools/rpc_quick.py、ブロック 74,881,920＝12-25 11:45 JST）：
-- 直近 43 万ブロック（＝86,000 秒。Base は 1 ブロック 0.2 秒）の印：**0 件**（publicnode と pocket の 2 つで空を確かめた）。
+- 直近 43 万ブロック（＝86,000 秒。Base は 1 ブロック 0.2 秒）の印：読めた 10 区間は 0 件（12 区間中 2 は断り）。直近 9,000 ブロックは publicnode と pocket の 2 つで空を確かめた。
 - 21 日ぶん（39,000 ブロック × 232 区間）：**199 区間が断られ、読めたのは 33 区間だけ**。その中の印は 4 件（ブロック 66,856,517・66,912,224・66,974,860。0xca53688f… が 3、0x71a4b9cc… が 1）で、3 件とも 1 つ目の値が 10000＝持ち主が全部閉じた形（清算ではない見込み。受領書は古くて読めず **未確認**）。
 - 依頼 scout-fable-20261225-1202-extrafi-base（番地つき・30 万ブロック × 30 本＝約 21 日）を出した。**未確認（RPC の依頼の答え待ち）**。
 判定：**まねない のまま**（静かな日は 0 件。調査の表の預かりは OP Mainnet 51 万ドル・Berachain 4 ドル）。答えで 12-05 以外の日の清算の件数と相手だけ確かめる。
@@ -43,3 +43,9 @@ Gnosis の 2 本は受領書を読み直した（公開 RPC、gnosis のブロ�
 | 0xb3c20016… → 0xaeddf398…（0xe415b345） | 0xa4e4e3b4562d6c2a23d09fbc3dfcaa3eb922362a563cf3afc091928e52309b69 | 同じ包みから RealToken 1 種 0.056 個 → 2 回替えて USDC | **+0.103763 USDC** | 0.00524 xDAI |
 ＝RealT RMM の清算（単位 fb_liq_rmm_gnosis が 12-23 からある）。1 取引 0.01〜0.10 ドル。**新しい候補ではない。**
 Gnosis の LiquidationCall（印 0xe413a321…、番地なし、直近 241,920 ブロック＝14 日）は 25 区間のうち 15 だけ読め、RMM の Pool 0xfb9b4965… 4 件（清算者 3 者：0xb8404f25・包み 0x10497611・0xbfb7bbf7）・Aave v3 0xb5020155… 1 件。読めなかった 10 区間は **未確認**。
+
+### 追記（12:14）：「だれでも呼べるかは未確認」で止まっていた保留のうち Sigma Money（bsc、f(x) v2 の写し）
+PoolManager 0x0a43ca87954ed1799b7b072f6e9d51d88cca600e（実装 0xa9cab826b5b471bdcae7186cfe988327fe873929、24,078 バイト）：f(x) v2 と同じ入口の番号がある（liquidate 0xc1342574・rebalance 0x2bb6bc15／0x6e49db1c・redeem 0x2b83cccd・harvest 0x0e5c011e・fxBASE()）。paused()＝0。
+無関係の番地（0x…dEaD）から liquidate(dEaD, dEaD, 1, 1) を eth_call → 取り消し 0xaaaf1ba7＝ErrorPoolNotRegistered()（登録された pool の番地を知らないので、呼ぶ人の確かめまで届いていない＝**未確認のまま**）。
+fxBASE()＝0x2b9c1f069ddcd873275b3363986081bda94a3aa3（名前「Sigma Stability Pool」）：totalStableToken 469,200.87・totalYieldToken 2.839・totalSupply 469,104.54＝清算の元手になる安定プールは 約 47 万ドル。
+判定：**保留のまま（小さい）**。次に読むなら、登録された pool の番地（PoolManager のログ）を取り、安定プールの liquidate・rebalance を無関係の番地から流す。
