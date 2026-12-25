@@ -93,6 +93,7 @@ FULL_SCAN_SEC = 600
 SCAN_RETRY_WAITS = (5, 20)   # 全体の見直しで落ちた分を読み直すまでの秒
 SCAN_GIVE_UP = 8             # 続けてこの回数落ちたら、その回はやめて間をあける
 SCAN_MISS_MAX = 0.2          # 読めない割合がこれを超えたら、その見直しは使わない（前の一覧のまま）
+SCAN_KEEP_SEC = 7200         # 試し打ちだけ：使わなかった見直しで読めた分を、次の見直しに持ち越す時間（12-25 meta、P236）
 WATCH_HF = 1.05
 # 12-23（notes/fb/2026-12-23-0347-flashl2-warm-list.md）：12-05 に割れた借金 1,000 ドル以上の 19 人のうち 5 人は、10 分前の HF が 1.05〜1.09 で、
 # 10 分おきの見直しでは割れるまでに見張りに入らなかった。1.15 までの人を別の一覧（warm）で短い間隔で読み直し、近づいたら見張りに入れる
@@ -872,7 +873,9 @@ class Chain(threading.Thread):
             self.s["graph_error"] = str(e).replace(GRAPH_API_KEY, "***")[:200]
         self.s["graph"] = self.graph_state
 
-    def read_all(self, calls):
+    kept = {}      # 使わなかった見直しで読めた分 {借り手: (読んだ時刻, 結果)}。見直しが使えたら空に戻す
+
+    def read_all(self, calls, strict=True):
         """全体の見直し用の読み取り。CHUNK ごとに読み、混雑などで落ちた分だけ間をあけて読み直す（2 回まで）。最後まで読めない分は None。
         12-23 18:50：Polygon は 45,246 人＝約 300 回に分けて読み、1 回でも「no capacity」や時間切れだと全体を捨てていた。
         そのため見張りの一覧が 87 分更新されず（1 回の失敗が 1% でも、全部通るのは 5%）、本番に古い一覧を渡していた。"""
@@ -894,14 +897,34 @@ class Chain(threading.Thread):
                         break
         missed = len(parts) - len(out)
         self.s["scan_missed"] = missed
-        if missed > len(parts) * SCAN_MISS_MAX:
+        if strict and missed > len(parts) * SCAN_MISS_MAX:
             raise RuntimeError(f"全体の見直し：{len(parts)} 回のうち {missed} 回が読めない")
         return [x for i, p in enumerate(parts) for x in (out.get(i) or [None] * len(p))]
+
+    def carry_over(self, users, res):
+        """12-25 meta（P236）：arbitrum は 1 回の見直しに 20〜40 分かかり、2 割より多く読めないと、読めた分も全部捨てていた（一覧が 5 時間止まった）。
+        読めた分を SCAN_KEEP_SEC の間だけ持ち越し、合わせて 8 割そろったら使う。試し打ち（本番に渡す候補の一覧を作るだけ）だけで動かす。
+        候補の HF は本番が自分で読み直すので、少し古い読みが混ざっても送る判断には入らない。"""
+        now = time.time()
+        got = {u: v for u, v in self.kept.items() if now - v[0] <= SCAN_KEEP_SEC}
+        self.s["scan_carried"] = sum(1 for u, r in zip(users, res) if r is None and u in got)
+        got.update((u, (now, r)) for u, r in zip(users, res) if r is not None)
+        lack = sum(1 for u in users if u not in got)
+        if lack > len(users) * SCAN_MISS_MAX:
+            self.kept = got
+            raise RuntimeError(f"全体の見直し：{len(users)} 人のうち {lack} 人が読めない（読めた分は次の回に持ち越す）")
+        self.kept = {}
+        return [got[u][1] if u in got else None for u in users]
 
     def full_scan(self):
         zombies, seen = 0, 0.0
         users = list(self.users)
-        res = self.read_all([(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users])
+        dry = MODE == "dryrun"
+        if dry:
+            users.sort(key=lambda u: self.kept.get(u, (0,))[0])      # まだ読めていない人、読みが古い人から読む
+        res = self.read_all([(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users], strict=not dry)
+        if dry:
+            res = self.carry_over(users, res)
         w, warm, small = [], [], set()
         keep = set(self.watch)
         for u, r in zip(users, res):
