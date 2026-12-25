@@ -1,0 +1,36 @@
+{
+ "id": "judge-20261225-1110-comp2-main-basefee",
+ "by": "paper-judge",
+ "chain": "ethereum",
+ "why": "fb_liq_comp2_main_eth の実例（1 ブロック以上残っていた 3 件）のブロックの基本料が、上限 5 gwei の中か。中なら採算を書いて載せられる。最後の 1 つは fb_liq_venus_eth の静かな例（作った役は 1.4 gwei と記録）",
+ "calls": [
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x1954595",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x1954596",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x1954636",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x19540f9",
+    false
+   ]
+  }
+ ]
+}

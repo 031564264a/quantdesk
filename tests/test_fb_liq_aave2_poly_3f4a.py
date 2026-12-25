@@ -80,7 +80,8 @@ def test_gate_and_manifest():
     assert sol == (ROOT / "bots" / "fb_liq_aavefork_arb" / "live" / "Contract.sol").read_text()
     assert u.EARNER in u.EARNERS and u.EARNER in src and u.EVIDENCE_TX in src      # まねた相手と証拠は単位の先頭にも書く
     # 12-19 22:50 オーナー指示「未知数の bot も本番にデプロイして」：Opus が契約を確かめて ai_reviewed.json に載せた（前は関門まかせで載せていなかった）
-    assert UNIT in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
+    # 12-25 11:05 paper-judge：受領書の合計がマイナス（−0.447 ドル）で止め、一覧から外した
+    assert UNIT not in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")) and (UNITDIR / "DISABLED").exists()
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 
