@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Euler v2 で清算の基準を段階的に 0 へ下げた金庫（LTVFull）の、下げている間の清算（Liquidate）",
- "answered_at": "2026-12-26 06:02:44 JST",
+ "answered_at": "2026-12-26 06:36:15 JST",
  "lane": "research",
  "calls": [
   {
@@ -4616,11 +4616,14 @@
      "toBlock": "0x3b0aea4"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 5,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3af2fd5",
+   "failed_from_block": "0x3af37a5",
    "max_calls": 30
   },
   {
@@ -5008,6 +5011,5 @@
    "failed_from_block": "0x3bff0e5",
    "max_calls": 300
   }
- ],
- "busy": 1
+ ]
 }
