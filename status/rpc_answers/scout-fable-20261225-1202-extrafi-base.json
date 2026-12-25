@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-fable-pc",
  "asked": "Extra Finance のレバレッジ農業（VaultPositionManager 0xf9cfb8a6…）の清算を 21 日ぶん数える。12-23 のノートは 12-05 の半日 24 件・1 件 3 ドル以下・だれでも呼べるか未確認で止まっている。公開ノードは 232 区間のうち 199 を断った。",
- "answered_at": "2026-12-25 21:40:33 JST",
+ "answered_at": "2026-12-25 22:08:33 JST",
  "lane": "research",
  "calls": [
   {
@@ -3728,7 +3728,10 @@
      "toBlock": "0x4042a9f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5189,7 +5192,7 @@
      "blockTimestampMs": "0x1a24f3f0f00"
     }
    ],
-   "chunks": 53,
+   "chunks": 54,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4031930",
    "max_calls": 300
@@ -5238,7 +5241,10 @@
      "toBlock": "0x411e63f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5277,7 +5283,7 @@
      "blockTimestampMs": "0x1a259a63ae0"
     }
    ],
-   "chunks": 22,
+   "chunks": 23,
    "chunk_blocks": 5000,
    "failed_from_block": "0x40ec578",
    "max_calls": 300
@@ -5291,12 +5297,9 @@
      "toBlock": "0x4167a1f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 29,
+   "chunks": 30,
    "chunk_blocks": 2000,
    "failed_from_block": "0x41370c8",
    "max_calls": 30
@@ -5638,10 +5641,7 @@
      "toBlock": "0x448d4bf"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 8,
    "chunk_blocks": 5000,
@@ -5762,12 +5762,9 @@
      "toBlock": "0x468dfdf"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4644c00",
    "max_calls": 300
@@ -5781,12 +5778,9 @@
      "toBlock": "0x46d73bf"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 9,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4691a78",
    "max_calls": 300
@@ -5800,10 +5794,7 @@
      "toBlock": "0x472079f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -5819,17 +5810,14 @@
      "toBlock": "0x4769b7f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x47207a0",
    "max_calls": 300
   }
  ],
- "incomplete": 13,
- "busy": 6
+ "incomplete": 14,
+ "busy": 5
 }
