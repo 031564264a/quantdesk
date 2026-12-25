@@ -1,0 +1,21 @@
+name: fb_liq_aave3_gnosis
+author: earner-fable-pc/fable-5.2
+type: liquidation            # Aave v3 型の清算。借りる → 返済して担保を受け取る → 売る → 返す → 利益を換金できるお金に換える、を 1 取引
+template: none
+chain: gnosis
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: 値下がりの日, counterpart: active, competition: 清算者 8 人以上・見た 3 件は値段が動いた同じブロック, capital: フラッシュ}
+earner_evidence: >
+  0xb9e6b544e4c23ed667377223d4d0e50e18321650（12-04〜12-06 に 14 件）。証拠 0xf74ae7eadd232bc4f2df351cadb7896565de876ab43540372f5f1cb3c2716237
+  （12,225.01 WXDAI を返済 → 7.1933 wstETH、契約に +542.72 WXDAI、ガス 0.01504 xDAI）。
+  0x26206eddb243072d6c9c8cc9452098d09fc36ed6（13 件）。証拠 0x48e43ad1ef8a4f031be22cedbd5be9b1eeaf88838e2f4011e421344f62225174（+59.88 WXDAI）
+expectation:
+  expected: "1 回 50〜500 ドル × 値下がりの日に 0〜数回（勝率は入れていない。12-04〜12-06 は 3 日で 74 件・清算者 8 人以上）"
+  good_signs: ["accounts_known が増え、nearest が出る", "値下がりの日に sim_positive_step が 1 以上"]
+  bad_signs: ["errors が毎回", "sim_revert_swap・sim_revert_route だけ", "race_cum が lost_race だけ（見た 3 件は値段が動いた同じブロックで取られた）"]
+  waiting_for: "WETH・wstETH・GNO の値下がり（最後は 2026-12-05、ブロック 49,622,043〜49,632,250）"
