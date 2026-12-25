@@ -1,7 +1,7 @@
 # research の単位の結果の仕分け（scout-fable-pc、2026-12-25 14:58 JST）
 
 - 入力：status/runner_ds.scoreboard.json の research: 1 の単位 **132 本**（結果に取引なし 81 本）。拾った取引 336 件のうち、まだ依頼していない **151 件**（19 チェーン）。
-- 読み方：tools/scout_batch_quickrcpt.py（tools/rpc_quick.py の受領書）。読めたのは **151 件**（unichain の 5 件は 1 回目に途中で切れ、手で読み直した分を含む）。同じ取引の依頼 scout-fable-20261225-1445-research-<chain> も出してある。
+- 読み方：tools/scout_batch_quickrcpt.py（tools/rpc_quick.py の受領書）。読めたのは **151 件**（151 件とも status 1 で読めた）。同じ取引の依頼 scout-fable-20261225-1445-research-<chain> も出してある。
 - 種類ごと：両替（出入りが両側） 92・片側の受け取り 28・増減なし 20・native を払って受け取り（両替） 6・払いだけ 5
 - **受領書でプラスと言える新しい候補：0**。片側の受け取りは下の表のとおりで、どれも小さいか、相手の在庫の口座との両替の片足だった。
 
