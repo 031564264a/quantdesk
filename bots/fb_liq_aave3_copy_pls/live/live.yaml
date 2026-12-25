@@ -1,0 +1,8 @@
+# 12-25 builder-pc。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 自分の契約は置かない。共有の実行契約（live/shared/Executor.sol）に、unit.py の run_data が作る手順を渡す。
+# 出す前に要るもの：owner のアドレスに PLS（ガス代 1 回 約 1,200 PLS ＝ 約 0.006 ドル。入れるのはオーナーだけ）、pls の共有の実行契約。
+# 使うのは 2027-03-12 ごろ。それまで依頼は出ない。
+guarantor: atomic_revert
+entry: run
+shared: executor
+chains: [pls]

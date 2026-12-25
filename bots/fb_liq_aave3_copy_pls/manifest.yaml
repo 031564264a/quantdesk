@@ -1,0 +1,31 @@
+name: fb_liq_aave3_copy_pls
+author: builder-pc/opus-5.6
+type: liquidation            # 清算（Aave v3 の写し。借りる → 清算 → 売る → 返す を 1 取引、利益不足は取り消し）
+template: none
+chain: pls
+runner_unit: true
+interval_sec: 30             # 割れる日まで遠い間は、単位の中で 300 秒ごとにしか読まない
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 共有の実行契約の minProfit に届かなければ全部取り消し（失うのはガス代だけ）
+earner_evidence: >
+  0x953c1ba7029c92741a1739dcd18a8a462109b618、取引 0x5a69e2a71e22cf50dde34cb93efbbdcf7c63c3ad01cc7dae13c7737081442eaa（同じ Pool で 20 回の清算、橋の USDC +3.995147）。
+  写しの Balancer から写しの WETH を借りる形は 0x6f34c062ec97f1ee6b4d4e004e2f0a521d06f0c3371af1bdd639f8f281b5a9e0。詳しくは unit.py の先頭。
+not_duplicate: >
+  この Pool（PulseChain の写しの Aave v3、0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2）を見る単位は無い。
+simulates: >
+  共有の実行契約（live/shared/Executor.sol）を state override で置き、本番と同じ run(...) を eth_call する。1 日 1 回、時刻を割れた後まで進めた予行（rehearsal）も動かす。
+unverified: >
+  中継（paper/pls）が時刻の上書きに答えるか、取り合いの勝率、名簿の残り 約 3%。
+expectation:
+  expected: "2027-03-12 ごろに 1 回、約 29.8 ドル（12-25 の予行の額。未実現）。それまでの 0 件は正しい。0 件を理由に止めない。一度きり：はい。"
+  good_signs:
+    - "nearest の先頭の days が毎日 1 ずつ減る"
+    - "rehearsal.result が ok で profit_pls が 500 万前後"
+  bad_signs:
+    - "rehearsal.result が ok でない"
+    - "割れた人が居るのに sim_revert_* だけが続く"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
