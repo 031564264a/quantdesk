@@ -1,0 +1,31 @@
+name: fb_redeem_fxb_eth
+author: earner-fable-pc/fable-5.2
+type: redeem                 # 満期つきの券を池で額面より安く買い、額面の FRAX に焼いて戻す（清算以外）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # USDC の増分が最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 償還と市場の差, continuity: 一度きり（2027-01-01 09:00 JST の満期）, counterpart: protocol, competition: 不明（前回は 12 ブロック空いていた。今回は差が約 4 倍）, capital: なし}
+earner_evidence: >
+  notes/earners/2026-12-25-ethereum-frax-fxb-maturity.md。前の券 FXB_20241231（0xf8fde8a259a3698902c88bdb1e13ff28cd7f6f09）の満期（ブロック 21525891）に、
+  0x000000e28faa823d5b53ff6c2922c28335840375 が自分の FRAX で池から券を買い（0xd87268259d7024b00b37ddfaa5ebef4600abf6225897054a873b9d9f841582db、満期 +13 ブロック）、
+  焼いて +35.97 FRAX（0x738760e2f217bd8cf834aeca61ac72309a98345abbc230a87f70af9185c9df41、+28 ブロック）。2 往復で +51.28 FRAX。
+not_duplicate: >
+  FXB の burn を呼ぶ単位は無かった（0 → 1）。fb_liq_fraxlend_frax は Fraxtal の券を担保にした清算で、別のもの。
+simulates: >
+  SharedExecutor.run（借りる → Curve 0xe035e27a… で券を買う → FXB.burn → 返す → USDC へ）を state override で eth_call する。利益は USDC の増分 − ガス代。
+  12-25 21:13〜21:19 JST に公開 RPC で、時刻だけ満期の 11 秒後に進めた通しの予行：Morpho から 50,000 USDC で +179.64 USDC、v3 の flash 45,000 FRAX で +165.12 USDC。
+  満期の 60 秒前と今の時刻では burn が 0x1440798b で取り消し。minProfit 1 では両方とも通る（notes/fb/2026-12-25-2120-fb_redeem_fxb_eth.md）。
+unverified: >
+  満期まで池の差が残るか（1 年で少しずつ縮んでいる）。満期の直後の取り合い（単位は満期の後のブロックを見てから依頼を出すので、早くて +1〜2 ブロック）。
+  中継が eth_call の時刻の上書きを通すか（通らなければ予行だけ rpc_denied）。ガスは時刻を進めた見積もりで morpho 732,153・flash 596,618（公開ノード。満期の後に測り直す）。
+expectation:
+  expected: "2027-01-01 09:00 JST までは no_opportunity だけ。30 分に 1 回の予行（rehearsal）が sim_ok・usdc が 約 180。満期の後に 1 回だけ依頼"
+  good_signs: ["errors がほぼ 0", "rehearsal の result が sim_ok・usdc がプラス", "満期の後に sim_positive_now と依頼が出る"]
+  bad_signs: ["rehearsal が rpc_denied か sim_revert", "rehearsal の edge_frax が 0 に近づく", "満期の後に依頼が 0 のまま gone が lost_race"]
+  waiting_for: "FXB_20261231 の満期 1798761600（2027-01-01 00:00 UTC）。最後に起きたのは前の券の満期 2025-01-01 00:00 UTC、ブロック 21525891。一度きり：はい"
+  compare: ["FXB の burn を見る単位：0 → 1", "rehearsal の usdc（12-25：179.64）", "gone の kind"]

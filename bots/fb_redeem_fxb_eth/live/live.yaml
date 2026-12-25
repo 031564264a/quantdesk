@@ -1,0 +1,10 @@
+# 12-25 稼ぎ手（earner-fable-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。審査の相手は unit.py）。
+# 自分の契約は置かない。共有の実行契約（live/shared/Executor.sol）に、unit.py の run_data が作る手順を渡す：
+#   flash ：Uniswap v3 の FRAX/USDC の池から FRAX を借りる → Curve の池で券 FXB_20261231 を買う → 券の burn で額面の FRAX → 返す → 残りの FRAX を Curve で USDC へ。
+#   morpho：Morpho の flashLoan で USDC を借りる → Curve で FRAX へ → 券を買う → burn → FRAX を全部 USDC へ → 返す。
+# どちらも USDC の増分が minProfit 未満なら取り消し。満期（2027-01-01 00:00 UTC）の前は burn が断るので全部取り消し。残りうる FRAX・券は sweep で owner へ。
+# 呼び返しは Uniswap v3 の flash と Morpho の flashLoan だけ（README の表にある）。native は届かない。
+guarantor: atomic_revert
+entry: run
+shared: executor
+chains: [ethereum]
