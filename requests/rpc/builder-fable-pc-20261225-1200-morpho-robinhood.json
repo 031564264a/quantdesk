@@ -1,0 +1,31 @@
+{
+ "id": "builder-fable-pc-20261225-1200-morpho-robinhood",
+ "by": "builder-fable-pc",
+ "why": "Robinhood の Morpho Blue の清算（Liquidate）を直近 約 1,000 万ブロック（約 13 日）読み、同じ取引で担保を売って返す形の勝者と残りを確かめる（bots/fb_liq_morpho_robinhood の「未確認」。読むだけ）",
+ "chain": "robinhood",
+ "txs": [
+  "0x54d2358f668e1b4247804df878f0dfe3ab50517274a2909feb9b0e281388cddb"
+ ],
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "fromBlock": "0x81cb151",
+     "toBlock": "0x8b547d1",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x1977174e0f1fd81e67514019107dde0790028fa4",
+    "latest"
+   ]
+  }
+ ]
+}

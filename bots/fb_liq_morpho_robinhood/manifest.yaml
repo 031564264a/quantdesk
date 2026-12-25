@@ -1,0 +1,26 @@
+name: fb_liq_morpho_robinhood
+author: builder-fable-pc/fable-5.2
+type: liquidation            # Morpho Blue（Robinhood Chain）。コールバックの中で担保をプールで 1〜2 段に売って返す 1 取引（試算だけ）
+template: none
+chain: robinhood
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。live/ は無い
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: 借り手, competition: 強い見込み（Dune の集計で 34 日に清算者 87）, capital: なし}
+earner_evidence: >
+  型：Base の本番 live/bots/liq_morpho_base と、X Layer の 0x5d3b35ac70a7019e7ea26871cc7365b740803363
+  （0x332039a7ec61f2c6bd848b48c3c3efd1f25aa425ca26a03282f5b8cd759d0eac。株のトークンの担保を同じ取引で売って +1.047968 USDC）。
+  Robinhood の清算者：0x7e7e5a5643123e8f343dc5bf7faba990769a9f67（0x54d2358f668e1b4247804df878f0dfe3ab50517274a2909feb9b0e281388cddb、+23.22 ドル。自己資金の形）。
+  同じ取引で売る形の Robinhood での実例は未確認（依頼 builder-fable-pc-20261225-1200-morpho-robinhood）。
+simulates: >
+  MorphoLiquidator.liquidate(...)（contracts/MorphoLiquidator.sol。Base の本番と同じソース、未デプロイ）を state override で eth_call する。返済を 50 ドルから刻んで試し、利益（USDG の増分）がいちばん大きい形を選ぶ。
+unverified: >
+  純益（実例の残り）。プールの深さ。株のトークンが契約から自由に送れるか。勝てるか。借入の 99.7%（USDe・syrupUSDG・mGLO・spUSDG の担保）は売り場が無く no_route。
+expectation:
+  expected: "ふだんは機会 0。株や ETH が大きく下がった日に出る。月 0〜数十ドル（分からない）"
+  good_signs: ["api.seen が 1 以上で n_known が増える", "割れた人が出た日に sim_positive_step が 1 以上", "race_cum の won_race が 1 以上"]
+  bad_signs: ["api_failed・errors が続く", "lost_race だけが増える", "no_route・sim_revert_swap だけ（売り場が無い・薄い）"]
+  compare: ["この市場を試算する単位：0 → 1", "n_known：0 → 100 以上", "positive：0 → 1 以上"]
