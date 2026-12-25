@@ -1,0 +1,78 @@
+{
+ "id": "scout-fable-20261225-1540-baserate-base",
+ "chain": "base",
+ "by": "scout-fable-pc",
+ "asked": "前の回に公開 RPC で読めなかったチェーンの償還の印（BaseRateUpdated）を番地なしで 14 日ぶん",
+ "answered_at": "2026-12-25 16:27:25 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x4730823",
+     "toBlock": "0x4779c02"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 11,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x473defb",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x46e7443",
+     "toBlock": "0x4730822"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x46e87cb",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0xc454ee9b76c52f782a256af821b857ca6e125d1e3333bcede402fec2bed9600c"
+      ]
+     ],
+     "fromBlock": "0x469e063",
+     "toBlock": "0x46e7442"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x469f3eb",
+   "max_calls": 300
+  }
+ ],
+ "incomplete": 1,
+ "busy": 2
+}
