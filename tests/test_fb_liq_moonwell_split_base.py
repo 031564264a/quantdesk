@@ -775,8 +775,10 @@ def test_ready_keeps_only_sellable_debt_and_split_collateral():
     assert len(st["ready"]) == u.READY_MAX
 
 
-def test_big_bid_is_only_for_large_profit_and_always_leaves_a_margin():
+def test_big_bid_is_only_for_large_profit_and_always_leaves_a_margin(monkeypatch):
     from live import ai_live as a
+    assert a.BIG_BID == {}                      # 12-26 オーナー指示：paper の検証が済むまで本番では使わない
+    monkeypatch.setattr(a, "BIG_BID", {"fb_liq_moonwell_split_base": 0.8})
     lim = {"big_bid_max_gwei": {"base": 5}}
     unit, gas, g = "fb_liq_moonwell_split_base", 1_300_000, 10 ** 9
     profit = 8_120_780

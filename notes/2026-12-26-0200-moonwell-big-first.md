@@ -35,3 +35,6 @@ date: 2026-12-26
 - 送る口座の Base の残高が少ない間は、残高がガス代の引き上げの上限になる。
 - 大口が何日に 1 回あるかは未集計（依頼 claude-20261226-moonwell-liqs-base で数える）。知らない借り手の追加も、その答えで行う。
 - 比べる指標：big_log（passed・profit_usd）、受領書の 1 回の純益、lost_reasons の増え方。
+
+# 追記（12-26）：ガス代の引き上げは本番では切った
+オーナー指示「動的ガス価格の算出を paper で検証」「limits.yaml の変更は行わない」。live/ai_live.py の BIG_BID を空にした（前 {"fb_liq_moonwell_split_base": 0.8} → 後 {}）。上の表のガス代の行は、いまは効いていない。

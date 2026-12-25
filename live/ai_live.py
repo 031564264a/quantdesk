@@ -647,7 +647,8 @@ def fit_fee(max_fee, floor, gas, native, room_usd, balance=None):
 
 
 # 12-26 オーナー許可「はい」（Base の Moonwell の bot の、大口だけのガス代の引き上げ）。この表の単位だけ。値は「受け取りのうちガス代に回してよい割合」の上限
-BIG_BID = {"fb_liq_moonwell_split_base": 0.8}
+# 12-26 01:50 オーナー指示「動的ガス価格の算出は paper で検証」：本番では切っておく（空）。検証が済み、オーナーが許可したら {"fb_liq_moonwell_split_base": 0.8} に戻す
+BIG_BID = {}
 BIG_BID_MIN_USD = 1.0        # 受け取り（ガス代の前）がこれ未満なら、今までの値段のまま
 
 
