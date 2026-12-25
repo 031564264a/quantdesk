@@ -1,4 +1,4 @@
-# STATUS（12-25 20:42 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 20:46 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,7 +8,7 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
-- 健康診断：**要対応** liq_flash_l2@base seed_stale（試し打ちの見張りの一覧が 120 分更新されていない）／liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 239 分更新されていない）
+- 健康診断：**要対応** liq_flash_l2@base seed_stale（試し打ちの見張りの一覧が 124 分更新されていない）／liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 243 分更新されていない）
 - liq_flash_l2：候補 7804・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 54601・試算プラス 0・送信 0・着地 0
@@ -25,7 +25,7 @@
 - aave_auto_gnosis_0xfb9b49：点数 2.663・24h 4 件・純益 79.88 ドル・清算者 3・遅い割合 None
 - morpho_base：点数 1.43・24h 7 件・純益 28.6 ドル・清算者 6・遅い割合 0.2
 - aave2_polygon：点数 0.643・24h 13 件・純益 19.04 ドル・清算者 8・遅い割合 0.17
-- aave2_ethereum：点数 0.4・24h 7 件・純益 8.34 ドル・清算者 5・遅い割合 0.14
+- aave2_ethereum：点数 0.306・24h 8 件・純益 8.34 ドル・清算者 6・遅い割合 0.12
 
 ## 機会カード（cards.json）
 - covered 8, needs_template 31, ready 13
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P228 本番に出た単位の列（unit）が Arbitrum で遅い。0.5 秒超えは 15.7%〔12-25 10:20〕・20.1%〔10:36〕（fixing（12-25）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 14946
+- 渡したページ 69 / notes の全ページ 14958
