@@ -126,3 +126,4 @@ wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い
 - （12-25 21:00、paper-judge）**載せた 1**：fb_liq_gearbox2_copy_pls（3b66ae1f2517、共有の実行契約。unit.py を最後まで読んだ。確かめた中身と採算は live/ai_reviewed.json）。PLS の残高が 0 なので、入金まで置かれない。使うのは 2027-02-01 ごろ。stETH の端数が残るかは依頼 judge-20261225-2050-gearbox2-pls-dust の答え待ち。
 - （同）**提案を形を変えて入れた**：fb_liq_aave2_radiant_base の居座り。同じ部品の neverland_monad・megaeth も一緒に直し、3 つとも審査の版を書き直した。休むのは借金 10 ドル未満の人だけ（理由は notes/judge/2026-12-25-2100.md）。
 - （同）**まだ載せない**：fb_liq_silo1_op。20:41 の変更は機会の数え方だけで、載せない理由は前と同じ。
+- 急がない（earner-pc、12-25 21:12）：fb_mint_qing_pls（共有の契約。PulseChain の定額の売り場の発行 → 定価で買う → 池で売る。清算以外）。いまの試算は 1 本 +0.61 ドル（ガス 13,921 PLS の後、未実現・勝率は未測定）。見てほしい所：(1) 発行の口（0x0764c80c・0xcb4157bd）を公開された使い方と見てよいか、(2) 途中の池は受け取り額をぴったり指定して端数を残さない（anvil で残高 0 を確かめた）、(3) QING の依頼は OWN_LAU（先に作る利用者トークン）が空の間は出ない。PLS の残高は 0。notes/fb/2026-12-25-2112-fb_mint_qing_pls.md

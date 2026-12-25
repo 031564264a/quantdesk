@@ -1,0 +1,26 @@
+name: fb_mint_qing_pls
+author: earner-pc/opus-5.6
+type: mint                   # 定額の売り場（発行の口つき）と池の値段の差（清算以外）
+template: none
+chain: pls
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 共有の実行契約の minProfit に届かなければ全部取り消し（失うのはガス代だけ）
+labels: {type: 発行と市場の差, continuity: 値段が動いた時, counterpart: protocol, competition: 12-23 までの標本 6 点（約 15 日）では開いたまま, capital: なし（ガス代の PLS だけ）}
+earner_evidence: >
+  0x953c1ba7029c92741a1739dcd18a8a462109b618、取引 0xa3ff702589a02004b27633b1de602151349d59d1a03670722e128fff6a1c87ef（q⩜ を 900 枚発行して売り +1,310,711 PLS、ガス 15,797 PLS）。
+  0x515367edd1ff94dbd0156e0058ab38717e4b2add、取引 0xa19572928cb801d168828f02ab2e6187800571498f6b17a048c2e53025d56b61（約 33 分に 11 取引で +548,390 WPLS、ガス 118,700 PLS）。
+not_duplicate: >
+  この売り場（AFFECTION の系統・QING）を見る単位は無い。fb_mint_steth_pls は写しの Lido だけを見る。
+simulates: >
+  共有の実行契約（live/shared/Executor.sol）を state override で置き、本番と同じ run(...) を eth_call する。
+unverified: >
+  差が開き直す速さ、取り合いの勝率、中継（paper/pls）が 1 回 4,000 万ガスの eth_call を通すか、新しくできた池（池の一覧は 12-25 に固定）。
+expectation:
+  expected: "いま 1 回 約 0.6 ドル（試算、未実現）。取った後にどれだけ開くかは未測定"
+  good_signs: ["candidates に sim_ok が出る", "profit_pls が expect_pls の 9 割以上"]
+  bad_signs: ["sim_revert_protocol が続く", "banned が毎回増える", "race_cum が lost_race だけ"]
+  compare: ["positive_verified（sim_positive_step の合計）", "nearest の net_pls", "race_cum"]

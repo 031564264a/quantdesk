@@ -1,0 +1,7 @@
+# 12-25 earner-pc。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 自分の契約は置かない。共有の実行契約（live/shared/Executor.sol）に、unit.py の build が作る手順を渡す。
+# 出す前に要るもの：送る番地の PLS（1 回 約 14,000 PLS ＝ 約 0.07 ドル。入れるのはオーナーだけ）、pls の共有の実行契約、QING の分は unit.py の OWN_LAU（先に 1 回だけ作る利用者トークン。無い間は依頼を出さない）。
+guarantor: atomic_revert
+entry: run
+shared: executor
+chains: [pls]
