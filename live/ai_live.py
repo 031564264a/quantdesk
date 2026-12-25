@@ -1347,13 +1347,19 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     "sonic": {"0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38": "price", "0x29219dd400f2bf60e5a23d13be72b486d4038894": "usd", "0x50c42deacd8fc9773493ed674b675be577f2634b": "price"},
     # 12-25 10:00 paper-judge：plasma＝WXPL（18 桁）・USD₮0（6 桁）・WETH（18 桁）。同じく status/rpc_answers/judge-20261224-1910-plasma-cash.json。値段が返るかは未確認（返らなければ送られない）
     "plasma": {"0x6100e367285b01f48d07953803a2d8dca5d19873": "price", "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb": "usd", "0x9895d81bb462a195b4922ed7de0e3acd007c32cb": "price"},
+    # 12-25 稼ぎ手（earner-fable-pc）：manta＝WETH（18 桁、ガス代も ETH）・USDC（6 桁）・USDT（6 桁）。symbol()・decimals()・name() を公開 RPC で読んだ。
+    # 閉じ込めの確認の読み取り（eth_simulateV1・debug_traceCall・eth_createAccessList）と state override つきの eth_call がサーバーの中継で通った
+    # （status/rpc_answers/earner-fable-pc-20261225-1032-guard-manta.json）。katana は同じ確認が通った（debug_traceCall だけ不可）が、通貨が vbUSDC・vbUSDT・vbETH で
+    # 決まりの一覧（ラップした native・WETH・USDC・USDT・DAI）に当たるかをオーナーに聞いている（notes/proposals/2026-12-25-katana-cash.md）ので入れない
+    "manta": {"0x0dc808adce2099a9f62aa87d9670745aba741746": "price", "0xb73603c5d87fa094b7314c74ace2e64d165016fb": "usd", "0xf417f5a458ec102b90352f697d6e2ac3a3d2851f": "usd"},
 }
 # 12-23 22:00 paper-judge：DefiLlama でのチェーンの名前を確かめていないチェーンの、ラップした native。1 枚はいつでも native 1 枚にほどけるので、native の値段で数える
 WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1", "okb": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
                   "xdc": "0x951857744785e80e2de051c32ee7b25f9c458c42",
                   "frax": "0xfc00000000000000000000000000000000000002",
                   "megaeth": "0x4200000000000000000000000000000000000006", "soneium": "0x4200000000000000000000000000000000000006",
-                  "robinhood": "0x0bd7d308f8e1639fab988df18a8011f41eacad73", "plasma": "0x6100e367285b01f48d07953803a2d8dca5d19873"}
+                  "robinhood": "0x0bd7d308f8e1639fab988df18a8011f41eacad73", "plasma": "0x6100e367285b01f48d07953803a2d8dca5d19873",
+                  "manta": "0x0dc808adce2099a9f62aa87d9670745aba741746"}      # 12-25：manta の WETH は ETH の値段で数える（DefiLlama でのチェーンの名前は確かめていない）
 
 
 def _sim_logs(chain, to, data):
