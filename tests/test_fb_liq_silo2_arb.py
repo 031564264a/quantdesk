@@ -207,6 +207,41 @@ def test_no_intent_without_the_shared_contract(u, ch):
     assert r["positive"] == 1 and "intents" not in r
 
 
+def test_waits_only_for_the_one_about_to_cross(u, ch, monkeypatch):
+    """利息で割れるまで 10 分以内の人がいる回は、その回の中で聞き続け、割れた回に依頼を出す。遠い人・小口では待たない。"""
+    clock = [1_000_000.0]
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+
+    def nap(sec):
+        clock[0] += sec
+        if clock[0] >= 1_000_012:
+            ch.acct[("145", A)] = (939.3, 1010.0, 939.3)
+    monkeypatch.setattr(u.time, "sleep", nap)
+    assert "watch_looks" not in u.step({})                                       # 健全度 1.01 = 72 日先
+    ch.acct[("145", A)] = (939.2999999, 1010.0, 0)                               # 1010 × 0.93 ÷ 939.3 = 1 のすぐ上
+    r = u.step({})
+    assert r["watch_looks"] == 12 and r["positive"] == 1 and len(r["intents"]) == 1
+    ch.acct[("145", A)] = (939.2999999, 1010.0, 0)
+    monkeypatch.setattr(u.time, "sleep", lambda sec: clock.__setitem__(0, clock[0] + sec))
+    st, n = {}, 0
+    for _ in range(u.WATCH_MAX + 5):                                             # 割れないままの人で、ずっと止まらない
+        t0 = clock[0]
+        n += "watch_looks" in u.step(st)
+        assert clock[0] - t0 <= u.WATCH_SEC + u.WATCH_GAP_SEC
+    assert n == u.WATCH_MAX
+    ch.acct[("145", A)] = (4.65, 5.0, 0)
+    assert "watch_looks" not in u.step({})
+
+
+def test_one_dead_price_does_not_stop_the_other_markets(u, ch, monkeypatch):
+    ch.acct[("145", A)] = (950.0, 1000.0, 600.0)
+    dead = u.MARKETS["115"]["oracle"]
+    real = u.multicall
+    monkeypatch.setattr(u, "multicall", lambda calls: [None if a == dead else b for (a, _), b in zip(calls, real(calls))])
+    r = u.step({})
+    assert r["positive"] == 1 and r["fail_kind"] == {"price_unreliable": 1} and set(r["markets"]) == {"145", "152"} and r["errors"] == 0
+
+
 def test_logs_add_borrowers_and_judge_races(u, ch):
     m = u.MARKETS["152"]
     ch.logs = [{"address": m["debt"], "topics": [u.T_TRANSFER, u.ZERO32, topic(B)], "data": "0x" + "00" * 32, "blockNumber": hex(500)},

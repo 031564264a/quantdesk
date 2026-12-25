@@ -13,10 +13,10 @@
   清算が本当に通ることは、試算の中だけで線を割った借り手を作って確かめた（同じ Silo v2 でも Ethereum の 181 番と Avalanche の 142 番は報酬の係が必ず取り消す）。
 12-25 11:36 に、自分の契約（SiloArbLiquidator）をやめて、共有の実行契約（live/shared/Executor.sol）に手順を渡す形へ書き直した（置く費用が要らない。Arbitrum は審査済みの単位が同じ契約を使う）。手順は run_data。
 元手：要らない（Morpho のフラッシュローン、手数料 0）。
-期待値：152 番の 0x4c96fc60…（借金 87 USDC）が 2026-12-29 19:38 JST ごろに割れて 約 +2.40 USDC、145 番の 0x47ee6ce4…（借金 7,294 USDC）が 2027-02-12 16:10 JST ごろに割れて 1 回 約 +91.8 USDC（どちらもガスの前。今の利率のまま時刻だけ進めた本物の状態での試算、12-25 11:36。未実現）。115 番は PENDLE の値下がりの日に 1 件 0〜35 ドル。
+期待値：152 番の 0x4c96fc60…（借金 87 USDC）が 2026-12-29 19:30 JST ごろに割れて 約 +2.40 USDC、145 番の 0x47ee6ce4…（借金 7,294 USDC）が 2027-02-12 16:10 JST ごろに割れて 1 回 約 +91.8 USDC（どちらもガスの前。今の利率のまま時刻だけ進めた本物の状態での試算、12-25 11:36。未実現）。115 番は PENDLE の値下がりの日に 1 件 0〜35 ドル。
 うまくいっている印：due の日数が毎日 1 ずつ減る。割れた時に sim_positive_step が 1 以上になり、依頼が出る。
 だめな印：割れたのに candidates の why が NoProfit 以外で続く。race_cum.lost_race だけが増える。scan.back が動かない。
-待っている出来事：2026-12-29 19:38 JST ごろの 152 番（最後に起きた清算は 12-05 の 115 番、ブロック 530,254,001）。一度きり：いいえ。
+待っている出来事：2026-12-29 19:30 JST ごろの 152 番（最後に起きた清算は 12-05 の 115 番、ブロック 530,254,001）。一度きり：いいえ。
 やること（1 回 = 60 秒ごと）：①借金の持ち分の移動のログで借り手を集める ②全員の健全度と、線までの日数（due）を出す ③hook.maxLiquidation が 0 でない人を、道ごと・大きさごとに試算する
   ④ガスの後プラスなら positive（同じ人の同じ機会は 1 回だけ）⑤他人の清算と見比べて won_race / lost_race / unknown を数える。
 割り込みはしない。自己完結（他の bot を import しない）。他人の利益は est_net_usd に数えない。
@@ -78,6 +78,8 @@ LOG_LAG = 2
 MC_CHUNK = 100
 ASK_GAP, ASK_MAX = 30, 10  # 割れたままの人の依頼を出し直す間隔（秒）と、同じ機会の回数の上限（空振りのガス代を抑える）
 MAX_CANDIDATES = 4
+WATCH_DUE_SEC, WATCH_SEC, WATCH_GAP_SEC, WATCH_MAX = 600, 40, 1.0, 40      # 利息で割れるまで 10 分以内の人がいれば、その回の中で 1 秒おきに 40 秒まで聞き続ける。同じ人は 40 回まで（割れない理由がほかにある人で毎回止まらない）
+MIN_WATCH_DEBT = 5.0         # これより小さい借金（USDC）は待たない
 MIN_DEBT = 1_000_000         # 1 USDC より小さい借金は見ない
 PAD_BPS = 10                 # 返す額の上限に足す余裕（0.1%）。読んだ額ちょうどだと、次の秒の利息で「全額に足りない」（FullLiquidationRequired）と取り消される
 SIZES = ((1, 1), (1, 3), (1, 10))
@@ -280,7 +282,7 @@ def races(state, takes):
 
 
 def markets(now):
-    """番号 → {lt, fee, rate（年）, quote（担保 1 枚の USDC）, share（持ち分 → 担保）, debt_total}。番地の組が前と違えば例外。"""
+    """番号 → {lt, fee, rate（年）, quote（担保 1 枚の USDC）, share（持ち分 → 担保）, debt_total}。番地の組が前と違えば例外。値段の係が答えない市場は外す（12-25：115 番の係が古い値を断ると、値段の要らない 145・152 番まで止まっていた）。"""
     ks, calls = list(MARKETS), []
     for k in ks:
         m = MARKETS[k]
@@ -290,19 +292,22 @@ def markets(now):
     for i, k in enumerate(ks):
         c, d, q, s1, s0, tot = r[6 * i:6 * i + 6]
         m = MARKETS[k]
+        if q is None and None not in (c, d, s1, s0, tot):
+            continue
         if any(b is None for b in (c, d, q, s1, s0, tot)) or len(c) < 32 * 17 or len(d) < 32 * 17:
             raise RuntimeError(f"market_config_bad：{k} が読めない")
         if "0x" + d[32 * 6 + 12:32 * 7].hex() != m["debt"] or "0x" + c[32 * 15 + 12:32 * 16].hex() != m["hook"] or "0x" + c[32 * 4 + 12:32 * 5].hex() != m["protected"]:
             raise RuntimeError(f"market_config_bad：{k} の番地が変わった")
         out[k] = {"lt": word(c, 11) / 1e18, "fee": word(c, 13) / 1e18, "irm": "0x" + d[32 * 9 + 12:32 * 10].hex(), "quote": word(q) / 1e18, "s1": word(s1), "s0": word(s0), "debt_total": word(tot) / 1e6}
-    for k, b in zip(ks, multicall([(out[k]["irm"], S_RATE + pad(MARKETS[k]["silo"]) + num(int(now))) for k in ks])):
+    ks = list(out)
+    for k, b in zip(ks, multicall([(out[k]["irm"], S_RATE + pad(MARKETS[k]["silo"]) + num(int(now))) for k in ks]) if ks else []):
         out[k]["rate"] = word(b) / 1e18 if b else 0.0
     return out
 
 
 def accounts(state, info):
     """[(健全度, 借金ドル, 市場, 番地, 清算できる額)]。健全度の低い順。1 = 清算の線。"""
-    who = [(k, u) for k in MARKETS for u in state["users"][k]]
+    who = [(k, u) for k in MARKETS if k in info for u in state["users"][k]]
     r = multicall([c for k, u in who for c in ((MARKETS[k]["silo"], S_MAXREPAY + pad(u)), (MARKETS[k]["coll_silo"], "0x70a08231" + pad(u)),
                                                (MARKETS[k]["protected"], "0x70a08231" + pad(u)), (MARKETS[k]["hook"], S_MAXLIQ + pad(u)))]) if who else []
     rows = []
@@ -320,6 +325,27 @@ def accounts(state, info):
 def due_days(hf, rate):
     """担保の値段が動かず、借金だけが年率 rate で増えるとき、線まで何日か。"""
     return 0.0 if hf <= 1 else round(math.log(hf) / rate * 365, 1) if rate > 0 else None
+
+
+def wait_open(state, rows, info, t0, res):
+    """もうすぐ利息で割れる人だけを、割れるまで短い間隔で聞き続ける。割れたら、その人の清算できる額を入れた rows を返す（割れなければ元のまま）。
+    なぜ：割れる時刻はだれでも計算できる。60 秒おきに見るだけだと、割れてから気づくまで平均 30 秒かかる。"""
+    seen = state.setdefault("watched", {})
+    near = [x for x in rows if x[1] >= MIN_WATCH_DEBT and seen.get(f"{x[2]}:{x[3]}", 0) < WATCH_MAX and x[0] <= math.exp(info[x[2]]["rate"] * WATCH_DUE_SEC / 31_536_000)]
+    for x in near:
+        seen[f"{x[2]}:{x[3]}"] = seen.get(f"{x[2]}:{x[3]}", 0) + 1
+    looks = 0
+    while near and time.time() - t0 < WATCH_SEC:
+        time.sleep(WATCH_GAP_SEC)
+        looks += 1
+        got = [word(b, 1) if b and len(b) >= 64 else 0 for b in multicall([(MARKETS[x[2]]["hook"], S_MAXLIQ + pad(x[3])) for x in near])]
+        if any(got):
+            new = {(x[2], x[3]): g for x, g in zip(near, got)}
+            rows = [(*x[:4], new.get((x[2], x[3]), x[4])) for x in rows]
+            break
+    if looks:
+        res["watch_looks"] = looks
+    return rows
 
 
 # ---------- 試算 ----------
@@ -440,15 +466,19 @@ def _step(state, res):
     head = int(rpc("eth_blockNumber", []), 16)
     races(state, scan(state, head, res))
     info = markets(now)
+    for k in [k for k in MARKETS if k not in info]:
+        fail(res, "price_unreliable", f"{k} の値段の係が答えない")
     eth = multicall([(ETH_USD_FEED, sel("latestRoundData()"))])[0]
     if not eth or not word(eth, 1):
         return fail(res, "price_unreliable")
     gas_price = int(rpc("eth_gasPrice", []), 16)
     gas_usd = GAS_USED * gas_price / 1e18 * word(eth, 1) / 1e8
     rows = accounts(state, info)
+    if not any(x[4] for x in rows):
+        rows = wait_open(state, rows, info, now, res)
     broken = [x for x in rows if x[4] > 0]
     opened = state.setdefault("open", {})
-    for key in [key for key in opened if key not in {f"{x[2]}:{x[3]}" for x in broken}]:
+    for key in [key for key in opened if key.split(":")[0] in info and key not in {f"{x[2]}:{x[3]}" for x in broken}]:
         opened.pop(key)
     if not broken:
         fail(res, "no_opportunity")

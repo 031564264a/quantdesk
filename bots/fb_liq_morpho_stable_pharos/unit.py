@@ -21,6 +21,7 @@
 割り込みはしない。未確定の取引は見ない。自己完結。
 """
 import json
+import math
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -283,11 +284,35 @@ def limit_of(coll, price, lltv):
     return coll * price // E36 * lltv // E18
 
 
+# 担保が利回りの付いた通貨の市場（値段の係が毎日上がる）。syzUSD／USDC は 12-25 に price() を 14 日分読んだ：+0.341% ＝ 年 約 8.9%。wsrUSD／USDC は +0.240% ＝ 年 約 6.3%
+GROW_MARKETS = ("0xc79579a002dbc8c535d3a87198fcbbece1a664ad82a356b0447c5bff9e16fd86", "0xbea21c372be9729760844cb2d60879f5ced6a8a5bba9a538dea8801e8ac49e73")
+GROW_MIN_SEC, GROW_MAX_SEC = 6 * 3600, 7 * 86400
+
+
+def price_growth(state, m, ts, price):
+    """担保（金庫の株）の値段の伸び（1 秒あたりの割合）。6 時間ぶんの記録がたまるまでは None。
+    12-25：値段は動かないと置いた見込みは「syzUSD の 69.98 万ドルが約 28 日で割れる」だったが、担保の値段の係は 14 日で 0.341% 上がっていて、その分だけ遅れるか、割れない。bots/fb_liq_morpho_xlayer と同じ式の写し（import はしない）。"""
+    a = state.setdefault("px_anchor", {}).setdefault(m, {"t0": ts, "p0": price})
+    if ts - a["t0"] >= GROW_MAX_SEC // 2 and "t1" not in a:
+        a["t1"], a["p1"] = ts, price                         # 古い方を捨てるときの次の起点
+    if ts - a["t0"] >= GROW_MAX_SEC and "t1" in a:
+        a["t0"], a["p0"] = a.pop("t1"), a.pop("p1")
+    if ts - a["t0"] < GROW_MIN_SEC or not a["p0"]:
+        return None
+    return max(0.0, (price / a["p0"] - 1) / (ts - a["t0"]))  # 株の値段が下がって見えたときは、伸び 0（値段固定と同じ）に置く
+
+
 def cross_in(p, ts, horizon=90 * 86400):
-    """値段が動かないとき、あと何秒で利息だけで割れるか。割れていれば 0、horizon までに割れなければ None。"""
-    over = lambda t: debt_of(p["shares"], with_interest(p["tba"], p["rate"], ts + t - p["last"]), p["tbs"]) > p["limit"]  # noqa: E731
-    if over(0) or not over(horizon):
-        return 0 if over(0) else None
+    """あと何秒で利息だけで割れるか。割れていれば 0、horizon までに割れなければ None。
+    担保の値段の伸び p["grow"]（1 秒あたり。金庫の株の市場だけ）があれば上限も同じ速さで伸ばす。無ければ値段は動かないと置く（割れる時刻は早めに出る）。"""
+    g = p.get("grow") or 0.0
+
+    def over(t):
+        return debt_of(p["shares"], with_interest(p["tba"], p["rate"], ts + t - p["last"]), p["tbs"]) > p["limit"] * math.exp(g * t)   # 借金は複利で増えるので、担保も複利で伸ばす
+    if over(0):
+        return 0
+    if not over(horizon):
+        return None
     lo, hi = 0, horizon
     while hi - lo > 1:
         mid = (lo + hi) // 2
@@ -323,12 +348,13 @@ def read(chain, st, ts, px, ids):
     ids = [m for m in ids if m in mk and mk[m][2] and ora.get(m)]
     irm = [m for m in ids if ps[m][3] != ZERO]
     rate = {m: num(b) for m, b in zip(irm, multi(chain, [(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in irm]) if irm else []) if len(b) >= 32}
+    grow = {m: price_growth(st, m, ts, ora[m]) for m in ids if m in GROW_MARKETS}
     pairs = [(m, u) for m in ids for u in st["mk"][m]]
     out = []
     for (m, u), b in zip(pairs, multi(chain, [(mo, S_POS + bytes.fromhex(m[2:]) + pad(u)) for m, u in pairs]) if pairs else []):
         if len(b) < 96 or not num(b, 1):
             continue
-        p = {"user": u, "market": m, "mp": ps[m], "shares": num(b, 1), "coll": num(b, 2), "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4], "rate": rate.get(m, 0)}
+        p = {"user": u, "market": m, "mp": ps[m], "shares": num(b, 1), "coll": num(b, 2), "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4], "rate": rate.get(m, 0), "grow": grow.get(m)}
         p["limit"] = limit_of(p["coll"], ora[m], ps[m][4])
         p["debt"] = debt_of(p["shares"], with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
         p["hf"] = p["limit"] / max(p["debt"], 1)
@@ -601,7 +627,8 @@ def one_chain(chain, st, now, px):
             st["full_t"], st["n"] = now, len(rows)
             st["hot"] = sorted({p["market"] for p in rows if p["hf"] < HOT})
             st["near"] = [{"chain": chain, "user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 5), "debt_usd": p["usd"] and round(p["usd"], 1),
-                           "next_cross_sec": cross_in(p, int(b["timestamp"], 16))} for p in sorted((p for p in rows if p["hf"] >= 1), key=lambda p: p["hf"])[:3]]
+                           "next_cross_sec": cross_in(p, int(b["timestamp"], 16)),
+                           "coll_growth_apr": None if p.get("grow") is None else round(p["grow"] * 365 * 86400, 5)} for p in sorted((p for p in rows if p["hf"] >= 1), key=lambda p: p["hf"])[:3]]
         bad, wait = [p for p in rows if p["debt"] > p["limit"]], st.setdefault("wait", {})
         for k in [k for k in wait if every and k not in {p["user"] + p["market"] for p in bad}]:
             del wait[k]

@@ -11,6 +11,7 @@
 ガスの通貨は USDC（18 桁で数える。1 枚 = 1 ドル）。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
 import json
+import math
 import re
 import time
 
@@ -207,10 +208,31 @@ def limit_of(coll, price, lltv):
     return coll * price // E36 * lltv // E18
 
 
+# syrupUSDC／USDC（0x28b684e2…）：担保は利回りの付いた通貨で、値段の係が毎日上がる（12-25 に price() を 14 日分読んだ：+0.184% ＝ 年 約 4.8%）
+GROW_MARKETS = ("0x28b684e2283b59170abacad24b15484c2606339183fe37d8fd7cf96478c9b684",)
+GROW_MIN_SEC, GROW_MAX_SEC = 6 * 3600, 7 * 86400
+
+
+def price_growth(state, m, ts, price):
+    """担保（金庫の株）の値段の伸び（1 秒あたりの割合）。6 時間ぶんの記録がたまるまでは None。
+    12-25：値段は動かないと置いた見込みは「4 人・約 159 万ドルが約 38〜44 日で割れる」だったが、担保の値段の係は 14 日で 0.184% 上がっていて、その分だけ遅れるか、割れない。bots/fb_liq_morpho_xlayer と同じ式の写し（import はしない）。"""
+    a = state.setdefault("px_anchor", {}).setdefault(m, {"t0": ts, "p0": price})
+    if ts - a["t0"] >= GROW_MAX_SEC // 2 and "t1" not in a:
+        a["t1"], a["p1"] = ts, price                         # 古い方を捨てるときの次の起点
+    if ts - a["t0"] >= GROW_MAX_SEC and "t1" in a:
+        a["t0"], a["p0"] = a.pop("t1"), a.pop("p1")
+    if ts - a["t0"] < GROW_MIN_SEC or not a["p0"]:
+        return None
+    return max(0.0, (price / a["p0"] - 1) / (ts - a["t0"]))  # 株の値段が下がって見えたときは、伸び 0（値段固定と同じ）に置く
+
+
 def cross_in(p, ts, horizon=90 * 86400):
-    """値段が動かないとき、あと何秒で利息だけで割れるか。割れていれば 0、horizon までに割れなければ None。"""
+    """あと何秒で利息だけで割れるか。割れていれば 0、horizon までに割れなければ None。
+    担保の値段の伸び p["grow"]（1 秒あたり。金庫の株の市場だけ）があれば上限も同じ速さで伸ばす。無ければ値段は動かないと置く（割れる時刻は早めに出る）。"""
+    g = p.get("grow") or 0.0
+
     def over(t):
-        return debt_of(p["shares"], with_interest(p["tba"], p["rate"], ts + t - p["last"]), p["tbs"]) > p["limit"]
+        return debt_of(p["shares"], with_interest(p["tba"], p["rate"], ts + t - p["last"]), p["tbs"]) > p["limit"] * math.exp(g * t)   # 借金は複利で増えるので、担保も複利で伸ばす
     if over(0):
         return 0
     if not over(horizon):
@@ -277,6 +299,7 @@ def read(state, ps, pairs):
     px = {m: word(b) for m, b in zip(ms, r[1 + n:1 + 2 * n]) if b}
     live = [m for m in mk if mk[m][2] and ps[m][3] != ZERO]
     rate = {m: word(b) for m, b in zip(live, multicall([(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in live]) if live else []) if b}
+    grow = {m: price_growth(state, m, ts, px[m]) for m in ms if m in GROW_MARKETS and px.get(m)}
     out, hf = [], state.setdefault("hf", {})
     for (m, x), b in zip(pairs, r[1 + 2 * n:]):
         if not b or len(b) < 96 or m not in mk or not px.get(m):
@@ -286,7 +309,7 @@ def read(state, ps, pairs):
             hf[x + m] = 99.0                                  # 借金なし（次に全員を読むときまで外す）
             continue
         p = {"key": x + m, "market": m, "user": x, "mp": ps[m], "shares": shares, "coll": coll, "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4],
-             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4])}
+             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow.get(m)}
         p["debt"] = debt_of(shares, with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
         p["raw_debt"] = debt_of(shares, p["tba"], p["tbs"])
         p["hf"] = p["limit"] / max(p["debt"], 1)
@@ -576,7 +599,8 @@ def _step(state, res):
                 "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:], "episodes": dict(list(eps.items())[-5:]),
                 "n_known": sum(len(x) for x in known(state).values()), "n_markets": len([m for m in known(state) if m in ps and ps[m][0] in DECIMALS]),
                 "nearest": [{"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 5), "debt_usd": round(usd(p["mp"][0], p["debt"]), 2),
-                             "next_cross_sec": cross_in(p, ts)} for p in close],
+                             "next_cross_sec": cross_in(p, ts),
+                             "coll_growth_apr": None if p.get("grow") is None else round(p["grow"] * 365 * 86400, 5)} for p in close],
                 "scan": {"fwd": state.get("fwd"), "chunk": state.get("chunk"), "back": state.get("back"), "back_chunk": state.get("back_chunk")}, "sec": round(time.time() - now, 2)})
 
 

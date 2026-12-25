@@ -73,6 +73,19 @@ def test_cross_time_of_the_real_case(u):
     assert abs(u.cross_in(p, at - 600) - 600) <= 1 and u.cross_in(p, at + 1) == 0 and u.cross_in({**p, "rate": 0}, at) is None
 
 
+def test_cross_time_with_growing_collateral(u):
+    """12-25：担保の値段が毎日上がる市場は、その伸びも入れて割れる時刻を出す（fb_liq_morpho_xlayer と同じ式）。"""
+    p = {"shares": 10 ** 24, "tba": 10 ** 18, "tbs": 10 ** 24, "rate": 10 ** 11, "last": 1000, "limit": 1_005 * 10 ** 15}      # 借金 +1e-7／秒、余裕 0.5%
+    fixed = u.cross_in(p, 1000)
+    assert 49_000 < fixed < 51_000 and u.cross_in({**p, "grow": None}, 1000) == fixed
+    assert u.cross_in({**p, "grow": 1.2e-7}, 1000) is None and u.cross_in({**p, "grow": 0.5e-7}, 1000) > fixed * 1.9
+    st, m = {}, u.GROW_MARKETS[0]
+    assert u.price_growth(st, m, 1000, 10 ** 36) is None and u.price_growth(st, m, 1000 + u.GROW_MIN_SEC - 1, 2 * 10 ** 36) is None
+    assert abs(u.price_growth(st, m, 1000 + 86400, int(1.0001 * 10 ** 36)) - 0.0001 / 86400) < 1e-12
+    assert u.price_growth(st, m, 1000 + 2 * 86400, int(0.9999 * 10 ** 36)) == 0.0      # 下がって見えたら伸び 0
+    assert all(len(x) == 66 and x in u.SEEDS["pharos"] for x in u.GROW_MARKETS)
+
+
 def test_step_survives_a_dead_relay(u, monkeypatch):
     monkeypatch.setattr(u, "rpc", lambda *a, **k: (_ for _ in ()).throw(requests.ConnectionError("refused")))
     monkeypatch.setattr(u, "prices", lambda *a: {})

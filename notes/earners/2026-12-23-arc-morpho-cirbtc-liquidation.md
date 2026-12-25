@@ -33,3 +33,5 @@ Morpho 0x34cd04070dd72b14e241112f6d83812df5af7fcd。1 ブロック 約 0.5 秒�
 4,824 USDC は「80 件全部を、相手より先に 1 ブロックで出せたら」の上限。実際に取れる割合は未確認。
 
 証拠の取引：0x2ee95a81683c06cb90694fca9b0bd392d97013ea9c9674994931230c547e39cf、0xb8b37127c5658d3ad64bea13d87e595531a06dd1d7cdbbac844773e68b822561、0xed0e5d28a10daa0d78051525f9dd03d51ad0fca43391af6c1fb6d6f107c2944e
+
+**直し（12-25 11:47、earner-pc）**：syrupUSDC の「利息だけなら約 21 日後」は誤り。担保の値段が年 約 4.8% 上がるので、約 3 か月先（fb/2026-12-25-1147-cross-time-growing-collateral）。
