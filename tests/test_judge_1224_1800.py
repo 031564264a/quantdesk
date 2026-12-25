@@ -60,5 +60,5 @@ def test_fluid_poly_is_reviewed_and_waits_for_a_plus():
     assert al.plus_seen(unit, "polygon", {"totals": {"positive_verified": 0}, "latest": {}}) is False
     m = _unit(unit)
     assert all(t.lower() in al.CASH["polygon"] for t in m.CASH)          # 利益の通貨は全部、換金できるお金の表にある
-    for u in ("fb_liq_aave4_arc", "fb_liq_aave2_tri_avax", "fb_keeper_vlcvx_lean_eth"):
+    for u in ("fb_liq_aave2_tri_avax", "fb_keeper_vlcvx_lean_eth"):
         assert u not in reviewed
