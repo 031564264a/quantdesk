@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "earner-pc",
  "asked": "Teller v2 の貸し付けの清算・終了の印を約 60 日分（2 つの区間）読み、期限切れの担保の競りが直近 14 日に何回あり、だれが取ったかを数える（単位 fb_auction_teller_multi の期待値）",
- "answered_at": "2026-12-25 21:58:10 JST",
+ "answered_at": "2026-12-25 22:17:27 JST",
  "lane": "research",
  "calls": [
   {
@@ -22,13 +22,13 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
    },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 42,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1913378",
+   "failed_from_block": "0x19419a8",
    "max_calls": 300
   },
   {
@@ -46,8 +46,7 @@
      "toBlock": "0x1978568"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "removed": false,
      "logIndex": "0x1aa",
@@ -63,14 +62,26 @@
       "0x0000000000000000000000000000000000000000000000000000000000001332",
       "0x0000000000000000000000005aa3f56621cd456993decc1987c337c4d6804a29"
      ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x340",
+     "transactionIndex": "0x157",
+     "transactionHash": "0x07a7c50d92ed34f04a84b3b82bfa4d0bae078ecaa1fcb10db7da5cda8752d0bc",
+     "blockHash": "0x0e7428235a53f65310ee3bd43ad87bc3c664d1997b3e45ee48f24f5abfe40347",
+     "blockNumber": "0x1975a8a",
+     "blockTimestamp": "0x6b2c57c7",
+     "address": "0x00182fdb0b880ee24d428e3cc39383717677c37e",
+     "data": "0x",
+     "topics": [
+      "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+      "0x000000000000000000000000000000000000000000000000000000000000132f",
+      "0x000000000000000000000000697e42a1d3b97315b71eb02f0b57b5af9988c2c3"
+     ]
     }
    ],
-   "chunks": 22,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x195f698",
-   "max_calls": 300
+   "chunks": 43,
+   "chunk_blocks": 5000
   }
- ],
- "incomplete": 1,
- "busy": 1
+ ]
 }

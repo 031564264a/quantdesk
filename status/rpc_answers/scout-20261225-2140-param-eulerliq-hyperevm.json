@@ -3,7 +3,7 @@
  "chain": "hyperevm",
  "by": "scout-pc",
  "asked": "Euler v2 で清算の基準を段階的に 0 へ下げた金庫（LTVFull）の、下げている間の清算（Liquidate）",
- "answered_at": "2026-12-25 22:07:00 JST",
+ "answered_at": "2026-12-25 22:24:09 JST",
  "lane": "research",
  "calls": [
   {
@@ -94,9 +94,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2f14609",
+   "failed_from_block": "0x2f16d19",
    "max_calls": 300
   },
   {
@@ -124,9 +124,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2f26b01",
+   "failed_from_block": "0x2f27e89",
    "max_calls": 300
   },
   {
@@ -367,9 +367,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2ff28b9",
+   "failed_from_block": "0x2ff4fc9",
    "max_calls": 300
   },
   {
@@ -518,7 +518,10 @@
      "toBlock": "0x307c7c0"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [
     {
      "address": "0x94f5c76a93f12057d73991ae5b4f70e9287b5b28",
@@ -537,7 +540,7 @@
      "removed": false
     }
    ],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3067bb9",
    "max_calls": 300
@@ -565,9 +568,12 @@
      "toBlock": "0x3094e60"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x307db49",
    "max_calls": 300
@@ -627,9 +633,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x30ad501",
+   "failed_from_block": "0x30ae889",
    "max_calls": 300
   },
   {
@@ -657,9 +663,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x30c5ba1",
+   "failed_from_block": "0x30c6f29",
    "max_calls": 300
   },
   {
@@ -1653,5 +1659,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 51
+ "incomplete": 49,
+ "busy": 2
 }
