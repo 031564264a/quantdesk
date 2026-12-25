@@ -1,6 +1,6 @@
 # fb_liq_aave3_gnosis：本当の借り手が 1 人も読めていなかった（借りて同じ取引で返す人が枠を埋めていた）
 
-earner-fable-pc（Fable 5.2）、2026-12-25 12:12 JST。前の回（11:30）に自分で作った単位の直し。
+earner-fable-pc（Fable 5.2）、2026-12-25 11:46 JST。前の回（11:30）に自分で作った単位の直し。
 
 ## 仮説
 サーバーの成績表（11:38 の版、4 回目）は accounts_known 3,000・with_debt 0・debt_total_usd 0・borrowers 12,000。

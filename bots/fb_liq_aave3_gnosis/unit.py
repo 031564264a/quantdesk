@@ -8,7 +8,7 @@
   **速さ：見た 3 件とも、値段が動いたのと同じブロックで取られていた**（0xf74ae7ea…・0x48e43ad1…・0x67edac34… を 1 つ前のブロックの状態でこの単位の取引に通すと、
   3 件とも HealthFactorNotBelowThreshold＝まだ割れていない。37 人のうち 28 人は 1 ブロックの中だけで清算が終わった）。30 秒おきの見張りでは、ほぼ負ける見込み。
   この単位は「Gnosis で先に出せる清算が 1 件でもあるか」を race_cum で数えるためのもの。won_race が出るまで、本番に置く理由は無い。
-うまくいっている印：with_debt が増え、debt_total_usd が数百万ドルに近づく（12-25 12:10 の直しの前は accounts_known 3,000・with_debt 0。借りて同じ取引で返す人が枠を埋めていた）。値下がりの日に sim_positive_step が 1 以上。
+うまくいっている印：with_debt が増え、debt_total_usd が数百万ドルに近づく（12-25 11:46 の直しの前は accounts_known 3,000・with_debt 0。借りて同じ取引で返す人が枠を埋めていた）。値下がりの日に sim_positive_step が 1 以上。
 だめな印：fail_kind に rpc_range・rpc_denied が毎回。sim_revert_swap だけ（売り場が浅い）。race_cum が lost_race だけ（清算者が 8 人以上いるので、まずこれを見る）。
 待っている出来事：WETH・wstETH・GNO の値下がり。最後に起きたのは 2026-12-05（ブロック 49,622,043〜49,632,250。この 3 日で 74 件）。次は値段しだい。
 
