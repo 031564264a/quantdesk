@@ -34,56 +34,56 @@
 | YeiLend | Sei | 4,099,123 | fb_liq_aave3_sei |
 | Aave V3 | Linea | 2,775,973 | fb_liq_aave3_linea |
 | Aave V3 | MegaETH | 1,830,841 | fb_liq_aave3_megaeth |
-| HypurrFi Pooled | Hyperliquid L1 | 1,805,036 | fb_liq_hypurrfi_hyperevm |
+| HypurrFi Pooled | Hyperliquid L1 | 1,809,437 | fb_liq_hypurrfi_hyperevm |
 | Aave V3 | Sonic | 1,044,751 | fb_liq_aave3_sonic、ds_scout_liq_aave_sonic |
 | Vena Finance | Fluent | 623,871 | fb_liq_aavefork_vena_fluent |
-| Kinza Finance | Binance | 556,474 | live:liq_flash_l2_aave3_bsc、fb_liq_aavefork_bsc_cb06 |
+| Kinza Finance | Binance | 556,334 | live:liq_flash_l2_aave3_bsc、fb_liq_aavefork_bsc_cb06 |
 | Aave V3 | Celo | 456,468 | fb_liq_aave3_celo |
-| Avalon Finance | Pharos | 448,094 | 見た（12-25 作らない） |
+| Avalon Finance | Pharos | 448,107 | 見た（12-25 作らない） |
 | Extra Finance Xlend | Base | 320,756 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
 | Solera | Plume Mainnet | 265,939（預かり） | 見た（12-25 Aave 型ではない） |
 | Mystic Finance Lending | Plume Mainnet | 265,938（預かり） | 見た（12-25 Aave 型ではない） |
 | Aave V3 | Scroll | 177,024 | fb_liq_aave3_scroll、live:liq_flash_l2_aave3_scroll |
 | dTRINITY dLEND | Sonic | 174,872（預かり） | fb_liq_aave3_sonic、ds_scout_liq_aave_sonic |
 | dTRINITY dLEND | Fraxtal | 150,842（預かり） | 見た（12-25 単位あり） |
-| SakeFinance | Soneium | 106,553 | fb_liq_aave3_soneium、fb_liq_aavefork_sake_soneium |
-| Colend Protocol | CORE | 95,868（預かり） | 見た（12-25 作らない） |
+| SakeFinance | Soneium | 106,556 | fb_liq_aave3_soneium、fb_liq_aavefork_sake_soneium |
+| Colend Protocol | CORE | 95,413（預かり） | 見た（12-25 作らない） |
 | HyperYield | Hyperliquid L1 | 65,915 | 見た（12-25 作らない） |
 | Aave V3 | zkSync Era | 57,673 | fb_liq_aave3_zksync |
 | HyperLend Pooled | Elysium Kinetiq | 57,193 | 見た（12-25 保留） |
 | Kaskad | Robinhood Chain | 54,700 | fb_liq_aavefork_kaskad_robinhood |
-| Avalon Finance | Binance | 49,856 | live:liq_flash_l2_aave3_bsc、fb_liq_aavefork_bsc_cb06 |
+| Avalon Finance | Binance | 50,042 | live:liq_flash_l2_aave3_bsc、fb_liq_aavefork_bsc_cb06 |
 | dTRINITY dLEND | Ethereum | 47,272（預かり） | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
 | Kaskad | Igra | 47,150 | fb_liq_aavefork_kaskad_igra |
-| Avalon Finance | Klaytn | 46,042 | fb_liq_aavefork_avalon_kaia |
+| Avalon Finance | Klaytn | 46,056 | fb_liq_aavefork_avalon_kaia |
 | Seamless V1 | Base | 43,888 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
+| Avalon Finance | Merlin | 40,061（預かり） | 見た（12-24 中継にも公開ノードの一覧） |
 | Amply Finance | Cronos zkEVM | 37,858 | 見た（12-25 単位あり） |
 | Extra Finance Xlend | Optimism | 37,353 | live:liq_flash_l2_aave3_op |
-| ZeroLend Lending | Manta | 35,171（預かり） | 止めた単位だけ：fb_liq_aavefork_manta_2f9b |
 | Seamless V2 | Base | 35,059 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
-| Avalon Finance | Merlin | 26,938（預かり） | 見た（12-24 中継にも公開ノードの一覧） |
-| Superlend | Etherlink | 23,628（預かり） | 止めた単位だけ：fb_liq_aavefork_superlend_etherlink |
-| Avalon Finance | Bitlayer | 23,504 | 見た（12-24 Pool 0xea5c9） |
+| ZeroLend Lending | Manta | 34,972（預かり） | 止めた単位だけ：fb_liq_aavefork_manta_2f9b |
+| Superlend | Etherlink | 23,595（預かり） | 止めた単位だけ：fb_liq_aavefork_superlend_etherlink |
+| Avalon Finance | Bitlayer | 23,459 | 見た（12-24 Pool 0xea5c9） |
 | Aave V3 | Metis | 19,856 | fb_liq_aave3_metis |
 | YLDR | Arbitrum | 17,643 | live:liq_flash_l2_aave3_arb、fb_liq_aavefork_arb、fb_liq_aavefork_arb_ee40 |
 | Vicuna Lending | Sonic | 15,138（預かり） | fb_liq_aave3_sonic、ds_scout_liq_aave_sonic |
 | Rhombus Protocol | Klaytn | 14,460 | fb_liq_aavefork_avalon_kaia |
 | Aave V3 | Soneium | 11,595 | fb_liq_aave3_soneium、fb_liq_aavefork_sake_soneium |
-| Avalon Finance | Plume Mainnet | 9,734 | 見た（12-25 作らない） |
+| Avalon Finance | Plume Mainnet | 9,736 | 見た（12-25 作らない） |
 | YLDR | Polygon | 8,709 | live:liq_flash_l2_aave3_poly、fb_liq_aavefork_poly_15ec |
-| ZeroLend Lending | X Layer | 6,219（預かり） | fb_liq_aave3_xlayer |
-| Avalon Finance | Arbitrum | 5,934 | live:liq_flash_l2_aave3_arb、fb_liq_aavefork_arb、fb_liq_aavefork_arb_ee40 |
+| ZeroLend Lending | X Layer | 6,165（預かり） | fb_liq_aave3_xlayer |
+| Avalon Finance | Arbitrum | 5,943 | live:liq_flash_l2_aave3_arb、fb_liq_aavefork_arb、fb_liq_aavefork_arb_ee40 |
 | BitFire | Mezo | 5,001 | 見た（12-24 借入 5,032 ドルだ） |
-| Kinza Finance | Op_Bnb | 4,647 | fb_liq_aavefork_kinza_opbnb |
+| Kinza Finance | Op_Bnb | 4,644 | fb_liq_aavefork_kinza_opbnb |
 | U235 | Scroll | 4,598 | fb_liq_aave3_scroll、live:liq_flash_l2_aave3_scroll |
 | Hex Bond Lending | Pulse | 4,147 | fb_liq_aave3_copy_pls |
 | Zona | Robinhood Chain | 3,884 | fb_liq_aavefork_zona_robinhood |
 | YLDR | Base | 2,594 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
-| ZeroLend Lending | Hemi | 2,436（預かり） | 見た（12-24 Pool 0xdb7e0） |
+| ZeroLend Lending | Hemi | 2,464（預かり） | 見た（12-24 Pool 0xdb7e0） |
 | Glyph | Fraxtal | 2,342 | 見た（12-24 Aave v2 型） |
-| ZeroLend Lending | Linea | 1,786（預かり） | fb_liq_aave3_linea |
-| Avalon Finance | Base | 1,780 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
-| Kinza Finance | Ethereum | 1,378 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
+| Avalon Finance | Base | 1,779 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
+| ZeroLend Lending | Linea | 1,671（預かり） | fb_liq_aave3_linea |
+| Kinza Finance | Ethereum | 1,373 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
 | YLDR | Ethereum | 1,173 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
 | Solera | Hemi | 1,046（預かり） | 見た（12-25 作らない） |
 
@@ -136,16 +136,16 @@
 | Venus Core Pool | Binance | 190,405,196 | 止めた単位だけ：ds_scout_liq_venus_bsc、fb_liq_venus_bsc |
 | Flux Finance | Ethereum | 34,997,852 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
 | Benqi Lending | Avalanche | 26,853,083 | fb_liq_benqi_avax |
-| Compound V2 | Ethereum | 8,691,106 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
+| Compound V2 | Ethereum | 8,688,010 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
 | Moonwell Lending | Base | 8,380,804 | fb_govexec_moonwell_multi、fb_liq_moonwell_base、fb_liq_moonwell_split_base |
-| Kinetic | Flare | 5,755,231 | 見た（12-24 作らない） |
+| Kinetic | Flare | 5,748,586 | 見た（12-24 作らない） |
 | Takara Lend | Sei | 2,819,938 | 止めた単位だけ：fb_hold_comp2_sei |
 | Drops | Ethereum | 1,333,626 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
 | Capyfi | Ethereum | 1,134,577 | fb_liq_capyfi_eth |
 | LayerBank | Robinhood Chain | 1,103,482 | fb_liq_layerbank_robinhood |
 | LayerBank | RSK | 1,061,154 | fb_liq_layerbank_rsk |
 | Moonwell Lending | Ethereum | 867,636 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
-| Rari Capital | Ethereum | 787,196（預かり） | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
+| Rari Capital | Ethereum | 787,934（預かり） | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
 | BearnFi | Binance | 590,493（預かり） | 見た（12-25 貸し借りではない） |
 | Venus Core Pool | Ethereum | 561,695 | fb_liq_venus_eth |
 | Venus Core Pool | zkSync Era | 542,725 | fb_liq_venus_zksync |
@@ -153,7 +153,7 @@
 | Iron Bank | Avalanche | 424,481 | 見た（12-25 fb_redeem_sp） |
 | Fungify | Ethereum | 360,983 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
 | Venus Core Pool | Arbitrum | 303,691 | fb_liq_venus_arb |
-| Segment Finance | Binance | 298,854 | 見た（12-25 作らない） |
+| Segment Finance | Binance | 299,322 | 見た（12-25 作らない） |
 | Mendi Finance | Linea | 199,142 | fb_liq_mendi_linea |
 | FilDA | Elastos | 182,144 | fb_liq_comp2_filda_esc |
 | Aurigami | Aurora | 173,745 | fb_liq_comp2_old_aurora |
@@ -161,7 +161,7 @@
 | ZebraDAO | Base | 144,179 | 止めた単位だけ：fb_liq_comp2_base_fd68 |
 | Moonwell Lending | Optimism | 136,724 | fb_govexec_moonwell_multi、fb_liq_moonwell_op |
 | Yam Finance | Ethereum | 107,465（預かり） | fb_redeem_yamato_eth |
-| Segment Finance | BOB | 98,459 | fb_liq_comp2_segment_bob |
+| Segment Finance | BOB | 98,323 | fb_liq_comp2_segment_bob |
 | CREAM Lending | Binance | 78,539（預かり） | 見た（12-24 全 47 市場で担保の割） |
 | Basic | IoTeX | 78,013 | fb_liq_comp2_basic_iotex |
 | ReactorFusion | zkSync Era | 74,647 | 見た（12-25 作らない） |
@@ -172,8 +172,8 @@
 | Ape Finance | Ethereum | 52,880（預かり） | 止めた単位だけ：ds_arb_paper_ethereum |
 | wefi | Boba | 51,878 | 見た（12-24 0x301c76e7b6） |
 | dAMM Finance | Ethereum | 45,423 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
-| wefi | Polygon | 41,461 | fb_liq_comp2_old_poly |
-| Keom Protocol | Polygon | 37,121 | fb_liq_comp2_old_poly |
+| wefi | Polygon | 41,461 | fb_liq_comp2_easyfi_poly、fb_liq_comp2_old_poly |
+| Keom Protocol | Polygon | 37,121 | fb_liq_comp2_easyfi_poly、fb_liq_comp2_old_poly |
 | Tectonic | Cronos | 36,885 | fb_liq_tectonic_cro、fb_liq_tectonic_d_cro、fb_liq_tectonic_l_cro |
 | Hundred Finance | Arbitrum | 35,333（預かり） | fb_liq_comp2_old_arb、fb_liq_comp2_small_arb |
 | wefi | XDC | 28,787 | 見た（12-25 作らない） |
@@ -186,15 +186,15 @@
 | Deepr Finance | IOTA EVM | 20,245 | 見た（12-24 全 4 市場が値段なし） |
 | Inverse Finance Frontier | Ethereum | 19,483（預かり） | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
 | Onyx Protocol | Ethereum | 18,389（預かり） | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
-| Torches | Kucoin | 16,388 | 見た（12-24 借金 2,615 ドル） |
+| Torches | Kucoin | 16,358 | 見た（12-24 借金 2,615 ドル） |
 | Minterest | Mantle | 15,962 | 見た（12-24 全 8 市場で） |
 | WanLend | Wanchain | 15,811 | fb_liq_comp2_wanlend_wan |
 | Aquarius Loan | Arbitrum | 15,665（預かり） | fb_liq_comp2_old_arb、fb_liq_comp2_small_arb |
 | Demeter | Binance | 15,290 | 見た（12-24 借金 14,930 ドル） |
-| WePiggy | Optimism | 13,735 | 見た（12-25 作らない） |
+| WePiggy | Optimism | 13,724 | 見た（12-25 作らない） |
 | WePiggy | Oasis | 13,299 | 見た（12-24 担保の割合が全部 0） |
 | Peridot | Binance | 13,021 | 見た（12-24 借金 11,665 ドル） |
-| Vee Finance | Avalanche | 12,764（預かり） | 見た（12-25 作らない） |
+| Vee Finance | Avalanche | 12,751（預かり） | 見た（12-25 作らない） |
 | Hover | Kava | 12,599 | 見た（12-24 作らない） |
 | Capyfi | World Chain | 11,838 | 見た（12-24 借金 11,851 ドル） |
 | Iron Bank | Optimism | 11,330 | 見た（12-25 作らない） |
@@ -207,25 +207,25 @@
 | fMoney | Sonic | 8,998 | 見た（12-24 0xd41e9fa6ec） |
 | Iron Bank | Fantom | 8,789（預かり） | 見た（12-24 作らない） |
 | LendeXe Finance | Ethereum | 7,780 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
-| WePiggy | Arbitrum | 7,778 | fb_liq_comp2_old_arb、fb_liq_comp2_small_arb |
+| WePiggy | Arbitrum | 7,777 | fb_liq_comp2_old_arb、fb_liq_comp2_small_arb |
 | Qubit | Binance | 7,754（預かり） | 見た（12-25 作らない） |
-| Sonne Finance | Base | 7,533 | 止めた単位だけ：fb_liq_comp2_base_fd68 |
+| Sonne Finance | Base | 7,520 | 止めた単位だけ：fb_liq_comp2_base_fd68 |
 | QIELend | QIE | 7,057 | 見た（12-24 0x69a31e3d36） |
 | Loanshark Core | Scroll | 6,895 | 見た（12-24 作らない） |
-| Strike | Ethereum | 6,858（預かり） | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
 | Mesher | Klaytn | 5,502（預かり） | 見た（12-25 作らない） |
 | Agora | Metis | 5,037（預かり） | 見た（12-24 作らない） |
-| Segment Finance | Op_Bnb | 4,987 | 見た（12-24 全 5 市場が値段なし） |
-| WePiggy | Ethereum | 4,688 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
+| Segment Finance | Op_Bnb | 4,986 | 見た（12-24 全 5 市場が値段なし） |
+| WePiggy | Ethereum | 4,683 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
 | Lodestar V1 | Arbitrum | 4,514 | fb_liq_comp2_old_arb、fb_liq_comp2_small_arb |
 | FilDA | Bittorrent | 4,371 | fb_liq_comp2_filda_btt |
 | MetaLend | Ronin | 3,521 | 見た（12-24 借金 2 ドル・担保の割） |
 | Tropykus RSK | RSK | 2,981 | 見た（12-24 中の値段では借金 386） |
 | Sumer.money | Berachain | 2,974 | fb_liq_sumer_bera |
 | Qubit | Klaytn | 2,964（預かり） | 見た（12-24 2022 年の攻撃の後で） |
-| Hundred Finance | Polygon | 2,361（預かり） | fb_liq_comp2_old_poly |
+| Strike | Ethereum | 2,746（預かり） | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
+| Hundred Finance | Polygon | 2,361（預かり） | fb_liq_comp2_easyfi_poly、fb_liq_comp2_old_poly |
 | ENZO Finance | Bitlayer | 2,284 | 見た（12-24 借金 0 ドル） |
-| CREAM Lending | Polygon | 2,169 | fb_liq_comp2_old_poly |
+| CREAM Lending | Polygon | 2,169 | fb_liq_comp2_easyfi_poly、fb_liq_comp2_old_poly |
 | Minterest | Ethereum | 1,728 | fb_liq_comp2_main_eth、fb_liq_comp2_eth_de2a |
 | Shoebill V2 | WEMIX | 1,530 | 見た（12-24 借金 16,681 ドル） |
 | Lodestar V0 | Arbitrum | 1,442 | fb_liq_comp2_old_arb、fb_liq_comp2_small_arb |
@@ -233,7 +233,7 @@
 | Sumer.money | CORE | 1,336 | 見た（12-25 作らない） |
 | Shoebill V2 | zkLink | 1,318 | 見た（12-25 作らない） |
 | Venus Core Pool | Op_Bnb | 1,126 | 見た（12-24 全 5 市場が値段なし） |
-| ZenoLend | ApeChain | 1,056（預かり） | 見た（12-24 借金 98,470 ドル） |
+| ZenoLend | ApeChain | 1,044（預かり） | 見た（12-24 借金 98,470 ドル） |
 | SolidLizard Lending | Arbitrum | 1,013 | fb_liq_comp2_old_arb、fb_liq_comp2_small_arb |
 | wefi | Linea | 1,008 | 見た（12-25 作らない） |
 
@@ -254,47 +254,47 @@
 
 | プロトコル | チェーン | 金額（ドル） | 単位 |
 |---|---|---|---|
-| Morpho Blue | Ethereum | 1,654,378,549 | cx_eth_morpho_venue_split_scout、fb_liq_morpho_eth、fb_liq_morphopre_eth |
-| Morpho Blue | Base | 1,514,725,154 | cx_base_morpho_profit_audit、fb_liq_morphopre_base、fb_morpho_hold_base |
-| Morpho Blue | Robinhood Chain | 536,169,865 | fb_liq_morpho_robinhood、fb_morpho_hold_robinhood |
-| Morpho Blue | Stable | 154,285,311 | fb_liq_morpho_stable_pharos |
-| Morpho Blue | Arbitrum | 108,254,951 | fb_liq_morpho_major_arb、fb_morpho_hold_arb、fb_liq_morpho_arb |
-| Morpho Blue | Arc | 74,742,751 | fb_liq_morpho_arc |
-| Morpho Blue | X Layer | 72,370,880 | fb_liq_morpho_sp_xlayer、fb_liq_morpho_xlayer |
-| Morpho Blue | Monad | 69,910,152 | fb_liq_morpho_monad |
-| Morpho Blue | Hyperliquid L1 | 39,925,869 | 止めた単位だけ：fb_liq_morpho_hyperevm |
-| Morpho Blue | Pharos | 31,805,891 | fb_liq_morpho_stable_pharos |
-| Morpho Blue | Flare | 11,527,652 | fb_liq_morpho_flr |
-| Morpho Blue | World Chain | 6,235,345 | 見た（12-24 公開ノードが道具に無く、） |
-| Morpho Blue | Katana | 4,108,529 | fb_liq_morpho_katana、fb_liq_morpho_yv_katana |
-| Morpho Blue | Etherlink | 3,321,138 | 見た（12-25 作らない） |
+| Morpho Blue | Ethereum | 1,653,535,648 | cx_eth_morpho_venue_split_scout、fb_liq_morpho_eth、fb_liq_morphopre_eth |
+| Morpho Blue | Base | 1,514,569,548 | cx_base_morpho_profit_audit、fb_liq_morphopre_base、fb_morpho_hold_base |
+| Morpho Blue | Robinhood Chain | 536,173,804 | fb_liq_morpho_robinhood、fb_morpho_hold_robinhood |
+| Morpho Blue | Stable | 154,290,207 | fb_liq_morpho_stable_pharos |
+| Morpho Blue | Arbitrum | 108,259,295 | fb_liq_morpho_major_arb、fb_morpho_hold_arb、fb_liq_morpho_arb |
+| Morpho Blue | Arc | 74,742,805 | fb_liq_morpho_arc |
+| Morpho Blue | X Layer | 72,442,832 | fb_liq_morpho_sp_xlayer、fb_liq_morpho_xlayer |
+| Morpho Blue | Monad | 69,933,468 | fb_liq_morpho_monad |
+| Morpho Blue | Hyperliquid L1 | 39,947,464 | 止めた単位だけ：fb_liq_morpho_hyperevm |
+| Morpho Blue | Pharos | 31,810,626 | fb_liq_morpho_stable_pharos |
+| Morpho Blue | Flare | 11,553,651 | fb_liq_morpho_flr |
+| Morpho Blue | World Chain | 6,237,481 | 見た（12-24 公開ノードが道具に無く、） |
+| Morpho Blue | Katana | 4,099,337 | fb_liq_morpho_katana、fb_liq_morpho_yv_katana |
+| Morpho Blue | Etherlink | 3,321,242 | 見た（12-25 作らない） |
 | Lido Lend | Ethereum | 1,873,946 | cx_eth_morpho_venue_split_scout、fb_liq_morpho_eth、fb_liq_morphopre_eth |
-| Morpho Blue | Citrea | 1,633,544 | 見た（12-25 作らない） |
-| Morpho Blue | Optimism | 745,034 | fb_liq_morpho_op |
-| Morpho Blue | Polygon | 601,478 | fb_liq_morpho_polygon |
-| Morpho Blue | Unichain | 379,658 | fb_liq_morpho_unichain |
-| Morpho Blue | Plume Mainnet | 242,105 | fb_liq_morpho_plume |
-| Morpho Blue | XDC | 132,758 | fb_liq_morpho_xdc |
+| Morpho Blue | Citrea | 1,636,142 | 見た（12-25 作らない） |
+| Morpho Blue | Optimism | 746,553 | fb_liq_morpho_op |
+| Morpho Blue | Polygon | 601,485 | fb_liq_morpho_polygon |
+| Morpho Blue | Unichain | 380,875 | fb_liq_morpho_unichain |
+| Morpho Blue | Plume Mainnet | 242,106 | fb_liq_morpho_plume |
+| Morpho Blue | XDC | 132,751 | fb_liq_morpho_xdc |
 | Morpho Blue | Klaytn | 26,734 | fb_liq_morpho_kaia |
-| Morpho Blue | Tempo | 10,464 | 見た（12-24 借金は cbBTC→pa） |
-| Morpho Blue | MegaETH | 1,518 | 見た（12-24 借金は wiTRY→US） |
+| Morpho Blue | Tempo | 10,465 | 見た（12-24 借金は cbBTC→pa） |
+| Morpho Blue | MegaETH | 1,497 | 見た（12-24 借金は wiTRY→US） |
 
 ## Euler v2 の清算（13 行）
 
 | プロトコル | チェーン | 金額（ドル） | 単位 |
 |---|---|---|---|
-| Euler V2 | Monad | 29,355,151 | fb_liq_euler_monad |
-| Euler V2 | Avalanche | 17,096,747 | fb_liq_euler_multi |
-| Euler V2 | Sonic | 13,902,915 | fb_liq_euler_multi |
-| Euler V2 | Binance | 11,850,011 | fb_liq_euler_multi |
-| Euler V2 | Ethereum | 11,401,438 | cx_euler_eth_single_liquidator_scout、fb_liq_euler_eth |
-| Euler V2 | Base | 3,162,690 | fb_liq_euler_base_c64f |
-| Euler V2 | Unichain | 464,766 | fb_liq_euler_multi |
-| Euler V2 | Plasma | 400,471 | fb_liq_euler_multi |
-| Poppie | Binance | 190,614（預かり） | fb_liq_euler_multi |
-| Euler V2 | Hyperliquid L1 | 175,161 | fb_liq_euler_hyperevm_f9bb |
-| Euler V2 | Arbitrum | 148,282 | fb_liq_euler_arb_0a1e |
-| Euler V2 | Linea | 109,318 | fb_liq_euler_multi |
+| Euler V2 | Monad | 29,382,513 | fb_liq_euler_monad |
+| Euler V2 | Avalanche | 17,099,102 | fb_liq_euler_multi |
+| Euler V2 | Sonic | 13,905,223 | fb_liq_euler_multi |
+| Euler V2 | Binance | 11,849,883 | fb_liq_euler_multi |
+| Euler V2 | Ethereum | 11,396,548 | cx_euler_eth_single_liquidator_scout、fb_liq_euler_eth |
+| Euler V2 | Base | 3,099,702 | fb_liq_euler_base_c64f |
+| Euler V2 | Unichain | 466,199 | fb_liq_euler_multi |
+| Euler V2 | Plasma | 400,464 | fb_liq_euler_multi |
+| Poppie | Binance | 190,524（預かり） | fb_liq_euler_multi |
+| Euler V2 | Hyperliquid L1 | 175,245 | fb_liq_euler_hyperevm_f9bb |
+| Euler V2 | Arbitrum | 148,271 | fb_liq_euler_arb_0a1e |
+| Euler V2 | Linea | 109,633 | fb_liq_euler_multi |
 | Euler V2 | Berachain | 4,231 | fb_liq_euler_multi |
 
 ## Silo の清算（7 行）
@@ -315,17 +315,17 @@
 |---|---|---|---|
 | Liquity V1 | Ethereum | 106,319,138（預かり） | fb_keeper_liquity2_eth |
 | Liquity V2 | Ethereum | 48,407,586（預かり） | fb_keeper_liquity2_eth |
-| Felix CDP | Hyperliquid L1 | 13,550,464（預かり） | fb_keeper_felix_hyperevm |
+| Felix CDP | Hyperliquid L1 | 13,613,079（預かり） | fb_keeper_felix_hyperevm |
 | Enosys Loans | Flare | 2,808,294（預かり） | fb_keeper_enosys_flr |
 | LiquidLoans | Pulse | 1,542,550（預かり） | fb_keeper_liquidloans_pls |
 | Threshold thUSD | Ethereum | 1,081,194（預かり） | fb_redeem_etherfi_eth、fb_redeem_fxb_eth、fb_redeem_reth_eth |
 | POWERCITY Earn Protocol | Pulse | 810,100（預かり） | fb_keeper_powercity_pls |
 | JPY DeFi | Ethereum | 762,690（預かり） | fb_redeem_etherfi_eth、fb_redeem_fxb_eth、fb_redeem_reth_eth |
 | Sable Finance | Binance | 396,430（預かり） | fb_redeem_lai_bsc、fb_redeem_spectra_pt_multi |
-| USDFC | Filecoin | 343,029（預かり） | 見た（12-24 清算の報酬も償還も na） |
+| USDFC | Filecoin | 343,897（預かり） | 見た（12-24 清算の報酬も償還も na） |
 | Incprinter | Pulse | 273,734（預かり） | 見た（12-25 単位あり） |
 | Gravita Protocol | Ethereum | 254,260（預かり） | fb_redeem_etherfi_eth、fb_redeem_fxb_eth、fb_redeem_reth_eth |
-| Lybra V1 | Ethereum | 225,700（預かり） | fb_redeem_etherfi_eth、fb_redeem_fxb_eth、fb_redeem_reth_eth |
+| Lybra V1 | Ethereum | 224,622（預かり） | fb_redeem_etherfi_eth、fb_redeem_fxb_eth、fb_redeem_reth_eth |
 | Asymmetry USDaf | Ethereum | 216,434（預かり） | fb_redeem_etherfi_eth、fb_redeem_fxb_eth、fb_redeem_reth_eth |
 | PrismaLST | Ethereum | 197,741（預かり） | fb_redeem_etherfi_eth、fb_redeem_fxb_eth、fb_redeem_reth_eth |
 | xDollar | IoTeX | 170,465（預かり） | 見た（12-24 Trove 3 個） |
@@ -342,7 +342,7 @@
 | Fluity | Binance | 23,618（預かり） | fb_redeem_lai_bsc、fb_redeem_spectra_pt_multi |
 | Preon Finance | Polygon | 20,822（預かり） | 止めた単位だけ：fb_redeem_jarvis_poly |
 | Meridian Finance | Telos | 18,116（預かり） | 見た（12-24 Trove 1 個） |
-| Stabilize | Avalanche | 17,489（預かり） | fb_keeper_stabilize_avax |
+| Stabilize | Avalanche | 17,431（預かり） | fb_keeper_stabilize_avax |
 | Vaultedge | Base | 16,396（預かり） | fb_redeem_base_6b29、fb_redeem_spectra_pt_multi |
 | Raft | Ethereum | 13,418（預かり） | fb_redeem_etherfi_eth、fb_redeem_fxb_eth、fb_redeem_reth_eth |
 | MahaDAO Arth | Ethereum | 12,756（預かり） | fb_redeem_etherfi_eth、fb_redeem_fxb_eth、fb_redeem_reth_eth |
@@ -400,7 +400,7 @@
 | Beefy | Metis | 92,981（預かり） | keeper_paper_beefy_metis |
 | Arrowfarm | Robinhood Chain | 51,057（預かり） | 見た（12-25 作らない） |
 | Beefy | Linea | 44,698（預かり） | keeper_paper_beefy_linea |
-| Circuit Protocol | Mantle | 40,837（預かり） | keeper_paper_beefy_mantle |
+| Circuit Protocol | Mantle | 40,696（預かり） | keeper_paper_beefy_mantle |
 | HyperBloom | Hyperliquid L1 | 34,898（預かり） | 見た（12-25 型が違う） |
 | Beefy | Sei | 15,176（預かり） | 見た（12-25 作らない） |
 | Beefy | MegaETH | 14,501（預かり） | 見た（12-25 作らない） |
@@ -414,14 +414,14 @@
 
 | プロトコル | チェーン | 金額（ドル） | 単位 |
 |---|---|---|---|
-| Convex Finance | Ethereum | 307,174,327（預かり） | fb_keeper_vlcvx_kick_eth、fb_keeper_vlcvx_lean_eth |
-| Convex Finance | Fraxtal | 4,793,016（預かり） | 見た（12-25 作らない） |
-| Equilibria | Ethereum | 4,774,540（預かり） | fb_keeper_vlcvx_kick_eth、fb_keeper_vlcvx_lean_eth |
-| Convex Finance | Arbitrum | 705,555（預かり） | 見た（12-25 作らない） |
+| Convex Finance | Ethereum | 307,939,863（預かり） | fb_keeper_vlcvx_kick_eth、fb_keeper_vlcvx_lean_eth |
+| Convex Finance | Fraxtal | 4,794,747（預かり） | 見た（12-25 作らない） |
+| Equilibria | Ethereum | 4,671,373（預かり） | fb_keeper_vlcvx_kick_eth、fb_keeper_vlcvx_lean_eth |
+| Convex Finance | Arbitrum | 706,163（預かり） | 見た（12-25 作らない） |
 | Equilibria | Binance | 187,370（預かり） | 見た（12-25 作らない） |
 | Liquis | Ethereum | 146,605（預かり） | fb_keeper_vlcvx_kick_eth、fb_keeper_vlcvx_lean_eth |
-| Convex Finance | Polygon | 122,570（預かり） | 見た（12-25 作らない） |
-| Equilibria | Arbitrum | 35,036（預かり） | 見た（12-25 作らない） |
+| Convex Finance | Polygon | 123,015（預かり） | 見た（12-25 作らない） |
+| Equilibria | Arbitrum | 35,029（預かり） | 見た（12-25 作らない） |
 | Quoll | Binance | 2,073（預かり） | 見た（12-25 作らない） |
 | Equilibria | Sonic | 1,076（預かり） | 見た（12-25 作らない） |
 
@@ -436,9 +436,9 @@
 
 | プロトコル | チェーン | 金額（ドル） | 単位 |
 |---|---|---|---|
-| Reserve Protocol | Ethereum | 33,405,236（預かり） | 見た（12-24 作らない） |
-| Reserve Protocol | Base | 3,335,366（預かり） | fb_auction_folio_base |
-| Reserve Protocol | Binance | 1,621,427（預かり） | 止めた単位だけ：fb_auction_folio_bsc |
+| Reserve Protocol | Ethereum | 33,412,668（預かり） | 見た（12-24 作らない） |
+| Reserve Protocol | Base | 3,312,609（預かり） | fb_auction_folio_base |
+| Reserve Protocol | Binance | 1,628,921（預かり） | 止めた単位だけ：fb_auction_folio_bsc |
 | Reserve Protocol | Arbitrum | 8,017（預かり） | 見た（12-25 作らない） |
 
 ## 指数の緊急の巻き戻しの報酬（Index Coop の ripcord）（3 行）
@@ -469,6 +469,6 @@
 
 | プロトコル | チェーン | 金額（ドル） | 単位 |
 |---|---|---|---|
-| Mento V3 | Monad | 2,862,989（預かり） | 見た（12-25 やはり作らない） |
-| Mento V3 | Celo | 490,040（預かり） | fb_keeper_mento_cdp_celo |
+| Mento V3 | Monad | 2,860,821（預かり） | 見た（12-25 やはり作らない） |
+| Mento V3 | Celo | 489,890（預かり） | fb_keeper_mento_cdp_celo |
 

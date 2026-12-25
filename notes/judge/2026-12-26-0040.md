@@ -23,13 +23,13 @@
 | fb_govexec_comet_multi（新しい） | Compound v3 の市場の畳みの予約 | 2 か月に 2 回、2 番手の実績 約 498 ドル（勝率は未測定） |
 
 - moonwell_multi は前の審査の後に版が変わったので、差を全部読んだ。手順の変更は、決定の実行を「失敗しても続ける」形にした 1 か所。
-- 載せた後に本番の列へ入ったかは、この版ではまだ見えていない（下の「次の回」）。
+- 00:39 の版で確かめた：3 単位とも関門を通り、本番の列（速い runner）で動いている。fb_redeem_fxb_eth の executor は 0x58fe1efb…（Ethereum の共有の契約）。comet の unichain は残高 0 で置かれていない（deposit_needed。予約が無いので今は要らない）。
 
 ## fix：中継（quantdesk/agentdesk/rpc_relay.py）
 - 仮説：fb_liq_pai_pls の予行の rpc_denied は、単位でなく提供元の違い。
 - 測定（judge-20261225-2300-pai-rehearsal）：同じ値の仮置きが 3 回のうち 2 回「invalid argument 2: hex number with leading zero digits」で断られ、1 回は通った。コードの仮置きだけなら通る。もう 1 つ、「eth_getLogs reaches back at most 100000 blocks」も一部の提供元だけの断りで、この単位のエラー 19 回（77 回中）の最後の文がこれだった。
 - 直し：この 2 つの断りだけ、別の提供元へ回す。引数の誤りや契約の取り消しは今までどおり返す。Midnight が終わってから push した（push で中継が再起動するため）。
-- 前の値：予行の sim_ok 0 回、エラー 19 回 / 77 回。後の値：次の回に見る。
+- 前の値：予行の sim_ok 0 回、エラー 19 回 / 77 回。00:39 の版ではまだ 29 / 113 回で予行も rpc_denied（予行は 00:31 のもの。中継が新しくなる前か後かは未確認）。効いたかは次の回に見る。
 
 ## ほかに見たもの
 - fb_mint_qing_pls：まだ載せない。2 者より前からの普段の利用は受領書で示された。作った側の説明と、差が開き直す回数がまだ無い。理由は notes/judge/review_queue.md。
@@ -54,7 +54,7 @@
 Midnight のガス代の入金は、期限が過ぎたので取り下げ。
 
 ## 次の回の最初に見るもの
-1. 載せた 3 単位が ai_live.json で通っているか、成績表の executor に番地が入ったか。
+1. fb_govexec_comet_multi・moonwell_multi のチェーンごとの executor に番地が入ったか。
 2. fb_liq_pai_pls の予行が sim_ok になったか、エラーが減ったか（前 19 / 77）。中継の再起動の後に、ほかのチェーンのエラーが増えていないか。
 3. fb_govexec_comet_multi がサーバーで動いているか（count・seen・errors）。
 4. 1A に一番近い候補は fb_redeem_fxb_eth（足りないのは満期が来ること）。

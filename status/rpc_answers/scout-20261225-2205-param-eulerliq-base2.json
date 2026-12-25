@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Base の Euler v2 で清算の基準を 30 日かけて 0 へ下げた金庫の、下げている間の清算（1 回の番地は 10 個までと断られたので 2 組に分けた）",
- "answered_at": "2026-12-26 00:04:19 JST",
+ "answered_at": "2026-12-26 00:48:42 JST",
  "lane": "research",
  "calls": [
   {
@@ -506,10 +506,7 @@
      "toBlock": "0x2d6b70f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0x4c1aeda9b43efcf1da1d1755b18802aabe90f61e",
@@ -749,10 +746,10 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
+   "chunks": 1,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x2dfded0",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -840,12 +837,15 @@
      "toBlock": "0x2e5f94f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 48526000 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x2e472b0",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -871,9 +871,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2e5f950",
+   "failed_from_block": "0x2e60cd8",
    "max_calls": 300
   },
   {
@@ -1153,10 +1153,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 7,
-   "chunk_blocks": 5000,
+   "chunks": 8,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2f43da8",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1212,12 +1212,15 @@
      "toBlock": "0x2f848cf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x2f6c230",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -1241,9 +1244,12 @@
      "toBlock": "0x2f9cf6f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2f896f0",
    "max_calls": 30
@@ -1270,12 +1276,15 @@
      "toBlock": "0x2fb560f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x2f9cf70",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -1299,10 +1308,7 @@
      "toBlock": "0x2fcdcaf"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 4,
    "chunk_blocks": 2000,
@@ -1365,10 +1371,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x2fe6350",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -1453,12 +1459,12 @@
      "toBlock": "0x3047dcf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
    "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x302f730",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -1630,9 +1636,12 @@
      "toBlock": "0x30da58f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x30c1ef0",
    "max_calls": 300
@@ -1659,9 +1668,9 @@
      "toBlock": "0x30f2c2f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x30da590",
    "max_calls": 300
@@ -1688,9 +1697,9 @@
      "toBlock": "0x310b2cf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x30f2c30",
    "max_calls": 300
@@ -8947,6 +8956,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 304,
- "busy": 3
+ "incomplete": 298,
+ "busy": 5
 }

@@ -51,3 +51,6 @@
 - 単位 fb_auction_comet_multi は割引の買い取りを見ているが、Scroll・Mantle が入っていない（番地で引いて 0 件）。小さい市場も、畳みの日のために見る相手に入れておく価値がある。
 - 測れていないこと：自分の契約での通しの試し、同じ秒に 2 者が競ったときの勝率、勝者が 1 回目に失敗した取引の数。
 - 道具：tools/scout_batch_bridgequeue.py（予約の一覧、約 1 分）・tools/scout_batch_cometdrops.py。
+
+## 単位にした（2026-12-26 00:35、earner-pc）
+fb_govexec_comet_multi（paper・未審査）。Scroll の 35,890,591 の状態で +498.16 USDC（0x287a382d が取った +497.96 と同じ在庫）、実行の 1 つ前の状態で +519.29 USDC（勝者は +1,041.47）。ガス代の前・取り合いは入っていない（fb/2026-12-26-0025-fb_govexec_comet_multi）。
