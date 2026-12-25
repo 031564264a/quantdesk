@@ -21,3 +21,6 @@
 ## 結論
 同じ相手の pls の掃き取り（earners/2026-12-25-pls-forkcopy-firm-silo-sweep）と同じ「置き去りの市場の一度きりの掃除」で、額が小さい。単位は作らない。
 earners/2026-12-25-multi-fe759a8f-trail の「fuse：未確認」はこれで埋まった。
+
+## 追記（14:52、earner-pc）：Mode の同じ番地も塵
+台帳の Mode の 0xd13be8b7…（7 日で 5 件・1 者 0xac775f18329fbd3cb1424aa5ea615120b6caa288）は、受領書 2 件で契約に残った WETH が 0.0000016（0x3bd9ba480299aaba32e205a0a11079d3f673660273689a3ed68c3ce8109774f7）と 0.00000019（0x72a9672bdb2b564c19717226b0db312eb8bada0c5ad3e6df302e6edf6f44fecf）。まねない。

@@ -104,6 +104,7 @@ AMOUNTS = tuple(n * 10 ** 6 for n in (2_000, 5_000, 10_000, 20_000, 50_000, 100_
 EARLY_CAPS = ((180, 500_000 * 10 ** 6), (900, 1_000_000 * 10 ** 6))
 SMALL = 5_000 * 10 ** 6   # これより小さい人だけをまとめた組も試す（大きい人を先に取られたあと）
 MAX_USERS = 25
+SPARES = 8                # 依頼の後ろに足す予備の借り手（12-25。下の with_spares。1 人 約 6,300 ガス）
 SIM_GAS = 25_000_000
 BATCH_GAS = 40_000_000    # 1 回の eth_call にまとめる試算のガスの合計（多くのノードの上限 5,000 万より下）
 GAS_FIRST, GAS_NEXT = 700_000, 300_000      # 順位づけだけに使う見積もり（1 人の実測は 53〜75 万）。選んだものは eth_estimateGas で測る
@@ -442,6 +443,15 @@ def read_debts(state, mid, everyone=False):
     return out
 
 
+def with_spares(best, debts, users, coll):
+    """依頼に載せる借り手の並び：選んだ組の後ろに、次に借金の大きい人を予備として足す。
+    契約は、もう取られた人を飛ばして次の人へ進み、借りた額を使い切ったら残りは見るだけで終わる。誰も取っていなければ利益は同じで、
+    先に取られていても同じ取引が次の人で成り立つ（Base の 11-27 の再現は notes/fb/2026-12-25-1500-midnight-spares.md）。"""
+    have = set(best["users"])
+    order = sorted((u for u, d in debts.items() if d > 0 and coll in users.get(u, []) and u not in have), key=lambda u: -debts[u])
+    return best["users"] + order[:SPARES]
+
+
 def early_cap(m, t):
     """期限からの時刻 t で試す額の上限（USDC の最小単位）。None＝上限なし。"""
     after = t - m.get("maturity", 0)
@@ -588,7 +598,7 @@ def gas_usd(best, eth_usd, gas_price):
         over = {**dry_override(), DRY_OWNER: {"balance": hex(10 ** 24)}}
         gas, src = int(rpc("eth_estimateGas", [tx, "latest", over]), 16), "estimate"
     except Exception:  # noqa: BLE001
-        gas, src = GAS_FIRST + GAS_NEXT * (len(best["users"]) - 1) + GAS_BID, "fallback"
+        gas, src = GAS_FIRST + GAS_NEXT * (best.get("n", len(best["users"])) - 1) + GAS_BID, "fallback"
     return gas * gas_price / 1e18 * eth_usd, gas, src
 
 
@@ -616,14 +626,15 @@ def look(state, mid, m, now, res):
             fail(res, k)
     if not best:
         return row
-    cost, gas, src = gas_usd(best, eth, gp)
+    line = with_spares(best, debts, state["users"].get(mid, {}), m["colls"][best["index"]])
+    cost, gas, src = gas_usd({**best, "users": line, "n": len(best["users"])}, eth, gp)
     p = best["profit"] / 1e6
     pay, kept = split_profit(p, eth, gp)
     net, gross_net = kept - cost, p - cost
     row.update({"best_usd": round(p, 4), "gross_usd": round(p, 4), "pay_usd": round(pay, 4), "kept_usd": round(kept, 4),
                 # 送る係は手数料 0 で試した「残る額」（利益の 3 割）の 95% までしかガス代に使わない。これが False の小さい機会は、この単位では送られない
                 "sender_ok": 0.95 * (1 - BID_SHARE) * p > cost, "gas_usd": round(cost, 4), "gas": gas, "gas_src": src, "net_usd": round(net, 4),
-                "n": len(best["users"]), "borrow_usd": round(best["borrow"] / 1e6, 2), "hops": len(best["route"])})
+                "n": len(best["users"]), "spares": len(line) - len(best["users"]), "borrow_usd": round(best["borrow"] / 1e6, 2), "hops": len(best["route"])})
     res["opportunities"] += 1
     if p < FLOOR_X * cost or net <= 0:
         fail(res, "sim_negative")
@@ -638,7 +649,7 @@ def look(state, mid, m, now, res):
     sent[key] = [now, gross_net, owed]
     res.setdefault("intents", []).append({
         "chain": CHAIN, "why": f"期限切れ {len(best['users'])} 人 {best['borrow'] / 1e6:.0f} USDC 払う前 {p:.4f} 作り手へ {pay:.4f} 純益 {net:.4f} ドル",
-        "data": "0x" + liq_data(mid, best["index"], best["users"], best["borrow"], best["route"], min_profit_floor(best["profit"], p, cost)).hex()})
+        "data": "0x" + liq_data(mid, best["index"], line, best["borrow"], best["route"], min_profit_floor(best["profit"], p, cost)).hex()})
     seen = state.setdefault("seen", {})
     if not any(mid + u in seen for u in best["users"]):      # 同じ借り手は 1 回だけ数える
         res["sim_positive_step"] += 1

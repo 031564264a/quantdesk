@@ -72,6 +72,7 @@ SMALL_BATCHES = ((3, 20), (10, 40))     # 大きい人を先に取られたあ�
 PROBE = 2_000 * 10 ** 6   # 売り場ごとに最初に試す額。これで返す額に届かなければ、その売り場では大きい額も届かないので飛ばす
 PARTS = tuple(n * 10 ** 6 for n in (5_000, 10_000, 20_000, 50_000, 100_000, 200_000))      # 一部だけ返す額。小さい方から、利益が減るまで
 MAX_USERS = 30
+SPARES = 20               # 依頼の後ろに足す予備の借り手（12-25。下の with_spares）
 MAX_POOLS = 4
 RANK_USD = 10_000 * 10 ** 6   # 売り場を並べる物差し：この額を売ったときに残る割合（手数料と滑り）
 SIM_WORKERS = 4           # まとめた試算を並べて送る本数
@@ -364,6 +365,15 @@ def prefix(debts, order, amount):
     return order[:n]
 
 
+def with_spares(best, debts, users, coll):
+    """依頼に載せる借り手の並び：選んだ組の後ろに、次に借金の大きい人を予備として足す。
+    契約は、もう取られた人を飛ばして次の人へ進み、借りた額を使い切ったら残りは見るだけで終わる。だから誰も取っていなければ利益は同じで、
+    先に取られていても同じ取引が次の人で成り立つ（11-27 の再現：前は NothingLiquidated で全部取り消し → 後は +5.49・+17.76 USDC）。"""
+    have = set(best["users"])
+    order = sorted((u for u, d in debts.items() if d > 0 and users.get(u) == coll and u not in have), key=lambda u: -debts[u])
+    return best["users"] + order[:SPARES]
+
+
 def sim_batch(mid, index, jobs):
     """[(売り場, 借り手, 額)] を 1 回の eth_call でまとめて試す。最低利益をわざと届かない値にすると、契約は NotEnoughProfit(利益, 最低) で取り消して
     状態が元に戻るので、互いに影響しない（Multicall3 を仮の owner にする）。→ [利益 か (理由コード, 名前)]"""
@@ -466,7 +476,7 @@ def gas_usd(best, eth_usd, gas_price):
     try:
         gas, src = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16), "estimate"
     except Exception:  # noqa: BLE001
-        gas, src = GAS_FALLBACK * len(best["users"]), "fallback"
+        gas, src = GAS_FALLBACK * best.get("n", len(best["users"])), "fallback"
     return gas * gas_price / 1e18 * eth_usd + L1_FEE_USD, gas, src
 
 
@@ -491,10 +501,11 @@ def look(state, mid, m, now, res):
         if not 100 < eth < 100_000:
             fail(res, "price_unreliable", "ETH の価格が読めない")
             return row
-        cost, gas, src = gas_usd(best, eth, int(rpc("eth_gasPrice", []), 16))
+        line = with_spares(best, debts, users, m["colls"][best["index"]])
+        cost, gas, src = gas_usd({**best, "users": line, "n": len(best["users"])}, eth, int(rpc("eth_gasPrice", []), 16))
         p = best["profit"] / 1e6
         net = p - cost
-        row.update({"best_usd": round(p, 4), "gas_usd": round(cost, 4), "gas": gas, "gas_src": src, "net_usd": round(net, 4), "n": len(best["users"]), "borrow_usd": round(best["borrow"] / 1e6, 2)})
+        row.update({"best_usd": round(p, 4), "gas_usd": round(cost, 4), "gas": gas, "gas_src": src, "net_usd": round(net, 4), "n": len(best["users"]), "spares": len(line) - len(best["users"]), "borrow_usd": round(best["borrow"] / 1e6, 2)})
         res["opportunities"] += 1
         if net <= 0:
             fail(res, "sim_negative")
@@ -507,7 +518,7 @@ def look(state, mid, m, now, res):
             sent[key] = now
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"期限切れ {len(best['users'])} 人 {best['borrow'] / 1e6:.0f} USDC 純益 {net:.4f} ドル",
-                "data": "0x" + liq_data(mid, best["index"], best["users"], best["borrow"], best["route"], min_profit_floor(best["profit"], p, cost)).hex()})
+                "data": "0x" + liq_data(mid, best["index"], line, best["borrow"], best["route"], min_profit_floor(best["profit"], p, cost)).hex()})
             if first and not any(u in state.setdefault("counted", {}) for u in best["users"]):      # 同じ借り手は 1 回だけ数える
                 for u in best["users"]:
                     state["counted"][u] = int(now)

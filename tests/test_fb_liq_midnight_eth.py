@@ -348,7 +348,7 @@ def test_look_finds_the_best_size_and_asks_once(env, looker, monkeypatch):
     assert row["after_sec"] == 120 and row["left_users"] == 3 and row["gas_src"] == "estimate" and row["gas"] > 100_000
     assert res["sim_positive_step"] == 1 and res["est_net_usd"] == pytest.approx(row["net_usd"], abs=1e-3) and len(res["intents"]) == 1
     args = decode(u.LIQ_TYPES, bytes.fromhex(res["intents"][0]["data"][10:]))
-    assert args[2] == (BIG,) and args[3] == 20_000 * 10 ** 6 and args[5] / 1e6 >= max(row["best_usd"] / 2 - 1e-3, 1.5 * row["gas_usd"] - 1e-3)
+    assert args[2][0] == BIG and set(args[2]) == set(DEBTS) and args[3] == 20_000 * 10 ** 6 and args[5] / 1e6 >= max(row["best_usd"] / 2 - 1e-3, 1.5 * row["gas_usd"] - 1e-3)
     assert st["seen"][MID + BIG] == {"block": 55, "net": row["net_usd"], "race": "unknown"}
     for after in (1130, 1120 + u.RESEND_SEC):                              # 状況（純益）が変わらない間は、同じ依頼を出し直さない
         again = new_res()
@@ -667,3 +667,40 @@ def test_early_after_maturity_only_tries_sizes_that_can_win():
     assert max(parts(600)[0]) == 1_000_000 * 10 ** 6
     few = {A(7): 40_000 * 10 ** 6}                          # 残りが少なければ、全部返す案も早い時間から試す
     assert max(a for r in u.plans(few, {A(7): [A(5)]}, A(5), 500_000 * 10 ** 6) for _, a in r) == 40_000 * 10 ** 6 + 1
+
+
+@need_evm
+def test_spares_keep_the_request_alive_when_the_big_one_is_taken_first(env, looker, monkeypatch):
+    """12-25：依頼を出してから送るまでに大口を取られても、同じ依頼が次の人で成り立つ。誰も取っていなければ利益は同じ。"""
+    m, st = looker
+    res = new_res()
+    u.look(st, MID, m, 1120, res)
+    mid, i, line, borrow, route, _floor = decode(u.LIQ_TYPES, bytes.fromhex(res["intents"][0]["data"][10:]))
+    assert line[0] == BIG and set(line) == set(DEBTS)                      # 借金の無い人（0xDEAD）は入れない
+
+    def run(who):
+        data = u.S_LIQUIDATE + encode(u.LIQ_TYPES, [mid, i, who, borrow, route, 1])
+        return decode(["uint256"], u.call(u.DRY_ADDR, data, frm=u.DRY_OWNER, override=u.dry_override(), gas=u.SIM_GAS))[0]
+    assert run([BIG]) - run(line) in (0, 1) and run(line) > 0              # 借金 + 1 単位を借りる組では、余りの 1 単位（0.000001 USDC）が予備の返済に回る
+    env.t(env.mid, "set(address,uint256,uint256,uint256)", BIG, 0, 0, 0)   # 先に取られた
+    with pytest.raises(u.RpcError) as e:
+        run([BIG])
+    assert u.classify_revert(e.value)[1] == "NothingLiquidated"
+    assert run(line) > 0
+
+
+def test_spares_are_the_next_biggest_with_the_same_collateral():
+    debts = {A(1): 9, A(2): 8, A(3): 0, A(4): 7, A(5): 6, **{A(100 + n): 1 for n in range(40)}}
+    users = {x: ["0xc"] for x in debts}
+    users[A(4)] = ["0xother"]
+    got = u.with_spares({"users": [A(1)]}, debts, users, "0xc")
+    assert got[:3] == [A(1), A(2), A(5)] and len(got) == 1 + u.SPARES and A(3) not in got and A(4) not in got
+    assert u.with_spares({"users": [A(1), A(2)]}, {A(1): 9, A(2): 8}, users, "0xc") == [A(1), A(2)]
+
+
+def test_gas_guess_counts_only_the_picked_borrowers(monkeypatch):
+    """見積もれないときのガスは、選んだ人数で数える（予備の分まで清算の費用で数えると、小さい機会を赤字と読む）。"""
+    monkeypatch.setattr(u, "rpc", lambda *a, **k: (_ for _ in ()).throw(u.RpcError("no estimate")))
+    best = {"mid": MID, "index": 0, "users": [A(1)], "borrow": 1, "route": [[A(9), A(8)]]}
+    one = u.gas_usd(best, 1500.0, 10 ** 9)
+    assert one[2] == "fallback" and u.gas_usd({**best, "users": [A(n) for n in range(1, 9)], "n": 1}, 1500.0, 10 ** 9) == one
