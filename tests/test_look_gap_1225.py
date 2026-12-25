@@ -7,7 +7,7 @@ import types
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-UNITS = ("fb_liq_dolomite_bera", "fb_liq_fluid_base", "fb_liq_fluid_arb", "fb_liq_qidao_base")
+UNITS = ("fb_liq_dolomite_arb", "fb_liq_dolomite_bera", "fb_liq_fluid_base", "fb_liq_fluid_arb", "fb_liq_qidao_base")
 
 
 def load(name):

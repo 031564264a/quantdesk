@@ -687,12 +687,17 @@ def _step(state, res):
     if t0 - state.get("warm_t", 0) > WARM_SEC:
         warm(state, res)
         state["last_warm"] = {k: res[k] for k in ("debt_usd", "borrowers", "low", "nearest", "hot_dust")}
+    # 12-26 meta（P238。P237 と同じ形）：runner が「6〜12 秒おきでよい」と決めたら、1 回の中でも見始めから gap 秒は次を見ない（0 なら前と同じ）
+    gap = (globals().get("RUNNER_CTX") or {}).get("gap") or 0
     while True:
+        look_t = time.time()
         once(state, res, head, full=res["looks"] == 0)
         res["probed"] = res.get("probed", 0) + res["hot"]        # この回で試した組の数（前は hot × looks）
         res["looks"] += 1
         if res.get("intents"):
             break                                          # 依頼が出たら、すぐ送る係に渡す
+        if gap:
+            time.sleep(max(0.0, min(look_t + gap, t0 + WATCH_SEC) - time.time()))
         new = head
         while time.time() - t0 < WATCH_SEC and new == head:
             time.sleep(0.5)

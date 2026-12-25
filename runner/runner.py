@@ -383,7 +383,7 @@ def fast_due(chains, heads, last_heads, last_start, now):
 
 # 12-24 オーナー指示（巡回エンジン）：「機会の少ない bot の巡回頻度を動的に下げる」「清算条件に近い借り手を優先監視」「急落時には高収益市場の
 # 監視資源を増やす」。本番に出た単位は全部が毎ブロック動いていた（48 本中 38 本は出てから機会 0 件）。notes/2026-12-24-0500-engine-fast.md
-#   下げる条件（全部を満たすときだけ）：COOL_MIN_RUNS 回以上動いた／出てから機会・プラスの試算・依頼が 1 回も無い／時刻に合わせて送る単位でない／
+#   下げる条件（全部を満たすときだけ）：COOL_MIN_RUNS 回以上動いた／出てからプラスの試算・依頼が 1 回も無い／機会が OPP_KEEP_SEC の間（24 時間）1 回も無い（P238）／時刻に合わせて送る単位でない／
 #     清算の線に近い借り手がいない（単位が nearest に書く HF の最小が COOL_HF 以上。HF を書かない単位は「分からない」）／警報が出ていない。
 #     → HF が分からない単位は COOL_GAP_SEC（6 秒）おき、HF が COLD_HF 以上と分かる単位は COLD_GAP_SEC（12 秒）おき。
 #   戻す条件（どれか 1 つ）：その回に機会・プラスの試算・依頼が出た（HOT_SEC の間は「熱い」＝先に動かす）／HF が COOL_HF を割った／
@@ -393,6 +393,7 @@ def fast_due(chains, heads, last_heads, last_start, now):
 COOL = os.environ.get("RUNNER_COOL", "1") == "1"
 COOL_MIN_RUNS, COOL_GAP_SEC, COLD_GAP_SEC = 3000, 6.0, 12.0
 COOL_HF, COLD_HF, HF_MIN_DEBT_USD = 1.02, 1.05, 50.0
+OPP_KEEP_SEC = 86400.0
 HOT_SEC, ALERT_SEC, ALERT_MOVE, CRASH_MOVE, ALERT_CHAINS, CRASH_HOLD_SEC = 1800, 600, 0.01, 0.02, 3, 1800
 # 時刻に合わせて送る単位（live/ai_live.py の DEPLOY_FIRST・PRE_OPEN・BURST、live/early.py の UNITS、live/feed_burst.py の FEED_BURST）。
 # 開く瞬間に依頼を出すので間隔を空けない。一覧がずれないことは tests/test_engine_fast_1224.py が見る。単位の側で NO_COOL = True と書いても同じ
@@ -523,7 +524,10 @@ class Pace:
             return "normal", 0.0
         t = (sb or {}).get("totals") or {}
         if (sb or {}).get("fast_runs", 0) < COOL_MIN_RUNS or (sb or {}).get("had_intent") \
-                or (t.get("opportunities") or 0) > 0 or (t.get("positive_verified") or 0) > 0:
+                or (t.get("positive_verified") or 0) > 0:
+            return "normal", 0.0
+        # 12-26 meta（P238）：前は、昔 1 回でも機会を数えた単位はずっと毎ブロックだった。最後の機会の時刻（opp_t）が無ければ、まだ分からないので空けない
+        if (t.get("opportunities") or 0) > 0 and now - (sb.get("opp_t") or now) < OPP_KEEP_SEC:
             return "normal", 0.0
         hf = min_hf((sb or {}).get("latest"))
         if hf is not None and hf < COOL_HF:
@@ -876,6 +880,8 @@ def main():
                     sb["fast_runs"] = sb.get("fast_runs", 0) + 1
                     if res.get("intents"):
                         sb["had_intent"] = 1
+                    if _num(res, "opportunities") > 0 or (sb["totals"].get("opportunities") and "opp_t" not in sb):
+                        sb["opp_t"] = int(t0)       # 最後に機会を数えた時刻（P238）。記録が無い単位は、いまから数え始める
         except Exception as e:  # noqa: BLE001
             with lock:
                 sb["fail_streak"] += 1

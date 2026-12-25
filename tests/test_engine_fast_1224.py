@@ -71,6 +71,22 @@ def test_far_units_are_spaced_and_near_or_found_ones_are_not():
         assert m.min_hf(bad) is None
 
 
+def test_old_opportunities_stop_holding_a_unit_after_a_day():
+    """12-26 P238：昔の塵の機会だけで、ずっと毎ブロックのままにしない。プラスの試算・依頼が 1 回でもあった単位は前と同じ。"""
+    m = _m()
+    p, now, mod = m.Pace(), 1e6, Mod()
+    old, new = now - m.OPP_KEEP_SEC - 1, now - m.OPP_KEEP_SEC + 60
+    assert p.tier("fb_a", mod, ["base"], {**_sb(opportunities=9678), "opp_t": old}, now) == ("cool", m.COOL_GAP_SEC)
+    assert p.tier("fb_a", mod, ["base"], {**_sb(opportunities=9678), "opp_t": new}, now) == ("normal", 0.0)
+    assert p.tier("fb_a", mod, ["base"], _sb(opportunities=9678), now) == ("normal", 0.0)                # 時刻が無い＝まだ分からない
+    assert p.tier("fb_a", mod, ["base"], {**_sb(opportunities=9, positive_verified=1), "opp_t": old}, now)[0] == "normal"
+    assert p.tier("fb_a", mod, ["base"], {**_sb(opportunities=9), "opp_t": old, "had_intent": 1}, now)[0] == "normal"
+    near = {**_sb(opportunities=9), "opp_t": old, "latest": {"nearest": [{"hf": 1.005, "debt_usd": 900}]}}
+    assert p.tier("fb_a", mod, ["base"], near, now)[0] == "normal"
+    s = (ROOT / "runner" / "runner.py").read_text(encoding="utf-8")
+    assert 'if _num(res, "opportunities") > 0 or (sb["totals"].get("opportunities") and "opp_t" not in sb):' in s
+
+
 def test_found_makes_hot_and_alerts_the_chain():
     m = _m()
     p, now, mod = m.Pace(), 1000.0, Mod()
