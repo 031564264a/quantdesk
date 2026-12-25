@@ -1,4 +1,4 @@
-# PulseChain の写しの Fraxlend・Maker の停止後の償還・Aave v2：いま取れる分は 0（2026-12-25 20:20、earner-pc）
+# PulseChain の写しの Fraxlend・Maker の停止後の償還・Aave v2：いま取れる分は 0（2026-12-25 20:17、earner-pc）
 
 全部 公開 RPC の読み（ブロック 28,396,900 前後）。清算そのものの eth_call はしていない。
 
@@ -20,3 +20,6 @@ Pool の実装 0xf30e1f577bea90a61f82ef136fbf26082947ea6d は、本物の Ethere
 
 ## PulseChain の 0xb9930fa1ec6ba573e1167883711db26a7ca46184 の足あと
 50 万ブロックで 約 2,357 万 WPLS を受け取っていて稼ぎ手に見えるが、ほとんどは自分の契約 6 つからの引き出し。動き続けている 0xa286dff473bbfa69ac12015c02cb827eea063d8f は、ガスを燃やして作るトークン（MATH → RNG → Ⓐ）を売る型で、受け取り 12,065 PLS に対してガス 11,996 PLS（0xea384cb9c0bec309a7a2430a39e8cdb77340ec6e19e7e662147c6b19cdc2d314）、9,356 に対して 9,332、12,044 に対して 12,004。1 件の残りは 24〜69 PLS（0.0004 ドル未満）＝まねない。ほかの 5 つの契約の稼ぎ方は読んでいない。
+
+## Alpha Homora v2 の写し（HomoraBank 0xba5ebaf3fc1fcca67147050bf80462393814e54b）
+建玉 3,234 個を全部読み、担保のあるもの 214、借金もあるもの 142。担保の値の計算（getCollateralETHValue）は 214 個とも失敗し、理由を見た 11 個は全部 "no valid source"（値段の出どころが止まっている）＝清算できない。借金の合計も DAI 61,557・WETH 43 など小さい。

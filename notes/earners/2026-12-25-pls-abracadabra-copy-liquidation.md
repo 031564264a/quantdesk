@@ -1,4 +1,4 @@
-# PulseChain の写しの Abracadabra（MIM の貸し借り）の清算：2 者が 12-23 に取ったが、いま残るのは 約 0.15 ドル（2026-12-25 20:20、earner-pc）
+# PulseChain の写しの Abracadabra（MIM の貸し借り）の清算：2 者が 12-23 に取ったが、いま残るのは 約 0.15 ドル（2026-12-25 20:17、earner-pc）
 
 証拠の取引：0x1507667ac3325b7f1989e16e25a4e8044499ba70a12df6f4d46d78a1444df312、0x1a84beec410a5c6f7a2d0bd84a8e7ac764dcd1b08ee00bd251b40096e6eadd17
 ノートにも単位にも一度も出ていなかった市場。**単位は作らない。**
