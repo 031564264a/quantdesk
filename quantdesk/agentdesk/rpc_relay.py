@@ -82,6 +82,7 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
 # 12-23 paper-judge（P148）：dRPC の「Request timeout on the free plan, please upgrade to paid plan」は 1 回の時間切れ。前は「無料枠切れ」と読んで
 #  提供元ごと 1 時間外していた（avalanche の 2 本が 03:30 に同時に外れた）
 SLOW_ERR = re.compile(r"failsafe timeout policy exceeded|request timeout on the free plan", re.I)
+ESTIMATE_CAP_ERR = re.compile(r"gas required exceeds: \d+", re.I)      # 残高不足の「gas required exceeds allowance (N)」には当たらない
 SLOW_LOGS_ERR = re.compile(r"execution aborted \(timeout", re.I)
 # 12-23 paper-judge（P148）：eth_getLogs だけの断り。その範囲をまだ・もう持っていない提供元なので、その要求だけ別の提供元へ回す（前は呼び出し元へそのまま）。
 #  「not found」（avalanche の古いログ）、「block range extends beyond current head block」「block N is beyond the latest block」（数ブロック遅れた提供元）、
@@ -1201,6 +1202,10 @@ def is_slow_error(err: dict, method: str) -> bool:
     # 12-23 23:14 稼ぎ手：説明の無い「Invalid parameters」（-32602、Ethereum）。同じ形の試算がほとんどの回は通るのに、一部の提供元だけが断り、
     # fb_liq_morpho_eth（12 分で 24 回中 9 回）など 7 単位の試算・読みが落ちていた。別の提供元へ回す。本当に引数が悪ければ、最後の断りが返る
     if err.get("code") == -32602 and msg.strip().lower().rstrip(".") == "invalid parameters":
+        return True
+    # 12-25：MegaETH の drpc は、ガスの見積もりを 5,000 万までしか試さない（「out of gas: gas required exceeds: 50000000」）。共有の契約を置くには 6,527 万要り、
+    # ほかの 2 つの提供元は答える。見積もりのときだけ別の提供元へ回す。どこも答えなければ、最後の断りが返る（notes/2026-12-25-megaeth-estimate.md）
+    if method == "eth_estimateGas" and err.get("code") != 3 and ESTIMATE_CAP_ERR.search(msg):
         return True
     return bool(SLOW_ERR.search(msg)) or (method == "eth_getLogs" and bool(SLOW_LOGS_ERR.search(msg) or LOGS_MISSING_ERR.search(msg)))
 
