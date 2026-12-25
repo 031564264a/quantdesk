@@ -38,6 +38,7 @@ ROW_SEC = 150                    # 単位がこの秒数、同じ人の依頼を
 SPAN_SEC = 900                   # 割れる時刻を探す幅（見込みから）
 REPICK_SEC = 8                   # 送るまでこれより短ければ、単位が新しい取引を出しても選び直さない（選ぶのに数秒かかる）
 PLAN_SEC, FINAL_SEC = 25, 1.2    # 送る何秒前に取引を選ぶか・最後の確認を始めるか
+READ_WAIT = 3.0                  # 割れるまで PLAN_SEC より時間が残っている間に読み取りが失敗したとき、読み直すまで
 GAP_SEC = 3600                   # 同じ人にもう 1 本出すまで
 CLAIM_SEC = 90                   # 同じ人に送った取引の結果を待つ間、ほかの道（いつもの依頼）を止める上限
 SHARE = 0.8                      # 利益のうち、ガス代に回す割合（ガスの上限で数えた最悪の額）
@@ -363,6 +364,10 @@ class Watch(threading.Thread):
             except NotYet:
                 raise
             except Exception:  # noqa: BLE001  1 回の読み取りの失敗では諦めない
+                if (opens or due) - time.time() > PLAN_SEC + READ_WAIT:      # まだ時間がある（12-24 20:30 は割れる 15 分前に読みの空 4 回でやめた）
+                    self.log["reread"] = self.log.get("reread", 0) + 1
+                    time.sleep(READ_WAIT)
+                    continue
                 errors += 1
                 if errors >= 4:
                     raise

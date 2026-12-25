@@ -305,6 +305,27 @@ def test_unreadable_means_no_send(tmp_path, monkeypatch):
     no(api, "確かめられない")
 
 
+def test_empty_reads_long_before_opening_do_not_end_the_watch(tmp_path, monkeypatch):
+    """12-24 20:30：割れる 15 分前に、最新のブロックの読みの空（null）が続いて見張りが終わった。"""
+    def flaky(api, method):
+        if method == "eth_getBlockByNumber" and api.clock.t < T0 + 40:
+            raise TypeError("'NoneType' object is not subscriptable")
+    api, _ = setup(tmp_path, monkeypatch, hook=flaky)
+    give(api)
+    log = go(api)
+    assert log["reread"] >= 4 and len(api.sent) == 1 and "skipped" not in log
+
+
+def test_empty_reads_until_the_opening_still_mean_no_send(tmp_path, monkeypatch):
+    def dead(api, method):
+        if method == "eth_getBlockByNumber":
+            raise TypeError("'NoneType' object is not subscriptable")
+    api, _ = setup(tmp_path, monkeypatch, hook=dead)
+    give(api)
+    log = go(api)
+    assert not api.sent and "確かめられない" in log["skipped"] and api.clock.t < OPEN
+
+
 def test_a_failed_tx_costs_only_gas(tmp_path, monkeypatch):
     api, _ = setup(tmp_path, monkeypatch, status="0x0")
     give(api)
