@@ -1,0 +1,20 @@
+name: fb_liq_aave3_ink
+author: earner/opus-5.6
+type: liquidation            # Aave v3 の清算。借りる → 返済して担保を受け取る → 売る（Uniswap v4 も）→ 返す → 利益を WETH に換える、を 1 取引
+template: none
+chain: ink
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: 値下がりの日, counterpart: active, competition: 多い（72 時間で清算者 17）, capital: フラッシュ}
+earner_evidence: >
+  0xf797c2dd29c4aa91b0c7fd038f4bd84bd79a4ffd の 0x4c2272b4…（ブロック 62927360）：10,010.81 USD₮0 を返済 → 0.24659457 kBTC を Uniswap v4 で売る → +561.83 USD₮0、元手なし。
+  0x7810a69f5a05b66d676ea6853686fb3a140616ba の 0x30262c53…（+138.22 USD₮0）・0xb0303f42…（+39.07 USD₮0）。notes/fb/2026-12-25-aave3-ink-v4.md
+expectation:
+  expected: "値下がりの日に 0〜4 回。12-04〜12-06 の再現の試算は 2,065・39・14.5・9.9・2.8・0.9 ドル（ガス代の後・勝率は入っていない・未実現）。割れてから約 1 秒で取られ始める"
+  good_signs: ["debt_cover_pct が上がる", "清算が出た日に sim_positive_step が 1 以上、race_cum.sim_first が 1 以上"]
+  bad_signs: ["race_cum が auction と lost_race だけ", "rpc_range・rpc_denied が毎回", "sim_revert_swap だけ"]
+  waiting_for: "WETH・kBTC の急な値下がり（最後にまとまって出たのは 2026-12-05 22:10 JST、ブロック 62977833）"
