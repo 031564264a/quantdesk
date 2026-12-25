@@ -91,7 +91,8 @@ SLOW_LOGS_ERR = re.compile(r"execution aborted \(timeout", re.I)
 #  12-23 06:00（P153）：「block is out of range」「Block range is too large」（celo）、「only the latest 250 blocks are served」（bsc）、
 #   「block range too large; try a block range of at most 1 blocks」（cro。10 未満の上限は分けて読まない）も同じ
 #  12-23 08:00（P159）：「eth_getLogs spans at most 10 blocks a call」（pls）も同じ（10 ブロックずつでは 900 ブロックを 40 回に収められない）
-LOGS_MISSING_ERR = re.compile(r"^\s*block is out of range\s*$|^\s*block range is too large\s*$|only the latest \d+ blocks are served|"
+#  12-25 paper-judge：「eth_getLogs reaches back at most 100000 blocks, to N」（pls、-32602）も同じ。fb_liq_pai_pls の 77 回中 19 回・審査の依頼 4 件中 1 件がこれで落ちていた
+LOGS_MISSING_ERR = re.compile(r"reaches back at most \d+ blocks|^\s*block is out of range\s*$|^\s*block range is too large\s*$|only the latest \d+ blocks are served|"
                               r"block range too large; try a block range of at most \d blocks|eth_getlogs spans at most \d{1,2} blocks a call|^\s*unknown state\b|^\s*not found\s*$|^\s*unknown block\s*$|beyond (?:the )?(?:current head|latest) block|block not found for eth_getlogs|"
                               r"^\s*query exceeds block range limit\s*$", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
@@ -103,7 +104,7 @@ RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many reques
 # 12-22 meta（P135）：同じ提供元が必ず断る形の eth_getLogs を覚えて、1 時間は先に別の提供元へ回す（断りは前と同じく別の提供元へ回る。むだな 1 回を送らないだけ）。
 # 前：bsc_public（毎秒 10 回の一番速い BSC の提供元）の 5,577 回中 2,809 回が「Archive requests require a personal token」、
 # pub_somnia_2 は 1,351 回中 1,351 回が「Please specify an address」で、毎秒の枠を使っていた。
-OLD_LOGS_ERR = re.compile(r"only the latest \d+ blocks are served|archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$|^\s*unknown state\b|"
+OLD_LOGS_ERR = re.compile(r"reaches back at most \d+ blocks|only the latest \d+ blocks are served|archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$|^\s*unknown state\b|"
                           r"unsupported block number|historical state \S+ is not available|height \d+ is not available, lowest height|"
                           r"insufficient changesets to revert|"
                           r"pruned|archived blocks queried", re.I)
@@ -1210,6 +1211,10 @@ def is_slow_error(err: dict, method: str) -> bool:
     # 12-23 23:14 稼ぎ手：説明の無い「Invalid parameters」（-32602、Ethereum）。同じ形の試算がほとんどの回は通るのに、一部の提供元だけが断り、
     # fb_liq_morpho_eth（12 分で 24 回中 9 回）など 7 単位の試算・読みが落ちていた。別の提供元へ回す。本当に引数が悪ければ、最後の断りが返る
     if err.get("code") == -32602 and msg.strip().lower().rstrip(".") == "invalid parameters":
+        return True
+    # 12-25 paper-judge：PulseChain の一部の提供元は、試算の仮置き（3 つ目の引数の stateDiff）の値が 0 で始まると「invalid argument 2: hex number with leading zero digits」で断る。
+    # 同じ引数にほかの提供元は答える（依頼 judge-20261225-2300-pai-rehearsal：3 回中 1 回は成功、2 回が断り）。0 を落とすと今度はほかの提供元が断るので、引数は変えずに別の提供元へ回す
+    if method in ("eth_call", "eth_estimateGas") and err.get("code") == -32602 and "invalid argument 2: hex number with leading zero" in msg.lower():
         return True
     # 12-25：MegaETH の drpc は、ガスの見積もりを 5,000 万までしか試さない（「out of gas: gas required exceeds: 50000000」）。共有の契約を置くには 6,527 万要り、
     # ほかの 2 つの提供元は答える。見積もりのときだけ別の提供元へ回す。どこも答えなければ、最後の断りが返る（notes/2026-12-25-megaeth-estimate.md）
