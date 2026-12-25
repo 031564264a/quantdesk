@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "earner-fable-pc",
  "asked": "1635 の依頼（97 区間）は 1 本だと予算切れになる見込みなので分けた。Lybra V1（0x97de57ec…）の Mint・LiquidationRecord・RigidRedemption・RedemptionProvider の印。借り手と provider の一覧",
- "answered_at": "2026-12-25 18:43:05 JST",
+ "answered_at": "2026-12-25 19:26:22 JST",
  "lane": "research",
  "calls": [
   {
@@ -23,15 +23,11 @@
      "toBlock": "0x13d751f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 7,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x13c63b0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 2000,
+   "partial_to_block": "0x13d55df",
+   "note": "範囲が広すぎるので 30 回（92000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -50,12 +46,9 @@
      "toBlock": "0x13efbbf"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 14,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x13e8690",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -74,7 +67,10 @@
      "toBlock": "0x140825f"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [
     {
      "removed": false,
@@ -236,9 +232,9 @@
      ]
     }
    ],
-   "chunks": 23,
+   "chunks": 30,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x1401500",
+   "failed_from_block": "0x14043e0",
    "max_calls": 30
   },
   {
@@ -258,12 +254,9 @@
      "toBlock": "0x14208ff"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x140d080",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -282,11 +275,14 @@
      "toBlock": "0x1438f9f"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 14,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1425720",
+   "failed_from_block": "0x142f360",
    "max_calls": 300
   },
   {
@@ -327,12 +323,25 @@
      "toBlock": "0x1469cdf"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 13,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1461428",
-   "max_calls": 300
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0x5f",
+     "transactionIndex": "0x5",
+     "transactionHash": "0xa65b6a83893d40cafaa47ff8a664cd26fe87a3b22fc0341e682ce5e5669a444d",
+     "blockHash": "0xb5025b4fb905c425aa2e0fc685ac229b589dbf8651902edbc472fdaf4bad18d2",
+     "blockNumber": "0x1462338",
+     "blockTimestamp": "0x67588193",
+     "address": "0x97de57ec338ab5d51557da3434828c5dbfada371",
+     "data": "0x00000000000000000000000032034276343de43844993979e5384d4b7e0309340000000000000000000000005968ada261a84e19a6c85830e655647752585ed40000000000000000000000000000000000000000000012cc36148df23f354992000000000000000000000000000000000000000000000001806e3d759be547c5000000000000000000000000000000000000000000000000037eacc6e329a5e300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000067588193",
+     "topics": [
+      "0xb59dc9737d55b75fc6ca7522e82d6161da5d7c8337b9ab990a5846f95b5ccdad",
+      "0x0000000000000000000000001309c007567a71b393094c21e70bd2647356a352"
+     ]
+    }
+   ],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -351,12 +360,11 @@
      "toBlock": "0x148237f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x146eb00",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 2000,
+   "partial_to_block": "0x147ae4f",
+   "note": "範囲が広すぎるので 30 回（70000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -417,7 +425,5 @@
    "failed_from_block": "0x1485e18",
    "max_calls": 300
   }
- ],
- "incomplete": 4,
- "busy": 3
+ ]
 }

@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "earner-fable-pc",
  "asked": "1635 の依頼（97 区間）は 1 本だと予算切れになる見込みなので分けた。Lybra V1（0x97de57ec…）の Mint・LiquidationRecord・RigidRedemption・RedemptionProvider の印。借り手と provider の一覧",
- "answered_at": "2026-12-25 18:57:25 JST",
+ "answered_at": "2026-12-25 19:35:25 JST",
  "lane": "research",
  "calls": [
   {
@@ -44,8 +44,7 @@
      "toBlock": "0x15a72ff"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "removed": false,
      "logIndex": "0xf2",
@@ -137,10 +136,8 @@
      ]
     }
    ],
-   "chunks": 16,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x15a24e0",
-   "max_calls": 300
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -196,12 +193,15 @@
      "toBlock": "0x15d803f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 11,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x15cd078",
-   "max_calls": 300
+   "chunks": 14,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x15ce400",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -220,11 +220,7 @@
      "toBlock": "0x15f06df"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [
+   "result": [
     {
      "removed": false,
      "logIndex": "0x103",
@@ -239,12 +235,40 @@
       "0x2f00e3cdd69a77be7ed215ec7b2a36784dd158f921fca79ac29deffa353fe6ee",
       "0x0000000000000000000000002cc05782c77930c65d2450d3298f1d784a89bb00"
      ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x1bd",
+     "transactionIndex": "0x5d",
+     "transactionHash": "0x6186fd94262b9032fa7a736292028c7f8986e74d6803a676de45ecf064d407bc",
+     "blockHash": "0xe6fcbb674d495ff1277c16a2eb02ac6a791994ce963a9a9d8f5f2bb4b8fda72a",
+     "blockNumber": "0x15ed9bf",
+     "blockTimestamp": "0x6882f323",
+     "address": "0x97de57ec338ab5d51557da3434828c5dbfada371",
+     "data": "0x0000000000000000000000002cc05782c77930c65d2450d3298f1d784a89bb000000000000000000000000000000000000000000000000857073c64edf880000000000000000000000000000000000000000000000000000000000006882f323",
+     "topics": [
+      "0x2f00e3cdd69a77be7ed215ec7b2a36784dd158f921fca79ac29deffa353fe6ee",
+      "0x0000000000000000000000002cc05782c77930c65d2450d3298f1d784a89bb00"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x1b6",
+     "transactionIndex": "0xe1",
+     "transactionHash": "0x05b7801a0af2786a75952def57e4b5070000b8db0a72d294798fded349fb76a8",
+     "blockHash": "0x617e31d4d0ad46b222870a54c9634f35c6a6c1bd479c2b75f1a874762155d8e8",
+     "blockNumber": "0x15f0315",
+     "blockTimestamp": "0x6884e673",
+     "address": "0x97de57ec338ab5d51557da3434828c5dbfada371",
+     "data": "0x0000000000000000000000002cc05782c77930c65d2450d3298f1d784a89bb00000000000000000000000000000000000000000000000068a184abe455720000000000000000000000000000000000000000000000000000000000006884e673",
+     "topics": [
+      "0x2f00e3cdd69a77be7ed215ec7b2a36784dd158f921fca79ac29deffa353fe6ee",
+      "0x0000000000000000000000002cc05782c77930c65d2450d3298f1d784a89bb00"
+     ]
     }
    ],
-   "chunks": 18,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x15ecc48",
-   "max_calls": 300
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -263,15 +287,40 @@
      "toBlock": "0x1608d7f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x15f4178",
-   "max_calls": 300
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0x3c",
+     "transactionIndex": "0x12",
+     "transactionHash": "0xb7a6db44d671e7a29abd940ad24de4177fcdb718edbb638972d4313d76efab64",
+     "blockHash": "0x70f44076f031190566b76ee62b5722acb69000ec41769c7c3dcdcccaa2654cc5",
+     "blockNumber": "0x1607ffc",
+     "blockTimestamp": "0x6896dda3",
+     "address": "0x97de57ec338ab5d51557da3434828c5dbfada371",
+     "data": "0x0000000000000000000000002cc05782c77930c65d2450d3298f1d784a89bb0000000000000000000000000000000000000000000000015cc9afcf34ff480000000000000000000000000000000000000000000000000000000000006896dda3",
+     "topics": [
+      "0x2f00e3cdd69a77be7ed215ec7b2a36784dd158f921fca79ac29deffa353fe6ee",
+      "0x0000000000000000000000002cc05782c77930c65d2450d3298f1d784a89bb00"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x145",
+     "transactionIndex": "0x6b",
+     "transactionHash": "0x0b7f556a8fafd07e2952a6d2a677e59d2d09e01ac894179ccbc29fd5ced530e9",
+     "blockHash": "0x1d384334203ab1c273c14810b63695534453c7e3effc57e3acff57cc40ed1ec5",
+     "blockNumber": "0x1608a47",
+     "blockTimestamp": "0x689759db",
+     "address": "0x97de57ec338ab5d51557da3434828c5dbfada371",
+     "data": "0x0000000000000000000000002cc05782c77930c65d2450d3298f1d784a89bb00000000000000000000000000000000000000000000000010e9deaaf401e0000000000000000000000000000000000000000000000000000000000000689759db",
+     "topics": [
+      "0x2f00e3cdd69a77be7ed215ec7b2a36784dd158f921fca79ac29deffa353fe6ee",
+      "0x0000000000000000000000002cc05782c77930c65d2450d3298f1d784a89bb00"
+     ]
+    }
+   ],
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -290,12 +339,9 @@
      "toBlock": "0x162141f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x16102b0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -358,12 +404,11 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 13,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1642378",
+   "failed_from_block": "0x16498a8",
    "max_calls": 300
   }
  ],
- "incomplete": 4,
- "busy": 2
+ "incomplete": 1
 }

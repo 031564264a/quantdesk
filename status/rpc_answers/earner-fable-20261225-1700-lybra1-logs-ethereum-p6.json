@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "earner-fable-pc",
  "asked": "1635 の依頼（97 区間）は 1 本だと予算切れになる見込みなので分けた。Lybra V1（0x97de57ec…）の Mint・LiquidationRecord・RigidRedemption・RedemptionProvider の印。借り手と provider の一覧",
- "answered_at": "2026-12-25 18:48:35 JST",
+ "answered_at": "2026-12-25 19:30:58 JST",
  "lane": "research",
  "calls": [
   {
@@ -305,15 +305,9 @@
      "toBlock": "0x1514b3f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 8,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x15039d0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 22,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -332,12 +326,25 @@
      "toBlock": "0x152d1df"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 16,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1527038",
-   "max_calls": 300
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0x2f",
+     "transactionIndex": "0x22",
+     "transactionHash": "0x8f44532cf9f4b3736292a111d6fd8f635b5ed8d9d374bb7ef6f6830e6f45d7c3",
+     "blockHash": "0x62f2cf95f3e468c6b92c3d7e7a119b4f58f9ce0a958cf7f070b6107d6ace0aa9",
+     "blockNumber": "0x152be47",
+     "blockTimestamp": "0x67f09c37",
+     "address": "0x97de57ec338ab5d51557da3434828c5dbfada371",
+     "data": "0x0000000000000000000000005c3493f22e0b5e8f5349e40812642d43636ced550000000000000000000000005c3493f22e0b5e8f5349e40812642d43636ced5500000000000000000000000000000000000000000000002e1c620d8d5e50a7a700000000000000000000000000000000000000000000000007e90bfae1f90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000067f09c37",
+     "topics": [
+      "0xb59dc9737d55b75fc6ca7522e82d6161da5d7c8337b9ab990a5846f95b5ccdad",
+      "0x000000000000000000000000ada865e174e7b85535b458b1b5712023969739cf"
+     ]
+    }
+   ],
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -383,12 +390,9 @@
      "toBlock": "0x155df1f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 18,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x155a488",
-   "max_calls": 300
+   "result": [],
+   "chunks": 27,
+   "chunk_blocks": 2000
   },
   {
    "method": "eth_getLogs",
@@ -407,17 +411,9 @@
      "toBlock": "0x15765bf"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 8,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1565450",
-   "max_calls": 300
+   "result": [],
+   "chunks": 22,
+   "chunk_blocks": 5000
   }
- ],
- "incomplete": 2,
- "busy": 2
+ ]
 }
