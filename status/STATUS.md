@@ -1,4 +1,4 @@
-# STATUS（12-26 01:12 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-26 01:17 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 7849・試算プラス 0・送信 3・着地 0
+- liq_flash_l2：候補 7852・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 55207・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 55210・試算プラス 0・送信 0・着地 0
 - 24 時間：-2.19 ドル（利益 0.11・損失 2.29・送信 3 回・デプロイ 10 回。損失はデプロイ代を含む。pnl.json の events の合計）
 - これまでの全部の本番（単位の送る係も含む）：送信 34 回・デプロイ 76 回
 
