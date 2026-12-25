@@ -1,0 +1,23 @@
+name: fb_liq_venus_eth
+author: earner-pc/opus-5.6
+type: liquidation            # 清算（Venus Core。flash ＋ 清算 ＋ redeem ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算や redeem の失敗はどれも取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: 借り手, competition: いる（急落の週の 13 件は 6 者）, capital: フラッシュ}
+earner_evidence: >
+  Comptroller 0x687a01ecf6d3907658f7a7c714749fac32336d1b の清算者 0xfe6e8f41f37e5ae914e830637260d4f222cb91b4（13 件中 3 件）と 0x3bf88fcc6ef008df2b2d2bafee3a529652bf5e68（5 件）。
+  0xdbcd1eae6a2e0800c6d078b60e6df2bc8f17f9032b283ddc2e637e8e7190dae3（22,879 USDT を返済、送り主の ETH +0.39554）、
+  0x01e481fa88a35f28ef2ef10313648df916d285b0cc2bf06fee551b3e8e3f3f14（11,966 USDT を返済、+0.05099 ETH）。
+not_duplicate: >
+  Ethereum の Venus を見る単位は無い（fb_liq_venus_arb は Arbitrum、fb_liq_venus_zksync は zkSync、fb_liq_venus_bsc は BSC で停止中）。
+expectation:
+  expected: "ふだんは機会 0。値下がりの日に 1 件 0〜600 ドルが数件（急落の週は 13 件・6 者）。静かな日の 0 件を理由に止めない。"
+  good_signs: ["borrowers が増えていく", "清算が出た日に sim_positive_step が 1 以上、race_cum.won_race が 1 以上"]
+  bad_signs: ["rpc_range・rpc_denied が毎回", "清算が出たのに race_cum が lost_race と unknown だけ", "no_route・sim_revert_swap が続く"]
+  compare: ["positive_verified", "race_cum の won_race ÷（won_race＋lost_race）"]
