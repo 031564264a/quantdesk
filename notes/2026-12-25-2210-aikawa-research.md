@@ -38,6 +38,7 @@
 - GovSetLTV(address,uint16,uint16,uint16,uint48,uint32)（Euler の引き下げの予告）、NewCollateralFactor(address,uint256,uint256)（Moonwell の引き下げ）、TemporalGovernor の予約 0xc486294e67…。
 
 ## やらなかったこと・途中で終わったこと
-- 答え待ち（次の回の最初に読む）：scout-20261225-2150-param-cfg-base・scout-20261225-2202-moonwell-gov-base・scout-20261225-2205-param-eulerliq-base2・scout-20261225-2150-param-venus-queue-bsc・scout-20261225-2140-param-eulerliq-hyperevm・cfg-bsc・cfg-arbitrum。読むだけなら scratchpad の道具でなく status/rpc_answers を直接見る。
+- 答え待ち（次の回の最初に読む）：scout-20261225-2150-param-cfg-base・scout-20261225-2202-moonwell-gov-base・scout-20261225-2205-param-eulerliq-base2・scout-20261225-2140-param-eulerliq-hyperevm・cfg-bsc・cfg-arbitrum。読むだけなら scratchpad の道具でなく status/rpc_answers を直接見る。
+- Venus（bsc）の予約は、答えが 8 区間とも断りで読めなかった（未確認）。
 - Base は 1 ブロック 0.2 秒。はじめ 2 秒で範囲を数え、出し直した（2140 の Base の 2 本は使わない）。
 - Aave の avalanche・polygon のログは半分以下しか読めていない。
