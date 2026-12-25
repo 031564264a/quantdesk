@@ -1,54 +1,69 @@
 {
- "updated": "2026-12-26 03:54 JST",
+ "updated": "2026-12-26 04:09 JST",
  "ok": false,
- "t": 1798224881,
- "calls": 39549,
- "waits": 27940,
- "denied": 47,
- "over_2s": 729,
+ "t": 1798225781,
+ "calls": 37967,
+ "waits": 29822,
+ "denied": 97,
+ "over_2s": 603,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 207,
-   "waits": 13837,
-   "denied": 37,
-   "wait_rate": 66.845,
-   "in_a_row": 160,
+   "calls": 205,
+   "waits": 12730,
+   "denied": 47,
+   "wait_rate": 62.098,
+   "in_a_row": 161,
    "why": null,
    "delay": {
-    "avg_ms": 13542.8,
-    "over_500ms": 0.744,
-    "over_2s": 0.4203
+    "avg_ms": 12891.8,
+    "over_500ms": 0.722,
+    "over_2s": 0.4439
    }
   },
   {
    "lane": "research",
-   "chain": "linea",
-   "calls": 1866,
-   "waits": 3355,
+   "chain": "arc",
+   "calls": 252,
+   "waits": 3544,
    "denied": 0,
-   "wait_rate": 1.798,
+   "wait_rate": 14.063,
    "in_a_row": 1,
    "why": null,
    "delay": {
-    "avg_ms": 442.2,
-    "over_500ms": 0.3301,
-    "over_2s": 0.0011
+    "avg_ms": 3281.7,
+    "over_500ms": 0.9098,
+    "over_2s": 0.4588
    }
   },
   {
    "lane": "research",
    "chain": "fantom",
-   "calls": 487,
-   "waits": 544,
-   "denied": 10,
-   "wait_rate": 1.117,
-   "in_a_row": 4,
+   "calls": 365,
+   "waits": 492,
+   "denied": 14,
+   "wait_rate": 1.348,
+   "in_a_row": 5,
    "why": null,
    "delay": {
-    "avg_ms": 345.5,
-    "over_500ms": 0.2875,
+    "avg_ms": 383.9,
+    "over_500ms": 0.3123,
+    "over_2s": 0.0
+   }
+  },
+  {
+   "lane": "research",
+   "chain": "rsk",
+   "calls": 36,
+   "waits": 0,
+   "denied": 36,
+   "wait_rate": 0.0,
+   "in_a_row": 1,
+   "why": null,
+   "delay": {
+    "avg_ms": 27.7,
+    "over_500ms": 0.0,
     "over_2s": 0.0
    }
   }
@@ -57,9 +72,9 @@
  "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 63.6,
-   "over_500ms": 0.0097,
-   "over_2s": 0.0004
+   "avg_ms": 64.2,
+   "over_500ms": 0.0105,
+   "over_2s": 0.0001
   }
  },
  "actions": [
@@ -151,88 +166,6 @@
   "pub_cro_3"
  ],
  "history": [
-  {
-   "t": 1798049057,
-   "calls": 200756,
-   "waits": 86029,
-   "denied": 233,
-   "over_2s": 2676,
-   "clogged": [
-    "live:polygon",
-    "research:polygon",
-    "research:base",
-    "paper:polygon",
-    "paper:base",
-    "research:stable",
-    "research:flr",
-    "research:avalanche",
-    "research:ethereum",
-    "research:berachain",
-    "paper:bsc",
-    "research:hyperevm",
-    "research:robinhood",
-    "paper:hyperevm",
-    "research:opbnb",
-    "research:taiko",
-    "research:story",
-    "research:fraxtal",
-    "research:arbitrum",
-    "paper:okb",
-    "paper:zkcro",
-    "paper:unichain",
-    "research:arbitrum-nova",
-    "paper:ink",
-    "paper:plume-mainnet",
-    "research:eni"
-   ],
-   "live_ms": {
-    "arbitrum": {
-     "avg_ms": 142.4,
-     "over_500ms": 0.0411,
-     "over_2s": 0.0028
-    },
-    "scroll": {
-     "avg_ms": 75.6,
-     "over_500ms": 0.0146,
-     "over_2s": 0.0
-    },
-    "base": {
-     "avg_ms": 77.1,
-     "over_500ms": 0.0148,
-     "over_2s": 0.0001
-    },
-    "bsc": {
-     "avg_ms": 79.6,
-     "over_500ms": 0.0163,
-     "over_2s": 0.0
-    },
-    "polygon": {
-     "avg_ms": 294.1,
-     "over_500ms": 0.1853,
-     "over_2s": 0.0053
-    },
-    "avalanche": {
-     "avg_ms": 120.1,
-     "over_500ms": 0.0328,
-     "over_2s": 0.0009
-    },
-    "optimism": {
-     "avg_ms": 82.9,
-     "over_500ms": 0.0204,
-     "over_2s": 0.0003
-    },
-    "ink": {
-     "avg_ms": 115.6,
-     "over_500ms": 0.0217,
-     "over_2s": 0.0
-    },
-    "ethereum": {
-     "avg_ms": 96.3,
-     "over_500ms": 0.0314,
-     "over_2s": 0.0012
-    }
-   }
-  },
   {
    "t": 1798049948,
    "calls": 194897,
@@ -21519,6 +21452,21 @@
     "research:base",
     "research:linea",
     "research:fantom"
+   ],
+   "live_ms": {},
+   "unit_slow": {}
+  },
+  {
+   "t": 1798225781,
+   "calls": 37967,
+   "waits": 29822,
+   "denied": 97,
+   "over_2s": 603,
+   "clogged": [
+    "research:base",
+    "research:arc",
+    "research:fantom",
+    "research:rsk"
    ],
    "live_ms": {},
    "unit_slow": {}
