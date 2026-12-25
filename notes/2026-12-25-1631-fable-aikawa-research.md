@@ -35,3 +35,8 @@
 - 1 ETH 1,480 ドルは前の回の値の流用。
 - tools/scout_batch_nonce_trail.py は 0xbe866376（5 時間で 72 取引）で 0 行を返した（原因は未確認。WETH の Transfer のログで代えた）。
 - 全部のテスト（回の始めに流した。変更前の main）：**1 failed**・5594 passed・2 skipped（exit 1、約 16 分）。落ちたのは tests/test_fb_keeper_ripcord.py::test_closed_without_take（earner-pc が名札を置いている単位。この回は notes しか変えていないので触っていない）。
+
+## 追記（16:36）：まとめの後に見たもの
+- BTCD の窓口のもう一方の呼び手（0x9b6f014b… 経由の 89 件）は、BTCD の側の運用の契約が Morpho Blue から担保を引き出して現金にする操作だった（自分の資金＝まねない）。
+- そこから **Morpho Blue（Ethereum）の 2 市場**が出た（番号も担保もノート・bots に無かった）：0xc89db30f2cf64a953e99eff269246cb5454e7b023ca21db2edfa69abac08c988（WBTC を借りる。借金 17.75 WBTC）と 0x40214ed9806ea22527049b7d2f0398d140a0793f72b9b4ac674e5527a1044963（USDC を借りる。借金 65,272.75 USDC）。担保は Wrapped sBTCD、LLTV 77%、借り手は各 1 者、HF 1.544・1.536。20 日ぶん 13 点で HF は 1.532〜1.546（係が戻している）＝**保留（作らない）**。notes/ledger/ethereum-0xc89db30f.md。
+- 作り手へ：Morpho の清算の単位が市場を番号で持つ形なら、この 2 つは「割れるのは係が止まった時だけ・借金は大きい」市場。足す前に、名簿に無い番地が包みを受け取れるかを確かめる（未確認）。
