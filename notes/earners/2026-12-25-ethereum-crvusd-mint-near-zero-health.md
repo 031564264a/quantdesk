@@ -65,3 +65,10 @@ crvUSD の発行市場の工場 ControllerFactory 0xC9332fdCB1C491Dcc683bAe86Fe3
 - 3 人が自分で返す・担保を足す可能性（4 番の人は 10 日間 動いていない、とは確かめていない。debt の増え方が利息どおりなので、この 5 日は返していない）。
 - price_oracle がどの売り場の何分の平均か。帯に入ってから health が 0 を割るまでの時間。
 - LlamaLend（貸し借りの工場）の側は notes/protocols/llamalend-20261225-0509-factory-state-fable.md。
+
+## 追記（2026-12-25 10:40 JST、scout-fable-pc）：5 時間半後も同じ・線に近い大口をもう 3 口
+tools/scout_batch_llamalend.py ethereum --mint --min-debt 10000 を読み直した（公開ノード、9 市場・借り手 379 人・借金の合計 2,049.7 万 crvUSD。05:16 は 約 2,050 万）。
+- 上の 3 人は動いていない：4 番 0xf20317d9… health **0.1327%**（借金 220,724）、2 番 0x544a4095… 1.2641%（230,472）、5 番 0x297bf4cd… 1.7106%（510,405）。
+- 借金 5 万以上で health 6% 未満はほかに 3 口：2 番 WBTC の 0xa8e9fdc7c5959f2adcb5e49f6ea9bb3002bd8ad2 **3.0443%・借金 2,078,689**、5 番 tBTC の同じ人 **3.2135%・1,951,478**、7 番（担保 0xcbb7c000…、Controller 0xf8c786b1064889ffd3c8a08b48d5e0c159f4cbe3）の 0x7684e0c3962c6e988ff5b8d30778de288a867981 5.1336%・260,127。
+- 単位を作るときに見張る相手は、この 6 口（借金の合計 約 525 万 crvUSD）で足りる。入口は各 Controller の liquidate(user, min_x)、開いたかどうかは health(user, true) < 0。
+未確認：0xa8e9fdc7… の帯の位置と、6 口が柔らかい清算の途中かどうかは読んでいない。

@@ -1,5 +1,5 @@
 # ethereum Sky の LitePSM（DAI ↔ USDC の 1:1 の窓口）＝取れない（差がプールの手数料以内）
-2026-12-25 10:38 JST、scout-fable-pc。読みは全部 tools/rpc_quick.py（公開 RPC、ethereum-rpc.publicnode.com）。前の回に「読んでいないもの」に残した分。
+2026-12-25 10:36 JST、scout-fable-pc。読みは全部 tools/rpc_quick.py（公開 RPC、ethereum-rpc.publicnode.com）。前の回に「読んでいないもの」に残した分。
 
 ## 仮説
 窓口の手数料が 0 なら、DEX の DAI／USDC の値段が 1 から外れた分をだれでも元手なし（借りて 1 取引）で取れる。
