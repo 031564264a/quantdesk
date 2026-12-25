@@ -105,6 +105,7 @@ BACK_CHUNKS = 30          # 古い側：1 回に最大 3 万ブロック（HEAVY
 FWD_START = 5_000
 FWD_MAX_LAG = 200_000     # 新しい側がこれより遅れたら先頭近くへ飛ばす
 MAX_BORROWERS = 12000     # 毎回読むのは割れそうな人（hot）だけ。全員は少しずつ順に読む
+CUT_FROM = 20_914_479      # 12-25：枠があふれる前の、最後の成績表のさかのぼりの位置
 MC_CHUNK = 100
 SWEEP_CHUNKS = 6           # 1 回に順に読む人数 ÷ MC_CHUNK（12,000 人なら約 10 分で 1 周）
 HOT_HF = 1.10              # これより低い人を毎回読む
@@ -713,11 +714,33 @@ def apply_seed(state, known):
     state["seed_n"] = n
 
 
+def keep_rank(acct, b, blk):
+    """枠（MAX_BORROWERS）があふれた時に残す順：借金のある人（HOT_MIN_USD 以上、大きい順）→ まだ読んでいない人（新しい順）→ 小口 → 借金 0 と読めた人。
+    12-25 判定役：前はログの新しい順だけで、昔に借りて借金が残っている人から捨てていた。"""
+    v = acct.get(b)
+    if v and v[0] >= HOT_MIN_USD:
+        return 0, -v[0]
+    if b not in acct:
+        return 1, -blk
+    return (2, -v[0]) if v else (3, -blk)
+
+
+def undo_cut(state):
+    """1 回だけ：枠があふれて捨てた人を拾い直すため、さかのぼりを、あふれる前に読み終わっていた所へ戻す（前もって入れた借り手も入れ直す）。"""
+    if state.get("cut_undone"):
+        return
+    state["cut_undone"] = 1
+    if "back" in state and state["back"] < CUT_FROM:
+        state["back"] = CUT_FROM
+        state.pop("seed_n", None)
+
+
 def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     known = state.setdefault("borrowers", {})
     for u in SEED_USERS:
         known.setdefault(u.lower(), 0)
+    undo_cut(state)
     tip = max(0, head - LOG_LAG)
     if "fwd" not in state:
         state["fwd"] = max(0, tip - FWD_START)
@@ -766,7 +789,8 @@ def scan(state, head, res):
             known.setdefault(k, v)
         state["back"] = frm
     if len(known) > MAX_BORROWERS:
-        state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
+        acct = state.get("acct", {})
+        state["borrowers"] = dict(sorted(known.items(), key=lambda kv: keep_rank(acct, *kv))[:MAX_BORROWERS])
     return fresh
 
 
