@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-26 07:39:14 JST",
+ "answered_at": "2026-12-26 07:54:14 JST",
  "lane": "research",
  "calls": [
   {
@@ -170,12 +170,11 @@
      "toBlock": "0x45fc810"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 28,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x45f2401",
-   "max_calls": 30
+   "partial_to_block": "0x45f33a0",
+   "note": "範囲が広すぎるので 30 回（112000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -252,12 +251,11 @@
      "toBlock": "0x4545660"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 17,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x4530a59",
-   "max_calls": 30
+   "partial_to_block": "0x4536fe8",
+   "note": "範囲が広すぎるので 30 回（91000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -268,12 +266,9 @@
      "toBlock": "0x4520c70"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x44fd609",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -444,10 +439,7 @@
      "toBlock": "0x438df20"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 12,
    "chunk_blocks": 2000,
@@ -495,10 +487,7 @@
      "toBlock": "0x4320150"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 16,
    "chunk_blocks": 2000,
@@ -632,7 +621,7 @@
      "toBlock": "0x41d67e0"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 12,
    "chunk_blocks": 2000,
@@ -680,12 +669,9 @@
      "toBlock": "0x4168a10"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4144021",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -696,12 +682,9 @@
      "toBlock": "0x4144020"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x411f631",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -712,12 +695,9 @@
      "toBlock": "0x411f630"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x40fac41",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -728,12 +708,9 @@
      "toBlock": "0x40fac40"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x40d6251",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -746,9 +723,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x40b1861",
+   "failed_from_block": "0x40b8d91",
    "max_calls": 300
   },
   {
@@ -762,9 +739,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x408ce71",
+   "failed_from_block": "0x4091c91",
    "max_calls": 300
   },
   {
@@ -778,12 +755,11 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4068481",
+   "failed_from_block": "0x406ab91",
    "max_calls": 300
   }
  ],
- "incomplete": 20,
- "busy": 3
+ "incomplete": 16
 }
