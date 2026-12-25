@@ -1025,3 +1025,21 @@ def test_soon_broken_borrower_is_prepared_and_waits_for_the_time(monkeypatch):
     assert a and len(seen) == 2 * a                                            # 取り消しでも続けて試す
     u.find_soon({**st, "borrowers": {}}, {}, [], 2040)
     assert WHO not in st["ready"]                                              # はずれた見込みは捨てる
+
+
+def test_all_routes_are_tried_for_the_largest_borrower(monkeypatch):
+    """深い順の上の道が売れないプールでも、通る道が後ろにあれば見つける（12-05 の cbXRP は 7 本目だけが通った）。"""
+    st, seen = _ready_state(), []
+    key = next(iter(st["routes"]))
+    st["routes"][key]["r"] = [[["0x" + f"{i:040x}", 0, u.USDC]] for i in range(0x61, 0x69)]
+
+    def send(m, p, timeout=6):
+        if p[0]["to"] == u.MULTICALL3:
+            return "0x" + u.encode(["(bool,bytes)[]"], [[(True, _w(10 ** 24))]]).hex()
+        seen.append(1)
+        if f"{0x67:040x}" not in p[0]["data"]:
+            raise u.RpcError({"message": "execution reverted"})
+        return "0x" + _w(22_610_000).hex()
+    monkeypatch.setattr(u, "rpc_now", send)
+    log, best = u.big_find(st, 1000)
+    assert best and best[2][4][0][0].endswith("67") and len(seen) <= u.BIG_TRY

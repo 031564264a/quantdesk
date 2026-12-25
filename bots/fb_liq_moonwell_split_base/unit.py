@@ -234,7 +234,8 @@ PENDING_MAX_SEC = 240     # 置いた依頼の候補を確かめ直すまでの�
 # きっかけ：12-26 01:16 のブロック 75126223（0x00b5e99f…）。約 130 ドルの現金が出た次のブロックで取られた。こちらは 1 人 約 3 秒の試算を 8 人に順に行い、全部
 # 「もう現金が無い」だった（notes/2026-12-26-0200-moonwell-big-first.md）
 BIG_CASH_USD = 5.0
-BIG_TRY = 6               # 先回しの道で同時に試す数（借り手 × 道 × 額）
+BIG_TRY = 12              # 同時に試す数（借り手 × 道 × 額）。12-26：6 → 12。いちばん大きい借り手は道を全部（8 本まで）試す。
+# 前は深い順の上 2 本だけで、残高はあるのに今の値段では売れないプールに当たり、cbXRP・wstETH の件を落としていた（12-05 の 0x4f571999 は 7 本目だけが通る）
 BIG_GAS = 1_100_000       # 証拠の取引の実績 1,083,272。送る係が自分で見積もり直す
 BIG_KEEP = 0.9            # 大口の minProfit ＝ 試算の利益のこの割合。送る係はこの割合より少なくしかガス代を払わない（通れば必ず黒字）
 READY_MAX = 60            # 用意しておく借り手の数
@@ -746,7 +747,7 @@ def big_find(state, t0):
                 continue
             routes = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
             repay = ready_repay(state, e, m, cash)
-            for route, amt in [(x, repay) for x in routes[:2]] + ([(routes[0], repay * 98 // 100), (routes[0], repay // 2)] if routes and n == 0 else []):
+            for route, amt in [(x, repay) for x in (routes if n == 0 else routes[:2])] + ([(routes[0], repay * 98 // 100), (routes[0], repay // 2)] if routes and n == 0 else []):
                 tries.append((v, m, b, amt, [tuple(h) for h in route]))
     if not tries:
         return None

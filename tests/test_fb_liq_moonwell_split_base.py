@@ -790,9 +790,13 @@ def test_ready_keeps_only_sellable_debt_and_split_collateral():
     assert len(st["ready"]) == u.READY_MAX
 
 
-def test_big_bid_is_only_for_large_profit_and_always_leaves_a_margin():
+def test_big_bid_is_only_for_large_profit_and_always_leaves_a_margin(monkeypatch):
     from live import ai_live as a
-    assert a.BIG_BID == {"fb_liq_moonwell_split_base": 0.8}      # 12-26 オーナーが許可した 1 単位だけ
+    assert a.BIG_BID == {"fb_liq_moonwell_split_base": 0.1}      # 12-26 オーナーが許可した 1 単位だけ。割合は 30 日の実測で決めた
+    fee, _ = a.big_bid("fb_liq_moonwell_split_base", "base", {"big_bid_max_gwei": {"base": 5}}, "0x" + u.las_data(u.SPLITTERS[MCBBTC], 0, MUSDC, MCBBTC, BORROWER, 10 ** 8, ROUTE, 9).hex(),
+                       "0x" + w(10).hex(), 8.12, 5.0, 1_300_000, 12 * 10 ** 6, 10 ** 6, 1574.0, 10 ** 18)
+    assert 0.38 * 10 ** 9 < fee < 0.41 * 10 ** 9                 # 8.12 ドルの 1 割
+    monkeypatch.setitem(a.BIG_BID, "fb_liq_moonwell_split_base", 0.8)                # ここから下は、割合を上げても上限と守りが効くこと
     lim = {"big_bid_max_gwei": {"base": 5}}
     unit, gas, g = "fb_liq_moonwell_split_base", 1_300_000, 10 ** 9
     profit = 8_120_780

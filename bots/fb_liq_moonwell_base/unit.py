@@ -304,7 +304,8 @@ L1_FEE_USD = 0.001        # L1 に載せる分。12-22：Base の自分の受領
 # 市場にある分はここで見る（値下がりの日の大口の多くは WETH・cbBTC の担保。split の単位と重なっても、2 本目は送る前の試算で取り消しになり送られない）
 LIVE_CASH = ("0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913")   # 利益が残る借入の資産（送る係の CASH）
 BIG_CASH_USD = 5.0
-BIG_TRY = 6               # 同時に試す数（借り手 × 道 × 額）
+BIG_TRY = 12              # 同時に試す数（借り手 × 道 × 額）。12-26：6 → 12。いちばん大きい借り手は道を全部（8 本まで）試す。
+# 前は深い順の上 2 本だけで、残高はあるのに今の値段では売れないプールに当たり、cbXRP・wstETH の件を落としていた（12-05 の 0x4f571999 は 7 本目だけが通る）
 BIG_KEEP = 0.9            # minProfit ＝ 試算の利益のこの割合
 READY_MAX = 120           # 用意しておく借り手の数
 READY_TTL = 12 * 3600
@@ -900,7 +901,7 @@ def big_find(state, t0):
                 continue
             routes = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
             repay = ready_repay(state, e, m, cash)
-            for route, amt in [(x, repay) for x in routes[:2]] + ([(routes[0], repay * 98 // 100), (routes[0], repay // 2)] if routes and n == 0 else []):
+            for route, amt in [(x, repay) for x in (routes if n == 0 else routes[:2])] + ([(routes[0], repay * 98 // 100), (routes[0], repay // 2)] if routes and n == 0 else []):
                 tries.append((v, m, b, amt, [tuple(h) for h in route]))
     if not tries:
         return None
