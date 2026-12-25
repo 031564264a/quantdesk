@@ -33,3 +33,9 @@ fb_liq_morpho_katana の成績表（10:19）に no_route が 206 回。担保が
 - Exactly（Base・Optimism）の清算：12-23 に「1 件 0.01〜0.5 ドル」で閉じている。
 - Impermax を割れる時刻に送る：オーナーの判断待ち。10:17 の 1 件も最初のブロックで取られた（0 勝 2 敗）と確かめて提案に 1 行足した。
 - 清算以外で証拠のある新しい候補は無かったので、清算（この単位）を作った。
+
+## 追記（10:49）：送る直前の確認の答えと、換金できるお金の表
+- 依頼の答え（10:37、サーバーの中継）：Manta は eth_simulateV1・debug_traceCall・eth_createAccessList・state override つきの eth_call が全部通った。Katana は debug_traceCall だけ不可で、ほかは通った。
+- live/ai_live.py の CASH：**前 33 チェーン → 後 34 チェーン（manta を足した。WETH・USDC・USDT。symbol・decimals・name を公開 RPC で読んだ）**。WRAPPED_NATIVE に manta の WETH（ETH の値段で数える）。
+  これで fb_liq_aavefork_manta_2f9b（未審査・live/ あり）が、審査の後に送れる形になる。送る係に関係するテスト 183 ファイル・3,399 件が通った。
+- Katana は足していない：通貨が vbUSDC・vbUSDT・vbETH で、決まりの一覧に当たるかをオーナーに聞く（notes/proposals/2026-12-25-katana-cash.md）。
