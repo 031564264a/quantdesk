@@ -37,7 +37,7 @@
 - jEUR・jCHF・jCAD・jSGD は売り場があるが、払い戻しの残りがほぼ 0。
 - ほかのチェーン（23:43〜23:44。トークンの Minter の権限からたどった。名簿の番地はチェーンごとに違う）：
   - BSC の jBRL：口 0xe286700e527ad2e0ea33d9b6cf896867a3083f77（USDC 0x8ac76a51…）、1 枚 0.17608、残り 41,689 枚（約 7,300 ドル）。Thena の池 0x58b301e61705357cc78f815e604f9f9e486bc409（jBRL 1,435・BUSD 11.6）の値段は 0.1787 で、往復 −1.8%＝差なし。池が小さい（50 BUSD で値段が 5% 動く）。
-  - Gnosis の jCHF：口 0x7b2d538247a65fa2278ac768bc96bc3bc7f8a36b（WXDAI）、1 枚 1.1568、残り 2,225 枚。売り場は読めず**未確認**。
+  - Gnosis の jCHF：口 0x7b2d538247a65fa2278ac768bc96bc3bc7f8a36b（WXDAI）、1 枚 1.1568、残り 2,225 枚。HoneySwap・Sushi・Swapr（v2・v3）・Uniswap v3・Curve の工場に、WXDAI・USDC・WETH・GNO・EURe・USDT との組は 1 つも無かった＝売り場なし（ほかの交換所は未確認）。
   - BSC の jEUR：口 0x894ba4f1f080be9370e035afde4a440e2591c500、残り 2.7 枚＝終わり。
   - ほかのチェーンは未確認。
 - 相手の 18 件は、別の売り場（0x1f6082db7c8f4b199e17090cd5c8831a1dad1997 と 0x54046075deafe9bb2450979563efe9cf755724db）で JPYC を買っていた。どちらも Uniswap v3 の池で、間の通貨は 0xdc3326e71d45186f113a2f448984ca0e8d201995（USDC.e → これ → JPYC）。深さと手数料は未確認で、単位には入れていない。
