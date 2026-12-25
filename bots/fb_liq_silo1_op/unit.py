@@ -474,7 +474,8 @@ def evaluate(state, res, info, silo, user, head, now, eth):
             park(state, res, row, silo + user, f"塵：担保 {cap:.4f} ドル", now)
             return fail(res, "dust_skipped")
     p, why = plan(state, now, coll, debt)
-    row.update({"coll": {t[:8]: v for t, v in coll.items()}, "debt": {t[:8]: v for t, v in debt.items()}})
+    short = lambda t: t[:6] + "…" + t[-4:]  # noqa: E731  頭 8 字だと OP（0x4200…0042）と WETH（0x4200…0006）が同じ鍵になり、片方が消えていた（12-25）
+    row.update({"coll": {short(t): v for t, v in coll.items()}, "debt": {short(t): v for t, v in debt.items()}})
     if not p:
         row["result"] = why
         deep = underwater(state, now, coll, debt, eth)

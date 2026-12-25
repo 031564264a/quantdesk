@@ -320,3 +320,14 @@ def test_reverts(market):
     assert why(cb)[0] == why(cb, frm=m["silo"])[0] == sig("BadCallback()")
     assert why(u.sel("uniswapV3SwapCallback(int256,int256,bytes)") + encode(["int256", "int256", "bytes"], [1, 0, b""]))[0] == sig("BadCallback()")
     assert why(u.sel("poke(address)") + encode(["address"], [m["bot"]]), to=m["pools"]["wu"])[0] == sig("BadCallback()")
+
+
+def test_candidate_keys_do_not_collide(monkeypatch):
+    """Optimism は OP（0x4200…0042）と WETH（0x4200…0006）の頭 8 字が同じ。記録の鍵で片方が消えないこと（12-25）。"""
+    op, weth = "0x4200000000000000000000000000000000000042", u.WETH
+    monkeypatch.setattr(u, "position", lambda info, silo, user: ({op: 5 * E18, weth: E18}, {u.USDC: 10 ** 6}))
+    monkeypatch.setattr(u, "plan", lambda state, now, coll, debt: (None, "道が無い"))
+    monkeypatch.setattr(u, "underwater", lambda *a: "")
+    res = {"opportunities": 0, "candidates": [], "fail_kind": {}, "errors": 0}
+    u.evaluate({}, res, {}, "0x" + "11" * 20, "0x" + "22" * 20, 1, 0.0, 1600.0)
+    assert len(res["candidates"][0]["coll"]) == 2 and res["fail_kind"] == {"no_route": 1} and res["opportunities"] == 1
