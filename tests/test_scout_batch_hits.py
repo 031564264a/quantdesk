@@ -83,3 +83,14 @@ def test_unwrapped_weth_is_not_profit():
     spec.loader.exec_module(m)
     assert m.usd_of({"net_usd": 264.2187, "net_low_usd": -0.174}) == -0.174      # ethereum 0x39b64c24…（本当は +0.0000032 ETH）
     assert m.usd_of({"net_usd": 1.5}) == 1.5 and m.usd_of({}) == 0
+
+
+def test_past_only_candidate_is_labelled(tmp_path, monkeypatch, capsys):
+    """12-25：昔の取引（past）だけの組は、額が今の値段で付いている。候補の行に印を付ける。"""
+    import time
+    now = int(time.time())
+    old = [dict(_hit("a", now - 9000 + 4000 * i, i + 1), past=True) for i in range(3)]
+    new = [dict(_hit("b", now - 9000 + 4000 * i, i + 11), past=i < 2) for i in range(3)]
+    out = _run(tmp_path, monkeypatch, capsys, old + new, [])
+    rows = {k: [x for x in out.splitlines() if "0x" + k * 40 in x][0] for k in "ab"}
+    assert "深掘り候補（昔の取引" in rows["a"] and "昔の取引" not in rows["b"] and "深掘り候補" in rows["b"]

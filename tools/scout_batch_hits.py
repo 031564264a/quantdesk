@@ -241,6 +241,8 @@ def main():
             v = "公開の入口"
         elif len(ok) >= 3 and span_h >= 2 and pnl > 1.0 and neg <= 0.2 * len(ok):
             v = "深掘り候補"
+            if all(h.get("past") for h in hs):      # 12-25 scout-pc：t は読んだ時刻、額は今の値段。昔の片道の両替が毎回プラスに見える（Nova 0x819fec21・Abstract 0x696a072d）
+                v += "（昔の取引・額は今の値段）"
         else:
             v = "小さい"
         if nout:
