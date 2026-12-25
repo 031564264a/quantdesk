@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-25 21:25:00 JST",
+ "answered_at": "2026-12-25 21:41:04 JST",
  "lane": "research",
  "calls": [
   {
@@ -258,11 +258,11 @@
      "toBlock": "0x5cc15c8"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 14,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5ca25b1",
+   "failed_from_block": "0x5ca73d1",
    "max_calls": 30
   },
   {
@@ -502,11 +502,14 @@
      "toBlock": "0x5ae5498"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 10,
+   "chunks": 13,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5ac7039",
+   "failed_from_block": "0x5ac8f79",
    "max_calls": 30
   },
   {
@@ -518,11 +521,14 @@
      "toBlock": "0x5ac0aa8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 7,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5a9f769",
+   "failed_from_block": "0x5aa0709",
    "max_calls": 30
   },
   {
@@ -574,9 +580,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 7,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5a2f671",
+   "failed_from_block": "0x5a32551",
    "max_calls": 30
   },
   {
@@ -609,9 +615,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 5,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x59e4f09",
+   "failed_from_block": "0x59e8d89",
    "max_calls": 30
   },
   {
@@ -691,6 +697,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 3,
- "busy": 2
+ "incomplete": 3
 }
