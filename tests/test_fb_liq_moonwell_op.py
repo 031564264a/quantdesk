@@ -153,14 +153,21 @@ def _back_state(back=10_000_000):
 
 def test_back_scan_narrows_and_continues_in_same_run(monkeypatch):
     """12-25：幅で断られたら半分にして同じ回の中で続ける（前は断られた回は 0 ブロックで終わり、同じ幅でやり直していた）。"""
-    seen = _back_world(monkeypatch, 5000, "request is too complex/large, try lesser input")
+    seen = _back_world(monkeypatch, 10_000, "request is too complex/large, try lesser input")
     st, res = _back_state(), {"fail_kind": {}, "errors": 0}
     u.scan(st, st["fwd"] - 1, res)          # 新しい側は読む所が無い（fwd > head）
-    assert seen[:3] == [20_000, 10_000, 5000]
-    assert st["back_chunk"] == 5000
-    assert seen.count(5000) == u.BACK_CHUNKS_MAX and len(seen) == 2 + u.BACK_CHUNKS_MAX <= u.BACK_TRIES
-    assert st["back"] == 10_000_000 - 5000 * u.BACK_CHUNKS_MAX      # 前の形なら 0 ブロック
-    assert res["fail_kind"] == {"rpc_range": 2} and res["errors"] == 2
+    assert seen[:2] == [20_000, 10_000] and st["back_chunk"] == 10_000
+    assert seen.count(10_000) == u.BACK_CHUNKS and len(seen) == 1 + u.BACK_CHUNKS
+    assert st["back"] == 10_000_000 - 10_000 * u.BACK_CHUNKS      # 前の形なら 0 ブロック
+    assert res["fail_kind"] == {"rpc_range": 1} and res["errors"] == 1
+    # 半分にするのは 1 回に 1 度だけ：幅 5,000 までしか通らない相手には、回ごとに 1 段ずつ狭める
+    seen = _back_world(monkeypatch, 5000, "getLogs scan work too large: addresses x blocks", t=3000.0)
+    st, res = _back_state(), {"fail_kind": {}, "errors": 0}
+    u.scan(st, st["fwd"] - 1, res)
+    assert seen == [20_000, 10_000] and st["back_chunk"] == 10_000 and st["back"] == 10_000_000
+    st["back_t"] = 0
+    u.scan(st, st["fwd"] - 1, res)
+    assert st["back_chunk"] == 5000 and st["back"] == 10_000_000 - 5000 * u.BACK_CHUNKS
 
 
 def test_back_scan_stops_on_other_errors_and_at_min_width(monkeypatch):
@@ -171,8 +178,11 @@ def test_back_scan_stops_on_other_errors_and_at_min_width(monkeypatch):
     seen = _back_world(monkeypatch, 0, "request is too complex/large, try lesser input", t=2000.0)
     st, res = _back_state(), {"fail_kind": {}, "errors": 0}
     u.scan(st, st["fwd"] - 1, res)
-    assert seen == [20_000, 10_000, 5000, 2500, 2000] and st["back_chunk"] == u.BACK_CHUNK_MIN      # いちばん狭い幅でも断られたら終わり（回り続けない）
-    assert st["back"] == 10_000_000
+    assert seen == [20_000, 10_000] and st["back_chunk"] == 10_000 and st["back"] == 10_000_000      # 狭めても断られたら、その回は終わり
+    st["back_chunk"], st["back_t"] = u.BACK_CHUNK_MIN, 0
+    seen.clear()
+    u.scan(st, st["fwd"] - 1, res)
+    assert seen == [u.BACK_CHUNK_MIN] and st["back_chunk"] == u.BACK_CHUNK_MIN       # いちばん狭い幅でも断られたら終わり（回り続けない）
 
 
 def test_back_scan_respects_time_budget_and_interval(monkeypatch):

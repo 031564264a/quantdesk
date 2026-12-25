@@ -58,7 +58,7 @@ MARKETS_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
 LOG_CHUNK = 2000
 FWD_CHUNKS = 5            # 新しい側：1 回に最大 1 万ブロック
-BACK_CHUNKS = 4           # 古い側：1 回に BACK_CHUNK ×4 ブロックずつさかのぼる
+BACK_CHUNKS = 10          # 古い側：1 回に読む区間の数の上限（12-25：4 → 10。時間の上限 BACK_BUDGET_SEC と合わせて使う）
 BACK_CHUNK, BACK_CHUNK_MIN = 20_000, 2000    # 古い側の幅。広すぎると断られたら半分にする
 # さかのぼる上限。12-24 paper-judge：130 万（約 30 日）→ 4,200 万（約 2 年半）。それより前から借りている人を知らず、
 # 割れてから 300 秒より長く残っていた清算（0xd7036d0f…、ブロック 161,257,342、相手の手残り 約 150 ドル）を逃した。読み終わりまで 約 4.4 時間の計算
@@ -478,8 +478,6 @@ def parse_logs(logs):
 # 12-20 オーナー指示「全ての bot が同じブロックに届くように」：本番の単位は新しいブロックごとに動く（runner の fast）。
 # さかのぼり（古い借り手を増やす）は急がないので BACK_EVERY_SEC に 1 回だけにし、毎ブロックの回を短くする（前は毎回 4 秒前後）
 BACK_EVERY_SEC = 30
-BACK_TRIES = 14           # 12-25：1 回のさかのぼりで試す区間の数（幅で断られた分も数える）
-BACK_CHUNKS_MAX = 10      # そのうち読めた区間がこの数になったら終わり
 BACK_BUDGET_SEC = 8       # さかのぼりに使う時間の上限（30 秒に 1 回だけなので、毎ブロックの回は長くならない）
 DEBT_EVERY_SEC = 30       # 見えている借金を数える間隔（まとめ読み 1 回ずつ）
 
@@ -517,10 +515,11 @@ def scan(state, head, res):
         state["fwd"] = to + 1
     # 12-25：前は 1 回に 4 区間・失敗したらその回は終わり。サーバーでは「重すぎる」の断りで 1 回 平均 6,240 ブロックしか進まず
     # （14:49〜16:38 の 109 分で 136 万ブロック。計算の 8 万の 約 13 分の 1）、残り 1,549 万ブロックに 約 20 時間かかる所だった。
-    # 幅のせいで断られた時は、幅を半分にして同じ回の中で続ける。回数は BACK_TRIES、時間は BACK_BUDGET_SEC まで（幅以外の失敗はその回は終わり）。
-    t_back, got = time.time(), 0
-    for _ in range(BACK_TRIES if back_due(state) else 0):
-        if got >= BACK_CHUNKS_MAX or time.time() - t_back > BACK_BUDGET_SEC:
+    # 幅のせいで断られた時は、幅を半分にして同じ回の中で続ける（半分にするのは 1 回に 1 度だけ。狭めた幅でも断られたらその回は終わり）。
+    # 読むのは BACK_CHUNKS 区間・BACK_BUDGET_SEC 秒まで。幅以外の失敗はその回は終わり。
+    t_back, got, narrowed = time.time(), 0, False
+    for _ in range(BACK_CHUNKS + 1 if back_due(state) else 0):
+        if got >= BACK_CHUNKS or time.time() - t_back > BACK_BUDGET_SEC:
             break
         to = state["back"] - 1
         width = state.get("back_chunk", BACK_CHUNK)
@@ -532,9 +531,11 @@ def scan(state, head, res):
         except Exception as e:  # noqa: BLE001
             kind = rpc_kind(e)
             fail(res, kind, "logs_back:" + str(e)[:120])
-            if kind == "rpc_range" and width > BACK_CHUNK_MIN:
+            if kind == "rpc_range" and not narrowed:
                 state["back_chunk"] = max(BACK_CHUNK_MIN, width // 2)
-                continue
+                narrowed = True
+                if state["back_chunk"] < width:
+                    continue
             break
         for k, v in b.items():
             known.setdefault(k, v)
