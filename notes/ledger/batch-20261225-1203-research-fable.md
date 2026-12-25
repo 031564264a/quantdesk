@@ -43,3 +43,9 @@ Gnosis の 2 本は受領書を読み直した（公開 RPC、gnosis のブロ�
 | 0xb3c20016… → 0xaeddf398…（0xe415b345） | 0xa4e4e3b4562d6c2a23d09fbc3dfcaa3eb922362a563cf3afc091928e52309b69 | 同じ包みから RealToken 1 種 0.056 個 → 2 回替えて USDC | **+0.103763 USDC** | 0.00524 xDAI |
 ＝RealT RMM の清算（単位 fb_liq_rmm_gnosis が 12-23 からある）。1 取引 0.01〜0.10 ドル。**新しい候補ではない。**
 Gnosis の LiquidationCall（印 0xe413a321…、番地なし、直近 241,920 ブロック＝14 日）は 25 区間のうち 15 だけ読め、RMM の Pool 0xfb9b4965… 4 件（清算者 3 者：0xb8404f25・包み 0x10497611・0xbfb7bbf7）・Aave v3 0xb5020155… 1 件。読めなかった 10 区間は **未確認**。
+
+### 追記（12:14）：「だれでも呼べるかは未確認」で止まっていた保留のうち Sigma Money（bsc、f(x) v2 の写し）
+PoolManager 0x0a43ca87954ed1799b7b072f6e9d51d88cca600e（実装 0xa9cab826b5b471bdcae7186cfe988327fe873929、24,078 バイト）：f(x) v2 と同じ入口の番号がある（liquidate 0xc1342574・rebalance 0x2bb6bc15／0x6e49db1c・redeem 0x2b83cccd・harvest 0x0e5c011e・fxBASE()）。paused()＝0。
+無関係の番地（0x…dEaD）から liquidate(dEaD, dEaD, 1, 1) を eth_call → 取り消し 0xaaaf1ba7＝ErrorPoolNotRegistered()（登録された pool の番地を知らないので、呼ぶ人の確かめまで届いていない＝**未確認のまま**）。
+fxBASE()＝0x2b9c1f069ddcd873275b3363986081bda94a3aa3（名前「Sigma Stability Pool」）：totalStableToken 469,200.87・totalYieldToken 2.839・totalSupply 469,104.54＝清算の元手になる安定プールは 約 47 万ドル。
+判定：**保留のまま（小さい）**。次に読むなら、登録された pool の番地（PoolManager のログ）を取り、安定プールの liquidate・rebalance を無関係の番地から流す。
