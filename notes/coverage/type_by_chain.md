@@ -13,7 +13,7 @@
 | Aave V3 | Ethereum | 7,682,042,514 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
 | SparkLend | Ethereum | 1,654,995,401 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
 | Aave V3 | Plasma | 314,395,883 | fb_liq_aave3_plasma |
-| Aave V3 | Base | 280,477,076 | live:liq_flash_l2_aave3_base、fb_liq_aave2_radiant_base |
+| Aave V3 | Base | 280,477,076 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base、fb_liq_aave2_radiant_base |
 | Aave V3 | Arbitrum | 259,467,300 | live:liq_flash_l2_aave3_arb、fb_liq_aavefork_arb、fb_liq_aavefork_arb_ee40 |
 | Aave V3 | Monad | 170,002,844 | fb_liq_aave3_monad、fb_liq_aave3_neverland_monad |
 | HyperLend Pooled | Hyperliquid L1 | 136,287,607 | fb_liq_hyperlend_alg_hyperevm、fb_liq_hyperlend_hyperevm |
@@ -40,7 +40,7 @@
 | Kinza Finance | Binance | 558,111 | live:liq_flash_l2_aave3_bsc、fb_liq_aavefork_bsc_cb06 |
 | Aave V3 | Celo | 457,128 | fb_liq_aave3_celo |
 | Avalon Finance | Pharos | 448,074 | 見た（12-25 作らない） |
-| Extra Finance Xlend | Base | 271,989 | live:liq_flash_l2_aave3_base |
+| Extra Finance Xlend | Base | 271,989 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
 | Solera | Plume Mainnet | 265,958（預かり） | 見た（12-25 Aave 型ではない） |
 | Mystic Finance Lending | Plume Mainnet | 265,958（預かり） | 見た（12-25 Aave 型ではない） |
 | Aave V3 | Scroll | 176,680 | fb_liq_aave3_scroll、live:liq_flash_l2_aave3_scroll |
@@ -56,10 +56,10 @@
 | dTRINITY dLEND | Ethereum | 47,957（預かり） | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
 | Kaskad | Igra | 47,154 | fb_liq_aavefork_kaskad_igra |
 | Avalon Finance | Klaytn | 46,376 | fb_liq_aavefork_avalon_kaia |
-| Seamless V1 | Base | 44,122 | live:liq_flash_l2_aave3_base |
+| Seamless V1 | Base | 44,122 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
 | Extra Finance Xlend | Optimism | 37,780 | live:liq_flash_l2_aave3_op |
 | Amply Finance | Cronos zkEVM | 37,637 | 見た（12-25 単位あり） |
-| Seamless V2 | Base | 35,503 | live:liq_flash_l2_aave3_base |
+| Seamless V2 | Base | 35,503 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
 | ZeroLend Lending | Manta | 35,171（預かり） | 止めた単位だけ：fb_liq_aavefork_manta_2f9b |
 | Avalon Finance | Merlin | 26,868（預かり） | 見た（12-24 中継にも公開ノードの一覧） |
 | Avalon Finance | Bitlayer | 23,851 | 見た（12-24 Pool 0xea5c9） |
@@ -78,11 +78,11 @@
 | U235 | Scroll | 4,598 | fb_liq_aave3_scroll、live:liq_flash_l2_aave3_scroll |
 | Hex Bond Lending | Pulse | 4,228 | fb_liq_aave3_copy_pls |
 | Zona | Robinhood Chain | 3,884 | fb_liq_aavefork_zona_robinhood |
-| YLDR | Base | 2,597 | live:liq_flash_l2_aave3_base |
+| YLDR | Base | 2,597 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
 | ZeroLend Lending | Hemi | 2,436（預かり） | 見た（12-24 Pool 0xdb7e0） |
 | Glyph | Fraxtal | 2,342 | 見た（12-24 Aave v2 型） |
 | ZeroLend Lending | Linea | 1,786（預かり） | fb_liq_aave3_linea |
-| Avalon Finance | Base | 1,785 | live:liq_flash_l2_aave3_base |
+| Avalon Finance | Base | 1,785 | fb_liq_aave3_multi、live:liq_flash_l2_aave3_base |
 | Kinza Finance | Ethereum | 1,393 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
 | YLDR | Ethereum | 1,175 | fb_liq_aave3_main_eth、fb_liq_aave3_spark_eth、live:liq_flash_l2_aave3_eth |
 | Solera | Hemi | 1,054（預かり） | 見た（12-25 作らない） |
