@@ -485,10 +485,10 @@ def usd(amount, price):
     return amount * price / 1e36
 
 
-def live_now(data):
+def live_now(data, tag="latest"):
     """本番の契約と同じ中身を最新の状態で確かめる。→ (利益, None) か (None, エラー)"""
     try:
-        out = rpc_now("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, "latest", dry_override()], 6)
+        out = rpc_now("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, tag, dry_override()], 6)
         return int(out[2:66], 16), None
     except Exception as e:  # noqa: BLE001
         return None, e
@@ -770,7 +770,12 @@ def judge(state, res, early):
 
 # ---------- 見張り ----------
 
-def read_all(st, how):
+# 12-26（0.4 秒へ）：見張りと、見張りが見つけた後の試算は「pending」＝Flashblocks の確定前の状態を読む。同じブロックが中央値で約 0.21 秒早く見える（141 ブロックの実測）。
+# 中継は pending を正しく返す窓口に回し、そこが空いていなければふつうの最新で答える。送る係は、印（pending）の付いた依頼を同じ状態で確かめる
+EYE_TAG = "pending"
+
+
+def read_all(st, how, tag="latest"):
     """1 回の eth_call で、全部の値段・入口の状態・市場の現金・ブロックの時刻を読む。how は rpc か rpc_now"""
     mk = st["markets"]
     ms, es = list(mk), [m for m, x in mk.items() if x.get("entry")]
@@ -778,7 +783,7 @@ def read_all(st, how):
     for m in es:
         calls += [(mk[m]["feed"], S_CACHED), (mk[m]["pf"], S_ROUND), (m, S_CASH)]
     tx = {"to": MULTICALL3, "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls])).hex(), "gas": hex(9_000_000)}
-    rows = decode(["(bool,bytes)[]"], bytes.fromhex(how("eth_call", [tx, "latest"], 5)[2:]))[0]
+    rows = decode(["(bool,bytes)[]"], bytes.fromhex(how("eth_call", [tx, tag], 5)[2:]))[0]
     out = {"t": num(rows[0]), "block": num(rows[1]), "px": {m: num(r) or 0 for m, r in zip(ms, rows[2:])}, "in": {}}
     for i, m in enumerate(es):
         cached, rd, cash = rows[2 + len(ms) + 3 * i:5 + len(ms) + 3 * i]
@@ -876,7 +881,7 @@ def attempt(st, now, cands):
     px = {m: early_px(st, now, m) for m in {x[2] for x in tries}}
 
     def one(x):
-        g, e = live_now(liq_data(0, x[3], x[2], x[1], x[4], x[5]))
+        g, e = live_now(liq_data(0, x[3], x[2], x[1], x[4], x[5]), tag=EYE_TAG)
         if e is not None:
             errs.append(classify_revert(e))
         return g
@@ -893,7 +898,7 @@ def attempt(st, now, cands):
 def look(st, box):
     """見張り 1 回。→ 依頼にする形か None"""
     t = time.time()
-    now = read_all(st, rpc_now)
+    now = read_all(st, rpc_now, EYE_TAG)
     ms = (time.time() - t) * 1000
     box["read"].append(round(ms))
     opened = open_rounds(st, now)
@@ -948,7 +953,7 @@ def take(state, res, hit):
     state["sent"] = dict(list(state["sent"].items())[-300:])
     res["intents"] = [{"chain": CHAIN, "why": f"{b[:10]} 早い入口 純益 {net:.4f} ドル",
                        "data": "0x" + liq_data(0, d, m, b, amt, route, min_profit_floor(hit["g"], hit["usd"], hit["cost"])).hex(),
-                       "ptoken": state["markets"][m]["u"]}]      # 利益が残るお金（返済した資産）。送る係が、確認を待つ間に署名を始めるための見込みに使う
+                       "pending": True, "ptoken": state["markets"][m]["u"]}]      # 利益が残るお金（返済した資産）。送る係が、確認を待つ間に署名を始めるための見込みに使う
     res["opportunities"] += 1
     res["sim_positive_step"] += 1
     res["positive"] += 1

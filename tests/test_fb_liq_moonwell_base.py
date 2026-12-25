@@ -872,7 +872,7 @@ def test_virtual_deposit_is_taken_with_the_prepared_borrower(monkeypatch):
     data = bytes.fromhex(res["intents"][0]["data"][2:])
     src, m_debt, m_coll, who, repay, route, floor = u.decode(["uint8", "address", "address", "address", "uint256", u.HOP, "uint256"], data[4:])
     assert (m_debt, m_coll, who) == (DEBT, VIRT, WHO) and 3270e6 < repay < 3290e6 and floor == 157_500_000
-    assert all(len(p) == 3 and p[1] == "latest" for p in seen)      # 本番と同じ中身を最新で
+    assert all(len(p) == 3 and p[1] == u.EYE_TAG for p in seen)      # 本番と同じ中身を最新（確定前）の状態で
 
 
 def test_unsellable_debts_are_left_out():

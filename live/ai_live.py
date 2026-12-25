@@ -1574,11 +1574,11 @@ WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
                   "manta": "0x0dc808adce2099a9f62aa87d9670745aba741746"}      # 12-25：manta の WETH は ETH の値段で数える（DefiLlama でのチェーンの名前は確かめていない）
 
 
-def _sim_logs(chain, to, data, over=None):
+def _sim_logs(chain, to, data, over=None, tag="latest"):
     """同じ取引を試しに動かしたときのログ（Transfer を数えるため）。動かせなければ例外。"""
     call = {"from": OWNER, "to": to, "data": data}
     try:
-        r = rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{**({"stateOverrides": over} if over else {}), "calls": [call]}], "traceTransfers": True}, "latest"], timeout=30)
+        r = rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{**({"stateOverrides": over} if over else {}), "calls": [call]}], "traceTransfers": True}, tag], timeout=30)
         c = r[0]["calls"][0]
         if c.get("status") != "0x1":
             raise RuntimeError(f"試しに動かすと取り消し：{str(c.get('error'))[:160]}")
@@ -1586,7 +1586,7 @@ def _sim_logs(chain, to, data, over=None):
     except RuntimeError as e:
         if "取り消し" in str(e):
             raise
-    tr = rpc(chain, "debug_traceCall", [call, "latest", {"tracer": "callTracer", "tracerConfig": {"withLog": True}, **({"stateOverrides": over} if over else {})}], timeout=30)
+    tr = rpc(chain, "debug_traceCall", [call, tag, {"tracer": "callTracer", "tracerConfig": {"withLog": True}, **({"stateOverrides": over} if over else {})}], timeout=30)
     if tr.get("error"):
         raise RuntimeError(f"試しに動かすと取り消し：{str(tr.get('error'))[:160]}")
     out, stack = [], [tr]
@@ -1700,13 +1700,13 @@ def _probe_read(chain, to, data, toks, at=None):
     return net
 
 
-def sim_early(chain, to, data, stage=None, over=None):
+def sim_early(chain, to, data, stage=None, over=None, tag="latest"):
     """閉じ込めの確認に使う試しの実行（ログで見る方法）を、ほかの読み取りと同時に出しておく（12-24）。返すのは Future か None。
     判断（CASH 以外が残らないか・ガス代を引いてプラスか）は今までどおり no_trap_check が、全部の答えがそろってから行う。
     残高で見る方法のチェーン（PROBE_FIRST）は手数料が決まってからでないと聞けないので、今までどおり後で聞く。"""
     if not CASH.get(chain) or chain in PROBE_FIRST:
         return None
-    return AUX_POOL.submit(timed, stage if stage is not None else {}, "r_sim_ms", _sim_logs, chain, to, data, *([over] if over else []))
+    return AUX_POOL.submit(timed, stage if stage is not None else {}, "r_sim_ms", _sim_logs, chain, to, data, *([over] if over or tag != "latest" else []), *([tag] if tag != "latest" else []))
 
 
 def _net_after(chain, to, data, cash, fee=None, logs=None):
@@ -2443,16 +2443,25 @@ def timed(stage, name, fn, *a):
         stage[name] = _ms(t, time.time())
 
 
-def ask_all(chain, to, data, limits, stage, over=None):
+# 確定前（Flashblocks の pending）の状態で確かめてよいチェーン（12-26）。印の付いた依頼だけ。確かめる項目は同じで、読む状態だけが約 1 ブロック新しい。
+# 単位は確定前の現金を見て依頼を出すので、ふつうの最新で確かめると「まだ現金が無い」と断ってしまう
+PENDING_OK = frozenset({"base"})
+
+
+def state_tag(it, chain):
+    return "pending" if it.get("pending") is True and chain in PENDING_OK else "latest"
+
+
+def ask_all(chain, to, data, limits, stage, over=None, tag="latest"):
     """送る前の読み取りを全部同時に出す。execute と practice（練習）が同じものを通る。over は練習だけが使う状態の書き換え。
     12-23：前は順番に聞いていた（往復の数だけ遅い）。12-24：番号と、閉じ込めの確認の試しの実行も同時。使うのは、確認を全部通った後だけ。"""
     call, ex = {"from": OWNER, "to": to, "data": data}, [over] if over else []
-    f_call = POOL.submit(timed, stage, "r_call_ms", rpc, chain, "eth_call", [call, "latest", *ex])   # 利益が無ければ契約が取り消す
-    f_gas = POOL.submit(timed, stage, "r_gas_ms", rpc, chain, "eth_estimateGas", [call, "latest", *ex] if over else [call])
+    f_call = POOL.submit(timed, stage, "r_call_ms", rpc, chain, "eth_call", [call, tag, *ex])   # 利益が無ければ契約が取り消す
+    f_gas = POOL.submit(timed, stage, "r_gas_ms", rpc, chain, "eth_estimateGas", [call, tag, *ex] if over or tag != "latest" else [call])
     f_fee, f_px = POOL.submit(timed, stage, "r_fee_ms", fees, chain, limits), POOL.submit(timed, stage, "r_px_ms", native_usd, chain)
     f_bal = BAL_POOL.submit(timed, stage, "r_bal_ms", rpc, chain, "eth_getBalance", [OWNER, "latest"])
     f_nonce = AUX_POOL.submit(timed, stage, "r_nonce_ms", rpc, chain, "eth_getTransactionCount", [OWNER, "pending"])
-    return f_call, f_gas, f_fee, f_px, f_bal, f_nonce, sim_early(chain, to, data, stage, over)
+    return f_call, f_gas, f_fee, f_px, f_bal, f_nonce, sim_early(chain, to, data, stage, over, tag)
 
 
 # ---------------- 練習（12-26 オーナー指示「送信が発生しない場合も、paperで署名直前までの処理時間を計測する」） ----------------
@@ -2468,7 +2477,7 @@ def practice(unit, chain, to, data, over, limits):
     import rlp
     stage, t0 = {}, time.time()
     try:
-        f_call, f_gas, f_fee, f_px, f_bal, f_nonce, f_logs = ask_all(chain, to, data, limits, stage, over)
+        f_call, f_gas, f_fee, f_px, f_bal, f_nonce, f_logs = ask_all(chain, to, data, limits, stage, over, state_tag({"pending": unit in EV_UNITS}, chain))
         f_call.result()
         gas = int(int(f_gas.result(), 16) * 1.2)
         max_fee, tip, _ = f_fee.result()
@@ -2712,7 +2721,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     cap, npx = max_fee, native_usd(chain) or 0
                 else:
                     # 送る前の読み取りを全部同時に出す（ask_all）。取り消し・読めないときは、ここで例外になって送らない
-                    f_call, f_gas, f_fee, f_px, f_bal, f_nonce, f_logs = ask_all(chain, to, data, limits, stage)
+                    f_call, f_gas, f_fee, f_px, f_bal, f_nonce, f_logs = ask_all(chain, to, data, limits, stage, None, state_tag(it, chain))
                     try:
                         if ASYNC_RECEIPT and unit in EV_UNITS and not KILL.exists():
                             pre_sig = early_sign(unit, chain, cached_signer(signer_cls, key), to, data, it, limits, room_of(), win_rate(unit, led))

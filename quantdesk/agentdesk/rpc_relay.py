@@ -2156,7 +2156,8 @@ def serve(cfg: dict):
                     gate.enter()                 # 待たせた時間は handler_ms に含める（t0 の後）
                 out_send = lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p))  # noqa: E731
                 res = None
-                if lane == "live" and self.headers.get("X-QD-Race") == "1" and body["method"] in RACE_OK:
+                if lane == "live" and self.headers.get("X-QD-Race") == "1" and body["method"] in RACE_OK \
+                        and ("pending" not in body.get("params", []) or body["method"] == "eth_getTransactionCount"):      # 確定前の状態は、正しく返す窓口（Flashblocks）だけに聞く
                     res = router.race(lane, parts[1], body["method"], body.get("params", []), out_send)
                     res = dict(res) if res is not None else None
                 if res is None:

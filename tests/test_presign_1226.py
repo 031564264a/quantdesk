@@ -240,3 +240,21 @@ def test_early_entry_unit_is_wired_with_a_careful_win_rate(tmp_path, monkeypatch
     assert u in m.EV_UNITS and u in m.PLACE_AHEAD and m.SEND_GAP_OK[u] == 3 and u not in m.BIG_BID      # ガス代の引き上げは入れない
     assert m.win_rate(u, {}) == 0.2 and m.win_rate("fb_liq_moonwell_base", {}) == 0.9
     assert u in (ROOT / "live" / "only_units.txt").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("mark,chain,tag", [(True, "base", "pending"), (None, "base", "latest"), ("yes", "base", "latest"), (True, "polygon", "latest")])
+def test_pending_mark_only_changes_the_state_that_is_read(tmp_path, monkeypatch, mark, chain, tag):
+    """確定前の状態で確かめるのは、印の付いた Base の依頼だけ。聞く項目（呼び出し・ガス・試しの実行・残高・番号・手数料）は減らない。"""
+    m = P.B._load(tmp_path, monkeypatch)
+    seen = []
+    monkeypatch.setattr(m, "rpc", lambda c, me, p, **k: seen.append((me, p)) or [{"calls": [{"status": "0x1", "logs": []}]}])
+    monkeypatch.setattr(m, "fees", lambda *a: seen.append(("fees", [])))
+    monkeypatch.setattr(m, "native_usd", lambda *a: 1.0)
+    monkeypatch.setitem(m.CASH, chain, {"0x1": "usd"})
+    it = {} if mark is None else {"pending": mark}
+    for f in m.ask_all(chain, "0x2", "0x3", {}, {}, None, m.state_tag(it, chain)):
+        f.result()
+    by = dict(seen)
+    assert set(by) == {"eth_call", "eth_estimateGas", "eth_simulateV1", "eth_getBalance", "eth_getTransactionCount", "fees"}
+    assert by["eth_call"][1] == by["eth_simulateV1"][1] == tag
+    assert by["eth_estimateGas"][1:] == ([tag] if tag == "pending" else [])

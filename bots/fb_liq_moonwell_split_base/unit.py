@@ -649,6 +649,9 @@ def drill(tries_of):
         pass
 
 
+# 12-26（0.4 秒へ）：見張りと、見張りが見つけた後の試算は「pending」＝Flashblocks の確定前の状態を読む。同じブロックが中央値で約 0.21 秒早く見える（141 ブロックの実測）。
+# 中継は pending を正しく返す窓口に回し、そこが空いていなければふつうの最新で答える。送る係は、印（pending）の付いた依頼を同じ状態で確かめる
+EYE_TAG = "pending"
 HEDGE_SEC = 0.08          # 現金の読み取りがこの時間で答えなければ、同じ中身をもう 1 本聞き、先に来た答えを使う（遅い提供元 1 つで見張りが止まらないように）
 HEDGE_POOL = ThreadPoolExecutor(6)
 HEDGED = {"n": 0, "second": 0}
@@ -657,12 +660,12 @@ HEDGED = {"n": 0, "second": 0}
 def read_first(tx):
     """最新の状態での eth_call。2 本目はガスの上限を 1 だけ変える（中継が同じ要求をまとめて、1 本目と一緒に待たせないように）。"""
     HEDGED["n"] += 1
-    a = HEDGE_POOL.submit(rpc_now, "eth_call", [tx, "latest"], 3)
+    a = HEDGE_POOL.submit(rpc_now, "eth_call", [tx, EYE_TAG], 3)
     done, _ = wait([a], timeout=HEDGE_SEC)
     if done:
         return a.result()
     HEDGED["second"] += 1
-    b = HEDGE_POOL.submit(rpc_now, "eth_call", [{**tx, "gas": hex(int(tx["gas"], 16) - 1)}, "latest"], 3)
+    b = HEDGE_POOL.submit(rpc_now, "eth_call", [{**tx, "gas": hex(int(tx["gas"], 16) - 1)}, EYE_TAG], 3)
     done, rest = wait([a, b], return_when=FIRST_COMPLETED)
     for f in list(done) + list(rest):
         try:
@@ -696,10 +699,10 @@ def ready_repay(state, e, m_coll, cash):
     return min(e["cap"], int(cap * 1e36 / e["price"])) * 9995 // 10000
 
 
-def live_now(data, over=None):
+def live_now(data, over=None, tag="latest"):
     """live_dry と同じ取引を、固定したブロックではなく最新で確かめる。同時に何本も呼べる（PIN に触らない）。→ 利益、取り消しなら -1、読めなければ None"""
     try:
-        out = rpc_now("eth_call", [{"from": LIVE_OWNER, "to": LIVE_CONTRACT, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, "latest", *([over] if over else [])], 6)
+        out = rpc_now("eth_call", [{"from": LIVE_OWNER, "to": LIVE_CONTRACT, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, tag, *([over] if over else [])], 6)
         return int(out[2:66], 16) if len(out) >= 66 else None
     except RpcError as e:
         return -1 if "revert" in str(e).lower() else None
@@ -888,7 +891,7 @@ def big_find(state, t0):
     if fast:
         return fast
     t1 = time.time()
-    got = quick_best(lambda x: live_now(las_data(SPLITTERS[x[1]], 0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1)), tries,
+    got = quick_best(lambda x: live_now(las_data(SPLITTERS[x[1]], 0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1), tag=EYE_TAG), tries,
                      lambda g, x: usd(g, ready[x[2]]["price"]) >= x[0] * max(state["inc"] - 10 ** 18, 0) / 1e18 * 0.5)
     best = max(((usd(g, ready[x[2]]["price"]), g, x) for g, x in zip(got, tries) if g and g > 0), default=None, key=lambda y: y[0])
     lat("sim", (time.time() - t1) * 1000)
@@ -909,7 +912,7 @@ def big_take(state, res, t0, hit):
         return False
     p_usd, profit, (_, m, b, amt, route), m_debt = best
     state["big_t"] = t0 - (BIG_AGAIN_SEC - 0.5 if log.get("plan") else 0)      # 先の試算の依頼が断られたら、すぐふつうの試算でやり直す
-    res.setdefault("intents", []).append({"chain": CHAIN, "ptoken": str(state["markets"].get(m_debt, "")).lower(),
+    res.setdefault("intents", []).append({"chain": CHAIN, "pending": True, "ptoken": str(state["markets"].get(m_debt, "")).lower(),
                                           **({"gas": log["gas"], "profit": str(log["profit"])} if log.get("gas") else {}), "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
                                           "data": "0x" + las_data(SPLITTERS[m], 0, m_debt, m, b, amt, route, max(1, int(profit * BIG_KEEP))).hex()})
     state.setdefault("intent_sent", {})[b] = [intent_key(m_debt, m, amt, 0, len(route)), int(t0)]

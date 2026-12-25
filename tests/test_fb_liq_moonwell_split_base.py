@@ -263,7 +263,7 @@ def test_live_dry_is_the_exact_live_transaction(monkeypatch):
     (method, params), = seen
     tx = params[0]
     # 送る係（live/ai_live.py の execute）が送るのと同じ：from＝owner、to＝本番の契約、data＝依頼の calldata。state override は無い
-    assert method == "eth_call" and len(params) == 2 and params[1] == "latest"
+    assert method == "eth_call" and len(params) == 2 and params[1] in ("latest", u.EYE_TAG)
     assert tx["from"] == u.LIVE_OWNER and tx["to"] == u.LIVE_CONTRACT and tx["data"] == "0x" + data.hex() and int(tx["gas"], 16) == u.SIM_GAS
     from live import ai_live
     assert u.LIVE_OWNER.lower() == ai_live.OWNER.lower()
@@ -744,7 +744,7 @@ def big_state(now=1000, cap=500 * 10 ** 6):
 def fake_send(now_cash, after, profit, seen):
     def f(method, params, timeout=20):
         tx, tag = params[0], params[1]
-        assert method == "eth_call" and tag == "latest"
+        assert method == "eth_call" and tag in ("latest", u.EYE_TAG)
         if tx["to"] == u.MULTICALL3:
             return "0x" + agg([(True, w(now_cash)), (True, b""), (True, w(after))]).hex()
         seen.append(tx)
