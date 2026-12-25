@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 11:24 JST",
+ "updated": "2026-12-25 11:29 JST",
  "mode": "execute",
  "sent": [],
  "skipped": {
@@ -14,8 +14,13 @@
   "fb_peg_frxusd_v4_eth": "gate: 単位が止まっている",
   "fb_liq_aave2_loop_poly": "gate: 単位が止まっている"
  },
- "pickup_ms": null,
- "execute_ms": 40,
+ "pickup_ms": {
+  "p50": 130,
+  "p95": 130,
+  "p99": 130,
+  "n": 1
+ },
+ "execute_ms": 36,
  "last_skips": [
   {
    "unit": "fb_peg_frxusd_eth@ethereum",
@@ -426,6 +431,16 @@
    "head": 99576578,
    "first": "続けて送る：時刻の前でない",
    "why": "続けて送る：時刻の前でない"
+  },
+  {
+   "unit": "fb_liq_moonwell_split_base@base",
+   "run": 1798165640.578,
+   "at": "2026-12-25 11:27 JST",
+   "age_ms": 1766,
+   "intent": "0xbb9e3a27 純益 0.0118 ドル",
+   "head": 74876322,
+   "first": "同じチェーンの前の取引の結果を待っている",
+   "why": "同じチェーンの前の取引の結果を待っている"
   }
  ]
 }
