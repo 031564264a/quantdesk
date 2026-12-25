@@ -18,8 +18,10 @@
   ほかの呼び手（Liquidate の印、全期間 126 件）：0x24373cca…（19 件）・0xfed6096f…（18 件）・0xb4970704…（yUSD の 20 件）・0xecace9cf…（7 件。fb_liq_morpho_katana がまねた相手と同じ）ほか。
 確かめた（12-25、公開ノード）：yvvbUSDC は asset() = vbUSDC、手元の現金 0 でも maxRedeem(Morpho) = Morpho の持つ株の全部（840,949 株）、from = Morpho の redeem(1e10 株) の eth_call が通り 1.0309 倍の vbUSDC が出る（手数料なし）。
   値段の係の値は 1.03158（払い戻しの率 1.03095 より 0.06% 高い＝おまけ 4.4% の中に収まる）。vbUSDC/vbUSDT のプールは手数料 0.01%・0.3%・1% の 3 つが工場にある。
-未確認：この単位の試算で相手の 1 つ前のブロックを再現していない（Katana の過去の状態は公開ノードで未確認）。勝てるか（相手は高い優先手数料で競る）。yUSD・yvvbETH・yvvbWBTC・yvAUSD の払い戻しが 1 回で通るか
-  （金庫ごとに違う。通らなければ sim_revert_redeem と出る）。yvvbWBTC・yvAUSD の中身 → vbUSDC のプールが工場にあるか（無ければ no_route）。借り手の全員（SEEDS は 6 人。scan・scan_back が足す）。
+確かめた 2（12-25 10:51、公開ノード。値段の係だけを「その人が 0.5% 割れる値を返す」コードに置き換えた state override で、この単位の試算を本物の Morpho・金庫・プールに通した。道が通るかの確かめで、額は値段を下げた分だけ大きく出るので利益の見積もりには使わない）：
+  yvvbUSDC の 0x55a65149…は借金 25,670 ドルを全部返せた（払い戻し → vbUSDC/vbUSDT 0.01% のプール 0x5f88eeb3…）。yvvbETH の 0xdb6c1808…は 2 万ドルの刻みが通り全部（39,814 ドル）は取り消し（プール 0x2a2c512b…）。
+  yvvbWBTC の 0x863d22e9…（149 ドル、プール 0x744676b3…）・yvvbUSDT の 0xe910fe62…（12.7 ドル）も通った。yvAUSD（プール 0x02cdd2dd…）だけは売ると返済に届かず取り消し（sim_revert_swap）。
+未確認：この単位の試算で相手の 1 つ前のブロックを再現していない（Katana の過去の状態は公開ノードで未確認）。勝てるか（相手は高い優先手数料で競る）。yUSD の払い戻し（払い戻せる量が 0.56 しか無い。借り手も知らないので試せていない）。借り手の全員（SEEDS は 6 人。scan・scan_back が足す）。
   Katana は live/ai_live.py の CASH に無い（送る直前の確認が中継で通るかは依頼 earner-fable-pc-20261225-1032-guard-katana の答え待ち）。足されるまで、審査が通っても送られない。
 払い戻せる量：maxWithdraw(Morpho)・maxRedeem(Morpho) を毎回読み、返済の大きさをそこで頭打ちにする。成績表の cash_usd・vault_cash_usd は金庫の中身の枚数（中身が vbETH・vbWBTC の金庫ではドルではない）。
 一部だけ清算すると借り手は健全に戻ることがある。返済を小さい方から刻んで、利益（借入の通貨の増分）がいちばん大きい形を選ぶ。
