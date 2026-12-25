@@ -1,4 +1,4 @@
-# STATUS（12-25 17:16 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 17:21 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -22,7 +22,7 @@
 
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - aave_ethereum：点数 12.673・24h 5 件・純益 506.92 ドル・清算者 4・遅い割合 0.0
-- aave_auto_gnosis_0xfb9b49：点数 2.152・24h 8 件・純益 86.07 ドル・清算者 4・遅い割合 None
+- aave_auto_gnosis_0xfb9b49：点数 2.07・24h 6 件・純益 82.8 ドル・清算者 4・遅い割合 None
 - morpho_base：点数 2.061・24h 3 件・純益 14.38 ドル・清算者 3・遅い割合 0.33
 - aave_bsc：点数 0.97・24h 3 件・純益 2.52 ドル・清算者 2・遅い割合 0.67
 - aave2_ethereum：点数 0.391・24h 9 件・純益 9.3 ドル・清算者 5・遅い割合 0.11
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P228 本番に出た単位の列（unit）が Arbitrum で遅い。0.5 秒超えは 15.7%〔12-25 10:20〕・20.1%〔10:36〕（fixing（12-25）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 14818
+- 渡したページ 69 / notes の全ページ 14820
