@@ -549,8 +549,8 @@ INTENT_REPEAT_SEC = 600   # 同じ機会の依頼を出し直すまでの時間
 # 12-19 23:55：依頼は「速い回」でだけ出す（notes/fb/2026-12-19-2345-intent-too-old-fast-path.md）。送る係は成績表の last_ok（＝回の始まり）から 90 秒を
 # 超えた依頼を黙って捨て、成績表は 60 秒に 1 回しか書かれない。1 回 58〜75 秒のこの単位の依頼は、見える前に 90 秒を超える。
 # 遅い回で見つけたプラスは pending に置き、次の回の頭で同じ取引を試算し直して依頼を出し、その回はそこで終える。
-FRESH_SEC = 10            # 回の始めからこの秒数までなら、その回のうちに依頼を出してよい
-FRESH_END_SEC = 20        # 依頼を出した回は、始めからこの秒数で試算を打ち切る（20 ＋ 書き出し待ち 60 ＋ 送る係の見回り 5 ＜ 90）
+# 12-25 17:00（paper-judge）：10 → 45。依頼は回が終わった直後に書き出されるので、次の回に回すと先に取られるだけ（fb_liq_moonwell_split_base と同じ直し）
+FRESH_SEC = 45            # 回の始めからこの秒数までなら、その回のうちに依頼を出してよい
 PENDING_MAX_SEC = 240     # 置いた候補を確かめ直すまでの上限
 PENDING_MAX = 3           # 送る係が 1 回に読む依頼は 3 本まで
 SIM_GAS = 6_000_000       # 試算 1 回のガス上限（相手の実際のガスは 172 万・228 万）
@@ -1461,7 +1461,7 @@ def _step(state, res):
             if ep is not None:
                 ep["sent"] = int(t0)
         elif due:
-            deadline = min(deadline, t0 + FRESH_END_SEC)     # 依頼を出した回は早く終える
+            deadline = 0     # 依頼は回が終わってから書き出される。ここで終える
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル",
                 "data": "0x" + liq_data(best["src"], pair["coll"], pair["debt"], user, best["amount"], best["route"],

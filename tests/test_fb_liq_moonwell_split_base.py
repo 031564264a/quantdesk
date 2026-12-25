@@ -489,7 +489,7 @@ def test_slow_run_defers_intent_to_the_head_of_the_next_run(monkeypatch):
     c = r2["candidates"][0]
     assert c["result"] == "fast_recheck" and c["intent"] == 1 and minp == c["min_profit"]
     assert 48857000000000 >= minp >= int(1.5 * (0.0126 + 0.001) / 3000 * 1e18) and "intent_held" not in r2
-    assert "pending" not in state and state["intent_sent"][BORROWER][0].endswith("|0|1") and r2["sec"] < u.FRESH_END_SEC
+    assert "pending" not in state and state["intent_sent"][BORROWER][0].endswith("|0|1") and r2["sec"] < 20
     # その次の（遅い）回：同じ形は出し直さない・置き直さない
     monkeypatch.setattr(u, "FRESH_SEC", -1)
     monkeypatch.setattr(u, "scan", lambda state, head, res: [])
@@ -634,3 +634,32 @@ def test_intent_margin_is_above_contract_floor_and_sender_floor():
     # 0x08211fae…（受け取り 0.0173 ドル、0.00884 gwei）は出さない（ガス代に負ける）
     cost = 1_374_431 * 8_840_000 / 1e18 * 1540 + u.L1_FEE_USD
     assert u.intent_for({"markets": state["markets"]}, BORROWER, {"m_debt": MUSDC, "m_coll": MCBBTC}, best, 0.0173, cost, 0.0, 1000.0) == (None, "margin")
+
+
+def test_intent_found_late_leaves_in_the_same_run_and_ends_it(monkeypatch):
+    """12-25 17:00（paper-judge）：10 秒を過ぎて見つけたプラスを次の回に回すと、担保の現金が先に取られていた（12-25 の失敗 4 回とも RedeemFailed:14）。
+    45 秒までは同じ回で依頼を出し、残りの借り手は試さずに回を終える（依頼は回の終わりに書き出される）。"""
+    sims, other = [], "0x" + "77" * 20
+    patch_step(monkeypatch, positions(), sims=sims)
+    monkeypatch.setattr(u, "shortfalls", lambda state: [(BORROWER, 3 * 10 ** 17), (other, 2 * 10 ** 17)])
+    late = {"by": 0}
+    real = u.time.time
+
+    class Clock:
+        sleep = staticmethod(u.time.sleep)
+
+        @staticmethod
+        def time():
+            return real() + late["by"]
+    monkeypatch.setattr(u, "time", Clock)
+    monkeypatch.setattr(u, "split_cash", lambda state, res: late.update(by=15) or {MUSDC})      # 読み取りに 15 秒かかった回
+    state = {}
+    r = u.step(state)
+    assert r["errors"] == 0 and r["sec"] >= 15 and len(r["intents"]) == 1 and "intent_held" not in r
+    assert not state.get("pending") and len(sims) == 1 and r["budget_cut"] == 1
+    # 45 秒を過ぎたら、今までどおり次の回の頭で確かめ直す
+    late["by"] = 0
+    monkeypatch.setattr(u, "split_cash", lambda state, res: late.update(by=46) or {MUSDC})
+    state = {}
+    r = u.step(state)
+    assert "intents" not in r and r["intent_held"]["next_run"] >= 1 and state["pending"]

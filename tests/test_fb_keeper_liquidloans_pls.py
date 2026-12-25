@@ -260,6 +260,8 @@ def test_forecast_then_wait_then_ask(world, monkeypatch):
     slept = []
 
     def sleep(sec):
+        if sec < 1:                  # この試験の send の受領書待ち（0.02 秒）。混んだ PC で通ると時刻を巻き戻して落ちていた
+            return
         slept.append(sec)
         _rpc(e.url, "evm_setNextBlockTimestamp", [f["opens_at"]])
         _rpc(e.url, "evm_mine", [])
