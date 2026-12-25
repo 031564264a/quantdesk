@@ -597,8 +597,16 @@ def cash_gate(e, block_sec, cache):
         e["slow"], e["bucket"] = False, "cash_wait"
 
 
+def unpriced(e):
+    """12-26（earner-pc）：残ったトークンに市場の値段が無い清算。見込みの純益は貸し借りの値段の係の値だけで、本当に売れる額ではない。
+    見本：Base の Morpho の 0xf76e76e3…（自作のトークン 94,050 枚が残り、8,557,868 ドルと数えていた。売り場の交換は 約 20 億 wei＝ほぼ 0）。
+    5 ドル以下はそのまま数える（値段の読み落としで小口を消さない）。"""
+    r = e.get("route") or {}
+    return "kept_usd" in e and e["kept_usd"] is None and bool(r.get("kept") or r.get("paid")) and (e.get("net_usd") or 0) > 5
+
+
 def catchable(e):
-    return bool(e.get("slow")) and not self_funded(e) and not unrealized(e)
+    return bool(e.get("slow")) and not self_funded(e) and not unrealized(e) and not unpriced(e)
 
 
 def summarize(events, now):
@@ -619,7 +627,11 @@ def summarize(events, now):
         s["price_suspect"] += 1 if e.get("price_suspect") else 0
         if e.get("bonus_usd") is not None:
             s["bonus_usd"] += e["bonus_usd"]
-        if e.get("net_usd") is not None:
+        if unpriced(e):                                       # 利益には足さず、件数と額を別の欄に残す
+            s["unpriced"] = s.get("unpriced", 0) + 1
+            s["unpriced_net_usd"] = round(s.get("unpriced_net_usd", 0.0) + e["net_usd"], 2)
+            s["detailed"] += 1
+        elif e.get("net_usd") is not None:
             s["detailed"] += 1
             s["net_usd"] += e["net_usd"]
             s["net_pos_usd"] += max(0.0, e["net_usd"])
@@ -631,7 +643,7 @@ def summarize(events, now):
         elif e.get("slow") and unrealized(e):
             s["slow_unrealized"] = s.get("slow_unrealized", 0) + 1
             s["slow_unrealized_net_usd"] = s.get("slow_unrealized_net_usd", 0.0) + (e.get("net_usd") or 0.0)
-        elif e.get("slow"):
+        elif e.get("slow") and not unpriced(e):
             s["slow_catchable"] += 1
             s["slow_catchable_net_usd"] += e.get("net_usd") or 0.0
         lq = e.get("liquidator", "?")
@@ -652,7 +664,7 @@ def summarize(events, now):
                 txs.add(e.get("tx"))
         ev.sort(key=lambda e: (not catchable(e), -(e.get("net_usd") or 0)))
         s["evidence"] = [{k: e.get(k) for k in ("tx", "block", "liquidator", "sender", "user", "coll", "debt", "debt_amt", "net_usd",
-                                                 "bucket", "market_id", "c_coll", "route")} | {"self_funded": self_funded(e), "kept_usd": e.get("kept_usd"), "unrealized": unrealized(e),
+                                                 "bucket", "market_id", "c_coll", "route")} | {"self_funded": self_funded(e), "kept_usd": e.get("kept_usd"), "unrealized": unrealized(e), "unpriced": unpriced(e),
                                                                       "builder_pay_usd": e.get("builder_pay_usd")}
                          for e in ev[:3]]
         # 12-16 14:20：上位の清算者ごとの換金ルートの見本（受領書から。借りた元・スワップのプールと種類・残ったトークン）
