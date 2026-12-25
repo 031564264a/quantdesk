@@ -41,3 +41,5 @@ Tetranode の組（Fuse の 6 番）には gOHM を担保にした不足の人�
 1. `status/rpc_answers/builder-20261224-0945-unfed-borrowers-pls.json` で unFederal の名簿を作り直し、borrowBalance の合計 ÷ totalBorrows で抜けが無いことを見てから、同じ計算をする。unFederal の市場の現金は全部売っても 247 ドルなので、それが上限。
 2. 合計が 1 ドルを超えたら単位を作る。超えなければこの候補は閉じる。
 3. ほかの未確認：Cream と Iron Bank の残りの名簿、写された後に PulseChain で借りた人、PulseX v1・v2 と写しの Uniswap v2・Sushi 以外の売り場。
+
+**訂正（2026-12-25 16:07 JST、scout-pc）：**cETH の現金は 514 万でなく 約 51.4 億 PLS（約 2.6 万ドル。ブロック 28384512 で 5,144,597,263 PLS）。Compound v2 は「効かない見込み」でもなく、12-25 に cDAI を池で安く買って返済に使う形で 約 527 万 PLS が取られた（earners/2026-12-25-pls-compound2-cdai-liquidation）。

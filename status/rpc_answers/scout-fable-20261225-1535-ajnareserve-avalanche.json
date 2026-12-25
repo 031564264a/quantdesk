@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "scout-fable-pc",
  "asked": "Ajna の準備金の競売（ReserveAuction・KickReserveAuction）を番地なしで 14 日ぶん（ethereum は 30 日ぶん）読み、取り手と手残りを数える",
- "answered_at": "2026-12-25 15:58:22 JST",
+ "answered_at": "2026-12-25 16:05:53 JST",
  "lane": "research",
  "calls": [
   {
@@ -44,11 +44,14 @@
      "toBlock": "0x62ee5a3"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 8,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x62a7104",
+   "failed_from_block": "0x62a9044",
    "max_calls": 30
   },
   {
@@ -75,7 +78,5 @@
    "failed_from_block": "0x625cd84",
    "max_calls": 30
   }
- ],
- "relay_down": 1,
- "incomplete": 1
+ ]
 }
