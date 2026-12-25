@@ -1,0 +1,31 @@
+name: fb_keeper_musd_mezo
+author: earner-fable-pc/fable-5.2
+type: keeper                 # 割れた Trove の清算を呼んだ人に出る報酬（Liquity v1 型：MUSD 200 ＋ 担保の 0.5%）
+template: none               # 型の表に Liquity v1 型の清算の報酬（native で届く形）は無い
+chain: mezo
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手は使わない。MUSD が残る・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 報酬（清算の呼び出し）, continuity: 一度きり（BTC が約 5% 下がった時）, counterpart: protocol, competition: 不明（Mezo の清算の実例なし）, capital: なし}
+earner_evidence: >
+  まねた型の勝者は Ethereum の Liquity v2 の 0x48d7fd4cfaf3a05c2ba9beba63eef700227c3dd7（0x020913b28107f415cb80b2acdac5ffce851c72fb90710fa73f8cc01c9259ce9b。単位 fb_keeper_liquity2_eth）。
+  場所は Mezo の TroveManager 0x94afb503dbca74ac3e4929baceedfce19b93c193（償還の相手 0x2781f2963131728247d619fbabd99e3062bebf2c を調べた時に見つけた。notes/earners/mezo-2781f296.md）。
+  Mezo での清算の実例は無い（競争の無い古い場所・一度きりの型。earner.md の優先順 0b）。
+not_duplicate: >
+  fb_redeem_musd_mezo は同じ TroveManager の償還の裁定（MUSD が安い時）。この単位は清算を呼ぶ報酬（BTC が下がった時）。fb_keeper_quill_scroll・nerite・felix は別のチェーンの Liquity v2 型。
+simulates: >
+  MezoLiquidateKeeper.keep(pool, troveManager, stable, borrower, minProfit)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は BTC の増分。
+  12-25 15:15 JST に公開 RPC で、PriceFeed だけ仮に 46,000 ドル・40,000 ドルと置いて +0.004189043 BTC（約 193〜208 ドル）、いまの値段では nothing to liquidate を確かめた
+  （notes/fb/2026-12-25-1520-fb_keeper_musd_mezo.md）。
+unverified: >
+  本当に値段が下がった時のプールの値段での額。割れたブロックでの取り合い（30 秒おきでは遅い見込み）。中継が mezo の state override つきの eth_call を通すか。
+  Mezo で送る前の閉じ込めの確認が動くか。BTC を Mezo の外へ出す橋。
+expectation:
+  expected: "ふだんは 0（nearest の drop_pct が 約 5）。末尾の Trove 0xa7f5dc59… が割れた時に 1 回だけ 約 190〜210 ドル。取れる見込みは低い（先に返済・償還されると消える）"
+  good_signs: ["rehearsal の result が sim_ok・profit_btc が 約 0.004", "nearest の drop_pct が毎回出る"]
+  bad_signs: ["rehearsal が sim_revert_*", "broken_now が 1 以上なのに sim_revert が続く", "race_cum の lost_race"]
+  waiting_for: "係の BTC の値段が 約 47,180 ドル（12-25 の 49,7xx ドルから 約 −5.1%）を割る。この Trove では起きたことが無い（12-05 の値下がりの日も清算 0 件）。一度きり：はい"
+  compare: ["positive_verified：0 → 1", "race_cum", "rehearsal の profit_btc"]
