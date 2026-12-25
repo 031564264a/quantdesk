@@ -873,7 +873,7 @@ class Chain(threading.Thread):
             self.s["graph_error"] = str(e).replace(GRAPH_API_KEY, "***")[:200]
         self.s["graph"] = self.graph_state
 
-    kept = {}      # 使わなかった見直しで読めた分 {借り手: (読んだ時刻, 結果)}。見直しが使えたら空に戻す
+    kept = {}      # 使わなかった見直しで読めた分 {借り手: (読んだ時刻, 結果)}。1 回で 8 割読めたら空に戻す
 
     def read_all(self, calls, strict=True):
         """全体の見直し用の読み取り。CHUNK ごとに読み、混雑などで落ちた分だけ間をあけて読み直す（2 回まで）。最後まで読めない分は None。
@@ -913,7 +913,9 @@ class Chain(threading.Thread):
         if lack > len(users) * SCAN_MISS_MAX:
             self.kept = got
             raise RuntimeError(f"全体の見直し：{len(users)} 人のうち {lack} 人が読めない（読めた分は次の回に持ち越す）")
-        self.kept = {}
+        # 12-26 meta（P236 の続き）：この回だけでは足りず、持ち越しでそろった時は、読めた分を捨てずに次の回も使う（SCAN_KEEP_SEC まで）。
+        # 捨てると次の回はまた 0 からで、arbitrum では一覧を書けるのが 3〜4 回に 1 回（約 90 分に 1 回）になる。
+        self.kept = got if sum(1 for r in res if r is None) > len(users) * SCAN_MISS_MAX else {}
         return [got[u][1] if u in got else None for u in users]
 
     def full_scan(self):
@@ -936,6 +938,7 @@ class Chain(threading.Thread):
             coll, debt, _, lt, _, hf = decode(["uint256"] * 6, b[:192])
             if debt == 0:
                 self.users.discard(u)
+                self.kept.pop(u, None)      # 残すと、また借りて表に戻った人を、古い「借金なし」の読みでもう一度外してしまう
                 continue
             if is_zombie(coll, lt):
                 zombies += 1

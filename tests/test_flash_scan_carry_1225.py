@@ -35,7 +35,7 @@ def test_partial_reads_are_carried_to_the_next_scan(monkeypatch, tmp_path):
     st["budget"] = 4                       # 5 + 4 = 9 割そろった
     b.full_scan()
     assert not first & set(st["read"])     # まだ読めていない人から読む
-    assert b.s["scan_carried"] == 5 * m.CHUNK and b.kept == {}
+    assert b.s["scan_carried"] == 5 * m.CHUNK and len(b.kept) == 9 * m.CHUNK      # 12-26：そろった後も捨てない
     assert len(json.loads((tmp_path / "watch_polygon.json").read_text())["users"]) == m.WATCH_MAX
 
 
@@ -66,3 +66,39 @@ def test_live_bot_is_unchanged(monkeypatch, tmp_path):
         with pytest.raises(RuntimeError):
             b.full_scan()
     assert b.kept == {}
+
+
+def test_list_is_written_every_scan_once_enough_reads_are_carried(monkeypatch, tmp_path):
+    """12-26 meta：1 回に 3 割しか読めなくても、そろった後は毎回一覧を書く（前は 3 回に 1 回だった）。"""
+    m, b, st, _ = _setup(monkeypatch, tmp_path)
+    wrote = []
+    for _ in range(9):
+        st["budget"] = 3
+        f = tmp_path / "watch_polygon.json"
+        f.unlink(missing_ok=True)
+        try:
+            b.full_scan()
+        except RuntimeError:
+            pass
+        wrote.append(f.exists())
+    assert wrote == [False, False] + [True] * 7
+    st["budget"] = 10                      # 1 回で全部読めたら、持ち越しは要らない
+    b.full_scan()
+    assert b.kept == {}
+
+
+def test_a_borrower_who_comes_back_is_not_dropped_by_an_old_read(monkeypatch, tmp_path):
+    m, b, st, users = _setup(monkeypatch, tmp_path)
+    none = m.encode(["uint256"] * 6, [0, 0, 0, 0, 0, 2 ** 256 - 1])
+    st["budget"] = 5
+    with pytest.raises(RuntimeError):
+        b.full_scan()
+    gone = next(iter(b.kept))
+    b.kept[gone] = (b.kept[gone][0], (True, none))      # 前の回では借金なし
+    st["budget"] = 4
+    b.full_scan()
+    assert gone not in b.users and gone not in b.kept
+    b.users.add(gone)                      # また借りた
+    st["budget"] = 0
+    b.full_scan()                          # 1 件も読めない回
+    assert gone in b.users
