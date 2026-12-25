@@ -392,9 +392,16 @@ def direct_pools(a, b, venues=None):
     return out
 
 
+def mixes(first, second):
+    """2 段の組み合わせ 4 つまで：1 段目の 1 番 × 2 段目の 3 つ、残りを 1 段目の 2 番で埋める（2 段目が 2 つなら前と同じ 2 × 2）。
+    12-25 15:20：前は 2 × 2 の 4 つで、値下がりの最中に残高が 3 番目へ落ちる WAVAX → USDC の池 0xf01449c0 が外れていた
+    （ブロック 102,231,433 で 30,000 ドル分を売ると 25,222 → 28,418 ドル）。1 段目は、読めたブロックでは 1 番の池がほぼ最良。試す数は同じ。"""
+    return ([(x, y) for x in first[:1] for y in second[:3]] + [(x, y) for x in first[1:2] for y in second[:2]])[:4]
+
+
 def find_routes(coll, debt, venues=None):
     """担保の資産 → 借入の資産のルート候補。直のプール、中継の通貨 1 つ、相手と同じ 3 段（→ WAVAX → USDC → 借入）。
-    まとめて試せる（probe）ので、組ごとに深い方から 2 つのプールを組み合わせて並べる。"""
+    まとめて試せる（probe）ので、組ごとに深い方のプールを組み合わせて並べる（組み合わせ方は mixes）。"""
     coll, debt = coll.lower(), debt.lower()
     if coll == debt:
         return [[]]
@@ -408,9 +415,9 @@ def find_routes(coll, debt, venues=None):
     routes = [[[p, k, debt]] for p, k in pools(coll, debt)[:3]]
     for mid in (m.lower() for m in MIDS):
         if mid not in (coll, debt):
-            routes += [[[*x, mid], [*y, debt]] for x in pools(coll, mid)[:2] for y in pools(mid, debt)[:2]]
+            routes += [[[*x, mid], [*y, debt]] for x, y in mixes(pools(coll, mid), pools(mid, debt))]
     if coll != WNATIVE and debt not in (WNATIVE, USDC):
-        routes += [[[*x, WNATIVE], [*y, USDC], [*z, debt]] for x in pools(coll, WNATIVE)[:2] for y in pools(WNATIVE, USDC)[:2] for z in pools(USDC, debt)[:2]]
+        routes += [[[*x, WNATIVE], [*y, USDC], [*z, debt]] for x, y in mixes(pools(coll, WNATIVE), pools(WNATIVE, USDC)) for z in pools(USDC, debt)[:2]]
     return routes[:MAX_ROUTES]
 
 

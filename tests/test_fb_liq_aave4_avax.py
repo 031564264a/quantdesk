@@ -328,3 +328,10 @@ def test_probe_stops_at_the_deadline(monkeypatch):
     calls.clear()
     u.probe(A(2), _pair(900), [(rt, 1)] * 32, rev)
     assert len(calls) == 60                       # 持ち時間が無いと、割り切るまで続く（前の動き）
+
+
+def test_third_pool_of_the_second_hop_is_tried_without_more_routes():
+    """12-25：値下がりの最中に残高が 3 番目へ落ちる池（WAVAX → USDC の 0xf01449c0）も試す。試す数は前と同じ 4 つまで。"""
+    assert u.mixes(["a", "b", "c"], ["x", "y", "z", "w"]) == [("a", "x"), ("a", "y"), ("a", "z"), ("b", "x")]
+    assert sorted(u.mixes(["a", "b"], ["x", "y"])) == [("a", "x"), ("a", "y"), ("b", "x"), ("b", "y")]
+    assert u.mixes(["a"], ["x"]) == [("a", "x")] and u.mixes([], ["x"]) == [] and u.mixes(["a"], []) == []
