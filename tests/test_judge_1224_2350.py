@@ -63,8 +63,8 @@ def test_venus_arb_review_names_the_contract():
     rev = json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
     a, b = ((ROOT / "bots" / n / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n") for n in ("fb_liq_venus_arb", "fb_liq_venus_zksync"))
     assert a == b and "sha256:" + hashlib.sha256(a).hexdigest() in rev["fb_liq_venus_arb"]
-    # 載せないと決めたもの（理由は notes/judge/review_queue.md）。載せるときはこの行を消す
-    assert not {"fb_keeper_felix_hyperevm", "fb_keeper_nerite_arb", "fb_keeper_powercity_pls", "fb_keeper_quill_scroll", "fb_keeper_stabilize_avax", "fb_liq_aave3_monad"} & set(rev)
+    # 載せないと決めたもの（理由は notes/judge/review_queue.md）。載せるときはこの行を消す（fb_keeper_powercity_pls は 12-25 06:30 に判定役が載せたので外した）
+    assert not {"fb_keeper_felix_hyperevm", "fb_keeper_nerite_arb", "fb_keeper_quill_scroll", "fb_keeper_stabilize_avax", "fb_liq_aave3_monad"} & set(rev)
 
 
 def test_loop_poly_is_stopped():
