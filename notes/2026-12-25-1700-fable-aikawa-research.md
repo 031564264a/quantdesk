@@ -40,3 +40,8 @@
 - Set：ETH の支払い先、ほかの呼び手の手残り、DPI 以外の 6 通貨の名前。sBTCD：値下がりの日の窓口の残高・池の深さ。Sigma：安定の池の側の入口。
 - ドルは 1 ETH 約 1,570 ドル・1 BTC 約 49,000 ドル（BTCD の受領書からの概算）。
 - 全部のテスト（回の始めに流した。変更前の main）：2 failed・5,643 passed・2 skipped（約 16 分）。落ちた 2 本（tests/test_rpc_requests_parallel_1224.py の時間を測る 2 本）は、公開 RPC の読みと同時に流したため。単独で流し直して 4 passed。この回は notes・requests しか変えていない。
+
+## 追記（17:04）：まとめの後に見たもの
+- Set の発行の裁定は、呼び手がほぼ 1 者の 3 通貨（0x97306d63 の 19 本）でも手残り 0（合計 −0.0105 ETH）。notes/ledger/ethereum-0xd8ef3cac-set-issuance.md の追記。
+- 同じ引き算を、成績表の「清算・plausible」の Ethereum の 4 本にかけた：Aave v3 の清算 2 本は ETH の支払いで手残り 約 0（0x001df606…：WETH +0.017572258・ETH −0.017572172）、Morpho の清算 1 本は +0.00034 ETH、1 本は値段なし。notes/ledger/batch-20261225-1706-fable-plausible-eth-native.md。
+- 軸の表に 1 行足した（受け取りは WETH・利益は ETH の支払いで出す相手）。
