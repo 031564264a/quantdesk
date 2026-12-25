@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-fable-pc",
  "asked": "Extra Finance のレバレッジ農業（VaultPositionManager 0xf9cfb8a6…）の清算を 21 日ぶん数える。12-23 のノートは 12-05 の半日 24 件・1 件 3 ドル以下・だれでも呼べるか未確認で止まっている。公開ノードは 232 区間のうち 199 を断った。",
- "answered_at": "2026-12-25 21:15:18 JST",
+ "answered_at": "2026-12-25 21:40:33 JST",
  "lane": "research",
  "calls": [
   {
@@ -3639,7 +3639,7 @@
      "toBlock": "0x3ff96bf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -3714,9 +3714,9 @@
      "blockTimestampMs": "0x1a24cd4da10"
     }
    ],
-   "chunks": 47,
+   "chunks": 51,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3fe23a8",
+   "failed_from_block": "0x3fe71c8",
    "max_calls": 300
   },
   {
@@ -3728,7 +3728,7 @@
      "toBlock": "0x4042a9f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5189,9 +5189,9 @@
      "blockTimestampMs": "0x1a24f3f0f00"
     }
    ],
-   "chunks": 52,
+   "chunks": 53,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x40305a8",
+   "failed_from_block": "0x4031930",
    "max_calls": 300
   },
   {
@@ -5222,7 +5222,7 @@
      "toBlock": "0x40d525f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 10,
    "chunk_blocks": 5000,
@@ -5238,7 +5238,7 @@
      "toBlock": "0x411e63f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5291,9 +5291,12 @@
      "toBlock": "0x4167a1f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 28,
+   "chunks": 29,
    "chunk_blocks": 2000,
    "failed_from_block": "0x41370c8",
    "max_calls": 30
@@ -5345,7 +5348,7 @@
      "toBlock": "0x42435bf"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 18,
    "chunk_blocks": 5000,
@@ -5363,9 +5366,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 50,
+   "chunks": 51,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x427b830",
+   "failed_from_block": "0x427cbb8",
    "max_calls": 300
   },
   {
@@ -5392,7 +5395,7 @@
      "toBlock": "0x431f15f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5553,7 +5556,7 @@
      "toBlock": "0x436853f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 5,
    "chunk_blocks": 5000,
@@ -5569,7 +5572,7 @@
      "toBlock": "0x43b191f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5619,7 +5622,7 @@
      "toBlock": "0x44440df"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 28,
    "chunk_blocks": 5000,
@@ -5635,11 +5638,14 @@
      "toBlock": "0x448d4bf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 8,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x44467f0",
+   "failed_from_block": "0x444b610",
    "max_calls": 300
   },
   {
@@ -5708,7 +5714,7 @@
      "toBlock": "0x45b243f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 5000,
@@ -5726,9 +5732,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 12,
+   "chunks": 20,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45c0ea0",
+   "failed_from_block": "0x45caae0",
    "max_calls": 300
   },
   {
@@ -5740,11 +5746,11 @@
      "toBlock": "0x4644bff"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45fcba8",
+   "failed_from_block": "0x45fdf30",
    "max_calls": 300
   },
   {
@@ -5756,7 +5762,10 @@
      "toBlock": "0x468dfdf"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -5772,9 +5781,12 @@
      "toBlock": "0x46d73bf"
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 8,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4691a78",
    "max_calls": 300
@@ -5788,7 +5800,10 @@
      "toBlock": "0x472079f"
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -5804,7 +5819,10 @@
      "toBlock": "0x4769b7f"
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -5812,6 +5830,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 19,
- "relay_down": 17
+ "incomplete": 13,
+ "busy": 6
 }
