@@ -1,0 +1,12 @@
+# 12-25 builder（Fable 5.2）。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 契約：TarotTokenDebtLiquidator（live/Contract.sol）。fb_liq_impermax_tokdebt_base（Base）と同じ手順を Optimism に当てた別の単位。
+# まねた相手：Base の 0x7ea9cc581bd721335c7c51a47bec4f561aa57832
+# （証拠 0x38c271c8b6cabcead7ec5c287848f2b4c2a5161b67e98e41c203026f0e2f6aa0、ブロック 74840817、ガスの後 約 3.38 ドル）。
+# Optimism で同じ側を取っている相手：0x2935955b1828743513a345e8289d80a7bf8e55a3（0x2a26ecc2bf928858886a79ab3e048b96f798f01b2dca870ed4f579d588be1a36、161058287、送り主にガスの後 約 0.35 ドル）。
+# 同じ通貨の別の貸し出し口から借りる（呼び返し tarotBorrow）→ 清算 → LP をほどく → 足りない分だけ買って返す → 現金が minProfit 以上増えなければ取り消し。
+# 判定役へ：呼び返しの名前 tarotBorrow は Tarot の Borrowable が必ず呼ぶ名前（変えられない）。live/ai_live.py の CALLBACKS にまだ無い間は、
+# 静的検査は「tarotBorrow を owner 以外が呼べる」を 1 件出す（呼び出し元は msg.sender == active と sender == address(this) で確かめている）。
+guarantor: atomic_revert
+entry: liquidate
+contract: TarotTokenDebtLiquidator
+chains: [optimism]
