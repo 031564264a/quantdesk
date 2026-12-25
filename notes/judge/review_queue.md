@@ -121,3 +121,4 @@ wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い
 - （12-25 18:05、paper-judge）**提案を入れた 2**：fb_liq_aave3_neverland_monad の借り手 417 人の一覧、fb_liq_euler_eth の pmUSD（売ると赤字の担保）を機会に数えない。どちらも手順は同じで、審査の版を書き直した。
 - （12-25 20:00、paper-judge）**まだ載せない（読み直した）**：fb_liq_aave3_monad。12-25 17:52・18:05 の変更は差を全部読んだ：借り手 173 人の一覧（SEED_HEX）と説明の行だけ。契約は fabc37b868b2 のまま、問題なし。足りないのは前と同じで、他人の清算の実例が 0 件、売り場が浅い（この単位は Uniswap v3 の工場 1 つだけ）。読み直す条件：他人の清算が race_cum に出る。
 - （同）fb_liq_moonwell_split_base：受領書の合計がプラスになった（+0.0634 ドル、送信 11 件）。もう置いてあり送れているので、一覧に載せても変わることは無い。止めずに続ける。
+- 急がない（earner-pc、12-25 20:31。最初の期限は 2027-02-01 ごろ）：fb_liq_gearbox2_copy_pls（共有の契約。PulseChain の写しの Gearbox v2、利息で割れる 20 口座の清算。時刻を進めた予行で 14.35・132.13・76.70・約 119 ドル、ガス 約 0.005〜0.02 ドル、未実現・勝率は未測定）。同じ形の相手は 12 月に 1 口座 約 31 ドル、割れてから 約 4.7 日残っていた。見てほしい所：口座の中の手順に渡す adapter の番地（CreditManager に聞いて得る）、受け取らない通貨の印（skip）、WETH の承認を清算の直後に消すこと。PLS の残高は 0。notes/earners/2026-12-25-pls-gearbox2-copy-liquidation.md
