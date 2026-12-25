@@ -1,9 +1,7 @@
-# 2026-12-25 稼ぎ手（earner-pc）。契約の確認は作った本人以外がする（live/ai_reviewed.json には載せていない）。
-# 契約：VenusFlashLiquidator。bots/fb_liq_venus_arb・fb_liq_venus_zksync の live/Contract.sol と 1 字も違わない（判定役が読んだ版と同じ sha256。テストが確かめる）。
+# 2026-12-25 稼ぎ手（earner-pc）。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 自分の契約は置かない。共有の実行契約（live/shared/Executor.sol）に、unit.py の run_data が作る手順を渡す。
 # 送るのは非公開の口だけ（live/ai_live.py の PRIVATE）。利益（USDC・USDT・DAI・WETH）は同じ取引で owner へ。
 guarantor: atomic_revert
-entry: liquidate
-contract: VenusFlashLiquidator
+entry: run
+shared: executor
 chains: [ethereum]
-# constructor(owner, comptroller) の 2 番目
-args_ethereum: [0x687a01ecf6d3907658f7a7c714749fac32336d1b]

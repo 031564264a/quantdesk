@@ -2,9 +2,8 @@
 
 前半はネットワークなし。後半は anvil に Venus 型のまね（contracts/test/Mocks.sol。写し元 fb_liq_venus_zksync と同じ）を置き、unit.py に埋め込んだ
 実行後バイトコードを state override で試算し、契約を本当に置いて送り、単位の step() を丸ごと動かす（anvil・solc が無ければ飛ばす）。
-売り道は Uniswap v3 型のプール（契約の kind 0）だけ、借りる先は uniswapV3FlashCallback の側。
+契約は共有の実行契約（live/shared/Executor.sol）。売り道は Uniswap v3 型のプールだけ、借りる先は uniswapV3FlashCallback の側。
 """
-import hashlib
 import importlib.util
 import json
 import shutil
@@ -21,6 +20,7 @@ from eth_abi import decode, encode
 UNIT = "fb_liq_venus_eth"
 ROOT = Path(__file__).resolve().parents[1]
 UNITDIR = ROOT / "bots" / UNIT
+EXEC_SOL = ROOT / "live" / "shared" / "Executor.sol"
 sys.path.insert(0, str(ROOT))
 
 
@@ -58,6 +58,14 @@ def solc_json(path):
     return {k.split(":")[-1]: v for k, v in json.loads(out)["contracts"].items()}
 
 
+def parts(data):
+    """依頼の data → (借入の vToken, 担保の vToken, 最低利益, プール, 売りのプールの一覧)。"""
+    steps, _tok, need, _sweep = decode([u.STEP + "[]", "address", "uint256", "address[]"], bytes.fromhex(data[10:]))
+    inner = decode(["address", "uint256", "uint256", "bytes"], steps[0][4][4:])[3]
+    st = decode(["uint256", "uint256", u.STEP + "[]"], inner)[2]
+    return st[1][0], st[2][0], need, steps[0][0], [s[0] for s in st[3:]]
+
+
 # ---------- ネットワークなし ----------
 
 def test_gate_and_manifest():
@@ -76,14 +84,10 @@ def test_gate_and_manifest():
     assert all(e in man and e in head for e in (u.EARNERS[0], u.EARNERS[1], u.EVIDENCE_TX, u.EVIDENCE_TX2, u.COMPTROLLER))
     for line in ("期待値：", "うまくいっている印：", "だめな印：", "待っている出来事："):      # earner.md の 0c
         assert line in head
-    sol = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
-    assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "liquidate" and cfg["chains"] == [u.CHAIN]
-    probs = ai_live.static_check(sol, cfg["entry"])
-    assert all("pancakeV3FlashCallback" in p for p in probs) and len(probs) <= 1, probs
-    assert ai_live.selector_of(sol, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
-    assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.COMPTROLLER]
-    assert "payable" not in ai_live.strip_comments(sol)
+    assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "run" and cfg["shared"] == "executor" and cfg["chains"] == [u.CHAIN]
+    assert not (UNITDIR / "live" / "Contract.sol").exists()                    # 自分の契約は置かない
+    assert ai_live.selector_of(EXEC_SOL.read_text(encoding="utf-8"), "run") == "0x" + u.S_RUN.hex()
     assert u.STEP_BUDGET_SEC < u.INTERVAL_SEC == 30 and u.POLL_UNTIL_SEC < u.STEP_BUDGET_SEC
     assert ai_live.NATIVE_CG["ethereum"] == "ethereum"
     cash = {k.lower() for k in ai_live.CASH["ethereum"]}
@@ -93,18 +97,40 @@ def test_gate_and_manifest():
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 
-def test_contract_is_the_reviewed_one_byte_for_byte():
-    """契約は写し元（判定役が読んだ fb_liq_venus_zksync の版）と 1 字も違わない。埋め込んだ実行後バイトコードも同じ。"""
-    mine = (UNITDIR / "live" / "Contract.sol").read_bytes()
-    base = ROOT / "bots" / "fb_liq_venus_zksync"
-    assert hashlib.sha256(mine).hexdigest() == hashlib.sha256((base / "live" / "Contract.sol").read_bytes()).hexdigest()
-    reviewed = json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
-    assert hashlib.sha256(mine).hexdigest() in json.dumps(reviewed["fb_liq_venus_zksync"])
-    assert UNIT not in reviewed or "paper-judge" in reviewed[UNIT]             # 載せるのは作った本人ではなく判定役
-    spec = importlib.util.spec_from_file_location("venus_zk_unit", base / "unit.py")
-    z = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(z)
-    assert u.RUNTIME == z.RUNTIME and u.S_LIQUIDATE == z.S_LIQUIDATE and u.DRY_ADDR != z.DRY_ADDR
+def test_steps_are_flash_then_liquidate_redeem_sell(monkeypatch):
+    """手順の中身：借りる額はプールの token0・1 の正しい側、受け取り先は渡した番地、残りうるものは全部 sweep に入り、利益の通貨は sweep に無い。"""
+    me, user = A(0xABC), A(7)
+    for debt, coll in ((u.USDT, u.WBTC), (u.USDC, u.WNATIVE), (u.WNATIVE, u.USDC), (u.DAI, u.DAI)):
+        route = u.routes_for({}, coll, debt, 0.0)[-1]
+        fp = next(f for f in u.FLASH_POOLS[debt] if f not in {h[0] for h in route})
+        data = u.run_data(fp, A(1), A(2), debt, coll, user, 777, route, 55, me)
+        assert data[:4] == u.S_RUN
+        steps, token, need, sweep = decode([u.STEP + "[]", "address", "uint256", "address[]"], data[4:])
+        assert (token, need) == (debt, 55) and debt not in sweep and set(sweep) == ({coll} | {h[2] for h in route}) - {debt}
+        assert len(steps) == 1 and steps[0][0] == steps[0][1] == fp and steps[0][4][:4] == u.S_FLASH
+        to, a0, a1, inner = decode(["address", "uint256", "uint256", "bytes"], steps[0][4][4:])
+        pair = next(k for k, ps in u.V3_POOLS.items() if fp in ps)
+        first = min(pair, key=lambda a: int(a, 16)) == debt
+        assert to == me and (a0, a1) == ((777, 0) if first else (0, 777))
+        b0, b1, st = decode(["uint256", "uint256", u.STEP + "[]"], inner)
+        assert (b0, b1) == (a0, a1) and len(st) == 3 + len(route)
+        assert st[0][0] == debt and decode(["address", "uint256"], st[0][4][4:]) == (A(1), 777)
+        assert st[1][0] == A(1) and decode(["address", "uint256", "address"], st[1][4][4:]) == (user, 777, A(2))
+        assert (st[2][0], st[2][2], st[2][3]) == (A(2), A(2), 4)
+        tok = coll
+        for s, h in zip(st[3:], route):
+            assert s[0] == s[1] == h[0] and (s[2], s[3]) == (tok, 68)           # 持っている分の全部を売る
+            got = decode(["address", "bool", "int256", "uint160", "bytes"], s[4][4:])
+            assert got[0] == me and got[1] == (int(tok, 16) < int(h[2], 16)) and got[4] == b""
+            tok = h[2]
+        assert tok == debt and all(s[1] == u.ZERO for s in st[:3])              # 呼び返しを許すのはプールだけ
+
+
+def test_no_intent_until_the_shared_contract_is_known(monkeypatch):
+    monkeypatch.setattr(u, "RUNNER_CTX", {"executors": {}}, raising=False)
+    assert u.executor() is None
+    monkeypatch.setattr(u, "RUNNER_CTX", {"executors": {"ethereum": "0x" + "AB" * 20}}, raising=False)
+    assert u.executor() == "0x" + "ab" * 20
 
 
 def test_config_addresses_are_well_formed_and_consistent():
@@ -170,16 +196,18 @@ def test_the_better_of_the_two_pairs_is_sent(monkeypatch, main, other, want):
     monkeypatch.setattr(u, "positions_of", lambda *a: pos)
     monkeypatch.setattr(u, "rpc", lambda *a, **k: hex(10 ** 6))
     monkeypatch.setattr(u, "gas_of", lambda d: (500_000, "estimate"))
+    monkeypatch.setattr(u, "RUNNER_CTX", {"executors": {"ethereum": A(0xABC)}}, raising=False)
 
     def sim(state, user, pair, *a):
         got = other if pair["v_coll"] == A(1) else main
-        return got and {"profit": got * 10 ** 6, "amount": 1, "route": [], "flash": u.FLASH_POOLS[u.USDT][0], "data": b""}
+        return got and {"profit": got * 10 ** 6, "amount": 1, "route": [], "flash": u.FLASH_POOLS[u.USDT][0],
+                        "args": (u.FLASH_POOLS[u.USDT][0], pair["v_debt"], pair["v_coll"], pair["debt"], pair["coll"], user, 1, [])}
     monkeypatch.setattr(u, "simulate", sim)
     st = {"market": {"v": [A(1), A(2)], "und": {A(1): u.USDT, A(2): u.WNATIVE}}, "borrowers": {A(7): {}}}
     res = {"fail_kind": {}, "errors": 0, "opportunities": 0, "positive": 0, "sim_positive_step": 0, "est_net_usd": 0.0}
     assert u.try_users(st, res, [A(7)], 1, time.time(), time.time() + 9, [], {}) == 1
-    d = decode(["address", "address", "address", "address", "uint256", u.HOP, "uint256"], bytes.fromhex(res["intents"][0]["data"][10:]))
-    assert d[1] == A(1) and d[2] == (A(1) if want == "same" else A(2)) and d[6] > 0
+    v_debt, v_coll, need = parts(res["intents"][0]["data"])[:3]
+    assert v_debt == A(1) and v_coll == (A(1) if want == "same" else A(2)) and need > 0
 
 
 def test_money_math_and_log_shapes():
@@ -194,7 +222,11 @@ def test_money_math_and_log_shapes():
     users, liqs = u.parse_logs([lg, {"topics": [u.T_BORROW, t(u.SEEDS[0])], "blockNumber": "0x1", "data": "0x"}])
     assert users == {u.SEEDS[8], u.SEEDS[0]} and liqs[0]["liquidator"] == u.EARNERS[0] and liqs[0]["block"] == 530248605
     assert liqs[0]["v_debt"] == "0x7d8609f8da70ff9027e9bc5229af4f6727662707" and liqs[0]["v_coll"].startswith("0xada57840")
-    assert u.classify_revert(u.RpcError({"message": "execution reverted", "data": "0x095bf333"})) == ("sim_revert_protocol", "InsufficientShortfall")
+    wrap = lambda i, d: u.E_STEP + encode(["uint256", "bytes"], [i, d])  # noqa: E731
+    cls = lambda d: u.classify_revert(u.RpcError({"message": "execution reverted", "data": "0x" + d.hex()}))  # noqa: E731
+    assert cls(wrap(0, wrap(1, bytes.fromhex("095bf333")))) == ("sim_revert_protocol", "InsufficientShortfall")
+    assert cls(wrap(0, wrap(3, u.sel("Error(string)"))))[0] == "sim_revert_swap" and cls(wrap(0, wrap(2, b""))) == ("sim_revert_protocol", "redeem:no_data")
+    assert cls(wrap(0, u.E_TOKEN + bytes(32))) == ("sim_revert_swap", "RepayShort") and cls(b"") == ("sim_revert_protocol", "no_data")
     assert u.rpc_kind(RuntimeError("query exceeds max block range")) == "rpc_range"
 
 
@@ -291,7 +323,7 @@ def env():
         t(comp, "setHealth(address,uint256,uint256)", ["address", "uint256", "uint256"], [carol, 300 * E18, 0])
         for _ in range(3):
             _rpc(url, "evm_mine", [])
-        yield {"url": url, "arts": arts, "debt": debt, "coll": coll, "comp": comp, "v_debt": v_debt, "v_coll": v_coll, "v_alien": v_alien,
+        yield {"url": url, "arts": arts, "debt": debt, "other": other, "coll": coll, "comp": comp, "v_debt": v_debt, "v_coll": v_coll, "v_alien": v_alien,
                "cake": cake, "uni": uni, "nodebt": nodebt, "sync": sync, "sv": sv, "cl": cl, "factory": factory, "mc": mc,
                "alice": alice, "carol": carol, "t": t}
     finally:
@@ -303,7 +335,8 @@ def _point(monkeypatch, env):
     monkeypatch.setattr(u, "COMPTROLLER", env["comp"])
     monkeypatch.setattr(u, "MULTICALL3", env["mc"])
     monkeypatch.setattr(u, "FLASH_POOLS", {env["debt"]: (env["uni"],)})
-    monkeypatch.setattr(u, "V3_POOLS", {(env["coll"], env["debt"]): (env["cl"],)})
+    monkeypatch.setattr(u, "V3_POOLS", {(env["coll"], env["debt"]): (env["cl"],), (env["debt"], env["other"]): (env["uni"], env["cake"])})
+    monkeypatch.setattr(u, "RUNNER_CTX", {"executors": {"ethereum": _deploy(env, _rpc(env["url"], "eth_accounts", [])[1])}}, raising=False)
     monkeypatch.setattr(u, "WNATIVE", env["coll"])
     monkeypatch.setattr(u, "MIDS", ())
     monkeypatch.setattr(u, "SEEDS", ())
@@ -321,15 +354,20 @@ def expected_profit(repay, fee_ppm):
     return got_coll(repay) * 2000 * 10 ** 6 // E18 - repay - (repay * fee_ppm + 999_999) // 10 ** 6
 
 
-def _sim(env, flash, user, amount, route, v_debt=None, v_coll=None, need=0, frm=None):
-    data = u.liq_data(flash, v_debt or env["v_debt"], v_coll or env["v_coll"], user, amount, route, need)
-    return decode(["uint256"], u.call(u.DRY_ADDR, data, frm=frm or u.DRY_OWNER, override=u.dry_override()))[0]
+def _args(env, flash, user, amount, route):
+    return flash, env["v_debt"], env["v_coll"], env["debt"], env["coll"], user, amount, route
+
+
+def _sim(env, flash, user, amount, route):
+    return u.dry_profit(u.run_data(*_args(env, flash, user, amount, route), 2 ** 200))
 
 
 @need_evm
 def test_embedded_bytecode_matches_source():
-    now = solc_json(UNITDIR / "live" / "Contract.sol")["VenusFlashLiquidator"]["bin-runtime"]
-    assert len(now) > 2000 and u.RUNTIME[2:-106] == now[:-106]
+    """埋め込んだバイトコード＝今の共有の契約（owner の所だけ DRY_OWNER、末尾のメタデータは除く）。"""
+    now, got = solc_json(EXEC_SOL)["SharedExecutor"]["bin-runtime"], u.RUNTIME[2:]
+    own = u.DRY_OWNER[2:].rjust(64, "0")
+    assert len(now) == len(got) > 4000 and got.count(own) >= 1 and got.replace(own, "0" * 64)[:-106] == now[:-106]
 
 
 @need_evm
@@ -342,22 +380,31 @@ def test_evm_exact_profit_through_v3_pool_and_reverts(env, monkeypatch):
     assert _sim(env, env["cake"], env["alice"], 900 * 10 ** 6, way) == expected_profit(900 * 10 ** 6, 100)
     assert _sim(env, env["uni"], env["alice"], 450 * 10 ** 6, way) == expected_profit(450 * 10 ** 6, 500)
 
-    def err(**kw):
+    def err(user=env["alice"], amount=900 * 10 ** 6, route=way, need=2 ** 200, frm=None):
         with pytest.raises(u.RpcError) as e:
-            _sim(env, kw.pop("flash", env["uni"]), kw.pop("user", env["alice"]), kw.pop("amount", 900 * 10 ** 6), kw.pop("route", way), **kw)
+            u.call(u.DRY_ADDR, u.run_data(*_args(env, env["uni"], user, amount, route), need), frm=frm or u.DRY_OWNER, override=u.dry_override())
         return e.value
-    assert u.classify_revert(err(need=want + 1)) == ("sim_negative", "NotEnoughProfit")       # 最低利益に 1 足りなければ取り消し
-    assert _sim(env, env["uni"], env["alice"], 900 * 10 ** 6, way, need=want) == want
-    assert u.classify_revert(err(user=env["carol"], amount=100 * 10 ** 6))[0] == "sim_revert_protocol"      # 割れていない人
-    assert u.classify_revert(err(flash=env["nodebt"])) == ("sim_revert_protocol", "BadSource")
-    assert u.classify_revert(err(v_coll=env["v_alien"])) == ("sim_revert_protocol", "BadMarket")
-    assert u.classify_revert(err(route=[])) == ("sim_revert_route", "BadRoute")
+    assert u.classify_revert(err(need=want + 1)) == ("sim_negative", "NoProfit")               # 最低利益に 1 足りなければ取り消し
+    u.call(u.DRY_ADDR, u.run_data(*_args(env, env["uni"], env["alice"], 900 * 10 ** 6, way), want), frm=u.DRY_OWNER, override=u.dry_override())
+    assert u.classify_revert(err(user=env["carol"], amount=100 * 10 ** 6)) == ("sim_revert_protocol", "InsufficientShortfall")
+    assert u.classify_revert(err(route=[])) == ("sim_revert_swap", "RepayShort")               # 担保を売らなければ返せない
     assert err(frm=A(0xBAD)).data[:10] == "0x" + u.sel("NotOwner()").hex()
+    # 清算・引き出しが取り消しではなく番号で失敗を返す市場でも、担保が無いので返せずに全部取り消しになる（判定役の頼み）
+    snap = _rpc(env["url"], "evm_snapshot", [])
+    try:
+        for v in (env["v_debt"], env["v_coll"]):
+            env["t"](v, "setFailCode(uint256)", ["uint256"], [3])
+            assert u.classify_revert(err(need=1))[0] == "sim_revert_swap"
+            env["t"](v, "setFailCode(uint256)", ["uint256"], [0])
+        assert _sim(env, env["uni"], env["alice"], 900 * 10 ** 6, way) == want
+    finally:
+        _rpc(env["url"], "evm_revert", [snap])
 
 
 @need_evm
-def test_real_deploy_and_send(env):
+def test_real_deploy_and_send(env, monkeypatch):
     """契約を本当に置いて送る：利益は owner に届き、契約に借入の資産・担保・vToken が残らない。割れていない人・最低利益に届かないときは取り消し。"""
+    _point(monkeypatch, env)
     url, me = env["url"], _rpc(env["url"], "eth_accounts", [])[1]
     snap = _rpc(url, "evm_snapshot", [])
     try:
@@ -366,7 +413,7 @@ def test_real_deploy_and_send(env):
         want = expected_profit(900 * 10 ** 6, 500)
 
         def send(user, amount, need):
-            d = "0x" + u.liq_data(env["uni"], env["v_debt"], env["v_coll"], user, amount, way, need).hex()
+            d = "0x" + u.run_data(*_args(env, env["uni"], user, amount, way), need, bot).hex()
             return _receipt(url, _rpc(url, "eth_sendTransaction", [{"from": me, "to": bot, "data": d, "gas": hex(3_000_000)}]))["status"]
         pool0 = _bal(env, env["debt"], env["uni"])
         assert send(env["carol"], 100 * 10 ** 6, 1) == "0x0" and send(env["alice"], 900 * 10 ** 6, want + 1) == "0x0"
@@ -395,13 +442,14 @@ def test_step_end_to_end_counts_once_then_sim_first(env, monkeypatch):
         assert c["user"] == env["alice"] and c["result"] == "sim_ok" and c["repay"] == str(900 * 10 ** 6) and c["hops"] == 1
         assert c["profit_usd"] == pytest.approx(want / 1e6) and r["est_net_usd"] == pytest.approx(c["profit_usd"] - c["gas_usd"])
         intent = r["intents"][0]
-        assert intent["chain"] == "ethereum" and intent["data"][:10] == "0x" + u.S_LIQUIDATE.hex()
-        args = decode(["address", "address", "address", "address", "uint256", u.HOP, "uint256"], bytes.fromhex(intent["data"][10:]))
-        assert args[0] == env["uni"] and [(h[0], h[1]) for h in args[5]] == [(env["cl"], 0)] and want // 2 <= args[6] <= want
+        assert intent["chain"] == "ethereum" and intent["data"][:10] == "0x" + u.S_RUN.hex()
+        _vd, _vc, need, flash, sold = parts(intent["data"])
+        assert flash == env["uni"] and sold == [env["cl"]] and want // 2 <= need <= want
         r2 = u.step(st)                       # 状況が変わらなければ、数え直さない・依頼も出し直さない
         assert r2["sim_positive_step"] == 0 and "intents" not in r2 and r2["sim_positive_now"] == 1
-        bot = _deploy(env, me)
+        bot, before = u.executor(), _bal(env, env["debt"], me)
         assert _receipt(url, _rpc(url, "eth_sendTransaction", [{"from": me, "to": bot, "data": intent["data"], "gas": hex(3_000_000)}]))["status"] == "0x1"
+        assert _bal(env, env["debt"], me) - before == want and _bal(env, env["debt"], bot) == _bal(env, env["coll"], bot) == 0
         env["t"](env["comp"], "setHealth(address,uint256,uint256)", ["address", "uint256", "uint256"], [env["alice"], 40 * E18, 0])
         for _ in range(3):
             _rpc(url, "evm_mine", [])
@@ -417,15 +465,15 @@ def test_step_end_to_end_counts_once_then_sim_first(env, monkeypatch):
 def test_gm_collateral_is_counted_as_no_route(env, monkeypatch):
     """売る道の無い担保（GM トークンにあたる）は、試算せず no_route と数える。依頼は出さない。"""
     _point(monkeypatch, env)
-    monkeypatch.setattr(u, "V3_POOLS", {})
+    monkeypatch.setattr(u, "V3_POOLS", {(env["debt"], env["other"]): (env["uni"],)})
     r = u.step({})
     assert r["errors"] == 0 and r["unhealthy_accounts"] == 1 and r["sim_positive_step"] == 0 and "intents" not in r, r
     assert r["fail_kind"].get("no_route", 0) >= 1
 
 
 def _deploy(env, me):
-    ref = solc_json(UNITDIR / "live" / "Contract.sol")["VenusFlashLiquidator"]["bin"]
-    data = "0x" + ref + encode(["address", "address"], [me, env["comp"]]).hex()
+    ref = solc_json(EXEC_SOL)["SharedExecutor"]["bin"]
+    data = "0x" + ref + encode(["address"], [me]).hex()
     return _receipt(env["url"], _rpc(env["url"], "eth_sendTransaction", [{"from": me, "data": data, "gas": hex(5_000_000)}]))["contractAddress"]
 
 
