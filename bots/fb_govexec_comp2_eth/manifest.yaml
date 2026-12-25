@@ -1,0 +1,28 @@
+name: fb_govexec_comp2_eth
+author: builder-pc/opus-5.6
+type: keeper                 # 決まっている設定の変更を自分で実行し、同じ取引で清算できるようになった口座を清算する
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 借入の通貨の増分が最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 決定の実行と清算, continuity: 決定が出た時だけ（同じ市場で 2025-12 の廃止の 1 回）, counterpart: protocol, competition: 前回は廃止から 54 日置かれ、その後 1 ブロック差で 2 者, capital: なし}
+earner_evidence: >
+  Compound v2 本家の cUSDT の廃止（実行 0xf79dd9f698bd041f665f19d176ad2b57d9a316099cf523e3818007b2d87a88a2、2025-12-08）の後の清算。契約 0x36331e299247e5d0d3261e1d9852f6e0cffee95c、
+  取引 0x2527dc06578db59c3de36eb7556286641dcde467792a970e6ce934fa32d57faf・0x402a130f1f811ab64b81fa7f3e2b2b17fdac1d392d172d1ac9f9379dc0652646。
+  型は notes/earners/2026-12-25-venus-zksync-threshold-to-zero.md（0xeb76dd3dd0a014d658e5fdd6c8714752e427d15cf429023833672bb1a171da90・0x27e5d384239763bf8642c3f8ee294565f1c3f1f5866906a696c62c96cd2512f8）。
+not_duplicate: >
+  fb_liq_comp2_main_eth は割れた人（shortfall）の清算だけで、廃止された市場の割れていない借り手も、Governor の決定も見ない。fb_govexec_comet_multi は Compound v3、fb_govexec_venus_multi は Venus。
+simulates: >
+  SharedExecutor.run（execute → 手数料 0 のフラッシュ → 清算 → 引き出し → 売る → 返す）を state override で eth_call する。開く前（投票中も）は、中身のうち v2 に触る呼び出しをタイムロックの番地から先に呼んだ状態で試す予行。
+unverified: >
+  中継が state override を通すか。共有の実行契約が ethereum に置かれているか。cDAI・cUSDC の率を 0 にする提案が出るか。開いた瞬間の取り合い（前回の 2 者はもうこの形を知っている）。
+expectation:
+  expected: "提案が出るまでは no_opportunity だけ。last_proposal が 630 以上"
+  good_signs: ["v2 に触る提案が出ると pending に 1 件・投票中から rehearsal に result", "率が 0 になる提案で deprecated が空でなく result が sim_ok"]
+  bad_signs: ["errors が毎回", "no_payload が続く", "deprecated があるのに at_risk が 0"]
+  waiting_for: "Governor 0x309a862bbc1a00e45506cb8a802d1ff10004c8c0 に、cDAI・cUSDC などの担保の率を 0 に下げる提案が出ること。12-26 時点で 0 件"
+  compare: ["Compound v2 の決定を見る単位：0 → 1", "rehearsal の usd と、他人が取った額"]
