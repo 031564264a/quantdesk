@@ -1,0 +1,40 @@
+{
+ "id": "earner-20261225-2145-teller-ends-ethereum",
+ "by": "earner-pc",
+ "why": "Teller v2 の貸し付けの清算・終了の印を約 60 日分（2 つの区間）読み、期限切れの担保の競りが直近 14 日に何回あり、だれが取ったかを数える（単位 fb_auction_teller_multi の期待値）",
+ "chain": "ethereum",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x00182fdb0b880ee24d428e3cc39383717677c37e",
+     "topics": [
+      [
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x50d3f9b87161fe68d44f1df9c50ec05198e280f710299688dccdd0dea547266c"
+      ]
+     ],
+     "fromBlock": "0x1910c68",
+     "toBlock": "0x19448e7"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x00182fdb0b880ee24d428e3cc39383717677c37e",
+     "topics": [
+      [
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x50d3f9b87161fe68d44f1df9c50ec05198e280f710299688dccdd0dea547266c"
+      ]
+     ],
+     "fromBlock": "0x19448e8",
+     "toBlock": "0x1978568"
+    }
+   ]
+  }
+ ]
+}

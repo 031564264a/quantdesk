@@ -1,0 +1,29 @@
+name: fb_auction_teller_multi
+author: earner-pc/opus-5.6
+type: auction                # 期限を過ぎた貸し付けの担保を、時間で下がる値段の競りで引き取って売る
+template: none
+chain: multi                 # ethereum・base・arbitrum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。鍵なし・送信なし。live/ は付けていない（共有の契約が登録簿で断られるため。unverified を読む）
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 競売（期限切れの担保）, continuity: 期限切れが出た時だけ, counterpart: protocol, competition: 少ない（相手は利益が 1 割以上になってから取っていた）, capital: なし（フラッシュスワップ）}
+earner_evidence: >
+  notes/earners/2026-12-25-teller-default-auction.md。
+  0x492d255234c83f2ddc5aa904d8a9db6743e9f046 の 0xe8c2f58e28cfe1df1064be546e2450d8284f8313d74d4d681e5f2c5ab43c1f90（ethereum 25653468、残り +63.02 USDC）と、
+  0xeeaa2562f89bd75d920d785aacd0c401a0105597 の 0x0f18ff221d378d8ab24122eab90d468a8aadd45bbccc570f68d46ca173fae8d9（ethereum 25794030、残り +0.0208 WETH）。関数は貸し手のプールの liquidateDefaultedLoanWithIncentive(uint256,int256)。
+not_duplicate: "Teller を見る単位も、ノートも無かった（0 → 1）"
+simulates: >
+  SharedExecutor.run（担保を売る池から先に代金を受け取る → 元本の通貨に替える → 払って担保を受け取る → 池に担保を渡す）を state override で eth_call する。
+  再現（公開 RPC、12-25 21:39。登録の確認に当たらない形の計算）：4840 番は勝者の 1 ブロック前で +62.25 USDC（勝者の実際 +63.02）・30 分前で +17.56・60 分前は赤字。4846 番は 1 ブロック前で +46.95 USDC（勝者の実際 +0.0208 WETH）。
+unverified: >
+  **本番と同じ形（共有の契約から呼ぶ）は、いま「Account not registered」で断られる。** Teller が外部の見張り役の登録簿で、登録の無い契約を止めているため。登録の手順と待ち時間は未確認で、登録はオーナーか判定役が決める。
+  base は 12-25 に「Liquidations paused」。arbitrum の競りは 1 件も再現していない。直近 14 日の落札の数。Teller のほかのチェーン（polygon・katana・hyperevm・apechain・xdc）は入れていない。
+expectation:
+  expected: "ふだんは 0。期限切れが出た時に 1 回 数ドル〜数十ドル（相手の実績 約 47・約 63 ドル）。登録が無い間は、取れる額の計算（if_registered_usd）だけ"
+  good_signs: ["nearest に opens_at が出る", "期限切れの後に if_registered_usd が増えていく"]
+  bad_signs: ["sim_revert_route が続く", "chains のどれかに err が続く"]
+  waiting_for: "貸し付けが返されずに期限を過ぎること。次に来うるのは 4919 番（ethereum、約 10.6 日後）と 4464・4465 番（base、約 3.3・4.2 日後、いまは停止中）"
+  compare: ["Teller を見る単位：0 → 1", "if_registered_usd", "race_cum"]

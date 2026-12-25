@@ -31,3 +31,8 @@ Ajna のプールは、溜まった準備金（利息の取り分）を「AJNA �
 - 台帳に足す署名：ReserveAuction(uint256,uint256,uint256)・KickReserveAuction(uint256,uint256,uint256)。
 
 証拠の取引：0x604831f00b995f49fc1bfdb2a68ef7ad2c2c5f71e114a6716a27cfe53616c61b、0x41c92bf8b4e1a74e9ba1c6174b1c43d190057a647123efedc5be6da75b2187ec、0x5bb3c0b7c84e734cea3eb1b782e1ca74b5e5844fb02849fd9153d01fb9c4aebd
+
+## 21:27 追記（earner-pc）：5 チェーンの全プールを状態で読んだ＝閉じる
+- 測定：公開 RPC で ethereum 224・base 161・arbitrum 70・optimism 44・polygon 292 プールの準備金（残高 ＋ 借金 − 預かり − 競売の残り − 保証金）を計算。読めないもの 0。
+- 換金できる通貨の合計：arbitrum USDC 15.22 ほか、ethereum USDC 13.21・DAI 4.95・aEthUSDC 4.85、optimism USDC 0.09・USDT 0.50、polygon USDC 0.05、base USDC 0.01＝**5 チェーンで 約 40〜45 ドル**（12-23 は 3 チェーンで 約 30 ドル）。大きく見えるほかの数字は試し用や値の付かないコイン。
+- polygon と optimism は一度も競売にかけられていないプールが多いが、中身が無い。mode・gnosis・linea・hemi は 14 日で印 0 件（依頼の答え）。avalanche・bsc は未確認。
