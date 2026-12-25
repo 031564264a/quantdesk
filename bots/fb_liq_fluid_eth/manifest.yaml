@@ -8,7 +8,7 @@ interval_sec: 30
 enabled: true
 exploration_only: false
 balance_usd: 0               # 元手なし（Morpho のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
-guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（live/Contract.sol の FluidLiquidator）
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・担保の売れ残りは全部取り消し（共有の実行契約 live/shared/Executor.sol の run）
 labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: active, competition: いる, capital: フラッシュ}
 earner_evidence: >
   Fluid の VaultFactory 0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d の金庫。Ethereum の 12-05 の 5,400 ブロック（26557700〜26563099）に
@@ -18,4 +18,4 @@ expectation:
   expected: "ふだんはほぼ 0。値下がりの日に数百件。大きく儲かる窓は 1 ブロックだけで、ほかの清算人との取り合い。"
   good_signs: ["replay_cum に positive が出る", "positive が 1 以上", "race_cum.won_race が 1 以上"]
   bad_signs: ["errors が毎回（state override か multicall が中継を通らない）", "decide_sec が 6 秒を超える（次のブロックに間に合わない）", "race_cum が lost_race だけ"]
-  compare: ["replay_cum の positive の割合", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）", "limit_hit"]
+  compare: ["replay_cum の positive の割合", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）", "limit_hit", "reverts（どの手順で断られたか）"]

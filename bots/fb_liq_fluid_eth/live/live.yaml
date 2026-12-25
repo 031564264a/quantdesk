@@ -1,9 +1,6 @@
-# 12-24 稼ぎ手（earner-pc）。まだ判定役が確かめていない（live/ai_reviewed.json には載せていない）。
-# 契約：FluidLiquidator（bots/fb_liq_fluid_base/live/Contract.sol と 1 字も違わない）。Morpho（手数料なし）で借り、Fluid の金庫（T1 型）の清算を返し、担保をプール直で売って返す。
-# 利益が minProfit 未満・換金不足・返す通貨や担保の余りは、どれも取り消し。利益は USDC・USDT・WETH で、その取引の中で owner へ。
+# 12-25 作り手（builder-pc）。自分の契約から、共有の実行契約（live/shared/Executor.sol）に書き直した。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 自分の契約は置かない。unit.py の run_data が作る手順を渡す。利益が minProfit に届かない・清算や返済が断られる・担保が売れ残る時は、全部取り消し。
 guarantor: atomic_revert
-entry: take
-contract: FluidLiquidator
+entry: run
+shared: executor
 chains: [ethereum]
-# constructor(owner, morpho, weth) の 2 番目以降
-args_ethereum: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2]

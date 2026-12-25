@@ -189,3 +189,45 @@ contract Multicall {
 contract SlipFactory is V3Factory {
     function getPool(address a, address b, int24 t) external view returns (address) { return getPool(a, b, uint24(t)); }
 }
+
+/// Universal Router の代わり：だれからでも ETH を受け取り、0x0b（WRAP_ETH）で今ある全部を WETH にして渡す。
+contract Wrapper {
+    Token public weth;
+
+    constructor(address w) { weth = Token(payable(w)); }
+
+    receive() external payable {}
+
+    function execute(bytes calldata cmds, bytes[] calldata inputs) external payable {
+        require(cmds.length == 1 && cmds[0] == 0x0b, "cmd");
+        (address to, uint256 x) = abi.decode(inputs[0], (address, uint256));
+        require(x == 1 << 255, "all");
+        x = address(this).balance;
+        weth.deposit{value: x}();
+        weth.transfer(to, x);
+    }
+}
+
+/// 0x の Settler の代わり：BASIC（selector 0x38c9c147）だけ。割合は 100 万が全部。
+contract Settler {
+    struct Slippage { address recipient; address buyToken; uint256 min; }
+
+    receive() external payable {}
+
+    function execute(Slippage calldata s, bytes[] calldata acts, bytes32) external payable returns (bool) {
+        require(s.recipient == address(0) && s.buyToken == address(0) && s.min == 0, "slip");
+        for (uint256 i; i < acts.length; i++) {
+            require(bytes4(acts[i][:4]) == 0x38c9c147, "act");
+            (address tok, uint256 part, address to, uint256 pos, bytes memory d) = abi.decode(acts[i][4:], (address, uint256, address, uint256, bytes));
+            uint256 v;
+            if (tok != address(0)) {
+                require(tok == 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE, "tok");
+                v = address(this).balance * part / 1e6;
+                assembly { mstore(add(add(d, 32), pos), v) }
+            }
+            (bool ok, bytes memory r) = to.call{value: v}(d);
+            if (!ok) assembly { revert(add(r, 32), mload(r)) }
+        }
+        return true;
+    }
+}

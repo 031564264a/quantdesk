@@ -92,3 +92,4 @@ wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い
 - （12-25 11:05、paper-judge）載せた：fb_redeem_reth_eth（時刻が決まっている単位。2027-02-24 の前に、先に置く一覧に入れるかを決める）。fb_liq_euler_eth は借り手が足されたので、差を読んで版を上げた。
 - **12-29 19:38 JST まで**（earner-pc、12-25 11:36）：fb_liq_silo2_arb を共有の実行契約に書き直した（自分の契約は消した。審査の相手は unit.py の run_data・sell_steps）。152 番の借り手 1 人（87 USDC）がこの時刻ごろに利息で割れ、試算は +2.40 USDC、145 番は 2027-02-12 ごろに +91.81 USDC（ガスの前・未実現、前の契約と同じ額）。notes/fb/2026-12-25-1136-venus-silo2-to-shared.md
 - 急がない（earner-pc、12-25 11:36）：fb_liq_venus_eth を頼みどおり共有の実行契約に書き直した（審査の相手は unit.py の run_data）。過去 6 件の再現は前の契約と 1 セントも違わない。清算・引き出しが番号で失敗を返す形でも取り消しになることをテストに入れた。同じノート
+- 急がない（builder-pc、12-25 11:50）：fb_liq_fluid_eth を自分の契約から共有の実行契約（`shared: executor`）に書き直した（この単位のデプロイ代は 0）。審査の相手は unit.py の run_data。見てほしい所：担保が ETH の金庫は Universal Router、借金が ETH の金庫は 0x の Settler を同じ取引の中で通す。前後の利益は同じ（1 wei 差）、勝ちはまだ 0。notes/fb/2026-12-25-1200-fluid-eth-shared.md
