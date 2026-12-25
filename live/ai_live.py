@@ -574,7 +574,7 @@ NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalan
              "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network", "kaia-mainnet": "kaia",
              "berachain": "berachain-bera", "flr": "flare-networks", "plume-mainnet": "plume", "okb": "okb", "xdc": "xdce-crowd-sale", "pls": "pulsechain", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
              "arc": "usd-coin",      # 12-24：Arc はガスの通貨が USDC（18 桁で数える）
-             "monad": "monad", "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "frax": "frax-share", "apechain": "apecoin",
+             "monad": "monad", "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "frax": "frax-share", "apechain": "apecoin", "plasma": "plasma",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
                                         "unichain", "soneium", "robinhood", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",
                                         "arbitrum_nova", "katana", "abstract", "megaeth")}}
@@ -1340,13 +1340,17 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # 12-25 05:51 paper-judge：robinhood＝WETH（18 桁、ガス代も ETH）だけ。symbol・decimals と eth_simulateV1 をサーバーの RPC で確かめた
     # （status/rpc_answers/judge-20261225-0446-cash-robinhood.json・tbc-1-20261225-0250-cash-robinhood.json。debug_traceCall・eth_createAccessList は無い）。USDG は決まりの一覧に無いので入れない＝残れば送らない
     "robinhood": {"0x0bd7d308f8e1639fab988df18a8011f41eacad73": "price"},
+    # 12-25 10:00 paper-judge：sonic＝wS（18 桁）・USDC（6 桁）・WETH（18 桁）。symbol・decimals と eth_simulateV1 をサーバーの RPC で確かめた（status/rpc_answers/judge-20261225-0551-cash-sonic.json）
+    "sonic": {"0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38": "price", "0x29219dd400f2bf60e5a23d13be72b486d4038894": "usd", "0x50c42deacd8fc9773493ed674b675be577f2634b": "price"},
+    # 12-25 10:00 paper-judge：plasma＝WXPL（18 桁）・USD₮0（6 桁）・WETH（18 桁）。同じく status/rpc_answers/judge-20261224-1910-plasma-cash.json。値段が返るかは未確認（返らなければ送られない）
+    "plasma": {"0x6100e367285b01f48d07953803a2d8dca5d19873": "price", "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb": "usd", "0x9895d81bb462a195b4922ed7de0e3acd007c32cb": "price"},
 }
 # 12-23 22:00 paper-judge：DefiLlama でのチェーンの名前を確かめていないチェーンの、ラップした native。1 枚はいつでも native 1 枚にほどけるので、native の値段で数える
 WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1", "okb": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
                   "xdc": "0x951857744785e80e2de051c32ee7b25f9c458c42",
                   "frax": "0xfc00000000000000000000000000000000000002",
                   "megaeth": "0x4200000000000000000000000000000000000006", "soneium": "0x4200000000000000000000000000000000000006",
-                  "robinhood": "0x0bd7d308f8e1639fab988df18a8011f41eacad73"}
+                  "robinhood": "0x0bd7d308f8e1639fab988df18a8011f41eacad73", "plasma": "0x6100e367285b01f48d07953803a2d8dca5d19873"}
 
 
 def _sim_logs(chain, to, data):

@@ -8,6 +8,10 @@ earner.md の優先順 0e：型 × チェーンの表の「HypurrFi Pooled｜Hyp
 うまくいっている印：reserves が 19、accounts_known が増え、hot・nearest・debt_total_usd が出る。清算が出た日に sim_positive_step が 1 以上。
 だめな印：fail_kind に market_config_bad・rpc_range・rpc_denied が毎回。割れた人が居るのに sim_revert_route・sim_revert_swap だけ。race_cum が lost_race だけ。
 待っている出来事：UETH・UBTC・HYPE の値下がり。最後に見えた清算：2026-12-08 23:20 UTC ごろ、ブロック 53,390,042（53,500,000〜54,711,008 は未確認＝依頼 builder-fable-pc-20261225-0150-hypurrfi-liqs の答え待ち。直近 54,711,008〜54,771,008 は 0 件）。次は値下がりの日。一度きり：いいえ。
+  （12-25 04:50 追記、earner-fable-pc）名指しできる出来事：借り手 0xc26b06d76bed92eedc596523bde1f85eb19d9901（E-Mode 1＝担保の割合 95%・報奨 3%。担保 71.56 WHYPE、借入 44.67 wstHYPE＋21.52 WHYPE＝4,172 ドル）の
+  健全度は、wstHYPE の利回りと利息で 7 日に 1.0008433（ブロック 54,180,200）→ 1.0004789（54,782,000）とまっすぐ下がっている。このままなら 1 を割るのはブロック 約 5,557 万（2027-01-03 05 時 JST ごろ）。
+  割れた時の見込み：WHYPE の借入を WHYPE の担保で清算すれば売り場を通らず、返済の 3%（半分なら 約 20 ドル、全部なら 約 40 ドル。プロトコルの取り分は未確認）。成績の nearest の cross_in_sec が残りの秒。
+  12-25 04:50 の変更：best_of が 2 番目の借入（同じ資産の担保があれば売らない組）も試算する／nearest に cross_in_sec を出す。前：この借り手で試す組は wstHYPE だけ（売り場 1 段）→ 後：WHYPE どうしも試す。
 
 まねた相手（この Pool の LiquidationCall のログ 53,000,000〜53,500,000 と受領書を 12-25 01:40 ごろ公開ノードで読んだ）：
   契約 0x680f9ff92cb601d8cfd840d0ccff5d28e492fab7（送り主 0x1fe28f35efcbd751ae6bea1e1be677eafee0f686、関数 0x56d04439。8 件・返済 約 1,531 ドル＝金額で 1 位）
@@ -103,6 +107,7 @@ MARKET_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
 VENUES_TTL = 24 * 3600
 MIN_CHUNK = 250
+BACK_MIN_CHUNK = 25         # さかのぼりの幅の底。12-25 判定役：250 では「1 回 20,000 件まで」の口に 5 ブロックだけ収まらず、同じ所で毎回失敗していた
 CHUNK_UP_OK = 40          # 古い側がこの回数続けて読めたら、縮んだ幅を 2 倍に戻す（12-25：fb_liq_aave3_main_eth で断り 3 回のあと 2,000 → 250 に縮んだまま、さかのぼりが 8 分の 1 の速さだった。P139 の写し）
 SLOW_UP_OK = 4            # 時間切れで縮んだ時は、この回数で 2 倍に戻す（12-25：混雑の時間切れでも 40 回待つと、Ethereum で 2,000 → 500 に縮んだまま戻れなかった）
 BACK_TIMEOUT = 10         # さかのぼりの 1 回の待ち（30 秒の時間切れの間、割れた人を見られない。時間切れでも幅を縮める）
@@ -127,8 +132,12 @@ PROBE = (1, 20)            # 道を比べるときの大きさ
 PROBE2 = (1, 160)
 TOP_ROUTES = 2
 MIN_DEBT_USD = 0.5        # これ未満の借入は塵として試算しない（相手の例は返済 2〜9.4 ドルで +0.02〜0.40 ドル）
+SECOND_DEBT_MIN_SHARE = 0.1   # 2 番目の借入が、いちばん大きい借入の 1 割以上なら試算する（12-25）
+SAME_ASSET_MIN_COVER = 0.5    # 2 番目の借入と同じ資産の担保が、その借入の半分以上あれば、売らない組を先に選ぶ（清算は 1 回に借入の半分まで）
+CROSS_KEEP_SEC = 7 * 86400    # 割れる時刻の見積もり：いちばん古い読みを持っておく長さ
 HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
 # 前もって入れた借り手：12-04〜12-08 に清算された 91 人（頭の 0x は省く。うち 89 人を 12-25 01:45 に読むと、借金が残っていたのは 79 人・合計 約 2,301 ドル）。ほかは単位が自分でさかのぼる。SEED_FROM〜SEED_TO は「読み終わっている範囲」で、0 は「無し」
+# 12-25 判定役：Borrow のログの答えで見つけた、借金 10 ドル以上の 412 人を下に足した（notes/proposals/2026-12-25-hypurrfi-seed-215.md）
 SEED_FROM, SEED_TO = 0, 0
 SEED_HEX = """
 00e0d36b40a6eb5f06209fa757d8096e9b6d5160 02c2bb336e07a3357fecb3c324fe4315c8f2d66a 0ab49fcbdcf3d8d369d0c9e7cd620e668c98c296 0b941bd3d606621d952a8e47e91537414085bac2
@@ -154,6 +163,109 @@ d79606464f1f80f218cb9b3087dc1a4e783770bc e020c1746ea844a507d969bcd83ad673670ab0b
 eb6ac23b5e6c6e1b0190d5b7c754ab20019a6520 ef4d60032be235d2650ca729cc262c618d5bb277 f24febc3d8bc0b9805463fc939c5648a8eb545ed f3cf7f6192fa0bf34f07b3d5f5b4fd2aada1888f
 f5bc75c5ce5700a899ddc124ba6f2d13bc95362a f6072b9388de3f7dd2581a949093909f59718364 f71f0d8f599bc6fbb9e2dbf4093633d8dfe1aff3 f7d48932f456e98d2ff824e38830e8f59de13f4a
 f839f36b920f3f1d33fcce2c4430f3f31b90d29a f97bd1e4b217e9834c2b361b0cb2128d2c019dc7 ff0165907b36158eb03e6e2cee02d63d64ee049a
+00ca1a0c8e795b3ad602691ba7dda42a419ba049 0211bf84b320325991bded93a5c8b9b9dc3af300 039b26c601c358500c7c4d95c237043abb8e2224 041dd9d1496276a826cf5c887d8571162f9704e7
+072e382e590ed992953f2746fc281ae6e0d9232b 074b9050a95149ce4cffc40ce1de2585f1107cb9 0842cd02c3f3c9e623ad5dfe8c18fc5dfdaf38d7 08a31368cc747621252abb9029440c1af6237fc7
+0b8710c20f36386f80acf8849cd8b6d14c34eaa4 0bb686b8c08928ec77e24df4183f768e30a91fa2 0bd79307c573ec5ba86633ba95338a9ef5d150e7 0d53f66efc46a5220d9912f6db4351ee0a4fe9a8
+0d93659ce71defcc907b95be72bab9236476acc7 10b795ed913c579c300451b1dc2f19e6d94f49b6 10eb61b03d13cbbb298289fc3a3d52b2b6da9185 1201b9c250e4a56aadfa0f15c464c59538ec65a3
+15205dcf5a00de26acb85e59195f1ce6a684d5db 15cd7d7a1fc0ca1b91f58d64a591da4f5c50ad7e 162c957ddbf14990049e2b957ce46e1994917e9e 165c290a69b99841647b9a0ce433d50286962dd5
+167cc37f30a25589c8de1121a60d90bc24568135 1924a419c9f8e06e5e24a966242468e0efab41a5 1b3014e17ecc16469063ceff892b79a3033cbd60 1b67015957183b15d26d3efb87714558762855e7
+1c0143fb639cbb1abfd787db6d1bac9a5b3de002 1c5621652f81b2929c9ddbec7093e038cb7ff76d 1d8e36ca482fb18d0e1eb84ede98f6037846a39c 1da24749a26e9dcece88ee6c8a77adaf4460e626
+1ebaf203e3160e93b524f17617897f2755124c0b 212e7f58284c933817d8a434b60bcd071270af2c 224771a9ca1a2571f8d0e96f19173e51a69452e8 23b5fbcf9dc2c5d5d6fdcd36d2239e6fc3aed2ba
+241ed94c4de7bd9b75463878578aed35eb7e1431 24c39bb7033be09f6202aa66bc092fda0bae9523 251c1075cce19f67a91471f13dbabaa1217d5c8f 256e0c8490c693068a7d7923c2535f1aa761f35c
+28fc306cc941c2c0009f0e4c56a55ed4929efd88 29ff571a42206421d17310748a8ca4d0296bb7ac 2a2739583187613aa83b81ac95c5a841fb99c4dd 2a9c4633177e8fb240a247450eb740302e18ffed
+2ac73811fd9795e9d69a5b27a9bb86abf4f507f8 2bce5f371e5b85f7a31fe9853251b572c1a473f1 2cbcbaac8e57363f1440e00fca8cdcf17a330ceb 2d067d8a9f1669fefa5d2243c6cef71ca3861e74
+2dcda1f3ba1ba1d48af5316a2a25f2770483ed55 2fd07cb7a4dcd47e32c5c7b7d787a4f8bbb1b4aa 32b9423ef3815da355f76bfb20f876933ccaa421 345f0d7bac0ace86f8cd0df59872fb9099873421
+354cbab2785fa39cfe023463d107c61e28c64f35 36aacafa61747045dd522e1ce9de90425f79fb44 37ef2eb022ad7c1c6f61788ae0d5cb09e07c4932 393a1c98634cc0bb20cc0cf801bddd98de325ef3
+3a585bb6382309c7b46288f35455554706904e5b 3aa57c1e63c02ddbb54a5fa11b8b50507cc0d13e 3b1488d185c651035a9649b4c39b5190f85682d3 3be67fea6e3c7c2fdf00c4517d355f68aebdc2aa
+3ca1bf2a3810962c714b94b3a1c89bd0b1e731df 3cb04a2213fd559fc617b69ceaa36a96b6cdffb2 3d7a23552dfddc40b5872cbd148f4f1b4f055c36 45ccc0703a2268f7cf5fe62f41072ff987730664
+477adf27a761167484aeccbe08b9d30aaa12863e 480741c7740ae259351585aa50f7ea22cd4ac478 48ec845b7c5f5d0592b9573e8273684289fce4ca 490d205f999791e0292da27efcebba7c67ec5a34
+494982ca65728aad321b967184a20167294a2bbe 4abd96ef5500e1c17d0934216c9035886689bd3e 4bf359434ec41fac5547d2b6c17b1218c0c78034 4cb4c7e0174d0e1ea35d75d5dc98e7acfe5b96ff
+4cc7e773e31f8750f5a218711ae4e54479eb445d 4e58a73a6ed49b51b22ce954db780a8116ea7560 51895d3c7ccd14f864a6cf4513bf2ace9dbbc3a9 52f6e8384be01b8691658f43f7e67e612161eb0c
+53b4cdec7d4a3c14f91cc78579bd5ffe2f0d5d07 55d323d4e1f44db6548902f54c537ef8d050515e 563a2489d6ce8fdb3df5a03093c5543a56272464 5677d54a1f7e33337d8e7f2c6fbf42337580e876
+56ca414d41cd3c1188a4939b0d56417da7bb6da2 57b43eb31316158eeb5ec6ccf802c3e8f7769f91 57e9fbae587197d37012af6c42104bd541863f1e 589e7056ed5054da1572e2a617ef1125618b883a
+59f5eb5cb44922366e828c595eded08002f9503a 5a374d2b78b0821363526471d3113fc3da5b7051 5ba9811dff37ca8639272d509dcadfe5bec4bff7 5ccd0c9faeec054625767451602ae44dad0f3620
+5ee2acb834520cf7d6da14a0c3c5ea7a3a77e290 601d1073342d8b50e5754b22a46b0246832381f8 6024ca48ccbf1a7e90a1c69b695ad42a2819d2d0 6268ca117b727e479af08c09cd1a02b5737d2bdc
+637100a869949d0d3c4eceb1313426eac78e9819 63f9db9d78d9ca34183a5feac2f5aeeb2529948c 6595b39649c39c82a25b617abdb1e98947ec76ff 672a318833ee156c3972c57c0ec6f933886dbe7f
+6996d2fa4fbb23e4236e7f4a7aa578e4c066e4bd 6b3a2ef4c8a9fb51a7a5ddc22709d9cfbca773b2 6bae55c739386f05a7d69c68fe7aebb231cf208f 6dc7b04df65747e867437a64958c2282c51beb9e
+6e57005fe34ed82e6da98e62511bf21116cf7e60 6fa4535243a555ff13e32c1266e3b296ac590063 71e9f058bf6206245772d29290781c0cc011c22b 74b745334635e8dd17f9574227bc458214114b1d
+77ce63f1adc95566994b9d6ee427cc27b1854767 78eab57611a82ec6a791044d5b8e46758b22bd3b 798ac827a1f5b5fd10d4de9afe6c65158e874566 79f5bae9fe015a5097a3895a0a6a4c316c0ba10e
+7c422f4436ed5e4a6da805c1ba51d08809a0d05e 7d4c4d5380ca2f9c7a091bb622b80613da7eae8c 7e28e69af0644448cf27e04e2c1685696158b142 7e7a044b8c543f8e7ad0b93f71633a134d72f86c
+7f4de7f0e4814ac4780d2a131a4ca40019f0bd9b 7f93f0183897c8f02b6cbfed3853260eb5b65ad8 836e7ec1a889f6d46904e4c698308ac20a9e9b0c 85e410e4c535cb1709dbd36468f132037a5b2087
+860898f92f4c08448105be3472803dff82e65d83 87ec450bbcab6e850febd1416780854909db3c19 8a584ba89d0c8dfb1b2d58ae35e78bbfe8efbe81 8ac84d2dcc598bb317b986a402e807d90160b8d8
+8aec81d55d5a676f7884f8d2d2d80a64373b1c10 8bbfcfff558da615d5564bb7d58db6c764cc77f1 8c3e4471566858b3dff77c956f17b7838373fd05 8efdb30707da4ea98baa8347c7935978bd061107
+8f4237bacbb8fc7d173ac738fc1e13ea65a904da 8ffd2aca01e3d8c4287e05d6b168aae84efa0679 8ffe4bd843fc1946146f4e25dcc32a23d463b695 90f6bcbd49d8faf7047bc40486d82aa203191a8a
+939a19930c178395ed8e2f99ed157caca0b45a5e 93a0cfa576bdc738de01f56b4779910541e05747 953fb662fbecce43ceca35bb18b4da8fc8e4884a 95ed4b3775a48214b65a3c5daf91bd0a7d5431c7
+9a826c091f16e4956020b8fee6d4832f69b34774 9cf4a50a02b430908a37f121ae2df850a0681f00 a1ad2de2dce2f5b840318979a15bed75359182ac a237edbc975f9325727cd21a7f063ba7fe0989a8
+a28f0fdc271d3404f4f1477731a5c6e4054f059f a2a8503f482af0c321e1ab347aa49416d9162337 a2ec46491c96f60cc1a999a3f19cf8fe5195a906 a4cdf5ada61c413e68acfa80ffaaa23c98d1f940
+a4ee2c2558d3480703d5db54ba64094cc04d011a a5ac9d60226525049816fbb378b4603436e2e671 a641475da364ec7f6e964ff6e2400cd14e13303f a86c206fbf7b65b1dc37cb3d98dbb9d5e18e2762
+a8db20d6b66f658611678bcf7d6141b3468435ee a985f3a1db31f819be8b8788ef9f3435d45cbb83 aa2a9901ec394dd8f69d8bf6ef4ae085246dfe78 aa65b308ba7ce46d1215a691819d23b3def43809
+ab8f207cbc8615d3e36a848a774816c4b83dce63 ac6d1ce5b5ef19e2eca375f7165456e5b7e3845c ac7bd4e4316c68ab5f26b1cae6915a232040b5b7 acee3f5bfdf6bfc8ac03f534059252b14204b330
+ad9c82099c66232a885ed733adcaf47330c2c84c ae88762e1b0f6d5b2a8b25e179be826d76e5cdc9 b1d5604b8ad680ceb7147ef9a23237b68a21d73b b2f38ad27d05fd1ea0a67e97198871e4aecffe90
+b35c1edba9f9da01facb28241eecc93984d75d09 b5e06953c6f0ef228ecf55051e43d14f87b3a0df b6aa8bf311fa5ba828c806a25072bcc5cb9e1b00 b7faeb86ac2e7ff3555245f170d42e73862fd3c4
+baa88466357814a0ffc1984b3c5b58910618ebec c03a1b7f7b14e627ead8f346925c940a3120d695 c1da02d08a4f82804c6155996cdb1c586c48ab16 c202681d14096ac8c2ddad05da443bbf0b79049a
+c2fc4d5b3fb1cb11828f0e03b69376e3466252c2 c49173de57e7910cfa54a94c6ad86b1d2ea531f9 c618a96df71de1b792ce87d97aae6e209ff7a72d c7fa11b4098eaa14733c85076527b3744578b7de
+c8c5406008f4f8168cccfbef513f5238915db9eb c8d6f1ef457abe1e75993baa59af4b00edd851b1 cb14f36c2aa7226e0608a543d38c11604a6c8089 cc793a41b3d3bc99ea27c68e5c27e400e12c62ab
+cf283c5df3fbbc379a582090caa2c53fd5c0ac7a cfa5f57652ea2950c2308d72623e9e3c81a73f0d d08a221981bf5cd50d91298006df5e82483c5733 d48f1a44e56526e96a983ff750559aa365810d5a
+d4a42890ca90a53c1c5dfebeb75cb04b0e797a68 d502f6090dec64bf753ed6993334c672ae41b7fa d628c79a538452949d0eb0e6dff6834b91055b4b d77c21e72f3dd9b4b0f9d564c1122db57840806c
+db5f1162dbf44fb2d9c5dda4d524b54829b480b4 dc2476d1f58b72dacfafdbb8e6a9f5336bdffa03 dc2e1a2de1c76db6bc02c6ce8e3eea3bcd405c51 dce3133947b666c344c49299ea4599b39eac0a71
+dd363962fba5767aeecfb6c16af738ac2f5d35d0 dd6b7340c934353d5de87d914540d23d1f4c1da5 de518bd3e2ade6873473eb32cfe4ca75f6d7f44e dec0aa6a0c34c23b6852b559f948e59877c70dd1
+df195809b7887cab5b4d16489528928743f0f577 e0253e4a43affb626950bfd091965e3a5cb4508b e17f250f3880ca73b39d2d03922b18e8524c4d48 e20450bb3b91aacda5917d68a247b78c07e774ef
+e24faf481b086cd9ba00cba6084e1c5e14cd714d e3d776cc45c65b07dfa0149767241b958e357f8a e43894668934004720435e6359aaa25277163b6f e5578fadd4c947e25a8dd551db43a01b35ca5a96
+e5a4513e8c2571564ba3a4692e5e4e341bb01530 e65ea7fb44d6af51b945d503817d705323cd82f2 e9ddf334e4eb9c394bbb71025e103316d4764ee3 eaca20b16785eae290343ab3cfa02fd546acacf1
+ead23eb9477c65fcb17e2ec67ad8fcc676434fb4 ec71b94a8994dd69423429d9f3cfba7c5a98bcca ecd9dea4e418e8ed0aa93b8f2bebad6d7fd4173a ecdcae6a427e7ce7e6c293a127fb893bc1c4ccde
+edee4752e5a2f595151c94762fb38e5730357785 ef56cbc380907f7a52b2194c0041dca2beb15172 ef83eb7119b25163cd517e55ac704f0b2fafa2f4 f0b674667510cffd9ce8e1d091a56fc25735926f
+f0d618d18113609f3d268a0d8089f4b041ee347d f38376044c61297c50fe173101633b72fdb96fdd f46360d112f2d0839d6316896911e6c4a03e7d24 f5aaff45d6a6261b20042b9e5e20b234ea499f77
+f69c4bd64799e7e21829f15be99adee089a8d1c9 f9167dffaec60cab5f3939a177115f3f98b76ec9 f9534272b1594e200ff6383c007f2f673d18357d fa4b1b5131d65f08e6ec23a0c96019d02f72f6b3
+fa82b4faa4111e64032379d1c9269c256b5e79d0 fe1ee0116420b6ffb633c9cca2accb873aaceebc fe68c88843543ab167ef6979a8abb1c722a0cead 03a0f38a71daef7885f58226ff74f8cb880b2337
+0571afc9b15694d2b40450e2470430892e8d063d 08bf7233fc749a55ad990afbed3e7adf03b2b9c8 12ba4f84b14333c7a97e3d60c09b844e1726e030 19d3ae278805d63c5230357fe8922282c009f9a6
+271129ebcdbc93aa596a42c1361292bb4d943e6f 3008f3c33fefb6f0fafd749cac0101f326a7cfb3 3aad553bc3f223a08c3cbe34b0eb6d54a326d0f2 42018892168dc4d955b6ce25ceb8c9709538c418
+4a526282064635d57cfd3c190006a18f409fe88d 4b2dd5aca7d290d15c52ce675efd3bf4bc51145c 5e163d6b84777176c7512921d9146a8a751e762e 6220885bc5dfe2111daed7d874c2db45b0f00176
+6e91901fc72389ade05fb539fab340ce60abaefd 6ef8daf5b6d7e89fe42e12d92636542c18aa94f1 7a0f8a8c2c36569866c108ffece212624106098e 7b7c4dddc584465f808128b000b07da6ee0ca140
+7c96149fb05b6c98565f86464744c6d59edc8f62 883fb4c0c809377be67aac5613fabbe46f19016f 9b3062e8910bc148264a3c761363d5fb2c7e9a06 9fc77409827ebaa84cc96a0feb44bd235f4fa382
+a7a3d97ce9fb6fcd6056be66e5c180a17e04611a a7e13d783f4753fe17d449ca4395251736ca85e1 aeb84fd4383cb8107bf92d2b0154f4bc467b447b b95ec00eaef72ee1cbe3f95c41e16b27da35c2f0
+bbd5d52ea9cc65200e1baa5b4cc4da514f8d25e0 c02ea34406fcb0585fb205abf17c7c2187fadf36 c767926b2359437cc9d18aaf2db5142b8296445f d947e9dbb0e173874cbe28aff8d71196ed92c9a1
+de81e26b46d65b8f64aeedb973c981abf893aff7 e077e1fce7f296f151eb61e128dfb5362716e133 e30b6429e26a72f7fe1f9dfe29fea5cf2dfe8ff9 ea0963c4309593e6ce270bc54e8877269aebfc95
+f17b03b741bb7162bd5236203b59197d216b7f3d f3afed99710b3537e6cb447bcc75067b1607d01a fa7632a6d440849ccb28d2c16700b7cf8d3d9d7f ff80c5411da7f094d081bbe2a005ce5409d9f297
+02521e62a02c10136688cad5aa5a6ae9b3cfa2ef 04074e684215ba8fdb965a0d740d9b6eed2f86ca 0577b58a28681386e4f09d24267df3879564dd57 0789c0f790dfad04f2144804a1701b0336847458
+095cc0c0e38a104a7d0af5d39b2f227235677da4 0bf30ce317c09d8d1415dbae993b216ee1bfa09a 0c11015abf73956a76138d5722f0b56a306a1653 0c866d2fe109df87e00f0208515f3a034f89cb54
+0d19a35ba6fd888a3bc37fdbc3f32e77f896a1a9 10a4716fcf9750679da7c1dc87e5ec9b5d965730 13028f9c92ea4cbfae44305843538d9dd9a38f06 1302f5a45e902d20fe1b695865d25ff469baf900
+13623cfc024d5c4865728e30b7c3b4e98733adbc 15ab69f785c06bd22324bbc6221c905c1130699d 15e6aac2089f6f31fc5f9d2e9e4d4089b12c5af9 16a7727397ce4d689754bf00965963ae292d73aa
+1746063755be41f64aea80505d7aeb20a0c8d23a 1758a62d4e7d7cfede365efdfc8e03f5b3bd8df6 17c5bc83ddbc300d2eb74dda5656426f5ed59bee 1eed7cd1adc2297c80eb126fdcedd96795f4d3b5
+1f0139ef20519cb0ea2d3589d722d0fc7dbc53b6 1f1ef5eeff410c1c77f04459c4d33c003737e490 1fbe0f150e08774af84df5db21bd437302b25c97 20638e2f18250c898a02a3a9a51cc92b2025a3d5
+20e6a4c277381476127675f579949d54ad1fb7d4 20e7de28f3e50a801f31037e7ac549c00945a460 21851a9a83d88c8b012a22d533fc4f1e7af5456a 2256fac6db57f5b68ecd2c809411910bd71d946b
+2492b6cb656b3518041fd2d3f4ceb645032c8ff9 293f77876aa72afbbed34a9a33396274747d0c48 2cc7b38ea982575c7a655e6d55d513731caf853f 2f0fe0ecdab53877bf0106bc1534d11012c69018
+2ff4e6bf5e44be06bf49abd7b01c018c54c2bf2c 31e015e65b5fb16b8f3f415a435da19af5b3efd4 32bd1890f593dc6a6c07102ebe5028dd32f6747f 33570a77aeb521d0de2df79624523019f1aef23b
+3428758f1fa323f879c396ff29bb81dcb6f51022 3598d54cf3eba059fd07581bfe730c5c6b135a46 365a80e8aebcf5d43d0d9fca551aa6d7721102e1 3be4c209483c1c486c2eed99f37ac574b5d2b855
+3c21f3efc1e1f2c5205fc3b99f6eaab1d80d4967 433ea6efaa922ec3d7710ddb51b6f4853a295c32 455d25d7df18abebdfadc96660915472db90c52c 45a4ec66624a1f41a60c10720c44a807279f11af
+48c0197615b2bc37f1d38d7592ed230b6aaaa3fd 4b218e595ba61f389253163a733cca45cf9942c8 4b5abc1e18f9cecae169a63bd0a40bae1c44f515 4bbe1d83a910005050f5abeb5833ec47dbb390f6
+4dec353aad4bf88583c1ea234958387641843b15 4e8b0760418a3ad2fc59da1bed50efc8f17df3b1 51be0754eb26b74eb08887d3db2d3a6c01c053fa 51f1ea9aa6211f2c163b195ab8a35f4886bbf81a
+54e4923e491808b6927918d0e2120dff01b71441 5723d1d8b519b804a82a6d12ab9382aff3a6907e 574aa8142f352528e8aa9369046f879def6fafaa 5bd98e6afc23cb0fb152e5bc1e6d509fcc11e3d0
+5c56c8d044dc4f782f09a4cc7395c0d9eb1dd152 5db5fa53bda370a6f0cfe64edc36577488b6ddab 5fd23a14fc163aa4d3d834cb8480b891498b8c37 60f76c2b834a84771ae8197c4cb9abccabf19c2d
+6181d0c89bc253dc2327797e400e285ae8e6f5e9 659344ee0e38e0ccbab9e2ac5d57e9a178ce546c 6676a9628af4bf3ae0574ee492ee677a1e7f5934 67097609faef3f72d22477f1c9de7919d4f6178a
+68e2c1ac240063df8af3bc5977644e3b1ac6293d 68f5da4a7027705590220143ae1073877076fff5 690560f6767aa9fd8128a5fe044283eaab2e993a 69f37e426bde3a41cc12bdabb8bb43a916816d4f
+6d208ed7f427f73e75bddab06c76cb3b31bac290 6dda398b039a3c8adbfcf01314dc55365bd6c81b 70138a11440b08ab9fa3591185e78c1f3cbd7f23 71bb1e70b126a03dcee7b88733e900f6fc20a469
+72d932c38aafa9abcebdf588cedee760de282ef9 767463ea960e473b281edda90ab1bfcba33dce03 7927f032bd6d8eb99fb875f2b147d5d8916e63e3 7998b1968a409f450cad212d890d78a681ae5ab4
+79d8dd56fd52393bd78cbe9538d9dedff7d899bb 7afba4cbde074baf8eb7bff86fcf0fce75dcb3b0 7d9ea6549d5b86ef07b9fa2f1cbac52fc523df65 7e2dc32680b49081b72062087f3b44af3f64598d
+7f0fe71bdceb7a05b571a9e376eb7a2cbe9fd22e 8013b72616a46f4f795633072f18886e0caa2dad 80622c49403af3fd4cbd80c0bb508b12167fb193 8290e15ffaeceeb472ba314e1654585cb5381958
+834738cc1258e4e5007b7cadb293f9c694ddcd7d 83e03ee587b0ef9e8ddb70507b3557486311b3a5 851a88571af500482399cc2cc69d9edd48332638 8552ec5c907a0fe42b8b2440402cd8512d16c924
+871c2dad462b01fc4cbf0ed85d76503d3787bc26 879bd69cd7ca72b3e2c8f227b47a020c291a31bf 893ddfca9a4cd8b77045889369f1fbbf3cdcf526 8c5074cf919f5e8c81c1eaa2be9969e2df7c94fc
+8e304c160a940979d5ee63870c2741f5f5855b06 913a589af424ed84ec6f837eb35dac46dfab0c83 920bcba669734d63db9899e968959e99adcfe850 93ac10269481feabccffe3a95fce3c9bd429180f
+9549d1c6813ffb640d7f25090187ac0f557afad2 956f4c522f4b5dcba362c8f594a6b9362c646cb1 967adc4a8067fa76b63e48cf9600cbb48e3c8e6d 96a43b4f83c24b44a49429729b2a6b3fb008e7a4
+97587a05c5e13f756580c7a119306097b01abfff 984b218dfc581798e3be0aeb099789e333e23619 9b4626eda779636c031b336e09a844850954679a 9dd653d9456bee973937d3134eb4f8efbba21264
+9f9fccb852eeefddcdf10989461531efcb72a4c4 9fd1d9c3494ef374a38bf357870387e7638425ef a32b8ca2e112444b2b3469b572420e19503d5384 a60196d9f91f916f767124e5079d5dac0b955118
+a7983bbe84f0880b8d66753475254fddeaa596fa a82570d27f7c2e6bb1a775fc2426fa0cd1e747ad a8f8e254e08ebaa7432d10e1b385146ce16e783c ab624febf2ff93df1565e57c94846d060ee87695
+b1c41450cb8a11a7e605e8be5ca30a4c9c9231c9 b281a3931f605a907420f078a3e091f51d514bff b38498bb35531f0c49e41f5c3905fa628214401a b85f62d514a0a2f720e9a6b69148632068c8c297
+b90fead3d6f4d85850fd36014f0ce775d74cf071 bc3b4906b75a7895ff83e1f39dcdd5e3b4325ad9 bcd12c1ce63c55ef51696bd2adf860fc71bf6573 bd02fa53493b66f16e82c787bd73094a055f1a06
+bd5d997c41800afa237bac3cebf1a8d909a73f66 be62cc862836ad5d98918cb414abd09a26f53e1f bfa82d22492c29edf27669e133da1348ee81da82 c0a09cec3259d18042d1b07b4024bf066f99edcd
+c1e589287d764f8a97d3035bcede4470102e7964 c26b06d76bed92eedc596523bde1f85eb19d9901 c2a4d6d2cddd3280ff22440cab6c3e44d4f774d9 c3842549bd321ea9216fcd839dbb8355a163d3e5
+c3e218b67608efeaf1b4aaf1d148f630aac1efa6 c5876463a0c0514d34780e3d7372968e13bc6beb c7b8bcca5d3aaabfc97c3b0909bd9012e6d2f815 c99cf850b146cfe9849563c7020166082721b4f2
+c9c628a45a5aea84ca17aed2c842928b6ba2ed59 c9e13efad993755b18f11e5fab0329cfa3d4a6a5 ca58c6a844d9f2902e2b604849139e4ba05c9141 cbcd14503af2f2b3ecf71bc04f6d24af38096a01
+cfec52223af7aa6546036e464cdab388432c91fa d148a1fe0494486139a27f622c23517a93ea303f d159b05bb00ce657c18382c1979dd9824b233cbd d16ff592f7fcd01769bcb641048258c46988f616
+d2506f2e9538c2eb306fdc0bf683033d1bf453a9 d372ea5a9b44e785e09cfa0b2ee18acce23bd998 d3cac994f3859d502285d3205f4cf5c9b98b6a86 d6a6637fa2e85597b50e2660692c6f5cbaff6966
+dadb98f3784298259763a5474290c3865a9b8a99 de9c31ef16851db0f02d33f3c82db8ea74fb6726 dfc0224447456dd344ecaf11915f9a777f8a1fcb e057a31010c70a2c0fbda618db6baa7d39fbab48
+e304666cbbf6f836fb97f235999b17352b74cac7 e66dfe29097ade951da9eb8abd55f1c8460c4fcb e8bfd53db66409fcfd6b30a6bfb78ba13b7a73a3 edf2f3b27624a5de140200a59f12238a52d992c7
+ef02a2b7a2cc912396d6a839db0acdee0a665c3a f55ce491aeba83be94d0e4a046c5d13e9a31d14b f7120a8c9ef8437dfa0b6fa0988e35b6b5cf401d f7a29ce85d038ef60360d84db93cdf9171efbda2
+f917b0b95a329dc6f2f5b9c7cd2df72308af8695 fbba84680d69521519f34132390707059c38f465 fe36dbab33e154d8fc2957ee6e43088f7999eea3 ffa78d03f4012d15367140a6f204ef149aef6584
 """
 STEP_BUDGET_SEC = 40
 SKIP_DUST_SEC = 6 * 3600
@@ -392,16 +504,20 @@ def net_usd(profit_usd, gas, gas_price_wei, native_usd):
     return cost, profit_usd - cost
 
 
-def pick_pair(positions, prices, unit, base_usd, exclude=None):
+def pick_pair(positions, prices, unit, base_usd, exclude=None, skip_debt=None):
     """借り手の建玉から（担保の資産, 借入の資産, 借入の量）を選ぶ。借入はドルで最大、担保はドルで最大。
-    positions：[{"asset", "dec", "coll", "debt"}]"""
+    positions：[{"asset", "dec", "coll", "debt"}]
+    skip_debt を渡すと、その資産を除いた借入から選ぶ（2 番目の借入）。このときは、借入と同じ資産の担保があればそれを先に選ぶ（売らずに済む）。"""
     val = lambda p, k: value_usd(p[k], p["dec"], prices.get(p["asset"], 0), unit, base_usd)  # noqa: E731
-    debts = [p for p in positions if p["debt"] > 0 and prices.get(p["asset"], 0) > 0]
+    debts = [p for p in positions if p["debt"] > 0 and prices.get(p["asset"], 0) > 0 and p["asset"] != skip_debt]
     colls = [p for p in positions if p["coll"] > 0 and prices.get(p["asset"], 0) > 0 and p["asset"] != exclude]
     if not debts or not colls:
         return None
     d = max(debts, key=lambda p: val(p, "debt"))
     c = max(colls, key=lambda p: val(p, "coll"))
+    if skip_debt is not None:
+        same = [p for p in colls if p["asset"] == d["asset"] and val(p, "coll") >= val(d, "debt") * SAME_ASSET_MIN_COVER]
+        c = same[0] if same else c
     return {"coll": c["asset"], "debt": d["asset"], "amount": d["debt"], "debt_dec": d["dec"],
             "debt_usd": round(val(d, "debt"), 6), "coll_usd": round(val(c, "coll"), 6)}
 
@@ -684,7 +800,7 @@ def scan(state, head, res):
         if time.time() - back_t > HEAVY_BUDGET_SEC:
             break
         to = state["back"] - 1
-        width = max(MIN_CHUNK, min(LOG_CHUNK, state.get("back_chunk", LOG_CHUNK)))
+        width = max(BACK_MIN_CHUNK, min(LOG_CHUNK, state.get("back_chunk", LOG_CHUNK)))
         frm = max(state["back_floor"], to - width + 1)
         if to < frm:
             break
@@ -694,7 +810,7 @@ def scan(state, head, res):
             k = rpc_kind(e)
             fail(res, k, "logs_back:" + str(e)[:120])
             if k == "rpc_range" or "timed out" in str(e).lower():
-                state["back_chunk"], state["back_ok"], state["back_up"] = max(MIN_CHUNK, width // 2), 0, CHUNK_UP_OK if k == "rpc_range" else SLOW_UP_OK
+                state["back_chunk"], state["back_ok"], state["back_up"] = max(BACK_MIN_CHUNK, width // 2), 0, CHUNK_UP_OK if k == "rpc_range" else SLOW_UP_OK
             break
         for k, v in b.items():
             known.setdefault(k, v)
@@ -739,9 +855,24 @@ def unhealthy(state, res):
     live = {b: v for b, v in seen.items() if v}
     near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
     res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
-                "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
+                "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2), **cross_eta(state, b, h, time.time())} for h, b in near]})
+    state["hf_first"] = {b: v for b, v in state.get("hf_first", {}).items() if b in {x for _, x in near}}
     fresh = set(hot) | set(todo)
     return sorted(((b, v[0], int(v[1] * 1e18)) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
+
+
+def cross_eta(state, user, hf, now):
+    """健全度が利息や預かり証の利回りでゆっくり下がる人の、1 を割る見込みの時刻（12-25。0xc26b06d7… は 7 日で 1.00084 → 1.00048 とまっすぐ下がっていた）。
+    最初に読んだ値（CROSS_KEEP_SEC より古くなったら取り直す）と今の値を結んだ線で見積もる。上がっている・読みが 10 分未満なら何も返さない。"""
+    first = state.setdefault("hf_first", {})
+    f = first.get(user)
+    if not f or now - f[0] > CROSS_KEEP_SEC:
+        first[user] = [now, hf]
+        return {}
+    dt, dh = now - f[0], f[1] - hf
+    if dt < 600 or dh <= 0 or hf <= 1:
+        return {}
+    return {"cross_in_sec": int((hf - 1) / (dh / dt)), "hf_per_day": round(-dh / dt * 86400, 8)}
 
 
 def positions_of(state, user, block="latest"):
@@ -828,7 +959,15 @@ def best_of(state, user, positions, prices, base_usd, now, deadline, reverts):
     if alt and alt["coll_usd"] >= 0.1 * pair["coll_usd"]:
         b2 = simulate(state, user, alt, now, deadline, reverts)
         if b2 and (best is None or b2["profit"] > best["profit"]):      # 借入の通貨は同じなので、そのまま比べられる
-            return alt, b2
+            pair, best = alt, b2
+    # 12-25：2 番目の借入も試す。いちばん近い借り手 0xc26b06d7…（担保 WHYPE 4,394 ドル、借入 wstHYPE 2,851 ドル＋WHYPE 1,321 ドル）は、
+    # WHYPE を返して WHYPE を受け取れば売り場を通らない。借入の通貨が違うので、受け取る通貨のドルで比べる。
+    second = pick_pair(positions, prices, state["unit"], base_usd, skip_debt=pair["debt"])
+    if second and second["debt"] != pair["debt"] and second["debt_usd"] >= max(MIN_DEBT_USD, SECOND_DEBT_MIN_SHARE * pair["debt_usd"]):
+        b3 = simulate(state, user, second, now, deadline, reverts)
+        usd = lambda pr, b: paid_usd(b["profit"], b, pr, prices, state["unit"], base_usd) if b else float("-inf")  # noqa: E731
+        if b3 and usd(second, b3) > usd(pair, best):
+            return second, b3
     return pair, best
 
 
