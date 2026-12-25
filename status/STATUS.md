@@ -1,4 +1,4 @@
-# STATUS（12-25 13:44 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 13:59 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -25,7 +25,7 @@
 - aave_auto_gnosis_0xfb9b49：点数 2.152・24h 8 件・純益 86.07 ドル・清算者 4・遅い割合 None
 - aave2_ethereum：点数 0.391・24h 9 件・純益 9.3 ドル・清算者 5・遅い割合 0.11
 - aave_auto_manta_0x2f9bb7：点数 0.144・24h 2 件・純益 0.24 ドル・清算者 1・遅い割合 0.5
-- aave_auto_mantle_0xcfa5ae：点数 0.089・24h 289 件・純益 1.15 ドル・清算者 8・遅い割合 0.52
+- aave_auto_mantle_0xcfa5ae：点数 0.089・24h 290 件・純益 1.15 ドル・清算者 8・遅い割合 0.52
 
 ## 機会カード（cards.json）
 - blocked 1, covered 9, needs_template 28, ready 13
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P229 本番 liq_flash_l2 が、古い版の Pool（POOL_REVISION 6 未満：Extra XLend・Spark・Seaml（open（採るかの判断待）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 14655
+- 渡したページ 69 / notes の全ページ 14660
