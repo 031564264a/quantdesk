@@ -683,6 +683,29 @@ def drill(tries_of):
         pass
 
 
+HEDGE_SEC = 0.08          # 現金の読み取りがこの時間で答えなければ、同じ中身をもう 1 本聞き、先に来た答えを使う（遅い提供元 1 つで見張りが止まらないように）
+HEDGE_POOL = ThreadPoolExecutor(6)
+HEDGED = {"n": 0, "second": 0}
+
+
+def read_first(tx):
+    """最新の状態での eth_call。2 本目はガスの上限を 1 だけ変える（中継が同じ要求をまとめて、1 本目と一緒に待たせないように）。"""
+    HEDGED["n"] += 1
+    a = HEDGE_POOL.submit(rpc_now, "eth_call", [tx, "latest"], 3)
+    done, _ = wait([a], timeout=HEDGE_SEC)
+    if done:
+        return a.result()
+    HEDGED["second"] += 1
+    b = HEDGE_POOL.submit(rpc_now, "eth_call", [{**tx, "gas": hex(int(tx["gas"], 16) - 1)}, "latest"], 3)
+    done, rest = wait([a, b], return_when=FIRST_COMPLETED)
+    for f in list(done) + list(rest):
+        try:
+            return f.result()
+        except Exception:  # noqa: BLE001
+            continue
+    return a.result()
+
+
 def note_ready(state, borrower, positions, now):
     """現金が増えた瞬間にすぐ試せるよう、借り手ごとに（借入の市場・返せる上限・担保の市場と量）を覚えておく。"""
     ready = state.setdefault("ready", {})
@@ -758,7 +781,7 @@ def big_find(state, t0):
         return None
     tx = {"from": DRY_OWNER, "to": MULTICALL3, "gas": hex(SIM_GAS),
           "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(m, S_CASH) for m in ms]])).hex()}
-    rs = decode(["(bool,bytes)[]"], bytes.fromhex(rpc_now("eth_call", [tx, "latest"], 3)[2:]))[0]
+    rs = decode(["(bool,bytes)[]"], bytes.fromhex(read_first(tx)[2:]))[0]
     tries, cashes = [], {}
     for m, (ok, r) in zip(ms, rs):
         if not (ok and len(r) >= 32):
@@ -1467,6 +1490,7 @@ def step(state: dict) -> dict:
         res["watch"] = {"n": box["n"], "gap_p50": pctl(box["gap"][1:], 0.5), "gap_p95": pctl(box["gap"][1:], 0.95),
                         "ms_p50": pctl(box["ms"], 0.5), "ms_p95": pctl(box["ms"], 0.95), "err": box["err"]}
         res["lat_ms"] = lat_report()
+        res["hedged"] = dict(HEDGED)
         res["big_log"] = state.get("big_log", [])[-6:]
         return res
     finally:

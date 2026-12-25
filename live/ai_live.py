@@ -2272,6 +2272,11 @@ def execute(signer_cls=KmsSigner, now=None):
         settle_only(report, now)      # もう出した取引の結果だけは帳簿に入れる（送信はしない）
         return finish(report, OUT.with_name("ai_live_exec.json"), quiet=not report["sent"])
     limits = load_limits()
+    if signer_cls is KmsSigner:      # 12-26：署名の係の口（鍵の値は持たない。署名もしない）を先に作っておく。前は最初の送信の途中で作り、0.35〜0.44 秒かかっていた
+        try:
+            cached_signer(signer_cls, key)
+        except Exception as e:  # noqa: BLE001  作れなければ、今までどおり送る直前に作る
+            report["signer_warm"] = str(e)[:120]
     reg = jload_strict(REG)
     led, today = ledger()
     before = copy.deepcopy(led)

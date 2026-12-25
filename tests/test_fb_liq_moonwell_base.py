@@ -910,3 +910,29 @@ def test_fill_ready_reads_a_few_of_the_largest_each_time(monkeypatch):
     u.fill_ready(st, short, 1002, time.time() + 9)
     u.fill_ready(st, short, 1003, time.time() + 9)
     assert seen == [A(i) for i in (7, 6, 5, 4, 3, 2, 1)]
+
+
+def test_slow_first_read_is_backed_up(monkeypatch):
+    """1 本目の答えが遅いときだけ、もう 1 本聞いて先の答えを使う。両方だめなら例外。"""
+    import time as _t
+    calls = []
+
+    def slow_first(m, p, timeout=6):
+        calls.append(p[0]["gas"])
+        if len(calls) == 1:
+            _t.sleep(0.6)
+            return "0xaa"
+        return "0xbb"
+    monkeypatch.setattr(u, "rpc_now", slow_first)
+    t = _t.time()
+    assert u.read_first({"gas": "0x10"}) == "0xbb" and _t.time() - t < 0.5 and calls == ["0x10", "0xf"]
+    calls.append("x")
+    monkeypatch.setattr(u, "rpc_now", lambda m, p, timeout=6: calls.append(1) or "0xcc")
+    n = len(calls)
+    assert u.read_first({"gas": "0x10"}) == "0xcc" and len(calls) == n + 1
+
+    def broken(m, p, timeout=6):
+        raise u.RpcError({"message": "x"})
+    monkeypatch.setattr(u, "rpc_now", broken)
+    with pytest.raises(u.RpcError):
+        u.read_first({"gas": "0x10"})
