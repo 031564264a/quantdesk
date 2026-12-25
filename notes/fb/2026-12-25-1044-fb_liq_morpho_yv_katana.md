@@ -45,3 +45,9 @@ fb_liq_morpho_katana の成績表（10:19）に no_route が 206 回。担保が
 - 通った：yvvbUSDC の 0x55a65149…（25,670 ドルを全部）・yvvbETH の 0xdb6c1808…（2 万ドルの刻み。全部の 39,814 ドルは取り消し）・yvvbWBTC の 0x863d22e9…（149 ドル）・yvvbUSDT の 0xe910fe62…（12.7 ドル）。
 - 通らない：yvAUSD（AUSD → vbUSDC のプールで売ると返済に届かない）。yUSD は借り手を知らず試していない。
 - 出てきた額は値段を下げた分だけ大きいので、利益の見積もりには使わない（道が通ることの確かめ）。弱い所の 2 は「yvvbETH・yvvbWBTC の道は通る。yUSD だけ未確認」に変わる。
+
+## 追記（10:55）：割れたままの yvAUSD の 106 ドルが取れない理由・同じ穴のほかの単位
+- AUSD → vbUSDC のいちばん深いプール（0x02cdd2dd…、0.01%）は vbUSDC が 125.6 枚しか無く、値段は AUSD 1 枚 = 0.968 vbUSDC。おまけ 4.4% に対し、売るだけで 3.2%＋値崩れ＝返済に届かない。ほかの手数料のプールは残高が 1 枚未満。
+  相手も取っていない（最後の清算は約 7 日前）。AUSD の値段が戻るか、プールが深くなれば取れる。単位は毎回試算するので、通れば依頼が出る。
+- 同じ穴（売る道が無い担保）をほかの単位の成績表で見た：Ethereum の Morpho の no_route は ynETHx（引き出しに順番待ち）・PT-RLP-9APR2026（満期を過ぎているが中身の RLP は換金できるお金ではない）・ILLIQUID_PERPDEX_COLL・AVLT、
+  Arbitrum は xUSD・RLP、Avalanche の Euler の 19.8 万ドルは sdeUSD（止まった通貨）。**払い戻して現金に戻る形は Katana だけだった。** Avalanche の aave2_curve・aave2_tri の no_route は、単位が見る組を絞っているための数で、穴ではない。
