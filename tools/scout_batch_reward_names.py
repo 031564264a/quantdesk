@@ -1,6 +1,6 @@
 """「呼んだ人への報酬」「競売・期限切れ」によくあるイベントの名前から、契約の番地を知らなくてもチェーン全体のログを一度に探す（読むだけ。RPC は呼ばない）。
 
-  PYTHONUTF8=1 python tools/scout_batch_reward_names.py query <チェーン> <終わりのブロック> <1 本の幅> <本数> [reward|auction]   → rpc_quick.py / requests/rpc の依頼の形
+  PYTHONUTF8=1 python tools/scout_batch_reward_names.py query <チェーン> <終わりのブロック> <1 本の幅> <本数> [reward|auction|reward2]   → rpc_quick.py / requests/rpc の依頼の形
   PYTHONUTF8=1 python tools/scout_batch_reward_names.py read <答え.json>…                                      → 契約ごとの回数・証拠の取引
 名前は推測なので、0 件でも「仕組みが無い」とは言えない（12-23 earner）。
 """
@@ -92,7 +92,81 @@ CollateralSeized(uint256,address)
 Foreclosed(uint256)
 Expired(uint256)""".split("\n")
 SETS = {"reward": REWARD, "auction": AUCTION}
-SIGS = REWARD + AUCTION
+
+# 第 2 集（12-25 scout-fable-pc）。Sperax の HarvestIncentiveCollected が topic だけの読みで出たので、同じ考えの名前を足す。
+REWARD2 = """HarvestIncentiveCollected(address,address,uint256)
+HarvestIncentive(address,uint256)
+HarvestReward(address,uint256)
+HarvestRewarded(address,uint256)
+HarvesterRewarded(address,uint256)
+HarvesterFee(address,uint256)
+HarvestFee(address,uint256)
+HarvestCallerFee(address,uint256)
+CallerIncentive(address,uint256)
+CallerFee(address,uint256)
+CallerCompensated(address,uint256)
+RewardCaller(address,uint256)
+Rewarded(address,uint256)
+RewardedCaller(address,uint256)
+GasCompensation(address,uint256)
+GasCompensated(address,uint256)
+GasReimbursed(address,uint256)
+GasReimbursement(address,uint256)
+GasRefund(address,uint256)
+Refunded(address,uint256)
+Tip(address,uint256)
+Tipped(address,uint256)
+TriggerReward(address,uint256)
+TriggerFee(address,uint256)
+TriggerFeePaid(address,uint256)
+PokerReward(address,uint256)
+UpdaterReward(address,uint256)
+UpdateReward(address,uint256)
+RelayerFeePaid(address,uint256)
+RelayerRewarded(address,uint256)
+RelayerReward(address,uint256)
+ExecutorFee(address,uint256)
+ExecutorFeePaid(address,uint256)
+ExecutionReward(address,uint256)
+ExecutionFee(address,uint256)
+SettlerReward(address,uint256)
+SettlerRewarded(address,uint256)
+RebalancerReward(address,uint256)
+RebalanceFee(address,uint256)
+RebalanceBounty(address,uint256)
+CompoundReward(address,uint256)
+CompoundIncentive(address,uint256)
+CompoundFee(address,uint256)
+ReinvestReward(address,uint256)
+ReinvestIncentive(address,uint256)
+ReinvestFee(address,uint256)
+LiquidationIncentive(address,uint256)
+LiquidationFeePaid(address,uint256)
+LiquidatorFee(address,uint256)
+LiquidationBounty(address,uint256)
+ClaimerReward(address,uint256)
+ClaimIncentive(address,uint256)
+DistributorReward(address,uint256)
+DistributionIncentive(address,uint256)
+SweepReward(address,uint256)
+SweeperReward(address,uint256)
+CrankReward(address,uint256)
+Cranked(address,uint256)
+BotReward(address,uint256)
+BotFee(address,uint256)
+WorkerRewarded(address,uint256)
+WorkerPaid(address,uint256)
+Worked(address,uint256)
+JobReward(address,uint256)
+KeeperBounty(address,uint256)
+KeeperTip(address,uint256)
+KeeperCompensated(address,uint256)
+KeeperGasRefund(address,uint256)
+MinerReward(address,uint256)
+StabilizerReward(address,uint256)""".split()
+
+SETS["reward2"] = REWARD2
+SIGS = REWARD + AUCTION + REWARD2
 
 
 def topic(s):
@@ -114,11 +188,12 @@ def main(a):
         d = json.load(open(p, encoding="utf-8"))
         ok = bad = 0
         for c in d["calls"]:
-            if not isinstance(c.get("result"), list):
+            if not isinstance(c.get("result"), list) and not isinstance(c.get("result_so_far"), list):
                 bad += 1
                 continue
-            ok += 1
-            for lg in c["result"]:
+            ok += isinstance(c.get("result"), list)
+            bad += not isinstance(c.get("result"), list)  # 途中まで読めた区間（result_so_far）は「読めない」に数え、中身は使う
+            for lg in (c.get("result") if isinstance(c.get("result"), list) else c["result_so_far"]):
                 e = out.setdefault((d["chain"], lg["address"].lower(), names.get(lg["topics"][0], "?")), {"n": 0, "blocks": set(), "tx": lg["transactionHash"], "data": lg["data"][:130], "topics": lg["topics"][1:]})
                 e["n"] += 1
                 e["blocks"].add(int(lg["blockNumber"], 16))
