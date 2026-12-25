@@ -454,12 +454,11 @@ def test_unit_failure_keeps_the_usual_intents(unit, monkeypatch):
     assert m.step({})["intents"] == ["usual"]
 
 
-def test_avalanche_is_off_and_polygon_is_on(tmp_path, monkeypatch):
-    """12-23 夜：30 日の再現で赤字だった Avalanche は依頼を受けない。Polygon は受ける。"""
+def test_avalanche_and_polygon_are_off(tmp_path, monkeypatch):
+    """Avalanche は 12-23（30 日の再現で赤字）、Polygon は 12-25 オーナー決定で止めた。どちらも依頼を受けない。"""
     off = dict(e.OFF)
-    assert list(off) == ["avalanche"]
-    api, _ = setup(tmp_path, monkeypatch, "avalanche", off=off)
-    assert "止めている" in give(api)
-    assert ("avalanche", USER.lower()) not in e._WATCH and ("avalanche", USER.lower()) not in e._ROWS and api.sent == []
-    api, _ = setup(tmp_path, monkeypatch, "polygon", off=off)
-    assert give(api) == "割れる時刻を待っている"
+    assert set(off) == {"avalanche", "polygon"} == set(e.UNITS.values())
+    for chain in off:
+        api, _ = setup(tmp_path, monkeypatch, chain, off=off)
+        assert "止めている" in give(api)
+        assert (chain, USER.lower()) not in e._WATCH and (chain, USER.lower()) not in e._ROWS and api.sent == []
