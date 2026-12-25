@@ -1,7 +1,7 @@
-# manta 0xb3c506d60d45abb917ee10a947749a098b497d3d（scout: u_scout_tx_earners、2026-12-25 18:27 JST 更新）
+# manta 0xb3c506d60d45abb917ee10a947749a098b497d3d（scout: u_scout_tx_earners、2026-12-25 18:42 JST 更新）
 
 - 手口：selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0xfde3eac61c5ad5ed617eb1451cc7c3a0ac197564）
-- 直近24時間：61 回、推定利益 286.59 ドル、平均ガス代 0.0052 ドル
+- 直近24時間：65 回、推定利益 320.89 ドル、平均ガス代 0.0055 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xdea05fb6868ebd33bb2702f8c51dd9307ccc540bfa218e35d31cfce9c2110402, 0xa84ba42f9e5969cc7c8b2e18d1f9832c7e87dfd69138d934c16b9411bfb90cd1, 0x891c108ca3f5a2bd9b3c253f586bcf6b4930e8e17ec641ea8f609a035894b3b8, 0x2046850b7f9b2167e273707de8720a0b2605c534ffec43d539d59a82a60c488f, 0x4dc48928510306822601ff9d1adbb41fb726a70507aa1afa1ad1236db52b3826
+- 証拠の取引：0xbcf2b448ff2bc6bfbdf5e7edea900d46f81e0dfe8fea86fd1752103a7513f15e, 0x40921d6a2e7e53d6924874d39b1d231cdacdbe67e153750b2a8cf3d7d67d6b3b, 0xb5b02c31f8387a49f935611a87bda3f50a0137ee5fc3f24298de663711755650, 0xd8ebf042cdc0c368fc325d10a981a526fbef893b25f7bbd59e048abf8c5551a2, 0x41f831f8827d7aafb191a2d28ae423c6412b7fc866c527cfbfaeb113e2a30479
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
