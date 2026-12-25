@@ -27,6 +27,6 @@ Moonwell（Base）の mWETH の分配口には 約 0.05 WETH たまっている�
 
 ## 次の回の最初に見るもの
 1. 成績表の fb_liq_gearbox2_copy_pls：clock が time_override か（none なら中継が時刻の上書きに答えていない）、rehearsal が 5 つとも ok か、nearest の先頭が 約 37 日か。
-2. 写しの Notional v2・Reflexer・NFT 担保の貸し借り（まだ見ていない）。
+2. 写しの NFT 担保の貸し借り（まだ見ていない。Notional v2・Reflexer は小さいので閉じた）。
 3. Gearbox の写しで、写された後に開いた口座。
 並行の作り手（builder）は動かしていない：始めの 10 分に渡せる証拠つきの候補が無かった。待つだけだった時間：約 0 分（テスト中も調べを続けた）。
