@@ -1,7 +1,7 @@
-# kaia-mainnet 0xb747a8d880cd93ead455e054e1400347bb6de77c（scout: u_scout_tx_earners、2026-12-25 16:22 JST 更新）
+# kaia-mainnet 0xb747a8d880cd93ead455e054e1400347bb6de77c（scout: u_scout_tx_earners、2026-12-25 17:27 JST 更新）
 
 - 手口：selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0xcea0bb7dc9c3ec45036642153360cf179702019c）
-- 直近24時間：17 回、推定利益 315.28 ドル、平均ガス代 0.0011 ドル
+- 直近24時間：15 回、推定利益 287.36 ドル、平均ガス代 0.0012 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0x04cabf736287dd78e0ae9dd39d331f831ed9977953f77f5d30ff63dba262f5ff, 0x83fad78bf9928283eae051c731caf11e77c8ed220b3f1ae47aa58c7df5bab2ea, 0xe417e233e452e8ad3e6f5ef41216689e1b655217675eaf1ae565c7dadb99f297, 0x5e8dd069038d62b6c831c318b7b0c7adcf0bc5d1c4fbc76f52961611839dc5ac, 0xc5bd49526476e3578eda4c761ad04c8c36b5ce81dcf57db03208d6f43218831d
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
