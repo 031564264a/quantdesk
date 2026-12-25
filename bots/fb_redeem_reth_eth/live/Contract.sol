@@ -51,7 +51,7 @@ contract RethBurn {
     uint256 private active; // slot 4
     address private curPool; // slot 5
 
-    uint256 private constant MAX_BID = 9900;
+    uint256 private constant MAX_BID = 9990; // 取り合いの勝者は 99.2〜100% を払う（12-25 に 7 件で測った）
 
     error NotOwner();
     error BadCallback();

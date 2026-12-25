@@ -142,7 +142,7 @@ def test_open_window_makes_one_intent_with_a_floor_above_gas(u, monkeypatch):
     assert r["open_pools"] == 72 and [n for n, _ in st["sims"]] == [1, 2, 4, 8, 12, 16, 20] and r["latest"]["n"] == 16
     legs, pools, borrow, mp, bid = decode(u.TAKE_TYPES, bytes.fromhex(r["intents"][0]["data"][10:]))
     price = int(0.1e9 * 1.05) + 10 ** 7
-    assert mp == (u.GAS_BASE + 16 * u.GAS_POOL) * price * 3 // 2 + 1 and bid == 7_000 and len(pools) == 16
+    assert mp == (u.GAS_BASE + 16 * u.GAS_POOL) * price * 3 // 2 + 1 and bid == 9_000 and len(pools) == 16
     assert r["opportunities"] == 1 and r["positive"] == 0            # 次のブロックを見るまでは勝ちに数えない
     st["head"] += 2
     st["t"] += 24
@@ -342,12 +342,12 @@ def test_contract_pays_the_builder_only_out_of_profit(world):
     w = world
     p = w["pool"](1.17, 1000 * E18)
     floor = E18 // 100
-    got, ok = w["take"]([(p, w["ok"])], [w["mini"](24 * E18)], 25 * E18, floor, 7_000)
+    got, ok = w["take"]([(p, w["ok"])], [w["mini"](24 * E18)], 25 * E18, floor, 9_000)
     paid = w["tipped"]()
     gross = got + paid
     assert ok == "0x1" and gross == pytest.approx(24 * E18 * (1 - 1.17 / 1.2), rel=1e-9) and got == w["m"].kept_after_bid(gross, floor) and paid > 0
     m2 = w["mini"](24 * E18)
-    assert w["take"]([(p, w["ok"])], [m2], 25 * E18, E18, 7_000) == (err(w, "NotEnoughProfit(uint256,uint256)"), "0x0")
+    assert w["take"]([(p, w["ok"])], [m2], 25 * E18, E18, 9_000) == (err(w, "NotEnoughProfit(uint256,uint256)"), "0x0")
     assert w["tipped"]() == 0 and w["eth"](m2) == 24 * E18            # 取り消しなら分配も払いも無かったことになる
 
 
@@ -361,7 +361,7 @@ def test_contract_reverts_when_it_should(world):
     assert w["take"](leg, [shut], 25 * E18) == (err(w, "NoCollateral()"), "0x0")      # 窓が開いていない
     assert w["take"]([(p, w["bad"])], [m], 25 * E18) == (err(w, "NoCollateral()"), "0x0")
     assert w["take"]([(dear, w["ok"])], [m], 26 * E18) == (err(w, "SwapShort(uint256,uint256)"), "0x0")
-    assert w["take"](leg, [m], 25 * E18, 1, 9_901) == (err(w, "BadBid()"), "0x0")
+    assert w["take"](leg, [m], 25 * E18, 1, 9_991) == (err(w, "BadBid()"), "0x0")
     for bad in (([], [m], E18), (leg * 5, [m], E18), (leg, [m] * 41, E18), (leg, [m], 0)):
         assert w["take"](*bad) == (err(w, "BadRoute()"), "0x0")
     w["send"](w["reth"], w["data"]("setKeep(uint256)", ["uint256"], [1]))
