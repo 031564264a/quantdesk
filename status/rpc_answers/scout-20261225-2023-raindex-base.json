@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-26 02:47:57 JST",
+ "answered_at": "2026-12-26 03:33:48 JST",
  "lane": "research",
  "calls": [
   {
@@ -169,11 +169,11 @@
      "toBlock": "0x4621200"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x46029b9",
+   "failed_from_block": "0x4603d41",
    "max_calls": 300
   },
   {
@@ -252,9 +252,9 @@
      "toBlock": "0x456a050"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x45469e9",
    "max_calls": 300
@@ -284,10 +284,7 @@
      "toBlock": "0x4520c70"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -428,12 +425,9 @@
      "toBlock": "0x43d7300"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x43b2911",
    "max_calls": 300
@@ -447,12 +441,9 @@
      "toBlock": "0x43b2910"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x438df21",
    "max_calls": 300
@@ -498,12 +489,9 @@
      "toBlock": "0x4344b40"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4320151",
    "max_calls": 300
@@ -813,6 +801,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 32,
- "busy": 4
+ "incomplete": 33,
+ "busy": 3
 }
