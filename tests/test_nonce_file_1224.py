@@ -100,8 +100,8 @@ def test_outbox_without_a_chain_never_touches_files(tmp_path):
 @pytest.mark.parametrize("path,pick,note", [
     ("live/bots/liq_flash_l2/bot.py", r"nonce = box\.next_nonce\(int\(rpc\(self\.n, \"eth_getTransactionCount\"", r"if not private:.*\n\s+box\.note\(nonce\)"),
     ("live/bots/liq_flash_l2/follow.py", r"nonce = self\.box\.next_nonce\(nonce\)", r"self\.box\.note\(nonce \+ 1\)"),
-    ("live/bots/liq_morpho_base/bot.py", r"nonce = max\(int\(rpc\(\"eth_getTransactionCount\", \[OWNER, \"pending\"\]\), 16\), nonce_shared\(\) \+ 1\)",
-     r"h = rpc\(\"eth_sendRawTransaction\", \[sign_tx\(tx, self\.signer\)\]\)\n\s+nonce_share\(nonce\)"),
+    ("live/bots/liq_morpho_base/bot.py", r"nonce = max\(int\(rpc\(\"eth_getTransactionCount\", \[OWNER, \"pending\"\]\), 16\), nonce_shared\(\) \+ 1, self\.last_nonce \+ 1\)",
+     r"self\.ledger\.release\(cost\)\s+# 断られた：出ていない\n\s+raise\n(?:.*\n){0,6}?\s+self\.last_nonce = nonce\n\s+nonce_share\(nonce\)"),       # 12-25：受領書を裏で待つ形に変えた
 ])
 def test_send_paths_pick_and_note(path, pick, note):
     """番号を決める所は max(pending, 最後 + 1)、書くのは送った後だけ（断られた送信は例外で抜けるので書かない）。"""
