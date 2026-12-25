@@ -1,0 +1,31 @@
+name: fb_keeper_thusd_eth
+author: builder-fable-pc/fable-5.2
+type: keeper                 # 割れた Trove の清算を呼んだ人に出る報酬（Liquity v1 型：担保の 0.5% ＋ 200 thUSD）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # WETH の増分が最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い（相手は割れて 0〜1 ブロック）, capital: なし}
+earner_evidence: >
+  notes/earners/2026-12-23-ethereum-liquity1-forks-thusd-lcny.md。TroveManager 0xfc7d41a684b7db7c817a9ddd028f9a31c2f6f893 の liquidate(address)。
+  0xc0ffeebabe5d496b2dde509f9fa189c25cf29671 の 0xd0db1c4df95bd13677da400508fdf2513b3f9a6d6e372740ce41970bcf151d63（ブロック 26568830、0.012847 tBTC ＋ 200 thUSD → 0.549128 WETH、ガス 0.000143 ETH）と、
+  0x4d04f9fad7e0f8ac42ce685c44f721e2088025cf の 0x769ec5cf007e6f96517f0437cd98e85d3cfc710b5d7ec6efff70ca21456a8a5a（ブロック 26568589、0.000279 tBTC ＋ 200 thUSD → プールから 0.151331 WETH、送り主に残ったのは +0.00003 ETH）。換金の道は 2 件目を写した。
+not_duplicate: >
+  thUSD の TroveManager を見る単位は無かった（0 → 1）。fb_keeper_liquity2_eth は Liquity v2（別の契約・別の関数）、fb_keeper_quill_scroll・nerite・felix・powercity・stabilize は別のチェーン。
+simulates: >
+  SharedExecutor.run（清算 → thUSD を Curve 2 つと Uniswap v3 で WETH へ → tBTC を Uniswap v3 か Curve で WBTC、Uniswap v3 で WETH へ）を state override で eth_call する。利益は WETH の増分 − ガス代。
+  12-25 15:27〜15:31 JST に公開 RPC（ブロック 26,705,576〜26,705,587）で、PriceFeed だけ仮に割れる値段の 97% と置いて +3.0765〜3.0767 WETH（0xe052aa9b…）・+0.2904（0x53c9acab…）・+0.4409（0xc6a8f231…）、
+  ガスの見積もり 1,204,358、いまの値段では nothing to liquidate を確かめた（notes/fb/2026-12-25-1530-fb_keeper_thusd_eth.md）。
+unverified: >
+  本当に BTC が半分になった日のプールの値段での額（予行は tBTC を今日の値段で売っている。およそ半分になる見込み）。割れたブロックでの取り合い（30 秒おきでは遅い見込み）。
+  全体が回復の状態で 110% より上の Trove が通るか。中継が state override つきの eth_call を通すか（ほかの共有の単位と同じ形）。
+expectation:
+  expected: "ふだんは 0（nearest の drop_pct が 約 53）。BTC が 約 53% 下がった日に 1〜2 回。1 件目は 0.0936 tBTC ＋ 200 thUSD（その日の値段で 約 1.5 WETH の見込み）。取れる見込みは低い"
+  good_signs: ["nearest の drop_pct が毎回出る", "rehearsal の result が sim_ok・profit_weth が 約 3"]
+  bad_signs: ["rehearsal が sim_revert_route", "broken_now が 1 以上なのに sim_revert が続く", "race_cum の lost_race"]
+  waiting_for: "係の BTC の値段が 23,345 ドル（12-25 の 49,732 ドルから −53.1%）を割る。最後に起きたのは 12-05〜06、ブロック 26568589・26568830。一度きり：いいえ"
+  compare: ["thUSD を見る単位：0 → 1", "race_cum", "rehearsal の profit_weth"]
