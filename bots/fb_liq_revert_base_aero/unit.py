@@ -29,7 +29,7 @@ import requests
 from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
-INTERVAL_SEC = 30
+INTERVAL_SEC = 300           # 12-25 live-ops：30 → 300。2,371 回で機会 0、いちばん近い借り手の借金が 1 人 80 ドル未満、1 回 約 14 秒。戻すときは 30（notes/2026-12-25-server-congestion.md）
 ENABLED = True
 
 # ---- チェーンごとの値 ----

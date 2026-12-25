@@ -37,7 +37,7 @@ import requests
 from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
-INTERVAL_SEC = 30
+INTERVAL_SEC = 300           # 12-25 live-ops：30 → 300。2,674 回で機会 0、1 回 約 21 秒で paper の 12 本の枠を使っていた。戻すときは 30（notes/2026-12-25-server-congestion.md）
 ENABLED = True
 NAME = "fb_liq_comp2_manta_033f"
 CHAIN = "manta"
