@@ -408,14 +408,44 @@ def attempt(a, owed, held, eth_usd, gas_price, block="latest"):
 
 # ---------- 口座の一覧 ----------
 
-def absorb_logs(state, logs):
-    """引き出し・振替に出た口座を足す。口座の番号は 256 ビットなので文字列で持つ。"""
-    known = state["accts"]
+KEPT = {"tag": None, "accts": None}      # 前の回の口座の一覧（このプロセスの中だけ）。tag が状態と同じときだけ使う
+
+
+def open_accts(state):
+    """口座の一覧を状態から取り出す。12-25 meta（P232）：一覧は 1 本の文字列（accts_pack）で持つ。
+    前は辞書のまま毎回 JSON で読み書きし、その間は同じプロセスの本番の単位が全部止まっていた。"""
+    kept, KEPT["tag"] = dict(KEPT), None               # 途中で落ちたら、次は状態から読み直す
+    if "accts" in state or "accts_pack" not in state:  # 前の版の状態・初めての回
+        state["accts"] = {k: int(t) for k, t in state.get("accts", {a + ":" + n: 0 for a, n in SEED}).items()}
+        state["accts_new"] = 1
+    elif kept["tag"] is not None and kept["tag"] == state.get("accts_tag"):
+        state["accts"] = kept["accts"]
+    else:
+        state["accts"] = {k: int(t) for k, t in (x.split(" ") for x in state["accts_pack"].split("\n") if x)}
+
+
+def close_accts(state):
+    """一覧が変わった回だけ文字列を作り直す（accts_new の印）。"""
+    accts = state.pop("accts")
+    if state.pop("accts_new", None) or "accts_pack" not in state:
+        state["accts_pack"], state["accts_tag"] = "\n".join(f"{k} {int(t)}" for k, t in accts.items()), f"{time.time_ns()}-{time.perf_counter_ns()}"
+    KEPT.update({"tag": state["accts_tag"], "accts": accts})
+
+
+def absorb_logs(state, logs, fresh=False):
+    """引き出し・振替に出た口座を足す。口座の番号は 256 ビットなので文字列で持つ。
+    fresh（新しい側のログ）は、知っている口座もすぐ読み直す。12-25 meta（P232）：前は、借金が無いと分かった口座がその後に借りても、最長 6 時間読まなかった。"""
+    known, woken = state["accts"], 0
     for lg in logs:
         d = lg["data"][2:]
-        known.setdefault("0x" + lg["topics"][1][-40:].lower() + ":" + str(int(d[:64], 16)), 0)
+        keys = ["0x" + lg["topics"][1][-40:].lower() + ":" + str(int(d[:64], 16))]
         if lg["topics"][0].lower() == T_TRANSFER:
-            known.setdefault("0x" + lg["topics"][2][-40:].lower() + ":" + str(int(d[64:128], 16)), 0)
+            keys.append("0x" + lg["topics"][2][-40:].lower() + ":" + str(int(d[64:128], 16)))
+        for k in keys:
+            if k not in known or (fresh and known[k]):
+                woken += k in known
+                known[k], state["accts_new"] = 0, 1
+    return woken
 
 
 def get_logs(frm, to, topics):
@@ -431,7 +461,7 @@ def scan(state, res, head):
         if frm > to:
             break
         try:
-            absorb_logs(state, get_logs(frm, to, acts))
+            res["woken"] = res.get("woken", 0) + absorb_logs(state, get_logs(frm, to, acts), fresh=True)
             state["fwd"] = to + 1
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "logs:" + str(e)[:120])
@@ -467,7 +497,7 @@ def warm(state, res):
         if v is None:
             continue
         if v[1] < MIN_DEBT_USD:
-            state["accts"][k] = now + 6 * 3600
+            state["accts"][k], state["accts_new"] = int(now) + 6 * 3600, 1
             continue
         total += v[1]
         if v[0] / v[1] < HOT_RATIO:
@@ -606,8 +636,6 @@ def once(state, res, head, full=True):
 
 def _step(state, res):
     t0 = time.time()
-    if "accts" not in state:
-        state["accts"] = {a + ":" + n: 0 for a, n in SEED}
     head = int(rpc("eth_blockNumber", []), 16)
     state.setdefault("first_block", head)
     res.update({"eth_usd": round(eth_price(), 2), "looks": 0})
@@ -641,11 +669,13 @@ POOL_TOP = ThreadPoolExecutor(max_workers=4)                # 外側（清算 1 
 
 def step(state: dict) -> dict:
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
+    open_accts(state)
     try:
         _step(state, res)
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e))
         res["last_error"] = (type(e).__name__ + ": " + str(e))[:200]
+    close_accts(state)
     return res
 
 

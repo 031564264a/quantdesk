@@ -385,6 +385,7 @@ def test_taken_by_others_is_replayed(market, monkeypatch):
     monkeypatch.setattr(u, "get_logs", lambda f, t, tp: [log])
     st["sfwd"], st["first_block"], st["episodes"] = head, head - 1, []
     res = {"fail_kind": {}, "errors": 0}
+    u.open_accts(st)                           # 回の始めに step がすること
     u.study(st, res, head + 2, 2000.0)
     assert st["race_cum"] == {"won_race": 0, "lost_race": 1, "unknown": 0} and st["replay_cum"]["positive_back1"] == 1, st["takes"]
     assert st["takes"][0]["net_back1"] > 80 and st["takes"][0]["known"] is True

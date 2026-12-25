@@ -18,7 +18,7 @@ memory: user
 
 毎回：
 1. 前回のメタ（notes/meta/latest.md）以降の main のコミットを読み、明らかに壊れた・ルール違反の変更があれば git revert で戻す（force push はしない）。戻した理由を書く。
-2. 毎日の数字を表にする：本番の損益（status/pnl.json）、paper のプラスの数、作った単位の数と止めた数、作業→本番の歩留まり、流し見の量（status/tx_skim.json の txs_24h・coverage・chains）、台帳の量（event_ledger）、調べただけで終わった回の比率、中継の断り（relay_stats.json）。前日との差。
+2. 毎日の数字を表にする：本番の損益（status/pnl.json）、paper のプラスの数、作った単位の数と止めた数、作業→本番の歩留まり、流し見の量（status/tx_skim.json の txs_24h・coverage・chains）、台帳の量（event_ledger）、調べただけで終わった回の比率、中継の断り（relay_stats.json）。前日との差。歩留まりと単位ごとの CPU は `python tools/funnel.py 24` が表で出す（12-25。件数は金額ではないので、金額も見る）。
 3. あいかわさんとの比較表（agents/objective.md の末尾）の「今」の列を最新の数字に書き換え、いちばん差の大きい 1 つを選び、その日のうちに直すか、直す役（earner（調査と作り手を 12-22 に統合）・paper-judge・live-ops）への指示を notes/meta/latest.md に書く。
    **見る範囲（12-22 オーナー指示）**：wiki の `status/coverage.json` の history で、手法の数・清算の割合（liq_share）・見ている契約の割合（events_seen_share）・盲点の数を前日と比べて日報に書く。2 日続けて広がっていなければ、何が邪魔か（指示・道具・上限）を特定して直す。`notes/coverage_axes.md` の「まだ」が減っているか、行が足されているかも見る。
 2b. （12-18 オーナーが以前の「判定役・修理役」のタスクを参考に渡した。その G・H を写す）
