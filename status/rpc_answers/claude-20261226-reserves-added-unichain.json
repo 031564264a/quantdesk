@@ -1,0 +1,76 @@
+{
+ "id": "claude-20261226-reserves-added-unichain",
+ "chain": "unichain",
+ "by": "claude",
+ "asked": "本番で利益が出ている fb_liq_moonwell_split_base の型（誰でも呼べる分配口が、貸し借りの市場に現金を足す）を他のチェーンで探す：ReservesAdded を出した契約の一覧（最長 14 日）",
+ "answered_at": "2026-12-26 02:01:01 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x3f3c42a",
+     "toBlock": "0x3f830f9",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 37,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x3f68349",
+   "note": "範囲が広すぎるので 37 回（180000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x3f830fa",
+     "toBlock": "0x3fc9dc9",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x3fa3499",
+   "note": "範囲が広すぎるので 30 回（132000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x3fc9dca",
+     "toBlock": "0x4010a99",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 58,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x4010a9a",
+     "toBlock": "0x4057769",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x402eef9",
+   "note": "範囲が広すぎるので 30 回（124000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  }
+ ]
+}
