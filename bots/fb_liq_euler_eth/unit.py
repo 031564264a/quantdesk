@@ -10,7 +10,8 @@
 期待値：小さい。約 14 日（ブロック 26,503,001〜26,602,999）で清算 15 件・清算者 3 者。受領書を読んだ 4 件の手残り（ガスの後）は 約 +3.1・+0.0・+0.2・−0.8 ドル：
   0x76b4f715e19c4307902678888e4c402a3110354fb74c575e66bd2269c9399b19（USDT 7,451 を返済、WETH 0.0050 の利益にガス 0.0030 ETH。割れた次のブロックで取られた）、
   0x1a2d09332c6e43aa4ba8401fba001e4b11b0805501feece6696d08d9d9d8ddb7（404 USDC。25 ブロック前にはもう割れていた）、0x7fb6dfa446442813f70f5f58f71c8f1a93bbedbc9184aecac5a2a93621384ff7（209 USDC。5 ブロック以上）、
-  0xecfe757fe7b22389bb3bba21d1b5c7d96d36471ac6e85d8764cd103a841f4c95（654 USDC）。割引は割れた深さと同じ率で 0% から広がるので、早く取るほど薄い
+  0xecfe757fe7b22389bb3bba21d1b5c7d96d36471ac6e85d8764cd103a841f4c95（654 USDC）。割引は割れた深さと同じ率で 0% から広がるので、早く取るほど薄い。
+  もっと長い期間（ブロック 25,203,182〜26,493,038 のうち読めた約半分）では 60 件で、大きいものは 120,787 USDT（0x479bb62d88626af831912a3f366bee03e081e3bbe2bd199fc957ed2cb51ab668、ブロック 26,493,038）・27,661 USDC・26,654 USDT（手残りは未確認）
 うまくいっている印：nearest の先頭が 1 を割った回に opportunities が増え、sim_positive_step が出る。
 だめな印：last_takes に他人の清算が出たのに opportunities が 0（借り手を知らない）。err が続く。
 待っている出来事：値下がりの日。まとまった清算が最後に見えたのは 12-05 ごろ（ブロック 26,559,187〜26,564,062）。12-25 09:59 JST に見えている近い人は、
@@ -50,15 +51,25 @@ CHAINS = {
                  "facs": {"0x1f98431c8ad98523631ae4a59f267346ea31f984": V3, "0x0bfbcf9fa4f9c56b0f40a671ad40e0805a091865": PCS},
                  "venues": []},
 }
-# 借り手の種 {チェーン: {借入の金庫: [口座]}}。12-25 に EVC の ControllerStatus のログ（ブロック 25,203,001〜26,703,000）から集め、
-# 担保も借入も凍っていない金庫で借金 50 ドル以上の人だけ。それより古い借り手は依頼 earner-pc-20261225-0958-euler-eth-borrowers-p1〜p4 の答えで足す。後はログで足す
+# 借り手の種 {チェーン: {借入の金庫: [口座]}}。12-25 10:20 に EVC の ControllerStatus のログ（公開ノードで直近、サーバーの答え earner-pc-20261225-0958-euler-eth-borrowers-p1・p2）から集め、
+# 担保も借入も凍っていない金庫で、いま借金 50 ドル以上の人だけ（見えている借金 約 125 万ドル ÷ 市場 約 210 万ドル）。読めなかった範囲は依頼 earner-pc-20261225-1024-euler-eth-borrowers-r* の答えで足す。後はログで足す
 SEEDS = {
     "ethereum": {
         "0xd8b27cf359b7d15710a5be299af6e7bf904984c2": (                                    # WETH
-            "0x06cd8c7a8b6c15d6bad92f857d6f3e9b60c66db2", "0x17c8afd739a175eacf8af5531671b222102b8082", "0x1d9a22572fa9626f30def1bc80c0256bd71f99b0",
-            "0x4967d831a4feece87547d51a4628906c682b5b93", "0x49960e2e15348a2f26adba70ba01b7f119b768d8", "0x8d41db5ae725f271730f767ac6aed0ae8da12d3a",
-            "0x9286f05c159dd9fd989bd1bbb5fd7d5f38551013", "0x9760c060fa0335ff0ae8f4af417b8de2022afcf6", "0xa9cbc3779d9d54518c0f2b8f3bb9c838de45066b",
-            "0xb15a9112143f89cd97e3a80c7fd99e121a3812a9", "0xbd6923ad7b9b33738e8fe9d87c7fc4e7f96b75af", "0xea5f01d1cdde20cad6440bf4e9d4086480181661",
+            "0x06cd8c7a8b6c15d6bad92f857d6f3e9b60c66db2", "0x071f6b47201567e6359df29e46c787d03bcc892c", "0x17c8afd739a175eacf8af5531671b222102b8082",
+            "0x1d9a22572fa9626f30def1bc80c0256bd71f99b0", "0x2775e695be91352af6c066e308d52a84b694f0ec", "0x420ef173d58f9ac8bc6d37f3394056cdd6661f35",
+            "0x4967d831a4feece87547d51a4628906c682b5b93", "0x49960e2e15348a2f26adba70ba01b7f119b768d8", "0x6c0057ae10d94e6be3fb6e33a8536d49daaa49f8",
+            "0x6c0057ae10d94e6be3fb6e33a8536d49daaa49fb", "0x862dbd0407bbf6e9447669bc8299d51f759026a0", "0x8d41db5ae725f271730f767ac6aed0ae8da12d3a",
+            "0x9286f05c159dd9fd989bd1bbb5fd7d5f38551013", "0x931d8a1907da10e7e35bc84708e0b8ddc27a8e65", "0x9760c060fa0335ff0ae8f4af417b8de2022afcf6",
+            "0xa9cbc3779d9d54518c0f2b8f3bb9c838de45066b", "0xad3c447c7ca1b323f0e0bac8f9ec03f2080fd9db", "0xb15a9112143f89cd97e3a80c7fd99e121a3812a9",
+            "0xb2c170ed62a66573d77073caee2b394dd9c1b8e0", "0xbd6923ad7b9b33738e8fe9d87c7fc4e7f96b75af", "0xea5f01d1cdde20cad6440bf4e9d4086480181661",
+            "0xf1443b349af8d40e5c60439adf2d4bd2a2e8fa26",
+        ),
+        "0x797dd80692c3b2dadabce8e30c07fde5307d48a9": (                                    # USDC
+            "0x0bbf7580e036ea5d69abe679cc90117eec2e3dc1", "0x23e69bf1ada63b7ef0d7f453fa64c61a257b72f0", "0x49fa31e71e4a508050fb8316b1012613803fc370",
+            "0x5d81d3051ddd4e929c76bc572d4f1586c7b752ac", "0x61f3734fb5177fe61e1d0692c7519c1917b691d5", "0x639b7f9c8b447e3cb35f3bcbd74ba1e94a354da3",
+            "0x931398c19a02a94a70c86596f998811d071a7e91", "0xbe19b3929a6f4388542e6a07bb3f97d1b0597d5f", "0xc018453dea0bd91f1f371e78c3b81ad69c10962f",
+            "0xebdab70c35a5d7874bdd9041af263192836917a4", "0xfcae242ea28456ac1f73b234b5d8590b152ddd3e",
         ),
         "0x0f4e2af3042fdecc3a10707252e8d617db3b35c3": (                                    # USDrf
             "0x29ff57f9730fe51cf107fa3e6348250596100663", "0x35a690a69fd77f4fcb1cae776aec7823b3c23ae3", "0x46dca9ddf4507f8133a6b58dbb594d2533dcb718",
@@ -66,28 +77,45 @@ SEEDS = {
         ),
         "0x9bd52f2805c6af014132874124686e7b248c2cbb": (                                    # USDC
             "0x1c26800a497e89b5d8142f20ccae79d6cef02b12", "0x1c26800a497e89b5d8142f20ccae79d6cef02b14", "0x1c26800a497e89b5d8142f20ccae79d6cef02b15",
-            "0x5321d7296fe0e7cae533a090dcda6e00f0499df4", "0x58c3ac44f93513efa315fa758a1130828a0bb936", "0x59bed610fca1b04a9b224e837356f3a94560f47d",
-            "0x62bf8b205853fa6473061dc93b380e51e56a969d", "0x62bf8b205853fa6473061dc93b380e51e56a969e", "0xa47b8a0f97f4f666a99d672b2aa2481e8d01808d",
-            "0xbd810c549c287c759ff9044efeb1712bc1a58edc", "0xf2c92c0619248bd4be58fbf944cd655dc30186cb", "0xf56996fa045726564674c6ddf02e8e5e7b7af5a2",
+            "0x2a6c8db19d871b037173b909dd55de8a830041f4", "0x5321d7296fe0e7cae533a090dcda6e00f0499df4", "0x58c3ac44f93513efa315fa758a1130828a0bb936",
+            "0x59bed610fca1b04a9b224e837356f3a94560f47d", "0x62bf8b205853fa6473061dc93b380e51e56a969d", "0x62bf8b205853fa6473061dc93b380e51e56a969e",
+            "0xa47b8a0f97f4f666a99d672b2aa2481e8d01808d", "0xb038ded384bde51019c7375555babbcaef103963", "0xbd810c549c287c759ff9044efeb1712bc1a58edc",
+            "0xf2c92c0619248bd4be58fbf944cd655dc30186cb", "0xf56996fa045726564674c6ddf02e8e5e7b7af5a2",
         ),
-        "0x797dd80692c3b2dadabce8e30c07fde5307d48a9": (                                    # USDC
-            "0x23e69bf1ada63b7ef0d7f453fa64c61a257b72f0", "0x5d81d3051ddd4e929c76bc572d4f1586c7b752ac", "0x61f3734fb5177fe61e1d0692c7519c1917b691d5",
-            "0x931398c19a02a94a70c86596f998811d071a7e91", "0xbe19b3929a6f4388542e6a07bb3f97d1b0597d5f", "0xfcae242ea28456ac1f73b234b5d8590b152ddd3e",
+        "0xba98fc35c9dfd69178ad5dce9fa29c64554783b5": (                                    # PYUSD
+            "0xf56996fa045726564674c6ddf02e8e5e7b7af5a6", "0xf7c40919a01780fe6f477c1535de0a969854bb4a",
+        ),
+        "0xab2726daf820aa9270d14db9b18c8d187cbf2f30": (                                    # USDC
+            "0x2dc4c8744950a019a3e38b45b65bf46cdbdbab35", "0xf7c40919a01780fe6f477c1535de0a969854bb49",
         ),
         "0xef240d6f1f2373be393153f3125a3b514b204775": (                                    # USDrf
             "0x06b205bc4ab036d4c1a83c51da18457a6d96fd51", "0x35a690a69fd77f4fcb1cae776aec7823b3c23ae0", "0x8f78070669a67fcab7efb2358386701584bd7ef1",
         ),
         "0x313603fa690301b0caeef8069c065862f9162162": (                                    # USDT
-            "0x3a8306fb4fa0811a86955f4421600e3b500a9e44",
+            "0x3a8306fb4fa0811a86955f4421600e3b500a9e44", "0x70c325255bbbb0ecdfb7266d52499d77f25e3c7c", "0x864e8b0bc85dea5c312ce7c2ce5393fd1d88d98e",
+            "0xd12f341261729afbee04e89309c0accda3059099", "0xfaf6ed6aa81f6101ffdb493b24b47315a7a9f8ac", "0xffec601226f6781088e10dba10feeb0533f60ccd",
+        ),
+        "0x3a8992754e2ef51d8f90620d2766278af5c59b90": (                                    # USR
+            "0x87b227a1a5f31b61f4e62ba91c84dae7abcd0026", "0xc09d07ac6d6541242f2a60fbef303cac600402f1",
         ),
         "0xe0a80d35bb6618cba260120b279d357978c42bce": (                                    # USDC
+            "0x1542c2006154387b7c62abe190a880acb3ca0ec2", "0x2871daca43476365f93c2f6a0ee75e742fee118c", "0x860b0f90b281ae6a4974213ba7b7861bb3ec7f82",
             "0xac18f1ba4fd1945a760b49d488aff6466477ba1b",
         ),
         "0x3c089c265a86ecfb9ba6d5a3efbe27eaba29e6c4": (                                    # USDC
             "0x8f78070669a67fcab7efb2358386701584bd7ef2",
         ),
-        "0xab2726daf820aa9270d14db9b18c8d187cbf2f30": (                                    # USDC
-            "0x2dc4c8744950a019a3e38b45b65bf46cdbdbab35",
+        "0x7c280dbdef569e96c7919251bd2b0edf0734c5a8": (                                    # USDT
+            "0x079dfb0a62b4723b45166abb7892fe362543ad8d", "0x079dfb0a62b4723b45166abb7892fe362543ad8e", "0x852839977253c27146168cb2df856bec78261a71",
+        ),
+        "0x998d761ec1badaceb064624cc3a1d37a46c88ba4": (                                    # WBTC
+            "0x811001539f80e79a106dc309cefcc23bc59a8572", "0x9286f05c159dd9fd989bd1bbb5fd7d5f38551010",
+        ),
+        "0xed059cb7eb6251093fae10a4483519ab159e28d9": (                                    # USDC
+            "0x184ae7048480b619376d180a1a38072ad773c9ab",
+        ),
+        "0x056f3a2e41d2778d3a0c0714439c53af2987718e": (                                    # cbBTC
+            "0x91d78a84329a7e1d668919645a0b1165c18545a2",
         ),
         "0x2a356443fee07703266066c6bb1b11b82d8246ad": (                                    # USDC
             "0xad0b2f6b5ee183320176a71cc1ecc4c4870c814b",
@@ -96,10 +124,13 @@ SEEDS = {
             "0x82cfdff27cec8b15951c73c35db9d4a3913c02bc",
         ),
         "0xcbc9b61177444a793b85442d3a953b90f6170b7d": (                                    # USDC
-            "0x89cc5e12c6c45714b40e8ae224a417448203e3c2",
+            "0x4a276ef49165fae9375e2939cbf4b690dc0b5c3d", "0x89cc5e12c6c45714b40e8ae224a417448203e3c2",
         ),
         "0x45c3b59d53e2e148aaa6a857521059676d5c0489": (                                    # WETH
-            "0x10629a41f0de953b2a71a8fabbbfcee90410039d", "0x775e16bf4d954ed1d4061aeb6cc4c78ece49b015",
+            "0x10629a41f0de953b2a71a8fabbbfcee90410039d", "0x775e16bf4d954ed1d4061aeb6cc4c78ece49b015", "0xb530fd37eb68d7961d311070a404e9587b87e4f2",
+        ),
+        "0x2daca71cb58285212dc05d65cfd4f59a82bc4cf6": (                                    # USDe
+            "0x8c2a6eb67fd291617c1ccccd2bfa5f36fd0de15f", "0xb16973d40a144728dd718dfe2456ed6d658a9729",
         ),
         "0xf9caf8dd6c8ddf8e03f6304a926a0c263374e6cc": (                                    # USDT
             "0x61e3d2919ed6ec62fcce3b61843712c4755f5d02",
@@ -107,11 +138,14 @@ SEEDS = {
         "0xf7d5113f9d04dcc1aeebc3a34aa7b523e32edb2b": (                                    # USDC
             "0x61e3d2919ed6ec62fcce3b61843712c4755f5d01",
         ),
-        "0x998d761ec1badaceb064624cc3a1d37a46c88ba4": (                                    # WBTC
-            "0x9286f05c159dd9fd989bd1bbb5fd7d5f38551010",
+        "0xd5b786e64eb320940eefb1570fa4c82ec54dbf72": (                                    # AUSD
+            "0x0301ee35cd9b49ad5abac955aea4318b1ec3f7cc", "0x6406c2826aaa61e6f3dca0af6b026e99420ded01",
         ),
         "0x5108b9a91132a3052963271cbc5c7c1484da428e": (                                    # USDC
             "0x82cfdff27cec8b15951c73c35db9d4a3913c02ba",
+        ),
+        "0xbc4b4ac47582c3e38ce5940b80da65401f4628f1": (                                    # wstETH
+            "0xcabe7ddb088e47bf4291b42affb8fa261b75500b",
         ),
     },
 }

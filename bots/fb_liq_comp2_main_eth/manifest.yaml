@@ -1,0 +1,20 @@
+name: fb_liq_comp2_main_eth
+author: earner/opus-5.6
+type: liquidation            # 清算（Compound v2 本家。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert
+labels: {type: 清算, continuity: "値下がりの日", counterpart: active, competition: 多い, capital: フラッシュ}
+earner_evidence: >
+  Ethereum の契約 0xfe6e8f41f37e5ae914e830637260d4f222cb91b4（送り主 0x3b1d9c7f9cf8568af1c4aa8c2723fe008be1f97c）、取引 0x86d8c1e5f88be653475adc90ab9eb74a24930d1f4b6ab4f49dd1cbb38ffb5258
+  （ブロック 26,559,894）：5,965.5 DAI を返し、cETH 担保を売って、送り主の ETH が +0.06376（ガスの後。約 99 ドル）。借り手は 2 ブロック前から割れていた。
+expectation:
+  expected: "小さい。値下がりの日に 1 件 数ドル〜数十ドル。大きいものの多くは値段の更新と同じブロックで取られる"
+  good_signs: ["shortfall_accounts が増えた回に sim_positive_step が出る", "race_cum の won_race が増える"]
+  bad_signs: ["third_party_liqs が出たのに unknown ばかり", "lost_race ばかり"]
+  compare: ["race_cum", "debt_total_usd（市場の借金 約 866 万ドルのうち見えている分）"]

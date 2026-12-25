@@ -1,0 +1,9 @@
+# 12-25 稼ぎ手（earner-pc）。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 審査済みの fb_liq_moonwell_base の契約との違いは 1 点だけ：担保が cETH のとき中身を WETH とみなす。送るのは非公開の口だけ（live/ai_live.py の PRIVATE）。
+# 利益が minProfit（試算の利益の半分とガス代の 1.5 倍の大きい方）未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: CompoundV2Liquidator
+chains: [ethereum]
+# constructor(owner, morpho, aavePool, wnative, cNative) の 2 番目以降
+args_ethereum: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2, 0x4ddc2d193948926d02f9b1fe9e1daa0718270ed5]

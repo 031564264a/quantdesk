@@ -81,6 +81,7 @@ PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum",
            "fb_keeper_curve_fees_eth": "ethereum",   # 12-24 17:00 判定役：溜まった次のブロックで取り合い。先に取られても損 0 にする
            "fb_keeper_cooler_eth": "ethereum",       # 12-24 17:00 判定役：gOHM を売る下限が試算の半分なので、売りを挟まれないよう公開の口に出さない
            "fb_liq_euler_eth": "ethereum",           # 12-25 10:05 稼ぎ手：値下がりの日は取り合い。先に取られても損 0 にし、売りを挟まれないよう公開の口に出さない（審査前）
+           "fb_liq_comp2_main_eth": "ethereum",      # 12-25 10:25 稼ぎ手：値下がりの日は 20 者の取り合い。先に取られても損 0 にし、売りを挟まれないよう公開の口に出さない（審査前）
            "fb_liq_midnight_bid_eth": "ethereum"}     # 12-23 19:08 稼ぎ手：上と同じ。契約の中で利益から作り手に払う版（審査前）
 SKIPS_PER_UNIT, SKIPS_MAX = 20, 200           # 送らなかった理由の記録の数（note_skips）
 PRIVATE_GAP = 10                              # 同じ番号（nonce）で新しいブロックごとに出し直す。入るのは 1 本だけ
