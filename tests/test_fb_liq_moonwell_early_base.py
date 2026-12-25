@@ -75,7 +75,7 @@ def test_live_contract_passes_the_static_checks_and_waits_for_review():
 
 
 def test_step_returns_required_keys_when_rpc_is_down(monkeypatch):
-    def boom(method, params, timeout=20):
+    def boom(method, params, timeout=20, time_at=None):
         raise requests.ConnectionError("refused")
     monkeypatch.setattr(u, "rpc", boom)
     monkeypatch.setattr(u, "rpc_now", boom)
@@ -100,7 +100,7 @@ class Fake:
     """にせの Moonwell：WETH（入口あり）・USDC（入口あり）・cbETH（ETH の口をもとにした合成の値段）。値段は 1 ETH = 2000 → 1900 ドル。"""
 
     def __init__(self):
-        self.t, self.head = 1_000_000, 5000
+        self.t, self.head = int(time.time()), 5000      # いまの時刻（古い状態は使わないため）
         self.comp, self.oracle, self.mc = u.COMPTROLLER.lower(), A(0x0AC1E), u.MULTICALL3.lower()
         self.mw, self.mu, self.mc_eth = A(0xE1), A(0xD1), A(0xC1)
         self.fw, self.fu, self.fc = A(0xF1), A(0xF2), A(0xF3)
@@ -152,7 +152,7 @@ class Fake:
             return w(self.rid[to], self.new[to], self.upd[to], self.upd[to], self.rid[to])
         raise KeyError(to)
 
-    def rpc(self, method, params, timeout=20):
+    def rpc(self, method, params, timeout=20, time_at=None):
         if method == "eth_blockNumber":
             return hex(self.head)
         if method == "eth_gasPrice":
@@ -253,6 +253,36 @@ def test_no_intent(chain, why):
     chain.sims.clear()
     r = u.step(st)
     assert "intents" not in r and r["est_net_usd"] == 0 and not chain.sims, r
+
+
+def test_late_state_is_not_used_and_one_round_is_logged_once(chain):
+    """12-26：遅れた提供元の状態（90〜280 秒前）を使わない。同じ更新は、回をまたいでも 1 回だけ数える。"""
+    st = ready(chain)
+    t, chain.t = chain.t, chain.t - 100
+    n = st["rounds_n"]
+    r = u.step(st)
+    assert "intents" not in r and r["rounds_seen"] == n and r["watch"]["stale"] == r["watch"]["n"] and r["watch"]["age_max"] > 90
+    chain.t = t
+    chain.err = {"code": 3, "message": "execution reverted", "data": "0x"}
+    assert u.step(st)["rounds_seen"] == n + 1 and u.step(st)["rounds_seen"] == n + 1
+
+
+def test_slow_read_does_not_blind_the_watch(chain, monkeypatch):
+    seen = []
+
+    def slow_first(method, params, timeout=20, time_at=None):
+        seen.append(time_at)
+        if len(seen) == 1:
+            time.sleep(1.5)
+        return chain.rpc(method, params)
+    st = ready(chain)
+    monkeypatch.setattr(u, "rpc_now", slow_first)
+    t = time.time()
+    now = u.read_all(st, u.read_first, u.EYE_TAG)
+    assert time.time() - t < 1.0 and len(seen) == 2
+    out = chain.rpc("eth_call", [{"to": u.MULTICALL3, "gas": "0x1", "data": "0x" + (u.S_TRY + encode(["bool", "(address,bytes)[]"], [False, [
+        (u.MULTICALL3, u.S_TIME)] * (seen[0] - 5)])).hex()}, "latest"])
+    assert int(out[2 + 64 * seen[0]:2 + 64 * (seen[0] + 1)], 16) == now["t"]      # 中継に渡す場所に、本当にブロックの時刻がある
 
 
 def test_expected_profit_must_beat_gas(chain):

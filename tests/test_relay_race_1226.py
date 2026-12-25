@@ -105,3 +105,33 @@ def test_pending_window_keeps_a_small_room_for_live():
     for _ in range(3):
         assert r.pick("live", "base", "eth_call") is p
         p.window.append(clk[0])
+
+
+def test_late_state_is_asked_again_and_that_provider_rests():
+    """12-26：見張りの答えの中のブロックの時刻が古ければ、別の提供元に聞き直す（遅れてもエラーを出さない提供元）。"""
+    r, log = _watch_router(), []
+    word = lambda t: {"result": "0x" + "00" * 32 + f"{int(t):064x}"}  # noqa: E731
+
+    def send(p, body):
+        log.append(p.name)
+        return word(time.time() - (150 if p.name == "quick" else 0)), MS[p.name]
+    ask = lambda tag, i: r.call("unit", "base", "eth_call", [{"to": "0x1", "data": hex(i)}, tag], send, fresh=True, time_at=1)      # noqa: E731
+    flash = next(p for p in r.providers if p.name == "flash")
+    flash.cooldown_until = r.clock() + 999                                  # 確定前の窓口が混んでいる：ふつうの提供元に戻る
+    for i in range(6):
+        assert time.time() - int(ask("pending", i)["result"][66:], 16) < 5
+    assert log.count("quick") == 1 and next(p for p in r.providers if p.name == "quick").errors["stale"] == 1
+    r2 = _watch_router()
+    assert r2.call("unit", "base", "eth_call", [{"to": "0x1"}, "latest"], lambda p, b: (word(time.time() - 500), 5.0), fresh=True, time_at=1)["result"]      # 全部が古ければ、そのまま返す（単位の側で捨てる）
+
+
+def test_fallback_from_pending_keeps_known_late_providers_out():
+    r, log = _watch_router(), []
+    for p in r.providers:
+        if p.name == "flash":
+            p.cooldown_until = r.clock() + 999
+        if p.name == "quick":
+            p.behind_at["base"] = r.clock()
+    for i in range(6):
+        r.call("unit", "base", "eth_call", [{"to": "0x1", "data": hex(i)}, "pending"], lambda p, b: (log.append(p.name), (dict(OK), MS[p.name]))[1], fresh=True)
+    assert len(log) == 6 and "quick" not in log                             # 前は、窓口が混むと遅れた提供元まで戻していた

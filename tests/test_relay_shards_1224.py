@@ -32,7 +32,7 @@ class FakeRouter:
     def __init__(self, tag):
         self.tag, self.callers, self.seen = tag, defaultdict(int), []
 
-    def call(self, lane, chain, method, params, send, fresh=False):
+    def call(self, lane, chain, method, params, send, fresh=False, time_at=None):
         self.seen.append((lane, chain, method, fresh))
         return {"jsonrpc": "2.0", "result": f"{self.tag}:{chain}:{method}"}
 

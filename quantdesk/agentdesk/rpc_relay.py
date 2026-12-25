@@ -338,6 +338,7 @@ class Provider:
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
     lat_ew: float = 0.0     # eth_call の速さ（ms、指数平均。0＝まだ測っていない）
+    stale_at: dict = field(default_factory=dict)      # chain -> 見張りに古い状態を答えた時刻（STALE_SEC）
     behind_at: dict = field(default_factory=dict)     # chain -> 大きく遅れた先頭を答えた時刻（BEHIND_BLOCKS）。新しい先頭を答えたら消える
     pending: bool = False   # 12-20：「pending」の状態（Base の Flashblocks＝ブロックの途中の確定済みの取引）を正しく返す提供元
     too_big: dict = field(default_factory=dict)       # chain -> (413 で断られた一番小さい要求の文字数, 覚えた時刻)
@@ -439,6 +440,10 @@ FAST_READS = frozenset({"eth_call"})
 FAST_QUOTA = 10_000_000      # 月の枠がこれ以上の提供元を先に使う（枠の小さい提供元は、本番の送る前の確認のために残す）
 LAG_BLOCKS = 100             # 「ここまでしか実行していない」と自分で言った番号が、これより遅れていれば外す
 LAG_ERR = re.compile(r"latest executed:? *#?(\d+)", re.I)
+# 12-26（オーナー「はい」：専用の入口が値段の更新に気づくのが遅い件）：見張りの答えの中のブロックの時刻（X-QD-Time-At＝何語目か）がこれより古ければ、
+# 使わずに別の提供元へ聞き直し、その提供元は STALE_KEEP_SEC の間、見張りと送る前の並走に使わない。
+# 前：初めて気づいた 38 回のうち 7 回が 90〜280 秒前の状態だった（提供元は遅れていてもエラーを出さず、古い状態を「最新」として答える）
+STALE_SEC, STALE_KEEP_SEC = 3.0, 120
 BEHIND_RETRY_SEC = 600      # この間隔で eth_blockNumber を 1 回だけ送り、追いついたかを確かめる
 
 
@@ -650,6 +655,21 @@ class Router:
         return {q.name for q in self.on_chain(chain) if chain in q.behind_at
                 and not (method == "eth_blockNumber" and now - q.behind_at[chain] > BEHIND_RETRY_SEC)}
 
+    def _stale(self, chain) -> set:
+        """少し前に、見張りへ古い状態を答えた提供元の名前。"""
+        now = self.clock()
+        return {q.name for q in self.on_chain(chain) if now - q.stale_at.get(chain, -1e18) <= STALE_KEEP_SEC}
+
+    @staticmethod
+    def _state_age(res, at):
+        """答えの at 語目（32 バイトごと）に入っているブロックの時刻が、いまより何秒前か。読めなければ None（止めない）。"""
+        try:
+            r = res["result"] if "_raw" not in res else json.loads(res["_raw"])["result"]
+            t = int(r[2 + 64 * at:2 + 64 * (at + 1)], 16)
+        except (KeyError, TypeError, ValueError, IndexError):
+            return None
+        return time.time() - t if t > 1_500_000_000 else None
+
     @staticmethod
     def _block_need(method, params):
         """要求が要るブロック番号と、eth_getLogs の幅（数字で指定されたときだけ）。"""
@@ -771,16 +791,16 @@ class Router:
             self.split_calls += 1
         return {"jsonrpc": "2.0", "id": 1, "result": out}
 
-    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0) -> dict:
+    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, time_at: int | None = None) -> dict:
         """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。
         fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。
         12-24：同じ要求が往復の途中にあれば、その答えを一緒に受け取る（JOIN_MAX_AGE_FRESH・NO_JOIN の説明）。"""
         if _depth or not JOIN_ON or method in NO_JOIN or method.startswith("qd_"):
-            return self._call(lane, chain, method, params, send, fresh, _depth)
+            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at)
         try:
             pk = json.dumps(params, sort_keys=True)
         except (TypeError, ValueError):
-            return self._call(lane, chain, method, params, send, fresh, _depth)
+            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at)
         jk = (lane, fresh, chain, method, pk)
         strict = fresh or lane in ("live", UNIT_LANE)
         mine = None
@@ -802,9 +822,9 @@ class Router:
                 return dict(res)              # 先の 1 本が空きを待ちきれなかった：同じだけ待ち直さず、同じ答えを返す
             with self.lock:
                 self.join_miss += 1           # 先の 1 本が失敗・断り・時間切れ：自分で聞く
-            return self._call(lane, chain, method, params, send, fresh, _depth, pk)
+            return self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at)
         try:
-            res = self._call(lane, chain, method, params, send, fresh, _depth, pk)
+            res = self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at)
             if mine is not None:
                 mine[2] = res
             return res
@@ -823,7 +843,7 @@ class Router:
         if lane == "live":
             self.live_real[chain] = now
 
-    def _call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, pk=None) -> dict:
+    def _call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, pk=None, time_at=None) -> dict:
         if method == "eth_sendRawTransaction" and lane == "live":
             out = self._broadcast(chain, params, send)
             if out is not None:
@@ -857,9 +877,9 @@ class Router:
             age, no_addr = self._log_shape(chain, method, params)
             size = len(json.dumps(params))
             counts = shape_counts(method, params)
-            refusers = self._known_refusers(chain, age, no_addr, method, size, counts) - tried
+            refusers = self._known_refusers(chain, age, no_addr, method, size, counts) - (tried - pend_skip)
             self.refusal_skips += len(refusers)
-            refusers |= self._behind(chain, method) - tried
+            refusers |= (self._behind(chain, method) | (self._stale(chain) if fast else set())) - (tried - pend_skip)
         tried |= refusers
         with self.lock:
             tried |= self._latest_only(chain, method, params)
@@ -870,7 +890,7 @@ class Router:
             with self.lock:
                 p = self.pick(lane, chain, method, tried, need, span, fast)
                 if p is None and pend_skip:   # Flashblocks の提供元が空いていない：待たずにふつうの提供元へ（速さが目的なので）
-                    tried -= pend_skip
+                    tried = (tried - pend_skip) | refusers      # 12-26：前は遅れている・断ると分かっている提供元まで戻していた
                     pend_skip = set()
                     self.pending_fallback[chain] += 1
                     p = self.pick(lane, chain, method, tried, need, span, fast)
@@ -1058,6 +1078,14 @@ class Router:
             elif nulls:
                 with self.lock:
                     self.null_rescued += 1
+            if time_at is not None and "result" in res:
+                old = self._state_age(res, time_at)
+                if old is not None and old > STALE_SEC:
+                    with self.lock:
+                        p.stale_at[chain] = self.clock()
+                        p.errors["stale"] += 1
+                    behind_res = res
+                    continue
             if "result" in res and method not in NO_CACHE:
                 self._cache_put(key, res, ttl)
             return res
@@ -1076,7 +1104,7 @@ class Router:
         now = self.clock()
         with self.lock:
             self.live_seen[chain] = self.live_real[chain] = now
-            skip = self._behind(chain, method)
+            skip = self._behind(chain, method) | self._stale(chain)
             ps = [p for p in self.on_chain(chain) if lane in p.lanes and not p.pending and now >= p.cooldown_until and p.name not in skip
                   and p.bad_methods.get(method, 0) <= now and p.fail_score(now) <= FAIL_DEMOTE and p.rps_ok(now)]
             ps = sorted(ps, key=lambda p: self._race_score(p, method, now))[:RACE_N]
@@ -2040,7 +2068,7 @@ class Shards:
                 self.fallback[i] += 1
             return None
         h = {"Content-Type": "application/json"}
-        for k in ("X-QD-Caller", "X-QD-Fresh", "X-QD-Race"):
+        for k in ("X-QD-Caller", "X-QD-Fresh", "X-QD-Race", "X-QD-Time-At"):
             v = headers.get(k)
             if v:
                 h[k] = v
@@ -2164,7 +2192,7 @@ def serve(cfg: dict):
                     res = router.race(lane, parts[1], body["method"], body.get("params", []), out_send)
                     res = dict(res) if res is not None else None
                 if res is None:
-                    res = router.call(lane, parts[1], body["method"], body.get("params", []), out_send, fresh=fresh)
+                    res = router.call(lane, parts[1], body["method"], body.get("params", []), out_send, fresh=fresh, time_at=int(at) if (at := self.headers.get("X-QD-Time-At") or "").isdigit() else None)
                 note_handler_ms(lane, (time.monotonic() - t0) * 1000, parts[1])
             if "_raw" in res and body.get("id", 1) == 1:
                 out = res["_raw"]

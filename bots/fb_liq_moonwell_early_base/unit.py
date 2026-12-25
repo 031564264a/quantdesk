@@ -364,10 +364,10 @@ def rpc(method, params, timeout=20):
     return j["result"]
 
 
-def rpc_now(method, params, timeout=6):
+def rpc_now(method, params, timeout=6, time_at=None):
     """中継の使い回し（最長 2 秒前の答え）を使わずに、いまの答えを読む。Base は 0.2 秒ごとにブロックが進むので、先回しの道はこれだけを使う。"""
     r = WATCH_SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                           headers={"X-QD-Caller": NAME, "X-QD-Fresh": "1"}, timeout=timeout)
+                           headers={"X-QD-Caller": NAME, "X-QD-Fresh": "1", **({"X-QD-Time-At": str(time_at)} if time_at else {})}, timeout=timeout)
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
@@ -773,6 +773,30 @@ def judge(state, res, early):
 # 12-26（0.4 秒へ）：見張りと、見張りが見つけた後の試算は「pending」＝Flashblocks の確定前の状態を読む。同じブロックが中央値で約 0.21 秒早く見える（141 ブロックの実測）。
 # 中継は pending を正しく返す窓口に回し、そこが空いていなければふつうの最新で答える。送る係は、印（pending）の付いた依頼を同じ状態で確かめる
 EYE_TAG = "pending"
+STALE_SEC = 3             # 読んだ状態のブロックの時刻がこれより古ければ使わない（遅れた提供元の答え。12-26：38 回中 7 回が 90〜280 秒前の状態だった）
+HEDGE_SEC = 0.08          # 見張りの読み取りがこの時間で答えなければ、もう 1 本聞き、先に来た答えを使う（bots/fb_liq_moonwell_base から写した）
+HEDGE_POOL = ThreadPoolExecutor(6)
+LOOK = {"last": 0}        # 最後に見た時刻（回をまたいで、見ていなかった時間を測る）
+
+
+def read_first(method, params, timeout=3):
+    """見張りの読み取り。前は 1 本だけで、詰まると最大 5 秒見えなかった（入口が開いてから 3〜5 秒気づかなかった例が 3 回）。
+    2 本目はガスの上限を 1 だけ変える（中継が同じ要求をまとめて、1 本目と一緒に待たせないように）。"""
+    tx, tag = params
+    n = int(tx["data"][138:202], 16)      # まとめ読みの本数
+    ask = lambda x: HEDGE_POOL.submit(rpc_now, method, [x, tag], timeout, n + 5)      # noqa: E731  # n + 5 語目＝1 つ目の答え（ブロックの時刻）
+    a = ask(tx)
+    done, _ = wait([a], timeout=HEDGE_SEC)
+    if done:
+        return a.result()
+    b = ask({**tx, "gas": hex(int(tx["gas"], 16) - 1)})
+    done, rest = wait([a, b], return_when=FIRST_COMPLETED)
+    for f in list(done) + list(rest):
+        try:
+            return f.result()
+        except Exception:  # noqa: BLE001
+            continue
+    return a.result()
 
 
 def read_all(st, how, tag="latest"):
@@ -898,14 +922,18 @@ def attempt(st, now, cands):
 def look(st, box):
     """見張り 1 回。→ 依頼にする形か None"""
     t = time.time()
-    now = read_all(st, rpc_now, EYE_TAG)
+    now = read_all(st, read_first, EYE_TAG)
     ms = (time.time() - t) * 1000
     box["read"].append(round(ms))
+    age = t + ms / 1000 - now["t"]
+    box["age"].append(round(age, 1))
+    if age > STALE_SEC:
+        return None
     opened = open_rounds(st, now)
     cands = broken(st, now)
     for m in opened:
         k = m + ":" + str(now["in"][m]["rid"])
-        if k not in box["rounds"]:
+        if k not in box["rounds"] and k not in st.get("round_seen", {}):      # 同じ更新は 1 回だけ数える（前は 2 秒の回ごとに書き直していた）
             box["rounds"][k] = {"m": st["markets"][m]["sym"], "block": now["block"], "seen_after_sec": round(t - now["in"][m]["upd"], 2),
                                 "drop_pct": round(100 * (1 - now["in"][m]["new"] / now["px"][m]), 3), "broken": len(cands)}
     cands = [c for c in cands if box["dead"].get((c[1], c[5]), 0) < 3]      # 3 回続けて通らなかった人は、次の値まで休む
@@ -924,9 +952,9 @@ def watch(st, box, until, busy):
     """until まで（用意の仕事が残っていれば、それが終わるまで）WATCH_GAP ごとに見る。見つけたらすぐ返す。"""
     while True:
         t = time.time()
-        if box["last"]:
-            box["gap"].append(round((t - box["last"]) * 1000))
-        box["last"] = t
+        if LOOK["last"]:
+            box["gap"].append(round((t - LOOK["last"]) * 1000))
+        LOOK["last"] = t
         try:
             hit = look(st, box)
             if hit:
@@ -984,7 +1012,7 @@ def step(state: dict) -> dict:
         job, old = None, LATE["job"]
         if old is None or old.done():
             LATE["job"] = job = ex.submit(chores, {k: dict(v) if isinstance(v, dict) else v for k, v in state.items()})
-        box = {"read": [], "gap": [], "last": 0, "logs": [], "rounds": {}, "dead": {}, "err": None, "err_n": 0}
+        box = {"read": [], "gap": [], "age": [], "logs": [], "rounds": {}, "dead": {}, "err": None, "err_n": 0}
         hit = watch(state, box, t0 + WATCH_SEC, lambda: job is not None and not job.done())
         if job is not None and job.done():
             merge(state, res, job.result())
@@ -998,6 +1026,7 @@ def step(state: dict) -> dict:
         if not box["logs"] and not res["fail_kind"]:
             fail(res, "no_opportunity")
         seen = state.get("seen", {})
+        state["round_seen"] = dict(list({**state.get("round_seen", {}), **{k: r["block"] for k, r in box["rounds"].items()}}.items())[-200:])
         state["rounds_n"] = state.get("rounds_n", 0) + len(box["rounds"])
         state["round_log"] = (state.get("round_log", []) + list(box["rounds"].values()))[-10:]
         state["sim_log"] = (state.get("sim_log", []) + box["logs"][:5])[-10:]
@@ -1008,7 +1037,8 @@ def step(state: dict) -> dict:
             "scan": {k: state.get(k) for k in ("fwd", "back", "back_floor")}, "rounds_seen": state["rounds_n"], "round_log": state["round_log"][-5:],
             "sim_log": state["sim_log"][-5:], "hit_log": state.get("hit_log", [])[-5:], "race_cum": state.get("race_cum"), "race_log": state.get("race_log", [])[-5:],
             "watch": {"n": len(box["read"]), "read_p50": pctl(box["read"], 0.5), "read_p95": pctl(box["read"], 0.95),
-                      "gap_p50": pctl(box["gap"], 0.5), "gap_p95": pctl(box["gap"], 0.95), "err_n": box["err_n"]},
+                      "gap_p50": pctl(box["gap"], 0.5), "gap_p95": pctl(box["gap"], 0.95), "gap_max": max(box["gap"], default=None), "err_n": box["err_n"],
+                      "age_p50": pctl(box["age"], 0.5), "age_max": max(box["age"], default=None), "stale": sum(1 for a in box["age"] if a > STALE_SEC)},
         })
     except Exception as e:  # noqa: BLE001
         fail(res, "market_config_bad" if "market_config_bad" in str(e) else rpc_kind(e))
