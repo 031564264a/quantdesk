@@ -1,0 +1,26 @@
+name: fb_mint_steth_pls
+author: earner-pc/opus-5.6
+type: mint                   # 写しの Lido の定価の発行と、池の値段の差（清算以外）
+template: none
+chain: pls
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。依頼も出さない
+guarantor: atomic_revert     # 契約 contracts/MintSell.sol：枠が無い・利益が下限に届かないときは取り消し（失うのはガス代だけ）。本番用（live/）は無い
+labels: {type: 発行と市場の差, continuity: 毎ブロック, counterpart: protocol, competition: 毎ブロックの入札, capital: なし（ガス代の PLS だけ）}
+earner_evidence: >
+  契約 0x31018029997542ba037af7e4b0dc6e92426650e0。約 8.6 時間（ブロック 28392000〜28395100）で +4,100,820 PLS（約 20.9 ドル、ガスの後）。
+  取引 0x33061c43ee5c4fb473e797bb3d4872eab5143a9c1073350ae134f8f181742da1、0x594406f3ae283224793a8309bf9e1b316c524c2a84278bb02b228705fd16b180。
+not_duplicate: >
+  発行して池に売る単位は無い。PulseChain のほかの単位は清算の報酬だけ。
+simulates: >
+  MintSell.mintSell を、各ブロックの 1 つ前の状態で、ブロック番号だけ進めて eth_call する。残る WPLS から、入札の倍率ごとのガス代を引く。
+unverified: >
+  相手が値を上げたときの残り。取り消しになった相手の入札（印に出ない）。送ってから次のブロックに入る割合。14 日続くか（勝者は 12-24 に置かれたばかり）。
+expectation:
+  expected: "基本料の 10 倍の入札で 1 日 約 18 ドル（127 ブロックの標本。場所により −7〜+36。相手が値を変えない仮定）。相手が上げれば 0 に近づく"
+  good_signs: ["model の 10〜15 の usd_day がプラスのまま 1 日続く", "gross_pls が 5,000 前後"]
+  bad_signs: ["model が全部マイナス", "gross_pls が下がり続ける", "errors が毎回"]
+  compare: ["model の倍率ごとの usd_day", "race_cum の won_race の割合", "gross_pls"]
