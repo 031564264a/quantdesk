@@ -30,7 +30,7 @@ def test_24h_does_not_jump_at_utc_midnight(con):
     assert T.export(con, d * DAY + DAY // 4)["txs_24h"] == 1000 + 675
 
 
-def test_counts_reused_for_6h(con):
+def test_counts_reused_until_due(con):
     now, st = 20000 * DAY, {}
     con.execute("INSERT INTO token VALUES('base','0x1',1,1)")
     assert T.export(con, now, {}, st)["tokens"] == 1
@@ -95,3 +95,16 @@ def test_reading_rounds_per_day():
     old = _simulate(lambda s, t: True, 1236)
     new = _simulate(T.export_due, 1236)
     assert old < 62 and new > 4 * old, (old, new)
+
+
+def test_tx_count_of_each_earner_uses_the_whole_index(con):
+    """12-25（P231）：日の範囲で引くと actor が索引に使われず、1 人ごとにチェーンの全員を読んでいた。"""
+    seen = []
+    con.execute("INSERT INTO profit VALUES('base','0x1',?,'0xa','0xc1','0x',1.0,0.1)", (20000 * DAY,))
+    con.set_trace_callback(seen.append)
+    T.export(con, 20000 * DAY + 100)
+    con.set_trace_callback(None)
+    q = [s for s in seen if "SUM(n) FROM actor_day" in s]
+    assert len(q) == 1
+    plan = con.execute("EXPLAIN QUERY PLAN " + q[0]).fetchall()[0][3]
+    assert "actor=?" in plan and "day=?" in plan

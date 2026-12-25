@@ -39,7 +39,7 @@ EXPORT_TOP = 300
 # 12-23 meta（P166）：書き出しは最短 10 分ごと。ただし前の書き出しに長くかかったら、その 3 倍は次をしない（最長 1 時間）。
 # 11:24 の回は、読む 186 秒・保存 41 秒に対して書き出し 1,236 秒で、読むのは時間の 13% だけだった
 EXPORT_SEC, EXPORT_MAX_SEC, EXPORT_REST = 600, 3600, 3
-COUNTS_SEC = 6 * 3600              # 12-23 meta（P166）：呼び出し先・送り主・トークンの総数（表を全部なめる）は 6 時間に 1 回だけ数える
+COUNTS_SEC = 24 * 3600             # 呼び出し先・送り主・トークンの総数（表を全部なめる）を数え直す間隔。12-23 meta（P166）6 時間 → 12-25 meta（P231）1 日（1 回 559 秒、その間は読みも止まる）
 RELAY_WAITS = (0.2, 1, 3, 6, 10)   # 12-23 meta（P166）：中継の再起動（数秒〜十数秒）を待つ。前は 0.2 秒だけで、10:01 の回は 90 本中 71 本が失敗した
 ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "data" / "tx_skim.db"
@@ -383,9 +383,12 @@ def export(con, now, cmeta=None, state=None):
     # 12-23 meta（P166）：先に上位 EXPORT_TOP 人を決めてから、その人だけの「一番多い呼び出し先」と「全取引の数」を引く（前は全員 3.5 万人ぶん引いていた）
     q = ("SELECT chain, frm, COUNT(*), SUM(net_usd), COUNT(DISTINCT ts / 86400), COUNT(DISTINCT dst), MAX(tx) "
          "FROM profit WHERE ts >= ? GROUP BY chain, frm ORDER BY COUNT(DISTINCT ts / 86400) DESC, COUNT(*) DESC LIMIT ?")
+    # 12-25 meta（P231）：日は範囲（BETWEEN）でなく 1 日ずつ指定する。範囲だと索引 (chain, day, actor) の actor が使えず、1 人ごとにそのチェーンの 7 日ぶんの全員を読んでいた
+    week = list(range(d7, today + 2))
+    q_n = f"SELECT SUM(n) FROM actor_day WHERE chain = ? AND day IN ({','.join('?' * len(week))}) AND actor = ?"
     for ch, f, n, s, days, dsts, tx in con.execute(q, (d7 * 86400, EXPORT_TOP)).fetchall():
         top = con.execute("SELECT dst FROM profit WHERE chain = ? AND frm = ? GROUP BY dst ORDER BY COUNT(*) DESC LIMIT 1", (ch, f)).fetchone()[0]
-        ntx = con.execute("SELECT SUM(n) FROM actor_day WHERE chain = ? AND day BETWEEN ? AND ? AND actor = ?", (ch, d7, today + 1, f)).fetchone()[0]
+        ntx = con.execute(q_n, (ch, *week, f)).fetchone()[0]
         earners.append({"chain": ch, "address": f, "contract": top, "method": "全取引の流し見（ERC20 の両側の出入り − ガス）",
                         "count_7d": n, "est_profit_usd_7d": round(s, 4), "days": days, "contracts": dsts, "txs_7d": ntx or n,
                         "hit_rate": round(n / ntx, 3) if ntx else None, "evidence_tx": [tx], "speed_race": "unknown",
