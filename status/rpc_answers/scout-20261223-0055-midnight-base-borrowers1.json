@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-25 15:47:13 JST",
+ "answered_at": "2026-12-25 16:16:59 JST",
  "lane": "research",
  "calls": [
   {
@@ -16452,7 +16452,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2f700b0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -16551,9 +16559,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 49767000, earliest available 73500000"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2f76258",
    "max_calls": 30
@@ -16666,7 +16677,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 9966.1
   },
   {
    "method": "eth_getLogs",
@@ -16720,12 +16732,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2f81220",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -16854,7 +16861,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 40190.4
   },
   {
    "method": "eth_getLogs",
@@ -16885,12 +16896,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2f8c1e8",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -16962,9 +16968,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2f91008",
    "max_calls": 30
@@ -17494,11 +17503,12 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 30565.9
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2fb9490",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -17545,7 +17555,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2fbcf28",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -17745,7 +17760,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 5219.2
   },
   {
    "method": "eth_getLogs",
@@ -17809,7 +17825,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 23238.7
   },
   {
    "method": "eth_getLogs",
@@ -18054,7 +18074,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2fdcaf8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -18069,7 +18094,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 40906.3
   },
   {
    "method": "eth_getLogs",
@@ -18114,7 +18143,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 50207000, earliest available 61500000"
+   },
+   "ms": 22527.1
   },
   {
    "method": "eth_getLogs",
@@ -18129,7 +18162,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 22190.9
   },
   {
    "method": "eth_getLogs",
@@ -45447,6 +45484,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 1840,
- "busy": 2
+ "incomplete": 1831,
+ "busy": 4
 }
