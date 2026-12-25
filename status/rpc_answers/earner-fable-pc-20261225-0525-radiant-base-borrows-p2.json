@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-fable-pc",
  "asked": "Base の Radiant V2（Aave v2 型、Pool 0x30798cfe…）の Borrow のログ（2 つに分けた 2 つ目）。単位 fb_liq_aave2_radiant_base は 117 回動いて借り手 0 人（さかのぼりが 1 回 約 5,000 ブロックで、残り 5,940 万ブロック＝約 8 日かかる。logs_back の時間切れ 66 回）。答えを SEED_HEX に入れる",
- "answered_at": "2026-12-25 11:03:27 JST",
+ "answered_at": "2026-12-25 11:33:03 JST",
  "lane": "research",
  "calls": [
   {
@@ -104,9 +104,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 16,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2b23e06",
+   "failed_from_block": "0x2b245d6",
    "max_calls": 30
   },
   {
@@ -774,9 +774,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 5,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3282986",
+   "failed_from_block": "0x3283926",
    "max_calls": 30
   },
   {
@@ -791,9 +791,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 53226718 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 5000,
    "failed_from_block": "0x32c2cde",
    "max_calls": 300
@@ -856,9 +859,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 10,
+   "chunks": 11,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x337a276",
+   "failed_from_block": "0x337aa46",
    "max_calls": 30
   },
   {
@@ -1048,9 +1051,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 18,
+   "chunks": 19,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x35af186",
+   "failed_from_block": "0x35af956",
    "max_calls": 30
   },
   {
@@ -1065,9 +1068,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x35db0a6",
    "max_calls": 300
@@ -1084,11 +1090,14 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x361bbce",
+   "failed_from_block": "0x36209ee",
    "max_calls": 300
   },
   {
@@ -1105,9 +1114,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x36551c6",
+   "failed_from_block": "0x36578d6",
    "max_calls": 300
   },
   {
@@ -1122,14 +1131,11 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 17,
+   "chunks": 18,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x36a203e",
+   "failed_from_block": "0x36a280e",
    "max_calls": 30
   },
   {
@@ -1146,9 +1152,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 14,
+   "chunks": 15,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x36db636",
+   "failed_from_block": "0x36dbe06",
    "max_calls": 30
   },
   {
@@ -1165,9 +1171,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3709c66",
+   "failed_from_block": "0x370d6fe",
    "max_calls": 300
   },
   {
@@ -1228,10 +1234,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 5000,
+   "chunks": 7,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x37c8346",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1245,9 +1251,9 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x37fdea6",
    "max_calls": 300
@@ -1264,11 +1270,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x383af36",
+   "failed_from_block": "0x383c2be",
    "max_calls": 300
   },
   {
@@ -2412,6 +2418,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 75,
- "busy": 3
+ "incomplete": 74,
+ "busy": 1
 }
