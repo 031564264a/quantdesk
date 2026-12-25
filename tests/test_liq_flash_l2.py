@@ -858,3 +858,62 @@ def test_watching_starts_before_the_slow_log_collection(monkeypatch, tmp_path):
     monkeypatch.setattr(c, "full_scan", lambda: n.append(1))
     c.scan(101)
     assert n == [1]
+
+
+def _old_pool_chain(b, monkeypatch, debts, cols, profit, cash=1 << 200, old=True):
+    c, asked = _big_chain(b, monkeypatch, (debts, cols), profit)
+    c.old_pool = old
+    monkeypatch.setattr(c, "lend_cash", lambda a: cash)
+    return c, asked
+
+
+def test_old_pool_small_debt_also_tries_half(monkeypatch):
+    """12-25：v3.3 より古い Pool（Extra XLend など）は半分までしか返せない。12-04 の 115.09 USDT（全額は取り消し・半分は 5.79 ドル）の形。"""
+    b = load_bot()
+    debts, cols = [(USDT_P, 232_870_000, 6, 10 ** 8, 232.87)], [(WETH_P, 14 * 10 ** 16, 18, 1437 * 10 ** 8, 200.5)]
+
+    def profit(coll, amount, path):
+        return 5_790_800 if amount <= 232_870_000 // 2 else None
+    c, asked = _old_pool_chain(b, monkeypatch, debts, cols, profit)
+    best = c.simulate("0x" + "bb" * 20)
+    assert best["amount"] == 116_435_000 and abs(best["profit_usd"] - 5.7908) < 1e-6
+    c, asked = _old_pool_chain(b, monkeypatch, debts, cols, profit, old=False)      # 新しい Pool は今までどおり全額だけ
+    assert c.simulate("0x" + "bb" * 20) is None and {a[2] for a in asked} == {232_870_000 + 232_870 + 1}
+
+
+def test_partial_when_the_pool_has_not_enough_to_lend(monkeypatch):
+    """12-25：Pool の在庫 1,738 ドルに対し、半分が 2,000 ドルを超える借金。在庫の範囲で返す。在庫が足りているときは動きを変えない。"""
+    b = load_bot()
+    debts, cols = [(USDT_P, 4_400 * 10 ** 6, 6, 10 ** 8, 4400.0)], [(WETH_P, 4 * 10 ** 18, 18, 1437 * 10 ** 8, 5748.0)]
+    cash = 1738 * 10 ** 6
+
+    def profit(coll, amount, path):
+        return amount // 50 if amount <= cash else None
+    c, asked = _old_pool_chain(b, monkeypatch, debts, cols, profit, cash)
+    best = c.simulate("0x" + "bb" * 20)
+    assert best["amount"] == cash * 99 // 100 and best["size"] == "part"
+    c, asked = _old_pool_chain(b, monkeypatch, debts, cols, lambda *a: None)
+    assert c.simulate("0x" + "bb" * 20) is None and {a[2] for a in asked} == {4_400 * 10 ** 6 + 4_400_001, 2_200 * 10 ** 6}
+    # 5,000 ドル以上（もともと一部だけ返す形）でも、在庫いっぱいの額を足して試す（12-04 の 0x09b7ac9c：22.18 → 37.26 ドル）
+    big = [(USDT_P, 8_857_860_000, 6, 10 ** 8, 8857.86)], [(WETH_P, 63 * 10 ** 17, 18, 1437 * 10 ** 8, 9013.35)]
+    c, asked = _old_pool_chain(b, monkeypatch, *big, profit, cash)
+    assert c.simulate("0x" + "bb" * 20)["amount"] == cash * 99 // 100
+
+
+def test_pool_revision_is_read_and_unknown_keeps_the_old_way(monkeypatch):
+    b = load_bot()
+    a = "0x" + "aa" * 20
+    for rev, want in ((5, True), (6, False), (None, False)):
+        c, _ = _big_chain(b, monkeypatch, ([], []), lambda *x: None)
+        c.old_pool = None
+
+        def call(chain, to, data, **k):
+            if data[:4] == b.S_REV:
+                if rev is None:
+                    raise RuntimeError("no answer")
+                return b.encode(["uint256"], [rev])
+            return b.encode(["address[]"], [[a]]) if data[:4] == b.S_RESERVES else b.encode(["address"], [a])
+        monkeypatch.setattr(b, "call", call)
+        monkeypatch.setattr(b, "multicall", lambda n, calls, par=False: [(True, b.encode(["uint256"] * 15, [7] * 15)), (True, b.encode(["uint8"], [6]))])
+        c.load_reserves()
+        assert c.old_pool is want and c.s["old_pool"] is want

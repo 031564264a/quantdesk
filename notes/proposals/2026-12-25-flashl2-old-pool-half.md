@@ -30,3 +30,5 @@ Spark を除く 7 件の合計は 22.18 → 79.17 ドル。値下がりの 3 日
 **テスト**：tests/test_liq_flash_l2.py 36 本が通る（足した 3 本を含む）。
 **測り方**：入れた後、stats_send.json の old_pool が 6 市場で true、sim_revert に対する sim_ok。次の値下がりの日の Seamless・Extra XLend の sent・landed。
 **採るとき**：差分を main に入れると、qd-sync が本番 bot を起動し直す。オーナーか、まとめ役の判断が要る。
+
+**12-25 採用**：オーナーが本番への反映を許可（「はい」）。差分をそのまま当てた。全テスト ALL OK（406 ファイル）。戻し方：このコミットを `git revert` して push（bot がもう一度起動し直す）。次に見る数字：stats_send.json の old_pool が 6 市場で true、sim_revert と sim_ok、1 周の時間が延びていないか。

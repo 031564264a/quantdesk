@@ -166,6 +166,9 @@ S_DEC = sel("decimals()")
 S_PROVIDER = sel("ADDRESSES_PROVIDER()")
 S_ORACLE = sel("getPriceOracle()")
 S_PRICE = sel("getAssetPrice(address)")
+S_REV = sel("POOL_REVISION()")
+# 12-25：Aave v3.3（POOL_REVISION 6）より古い Pool は、HF 0.95〜1 では借金の半分までしか返せない。小口の「全額だけ」の決まりは v3.3 からなので当てはめない
+HALF_ONLY_BELOW_REV = 6
 S_LIQ = sel("liquidate(address,address,address,uint256,bytes,uint256)")   # 12-15 20:15 v2：手数料 1 つ → Uniswap の経路
 E_NOT_ENOUGH = sel("NotEnoughProfit(uint256,uint256)")
 
@@ -748,6 +751,7 @@ class Chain(threading.Thread):
         self._scan = None     # 全体の見直しのスレッド
         self.warm, self.warm_mid, self.warm_gap, self.warm_at, self._warm = [], None, WARM_SEC, 0.0, None
         self.reserves = None  # asset -> (id, aToken, vDebt, decimals)
+        self.old_pool = False  # v3.3 より古い Pool か（load_reserves が読む）
         self.oracle = None
         # 12-20 live-ops（提案 2026-12-20-flashl2-loop-cadence の案 1、数えるだけ）：1 周の時間・head の飛び・全体の見直しの秒
         self.t_loop, self.t_mc, self.t_gap, self.t_scan = [], [], [], []
@@ -1006,6 +1010,11 @@ class Chain(threading.Thread):
             w = decode(["uint256"] * 15, b[:480])
             info[a.lower()] = (w[7], "0x" + w[8].to_bytes(32, "big")[-20:].hex(), "0x" + w[10].to_bytes(32, "big")[-20:].hex(),
                                decode(["uint8"], bd)[0])
+        try:
+            self.old_pool = decode(["uint256"], call(self.n, self.c["pool"], S_REV))[0] < HALF_ONLY_BELOW_REV
+        except Exception:  # noqa: BLE001  読めなければ今までの動き
+            self.old_pool = False
+        self.s["old_pool"] = self.old_pool
         prov = decode(["address"], call(self.n, self.c["pool"], S_PROVIDER))[0]
         self.oracle = decode(["address"], call(self.n, prov, S_ORACLE))[0]
         self.reserves = info      # 最後に入れる（別のスレッドは reserves があれば oracle もあるとみなす）
@@ -1059,7 +1068,7 @@ class Chain(threading.Thread):
         # Aave v3.3：清算後に残る借入が 1,000 ドル未満なら MustNotLeaveDust（half:MustNotLeaveDust Polygon 1,159・Arbitrum 508）。
         # 借入 2,000 ドル未満では半分の返済は必ず落ちるので試さない（RPC の節約、送信の判断は変わらない）。
         kinds = [("full", d_bal + d_bal // 1000 + 1)]
-        if debts[0][4] >= 2000:
+        if debts[0][4] >= 2000 or self.old_pool:      # 古い Pool の小口は、全額だと売りの最低額（全額＋手数料）に届かず必ず取り消しになる
             kinds.append(("half", d_bal // 2))
         else:
             self.s["skip_half_dust"] = self.s.get("skip_half_dust", 0) + 1
@@ -1095,7 +1104,18 @@ class Chain(threading.Thread):
                     return best
             if best is not None:
                 break              # 前の担保で通った組み合わせがあれば次の担保は試さない
+        if best is None and debts[0][4] >= 2000 and self.lend_cash(d_asset) < d_bal // 2:
+            # 12-25：借りる元（同じ Pool）の在庫が半分より少ないと、全額も半分も借りられない。在庫の範囲で一部だけ返す
+            self.big.add(user)
+            return self.simulate_partial(user, debts, cols)
         return best
+
+    def lend_cash(self, asset):
+        """Pool に残っている在庫（フラッシュローンで借りられる量）。読めなければ上限なし（今までの動き）とみなす。"""
+        try:
+            return decode(["uint256"], call(self.n, asset, S_BAL + encode(["address"], [self.reserves[asset.lower()][1]])))[0]
+        except Exception:  # noqa: BLE001
+            return 1 << 255
 
     def simulate_partial(self, user, debts, cols):
         """借金が大きい借り手：小さい額（PROBE_USD）で全部の道を試し、通った道の良い順に、額を増やして試す。いちばん利益の大きい組を返す。
@@ -1126,6 +1146,7 @@ class Chain(threading.Thread):
             self.s["skipped"] += 1
             self.s["skip_no_coll"] = self.s.get("skip_no_coll", 0) + 1
             return None
+        cash_job = submit(self.lend_cash, d_asset)      # 道の試算と同時に読む（待ちを足さない）
         for c_asset, _, _, _, c_usd in opts:
             rs = routes(c_asset, d_asset, self.c, self.n) + weth_routes(c_asset, d_asset, self.n) + usdt_routes(c_asset, d_asset, self.n)
             if getattr(self, "dodo", False) is True:      # 12-23 16:00：もう割れている大口も DODO で売る（道は follow.py と同じ表）
@@ -1136,6 +1157,9 @@ class Chain(threading.Thread):
             if not ok:
                 continue
             sizes = [("part", part(u)) for u in PARTIAL_USD if u <= d_usd / 2 and c_usd >= u * 1.2]
+            cash_left = cash_job.result() * 99 // 100      # 在庫が半分より少ないとき、在庫いっぱいの額も試す
+            if part(PROBE_USD) < cash_left < d_bal // 2 and c_usd >= cash_left / d_bal * d_usd * 1.2:
+                sizes.append(("part", cash_left))
             if c_usd >= d_usd * 0.5 * 1.05:
                 sizes.append(("half", d_bal // 2))
             if c_usd >= d_usd * 1.05:
