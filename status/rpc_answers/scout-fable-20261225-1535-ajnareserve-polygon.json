@@ -1,0 +1,94 @@
+{
+ "id": "scout-fable-20261225-1535-ajnareserve-polygon",
+ "chain": "polygon",
+ "by": "scout-fable-pc",
+ "asked": "Ajna の準備金の競売（ReserveAuction・KickReserveAuction）を番地なしで 14 日ぶん（ethereum は 30 日ぶん）読み、取り手と手残りを数える",
+ "answered_at": "2026-12-25 15:33:56 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2115712930a0e5047c8904a9cc557d2b1ba5a21876e04f59249843ce1a74d699",
+       "0x3dacf6b19b0a84358a76a3338466cd428d1d4e80e53ccfe91b15d9b8021df960"
+      ]
+     ],
+     "fromBlock": "0x5ebf446",
+     "toBlock": "0x5f08825"
+    }
+   ],
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/pol/host"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5ebf446",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2115712930a0e5047c8904a9cc557d2b1ba5a21876e04f59249843ce1a74d699",
+       "0x3dacf6b19b0a84358a76a3338466cd428d1d4e80e53ccfe91b15d9b8021df960"
+      ]
+     ],
+     "fromBlock": "0x5e76066",
+     "toBlock": "0x5ebf445"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2abe8-2b20-73cf-a44e-83ddbe68ea08"
+    }
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5e76066",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2115712930a0e5047c8904a9cc557d2b1ba5a21876e04f59249843ce1a74d699",
+       "0x3dacf6b19b0a84358a76a3338466cd428d1d4e80e53ccfe91b15d9b8021df960"
+      ]
+     ],
+     "fromBlock": "0x5e2cc86",
+     "toBlock": "0x5e76065"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2abe8-276a-73ec-8021-d2984f91bf28"
+    }
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5e2cc86",
+   "max_calls": 30
+  }
+ ]
+}
