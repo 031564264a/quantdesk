@@ -289,3 +289,26 @@ def test_tax_pool_is_banned_and_replanned(env):
     r = u.step(st)
     assert r["banned"] >= 1 and all(tax in env["pools"][p] for p in st["ban"])
     assert next(x for x in r["candidates"] if x["t"] == q)["result"] == "sim_ok"
+
+
+def test_batched_answers_stay_under_100kb(monkeypatch):
+    """池の答え（3 語）をまとめた返事が、返事の大きさを 100,000 バイトまでにしているノードでも通る大きさ（12-25：900 個ずつでは 201,664 バイトで断られた）。"""
+    import importlib.util
+    from pathlib import Path
+
+    from eth_abi import decode, encode
+    p = Path(__file__).resolve().parents[1] / "bots" / "fb_mint_qing_pls" / "unit.py"
+    spec = importlib.util.spec_from_file_location("qing_size", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    sizes = []
+
+    def rpc(method, params, timeout=20):
+        n = len(decode(["bool", "(address,bytes)[]"], bytes.fromhex(params[0]["data"][10:]))[1])
+        raw = encode(["(bool,bytes)[]"], [[(True, bytes(96))] * n])
+        sizes.append(len(raw))
+        return "0x" + raw.hex()
+
+    monkeypatch.setattr(m, "rpc", rpc)
+    assert len(m.multicall([("0x" + "11" * 20, m.S_RES)] * 3919)) == 3919
+    assert max(sizes) <= 100_000 and len(sizes) == 10

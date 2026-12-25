@@ -48,6 +48,7 @@ MIN_LOOK_PLS = 3_000                                           # 見込みの純
 MAX_SIMS, BAN_SEC, RATE_TTL = 6, 21_600, 1_800
 ASK_GAP, ASK_MAX = 300, 3
 STEP = "(address,address,address,uint256,bytes)[]"
+READ_CHUNK = 400        # 1 回にまとめる読みの数。12-25 21:46 に 900 → 400：池の答えは 1 つ 224 バイトで、900 個だと 201,664 バイトになり、返事を 100,000 バイトまでにしているノードに断られた（12 回中 5 回）
 SESSION = requests.Session()
 
 
@@ -110,8 +111,8 @@ def fail(res, kind, detail=None):
 def multicall(calls):
     """[(to, data)] → [バイト列 か None]"""
     out = []
-    for i in range(0, len(calls), 900):
-        part = [(t, d) for t, d in calls[i:i + 900]]
+    for i in range(0, len(calls), READ_CHUNK):
+        part = [(t, d) for t, d in calls[i:i + READ_CHUNK]]
         r = rpc("eth_call", [{"to": MULTICALL, "data": "0x" + (S_AGG + encode(["bool", "(address,bytes)[]"], [False, part])).hex(), "gas": hex(GAS_CAP)}, "latest"])
         got = decode(["(bool,bytes)[]"], bytes.fromhex(r[2:]))[0]
         if len(got) != len(part):
