@@ -319,48 +319,48 @@
 | Felix CDP | Hyperliquid L1 | 13,824,775（預かり） | fb_keeper_felix_hyperevm |
 | Enosys Loans | Flare | 2,777,681（預かり） | fb_keeper_enosys_flr |
 | LiquidLoans | Pulse | 1,544,015（預かり） | fb_keeper_liquidloans_pls |
-| Threshold thUSD | Ethereum | 1,071,587（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
+| Threshold thUSD | Ethereum | 1,071,587（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
 | POWERCITY Earn Protocol | Pulse | 811,559（預かり） | fb_keeper_powercity_pls |
-| JPY DeFi | Ethereum | 760,086（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
+| JPY DeFi | Ethereum | 760,086（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
 | Sable Finance | Binance | 391,814（預かり） | fb_redeem_lai_bsc、fb_redeem_spectra_pt_multi |
 | USDFC | Filecoin | 337,617（預かり） | 見た（12-24 清算の報酬も償還も na） |
 | Incprinter | Pulse | 283,566（預かり） | 見た（12-25 単位あり） |
-| Gravita Protocol | Ethereum | 249,539（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
-| Lybra V1 | Ethereum | 221,748（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
-| Asymmetry USDaf | Ethereum | 216,707（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
-| PrismaLST | Ethereum | 194,427（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
+| Gravita Protocol | Ethereum | 249,539（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
+| Lybra V1 | Ethereum | 221,748（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
+| Asymmetry USDaf | Ethereum | 216,707（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
+| PrismaLST | Ethereum | 194,427（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
 | xDollar | IoTeX | 174,147（預かり） | 見た（12-24 Trove 3 個） |
 | Powercity Flex Protocol | Pulse | 168,707（預かり） | fb_keeper_powercity_pls |
 | Preon Finance | Arbitrum | 152,549（預かり） | fb_redeem_spectra_pt_multi |
 | Ethos Reserve | Optimism | 139,063（預かり） | 見た（12-24 割れても清算が通らない） |
-| DeFi Franc | Ethereum | 132,807（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
+| DeFi Franc | Ethereum | 132,807（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
 | PolyQuity | Polygon | 89,552（預かり） | 見た（12-24 WMATIC の市場） |
 | Quill Finance | Scroll | 66,359（預かり） | fb_keeper_quill_scroll |
 | Nerite | Arbitrum | 43,316（預かり） | fb_keeper_nerite_arb |
 | Base Dollar | Base | 34,084（預かり） | fb_redeem_base_6b29、cx_base_eurc_flash_settlement、cx_base_eurc_peer_cycles |
 | Fluid Protocol | Fuel | 32,315（預かり） | 見た（12-24 EVM ではない） |
-| Lybra V2 | Ethereum | 27,554（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
+| Lybra V2 | Ethereum | 27,554（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
 | Fluity | Binance | 23,156（預かり） | fb_redeem_lai_bsc、fb_redeem_spectra_pt_multi |
 | Preon Finance | Polygon | 20,806（預かり） | 見た（12-24 TroveManager） |
 | Meridian Finance | Telos | 18,391（預かり） | 見た（12-24 Trove 1 個） |
 | Stabilize | Avalanche | 17,258（預かり） | fb_keeper_stabilize_avax |
 | Vaultedge | Base | 16,199（預かり） | fb_redeem_base_6b29、fb_redeem_spectra_pt_multi |
-| Raft | Ethereum | 12,977（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
-| MahaDAO Arth | Ethereum | 12,408（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
+| Raft | Ethereum | 12,977（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
+| MahaDAO Arth | Ethereum | 12,408（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
 | TopShelf | Binance | 11,531（預かり） | fb_redeem_lai_bsc、fb_redeem_spectra_pt_multi |
-| xDollar | Ethereum | 10,502（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
+| xDollar | Ethereum | 10,502（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
 | Teddy Cash | Avalanche | 9,279（預かり） | fb_redeem_spectra_pt_multi |
 | Vesta Finance | Arbitrum | 7,764（預かり） | fb_redeem_spectra_pt_multi |
 | xDollar | Arbitrum | 4,947（預かり） | fb_redeem_spectra_pt_multi |
 | Gravita Protocol | Optimism | 4,173（預かり） | 見た（12-24 WETH 1 個） |
 | Money Protocol | RSK | 3,941（預かり） | 見た（12-24 借金 2,208・担保 ） |
 | zkUSD | Linea | 3,882（預かり） | fb_redeem_zkusd_linea |
-| Alternity | Ethereum | 3,148（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
+| Alternity | Ethereum | 3,148（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
 | xDollar | Polygon | 2,590（預かり） | 見た（12-24 Trove 1 個） |
 | Aurelius | Mantle | 2,473 | 見た（12-24 担保 5 つとも Tro） |
 | xDollar | Avalanche | 2,201（預かり） | fb_redeem_spectra_pt_multi |
 | TopShelf | Avalanche | 1,394（預かり） | fb_redeem_spectra_pt_multi |
-| DeFi Dollar | Ethereum | 1,155（預かり） | fb_redeem_etherfi_eth、fb_redeem_spectra_pt_multi、fb_redeem_yamato_eth |
+| DeFi Dollar | Ethereum | 1,155（預かり） | fb_redeem_etherfi_eth、fb_redeem_reth_eth、fb_redeem_spectra_pt_multi |
 
 ## Dolomite の清算（4 行）
 

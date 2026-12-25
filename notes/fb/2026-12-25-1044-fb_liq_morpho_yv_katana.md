@@ -39,3 +39,9 @@ fb_liq_morpho_katana の成績表（10:19）に no_route が 206 回。担保が
 - live/ai_live.py の CASH：**前 33 チェーン → 後 34 チェーン（manta を足した。WETH・USDC・USDT。symbol・decimals・name を公開 RPC で読んだ）**。WRAPPED_NATIVE に manta の WETH（ETH の値段で数える）。
   これで fb_liq_aavefork_manta_2f9b（未審査・live/ あり）が、審査の後に送れる形になる。送る係に関係するテスト 183 ファイル・3,399 件が通った。
 - Katana は足していない：通貨が vbUSDC・vbUSDT・vbETH で、決まりの一覧に当たるかをオーナーに聞く（notes/proposals/2026-12-25-katana-cash.md）。
+
+## 追記（10:51）：値段だけを下げた形で、本物の契約に通した
+- 値段の係を「その人が 0.5% 割れる値を返すコード」に置き換えた state override（公開ノード、読むだけ）で、単位の試算（本番と同じ calldata）を本物の Morpho・金庫・プールに通した。
+- 通った：yvvbUSDC の 0x55a65149…（25,670 ドルを全部）・yvvbETH の 0xdb6c1808…（2 万ドルの刻み。全部の 39,814 ドルは取り消し）・yvvbWBTC の 0x863d22e9…（149 ドル）・yvvbUSDT の 0xe910fe62…（12.7 ドル）。
+- 通らない：yvAUSD（AUSD → vbUSDC のプールで売ると返済に届かない）。yUSD は借り手を知らず試していない。
+- 出てきた額は値段を下げた分だけ大きいので、利益の見積もりには使わない（道が通ることの確かめ）。弱い所の 2 は「yvvbETH・yvvbWBTC の道は通る。yUSD だけ未確認」に変わる。
