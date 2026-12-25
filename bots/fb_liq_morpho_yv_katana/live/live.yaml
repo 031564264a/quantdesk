@@ -1,0 +1,10 @@
+# 12-25 稼ぎ手（earner-fable-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。判定役へ）。
+# 契約：bots/fb_liq_morpho_sp_xlayer/live/Contract.sol（MorphoVaultLiquidator）と 1 字も変えていない。Morpho の清算の呼び返しの中で、担保（ERC-4626 の金庫の株）を redeem で中身に払い戻し、
+# 要れば中身 → 借入の通貨を Uniswap v3 型のプール 1 つで替えて返す。owner だけが呼べる・利益が minProfit 未満・払い戻せない・換金不足・株や中身が残るときは取り消し・利益（vbUSDC か vbUSDT）は同じ取引で owner へ。元手なし。
+# 出すには、live/ai_live.py の CASH・NATIVE_CG に katana（vbUSDC・vbUSDT・vbETH）が要る。12-25 の時点で無い（送る直前の確認が中継で通るかの依頼 earner-fable-pc-20261225-1032-guard-katana の答え待ち）。
+guarantor: atomic_revert
+entry: liquidate
+contract: MorphoVaultLiquidator
+chains: [katana]
+# constructor(owner, morpho)
+args_katana: [0xd50f2dfffd62f94ee4aed9ca05c61d0753268abc]

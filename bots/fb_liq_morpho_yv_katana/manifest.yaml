@@ -1,0 +1,26 @@
+name: fb_liq_morpho_yv_katana
+author: earner/fable-5.2
+type: liquidation            # Morpho（Katana）の、担保が ERC-4626 の金庫の株（Yearn の yv*・yUSD）の 6 市場。呼び返しの中で redeem して返す 1 取引
+template: none
+chain: katana
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。払い戻せない・返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日と利息で割れる時, counterpart: 借り手, competition: 相手 10 者以上（大口は高い優先手数料で競る）, capital: なし}
+earner_evidence: >
+  0x6badd159438c8c371d46faf4dcbe5ec34ff78f53edb39792f4649c451dd94701（契約 0x5725fa5c46d5109f5fe5654c84d0ea1d37b227be、ブロック 25,688,252。yvvbUSDT の担保を払い戻して vbUSDC/vbUSDT 0.01% のプールで替え、
+  返済 25,272.20 vbUSDC・余り 1,104.53 vbUSDC）。0x17d97ea4fa4aaa545662c102d44a8b5db8082bfda554743bbc9ec090c1ffb001（契約 0x285d0eabef1c8910f93f32bb88cbae0f6932f703、ブロック 50,110,126。
+  yvvbUSDC の担保、返済 10.777949 vbUSDT・残り +0.475054 vbUSDT・ガス 約 0.11 ドル）。この 6 市場の Liquidate は全期間 126 件。
+simulates: >
+  MorphoVaultLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。返済を 100 ドルから刻み、金庫から払い戻せる量（maxRedeem(Morpho)）で頭打ちにして、利益（借入の通貨の増分）がいちばん大きい形を選ぶ。
+unverified: >
+  相手の 1 つ前のブロックでの再現は未確認（未実施）。勝てるかも未確認。yUSD・yvvbETH・yvvbWBTC・yvAUSD の払い戻しが 1 回で通るか。yvvbWBTC・yvAUSD の中身 → vbUSDC のプールがあるか。借り手の全員（SEEDS は 6 人。scan・scan_back が足す）。
+  Katana は live/ai_live.py の CASH に無い（足されるまで送られない）。
+expectation:
+  expected: "ふだんは機会 0。値下がりの日に 1 件 0.5〜数十ドル、大口が割れた時は 1 件 約 1,100 ドル（相手の受領書）。いま割れているのは yvAUSD の 106 ドルの 1 人"
+  good_signs: ["nearest に借り手が並ぶ", "vault_cash_usd が 6 市場とも出る", "割れた人が居る回に sim_ok と模擬の依頼が出る", "race_cum の won_race が 1 以上"]
+  bad_signs: ["割れた人が居るのに no_route・vault_no_cash・sim_revert_redeem だけが続く", "errors が続く", "lost_race だけが増える"]
+  compare: ["この 6 市場（借金 約 89 万ドル）で候補を出せる単位：0 → 1", "race_cum の won / lost", "positive：0 → 1 以上"]
