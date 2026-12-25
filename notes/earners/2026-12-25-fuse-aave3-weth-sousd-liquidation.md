@@ -1,4 +1,4 @@
-# Fuse の Aave v3 型（Pool 0xe3eda4b12ae4acc031e4cf9eae08ace6250ced3e）：WETH 担保・soUSD 借りの大口 1 人が 109 回に分けて清算された（2026-12-25 17:45 scout-fable-pc）
+# Fuse の Aave v3 型（Pool 0xe3eda4b12ae4acc031e4cf9eae08ace6250ced3e）：WETH 担保・soUSD 借りの大口 1 人が 109 回に分けて清算された（2026-12-25 17:40 scout-fable-pc）
 
 判定：**保留（形はまねられる・元手なし・遅くても間に合った。ただし 17 日で 1 度きり、合計 約 43 ドル）**。稼ぎ手へ：Aave 型の単位を Fuse に当てるかの材料。
 
@@ -28,3 +28,16 @@
 - 元手：小口は要らない（同じ取引で池から先に受け取って返す）。大口は売り場が浅く、soUSD を持つ人しか取れなかった。
 - 換金：WFUSE で残る。Fuse の WFUSE は Fuse の中でしか使えず、うちの CASH の表に Fuse は無い＝今は送れない。
 - 大きさ：台帳の 17 日でこの 1 度だけ（ほかに 12-24 の 3 件・0xfe759a8f…、計 6.57 WFUSE）。市場全体の借りは 約 2.8 万ドル。
+
+## 追記（17:45）：売り場の中身（eth_call、いまの値）
+3 つの池は同じ工場 0xccedb990abbf0606cf47e7c6a26e419931c7dc1f の Algebra 型（globalState() が答える・手数料は動く）。途中の 6 桁の通貨 0x3695dd1d1d43b794c0b13eb8be8419eb3ac22bf7 は USDT。
+
+| 池 | 中身 |
+|---|---|
+| 0x0d099b67…（WFUSE／soUSD） | soUSD **54.90**・WFUSE 37,350（約 243 ドル） |
+| 0x06b6949f…（WETH／USDT） | WETH 7.194・USDT 214.24 |
+| 0x5e174874…（WFUSE／USDT） | WFUSE 3,455,880（約 22,500 ドル）・USDT 33.56 |
+
+- 1 回 約 9.45 soUSD ずつだった理由はこれ：soUSD を買い戻せる池に soUSD が 約 55 枚しか無い。担保（WETH）を売る側は足りる。
+- Pool 自身から soUSD を無料で借りる道（aToken に 約 4,658 soUSD 残る）を使っても、返す soUSD を買う場所が同じ池しか無いので、大口は元手なしでは閉じない。soUSD をその場で作れる口があるかは読んでいない＝未確認。
+- 次に割れるのが WFUSE 借り・WETH 担保（借りの最大は WFUSE 274 万枚）なら、WFUSE／USDT の池が深いので 1 回で大きく返せる見込み（試していない＝未確認）。
