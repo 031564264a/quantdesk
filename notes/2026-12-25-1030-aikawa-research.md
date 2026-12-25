@@ -34,4 +34,4 @@ index.json：chains_done_this_round 610／613、tvl_share_done 1.0、行 19,038�
 - 2 月の割安の幅、窓が開いた瞬間の取り合い、運営が先に分配する数は未確認。窓を実際に使って取った過去の例は見つけていない（見た分配 20 件は全部、運営本人）。
 - 相手の +45.407 ETH は、契約の印を読めた 14／30 区間の合計。ほかの区間にもあれば増える。
 - 前の回までのノートで Rocket Pool の窓口を「余り 1 wei＝取れない」と閉じていた。止まった状態だけを見たのが誤り。
-- 全テスト（09:54 の版）：5,164 件が通り、**2 件失敗**（tests/test_fb_liq_hypurrfi_hyperevm.py::test_config_is_the_hypurrfi_market、tests/test_judge_1224_2350.py::test_venus_arb_review_names_the_contract）。bots・審査の表の分で、この回は触っていない。足した道具 2 つのテストは書いていない。
+- 全テスト（09:54 の版）：5,164 件が通り、**2 件失敗**（tests/test_fb_liq_hypurrfi_hyperevm.py::test_config_is_the_hypurrfi_market、tests/test_judge_1224_2350.py::test_venus_arb_review_names_the_contract）。bots・審査の表の分で、この回は触っていない。**10:30 の版ではこの 2 ファイルの 32 件は全部通った**（ほかの役が直した。全テストは流し直していない）。足した道具 2 つのテストは書いていない。
