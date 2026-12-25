@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "清算の基準の変更（引き下げ）が直近 30 日に何回あったか。その直後の清算を数えるため",
- "answered_at": "2026-12-25 23:02:58 JST",
+ "answered_at": "2026-12-25 23:43:00 JST",
  "lane": "research",
  "calls": [
   {
@@ -126,11 +126,14 @@
      "toBlock": "0x3bb3dc4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3b9b725",
+   "failed_from_block": "0x3b9de35",
    "max_calls": 300
   },
   {
@@ -154,9 +157,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3bb3dc5",
+   "failed_from_block": "0x3bbb2f5",
    "max_calls": 300
   },
   {
@@ -207,11 +210,14 @@
      "toBlock": "0x3bfd1a4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3be4b05",
+   "failed_from_block": "0x3be5e8d",
    "max_calls": 300
   },
   {
@@ -518,9 +524,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3d09a85",
+   "failed_from_block": "0x3d0ae0d",
    "max_calls": 300
   },
   {
@@ -544,9 +550,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3d22125",
+   "failed_from_block": "0x3d234ad",
    "max_calls": 300
   },
   {
@@ -3384,5 +3390,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 127
+ "incomplete": 125,
+ "busy": 1
 }
