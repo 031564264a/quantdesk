@@ -1,0 +1,55 @@
+{
+ "id": "claude-20261226-reserves-added-berachain",
+ "chain": "berachain",
+ "by": "claude",
+ "asked": "本番で利益が出ている fb_liq_moonwell_split_base の型（誰でも呼べる分配口が、貸し借りの市場に現金を足す）を他のチェーンで探す：ReservesAdded を出した契約の一覧（最長 14 日）",
+ "answered_at": "2026-12-26 01:31:23 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x1c9b239",
+     "toBlock": "0x1ce1f08",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 58,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x1ce1f09",
+     "toBlock": "0x1d28bd8",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 58,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x1d28bd9",
+     "toBlock": "0x1d2ecb9",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 5,
+   "chunk_blocks": 5000
+  }
+ ]
+}

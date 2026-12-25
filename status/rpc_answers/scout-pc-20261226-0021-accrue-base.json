@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "貸し借りの市場の印（accrue）を直近 0.5 日",
- "answered_at": "2026-12-26 00:54:54 JST",
+ "answered_at": "2026-12-26 01:35:03 JST",
  "lane": "research",
  "calls": [
   {
@@ -20,12 +20,9 @@
      "toBlock": "0x47a1068"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x479e189",
    "max_calls": 300
@@ -44,12 +41,9 @@
      "toBlock": "0x479e188"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x479b2a9",
    "max_calls": 300
@@ -68,12 +62,9 @@
      "toBlock": "0x479b2a8"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x47983c9",
    "max_calls": 300
@@ -13058,7 +13049,7 @@
      "blockTimestampMs": "0x1a2ad569090"
     }
    ],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4797bf9",
    "max_calls": 300
@@ -13077,12 +13068,9 @@
      "toBlock": "0x47954e8"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4792609",
    "max_calls": 300
@@ -13101,12 +13089,9 @@
      "toBlock": "0x4792608"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x478f729",
    "max_calls": 300
@@ -13149,7 +13134,10 @@
      "toBlock": "0x478c848"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [
     {
      "address": "0x050ce30b927da55177a4914ec73480238bad56f0",
@@ -18027,7 +18015,7 @@
      "blockTimestampMs": "0x1a2acb4cc10"
     }
    ],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x478acf1",
    "max_calls": 300
@@ -18046,12 +18034,9 @@
      "toBlock": "0x4789968"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 1,
    "chunk_blocks": 2000,
    "failed_from_block": "0x4786a89",
    "max_calls": 30
@@ -18070,12 +18055,9 @@
      "toBlock": "0x4786a88"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 1,
    "chunk_blocks": 2000,
    "failed_from_block": "0x4783ba9",
    "max_calls": 30
@@ -18118,15 +18100,12 @@
      "toBlock": "0x4780cc8"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x477dde9",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -19137,14 +19116,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": 4444,
+    "message": "pruned history unavailable"
    },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
+   "chunks": 1,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x4775149",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -19219,6 +19198,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 1,
- "busy": 14
+ "incomplete": 8,
+ "busy": 6
 }
