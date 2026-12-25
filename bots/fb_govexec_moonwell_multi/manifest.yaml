@@ -1,0 +1,28 @@
+name: fb_govexec_moonwell_multi
+author: earner-pc/opus-5.6
+type: keeper                 # 決まっている設定の変更を自分で実行し、同じ取引で割れた口座を清算する
+template: none
+chain: base,optimism
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # USDC の増分が最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 決定の実行と清算, continuity: 予約が出た時だけ（Base は 2026-11-07 から 4 回）, counterpart: protocol, competition: 高い（4 回とも開いた最初のブロックで実行と清算が済んだ）, capital: なし}
+earner_evidence: >
+  notes/earners/2026-12-25-governance-execute-and-liquidate.md。実行と清算が同じ取引：base 0xaf696e5e771c1d8a55f9d6de3801dbb44b204976f0f6e48cc0cb9037d081561a・
+  0xf0579b9d69c3712b5ddbdc91b033e98bf4ff3714702232d003d772258bbc2f55・0xc9da09554a1dcddcbf913bb45b4bf1805e577476d0b8c89816c80e7273b969f0・
+  0x6c730b87aa56451baeeb948ce622458c106655217df8b3ac643f4fb1ae2b0769、optimism 0x87e3d649c3343bb8f1ae86d8f84e0a4d0f875d3990d65014a143ee25cb1f9d12。
+not_duplicate: >
+  fb_liq_moonwell_base・_split_base・_op は割れた後の清算だけで、決定の実行を入れていない（実行を見る単位 0 → 1）。
+simulates: >
+  SharedExecutor.run（executeProposal → Morpho の USDC → 清算 → 引き出し → 池で USDC → 返す）を state override で eth_call する。開く前は時刻を進めた予行。
+unverified: >
+  開く瞬間の取り合いに勝てるか（今は開く前に送れない）。中継が eth_call の時刻の上書きを通すか。予約が出る前に借り手を集め終わるか。まとめた取引のガス。
+expectation:
+  expected: "予約が出るまでは no_opportunity だけ。borrowers が増え、back_left が減る"
+  good_signs: ["予約が出ると pending に 1 件", "rehearsal の result が sim_ok・usdc がプラス", "errors が少ない"]
+  bad_signs: ["掛け目が下がるのに at_risk が 0", "rehearsal が rpc_denied か sim_revert", "done の race が lost_race だけ"]
+  waiting_for: "TemporalGovernor の次の予約（24 時間後に開く）。最後の実行は Base ブロック 70401196（2026-12-14 17:50 UTC）・Optimism ブロック 160835922"
+  compare: ["決定の実行を見る単位：0 → 1", "rehearsal の usdc と、他人が取った額"]

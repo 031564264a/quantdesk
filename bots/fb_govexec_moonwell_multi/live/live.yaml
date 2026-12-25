@@ -1,0 +1,9 @@
+# 12-25 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。審査の相手は unit.py）。
+# 自分の契約は置かない。共有の実行契約（live/shared/Executor.sol）に、unit.py の run_data が作る手順を渡す：
+#   TemporalGovernor.executeProposal（だれでも呼べる）→ Morpho の flashLoan で USDC →（中で）1 人ずつ：借入の通貨に替える・清算・引き出し・USDC へ → 返す。
+# USDC の増分が minProfit 未満なら、決定の実行も含めて全部取り消し。残りうるトークンは sweep で owner へ。
+# 呼び返しは Morpho の flashLoan と、Uniswap v3 型の池の swap だけ（README の表にある）。native で届く担保（mWETH）は選ばない。
+guarantor: atomic_revert
+entry: run
+shared: executor
+chains: [base, optimism]
