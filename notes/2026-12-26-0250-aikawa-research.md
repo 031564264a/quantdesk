@@ -5,10 +5,10 @@
 ## 仕分けた件数
 | 所 | 件数 | 結果 |
 |---|---|---|
-| 流し見の続き（--claim scout-pc） | **5,472 件・1,771 組・35 チェーン** | 候補 2 組：hemi は片道の両替、bsc 0xc5b7d6f7 は受領書が読めず保留 |
+| 流し見の続き（--claim scout-pc） | **5,472 件・1,771 組・35 チェーン** | 候補 2 組：hemi も bsc 0xc5b7d6f7 も片道の両替 |
 | research の単位 | **132 本**（結果に取引なし 83 本）・拾った取引 306 件・新しい 4 件 | まねる相手 0 |
 | 台帳の行 600・借り手 400 | ノートに無い行 4、借り手 0 | kcs の 1 行を深掘りした（下） |
-| 新顔（72 時間以内）245 | ノートに番地の無い 91 | 読めた 34 は両替、57 は答え待ち |
+| 新顔（72 時間以内）245 | ノートに番地の無い 91 | 82 件が読めて 80 件は両替、2 件は native の足が見えない増えただけ、9 件は未確認。まねる相手 0 |
 | V2 の池（状態だけ） | 34 チェーン・約 15.4 万個 | 残りはどこも 1 ドル未満 |
 | Compound v2 型の値段の係 | 25 チェーン・82 本体・1,064 市場 | 新しく清算できる所 0 |
 
@@ -36,4 +36,7 @@
 無し。
 
 ## 答え待ち
-- scout-pc-20261226-0122-geist-wftm-borrowers-a・b、0128-geist-other-borrowers-c・d、0127-venus-isolated-bsc-logs、0232-newcomers-ethereum・bsc・fraxtal、0245-mimas-borrowers-cro-a〜e。サーバーは 00:21 の依頼（accrue）をまだ順に答えている途中で、01:22 以後の依頼は 1 件も答えが来ていない。
+- scout-pc-20261226-0122-geist-wftm-borrowers-a・b、0128-geist-other-borrowers-c・d、0127-venus-isolated-bsc-logs、0245-mimas-borrowers-cro-a〜e。サーバーは 00:21 の依頼（accrue）をまだ順に答えている途中で、01:22〜01:28 の依頼は 02:50 でも答えが来ていない（02:32 の依頼は先に答えが来た）。
+
+## テスト
+- 全テスト（02:33 に開始、02:50 に終了）：5,962 passed・2 skipped・**1 failed**（tests/test_fb_liq_moonwell_base.py の test_gate_and_manifest、「使えない import: concurrent.futures」）。走っている間にほかの役の commit（becc112ad、02:35）を取り込んだため途中で版が混ざった。取り込んだ後にこのファイルだけ流し直すと 36 passed。push は全テストの終わりを待たずに行った。
