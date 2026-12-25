@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-25 18:21:42 JST",
+ "answered_at": "2026-12-25 19:00:51 JST",
  "lane": "research",
  "calls": [
   {
@@ -80887,7 +80887,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 25523.7
   },
   {
    "method": "eth_getLogs",
@@ -81032,7 +81036,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 20503.0
   },
   {
    "method": "eth_getLogs",
@@ -81884,11 +81892,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 25178.6
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -81920,10 +81924,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": 402,
+    "message": "{'code': -32005, 'message': 'Payment Required', 'data': {'see': 'https://infura.io/dashboard'}}"
    },
-   "ms": 26521.1
+   "ms": 25707.2
   },
   {
    "method": "eth_getLogs",
@@ -82012,7 +82016,7 @@
     "code": -32005,
     "message": "no capacity for lane research"
    },
-   "ms": 25219.7
+   "ms": 20151.7
   },
   {
    "method": "eth_getLogs",
@@ -82043,7 +82047,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 20694.9
   },
   {
    "method": "eth_getLogs",
@@ -83207,7 +83215,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 20221.3
   },
   {
    "method": "eth_getLogs",
@@ -89225,6 +89237,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 417,
- "busy": 3
+ "incomplete": 414,
+ "busy": 5
 }

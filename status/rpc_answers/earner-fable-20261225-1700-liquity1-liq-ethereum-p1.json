@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "earner-fable-pc",
  "asked": "1545 の依頼は 26 区間を 1 本にして予算切れ（300 呼び出し）になったので 3 本に分けた。Liquity v1 本家（TroveManager 0xa39739ef…）の Liquidation の印。fb_keeper_lusd_eth の期待値の確かめ",
- "answered_at": "2026-12-25 17:50:04 JST",
+ "answered_at": "2026-12-25 19:02:48 JST",
  "lane": "research",
  "calls": [
   {
@@ -34,11 +34,7 @@
      "toBlock": "0x172dfbf"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [
+   "result": [
     {
      "removed": false,
      "logIndex": "0x1f",
@@ -54,10 +50,8 @@
      ]
     }
    ],
-   "chunks": 19,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x172a528",
-   "max_calls": 300
+   "chunks": 22,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -73,9 +67,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 12,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1738f88",
+   "failed_from_block": "0x173ca20",
    "max_calls": 300
   },
   {
@@ -92,9 +86,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 15,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x17502a0",
+   "failed_from_block": "0x1758b58",
    "max_calls": 300
   },
   {
@@ -109,11 +103,14 @@
      "toBlock": "0x177739f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 17,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x17675b8",
+   "failed_from_block": "0x1772580",
    "max_calls": 300
   },
   {
@@ -128,11 +125,11 @@
      "toBlock": "0x178fa3f"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x17773a0",
+   "failed_from_block": "0x177fc58",
    "max_calls": 300
   },
   {
@@ -147,11 +144,14 @@
      "toBlock": "0x17a80df"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x178fa40",
+   "failed_from_block": "0x17934d8",
    "max_calls": 300
   },
   {
@@ -171,9 +171,9 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x17a9468",
+   "failed_from_block": "0x17aa7f0",
    "max_calls": 300
   },
   {
@@ -188,14 +188,11 @@
      "toBlock": "0x17d8e1f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 7,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x17c9038",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   }
  ],
- "incomplete": 4,
- "busy": 4
+ "incomplete": 3,
+ "busy": 1
 }
