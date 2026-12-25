@@ -1,0 +1,72 @@
+{
+ "id": "scout-pc-20261226-0122-geist-wftm-borrowers-a",
+ "chain": "fantom",
+ "by": "scout-pc",
+ "asked": "Geist（Fantom）で WFTM を借りた人の一覧。割れていて gWFTM・fUSDC の担保が残る人を探す（まねる相手 0xaf144a8f…）",
+ "answered_at": "2026-12-26 03:09:20 JST",
+ "lane": "research",
+ "truncated": "答えが 21639996 バイトで上限 10000000 を超えた。呼び出しを減らして別の id で出し直す",
+ "calls_head": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9fad24f572045c7869117160a571b2e50b10d068",
+     "topics": [
+      "0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b",
+      "0x00000000000000000000000021be370d5312f44cb42ce377bc9b8a0cef1a4c83"
+     ],
+     "fromBlock": "0x1036640",
+     "toBlock": "0x10736cf"
+    }
+   ],
+   "result": [],
+   "chunks": 31,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x105b02f",
+   "note": "範囲が広すぎるので 31 回（150000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9fad24f572045c7869117160a571b2e50b10d068",
+     "topics": [
+      "0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b",
+      "0x00000000000000000000000021be370d5312f44cb42ce377bc9b8a0cef1a4c83"
+     ],
+     "fromBlock": "0x10736d0",
+     "toBlock": "0x10b075f"
+    }
+   ],
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x10959af",
+   "note": "範囲が広すぎるので 30 回（140000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9fad24f572045c7869117160a571b2e50b10d068",
+     "topics": [
+      "0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b",
+      "0x00000000000000000000000021be370d5312f44cb42ce377bc9b8a0cef1a4c83"
+     ],
+     "fromBlock": "0x10b0760",
+     "toBlock": "0x10ed7ef"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 29,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x10d16b8",
+   "max_calls": 30
+  }
+ ]
+}
