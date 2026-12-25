@@ -245,3 +245,23 @@ def reach(name, n, stuck, path=None, limit=1500):
 def test_every_broken_borrower_reaches_the_sender(name):
     """tests/test_ask_again_1225.py と同じ約束を動きで見る：1 回に試せる人数より多く割れても、通らない人がいても、残りの人まで届く。"""
     assert reach(name, 4, 0) and reach(name, 8, 3)
+
+
+@pytest.mark.parametrize("name", UNITS)
+def test_far_borrowers_are_read_less_often_but_seen_in_the_step_the_price_moves(name):
+    """1.03〜1.10 の人は 15 秒おき。値段が 1% 以上動いた回は、その回のうちに読んで割れた人を見つける。1.03 未満は毎回。"""
+    users = {A(0xABC000 + i): {"debt": 5000, "hf": 1.01 if i < 5 else 1.05} for i in range(130)}
+    c, u, st = make(name, users)
+    c.run(st, 60, every=5)
+    age, ages = lambda a: st["acct"][a][2], []
+    for _ in range(6):
+        c.clock.now += 5
+        begin = c.clock.now
+        u.step(st)
+        assert all(age(a) >= int(begin) for a in list(users)[:5])
+        ages.append(sum(age(a) >= int(begin) for a in list(users)[5:]))
+    assert min(ages) < 125 and max(begin + 5 - age(a) for a in users) <= 30
+    c.clock.now += 5
+    users[A(0xABC000 + 129)]["hf"] = 0.99
+    c.price_of = lambda i: 1900 * 10 ** 8 if c.tokens[i] == c.weth else 95 * 10 ** 6 if i == 0 else 10 ** 8
+    assert u.step(st)["unhealthy_accounts"] == 1

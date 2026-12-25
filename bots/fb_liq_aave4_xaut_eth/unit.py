@@ -493,7 +493,9 @@ def watch_list(state):
     seen = state.get("acct", {})
     hot = sorted((b for b, v in seen.items() if v and v[1] < HOT_HF and (v[0] >= HOT_MIN_USD or (v[1] < 1 and v[0] >= MIN_DEBT_USD))), key=lambda b: seen[b][1])
     state["hot_over"] = max(0, len(hot) - HOT_N)          # 毎回の枠に入らない人数。その人たちは順番の読み直しで読む（捨てない）
-    return list(dict.fromkeys([b for b in list(state.get("episodes", {})) + list(state.get("watch", {})) if b in state.get("borrowers", {})] + hot[:HOT_N]))
+    now, moved = time.time(), state.get("px_move_t", 0)   # 1.03 以上の人が割れるには値段が 3% 動く必要がある：ふだんは 15 秒おき、値段が 1% 動いたらすぐ
+    hot = [b for b in hot[:HOT_N] if seen[b][1] < 1.03 or now - last_read(seen[b]) >= 15 or last_read(seen[b]) < moved]
+    return list(dict.fromkeys([b for b in list(state.get("episodes", {})) + list(state.get("watch", {})) if b in state.get("borrowers", {})] + hot))
 
 
 def due_sec(v):
@@ -562,6 +564,11 @@ def unhealthy(state, res, block="latest"):
         if ask_px:
             note_prices(state, rows[:len(ask_px)], now)
             rows, ask_px = rows[len(ask_px):], []
+            if state.get("px_move_t") == int(now):            # 値段が動いた：割れそうな人は次の回を待たずに読む
+                inside = set(order) | ok_set
+                extra = [b for b in watch_list(state) if b not in inside]
+                order[i + len(part):i + len(part)] = extra
+                n_hot += len(extra)
         for b, (ok, ret) in zip(part, rows):
             if ok and len(ret) >= 224:
                 v = account_of(ret)
