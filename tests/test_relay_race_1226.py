@@ -89,3 +89,19 @@ def test_provider_that_says_it_is_behind_is_dropped():
     for _ in range(4):
         _call(r, log, err=late)
     assert log.count("flash") == 1 and "base" in next(p for p in r.providers if p.name == "flash").behind_at
+
+
+def test_pending_window_keeps_a_small_room_for_live():
+    """見張りは確定前の窓口をほぼ使い切ってよいが、本番の送る前の確認（3 本）の分は必ず残す。"""
+    clk = [1000.0]
+    p = rr.Provider("flash", ["base"], "http://x", 30, 60_000_000, ["live"], pending=True)
+    r = rr.Router([p], clock=lambda: clk[0])
+    r.live_real["base"] = clk[0]
+    n = 0
+    while r.pick("unit", "base", "eth_call") is p and n < 40:
+        p.window.append(clk[0])
+        n += 1
+    assert 24 <= n <= 27
+    for _ in range(3):
+        assert r.pick("live", "base", "eth_call") is p
+        p.window.append(clk[0])

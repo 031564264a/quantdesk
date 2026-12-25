@@ -261,6 +261,9 @@ UNIT_LANE = "unit"
 # 公開ノード（pub_）は空けない：空けると unit の待ちが大きく伸びる（模擬：notes/2026-12-24-0500-rpc-feeds.md）。
 # 0 で前の動きに戻る（中継の再起動で効く）
 UNIT_LIVE_ROOM = float(os.environ.get("QD_RELAY_UNIT_ROOM", "0.3"))
+# 12-26：確定前（Flashblocks）の窓口で本番の確認に残す割合。確認が使うのは 1 回の送信で 3 本だけなので、残りは見張りに使う。
+# 前：0.3 を残し毎秒 20 本のうち 14 本だけで、見張りの約 4 割（6,000 回中 2,690 回）がふつうの最新に回っていた
+PEND_LIVE_ROOM = 0.15
 # 12-24（同「同一条件の重複 RPC リクエストを統合する」）：同じ列・同じチェーン・同じメソッド・同じ引数の要求が、先の 1 本の往復の途中に来たら、
 # その答えを待って一緒に受け取る（提供元への往復は 1 本）。答えが出た後に来た要求は一緒にしない（それは下のキャッシュの話）。
 # 速さ・新しさが要る要求（live・unit の列、X-QD-Fresh）は、先の 1 本が出てから 0.05 秒以内のときだけ一緒にする＝ほぼ同時だけ。
@@ -530,7 +533,7 @@ class Router:
             shared = live_on and "live" in p.lanes
             if lane == UNIT_LANE and self.live_waiting[chain] and "live" in p.lanes:
                 continue                      # 清算の本番 bot が待っていれば先に譲る
-            room = int(p.eff_rps() * LIVE_RPS_SHARE) if shared else int(p.eff_rps() * UNIT_LIVE_ROOM) if unit_room and "live" in p.lanes and not p.name.startswith("pub_") else 0
+            room = int(p.eff_rps() * LIVE_RPS_SHARE) if shared else int(p.eff_rps() * (PEND_LIVE_ROOM if p.pending else UNIT_LIVE_ROOM)) if unit_room and "live" in p.lanes and not p.name.startswith("pub_") else 0
             if (shared and (self.live_waiting[chain] or self.unit_waiting[chain])) or not p.rps_ok(now, room):
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
@@ -605,7 +608,7 @@ class Router:
                 why = "head"
             elif shared and (self.live_waiting[chain] or self.unit_waiting[chain]):
                 why = "yield"
-            elif not p.rps_ok(now, int(p.eff_rps() * LIVE_RPS_SHARE) if shared else int(p.eff_rps() * UNIT_LIVE_ROOM) if unit_room and "live" in p.lanes and not p.name.startswith("pub_") else 0):
+            elif not p.rps_ok(now, int(p.eff_rps() * LIVE_RPS_SHARE) if shared else int(p.eff_rps() * (PEND_LIVE_ROOM if p.pending else UNIT_LIVE_ROOM)) if unit_room and "live" in p.lanes and not p.name.startswith("pub_") else 0):
                 why = "rps"
             else:
                 why = "other"
