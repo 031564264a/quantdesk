@@ -43,5 +43,10 @@
 - Rubicon の base、optimism の板のログ（公開ノードが 1/12 区間しか返さなかった）。BTC の値段は読んでいない。
 - 名前の突き合わせ 274 個のうち 0 件は 56 個（Hedera の Bonzo・Sirio、オプション、橋など）。Hedera は中継にも公開ノードの一覧にも無く読めない。
 
+## 門の見張り・台帳の未見（2026-12-25 20:53 追記）
+- tools/scout_batch_gatecheck.py：決まった 6 か所（Exactly・Avalon・Alpha Homora v2・Beracana 2・Sovryn）は全部「許可なし・停止」のまま。変わった所 0。
+- tools/scout_batch_unseen.py：台帳の行 600・借り手 400 のうち、番地がノートに無い行は 0。
+- Rubicon の追記：BTC は 50,271.86 ドル（Chainlink）で、arbitrum の id 4208 が開くのは −58% の時。Oasis の MatchingMarket（ethereum・PulseChain の写し）は isClosed 1 で買えない。
+
 ## テスト
 - 全テスト：回の始め（20:27）に流して 5,704 passed・2 skipped（16 分 46 秒、終了コード 0）。足した 2 本（tests/test_scout_batch_carbon.py・test_scout_batch_rubicon.py）は 2 passed。
