@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 10:33:30 JST",
+ "answered_at": "2026-12-25 11:08:57 JST",
  "lane": "research",
  "calls": [
   {
@@ -1621,7 +1621,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 6,
    "chunk_blocks": 2000,
@@ -1820,7 +1820,7 @@
      ]
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 29,
    "chunk_blocks": 400,
@@ -2055,12 +2055,12 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 5000,
+   "chunks": 3,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x37a750a",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2140,7 +2140,7 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 14,
    "chunk_blocks": 2000,
@@ -2225,9 +2225,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3869682",
    "max_calls": 300
@@ -2288,9 +2288,12 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 59473026, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 7,
    "chunk_blocks": 2000,
    "failed_from_block": "0x38b7882",
    "max_calls": 30
@@ -2307,9 +2310,12 @@
      ]
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 59568026, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 5000,
    "failed_from_block": "0x38ceb9a",
    "max_calls": 300
@@ -2348,9 +2354,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x38fbe42",
    "max_calls": 300
@@ -2367,11 +2373,11 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x39144e2",
+   "failed_from_block": "0x3917f7a",
    "max_calls": 300
   },
   {
@@ -2408,9 +2414,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3945222",
    "max_calls": 300
@@ -2427,9 +2433,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x395d8c2",
    "max_calls": 300
@@ -2446,9 +2452,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3975f62",
    "max_calls": 300
@@ -2465,9 +2471,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x398e602",
    "max_calls": 300
@@ -2484,9 +2490,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x39a6ca2",
    "max_calls": 300
@@ -2503,9 +2509,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x39bf342",
    "max_calls": 300
@@ -2544,7 +2550,7 @@
      ]
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 4,
    "chunk_blocks": 5000,
@@ -2563,11 +2569,11 @@
      ]
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3a08722",
+   "failed_from_block": "0x3a0e8ca",
    "max_calls": 300
   },
   {
@@ -2582,11 +2588,11 @@
      ]
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3a20dc2",
+   "failed_from_block": "0x3a2214a",
    "max_calls": 300
   },
   {
@@ -2601,9 +2607,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3a39462",
    "max_calls": 300
@@ -2620,9 +2626,9 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3a51b02",
    "max_calls": 300
@@ -2639,14 +2645,14 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3a6a1a2",
    "max_calls": 300
   }
  ],
- "relay_down": 21,
- "incomplete": 21
+ "incomplete": 18,
+ "busy": 1
 }
