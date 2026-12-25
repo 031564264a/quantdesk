@@ -38,3 +38,7 @@
 ## 結論
 - 新しい名前 70 個のうち、呼んだ人への取り分として当たったのは HarvestIncentiveCollected（Sperax）と Rewarded（GEB 型の仕事）だけ。どちらも 1 回 0.03 ドル以下で、**まねる候補は 0**。
 - 残りの 60 個あまりは、読めた範囲で 0 件。名前は推測なので「仕組みが無い」とは言えない。Ethereum・Base・BSC・Polygon は読めた範囲が 0.5〜3 日分と短い。
+
+## 追記（17:50）：さらに 26 チェーン
+同じ 70 個の名前で 1 チェーン 40 万ブロックを頼んだ。読めたのは合わせて **3,705,000 ブロック・ログ 10,779 件**（チェーン 読めたブロック数／ログ：abstract 300,000／3552、bob 75,000／0、core 290,000／344、cro 0／0、etlk 0／0、flr 290,000／502、fuse 280,000／1053、hemi 300,000／3312、ink 195,000／61、kaia-mainnet 120,000／28、katana 180,000／16、kava 260,000／673、manta 235,000／766、metis 60,000／0、mezo 95,000／0、mode 100,000／0、monad 40,000／1、plasma 235,000／144、pls 30,000／0、plume-mainnet 185,000／28、ronin 0／0、rsk 0／0、sei 0／0、soneium 0／0、xdc 200,000／151、zksync 235,000／148）。先頭のブロックが読めなかった 10 チェーン（taiko・telos・moonbeam・worldchain・zircuit・astar・lisk・iota-evm・swellchain・blast）は未確認。
+- 当たり：LayerZero の ExecutorFeePaid のほかは **0 件**。呼んだ人への取り分の印は、この 26 チェーンの読めた範囲には出なかった。

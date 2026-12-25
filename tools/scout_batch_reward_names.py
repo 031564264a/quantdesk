@@ -93,7 +93,8 @@ Foreclosed(uint256)
 Expired(uint256)""".split("\n")
 SETS = {"reward": REWARD, "auction": AUCTION}
 
-# 第 2 集（12-25 scout-fable-pc）。Sperax の HarvestIncentiveCollected が topic だけの読みで出たので、同じ考えの名前を足す。
+# 第 2 集（12-25 scout-fable-pc）。ExecutorFeePaid は LayerZero の送信の手数料の印で、43 チェーンのログ 約 3.7 万件の大半を占めたので外した。
+# Sperax の HarvestIncentiveCollected が topic だけの読みで出たので、同じ考えの名前を足す。
 REWARD2 = """HarvestIncentiveCollected(address,address,uint256)
 HarvestIncentive(address,uint256)
 HarvestReward(address,uint256)
@@ -126,7 +127,6 @@ RelayerFeePaid(address,uint256)
 RelayerRewarded(address,uint256)
 RelayerReward(address,uint256)
 ExecutorFee(address,uint256)
-ExecutorFeePaid(address,uint256)
 ExecutionReward(address,uint256)
 ExecutionFee(address,uint256)
 SettlerReward(address,uint256)
