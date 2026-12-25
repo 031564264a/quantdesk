@@ -100,6 +100,26 @@ def test_revert_reason_is_kept(u, monkeypatch):
     assert json.dumps(res)
 
 
+def test_unsellable_collateral_is_not_an_opportunity(u, monkeypatch):
+    """12-25 paper-judge：売ると赤字の担保（pmUSD）だけの人は、機会に数えず理由だけを残す。ほかの担保も持つ人は、その担保で試す。"""
+    pm, other = next(iter(u.BAD_COLLATERAL)), A(33)
+    vaults = {A(9): (A(4),), A(2): (pm,), A(3): (other,)}
+    w = lambda *x: b"".join(n.to_bytes(32, "big") for n in x)      # noqa: E731
+    held = [A(2)]
+
+    def multi(chain, calls):
+        return [encode(["address[]"], [held]) if d[:4] == u.S_COLLS else w(1000, 1000) for _, d in calls]
+    monkeypatch.setattr(u, "multi", multi)
+    monkeypatch.setattr(u, "vault_info", lambda *x: None)
+    p = {"user": A(1), "vault": A(9), "hf": 0.97, "usd": 362.0}
+    res = {"candidates": [], "opportunities": 0, "fail_kind": {}, "errors": 0}
+    assert u.evaluate("ethereum", {"vaults": vaults}, res, p, 0, {}) is False
+    assert res["opportunities"] == 0 and res["fail_kind"] == {"collateral_unsellable": 1}
+    held.append(A(3))
+    qs, why = u.quotes("ethereum", {"vaults": vaults}, p, 0)
+    assert why is None and [q["casset"] for q in qs] == [other]
+
+
 def test_executor_comes_from_runner(u):
     assert u.executor("ethereum") is None
     u.RUNNER_CTX = {"executors": {"ethereum": "0x" + "AB" * 20}}

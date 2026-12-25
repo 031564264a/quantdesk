@@ -563,6 +563,10 @@ def min_profit_for(profit, cost_usd, unit_usd):
     return max(1, min(profit, max(profit // 2, int(cost_usd * 1.5 / unit_usd) + 1 if unit_usd else profit)))
 
 
+# 売値が金庫の値付けと大きく離れ、清算すると赤字になる担保（機会に数えない）。{中身: 確かめた日と根拠}。12-25 earner-fable-pc の提案を paper-judge が入れた（notes/proposals/2026-12-25-euler-eth-pmusd-bad-debt.md）
+BAD_COLLATERAL = {"0xc0c17dd08263c16f6b64e772fb9b723bf1344ddf": "2026-12-25 pmUSD：Curve で 371.447 枚 → 96.22 crvUSD（金庫は 約 1 ドルと値付け）"}
+
+
 def quotes(chain, st, p, now):
     """割れた人の担保ごとに、返せる量と受け取る量を聞く。引き出せない担保（金庫の現金が足りない）は外す → [{…}]（返せる量の多い順）。"""
     info = st["vaults"]
@@ -572,9 +576,9 @@ def quotes(chain, st, p, now):
         return [], "no_collateral"
     vault_info(chain, st, cs, now)
     r = multi(chain, [(p["vault"], S_CHECK + encode(["address"] * 3, [DRY_ADDR, p["user"], c])) for c in cs])
-    ok = [(c, num(b), num(b, 1)) for c, b in zip(cs, r) if len(b) >= 64 and num(b) and num(b, 1) and info[c][0] != ZERO]
+    ok = [(c, num(b), num(b, 1)) for c, b in zip(cs, r) if len(b) >= 64 and num(b) and num(b, 1) and info[c][0] != ZERO and info[c][0] not in BAD_COLLATERAL]
     if not ok:
-        return [], "not_liquidatable"
+        return [], "collateral_unsellable" if any(info[c][0] in BAD_COLLATERAL for c in cs) else "not_liquidatable"
     r = multi(chain, [x for c, _, y in ok for x in ((c, S_CONV + encode(["uint256"], [y])), (info[c][0], S_BAL + pad(c)))])
     out = []
     for i, (c, rep, y) in enumerate(ok):

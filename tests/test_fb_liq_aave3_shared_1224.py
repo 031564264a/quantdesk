@@ -5,6 +5,7 @@
 """
 import importlib.util
 import json
+import re
 import shutil
 import socket
 import subprocess
@@ -84,7 +85,10 @@ def test_profit_is_always_a_token_the_sender_accepts(u):
 def test_units_differ_only_in_config():
     """megaeth と neverland は設定だけが違う（片方だけ直すと、もう片方が古いまま残る）。soneium は、借りられない借金の通貨の手順を足してある。"""
     a, b = [(ROOT / "bots" / n / "unit.py").read_text(encoding="utf-8") for n in UNITS[:2]]
-    logic = lambda s: s[s.index("MAX_BORROWERS = "):]  # noqa: E731
+    # 前もって集めた借り手の一覧（SEED_HEX と、そのすぐ上の説明）は設定なので比べない（12-25 paper-judge）
+    seed = re.compile(r'^(SEED_FROM, SEED_TO = [^\n]*\n)(?:#[^\n]*\n)*SEED_HEX = (?:""|\(\n(?:    "[0-9a-f ]*"\n)*\))\n', re.M)
+    logic = lambda s: seed.sub(r"\1", s[s.index("MAX_BORROWERS = "):], count=1)  # noqa: E731
+    assert all(len(seed.findall(s)) == 1 for s in (a, b))
     assert logic(a) == logic(b) and len(logic(a)) > 20000
 
 
@@ -425,3 +429,19 @@ def test_soneium_seed_and_config():
     u.apply_seed(st, known)
     assert len(known) == 275 and st["back_floor"] == 1           # 種を入れても、さかのぼりは止めない
     assert u.BUY_FIRST[u.SONE] == (u.GSM, "0x53f8ae6138b1676057d424f80836f7075bb74f3a", u.USDC, 10 ** 12)
+
+
+def test_neverland_seed_is_clean():
+    """12-25 paper-judge：前もって集めた借り手 417 人（重なり無し・40 桁）。読み終わった範囲は、取りこぼしの確かめが済むまで (0, 0) のまま。"""
+    import importlib.util
+    from pathlib import Path
+    f = Path(__file__).resolve().parents[1] / "bots" / "fb_liq_aave3_neverland_monad" / "unit.py"
+    spec = importlib.util.spec_from_file_location("neverland_seed_unit", f)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    seed = m.SEED_HEX.split()
+    assert len(seed) == len(set(seed)) == 417 and all(len(a) == 40 and int(a, 16) > 0 for a in seed)
+    assert (m.SEED_FROM, m.SEED_TO) == (0, 0)
+    state, known = {"back_floor": 0}, {}
+    m.apply_seed(state, known)
+    assert len(known) == 417 and state["back_floor"] == 0
