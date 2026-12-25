@@ -784,9 +784,9 @@ def _try(f, *a):
 # 30 日の実測：上乗せ 5 ドル以上の 308 件のうち 49 件は、取引を何も待たず時刻だけで割れ、47 件は 8 秒前に分かった（notes/2026-12-26-1400-moonwell-30days.md）。
 # ここは用意（借り手・返済額・道）と記録だけ。割れる前に送ることはしない（送る係の決まりは変えていない）
 SOON_SEC = 9
-SOON_CHUNK = 100
+SOON_CHUNK = 25           # 12-26 03:20：100 人ではガスの上限（950 万）を超えて全部断られていた（サーバーで read 0）。25 人で約 0.34 秒
 SOON_MAX = 6
-SOON_POOL = ThreadPoolExecutor(4)
+SOON_POOL = ThreadPoolExecutor(6)
 
 
 def liq_at(state, bs, at):
@@ -820,9 +820,16 @@ def find_soon(state, res, short, t0):
            and not (ready.get(b) or {}).get("opens")]
     t = time.time()
     parts = [hot[i:i + SOON_CHUNK] for i in range(0, len(hot), SOON_CHUNK)]
-    far = {}
-    for g in SOON_POOL.map(lambda x: _try(liq_at, state, x, int(t) + SOON_SEC), parts):
-        far.update(g or {})
+    far, errs = {}, []
+
+    def ask(x):
+        try:
+            return liq_at(state, x, int(t) + SOON_SEC)
+        except Exception as e:  # noqa: BLE001  1 組だめでも、ほかの組は使う。理由は残す
+            errs.append((type(e).__name__ + ": " + str(e))[:120])
+            return {}
+    for g in SOON_POOL.map(ask, parts):
+        far.update(g)
     found = sorted((b for b, sf in far.items() if sf > 0), key=lambda b: -debt.get(b, 0))[:SOON_MAX]
     if found:
         by = list(SOON_POOL.map(lambda k: _try(liq_at, state, found, int(t) + k), range(0, SOON_SEC)))
@@ -836,7 +843,7 @@ def find_soon(state, res, short, t0):
             if e:
                 e["opens"] = opens
             state["soon_log"] = (state.get("soon_log", []) + [{"b": b[:10], "at": int(t), "opens": opens, "debt": round(debt.get(b, 0), 1), "ready": bool(e)}])[-20:]
-    res["soon"] = {"hot": len(hot), "read": len(far), "found": len(found), "ms": round((time.time() - t) * 1000)}
+    res["soon"] = {"hot": len(hot), "read": len(far), "found": len(found), "ms": round((time.time() - t) * 1000), "err": errs[:1] or None}
     res["soon_log"] = state.get("soon_log", [])[-6:]
 
 

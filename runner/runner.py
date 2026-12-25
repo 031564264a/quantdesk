@@ -975,6 +975,7 @@ def main():
                         board[name] = more_runs(board.get(name), other.board[name])
                 rep = {"updated": int(now), "units": len(units),
                        "active": sum(1 for n in units if getattr(units[n]["mod"], "ENABLED", True)),
+                       "only": sorted(pick),      # 12-26：絞り込み（live/only_units.txt）が効いているかを外から確かめる
                        "board": {n: board[n] for n in units if n in board} if FAST_ONLY else board}
                 if own:                           # 12-25：ロックを使う版の印。held＝いま持っている本番の単位、waiting＝受け持ちなのに取れていない単位
                     rep["locks"], rep["own_error"] = 1, own.error

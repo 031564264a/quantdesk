@@ -33,3 +33,11 @@ def test_kept_unit_still_has_everything_it_needs():
     names = {ln.split()[0] for ln in (ROOT / "deploy/stopped.txt").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
     # 残す単位に要るもの：動かす係・成績を写す係・送る係・中継・同期・通知
     assert not names & {"qd-runner-fast.service", "qd-runner-ds.service", "qd-ai-exec.service", "qd-relay.service", "qd-sync.timer", "qd-notify.service"}
+
+
+def test_runner_restarts_when_the_file_is_newer_than_the_process():
+    """12-26：コミットの後・取り込みの前に起動した runner は、コミットの時刻だけでは古いと分からなかった。"""
+    sh = (ROOT / "deploy/qd-sync.sh").read_text(encoding="utf-8")
+    i = sh.index("ct=$($U git log -1 --format=%ct -- runner ")
+    assert i < sh.index("stat -c %Y runner/runner.py") < sh.index("st=$(started_at qd-runner)")
+    assert '"only": sorted(pick)' in (ROOT / "runner/runner.py").read_text(encoding="utf-8")

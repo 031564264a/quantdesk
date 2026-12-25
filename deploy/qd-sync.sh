@@ -363,6 +363,9 @@ for s in $(systemctl list-units 'qd-bot-*' --state=active --no-legend --plain | 
   if echo "$CHANGED" | grep -q "^$dir/\|^deploy/$s" || [ "$ct" -gt "$st" ]; then systemctl restart $s; echo "restarted $s"; fi
 done
 ct=$($U git log -1 --format=%ct -- runner 2>/dev/null); ct=${ct:-0}
+# 12-26：コミットの時刻だけだと、コミットの後・取り込みの前に起動した runner が古いコードのまま残る（02:03:38 のコミット・02:03:48 の起動で、
+# 止めたはずの試算 197 単位が 80 分動き続けた）。runner.py がここに置かれた時刻の新しい方で比べる
+mt=$(stat -c %Y runner/runner.py 2>/dev/null); [ "${mt:-0}" -gt "$ct" ] && ct=$mt
 st=$(started_at qd-runner); st=${st:-$ct}
 if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner.service' || [ "$ct" -gt "$st" ]; then
   systemctl is-active -q qd-runner && { systemctl restart qd-runner; echo "restarted qd-runner"; }

@@ -1554,13 +1554,13 @@ def _probe_read(chain, to, data, toks, at=None):
     return net
 
 
-def sim_early(chain, to, data):
+def sim_early(chain, to, data, stage=None):
     """閉じ込めの確認に使う試しの実行（ログで見る方法）を、ほかの読み取りと同時に出しておく（12-24）。返すのは Future か None。
     判断（CASH 以外が残らないか・ガス代を引いてプラスか）は今までどおり no_trap_check が、全部の答えがそろってから行う。
     残高で見る方法のチェーン（PROBE_FIRST）は手数料が決まってからでないと聞けないので、今までどおり後で聞く。"""
     if not CASH.get(chain) or chain in PROBE_FIRST:
         return None
-    return AUX_POOL.submit(_sim_logs, chain, to, data)
+    return AUX_POOL.submit(timed, stage if stage is not None else {}, "r_sim_ms", _sim_logs, chain, to, data)
 
 
 def _net_after(chain, to, data, cash, fee=None, logs=None):
@@ -2286,6 +2286,15 @@ def _sim_at(chain, to, data, at, gas=None):
     return c.get("logs") or [], int(c["gasUsed"], 16)
 
 
+def timed(stage, name, fn, *a):
+    """計測だけ：1 つの読み取りにかかった時間を stage に残す（12-26。確認の 0.5〜0.8 秒を、どの読み取りが決めているか）。答えと例外はそのまま。"""
+    t = time.time()
+    try:
+        return fn(*a)
+    finally:
+        stage[name] = _ms(t, time.time())
+
+
 def execute(signer_cls=KmsSigner, now=None):
     now0 = time.time()
     now = now or now0
@@ -2396,14 +2405,14 @@ def execute(signer_cls=KmsSigner, now=None):
                 else:
                     # 12-23 夜：下の読み取りと同時に聞く（前は、この答えを待ってから次を聞いていた＝往復 1 回分遅い。本番の確認は 0.56〜3.35 秒かかっていた）。
                     # 取り消し・読めないときは、今までどおりここで例外になって送らない
-                    f_call = POOL.submit(rpc, chain, "eth_call", [{"from": OWNER, "to": to, "data": data}, "latest"])   # 利益が無ければ契約が取り消す
+                    f_call = POOL.submit(timed, stage, "r_call_ms", rpc, chain, "eth_call", [{"from": OWNER, "to": to, "data": data}, "latest"])   # 利益が無ければ契約が取り消す
                     # 12-23（稼ぎ手）：ガス・手数料・値段は互いに関係ないので同時に聞く（前は順番に聞いていた）。どれか読めなければ今までどおり送らない
-                    f_gas = POOL.submit(rpc, chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}])
-                    f_fee, f_px = POOL.submit(fees, chain, limits), POOL.submit(native_usd, chain)
-                    f_bal = BAL_POOL.submit(rpc, chain, "eth_getBalance", [OWNER, "latest"])
+                    f_gas = POOL.submit(timed, stage, "r_gas_ms", rpc, chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}])
+                    f_fee, f_px = POOL.submit(timed, stage, "r_fee_ms", fees, chain, limits), POOL.submit(timed, stage, "r_px_ms", native_usd, chain)
+                    f_bal = BAL_POOL.submit(timed, stage, "r_bal_ms", rpc, chain, "eth_getBalance", [OWNER, "latest"])
                     # 12-24：番号と、閉じ込めの確認の試しの実行も同時に出す（前は確認の後に順番に聞いていた）。使うのは、下の確認を全部通った後だけ
                     f_nonce = AUX_POOL.submit(rpc, chain, "eth_getTransactionCount", [OWNER, "pending"])
-                    f_logs = sim_early(chain, to, data)
+                    f_logs = sim_early(chain, to, data, stage)
                     f_call.result()
                     gas = int(int(f_gas.result(), 16) * 1.2)
                     max_fee, tip, cap = f_fee.result()

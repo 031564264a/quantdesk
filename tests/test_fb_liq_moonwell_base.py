@@ -1043,3 +1043,16 @@ def test_all_routes_are_tried_for_the_largest_borrower(monkeypatch):
     monkeypatch.setattr(u, "rpc_now", send)
     log, best = u.big_find(st, 1000)
     assert best and best[2][4][0][0].endswith("67") and len(seen) <= u.BIG_TRY
+
+
+def test_soon_reports_why_it_could_not_read(monkeypatch):
+    st = {"markets": {DEBT: u.USDC.lower()}, "borrowers": {A(i): 1 for i in range(1, 61)}, "room": {A(i): 1.0 for i in range(1, 61)}, "debt": {A(i): 100.0 for i in range(1, 61)}}
+    n = []
+
+    def heavy(m, p, timeout=6):
+        n.append(m)
+        raise u.RpcError({"code": -32003, "message": "out of gas"})
+    monkeypatch.setattr(u, "rpc_now", heavy)
+    res = {}
+    u.find_soon(st, res, [], 1000)
+    assert res["soon"]["read"] == 0 and "out of gas" in res["soon"]["err"][0] and n.count("eth_call") == 3      # 60 人は 25 人ずつ 3 組
