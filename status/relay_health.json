@@ -1,64 +1,61 @@
 {
- "updated": "2026-12-26 05:09 JST",
+ "updated": "2026-12-26 05:24 JST",
  "ok": false,
- "t": 1798229380,
- "calls": 12568,
- "waits": 22981,
- "denied": 39,
- "over_2s": 242,
+ "t": 1798230281,
+ "calls": 25331,
+ "waits": 19377,
+ "denied": 18,
+ "over_2s": 233,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 47,
-   "waits": 3604,
-   "denied": 39,
-   "wait_rate": 76.681,
-   "in_a_row": 165,
+   "calls": 89,
+   "waits": 5182,
+   "denied": 18,
+   "wait_rate": 58.225,
+   "in_a_row": 166,
    "why": null,
    "delay": {
-    "avg_ms": 16101.8,
-    "over_500ms": 0.9762,
-    "over_2s": 0.9762
+    "avg_ms": 9521.0,
+    "over_500ms": 0.4884,
+    "over_2s": 0.3372
    }
   },
   {
    "lane": "research",
    "chain": "arc",
-   "calls": 117,
-   "waits": 2566,
+   "calls": 137,
+   "waits": 3773,
    "denied": 0,
-   "wait_rate": 21.932,
-   "in_a_row": 5,
+   "wait_rate": 27.54,
+   "in_a_row": 6,
    "why": null,
    "delay": {
-    "avg_ms": 5241.8,
-    "over_500ms": 0.8596,
-    "over_2s": 0.6491
+    "avg_ms": 6588.5,
+    "over_500ms": 1.0,
+    "over_2s": 0.9489
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 31.0,
-   "over_500ms": 0.004,
+   "avg_ms": 21.0,
+   "over_500ms": 0.0,
    "over_2s": 0.0
   }
  },
- "unit_slow": {
-  "base": 0.1555
- },
+ "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 281.4,
-   "over_500ms": 0.1555,
-   "over_2s": 0.0102
+   "avg_ms": 87.6,
+   "over_500ms": 0.0238,
+   "over_2s": 0.0021
   }
  },
  "actions": [
-  "本番に出た単位の列が遅い：base 16%（1 回続けて）",
   "鍵が止められている提供元 11（オーナーの確認が要る）",
-  "無料枠の使い切り・支払い待ちの提供元 21（drpc・infura）"
+  "無料枠の使い切り・支払い待ちの提供元 22（drpc・infura）"
  ],
  "key_dead": [
   "ankr_arbitrum",
@@ -77,6 +74,7 @@
   "drpc_arbitrum",
   "drpc_avalanche",
   "drpc_base",
+  "drpc_bsc",
   "drpc_celo",
   "drpc_ethereum",
   "drpc_gnosis",
@@ -101,7 +99,6 @@
   "alchemy",
   "alchemy_base",
   "alchemy_eth",
-  "drpc_bsc",
   "pub_arc_0",
   "pub_arc_2",
   "pub_arc_7",
@@ -110,98 +107,15 @@
   "pub_base_7",
   "pub_base_8",
   "pub_base_9",
-  "pub_celo_3",
-  "pub_mantle_4",
+  "pub_bsc_1",
+  "pub_celo_4",
+  "pub_ethereum_3",
   "pub_mantle_5",
   "pub_polygon_1",
   "pub_polygon_2",
-  "pub_polygon_4",
-  "pub_polygon_5"
+  "pub_polygon_4"
  ],
  "history": [
-  {
-   "t": 1798053551,
-   "calls": 195733,
-   "waits": 73144,
-   "denied": 142,
-   "over_2s": 1933,
-   "clogged": [
-    "live:polygon",
-    "research:polygon",
-    "paper:polygon",
-    "research:base",
-    "research:flr",
-    "paper:optimism",
-    "research:avalanche",
-    "research:berachain",
-    "paper:hyperevm",
-    "paper:bsc",
-    "paper:okb",
-    "research:hyperevm",
-    "research:robinhood",
-    "research:arbitrum",
-    "research:taiko",
-    "research:story",
-    "research:unichain",
-    "research:opbnb",
-    "research:fraxtal",
-    "research:ethereum",
-    "paper:zkcro",
-    "research:etn-mainnet",
-    "research:arbitrum-nova",
-    "paper:unichain",
-    "research:bittensor-evm-mainnet",
-    "paper:ink",
-    "research:imx"
-   ],
-   "live_ms": {
-    "arbitrum": {
-     "avg_ms": 145.7,
-     "over_500ms": 0.0447,
-     "over_2s": 0.0022
-    },
-    "scroll": {
-     "avg_ms": 73.2,
-     "over_500ms": 0.0187,
-     "over_2s": 0.0
-    },
-    "base": {
-     "avg_ms": 70.4,
-     "over_500ms": 0.0135,
-     "over_2s": 0.0
-    },
-    "bsc": {
-     "avg_ms": 74.7,
-     "over_500ms": 0.016,
-     "over_2s": 0.0
-    },
-    "polygon": {
-     "avg_ms": 234.7,
-     "over_500ms": 0.1313,
-     "over_2s": 0.0003
-    },
-    "avalanche": {
-     "avg_ms": 134.4,
-     "over_500ms": 0.0491,
-     "over_2s": 0.0007
-    },
-    "optimism": {
-     "avg_ms": 76.5,
-     "over_500ms": 0.0187,
-     "over_2s": 0.0
-    },
-    "ink": {
-     "avg_ms": 109.5,
-     "over_500ms": 0.0188,
-     "over_2s": 0.0002
-    },
-    "ethereum": {
-     "avg_ms": 80.1,
-     "over_500ms": 0.0228,
-     "over_2s": 0.0
-    }
-   }
-  },
   {
    "t": 1798054464,
    "calls": 164147,
@@ -21165,6 +21079,25 @@
    "unit_slow": {
     "base": 0.1555
    }
+  },
+  {
+   "t": 1798230281,
+   "calls": 25331,
+   "waits": 19377,
+   "denied": 18,
+   "over_2s": 233,
+   "clogged": [
+    "research:base",
+    "research:arc"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 21.0,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
   }
  ]
 }
