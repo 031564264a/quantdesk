@@ -35,7 +35,7 @@
 """
 import json
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ALL_COMPLETED, FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 import requests
 from Crypto.Hash import keccak
@@ -239,6 +239,11 @@ BIG_GAS = 1_100_000       # 証拠の取引の実績 1,083,272。送る係が自
 BIG_KEEP = 0.9            # 大口の minProfit ＝ 試算の利益のこの割合。送る係はこの割合より少なくしかガス代を払わない（通れば必ず黒字）
 READY_MAX = 60            # 用意しておく借り手の数
 READY_TTL = 6 * 3600
+BIG_DEAD_SEC = 30         # 全部取り消しだった市場は、現金が 2% 以上変わるか、この秒数がたつまで試し直さない
+BIG_AGAIN_SEC = 3         # 依頼を出した直後は見張りを休み、ふつうの処理に 1 回分ゆずる（送る係も同じ単位は 60 秒に 1 回）
+WATCH_GAP = 0.1           # 先回しの見張りの間隔（秒）。オーナー指示「試算開始は 100ms 以内にしたい」
+WATCH_SEC = 2.0           # 重い処理が早く終わっても、この秒数までは見張りを続ける（回と回の間の見ていない時間の割合を減らす）
+NO_COOL = True            # runner に間隔を空けさせない
 PENDING_MAX = 3           # 送る係が 1 回に読む依頼は 3 本まで
 # 利益が残る借入の資産がこの中（換金できるお金：WETH・USDC）のときだけ依頼を出す（12-18 16:55 閉じ込めの守り）
 # 12-19 22:55 本番の契約：サーバーの送る係（live/ai_live.py）が 12-19 22:45 JST に Base にデプロイした（wiki status/ai_live.json の
@@ -249,6 +254,7 @@ LIVE_OWNER = "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"   # 契約の owner（
 LIVE_CASH = ("0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913")
 
 SESSION = requests.Session()
+WATCH_SESSION = requests.Session()      # 先回しの見張りの接続（重い処理の接続と分ける）
 
 
 def kec(b):
@@ -335,6 +341,16 @@ def rpc(method, params, timeout=20):
                     time.sleep(0.3)
         PIN["block"], PIN["lost"] = None, PIN["lost"] + 1      # そのブロックの状態を持つノードが無い → この回の残りは今までどおり最新で読む
     return _rpc_send(method, params, timeout)
+
+
+def rpc_now(method, params, timeout=6):
+    """中継の使い回し（最長 2 秒前の答え）を使わずに、いまの答えを読む。Base は 0.2 秒ごとにブロックが進むので、先回しの道はこれだけを使う。"""
+    r = WATCH_SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                           headers={"X-QD-Caller": NAME, "X-QD-Fresh": "1"}, timeout=timeout)
+    j = r.json()
+    if "error" in j:
+        raise RpcError(j["error"])
+    return j["result"]
 
 
 def _rpc_send(method, params, timeout=20):
@@ -613,25 +629,27 @@ def ready_repay(state, e, m_coll, cash):
 
 
 def live_now(data):
-    """live_dry と同じ取引を、固定したブロックではなく最新で確かめる。同時に何本も呼べる（PIN に触らない）。→ 利益か None"""
+    """live_dry と同じ取引を、固定したブロックではなく最新で確かめる。同時に何本も呼べる（PIN に触らない）。→ 利益、取り消しなら -1、読めなければ None"""
     try:
-        out = _rpc_send("eth_call", [{"from": LIVE_OWNER, "to": LIVE_CONTRACT, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, "latest"], 6)
+        out = rpc_now("eth_call", [{"from": LIVE_OWNER, "to": LIVE_CONTRACT, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, "latest"], 6)
         return int(out[2:66], 16) if len(out) >= 66 else None
+    except RpcError as e:
+        return -1 if "revert" in str(e).lower() else None
     except Exception:  # noqa: BLE001
         return None
 
 
-def big_first(state, res, t0):
-    """分配後の現金が BIG_CASH_USD を超えた市場があれば、用意した借り手で本番の契約への試算を同時に行い、いちばん利益の大きい 1 本を依頼にする。→ 出したら True"""
+def big_find(state, t0):
+    """分配後の現金が BIG_CASH_USD を超えた市場があれば、用意した借り手で本番の契約への試算を同時に行う（state は読むだけ）。
+    → (記録, いちばん利益の大きい形)。現金が無ければ None"""
     ready = {b: e for b, e in state.get("ready", {}).items() if t0 - e["t"] < READY_TTL}
-    state["ready"] = ready
     ms = [m for m in SPLITTERS if any(m in e["colls"] for e in ready.values())]
     if not ms:
-        return False
+        return None
     part = [x for m in ms for x in ((m, S_CASH), (SPLITTERS[m], S_SPLIT), (m, S_CASH))]
     tx = {"from": DRY_OWNER, "to": MULTICALL3, "gas": hex(SIM_GAS), "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, part])).hex()}
-    rs = decode(["(bool,bytes)[]"], bytes.fromhex(_rpc_send("eth_call", [tx, "latest"], 6)[2:]))[0]
-    tries = []
+    rs = decode(["(bool,bytes)[]"], bytes.fromhex(rpc_now("eth_call", [tx, "latest"], 3)[2:]))[0]
+    tries, cashes = [], {}
     for i, m in enumerate(ms):
         (ok0, r0), (oks, _), (ok1, r1) = rs[3 * i:3 * i + 3]
         if not (ok0 and oks and ok1 and len(r0) >= 32 and len(r1) >= 32):
@@ -640,6 +658,10 @@ def big_first(state, res, t0):
         es = sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"]), reverse=True)[:2]
         if not es or usd(cash, ready[es[0][1]]["colls"][m][1]) < BIG_CASH_USD:
             continue
+        dead = state.get("big_dead", {}).get(m)
+        if dead and t0 - dead[1] < BIG_DEAD_SEC and abs(cash - dead[0]) <= dead[0] * 0.02:
+            continue                     # さっき全部取り消しだった現金のまま。0.1 秒ごとに試し直さない
+        cashes[m] = cash
         for n, (v, b) in enumerate(es):
             e = ready[b]
             if v < BIG_CASH_USD / 2:     # 分配口ではなく市場に直接入った現金でも、大口はここで取る（送る係は同じチェーンに 2 本を重ねない）
@@ -649,25 +671,60 @@ def big_first(state, res, t0):
             for route, amt in [(x, repay) for x in routes[:2]] + ([(routes[0], repay // 2)] if routes and n == 0 else []):
                 tries.append((v, m, b, amt, [tuple(h) for h in route]))
     if not tries:
-        return False
+        return None
     tries = sorted(tries, key=lambda x: -x[0])[:BIG_TRY]
     t1 = time.time()
     with ThreadPoolExecutor(BIG_TRY) as ex:
         got = list(ex.map(lambda x: live_now(las_data(SPLITTERS[x[1]], 0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1)), tries))
-    best = max(((usd(g, ready[x[2]]["price"]), g, x) for g, x in zip(got, tries) if g), default=None, key=lambda y: y[0])
-    log = {"t": int(t1), "before_sec": round(t1 - t0, 2), "sim_sec": round(time.time() - t1, 2), "tries": len(tries), "passed": sum(1 for g in got if g),
+    best = max(((usd(g, ready[x[2]]["price"]), g, x) for g, x in zip(got, tries) if g and g > 0), default=None, key=lambda y: y[0])
+    log = {"t": int(t1), "before_sec": round(t1 - t0, 2), "sim_sec": round(time.time() - t1, 2), "tries": len(tries), "passed": sum(1 for g in got if g and g > 0), "unread": sum(1 for g in got if g is None),
            "repay_usd": round(tries[0][0], 2), "profit_usd": round(best[0], 4) if best else None}
+    if best and best[0] < BIG_CASH_USD * 0.02:
+        best = None
+    if not best and not log["unread"]:
+        state.setdefault("big_dead", {}).update({m: [c, t0] for m, c in cashes.items()})
+    return log, best and (best[0], best[1], best[2], ready[best[2][2]]["m_debt"])
+
+
+def big_take(state, res, t0, hit):
+    """見つけた形を記録し、通ったものがあれば依頼にする。→ 出したら True"""
+    log, best = hit
     state["big_log"] = (state.get("big_log", []) + [log])[-20:]
-    if not best or best[0] < BIG_CASH_USD * 0.02:
+    if not best:
         return False
-    p_usd, profit, (_, m, b, amt, route) = best
-    mp = max(1, int(profit * BIG_KEEP))
-    e = ready[b]
+    p_usd, profit, (_, m, b, amt, route), m_debt = best
+    state["big_t"] = t0
     res.setdefault("intents", []).append({"chain": CHAIN, "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
-                                          "data": "0x" + las_data(SPLITTERS[m], 0, e["m_debt"], m, b, amt, route, mp).hex()})
-    state.setdefault("intent_sent", {})[b] = [intent_key(e["m_debt"], m, amt, 0, len(route)), int(t0)]
-    res["opportunities"] += 1
+                                          "data": "0x" + las_data(SPLITTERS[m], 0, m_debt, m, b, amt, route, max(1, int(profit * BIG_KEEP))).hex()})
+    state.setdefault("intent_sent", {})[b] = [intent_key(m_debt, m, amt, 0, len(route)), int(t0)]
+    res["opportunities"] = res.get("opportunities", 0) + 1
     return True
+
+
+def big_first(state, res, t0):
+    hit = big_find(state, t0)
+    state["ready"] = {b: e for b, e in state.get("ready", {}).items() if t0 - e["t"] < READY_TTL}
+    return bool(hit) and big_take(state, res, t0, hit)
+
+
+def watch(snap, box, until):
+    """重い処理と並んで、WATCH_GAP 秒ごとに現金を見続ける。通る形を見つけたら返す（それまで返らない）。box["on"] が False か until で終わる。"""
+    while box["on"] and time.time() < until:
+        t = time.time()
+        try:
+            hit = big_find(snap, t)
+            box["n"] += 1
+            box["ms"].append(round((time.time() - t) * 1000))
+            box["gap"].append(round((t - box["last"]) * 1000) if box["last"] else 0)
+            box["last"] = t
+            if hit:
+                box["logs"].append(hit[0])
+                if hit[1]:
+                    return hit
+        except Exception as e:  # noqa: BLE001
+            box["err"] = (type(e).__name__ + ": " + str(e))[:160]
+        time.sleep(max(0.0, WATCH_GAP - (time.time() - t)))
+    return None
 
 
 def big_step(state, res, t0):
@@ -1390,7 +1447,58 @@ def _step(state, res):
     })
 
 
+def pctl(xs, q):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(len(xs) * q))] if xs else None
+
+
+LATE = {"job": None}      # 先回しで先に返した回の、まだ終わっていない重い処理（結果は捨てる）
+
+
 def step(state: dict) -> dict:
+    """重い処理（写しの state で動く）と先回しの見張りを並べて動かす。見張りが見つけたら、重い処理を待たずに依頼を返す。"""
+    t0 = time.time()
+    snap = {k: state.get(k) for k in ("markets", "routes", "inc", "cf")}
+    snap["ready"], snap["big_dead"] = dict(state.get("ready", {})), dict(state.get("big_dead", {}))
+    box = {"on": True, "n": 0, "ms": [], "gap": [], "last": 0, "logs": [], "err": None}
+    ex = ThreadPoolExecutor(2)
+    eye = ex.submit(watch, snap, box, t0 + STEP_BUDGET_SEC + PIN_GRACE_SEC) if snap["markets"] and snap["ready"] and t0 - state.get("big_t", 0) >= BIG_AGAIN_SEC else None
+    try:
+        old = LATE["job"]
+        if old is not None and not old.done():      # 前の回の残りが終わるまで、重い処理は始めない（PIN を取り合わない）。見張りは動いている
+            wait([x for x in (old, eye) if x], timeout=PIN_GRACE_SEC, return_when=FIRST_COMPLETED if eye else ALL_COMPLETED)
+        work, job = None, None
+        if old is None or old.done():
+            LATE["job"] = None
+            work = json.loads(json.dumps(state))
+            job = ex.submit(_step_pinned, work)
+            wait([x for x in (job, eye) if x], return_when=FIRST_COMPLETED if eye else ALL_COMPLETED)
+        res = job.result() if job is not None and job.done() else None
+        if res is not None:
+            state.clear()
+            state.update(work)
+        if eye and res is not None and not res.get("intents") and not eye.done():
+            wait([eye], timeout=max(0.0, WATCH_SEC - (time.time() - t0)))
+        hit = eye.result() if eye and eye.done() else None
+        if res is None:
+            res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
+            if job is not None:
+                PIN["until"], LATE["job"] = 0, job      # 重い処理は次の読み取りで止まる
+        if hit and not res.get("intents"):
+            big_take(state, res, t0, hit)
+        elif box["logs"]:
+            state["big_log"] = (state.get("big_log", []) + box["logs"][:5])[-20:]
+        state["big_dead"] = {**state.get("big_dead", {}), **dict(snap["big_dead"])}
+        res["watch"] = {"n": box["n"], "gap_p50": pctl(box["gap"][1:], 0.5), "gap_p95": pctl(box["gap"][1:], 0.95),
+                        "ms_p50": pctl(box["ms"], 0.5), "ms_p95": pctl(box["ms"], 0.95), "err": box["err"]}
+        res["big_log"] = state.get("big_log", [])[-6:]
+        return res
+    finally:
+        box["on"] = False
+        ex.shutdown(wait=False)
+
+
+def _step_pinned(state: dict) -> dict:
     PIN.update(block=None, until=time.time() + STEP_BUDGET_SEC + PIN_GRACE_SEC, read=set(), lost=0)
     try:
         res = _step_run(state)

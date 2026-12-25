@@ -14,6 +14,8 @@ Environment=RUNNER_OUT=/home/ubuntu/quantdesk/runner/scoreboard_fast.json
 Environment=RUNNER_WORKERS=1
 Environment=RUNNER_FAST_WORKERS=32
 Environment=RUNNER_NICE=0
+# 12-26：Base のブロックは 0.2 秒ごと。前は 1.5 秒ごとに聞いていて、回と回の間が最大 1.5 秒空いていた（今動かすのは Base の 2 単位だけ。全部に戻すときは 1.5 に戻す）
+Environment=RUNNER_HEAD_MIN_SEC=0.2
 ExecStart=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/runner/runner.py
 Restart=always
 RestartSec=5

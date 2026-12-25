@@ -34,6 +34,9 @@ def no_network(monkeypatch):
         raise requests.exceptions.ConnectionError("テストでは通信しない")
     monkeypatch.setattr(u.SESSION, "post", refuse)
     monkeypatch.setattr(u.requests, "post", refuse)
+    monkeypatch.setattr(u.WATCH_SESSION, "post", refuse)
+    monkeypatch.setattr(u, "WATCH_SEC", 0.0)
+    u.LATE["job"] = None
 
 MUSDC = "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22"
 MCBBTC = "0xf877acafa28c19b96727966690b2f44d35ad5976"
@@ -753,7 +756,7 @@ def fake_send(now_cash, after, profit, seen):
 
 def test_big_cash_goes_first_with_one_intent(monkeypatch):
     seen, res, st = [], {"opportunities": 0}, big_state()
-    monkeypatch.setattr(u, "_rpc_send", fake_send(262881, 262881, 8_120_780, seen))      # 262,881 sats ＝ 約 158 ドル。市場に直接入った現金でも取る
+    monkeypatch.setattr(u, "rpc_now", fake_send(262881, 262881, 8_120_780, seen))      # 262,881 sats ＝ 約 158 ドル。市場に直接入った現金でも取る
     assert u.big_step(st, res, 1000) is True and "big_error" not in res
     assert len(res["intents"]) == 1 and 1 <= len(seen) <= u.BIG_TRY
     args = decode(["address", "uint8", "address", "address", "address", "uint256", u.HOP, "uint256"], bytes.fromhex(res["intents"][0]["data"][10:]))
@@ -765,10 +768,10 @@ def test_big_cash_goes_first_with_one_intent(monkeypatch):
 def test_big_first_stays_quiet(monkeypatch):
     for now_cash, after, profit in ((17, 355, 10 ** 6), (17, 262881, None)):      # 現金が小さい・全部取り消し
         res, st = {"opportunities": 0}, big_state()
-        monkeypatch.setattr(u, "_rpc_send", fake_send(now_cash, after, profit, []))
+        monkeypatch.setattr(u, "rpc_now", fake_send(now_cash, after, profit, []))
         assert u.big_step(st, res, 1000) is False and "intents" not in res and "big_error" not in res
     res, st = {"opportunities": 0}, big_state(now=1000 - u.READY_TTL)      # 古い準備は使わない
-    monkeypatch.setattr(u, "_rpc_send", lambda *a, **k: 1 / 0)
+    monkeypatch.setattr(u, "rpc_now", lambda *a, **k: 1 / 0)
     assert u.big_step(st, res, 1000) is False and st["ready"] == {}
     res = {"opportunities": 0}
     assert u.big_step(big_state(), res, 1000) is False and "ZeroDivisionError" in res["big_error"]      # 失敗してもふつうの回は続く
@@ -803,3 +806,46 @@ def test_big_bid_is_only_for_large_profit_and_always_leaves_a_margin():
     assert gas * ask(bal=10 ** 15)[0] <= 10 ** 15                                  # 残高を超えない
     for r in (ask(un="fb_liq_moonwell_op"), ask(ch="optimism"), ask(got=0.9), ask(room=0.0), ask(l={}), ask(bal=None)):
         assert r is None
+
+
+def test_watch_returns_the_intent_without_waiting_for_the_slow_part(monkeypatch):
+    """重い処理が止まっていても、見張りが見つけたらすぐ返す。state は途中の書きかけにならない。"""
+    import time as _t
+    now, seen, go = _t.time(), [], {"cash": 17}
+
+    def slow(state):
+        state["half"] = 1
+        go["cash"] = 262881                                     # 処理の途中で現金が入る
+        _t.sleep(1.5)
+        return {"opportunities": 0}
+
+    monkeypatch.setattr(u, "_step_run", slow)
+    monkeypatch.setattr(u, "rpc_now", lambda m, p, timeout=6: fake_send(go["cash"], go["cash"], 8_120_780, seen)(m, p))
+    st = big_state(now=now)
+    t = _t.time()
+    res = u.step(st)
+    assert _t.time() - t < 1.0 and len(res["intents"]) == 1 and "half" not in st and u.LATE["job"] is not None
+    assert res["watch"]["n"] >= 1 and st["big_log"][-1]["passed"] >= 1
+    json.dumps(st), json.dumps(res)
+    res2 = u.step(st)                                            # 直後の回：前の重い処理が終わってから、ふつうの処理を 1 回行う
+    assert st.get("half") == 1 and not res2.get("intents") and u.LATE["job"] is None
+
+
+def test_cash_that_only_reverts_is_not_retried_every_time(monkeypatch):
+    def deny(m, p, timeout=6):
+        if p[0]["to"] == u.MULTICALL3:
+            return "0x" + agg([(True, w(262881)), (True, b""), (True, w(262881))]).hex()
+        calls.append(1)
+        raise u.RpcError({"message": "execution reverted" if real else "no capacity"})
+    monkeypatch.setattr(u, "rpc_now", deny)
+    for real in (True, False):                                    # 取り消しなら休む。読めなかっただけなら、次もすぐ試す
+        calls, st = [], big_state()
+        u.big_find(st, 1000)
+        n = len(calls)
+        u.big_find(st, 1001)
+        assert n >= 1 and len(calls) == (n if real else 2 * n)
+    calls, real, st = [], True, big_state()
+    u.big_find(st, 1000)
+    n = len(calls)
+    u.big_find(st, 1000 + u.BIG_DEAD_SEC)
+    assert len(calls) == 2 * n
