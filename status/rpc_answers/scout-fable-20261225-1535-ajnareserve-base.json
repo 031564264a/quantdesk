@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-fable-pc",
  "asked": "Ajna の準備金の競売（ReserveAuction・KickReserveAuction）を番地なしで 14 日ぶん（ethereum は 30 日ぶん）読み、取り手と手残りを数える",
- "answered_at": "2026-12-25 17:01:00 JST",
+ "answered_at": "2026-12-25 17:34:45 JST",
  "lane": "research",
  "calls": [
   {
@@ -20,9 +20,12 @@
      "toBlock": "0x4779c02"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 33,
+   "chunks": 34,
    "chunk_blocks": 5000,
    "failed_from_block": "0x475659b",
    "max_calls": 300
@@ -41,9 +44,12 @@
      "toBlock": "0x4730822"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 11,
+   "chunks": 12,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46f240b",
    "max_calls": 300
@@ -62,14 +68,16 @@
      "toBlock": "0x46e7442"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 7,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46a1afb",
    "max_calls": 300
   }
  ],
- "relay_down": 3,
- "incomplete": 3
+ "busy": 3
 }

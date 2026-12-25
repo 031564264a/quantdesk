@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-fable-pc",
  "asked": "Base の Impermax・Tarot の清算者 0x7ea9cc58…（12-25 09:28:59 に WETH/TAROT の 460 ドルを、割れた最初のブロックで取った。notes/earners/2026-12-25-base-impermax-0x7ea9cc58-sibling-borrow.md）が自分で出す印（取引の最後に 1 つ出る）を約 14 日ぶん（68,800,000〜74,849,999、新しい側から）。回数・相手の池（単位の MARKETS に無い池があるか）・1 件の残りを数え、まねる単位 fb_liq_impermax_tokdebt_base の池の一覧と期待値に使う。送り主は毎回替わるので、契約の印で数える",
- "answered_at": "2026-12-25 16:55:44 JST",
+ "answered_at": "2026-12-25 17:30:07 JST",
  "lane": "research",
  "calls": [
   {
@@ -145,9 +145,12 @@
      "toBlock": "0x45aa78f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 16,
    "chunk_blocks": 5000,
    "failed_from_block": "0x457fbf8",
    "max_calls": 300
@@ -161,9 +164,12 @@
      "toBlock": "0x456d6ff"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4530670",
    "max_calls": 300
@@ -177,9 +183,12 @@
      "toBlock": "0x453066f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 38,
+   "chunks": 39,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4520888",
    "max_calls": 300
@@ -193,9 +202,12 @@
      "toBlock": "0x44f35df"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 10,
    "chunk_blocks": 5000,
    "failed_from_block": "0x44c0190",
    "max_calls": 300
@@ -209,9 +221,12 @@
      "toBlock": "0x44b654f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 46,
+   "chunks": 47,
    "chunk_blocks": 5000,
    "failed_from_block": "0x44b1730",
    "max_calls": 300
@@ -296,9 +311,12 @@
      "toBlock": "0x43481ef"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 17,
+   "chunks": 18,
    "chunk_blocks": 5000,
    "failed_from_block": "0x431e9e0",
    "max_calls": 300
@@ -400,5 +418,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 15
+ "incomplete": 9,
+ "busy": 6
 }

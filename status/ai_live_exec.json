@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 17:33 JST",
+ "updated": "2026-12-25 17:37 JST",
  "mode": "execute",
  "sent": [],
  "skipped": {
@@ -14,8 +14,13 @@
   "fb_peg_frxusd_v4_eth": "gate: 単位が止まっている",
   "fb_liq_aave2_loop_poly": "gate: 単位が止まっている"
  },
- "pickup_ms": null,
- "execute_ms": 41,
+ "pickup_ms": {
+  "p50": 42,
+  "p95": 42,
+  "p99": 42,
+  "n": 1
+ },
+ "execute_ms": 49,
  "last_skips": [
   {
    "unit": "fb_peg_frxusd_eth@ethereum",
@@ -436,6 +441,22 @@
    "head": 74876322,
    "first": "同じチェーンの前の取引の結果を待っている",
    "why": "同じチェーンの前の取引の結果を待っている"
+  },
+  {
+   "unit": "fb_liq_moonwell_split_base@base",
+   "run": 1798187789.184,
+   "at": "2026-12-25 17:36 JST",
+   "age_ms": 415,
+   "stage_ms": {
+    "start_ms": 1062,
+    "step_ms": 32554,
+    "pickup_ms": 43,
+    "checked_ms": 322
+   },
+   "intent": "0xbb9e3a27 純益 0.0336 ドル",
+   "head": 74987063,
+   "first": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xeeddaac5000000000000000000000000000000000000000000000000000000000000000e\"}",
+   "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xeeddaac5000000000000000000000000000000000000000000000000000000000000000e\"}"
   }
  ]
 }
