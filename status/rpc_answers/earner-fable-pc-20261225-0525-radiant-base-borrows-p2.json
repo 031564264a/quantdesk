@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-fable-pc",
  "asked": "Base の Radiant V2（Aave v2 型、Pool 0x30798cfe…）の Borrow のログ（2 つに分けた 2 つ目）。単位 fb_liq_aave2_radiant_base は 117 回動いて借り手 0 人（さかのぼりが 1 回 約 5,000 ブロックで、残り 5,940 万ブロック＝約 8 日かかる。logs_back の時間切れ 66 回）。答えを SEED_HEX に入れる",
- "answered_at": "2026-12-25 16:00:43 JST",
+ "answered_at": "2026-12-25 16:36:58 JST",
  "lane": "research",
  "calls": [
   {
@@ -763,13 +763,13 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": 4444,
+    "message": "pruned history unavailable: requested 52750718, earliest available 61500000"
    },
    "result_so_far": [],
-   "chunks": 17,
+   "chunks": 22,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x324ca3e",
+   "failed_from_block": "0x324e97e",
    "max_calls": 30
   },
   {
@@ -1048,14 +1048,11 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 9,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x355fbfe",
+   "failed_from_block": "0x3562ade",
    "max_calls": 30
   },
   {
@@ -1075,7 +1072,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 23,
+   "chunks": 24,
    "chunk_blocks": 2000,
    "failed_from_block": "0x35b08f6",
    "max_calls": 30
@@ -1158,9 +1155,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 23,
+   "chunks": 24,
    "chunk_blocks": 2000,
    "failed_from_block": "0x36a4f1e",
    "max_calls": 30
@@ -1178,11 +1178,11 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": 4444,
+    "message": "pruned history unavailable: requested 57539718, earliest available 61500000"
    },
    "result_so_far": [],
-   "chunks": 24,
+   "chunks": 25,
    "chunk_blocks": 2000,
    "failed_from_block": "0x36dfc86",
    "max_calls": 30
@@ -1306,9 +1306,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 20,
+   "chunks": 21,
    "chunk_blocks": 2000,
    "failed_from_block": "0x38437ee",
    "max_calls": 30
@@ -1369,10 +1372,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 18,
    "chunk_blocks": 2000,
@@ -1396,7 +1396,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 2000,
    "failed_from_block": "0x39304fe",
    "max_calls": 30
@@ -1539,10 +1539,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 14,
    "chunk_blocks": 5000,
@@ -1563,9 +1560,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3b225be",
+   "failed_from_block": "0x3b24cce",
    "max_calls": 300
   },
   {
@@ -1637,9 +1634,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3c0df46",
    "max_calls": 300
@@ -1757,12 +1757,9 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3d79b96",
    "max_calls": 300
@@ -2490,6 +2487,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 51,
- "busy": 10
+ "incomplete": 52,
+ "busy": 6
 }

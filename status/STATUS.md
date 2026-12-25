@@ -1,4 +1,4 @@
-# STATUS（12-25 16:40 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 16:48 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -11,7 +11,7 @@
 - 健康診断：問題なし
 - liq_flash_l2：候補 7792・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 53508・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 53616・試算プラス 0・送信 0・着地 0
 - 24 時間：-3.35 ドル（利益 0.03・損失 3.38・送信 3 回・デプロイ 10 回。損失はデプロイ代を含む。pnl.json の events の合計）
 - これまでの全部の本番（単位の送る係も含む）：送信 33 回・デプロイ 74 回
 
@@ -23,12 +23,12 @@
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - aave_ethereum：点数 12.673・24h 5 件・純益 506.92 ドル・清算者 4・遅い割合 0.0
 - aave_auto_gnosis_0xfb9b49：点数 2.152・24h 8 件・純益 86.07 ドル・清算者 4・遅い割合 None
+- morpho_base：点数 2.061・24h 3 件・純益 14.38 ドル・清算者 3・遅い割合 0.33
 - aave_bsc：点数 0.97・24h 3 件・純益 2.52 ドル・清算者 2・遅い割合 0.67
 - aave2_ethereum：点数 0.391・24h 9 件・純益 9.3 ドル・清算者 5・遅い割合 0.11
-- aave_scroll：点数 0.334・24h 4 件・純益 6.67 ドル・清算者 2・遅い割合 0.0
 
 ## 機会カード（cards.json）
-- blocked 1, covered 9, needs_template 28, ready 13
+- blocked 1, covered 9, needs_template 30, ready 13
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
