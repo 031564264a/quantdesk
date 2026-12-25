@@ -33,6 +33,7 @@ contract MintSell {
     error NotOwner();
     error BadCaller();
     error NoRoom(uint256 left);
+    error Taken();
     error NoProfit(uint256 got, uint256 need);
 
     constructor(address owner_, address lido_, address pair_, address wpls_) {
@@ -47,7 +48,9 @@ contract MintSell {
     }
 
     /// 残っている枠（多くて maxMint）を発行して売る。枠が minMint 未満・利益が minProfit（1 以上）未満なら取り消し。
-    function mintSell(uint256 minMint, uint256 maxMint, uint256 minProfit) external returns (uint256 profit) {
+    /// lidoBalance：1 つ前のブロックでの Lido の PLS の残高。同じブロックで先に発行されていれば増えているので、枠を読む（約 3 万ガス）前にやめる。0 なら見ない。
+    function mintSell(uint256 minMint, uint256 maxMint, uint256 minProfit, uint256 lidoBalance) external returns (uint256 profit) {
+        if (lidoBalance != 0 && address(lido).balance != lidoBalance) revert Taken();
         if (msg.sender != owner) revert NotOwner();
         uint256 n = lido.getCurrentStakeLimit();
         if (n > maxMint) n = maxMint;

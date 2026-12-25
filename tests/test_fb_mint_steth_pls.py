@@ -73,8 +73,8 @@ def test_outcome(u):
 
 def test_net_counts_gas_of_wins_and_losses(u):
     base = 503_525_414_714_698
-    assert u.net_pls(row([7.7]), 10, 5446.5) == pytest.approx(5446.5 - 300_000 * 10 * base / 1e18)
-    assert u.net_pls(row([88.0]), 10, 5446.5) == pytest.approx(-60_000 * 10 * base / 1e18)
+    assert u.net_pls(row([7.7]), 10, 5446.5) == pytest.approx(5446.5 - 285_000 * 10 * base / 1e18)
+    assert u.net_pls(row([88.0]), 10, 5446.5) == pytest.approx(-25_000 * 10 * base / 1e18)
     assert u.net_pls(row([], txs=0), 10, 5446.5) == 0
     rows = [[i, [[u.outcome(r, k), u.net_pls(r, k, 5446.5)] for k in u.BIDS]] for i, r in enumerate([row([7.7]), row([88.0]), row([1.0]), row([12.0])])]
     m = u.model(rows, 5e-6)
@@ -216,14 +216,14 @@ def view(evm, u, to, sig, *a):
     return int(evm("eth_call", [{"to": to, "data": cd(u, sig, *a)}, "latest"]), 16)
 
 
-SIG = "mintSell(uint256,uint256,uint256)"
+SIG = "mintSell(uint256,uint256,uint256,uint256)"
 
 
 @need_evm
 def test_profit_goes_to_owner_and_nothing_is_left(u, evm, world):
     w = world
     b0 = view(evm, u, w["wpls"], "balanceOf(address)", evm.me)
-    st, gas = evm.send(w["bot"], cd(u, SIG, E18, 24 * E18, 1))
+    st, gas = evm.send(w["bot"], cd(u, SIG, E18, 24 * E18, 1, int(evm("eth_getBalance", [w["lido"], "latest"]), 16)))
     got = view(evm, u, w["wpls"], "balanceOf(address)", evm.me) - b0
     x = 24 * E18 * 997
     assert st == 1 and got == pytest.approx(x * 2_340 * E18 // (100 * E18 * 1000 + x) - 24 * E18, rel=1e-6) and gas < u.GAS_WIN
@@ -239,15 +239,25 @@ def test_reverts(u, evm, world):
         with pytest.raises(RuntimeError) as e:
             evm("eth_call", [{"from": frm or evm.me, "to": to or w["bot"], "data": data}, "latest"])
         return str(e.value)
-    assert u.sel("NoProfit(uint256,uint256)").hex() in reason(cd(u, SIG, E18, 24 * E18, 10 ** 30))
-    assert u.E_NOROOM[2:] in reason(cd(u, SIG, 10 ** 24, 10 ** 24, 1))               # 枠が足りない（先に取られた）
-    assert u.E_NOROOM[2:] in reason(cd(u, SIG, E18, 24 * E18, 0))                    # 下限 0 は受けない
-    assert u.sel("NotOwner()").hex() in reason(cd(u, SIG, E18, 24 * E18, 1), frm=evm.other)
+    assert u.sel("NoProfit(uint256,uint256)").hex() in reason(cd(u, SIG, E18, 24 * E18, 10 ** 30, 0))
+    assert u.E_NOROOM[2:] in reason(cd(u, SIG, 10 ** 24, 10 ** 24, 1, 0))               # 枠が足りない（先に取られた）
+    assert u.E_NOROOM[2:] in reason(cd(u, SIG, E18, 24 * E18, 0, 0))                    # 下限 0 は受けない
+    assert u.sel("NotOwner()").hex() in reason(cd(u, SIG, E18, 24 * E18, 1, 0), frm=evm.other)
     assert u.sel("BadCaller()").hex() in reason(cd(u, "uniswapV2Call(address,uint256,uint256,bytes)", w["bot"], 1, 0, encode(["uint256"], [E18])))
     # 池を直接呼んで、宛先をこの契約にしても動かない
     assert u.sel("BadCaller()").hex() in reason(cd(u, "swap(uint256,uint256,address,bytes)", E18, 0, w["bot"], encode(["uint256"], [E18])), to=w["pair"])
     with pytest.raises(RuntimeError):
         evm("eth_call", [{"from": evm.me, "to": w["bot"], "value": hex(1), "data": "0x"}, "latest"])      # PLS は WPLS からしか受け取らない
+
+
+@need_evm
+def test_loser_stops_early_and_cheaply(u, evm, world):
+    """先に発行されて Lido の残高が増えていたら、枠を読む前にやめる。負けた回に払うガスは GAS_LOSE 未満。"""
+    w = world
+    seen = int(evm("eth_getBalance", [w["lido"], "latest"]), 16)
+    assert evm.send(w["lido"], cd(u, "submit(address)", evm.me), 5 * E18)[0] == 1            # だれかが先に取った
+    st, gas = evm.send(w["bot"], cd(u, SIG, E18, 24 * E18, 1, seen or 1))
+    assert st == 0 and gas < u.GAS_LOSE
 
 
 @need_evm
