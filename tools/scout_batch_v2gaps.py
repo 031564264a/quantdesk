@@ -8,6 +8,7 @@
 
 使い方（clone の根で）:
   PYTHONUTF8=1 python tools/scout_batch_v2gaps.py kcs --factories 0x…,0x… --base WKCS=0x…:1,USDT=0x…:0.368 [--min 0.02] [--out x.json]
+  … --sim 3000 を付けると、計算で残りのある輪を契約の上書きつき eth_call で動かし、本当に増える分だけを出す（V2Loop.sol）
   （--base の「:」の後は native 何枚分か。小数 18 桁でない通貨は :価値:桁 と書く）
 """
 import argparse
@@ -22,6 +23,9 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MC = "0xca11bde05977b3631167028862be2a173976ca11"
+
+
+SEL_MANY = "0x8c485b2c"  # many(address,uint256[],address[][])（tools/scout_probe/V2Loop.sol）
 
 
 def rpc(chain, params, tries=4):
@@ -116,6 +120,23 @@ def greedy(cyc):
     return out
 
 
+def simulate(chain, wrapped, cyc, size=16, workers=8):
+    """輪を 1 つずつ、契約を置かずに（状態の上書き）動かした時の増えた枚数。読めなければ None、増えなければ 0。"""
+    from eth_abi import decode, encode
+    code = "0x" + open(os.path.join(HERE, "scout_probe", "V2Loop.hex")).read().strip()
+    me = "0x00000000000000000000000000000000005c0a71"
+
+    def one(part):
+        data = SEL_MANY + encode(["address", "uint256[]", "address[][]"],
+                                 [wrapped, [int(x) for _, x, _ in part], [[y for h in p for y in h] for _, _, p in part]]).hex()
+        r = rpc(chain, [{"from": "0x00000000000000000000000000000000000000aa", "to": me, "data": data}, "latest",
+                        {me: {"code": code, "balance": hex(10 ** 27)}}])
+        return [None] * len(part) if r is None else list(decode(["uint256[]"], bytes.fromhex(r[2:]))[0])
+    parts = [cyc[i:i + size] for i in range(0, len(cyc), size)]
+    with cf.ThreadPoolExecutor(workers) as ex:
+        return [y for z in ex.map(one, parts) for y in z]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("chain")
@@ -125,6 +146,7 @@ def main():
     ap.add_argument("--min", type=float, default=0.02)
     ap.add_argument("--depth", type=int, default=4)
     ap.add_argument("--out", default="")
+    ap.add_argument("--sim", type=int, default=0, help="base の 1 つ目（ラップした native）の輪を、この数まで契約の上書きつき eth_call で動かす")
     a = ap.parse_args()
     ad = lambda b: "0x" + b[-20:].hex() if b and len(b) >= 32 else None  # noqa: E731
     num = lambda b: int.from_bytes(b[:32], "big") if b and len(b) >= 32 else None  # noqa: E731
@@ -147,6 +169,19 @@ def main():
     print("工場ごとの池の数", dict(zip(facs, ns)), "番地の読めなかった池", len(q) - len(pairs), "中身の読めなかった池", bad, "中身のある池", len(pools), flush=True)
     if a.out:
         json.dump({"pools": pools, "factory": fac}, open(a.out, "w"))
+    if a.sim:
+        w = a.base.split(",")[0].split("=")[1].split(":")[0].lower()
+        cy = [c for c in cycles(pools, w, a.fee, a.depth) if c[0] >= a.min * 1e18]
+        n = len(cy)
+        cy = cy[:a.sim]
+        r = simulate(a.chain, w, cy)
+        ok = sorted([(g, x, p) for g, (_, x, p) in zip(r, cy) if g], key=lambda z: -z[0])
+        keep = greedy(ok)
+        print("計算で下限以上の輪", n, "試した", len(cy), "読めない", sum(x is None for x in r), "プラス", len(ok),
+              "池の重ならない輪", len(keep), "残りの合計（native 枚）", round(sum(g for g, _, _ in keep) / 1e18, 5))
+        for g, x, p in keep[:15]:
+            print("%.5f 入れる %.4g %s" % (g / 1e18, x / 1e18, " → ".join("%s[%s]" % (t, y) for y, t in p)))
+        return
     allc = []
     for part in a.base.split(","):
         name, v = part.split("=")
