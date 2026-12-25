@@ -53,6 +53,9 @@ HOT_RATIO, WARM_SEC, HOT_MAX = 1.5, 120, 100
 # 12-24（1 分 約 371 回で Berachain の大半だった）：毎ブロック試すのはこの比より低い口座だけ。上の口座は 1 回（約 20 秒）の最初のブロックだけ。
 # 割れるのは約 1.15 から。1.25 から割れるには 2 分の読み直しの間に約 8% 動く必要がある
 EACH_RATIO = 1.25
+# 12-25 meta（P226。1 分 約 264 回のまま）：同じ回の 2 ブロック目からは、近い口座の市場の値段（代行と同じ DolomiteMargin の getMarketPrice、1 回の呼び出し）が
+# 前に全部試した時からこの割合より動いていなければ、いま割れている口座だけを試す。割れるのは値段が動いた時か利息の分だけで、利息は毎回（約 20 秒）の最初のブロックで見る
+PX_MOVE = 2e-4
 GRID, TOP_K, MAX_HELD_USD = 16, 5, 40_000.0                # 返す量を GRID 等分し、上位 TOP_K の売り場に配る。1 回に試す担保の上限（ドル）
 SHRINK, FINE = 8, 4                                        # 最良の量が FINE 目盛り以下なら、そのまわり（1 目盛りなら 1/SHRINK）を細かくしてもう 1 回
 RAKE = 0.9                                                 # 清算の割引のうち、手元に来る分（証拠の取引では 1 割が手数料）。見積もりだけに使い、決めるのは試しの実行
@@ -530,12 +533,30 @@ def due_now(hot, live, full):
             if full or len(r) < 5 or r[4] < EACH_RATIO or r[0][0] + ":" + r[0][1] in live]
 
 
+def moved(state, hot):
+    """近い口座の市場の値段が、前に全部試した時から動いたか。値段は試す前に読む（読んだ後に動いた分は次のブロックで必ず気づく）。
+    読めない市場があれば「動いた」として試す。前の値は、試すと決めた時だけ置き換える（少しずつのずれも積もれば気づく）。"""
+    ms = {m for r in hot for m in (r[1], r[2])}
+    try:
+        px = prices(ms)
+    except Exception:  # noqa: BLE001  読めなければ、前と同じように全部試す
+        px = {}
+    old = state.get("px") or {}
+    if all(px.get(m) and old.get(str(m)) and abs(px[m] / int(old[str(m)]) - 1) <= PX_MOVE for m in ms):
+        return False
+    state["px"] = {str(m): str(p) for m, p in px.items()}
+    return True
+
+
 def once(state, res, head, full=True):
     """1 ブロック分：近い口座を試し、清算できるものを本番と同じ形で動かす。"""
     t0 = time.time()
     live = {e["key"] for e in state.get("episodes", []) if "gone_block" not in e} | set(state.get("open_keys", []))
     hot = due_now(state.get("hot", []), live, full)
-    ask_gas = GAS_POOL.submit(rpc, "eth_gasPrice", [])
+    if hot and not moved(state, hot) and not full:
+        hot = [r for r in hot if r[0][0] + ":" + r[0][1] in live]
+        res["px_still"] = res.get("px_still", 0) + 1
+    ask_gas = GAS_POOL.submit(rpc, "eth_gasPrice", []) if hot else None
     opens, barred = probe(hot) if hot else ([], 0)
     eps = state.setdefault("episodes", [])
     now = {a[0] + ":" + a[1] for a, *_ in opens}
@@ -543,8 +564,10 @@ def once(state, res, head, full=True):
     for e in eps:
         if "gone_block" not in e and e["key"] not in now:
             e["gone_block"] = head
-    res.update({"head": head, "hot": len(hot), "open_now": len(now), "barred_now": barred, "sim_positive_now": 0})
-    gas_price, best = int(ask_gas.result(), 16), {}
+    res.update({"head": head, "hot": len(hot), "open_now": len(now), "sim_positive_now": 0})
+    if hot:
+        res["barred_now"] = barred
+    gas_price, best = int(ask_gas.result(), 16) if ask_gas else 0, {}
     runs = [(it, POOL_TOP.submit(attempt, it[0], it[1], it[2], res["eth_usd"], gas_price)) for it in opens[:8]]
     for (a, *_), f in runs:
         res["opportunities"] += 1

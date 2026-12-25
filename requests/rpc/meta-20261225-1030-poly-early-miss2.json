@@ -1,0 +1,63 @@
+{
+ "id": "meta-20261225-1030-poly-early-miss2",
+ "by": "meta",
+ "why": "fb_liq_aave2_poly_3f4a の割れる時刻の 1 本（取り消し、−0.447 ドル）の理由と、同じ借り手 0x60027102 をだれが何ブロック目・何番目に取ったか",
+ "chain": "polygon",
+ "txs": [
+  "0x26cc21ecdc13ebbe08b99cea3d27e9ac81caa6bb7878e136657b5db0c433ee4f"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x26cc21ecdc13ebbe08b99cea3d27e9ac81caa6bb7878e136657b5db0c433ee4f"
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x5f05995",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x5f05996",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x5f05997",
+    false
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x26cc21ecdc13ebbe08b99cea3d27e9ac81caa6bb7878e136657b5db0c433ee4f",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x8dff5e27ea6b7ac08ebfdf9eb090f32ee9a30fcf",
+     "fromBlock": "0x5f05933",
+     "toBlock": "0x5f05b8b",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      null,
+      null,
+      "0x00000000000000000000000060027102fab0f65acd61975c93c78cc34c76a308"
+     ]
+    }
+   ]
+  }
+ ]
+}

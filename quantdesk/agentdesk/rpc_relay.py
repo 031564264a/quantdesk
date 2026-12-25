@@ -173,12 +173,14 @@ UNIT_YIELD_SEC = 60.0
 # 12-25 meta（P224）：一覧の公開ノード（pub_）の毎秒 4 回は、こちらで決めた一律の値。断られれば下がるが、断りが 0 件でも上がらなかった
 # （pub_arbitrum_2 は約 23 分で 4,733 回・429 が 0・枠の 86% を使い、同じ間に unit:arbitrum は 10,276 回寝て待っていた）。
 # 枠を使い切っていて、失敗がほとんど無い間だけ、1 分ごとに 0.5 ずつ、設定の 1.5 倍まで上げる。
-# 断り・時間切れなどの失敗が 1 回でもあれば設定の値へ戻し、6 時間は上げない。QD_RELAY_GROW=1 で前の動き（上げない）に戻る（中継の再起動で効く）
+# 断り・時間切れなどの失敗が 1 回でもあれば設定の値へ戻す。QD_RELAY_GROW=1 で前の動き（上げない）に戻る（中継の再起動で効く）
+# 12-25 10 時 meta（P224 の続き）：戻した後は一律 6 時間上げなかったが、pub_arbitrum_2 は毎秒 6 回で約 1 時間・1 万回を断り 0 で動いた後、
+# 1 回の 429（5 万回に 1 回）で残りの時間ずっと毎秒 4 回だった。上げない時間は 15 分から倍々（6 時間まで）。1 時間もてば数え直す
 GROW_MAX = float(os.environ.get("QD_RELAY_GROW", "1.5"))
 GROW_STEP = 0.5
 GROW_MIN_CALLS = 500
 GROW_FULL_SEC = 2.0
-GROW_HOLD_SEC = 6 * 3600.0
+GROW_HOLD_FIRST, GROW_HOLD_SEC, GROW_OK_SEC = 900.0, 6 * 3600.0, 3600.0
 FAIL_ALPHA = 0.05        # 失敗の割合（指数平均）の重み
 FAIL_HALF_SEC = 600.0    # 使われない間は 10 分で半分に忘れる（後回しのまま戻れなくなるのを防ぐ）
 FAIL_DEMOTE = 0.12       # これを超えたら、ほかの提供元より後に使う
@@ -350,6 +352,8 @@ class Provider:
     extra: float = 0.0           # 断りの無い公開ノードに足した毎秒の回数（P224）
     grow_at: float = 0.0         # 最後に足した時刻
     grow_hold: float = 0.0       # この時刻まで足さない
+    grow_from: float = 0.0       # 今の足した状態が始まった時刻
+    grow_drops: int = 0          # 足した後に続けて戻された回数
     full_at: float = -1e18       # 毎秒の窓が最後にいっぱいだった時刻
 
     def eff_rps(self) -> float:
@@ -360,6 +364,8 @@ class Provider:
         if (not self.name.startswith("pub_") or self.rate_now or now < self.grow_hold or now - self.grow_at < RATE_UP_SEC
                 or now - self.full_at > GROW_FULL_SEC or self.calls < GROW_MIN_CALLS or self.fail_score(now) > 0.01):
             return
+        if not self.extra:
+            self.grow_from = now
         self.extra = max(0.0, min(self.rps * (GROW_MAX - 1), self.extra + GROW_STEP))
         self.grow_at = now
 
@@ -371,7 +377,10 @@ class Provider:
         self.fail_at = now
         if failed:
             if self.extra:
-                self.extra, self.grow_hold = 0.0, now + GROW_HOLD_SEC
+                if now - self.grow_from >= GROW_OK_SEC:
+                    self.grow_drops = 0
+                self.extra, self.grow_hold = 0.0, now + min(GROW_HOLD_SEC, GROW_HOLD_FIRST * 2 ** min(20, self.grow_drops))
+                self.grow_drops += 1
             return
         self.streak = 0
         self.grow(now)
