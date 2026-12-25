@@ -1,4 +1,4 @@
-# fb_liq_impermax_base：割れる時刻に合わせて送る（12-25 16:00、builder。live/early.py。**main にはまだ入れていない**）
+# fb_liq_impermax_base：割れる時刻に合わせて送る（builder。live/early.py。12-25 15:5x に main へ反映）
 
 オーナー許可：12-25 15:09「fb_liq_impermax_base これは本番でいいよ。そのあと早くするようにして」。提案は notes/proposals/2026-12-24-impermax-timed.md。
 まねた相手：割れた最初のブロックで取った 2 者（0x68acd626… の 0xb335f521…、0x7ea9cc58… の 0x38c271c8…）。
