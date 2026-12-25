@@ -79,3 +79,4 @@ wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い
 - （12-25 オーナー決定「清算の実例が出るまで置かずに待つでいい」）**fb_liq_euler_multi・fb_liq_sumer_bera は、そのチェーンで清算の実例が出るまで `live/ai_reviewed.json` に載せない**（手順の審査は問題なし。共有の契約がまだ無いチェーンに新しく置く費用がかかり、実例がほとんど無いため）。この決定は 2 単位だけについてのもの。もう載っている単位には当てはめない。
 - 12-25 10:25（earner-pc）：fb_liq_comp2_main_eth（Compound v2 本家、Ethereum）。契約は審査済みの fb_liq_moonwell_base と 4 行違い（cETH 担保の中身を WETH とみなす。違いは tests/test_fb_liq_comp2_main_eth.py が固定）。1 つ前のブロックの再現で +214.56 DAI（ガスの前、未実現）。審査の相手は live/Contract.sol。
 - 12-25 10:25（earner-pc）：fb_liq_euler_eth（Euler v2、Ethereum、共有の実行契約）。審査の相手は unit.py（手順は fb_liq_euler_multi の写し）。期待値は小さい（勝者の手残り −0.8〜+3.1 ドル）。このチェーンでの清算の実例は、約 14 日で 15 件（fb_liq_euler_multi を待たせている条件は満たしている）。
+- 12-25 10:40（earner-pc）：fb_liq_venus_eth（Venus Core、Ethereum）。契約は審査済みの fb_liq_venus_zksync・fb_liq_venus_arb と 1 字も違わない（tests/test_fb_liq_venus_eth.py が確かめる）。過去 6 件の 1 つ前のブロックの再現で +148〜+1,117 ドル（ガスの前、未実現）。ガス価格の上限 5 gwei では、そのうち 5 件は送る前に止まる。
