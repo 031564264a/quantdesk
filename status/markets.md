@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-25 21:32 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-25 21:39 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -6,27 +6,27 @@
 |---|---|---|---|---|---|---|---|---|---|
 | aave_ethereum | ◎ | 8.479 | 7 | 508.75 | 505.6 | 6 | 0.0 | 0.0 | 0xb1e4c92c 0xd50d92a7 0xf5b304d8 |
 | aave_auto_gnosis_0xfb9b49 | ◎ | 2.02 | 8 | 80.81 | 74.59 | 4 | None | 0.0 | 0x10497611 0xec9e7436 0x6c69c1e8 |
-| morpho_base | ◎ | 1.43 | 7 | 28.6 | 14.38 | 6 | 0.2 | 0.0 | 0x8ff0bb18 0x97cd453d 0xd910ba46 |
+| morpho_base | ◎ | 0.981 | 11 | 28.6 | 14.38 | 7 | 0.14 | 0.0 | 0x6c93c9fe 0x8ff0bb18 ? |
 | aave2_polygon | ◎ | 0.65 | 12 | 18.56 | 11.85 | 8 | 0.18 | 0.0 | 0x83379b15 0x626c3668 0x139a46da |
 | aave_scroll | ◎ | 0.502 | 5 | 6.69 | 6.43 | 4 | 0.2 | 0.0 | 0x87681f3b 0xd6a06cef 0xf75d638e |
 | aave2_ethereum | ◎ | 0.306 | 8 | 8.34 | 7.65 | 6 | 0.12 | 0.0 | 0x521f497d 0x97306d63 0xe08d97e1 |
 | aave_auto_manta_0x2f9bb7 |  | 0.144 | 2 | 0.24 | 0.16 | 1 | 0.5 | 0.16 | 0xa5d049d1 |
 | hyperlend_hyperevm |  | 0.066 | 2 | 0.22 | 0.21 | 2 | 0.5 | 0.0 | 0x05437e0e 0x86885a82 |
 | aave_soneium |  | 0.063 | 4 | 0.42 | 0.25 | 4 | 0.5 | 0.0 | 0x253d84c2 0xd8e0c21c 0x9c1fa006 |
-| aave_auto_mantle_0xcfa5ae |  | 0.057 | 303 | 0.59 | 0.13 | 7 | 0.58 | 0.05 | 0x9208b0db 0x4783a040 0x0cc26940 |
+| aave_auto_mantle_0xcfa5ae |  | 0.044 | 302 | 0.45 | 0.1 | 7 | 0.58 | 0.05 | 0x9208b0db 0x4783a040 0x0cc26940 |
 | aave_auto_sei_0x4a4d9a |  | 0.038 | 31 | 0.12 | 0.05 | 3 | 0.86 | 0.12 | 0x07ddc4cb 0x6e8f0ac2 0xff918648 |
 | morpho_ethereum |  | 0.013 | 4 | 0.4 | 0.4 | 3 | 0.0 | 0.0 | ? 0xbdf762a4 0x746810d8 |
 | comp2_bob_0xc34400 |  | 0.005 | 22 | 0.1 | 0.1 | 2 | 0.0 | 0.0 | 0x52f5a8f1 0x14005dc1 |
 | aave_polygon |  | 0.005 | 4 | 0.16 | 0.08 | 3 | 0.0 | 0.0 | 0x36f611e6 ? 0x83379b15 |
 | aave_optimism |  | 0.002 | 7 | 0.02 | 0.02 | 3 | 0.14 | 0.0 | 0x551c92e9 0xccfafeb0 0x0cc26940 |
 | aave_ink |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x7810a69f |
-| morpho_auto_sei_0xc9cdac |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0x07ddc4cb |
 | aave2_avalanche |  | 0.0 | 2 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x6507dcc5 |
 | aave_auto_kava_0x4492ae |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | aave_auto_abstract_0x8f16b5 |  | 0.0 | 1 | 0.72 | 0.72 | 1 | 0.0 | 0.0 | 0xced31aca |
 | aave_metis |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xf2ab0bd9 |
 | aave_auto_arbitrum_0xe1ee45 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x00000000 |
 | aave_base |  | 0.0 | 1 | 0.02 | 0.02 | 1 | 0.0 | 0.0 | 0x1acd9023 |
+| morpho_auto_sei_0xc9cdac |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x07ddc4cb |
 | comp2_optimism_0x8e0861 |  | 0.0 | 3 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x49bbf067 |
 | comp2_sei_0xc68351 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | aave_auto_hyperevm_0xcecce0 |  | 0.0 | 4 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xd12e7a32 |
