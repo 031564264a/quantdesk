@@ -129,7 +129,9 @@ def multi_has(u, c, ch):
         f = ROOT / "bots" / u / "unit.py"
         _TXT[u] = f.read_text(encoding="utf-8", errors="ignore").lower() if f.exists() else ""
     names = {c, ch.lower(), ch.lower().replace(" ", "")} | LONG.get(c, set())
-    return any(re.search(rf"[\"'/]{re.escape(n)}[\"'/]", _TXT[u]) for n in names)
+    # 12-25（earner-pc）：設定の見出し（"ethereum": …）だけを数える。前は値段の名前（"native": "ethereum"）でも当たり、
+    # fb_liq_euler_multi が見ていない Euler V2 ＠ Ethereum（1,142 万ドル）が「単位あり」に見えていた
+    return any(re.search(rf"[\"']{re.escape(n)}[\"']\s*:", _TXT[u]) for n in names)
 
 
 def main():

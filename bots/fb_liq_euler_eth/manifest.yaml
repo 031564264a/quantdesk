@@ -1,0 +1,20 @@
+name: fb_liq_euler_eth
+author: earner/opus-5.6
+type: liquidation            # Euler v2 の清算。借りる（か、プールから先に受け取る）→ EVC.batch で清算と返済 → 担保を引き出して売る → 返す を 1 取引
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "値下がりの日と、放置された小口", counterpart: active, competition: 少ない, capital: フラッシュ}
+earner_evidence: >
+  Ethereum の 0x10629a41f0de953b2a71a8fabbbfcee90410039d：0x04b5094d82ae2b73b004d4244fe7a0df961cac9c6ae3fe4ac01de7004a066985（ブロック 26698610、作り手への支払い 0、
+  借り手は 3 日以上前から割れたまま）。元手なしの手順は Base の 0x184bb6e1c473c96808fce4a5754de6b8ad46edad7151c062dc44cde61b808e0d（ブロック 71602192）。
+expectation:
+  expected: "小さい。約 14 日で 15 件（清算者 3 者）、受領書 4 件の手残りは −0.8〜+3.1 ドル。値下がりの日だけ"
+  good_signs: ["nearest の先頭が 1 を割った回に opportunities が増え、sim_positive_step が出る"]
+  bad_signs: ["last_takes に他人の清算が出たのに opportunities が 0", "chains に err が続く"]
+  compare: ["chains の race", "nearest", "chains の n（見えている借り手）"]

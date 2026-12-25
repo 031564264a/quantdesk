@@ -114,3 +114,14 @@ def test_rows_with_only_stopped_units_are_marked(tmp_path, monkeypatch):
     t = (tmp_path / "notes" / "coverage" / "type_by_chain.md").read_text(encoding="utf-8")
     assert "| Ethereum | 5,000（預かり） | 止めた単位だけ：fb_liq_comp2_a_eth |" in t and "| Base | 5,000（預かり） | fb_liq_comp2_b_base、fb_liq_comp2_a_base |" in t
     assert "止めた単位しか無い行が 1 行" in t
+
+
+def test_multi_unit_native_price_name_is_not_a_chain(tmp_path, monkeypatch):
+    """12-25：_multi の単位の「ガス代の通貨の名前」（"native": "ethereum"）を、見ているチェーンと数えない。"""
+    m = mod()
+    d = tmp_path / "bots" / "fb_liq_euler_multi"
+    d.mkdir(parents=True)
+    (d / "unit.py").write_text('C = {"linea": {"native": "ethereum", "cash": {"0x1": (18, "ethereum")}}}', encoding="utf-8")
+    monkeypatch.setattr(m, "ROOT", tmp_path)
+    monkeypatch.setattr(m, "_TXT", {})
+    assert m.multi_has("fb_liq_euler_multi", "linea", "Linea") and not m.multi_has("fb_liq_euler_multi", "eth", "Ethereum")
