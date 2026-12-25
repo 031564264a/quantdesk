@@ -14,7 +14,7 @@ earner.md 0e（まねた型を同じ仕組みのある全部のチェーンに�
 **est_net_usd は誰にも先を越されなければの額で、勝率は入っていない。** 相手は同じブロック〜直後に取っている（速さ勝負の側）。勝てるかは race_cum で測る。
 
 期待値：ふだんの日は 0〜0.04 ドル（12-24 の 24 時間は 1 件・+0.04 ドル。wiki status/markets.json の aave_scroll）。値下がりの日に 1 件 15〜61 ドル × 1〜2 件（12-17 の 24 時間：市場全体 13 件・76.82 ドル・清算者 4。サーバーの測定）。借入の合計は約 17.5 万ドルの小さい市場。
-うまくいっている印：accounts_known が増え、evidence_pools_found に 0x814a23b0 が出る。清算が出た日に sim_positive_step が 1 以上・race_cum.won_race が 1 以上。
+うまくいっている印：with_debt と debt_total_usd が増え（12-25 12:50 の直しの前は accounts_known 12,000・with_debt 575・45,482 ドル。市場の借入は 約 17.6 万ドル）、evidence_pools_found に 0x814a23b0 が出る。清算が出た日に sim_positive_step が 1 以上・race_cum.won_race が 1 以上。
 だめな印：fail_kind に market_config_bad・rpc_range・rpc_denied が毎回。清算が出たのに opportunities が 0（借り手の一覧に居なかった）。
 待っている出来事：ETH・wstETH・weETH・SCR の値下がりで健全度 1 を割る借り手。最後に起きたのは 2026-12-24（ブロック 37138146、取引 0xef2b73a2cfb896f2f9595a253df8fc397d3143149c85346dd49e4eeabfbc58f9、
   清算者 0x87681f3b1b3258ea0a096781aae53498c2749d12、USDC 0.856 の小口）。大きいのは 12-17（ブロック 36802329）。次は値下がり次第（時刻は決まっていない）。一度きり：いいえ。
@@ -576,6 +576,10 @@ def scan(state, head, res):
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, tip - BACK_MAX)
     apply_seed(state, known)
+    if not state.get("rescan_1225"):      # 12-25：枠があふれていた間に落ちた借り手を拾い直すため、古い側を 1 回だけ読み直す（約 10 時間）
+        state["rescan_1225"] = 1
+        if len(known) >= MAX_BORROWERS:
+            state["back"] = state["fwd"]
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
 
@@ -622,7 +626,8 @@ def scan(state, head, res):
         if state["back_ok"] >= state.get("back_up", SLOW_UP_OK) and width < LOG_CHUNK:
             state["back_chunk"], state["back_ok"] = min(LOG_CHUNK, width * 2), 0
     if len(known) > MAX_BORROWERS:
-        state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
+        acct = state.get("acct", {})      # 12-25：枠からあふれるときは、借金があると読めた人を先に残す（前は新しい順だけで、古い本当の借り手が落ちた）
+        state["borrowers"] = dict(sorted(known.items(), key=lambda kv: (0 if acct.get(kv[0]) else 1, -kv[1]))[:MAX_BORROWERS])
     return fresh
 
 
@@ -661,9 +666,17 @@ def unhealthy(state, res):
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "accounts:" + str(e)[:120])
         seen.update(_read(read_accounts(state, hot[:MC_CHUNK])))       # 重いときも、いちばん割れそうな人だけは読む
+    # 12-25 12:50：借金が 0 と読めた人は枠から外す（もう一度借りれば、前向きのログでまた入る）。
+    # 前は 0 の人が枠（MAX_BORROWERS 12,000。新しい順に残す）を埋め、古いログで見つけた本当の借り手が入れなかった
+    # （サーバーの 12:25 の数字：accounts_known 12,000・with_debt 575・debt_total_usd 45,482。市場の借入は 約 17.6 万ドル）。fb_liq_aave3_gnosis と同じ直し。
+    gone = [b for b, v in seen.items() if v is None]
+    for b in gone:
+        seen.pop(b)
+        known.pop(b, None)
+    state["dropped_zero"] = state.get("dropped_zero", 0) + len(gone)
     live = {b: v for b, v in seen.items() if v}
     near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
-    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
+    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "dropped_zero": state["dropped_zero"], "debt_total_usd": round(sum(v[0] for v in live.values())),
                 "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
     fresh = PIN["read"]             # この回に読めた人だけ（読めなかった人の古い健全度は使わない）
     return sorted(((b, v[0], int(v[1] * 1e18)) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])

@@ -470,7 +470,7 @@ def test_only_risky_accounts_are_read_every_time(monkeypatch):
     st, res = {"borrowers": {b: 1 for b in who}, "unit": 10 ** 8}, {"fail_kind": {}, "errors": 0}
     for _ in range(3):
         u.unhealthy(st, res)
-    assert reads[0] == [A(1), A(2)] and set(st["acct"]) == set(who)
+    assert reads[0] == [A(1), A(2)] and set(st["acct"]) == set(who) - {A(4)}
     bad = u.unhealthy(st, res)
     assert set(reads[3][:2]) == {A(5), A(1)} and A(3) not in reads[3][:2]        # 毎回読むのは割れそうで借金が 50 ドル以上の人（HF の低い順）
     assert bad == [(A(5), 500.0, int(0.99 * 1e18))] and res["nearest"][0]["user"] == A(1)

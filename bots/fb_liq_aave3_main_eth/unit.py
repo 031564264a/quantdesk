@@ -654,7 +654,8 @@ def scan(state, head, res):
         if state["back_ok"] >= state.get("back_up", SLOW_UP_OK) and width < LOG_CHUNK:
             state["back_chunk"], state["back_ok"] = min(LOG_CHUNK, width * 2), 0
     if len(known) > MAX_BORROWERS:
-        state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
+        acct = state.get("acct", {})      # 12-25：枠からあふれるときは、借金があると読めた人を先に残す（前は新しい順だけで、古い本当の借り手が落ちた）
+        state["borrowers"] = dict(sorted(known.items(), key=lambda kv: (0 if acct.get(kv[0]) else 1, -kv[1]))[:MAX_BORROWERS])
     return fresh
 
 
@@ -693,9 +694,17 @@ def unhealthy(state, res):
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "accounts:" + str(e)[:120])
         seen.update(_read(read_accounts(state, hot[:MC_CHUNK])))       # 重いときも、いちばん割れそうな人だけは読む
+    # 12-25 13:00：借金が 0 と読めた人は枠から外す（もう一度借りれば、前向きのログでまた入る）。
+    # 前は 0 の人が枠（MAX_BORROWERS 40,000。新しい順に残す）の半分を埋めていた
+    # （サーバーの 12:25 の数字：accounts_known 40,000・with_debt 19,563・debt_total_usd 69.9 億ドル。市場の借入は 約 75.8 億ドル＝約 5.9 億ドルが見えていない）。
+    gone = [b for b, v in seen.items() if v is None]
+    for b in gone:
+        seen.pop(b)
+        known.pop(b, None)
+    state["dropped_zero"] = state.get("dropped_zero", 0) + len(gone)
     live = {b: v for b, v in seen.items() if v}
     near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
-    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
+    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "dropped_zero": state["dropped_zero"], "debt_total_usd": round(sum(v[0] for v in live.values())),
                 "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
     fresh = PIN["read"]             # この回に読めた人だけ（読めなかった人の古い健全度は使わない）
     return sorted(((b, v[0], int(v[1] * 1e18)) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
