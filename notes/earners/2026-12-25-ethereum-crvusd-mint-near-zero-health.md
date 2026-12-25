@@ -72,7 +72,7 @@ tools/scout_batch_llamalend.py ethereum --mint --min-debt 10000 を読み直し�
 - 借金 5 万以上で health 6% 未満はほかに 3 口：2 番 WBTC の 0xa8e9fdc7c5959f2adcb5e49f6ea9bb3002bd8ad2 **3.0443%・借金 2,078,689**、5 番 tBTC の同じ人 **3.2135%・1,951,478**、7 番（担保 0xcbb7c000…、Controller 0xf8c786b1064889ffd3c8a08b48d5e0c159f4cbe3）の 0x7684e0c3962c6e988ff5b8d30778de288a867981 5.1336%・260,127。
 - 単位を作るときに見張る相手は、この 6 口（借金の合計 約 525 万 crvUSD）で足りる。入口は各 Controller の liquidate(user, min_x)、開いたかどうかは health(user, true) < 0。
 
-### 足した 3 口の帯（10:49 JST、Controller の user_prices・user_state と AMM の price_oracle を公開ノードで読んだ）
+### 足した 3 口の帯（10:47 JST、Controller の user_prices・user_state と AMM の price_oracle を公開ノードで読んだ）
 | 市場 | 借り手 | AMM の中の担保 ＋ crvUSD（N） | 借金 | 帯（上→下） | price_oracle | 今の値での「担保＋crvUSD − 借金」 |
 |---|---|---|---|---|---|---|
 | 2 番 WBTC | 0xa8e9fdc7… | 20.998 WBTC ＋ 1,306,565（N=20） | 2,078,692 | 54,003 → 44,170 | 49,255 | 約 +262,000 |
