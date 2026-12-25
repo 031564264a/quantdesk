@@ -130,17 +130,27 @@ def test_log_width_narrows_and_recovers(u, monkeypatch):
         return []
 
     monkeypatch.setattr(u, "rpc", fake)
+    monkeypatch.setitem(u.CHAINS["base"], "log_chunk", 10_000)
     st, res = {"markets": {A(1): A(2)}}, {"fail_kind": {}, "errors": 0}
     head = 200 * 86400 * 5 + 10 ** 6
     for _ in range(3):
         u.scan_borrowers("base", st, head, res)
-    assert res["fail_kind"] == {"rpc_range": 3} and 1000 <= st["bor_chunk"] <= 4000 and st["back"] < head
+    assert res["fail_kind"] == {"rpc_range": 3} and set(st["borrowers"]) == {"0x" + u.SEED["base"][i:i + 40] for i in range(0, len(u.SEED["base"]), 40)} and 1000 <= st["bor_chunk"] <= 4000 and st["back"] < head
     limit[0] = 10 ** 9
     for _ in range(3):
         u.scan_borrowers("base", st, head, res)
-    assert st["bor_chunk"] == u.LOG_CHUNK
+    assert st["bor_chunk"] == 10_000
     back = sorted(x for x in seen if x[1] < head)
     assert back[-1][1] == head - 1 and all(x[1] + 1 == y[0] for x, y in zip(back, back[1:])) and back[0][0] == st["back"]
+
+
+def test_seed_and_timeouts(u):
+    for ch, h in u.SEED.items():
+        a = [h[i:i + 40] for i in range(0, len(h), 40)]
+        assert len(h) % 40 == 0 and len(a) == len(set(a)) > 10 and int(h, 16) and h == h.lower()
+        st, res = {}, {"fail_kind": {}, "errors": 0}
+        u.narrow(ch, st, "bor_chunk", ConnectionError("Read timed out. (read timeout=10)"), res, "x")      # 時間切れでも狭める
+        assert st["bor_chunk"] == u.CHAINS[ch]["log_chunk"] // 2 and res["fail_kind"] == {"rpc_denied": 1}
 
 
 def test_dead_relay(u, monkeypatch):
@@ -248,7 +258,7 @@ def env(u, chain, monkeypatch):
         _rpc(url, "evm_setNextBlockTimestamp", [opens])
         _rpc(url, "evm_mine", [])
 
-    st = {"base": {"borrowers": {U1: 1, U2: 1, SAFE: 1}}}
+    st = {"base": {"seeded": 1, "borrowers": {U1: 1, U2: 1, SAFE: 1}}}
     yield {"u": u, "url": url, "t": t, "tx": tx, "bal": bal, "me": me, "ex": ex, "c": c, "opens": opens, "open": open_now, "st": st, "queued": q["transactionHash"]}
     _rpc(url, "evm_revert", [snap])
 
@@ -374,7 +384,7 @@ def test_native_collateral_is_never_used(env):
     u = env["u"]
     env["t"](M_AERO, "set(address,uint256,uint256)", U1, 1, 0)
     env["t"](M_WETH, "set(address,uint256,uint256)", U1, E18 // 2, 0)
-    r = u.step({"base": {"borrowers": {U1: 1}}})
+    r = u.step({"base": {"seeded": 1, "borrowers": {U1: 1}}})
     assert r["chains"]["base"]["pending"][0]["rehearsal"]["result"] in ("no_one_at_risk", "no_profit") and "intents" not in r
-    r = u.step({"base": {"borrowers": {}}})
+    r = u.step({"base": {"seeded": 1, "borrowers": {}}})
     assert r["chains"]["base"]["pending"][0]["rehearsal"]["result"] == "no_one_at_risk" and r["errors"] == 0

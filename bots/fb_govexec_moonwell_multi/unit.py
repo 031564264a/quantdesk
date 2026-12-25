@@ -15,6 +15,7 @@
 一度きり：いいえ（Base は 60 日に 9 回）。
 正直な限界：
   - 開く前の依頼（opens_at つき）も出すが、送る係の許可の表（live/ai_live.py の PRE_OPEN）にこの単位は無いので断られる。足すかはオーナーの判断。足されなければ、残り物しか取れない。
+  - Base の古いログは中継で読めないことが多い。借り手は、前の引き下げで割れた人（SEED）と直近 30 日の Borrow から始めるので、それより前に借りたまま動いていない人を知らない。
   - 引き出すと native で届く担保（mWETH）は、共有の契約が受け取れないので選ばない。集中流動性の池（Uniswap v3・Slipstream）だけで換金する。
   - 借り手は Borrow のログから少しずつさかのぼって集める。集め終わるまでは知らない借り手がいる。
 割り込みではない：未確定の取引は見ない。だれでも呼べる実行の関数を、開いた後に自分で呼ぶだけ。
@@ -47,11 +48,11 @@ CHAINS = {
              "v3": "0x33128a8fc17869897dce68ed026d694621f6fdfd",
              "cl": ("0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a", "0xade65c38cd4849adba595a4323a8c7ddfe89716a",
                     "0xf8f2eb4940cfe7d13603dddd87f123820fc061ef", "0x9cb220581b91b0c83223012fe69688b92ad07a76"),
-             "block_sec": 0.2, "native_out": ("0x628ff693426583d9a7fb391e54366292f509d457",)},
+             "block_sec": 0.2, "log_chunk": 2_000, "back_sec": 30 * 86400, "native_out": ("0x628ff693426583d9a7fb391e54366292f509d457",)},
     "optimism": {"comptroller": "0xca889f40aae37fff165bccf69aef1e82b5c511b9", "governor": "0x17c9ba3fda7ec71ccfd75f978ef31e21927aff3d",
                  "morpho": "0xce95afbb8ea029495c66020883f87aae8864af92", "usdc": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
                  "v3": "0x1f98431c8ad98523631ae4a59f267346ea31f984", "cl": ("0xcc0bddb707055e04e497ab22a59c2af4391cd12f",),
-                 "block_sec": 2, "native_out": ()},
+                 "block_sec": 2, "log_chunk": 10_000, "back_sec": 200 * 86400, "native_out": ()},
 }
 V3_FEES = (100, 500, 3000, 10000)
 CL_TICKS = (1, 10, 50, 100, 200, 2000)
@@ -62,10 +63,11 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e4"  # 仮の owner（eth_c
 E18 = 10 ** 18
 CHAIN_BUDGET_SEC = 45         # 1 回・1 チェーンに使ってよい時間
 SIM_MIN_SEC = 20
-LOG_CHUNK, LOG_MIN = 10_000, 1_000
+LOG_MIN = 500                 # ログの幅の下限。上限はチェーンごと（12-25 サーバーの初回：Base は 1 万ブロックだと 20 秒で返らず、1 回 81 秒かかった）
+LOG_TIMEOUT = 10
+GOV_BUDGET_SEC = 12
 GOV_BACK_SEC = 26 * 3600      # 初回に予約を探す範囲（予約から開くまで 24 時間）
-GOV_CHUNKS = 6
-BACK_SEC = 200 * 86400        # 借り手をさかのぼる範囲
+GOV_CHUNKS = 12
 BACK_CHUNKS, BACK_BUDGET_SEC = 8, 6
 MAX_BORROWERS = 20_000
 ADDR_PER_CALL = 10            # 公開ノードは 1 回に 10 番地まで
@@ -85,6 +87,11 @@ MIN_REPAY_USD, MIN_NET_USD = 1.0, 0.05
 INTENT_AGAIN_SEC = 10
 MIN_SQRT, MAX_SQRT = 4295128740, 1461446703485210103287273052203988822378723970341
 
+# 借り手の名簿の始まり（20 バイトの番地をつなげたもの）。上の証拠の引き下げの直後に清算された人（12-25 に公開ノードのログと受領書から）
+SEED = {
+    "base": "0037ff848adf939676b901f7497c2f45dce0f86e011e78b3d4e32aff787b013c3b34d06308a4482101d3749755dc9421aeff16ddc4356e946fcb1aae02e6f14e25ce1843200bff7e7a049495dac2f0b305ef4864b660ad2642861632eb149c3d48a7fdc80c902066aa24120a2abb3bfce958fef72248094a0efb3150b0626041fd06f636cd27911b87d1b95a121edbe2556aabaf874ad323c91567f653aba98d1a1051c39652c0ff81a819da4283871c3f076a3a1a73d5b9fe5b1937db4ebd03ba3937211786fb571b0450699c22333372ed4e4c80b536d8b148a3e121376f9ea9b75358f3ce6138edec1515998cf93021b4c834ff6e846dca66ba63795c521cc7d4bc6b23ba71b6449fe8f110bd3e43d37d670c283ffd0924386592b26e3fc51811a1a53bae80b38b4946e0269729de7195ca46224eaca316e2b6d5f89fc238290a63b03d0ef805a2fce52e228cbaf13e464fbb2ac5e20ed9773a751d972deb832c8f7f490bd7522ca4e2eeebbd79ae44d820f7137f08db2119cde42f2e1fbdedc54ef171461c85cebbda810a1b9da232ac14c4c2b0503f4e4298844b6ca4aee561d7f336d144b70522db6137f58ddb8a412748486ba7883af7185b08e10ff4a70b2d7f1b0df95d8e26d39a3ba98fc4e3cabdc13f073b311af8206248c3ab903d2f0c66740729c41c84d5379ff8dab21c3b52933e63c76cc72fa370e97f0836b5a64435288ed2dc42960e8c0ad3c5fd25b98336481118890594ae78462e002ae1a324f78136d6a59c5ad78b32770c08470a2e0bf47ec4ac0700f763dab40d07d79883624c47a75f607ffd6eaa6cc5e05e97b5163a8a54245075b9c961114b0794754160d0a3722783e4642751878e8cc0eeee4ce401b93937a074b46c4cb01a525c49bf83ce3a1aaf425ac1a463537db68c8bd752b92db4d63c87cda5fc6a8d4c8933ed51707aea553383d5fa876ac758e7e26ce910264de6a172985d190f34a2ce4b0241286f15b4b2ea148ba9ec7c66ccb8b147560ff0f6e568255afae84c1b4c527a682456535b9c0ef1cb6ed90d66816f0b94a79dcc6b879c078ea4cc27bbdb486fcaa4fa27e6cbe97a6ff6d6d4535a1a974668697d4ad7a337558250b17213e9962b40b219f2d7daf6ce83eb8fbde7abdd733034d9bf322ad7eb1789d7c0de1eedd5892bf673b9c9aae3804f69f1dc3bf1130aac4f092077697a42043913ea24f1486c3ec991b743d082c4699c7bb8096e2e7ff82b29630e1af3695722614acaeb7c113a70ea8df3bb9c33128c40460c028a13fc4f7f2da2134ed45cd96c38163df4413e6f2a236b558566910f086dd667bb0aa7be0f7b1cb1540d434c8849c4e03ca813956528478235ad56e427eab7028996f8a5a06f1680852878d76c45ff2cbc32ecaf89b552ca032601dc60c0c2e67278b6f4bf18d06997c5c575a9dd1a505f295063810de3b06e6b0d73998689c332d14a27e3457de1518d1d83535bb3e99e345a76ffcd3932f224b2af894cdcdd8364c96ba2a879dd460cb195e7df82ec437e4bb6ea744375a4efa4fea6ac4bfc8e449477b92b95a5ff36e118a635c90d2f1cf969f1f1f662b23daa198f2888eea760f28fedc2893bfe29b1daf17effe46dce81b9b081770969039b50196a75e0f3a1ed2c450e615ab1145c99bea1323d80f43dd9bb74ee31433f10a2b3156db96064cc4349781eb4fd20180f4a994963b4d2036f7277a501b24b01f559b59eb6982dfe1db4df220a3f96802e382fc97e293e7fe7c5cede26b88737dc26a6abe7dac92b9ed37a8919e463c207bad644f7feca96d642aafc17290e592ceca50c29bcc5741cb3c9983dd941c3e0b8f9cc570a1f2427be61575c6f483d32909ea63c2d69ba45abb96455c75cd88e4e20078595a92adbd2c35aa9dffc14d1c8f8c2dde5dabaa585acdbc7fec3db639e97f3ebcaef34444835c13cb7e5507f3ae9888272472b83cc90cc4f53e0d10d3bb3db1e29dd1da84945b955cd763667cd74543bd05c19386347441d3d3f6392ce8453cc4200c37b25fef3c8c90f544d1370e248d04b7023f7433554c9852ae2da8046933ed6d839d3282ca30a0742568ae92fba3eea76df363e0739d5a13f8509cb3d20adb435a8d6f2b48ffc70408bd8fea7af3db311158d1064824db2dab268d93a5dd90f2799176b6a879cd30abcc7d8e1409ed515a5db2631815d6498f80509cdb0f6ad4433b0815a8bdb6d5ec2ecc59eba2293a3e7d5eb2672fc268e93db96a528e4679e51fa7b00499a1697d8aa80f0c7de8cfc278c2e6e4ea2526dbf249c48565c5b6eecdf3ce5ab74996603c7e23e3a71fc99120458e57ae54724b107bb90dd24260cef0c52b4106f57b2a2e78ce2160a0cfefb69e13755c831b2a144d69f1deb4b407df8cf53861507c8302bb40b3e977f0b77ec121ab51bcd56d1f88ba045db9bbf4b4de9509fed66e83c42ec09b7a643f61e4adb33d4d7c472caedeb3b99964f0fa55b63fe9f6db2f20f02e52265ef3530e1ab97df0f664c6eaedce239353c03a1a2f7e43d6fa9966b2874debcff3cd51573b4633df5faa51f965e84ebdca0a18514fe960eefb40b2abefab8c9cd1298b3abb5cf3fae4b48a99b9356eb71ffa4a22bf68deac078236c382e30e7e715b30200",
+    "optimism": "1623241a04947a3bd13cbf48f35d233ac35c1593288457ac35bbdf035845acb7f2a310bbf7a74c522f19458b33a04aa643572838d29ac18efc40f820545c1527618bd42071b60e2c4ffab702e150242b59cdc116f8048860f85b707a33899233eacc91b95ba9811dff37ca8639272d509dcadfe5bec4bff777c63861e5efe1e230c9626c6c197ab6adef57077bfee91193d9df2ac0bfe90191d40f23c773c0607c9dd0488b0bfb50913ed2594734e1bbb5861d0a83bad39f067ef72e354f2ea9d318eaad381a7f158a605c52948d9b1ec463dd15bec0e451b7758d1295474f0e5e85eb325cffb7a92577d31bdf81550797ac41f951b6eb32f302d919fb7e44274e06ca579e59edf20d62acbc689d5e72b8f72fedd7a3d282adc8b15a7bd8d3b4b73708bc839be2fd2e5b05b1d289daaf61b61535d8b0f9a9f5046799880bfdaa",
+}
 SESSION = requests.Session()
 _SEL = {}
 
@@ -317,22 +324,23 @@ def logs(chain, addr, topics, frm, to):
     out = []
     addr = [addr] if isinstance(addr, str) else sorted(addr)
     for i in range(0, len(addr), ADDR_PER_CALL):
-        out += rpc(chain, "eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": addr[i:i + ADDR_PER_CALL], "topics": [topics]}], 20) or []
+        out += rpc(chain, "eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": addr[i:i + ADDR_PER_CALL], "topics": [topics]}], LOG_TIMEOUT) or []
     return sorted(out, key=lambda x: (int(x["blockNumber"], 16), int(x.get("logIndex", "0x0"), 16)))
 
 
-def narrow(st, key, e, res, what):
-    """ログの読みの失敗。幅のせいなら次は半分にする。"""
+def narrow(chain, st, key, e, res, what):
+    """ログの読みの失敗。幅のせい（断り・時間切れ）なら次は半分にする。"""
     k = rpc_kind(e)
     fail(res, k, what + ":" + str(e)[:110])
-    if k == "rpc_range":
-        st[key] = max(LOG_MIN, st.get(key, LOG_CHUNK) // 2)
+    if k == "rpc_range" or "timed out" in str(e).lower():
+        st[key] = max(LOG_MIN, st.get(key, CHAINS[chain]["log_chunk"]) // 2)
 
 
-def widen(st, key):
+def widen(chain, st, key):
     """狭めた幅は、読めるたびに少しずつ戻す（一度断られただけで、さかのぼりが 10 倍遅いままにならないように）。"""
-    if st.get(key, LOG_CHUNK) < LOG_CHUNK:
-        st[key] = min(LOG_CHUNK, st[key] * 5 // 4)
+    top = CHAINS[chain]["log_chunk"]
+    if st.get(key, top) < top:
+        st[key] = min(top, st[key] * 5 // 4)
 
 
 def add_queued(chain, st, lg, res):
@@ -349,8 +357,11 @@ def add_queued(chain, st, lg, res):
 def scan_gov(chain, st, head, res):
     c = CHAINS[chain]
     st.setdefault("gov", max(0, head - int(GOV_BACK_SEC / c["block_sec"])))
+    t0 = time.time()
     for _ in range(GOV_CHUNKS):
-        frm, to = st["gov"], min(head, st["gov"] + st.get("gov_chunk", LOG_CHUNK) - 1)
+        if time.time() - t0 > GOV_BUDGET_SEC:
+            break
+        frm, to = st["gov"], min(head, st["gov"] + st.get("gov_chunk", c["log_chunk"]) - 1)
         if frm > to:
             break
         try:
@@ -363,10 +374,10 @@ def scan_gov(chain, st, head, res):
                     st["executed"] = (st.get("executed") or [])[-9:] + ([{"tx": lg["transactionHash"], "block": int(lg["blockNumber"], 16)}]
                                                                         if lg["transactionHash"] not in [x["tx"] for x in st.get("executed") or []] else [])
         except Exception as e:  # noqa: BLE001
-            narrow(st, "gov_chunk", e, res, "gov")
+            narrow(chain, st, "gov_chunk", e, res, "gov")
             break
         st["gov"] = to + 1
-        widen(st, "gov_chunk")
+        widen(chain, st, "gov_chunk")
 
 
 def borrowers_in(lgs):
@@ -375,12 +386,16 @@ def borrowers_in(lgs):
 
 def scan_borrowers(chain, st, head, res):
     known, ms = st.setdefault("borrowers", {}), list(st["markets"])
+    if not st.get("seeded"):                                # 前の引き下げで割れた人は、また割れることが多い。ログを読み終える前から見る
+        st["seeded"] = 1
+        for i in range(0, len(SEED[chain]), 40):
+            known.setdefault("0x" + SEED[chain][i:i + 40], 0)
     st.setdefault("fwd", head)
     st.setdefault("back", st["fwd"])
-    floor = max(0, st["fwd"] - int(BACK_SEC / CHAINS[chain]["block_sec"]))
+    floor = max(0, st["fwd"] - int(CHAINS[chain]["back_sec"] / CHAINS[chain]["block_sec"]))
     t0 = time.time()
     for i in range(BACK_CHUNKS + 1):
-        w = st.get("bor_chunk", LOG_CHUNK)
+        w = st.get("bor_chunk", CHAINS[chain]["log_chunk"])
         if i == 0:
             frm, to = st["fwd"], min(head, st["fwd"] + w - 1)
         else:
@@ -392,9 +407,9 @@ def scan_borrowers(chain, st, head, res):
         try:
             got = borrowers_in(logs(chain, ms, [T_BORROW], frm, to))
         except Exception as e:  # noqa: BLE001
-            narrow(st, "bor_chunk", e, res, "borrow")
+            narrow(chain, st, "bor_chunk", e, res, "borrow")
             break
-        widen(st, "bor_chunk")
+        widen(chain, st, "bor_chunk")
         for u, b in got.items():
             known[u] = max(b, known.get(u, 0))
         if i == 0:
