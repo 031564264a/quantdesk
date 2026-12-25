@@ -1,0 +1,56 @@
+{
+ "id": "claude-20261226-reserves-added-sei",
+ "by": "claude",
+ "why": "本番で利益が出ている fb_liq_moonwell_split_base の型（誰でも呼べる分配口が、貸し借りの市場に現金を足す）を他のチェーンで探す：ReservesAdded を出した契約の一覧（最長 14 日）",
+ "chain": "sei",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0xee11494",
+     "toBlock": "0xee58163",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0xee58164",
+     "toBlock": "0xee9ee33",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0xee9ee34",
+     "toBlock": "0xeee5b03",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0xeee5b04",
+     "toBlock": "0xef2c7d3",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ]
+  }
+ ]
+}

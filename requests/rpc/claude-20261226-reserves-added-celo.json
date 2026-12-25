@@ -1,0 +1,56 @@
+{
+ "id": "claude-20261226-reserves-added-celo",
+ "by": "claude",
+ "why": "本番で利益が出ている fb_liq_moonwell_split_base の型（誰でも呼べる分配口が、貸し借りの市場に現金を足す）を他のチェーンで探す：ReservesAdded を出した契約の一覧（最長 14 日）",
+ "chain": "celo",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x5135b99",
+     "toBlock": "0x517c868",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x517c869",
+     "toBlock": "0x51c3538",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x51c3539",
+     "toBlock": "0x520a208",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x520a209",
+     "toBlock": "0x5250ed8",
+     "topics": [
+      "0xa91e67c5ea634cd43a12c5a482724b03de01e85ca68702a53d0c2f45cb7c1dc5"
+     ]
+    }
+   ]
+  }
+ ]
+}
