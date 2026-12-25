@@ -1,6 +1,7 @@
 """利息だけで割れる Aave v2 の借り手を、割れる最初のブロックに合わせて 1 本だけ送る（ai_live.py の一部）。
 
 オーナー許可（12-23）：下の UNITS に書いた 6 単位だけ。ほかの単位・チェーンには広げない。
+オーナー許可（12-25 15:09）：LP を担保にする貸し借りの fb_liq_impermax_base だけを足す（下の「LP を担保にする貸し借り」。上の 6 単位の動きと値は変えない）。
 同じ考えの、もう動いている実装：live/bots/liq_flash_l2/interest.py。まねた相手：割れた最初のブロックで取っている勝者
 （Avalanche 0x8368a3f6…・0x42f2caf3…・0xb84e8763…、Polygon 0xc13aa614…・0x71034972…。notes/audit-1223/a.md）。
 割り込みではない：ほかの人の取引は見ない。時刻で開く清算に、開く時刻に合わせて出すだけ。
@@ -16,11 +17,16 @@
   - 1 回の上限 interest_max_usd・ガス価格の上限 interest_max_gwei（Avalanche は early_max_gwei）・1 日の上限 n_daily_loss_usd・残高・停止スイッチ
 早すぎた・先を越されたら取り消しになり、失うのはガス代だけ（Avalanche は、使った量がガスの上限の半分より少なくても半分まで払う）。
 """
+import ast
 import copy
+import hashlib
 import json
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+
+from eth_abi import decode, encode
 
 UNITS = {"fb_liq_aave2_avax": "avalanche", "fb_liq_aave2v3_avax": "avalanche", "fb_liq_aave2_curve_avax": "avalanche",
          "fb_liq_aave2_poly_3f4a": "polygon", "fb_liq_aave2_curve_poly": "polygon", "fb_liq_aave2_loop_poly": "polygon"}
@@ -100,6 +106,10 @@ def release(chain, user):
 
 def claim_data(unit, data):
     """いつもの依頼（割れた後）の側。6 単位でなければ何も見ない。返り値：(送ってよいか, 終わったら呼ぶ関数)"""
+    if unit in LP_UNITS:                     # 共有の契約の依頼は借り手の場所が決まっていない。見張っている人・送った人の番地が中にあるかで見る
+        with _LOCK:
+            user = next((x[1] for x in [*_WATCH, *_CLAIM] if x[0] == LP_UNITS[unit] and x[1][2:] in data.lower()), None)
+        return (claim(LP_UNITS[unit], user), lambda: release(LP_UNITS[unit], user)) if user else (True, lambda: None)
     if unit not in UNITS:
         return True, lambda: None
     try:
@@ -222,23 +232,23 @@ def received(api, chain, row, at, gas):
 
 
 # ---------- 値段 ----------
-def price(usd, floor_usd, gas, used, base, bal, npx, limits, chain, room_usd):
+def price(usd, floor_usd, gas, used, base, bal, npx, limits, chain, room_usd, c=None, share=SHARE, short=None):
     """(maxFeePerGas, チップ, 最悪のガス代 USD)。出せなければ NotYet。
     試算で使ったガス × 値段を利益の SHARE まで、最悪のガス代（ガスの上限 × 値段）を契約の最低利益・1 回の上限・1 日の残りの全部に収める。"""
-    c = CHAINS[chain]
+    c, short = c or CHAINS[chain], SHORT[chain] if short is None else short
     cap_usd, cap_gwei = float(limits.get("interest_max_usd") or 0), {**(limits.get("interest_max_gwei") or {}), **(limits.get("early_max_gwei") or {})}.get(chain)
     general = (limits.get("max_gas_gwei") or {}).get(chain)
     if not cap_usd or not cap_gwei or general == 0:
         raise NotYet("limits.yaml に上限が無い（interest_max_usd・interest_max_gwei）")
     if npx <= 0:
         raise NotYet("ガス代の通貨の値段が取れない")
-    want_usd = min(usd * SHARE * gas / used, floor_usd * KEEP, usd - MIN_NET_USD, cap_usd, room_usd)
+    want_usd = min(usd * share * gas / used, floor_usd * KEEP, usd - MIN_NET_USD, cap_usd, room_usd)
     want = min(int(want_usd / npx * 1e18 / gas), int(cap_gwei * 1e9)) if want_usd > 0 else 0
     least = base * 9 // 8 + c["min_tip"]                # 次のブロックに必ず入れる下限
     if want < least:
         raise NotYet(f"ガス代を引くと黒字にならないか、上限を超える（受け取り {usd:.4f} ドル）")
     top = min(want, bal // gas)
-    if top < max(least, int(want * SHORT[chain])):
+    if top < max(least, int(want * short)):
         raise NotYet(f"残高不足（要る {gas * want / 1e18:.4f}、ある {bal / 1e18:.4f}）")
     return top, top - base, gas * top / 1e18 * npx
 
@@ -512,3 +522,331 @@ def arm(api, unit, to, it, selector, signer_fn, now, reviewed):
         _DONE[k] = now
     w.start()
     return "割れる時刻を待っている"
+
+
+# ---------- LP を担保にする貸し借り（Impermax・Tarot）。12-25 15:09 オーナー許可、fb_liq_impermax_base だけ ----------
+# まねた相手：割れた最初のブロックで取った 2 者（Base 0x68acd626… の 0xb335f521…、0x7ea9cc58… の 0x38c271c8…。notes/earners/2026-12-25-base-impermax-0x7ea9cc58-sibling-borrow.md）
+# 違い：割れる時刻は、契約そのもの（利息を帳簿に載せる → accountLiquidity）を時刻だけ進めて聞く。担保の値段は時間平均なので、
+#   続けて同じ値の間だけ信じる。見込みの前後で 1 秒ごとに「次の 1 秒の時刻での同じ取引の試算」を回し、通った秒にだけ 1 本送る。
+LP_UNITS = {"fb_liq_impermax_base": "base"}
+LP_CID = {"base": 8453}
+LP_MULTI = "0xca11bde05977b3631167028862be2a173976ca11"
+# lead：割れる秒の何秒前に送り始めるか。Base は 1 秒に 5 ブロックで、T と書かれる最初のブロックは本当の時刻で約 T − 0.13 秒に出来上がる（12-25 の測定）。
+#   1 つ前のブロックは約 T − 0.33 秒。間に届けたいので、届くまでの約 0.05〜0.13 秒（推定。本番の Base の送信は、中継から公式の口の答えまで 0.04 秒、送る係から見て 0.10〜0.15 秒）を引いて 0.34 秒前。late：それより遅れてよい秒数
+# min_tip：過去の勝者 2 件のうち低い方（0.4036 gwei）を下回るなら送らない
+LP = {"lead": 0.34, "late": 0.06, "min_tip": 41 * 10 ** 7}
+LP_SHARE = 0.5                   # 利益のうちガス代に回す割合。過去の勝者は 14%（0.40 gwei）と 32%（2.54 gwei）。上は limits.yaml の interest_max_gwei（base 3）
+LP_FLOOR = 0.9                   # 契約の最低利益 ＝ 試算の受け取りのこの割合
+LP_STEADY_SEC = 60               # 担保の値段がこの秒数、続けて同じ値のときだけ送る
+LP_FINAL, LP_LOOK, LP_TRY = 2.6, 0.45, 8      # 送る何秒前に全部の確認を始めるか・何秒前に最後の試算を出すか・見込みの後の何秒まで試すか
+LP_MIN_DEBT_USD, LP_COOL, LP_STALE = 50, 120, 400      # 見る借金の下限・見張りが終わってから次を立てるまで・単位の全員の読み直し（300 秒）と成績表（60 秒）の古さ
+LP_L1_USD = 0.02                 # Base がガスと別に取る L1 の分（実測は 1 件 0.00001 ドル未満。余りを見る）
+_LP_END, _LP_SRC = {}, {}
+_STEP = "(address,address,address,uint256,bytes)"
+_Z = "0x" + "0" * 40
+
+
+def _sel(sig):
+    from Crypto.Hash import keccak
+    return keccak.new(digest_bits=256, data=sig.encode()).digest()[:4]
+
+
+def _fn(sig, *args):
+    t = sig[sig.index("(") + 1:-1]
+    return _sel(sig) + encode(t.split(",") if t else [], list(args))
+
+
+def lp_table(api, unit, reviewed):
+    """審査済みの版の unit.py から、池の表と固定の番地だけを読む（プログラムとしては動かさない）。版が違えば例外（送らない）。"""
+    src = (api.ROOT / "bots" / unit / "unit.py").read_bytes().replace(b"\r\n", b"\n")
+    sha, m = hashlib.sha256(src).hexdigest(), re.search(r"sha256:([0-9a-f]{64})", str((reviewed or {}).get(unit, "")))
+    if not m or m.group(1) != sha:
+        raise NotYet("unit.py が審査済みの版でない")
+    if sha not in _LP_SRC:
+        _LP_SRC.clear()
+        _LP_SRC[sha] = {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse(src).body
+                        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") in ("MARKETS", "LENDER", "ROUTER", "FACTORY")}
+    return _LP_SRC[sha]
+
+
+def lp_read(api, chain, t, m, user, at=None):
+    """at の時刻（None＝最新のブロックのまま）の池と借り手。利息を帳簿に載せてから契約に聞く。読めなければ例外。"""
+    s = m[10]
+    q = [(LP_MULTI, _fn("getCurrentBlockTimestamp()")), (m[1], _fn("accrueInterest()")), (m[2], _fn("accrueInterest()")), (m[0], _fn("getPrices()")),
+         (m[0], _fn("accountLiquidity(address)", user)), (m[0], _fn("balanceOf(address)", user)), (m[0], _fn("exchangeRate()")),
+         (m[1 + s], _fn("borrowBalance(address)", user)), (m[3], _fn("exchangeRate()")), (m[4], _fn("getReserves()")), (m[4], _fn("totalSupply()")),
+         (t["FACTORY"], _fn("getFee(address,bool)", m[4], m[9]))]
+    raw = ask(api, chain, {"to": LP_MULTI, "data": "0x" + (_sel("aggregate3((address,bool,bytes)[])") + encode(["(address,bool,bytes)[]"], [[(a, True, d) for a, d in q]])).hex()}, at)
+    r = [bytes(b) if ok else b"" for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]]
+    if len(r) != len(q) or any(len(b) < (64 if i in (3, 4, 9) else 0 if i in (1, 2) else 32) for i, b in enumerate(r)):
+        raise RuntimeError("池か借り手が読めない")
+    n = lambda i, k=0: int.from_bytes(r[i][32 * k:32 * k + 32], "big")  # noqa: E731
+    if not n(3) or not n(3, 1):
+        raise RuntimeError("担保の値段が読めない")
+    return {"ts": n(0), "p": (n(3), n(3, 1)), "short": n(4, 1) > 0, "col": n(5), "xr": n(6), "debt": n(7), "vxr": n(8), "r": (n(9), n(9, 1)), "lp": n(10), "fee": n(11)}
+
+
+def lp_opening(api, chain, t, m, user, lo, due, known=None):
+    """割れる最初の秒。lo は最新のブロックの時刻（まだ割れていない）。8 点ずつ同時に聞いて狭める。"""
+    f = lambda x: lp_read(api, chain, t, m, user, x)["short"]  # noqa: E731
+    if known and known - 1 > lo:
+        a, b = POOL.map(f, (known - 1, known))
+        if b and not a:
+            return known
+    hi = int(max(due, time.time(), lo)) + SPAN_SEC
+    if not f(hi):
+        raise NotYet("まだ割れない（値段が動いたか、返した）")
+    while hi - lo > 1:
+        xs = sorted({lo + (hi - lo) * i // 9 for i in range(1, 9)} - {lo, hi})
+        got = dict(zip(xs, POOL.map(f, xs)))
+        hi = min([x for x in xs if got[x]] + [hi])
+        lo = max([x for x in xs if x < hi] + [lo])
+    return hi
+
+
+def lp_repay(m, r):
+    """同じ組で売り切ったときに儲けが最大の返済額（bots/fb_liq_impermax_base の model・choices の、借金が現金の側と同じ式）。無ければ 0。"""
+    s, best = m[10], (0, 0)
+    cap = min(r["debt"], r["col"] * r["xr"] // m[12] * 10 ** 18 // r["p"][s])
+    rc, rx, fee = r["r"][s], r["r"][1 - s], 10000 - r["fee"]
+    for n in range(1, 201):
+        rep = cap * n // 200
+        lp = rep * r["p"][s] // 10 ** 18 * m[13] // 10 ** 18 * r["vxr"] // 10 ** 18
+        if not rep or lp >= r["lp"]:
+            break
+        c, x = rc * lp // r["lp"], rx * lp // r["lp"] * fee // 10000
+        best = max(best, (c + x * (rc - c) // (rx - rx * lp // r["lp"] + x) - rep, rep))
+    return best[1]
+
+
+def lp_data(t, m, user, repay, floor, me):
+    """共有の実行契約の run(...) の calldata。審査済みの単位の run_data（借金が現金の側・同じ組で売る形）と 1 バイトも違わない（テストで確かめる）。"""
+    s = m[10]
+    c, x = m[5 + s], m[6 - s]
+    xfer = lambda to, v=0: _fn("transfer(address,uint256)", to, v)  # noqa: E731
+    swap = _sel("swapExactTokensForTokens(uint256,uint256,(address,address,bool,address)[],address,uint256)") + encode(
+        ["uint256", "uint256", "(address,address,bool,address)[]", "address", "uint256"], [0, 0, [(x, c, m[9], t["FACTORY"])], me, 2 ** 256 - 1])
+    st = [(m[2 - s], _Z, _Z, 0, _fn("accrueInterest()")), (c, _Z, _Z, 0, xfer(m[1 + s], repay)), (m[1 + s], _Z, _Z, 0, _fn("liquidate(address,address)", user, me)),
+          (m[0], _Z, m[0], 36, xfer(m[0])), (m[0], _Z, _Z, 0, _fn("redeem(address)", me)), (m[3], _Z, m[3], 36, xfer(m[3])), (m[3], _Z, _Z, 0, _fn("redeem(address)", me)),
+          (m[4], _Z, m[4], 36, xfer(m[4])), (m[4], _Z, _Z, 0, _fn("burn(address)", me)),
+          (x, _Z, x, 36, _fn("approve(address,uint256)", t["ROUTER"], 0)), (t["ROUTER"], _Z, x, 4, swap)]
+    inner = encode(["address", _STEP + "[]"], [c, st])
+    outer = [(t["LENDER"], t["LENDER"], _Z, 0, _fn("flashLoan(address,uint256,bytes)", c, repay, inner))]
+    return "0x" + (_sel(f"run({_STEP}[],address,uint256,address[])") + encode([_STEP + "[]", "address", "uint256", "address[]"], [outer, c, floor, [x]])).hex()
+
+
+def lp_pick(api, chain, t, m, user, to, at):
+    """割れる時刻に進めた試算でいちばん残る返済額を選ぶ。→ (依頼, ガスの上限)"""
+    cash, rep, best = m[5 + m[10]], lp_repay(m, lp_read(api, chain, t, m, user, at)), None
+    if cash not in (api.CASH.get(chain) or {}):
+        raise NotYet("利益の通貨が換金できるお金でない")
+    for r in (rep, rep * 9 // 10) if rep else ():
+        row = {"to": to, "user": user, "debt": cash, "repay": r, "data": lp_data(t, m, user, r, 1, to)}
+        try:
+            usd = received(api, chain, row, at, GAS_HI)[0]
+        except RuntimeError as e:
+            why = str(e)[:160]
+            continue
+        if best is None or usd > best[0]:
+            best = (usd, row)
+    if best is None or best[0] <= 0:
+        raise NotYet("儲けの出る返済額が無い" + ("" if not rep or best else "：" + why))
+    ok, why, one = api._net_usd(chain, {cash: 10 ** 18}, api.CASH[chain])
+    if not ok:
+        raise NotYet(why)
+    row = best[1]
+    row["min_profit"] = int(best[0] / one * 10 ** 18 * LP_FLOOR)
+    row["data"] = lp_data(t, m, user, row["repay"], row["min_profit"], to)
+    return row, fit_gas(api, chain, row, at)
+
+
+def lp_check(api, chain, row, at, gas, limits):
+    """送る前の確認（check と同じ中身。割れているかは lp_look が見る）。1 つでもだめなら例外。"""
+    j = {"usd": POOL.submit(received, api, chain, row, at, gas), "runs": POOL.submit(runs, api, chain, row, at, gas),
+         "blk": POOL.submit(api.rpc, chain, "eth_getBlockByNumber", ["latest", False], 4),
+         "bal": POOL.submit(api.rpc, chain, "eth_getBalance", [api.OWNER, "latest"], 4),
+         "nonce": POOL.submit(api.rpc, chain, "eth_getTransactionCount", [api.OWNER, "pending"], 4)}
+    r = {k: f.result(6) for k, f in j.items()}
+    if not r["runs"]:
+        raise NotYet("割れる時刻に進めた試算で取り消し")
+    npx = api.native_usd(chain) or 0
+    floor = api._net_usd(chain, {row["debt"]: row["min_profit"]}, api.CASH[chain])
+    if not floor[0]:
+        raise NotYet(floor[1])
+    base, (usd, used) = int(r["blk"]["baseFeePerGas"], 16), r["usd"]
+    lim = {**limits, "interest_max_usd": min(float(limits.get(k) or 0) for k in ("interest_max_usd", "x_per_tx_usd"))}      # 1 回の上限は、低い方
+    top, tip, cost = price(usd - LP_L1_USD, floor[2] - LP_L1_USD, gas, used, base, int(r["bal"], 16) - int(LP_L1_USD / max(npx, 1) * 1e18), npx, lim, chain, room(api, limits), LP, LP_SHARE, 0)
+    return {"usd": usd, "used": used, "top": top, "tip": tip, "cost": cost, "base": base, "nonce": getattr(api, "nonce_pick", lambda c, n: n)(chain, int(r["nonce"], 16)), "npx": npx,
+            "head": int(r["blk"]["number"], 16)}
+
+
+def lp_look(api, chain, t, m, row, gas, at, p, until):
+    """送る直前の試算：いまは割れておらず、値段も同じで、時刻が at になれば同じ取引が通るか。答えが until までにそろわなければ例外（送らない）。"""
+    j = [POOL.submit(lp_read, api, chain, t, m, row["user"]), POOL.submit(lp_read, api, chain, t, m, row["user"], at), POOL.submit(runs, api, chain, row, at, gas)]
+    now, then, ok = (f.result(max(0.01, until - time.time())) for f in j)
+    if now["short"]:
+        raise NotYet("もう割れている（最初のブロックは過ぎた）")
+    if now["p"] != p or then["p"] != p:
+        raise Later("担保の値段が動いた")
+    return ok and then["short"]
+
+
+class LpWatch(Watch):
+    """LP の担保の借り手 1 人の見張り。ふるまいの骨組み（スイッチ・記録・1 人 1 本）は Watch と同じ。"""
+
+    def __init__(self, api, unit, chain, user, pool, to, due, table, signer_fn):
+        super().__init__(api, chain, user, signer_fn)
+        self.unit, self.pool, self.to, self.due, self.table = unit, pool, to, due, table
+        self.log.update(unit=unit, pool=pool)
+
+    def run(self):
+        try:
+            super().run()
+        finally:
+            with _LOCK:
+                _LP_END[(self.chain, self.user)] = time.time()
+
+    def market(self):
+        """同じ名前の池が 2 つあるので、この人の借金がある方を選ぶ。"""
+        for m in [m for m in self.table["MARKETS"] if m[14] == self.pool]:
+            r = lp_read(self.api, self.chain, self.table, m, self.user)
+            if r["debt"] and r["col"]:
+                return m
+        raise NotYet("この池に現金の側の借金が無い")
+
+    def follow(self):
+        api, chain, user, t = self.api, self.chain, self.user, self.table
+        m = api._retry(self.market, time.time() + 10)
+        same = opens = plan = None
+        errors = 0
+        while True:
+            if not self.on():
+                raise NotYet("停止スイッチか、入口のスイッチが無い")
+            if time.time() > self.due + SPAN_SEC:
+                raise NotYet("見込みの時刻を過ぎても割れない")
+            try:
+                r = lp_read(api, chain, t, m, user)
+                if r["short"]:
+                    raise NotYet("もう割れている（最初のブロックは過ぎた）")
+                if same is None or same[0] != r["p"]:
+                    if same:
+                        self.log["price_moves"] = self.log.get("price_moves", 0) + 1
+                    same = (r["p"], time.time())
+                opens = lp_opening(api, chain, t, m, user, r["ts"], self.due, opens)
+                left = opens - LP["lead"] - time.time()
+                self.log.update(opens_at=opens, stamp=opens)
+                if left > PLAN_SEC:
+                    time.sleep(min(15.0, max(1.0, left - PLAN_SEC + 0.5)))
+                    continue
+                if plan is None or abs(plan[2] - opens) > 5 or time.time() - plan[3] > 60:
+                    row, gas = lp_pick(api, chain, t, m, user, self.to, opens)
+                    row["unit"] = self.unit
+                    self.signer_fn()
+                    plan = (row, gas, opens, time.time())
+                    self.log.update(gas=gas, repay=row["repay"])
+                    continue                       # 選んでいる間に時間がたつので、割れる時刻から確かめ直す
+                errors = 0
+            except NotYet:
+                raise
+            except Exception:  # noqa: BLE001  1 回の読み取りの失敗では諦めない
+                if (opens or self.due) - time.time() > PLAN_SEC + READ_WAIT:
+                    self.log["reread"] = self.log.get("reread", 0) + 1
+                    time.sleep(READ_WAIT)
+                    continue
+                errors += 1
+                if errors >= 4:
+                    raise
+                time.sleep(0.4)
+                continue
+            if left > LP_FINAL:
+                time.sleep(min(2.0, max(0.05, left - LP_FINAL)))
+                if left - LP_FINAL > 2.0:
+                    continue
+            if time.time() - same[1] < LP_STEADY_SEC:
+                self.log["unsteady"] = "担保の値段が続けて同じ値になっていない"
+                time.sleep(0.3)
+                continue
+            try:
+                return self.send_lp(m, plan[0], plan[1], opens, same[0])
+            except Later as e:
+                self.log["later"] = str(e)[:120]
+                time.sleep(0.1)
+
+    def send_lp(self, m, row, gas, opens, p0):
+        """全部の確認と署名を先に済ませ、1 秒ごとに「次の 1 秒の時刻」で試し、通った秒にだけ送る。"""
+        api, chain, user = self.api, self.chain, self.user
+        lp_table(api, self.unit, api._reviewed())          # 見張りの間に単位が変わっていないか
+        p = lp_check(api, chain, row, opens, gas, api.load_limits())
+        self.log.update(usd=round(p["usd"], 4), gwei=round(p["top"] / 1e9, 4), base_gwei=round(p["base"] / 1e9, 4), worst_usd=round(p["cost"], 4), head=p["head"])
+        if api.burst_quiet(chain):
+            raise NotYet("時刻に合わせて送る単位に番号を譲る")
+        if time.time() - fired_at(api, chain, user) < GAP_SEC:
+            raise NotYet("この人にはもう 1 本出した")
+        if not claim(chain, user):
+            raise NotYet("同じ人への取引の結果を待っている")
+        try:
+            POOL.submit(api.rpc, chain, "qd_warm", [2], 2)      # 送信の接続を先に開いておく（待たない。失敗しても送る道は同じ）
+            raw = api.raw_tx(LP_CID[chain], p["nonce"], self.signer_fn(), row["to"], row["data"], gas, p["top"], p["tip"])
+            for at in range(int(time.time()) + 1, opens + LP_TRY):
+                go = at - LP["lead"]
+                if time.time() > go - LP_LOOK / 2:         # この秒は、確かめる時間が無い
+                    continue
+                time.sleep(max(0.0, go - LP_LOOK - time.time()))
+                self.log["looks"] = self.log.get("looks", 0) + 1
+                try:
+                    ok = lp_look(api, chain, self.table, m, row, gas, at, p0, go + LP["late"])
+                except NotYet:
+                    raise
+                except Exception as e:  # noqa: BLE001  確かめられない秒は送らない
+                    self.log["look_error"] = f"{type(e).__name__} {str(e)[:120]}"
+                    continue
+                if not ok:
+                    continue
+                time.sleep(max(0.0, go - time.time()))
+                if time.time() > go + LP["late"]:
+                    raise NotYet("間に合わない")
+                if not self.on():
+                    raise NotYet("停止スイッチか、入口のスイッチが無い")
+                mark_fired(api, chain, user, time.time())
+                with _LOCK:
+                    _COST[(chain, user)] = p["cost"]
+                self.log.update(opens_at=at, stamp=at, sent_at=round(time.time(), 3), sent_after_open=round(time.time() - at, 3))
+                return settle(api, chain, row, gas, p, raw, self.log)
+            raise Later("見込みの秒の後も、まだ割れない")
+        finally:
+            with _LOCK:
+                _COST.pop((chain, user), None)
+            release(chain, user)
+
+
+def arm_lp(api, unit, to, v, signer_fn, now, reviewed):
+    """成績表の nearest（割れるまでの秒数）を見て、近い人に見張りを立てる。→ {借り手: 状態の文}。単位は変えていないので、依頼ではなく成績表から読む。"""
+    chain, out = LP_UNITS[unit], {}
+    t_seen = float(v.get("last_ok") or 0)
+    for x in (v.get("latest") or {}).get("nearest") or []:
+        user, sec = str(x.get("user", "")).lower(), x.get("next_cross_sec")
+        if not re.fullmatch(r"0x[0-9a-f]{40}", user) or type(sec) is not int or float(x.get("debt_usd") or 0) < LP_MIN_DEBT_USD:
+            continue
+        due = t_seen + sec                       # 本当の見込みは、これより LP_STALE 秒まで早い
+        if not -LATE_SEC <= due - now <= ARM_SEC + LP_STALE:
+            continue
+        k = (chain, user)
+        try:
+            if not to:
+                raise NotYet("このチェーンに共有の契約が無い")
+            if unit not in reviewed:
+                raise NotYet("単位がまだ審査されていない")
+            table = lp_table(api, unit, reviewed)
+            with _LOCK:
+                if k in _WATCH:
+                    raise NotYet("割れる時刻を待っている")
+                if now - _LP_END.get(k, -1e18) < LP_COOL:
+                    raise NotYet("この人の見張りは終わったばかり")
+                if len(_WATCH) >= WATCH_MAX:
+                    raise NotYet("見張りがいっぱい")
+                w = _WATCH[k] = LpWatch(api, unit, chain, user, str(x.get("pool")), to, due, table, signer_fn)
+            w.start()
+            out[user] = "割れる時刻を待っている"
+        except NotYet as e:
+            out[user] = str(e)
+    return out

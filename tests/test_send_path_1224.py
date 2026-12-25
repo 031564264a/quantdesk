@@ -94,7 +94,7 @@ def test_async_gives_the_same_ledger_and_rows_as_sync(tmp_path, monkeypatch):
         row = dict(r["sent"][0])
         hist = json.loads(m.OUT.with_name("ai_live_sent.json").read_text(encoding="utf-8"))["sent"]
         assert len(hist) == 1 and hist[0]["tx"] == row["tx"]
-        for k in ("intent_age_ms", "age_at_send_ms", "check_ms", "stage_ms"):      # 時間の計測だけは回ごとに違う
+        for k in ("intent_age_ms", "age_at_send_ms", "check_ms", "stage_ms", "sent_at"):      # 時間の計測だけは回ごとに違う
             assert k in row
             row.pop(k)
         out[mode] = ({k: t.get(k) for k in ("loss_usd", "sent", "landed", "reverted", "profit_usd")}, row, len(m.ledger()[0]["_sent_hashes"]), len(sent))

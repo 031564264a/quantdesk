@@ -762,7 +762,7 @@ def settle_result(job, rec):
            # 12-23：intent_age_ms は受領書を待った後の時刻なので「送るまで」ではない。送るまでは age_at_send_ms、そのうち調べる時間は check_ms
            "intent_age_ms": round((time.time() - job["last_ok"]) * 1000),
            "age_at_send_ms": round((job["t_sent"] - job["last_ok"]) * 1000),
-           "check_ms": round((job["t_sent"] - job["t_seen"]) * 1000), "block": rec and int(rec.get("blockNumber") or "0x0", 16),
+           "check_ms": round((job["t_sent"] - job["t_seen"]) * 1000), "sent_at": round(job["t_sent"], 3), "block": rec and int(rec.get("blockNumber") or "0x0", 16),
            "intent_head": job["intent_head"], "pre_open": job["pre"], "stage_ms": job["stage"]}
     return {"job": job, "used": used, "ok": ok_tx, "got": got, "row": row}
 
@@ -2274,6 +2274,12 @@ def execute(signer_cls=KmsSigner, now=None):
                     why = f"受け取れない：{str(e)[:120]}"
                 report.setdefault("early", {})[f"{unit}@{it.get('chain')}:{str(it.get('user'))[:10]}"] = why
             its = [i for i in its if not i.get("due_at")]
+        if unit in early.LP_UNITS:                 # LP を担保にする貸し借りの、利息だけで割れる時刻に合わせる見張り。12-25 オーナー許可、fb_liq_impermax_base だけ
+            try:
+                for who, why in early.arm_lp(sys.modules[__name__], unit, chains.get(early.LP_UNITS[unit]), v, lambda: cached_signer(signer_cls, key), time.time(), _reviewed()).items():
+                    report.setdefault("early", {})[f"{unit}:{who[:10]}"] = why
+            except Exception as e:  # noqa: BLE001  ここの失敗で、ほかの単位の送信を止めない
+                report.setdefault("early", {})[unit] = f"受け取れない：{str(e)[:120]}"
         gap = SEND_GAP_OK.get(unit, SEND_GAP)
         if now - state.get(unit, 0) < gap:
             continue
