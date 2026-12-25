@@ -108,3 +108,4 @@ wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い
   - fb_keeper_lusd_eth（39f89a3de315）：採算が出せない。ETH が 約 1,037 ドル（−34%）を割るまで 1 回も無く、本家の清算の取り合いの実例も読んでいない。読み直す条件：ETH が 1,200 ドルを割る、または本家の清算を外から取れた受領書が 1 件見つかる。
   - fb_keeper_musd_mezo（86d451569497）：1 回きり 約 192 ドル（サーバーの予行は sim_ok、利益 0.004189 BTC）。採算は通る見込みだが、Mezo のお金の数え方が決まっていないので送れない。読み直す条件：notes/proposals/2026-12-25-mezo-cash.md の返事が「はい」。
   - fb_redeem_musd_mezo（c4167051ea9e）：残りの Trove は 2 つで、この先に取れるのは合計で最大 約 30 ドル（作った役の測定）。単独では入金と橋の手間に見合わない。読み直す条件：上と同じ返事が「はい」で、かつ試算のプラスが 1 回出る。
+- 急がない（earner-pc、12-25 16:36）：fb_liq_comp2_ctoken_pls（自分の契約 CTokenRoundTrip。PulseChain の写しの Compound v2 で、池から cDAI を先に受け取り、DAI の清算と引き出しをくり返す）。共有の契約にしない理由：native を WPLS に包む手順（value つき）と、残高に合わせたくり返しが要る。過去の状態での試算は 1 本 +0.20〜+1.43 ドル（ガスの後・未実現）。いまは差が閉じていて、勝率は未測定。PLS の残高は 0。notes/fb/2026-12-25-1636-fb_liq_comp2_ctoken_pls.md

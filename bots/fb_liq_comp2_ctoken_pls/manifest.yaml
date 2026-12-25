@@ -1,0 +1,26 @@
+name: fb_liq_comp2_ctoken_pls
+author: earner-pc/opus-5.6
+type: liquidation            # 清算（Compound v2 の写し。安い預かり証を、返済で入った現金の引き出しに使う）
+template: none
+chain: pls
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # live/Contract.sol：池への払いの上限・利益の下限に届かなければ全部取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: cDAI が売られた時, counterpart: protocol, competition: 2 組, capital: なし（ガス代の PLS だけ）}
+earner_evidence: >
+  名簿の契約 0x3a452f057b78b1f27c11fd63ce2577040b789bf2。131 取引・4,861 回の清算で 担保 − 代金 ＝ 約 527 万 PLS（約 27 ドル、ガスの前、約 40 分）。
+  取引 0x9e6bf1912a3e8f45bbaec6b44abd11baf426e82d7d24ba070fc1f99feffb090e、0x1ed093ec4957ebc4512f118d7943dc2e29f3a5c491d95e624ff176c317d97a02。
+not_duplicate: >
+  PulseChain の写しの Compound v2 を見る単位は無い（notes/fb/2026-12-24-0945-fb_liq_forkcopy_pls.md は、返す通貨を市場で買う計算だけで閉じていた）。
+simulates: >
+  live/Contract.sol の run を state override で置き、本番と同じ引数で eth_call する。残る WPLS からガス代を引く。
+unverified: >
+  勝率（12-25 から 2 組が見張っている）。サーバーの中継が 3,000 万ガスの eth_call と override を通すか。cDAI が次にいつ売られるか。
+expectation:
+  expected: "差が開いた日に 1 取引 約 0.13〜1.1 ドル（ガスの前、過去の状態での試算）。閉じている日は 0。静かな日の 0 件を理由に止めない"
+  good_signs: ["gap_pct がプラスの回に sim_positive_step が出る", "won_race が増える"]
+  bad_signs: ["gap_pct がプラスなのに sim_revert_protocol だけが続く", "takes が増えるのに依頼が 0"]
+  compare: ["gap_pct と gap_all_usd の最大", "race_cum の won_race の割合", "takes の by"]

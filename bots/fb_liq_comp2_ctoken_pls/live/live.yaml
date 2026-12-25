@@ -1,0 +1,10 @@
+# 12-25 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：CTokenRoundTrip。池から cDAI を先に受け取り、Balancer v2 の写しの DAI で「清算 → 引き出し」をくり返し、cETH を PLS に換えて池へ払う。
+# 払いが maxPay を超える・途中が失敗・利益が minProfit 未満なら取り消し。利益は WPLS のまま、その取引の中で owner へ。
+# 出す前に要るもの：owner のアドレスに PLS（ガス代。入れるのはオーナーだけ）。
+guarantor: atomic_revert
+entry: run
+contract: CTokenRoundTrip
+chains: [pls]
+# constructor(owner, pair, cDebt, cNative, wnative, lender) の 2 番目以降
+args_pls: [0xf45362408bcd023a4fb874588b5914a1c6db0b71, 0x5d3a536e4d6dbd6114cc1ead35777bab948e3643, 0x4ddc2d193948926d02f9b1fe9e1daa0718270ed5, 0xa1077a294dde1b09bb078844df40758a5d0f9a27, 0xba12222222228d8ba445958a75a0704d566bf2c8]

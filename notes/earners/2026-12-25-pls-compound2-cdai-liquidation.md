@@ -34,3 +34,6 @@ cUSDC 0.88・cWBTC 0.84・cUSDT 0.0004・cCOMP 0.00001 ＝ 1 より小さく赤�
 
 ## 訂正
 notes/fb/2026-12-24-0945-fb_liq_forkcopy_pls.md の「cETH の 514 万 PLS（約 26 ドル）」は桁の誤り。正しくは **約 51.4 億 PLS（約 2.6 万ドル）**（ブロック 28384512 の eth_getBalance＝5,144,597,263.5 PLS）。
+
+## 追記（12-25 16:36、earner-pc）
+池の値段を約 11 日さかのぼると、差は 95,243 ブロックのうち 93,843 で開いていた（最大 約 2,049 万 PLS）。「約 12 時間」より長い。単位 fb_liq_comp2_ctoken_pls を作った（fb/2026-12-25-1636-fb_liq_comp2_ctoken_pls）。
