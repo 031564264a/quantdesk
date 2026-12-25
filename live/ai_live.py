@@ -71,6 +71,7 @@ PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum",
            "fb_liq_midnight_eth": "ethereum",         # 12-23 17:40：期限（12-26 00:00 JST）の直後は先着。先に取られても損 0 にする
            "fb_keeper_fxusd_bid_eth": "ethereum",    # 12-23 19:10 稼ぎ手：fb_keeper_fxusd_eth の、利益から作り手に払う版（審査前）
            "fb_liq_monolith_eth": "ethereum",        # 12-23 20:55 稼ぎ手：相手は割れて 0〜3 ブロックで取る。先に取られても損 0 にする（審査前）
+           "fb_keeper_thusd_eth": "ethereum",        # 12-25 16:10 判定役：相手は割れて 0〜1 ブロックで取る。先に取られても損 0 にする
            "fb_liq_fluid_eth": "ethereum",           # 12-24 10:35 稼ぎ手：黒字の窓は 1 ブロックだけで取り合い。先に取られても損 0 にする（審査前）
            "fb_liq_aave4_eth": "ethereum",           # 12-24 10:20 稼ぎ手：取れるのは割れた次のブロックだけで取り合い。先に取られても損 0 にする（審査前）
            "fb_redeem_etherfi_eth": "ethereum",      # 12-24 11:30 稼ぎ手：窓の多くは開いた次のブロックまでに取られる。先に取られても損 0 にする（審査前）
