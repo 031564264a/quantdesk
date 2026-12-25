@@ -161,13 +161,14 @@ def test_revert_is_not_positive(u, c):
 
 
 def test_closed_without_take(u, c):
+    """12-25 から、開いている間は 1 回の中で 約 24 秒見続ける（ここの先頭は進まない）ので、閉じたと分かるのは 24 + 30 秒後。"""
     st = {}
     c.reward_from = 0
     u.step(st)
     c.reward_to = 1001
     c.tick()
     r = u.step(st)
-    assert r["last_closed"][0]["sec"] == 30 and not st["open"] and not st["race_cum"]
+    assert r["last_closed"][0]["sec"] == 54 and not st["open"] and not st["race_cum"]
 
 
 def test_one_chain_down_does_not_stop_others(u, c):
@@ -205,3 +206,67 @@ def test_paper_only():
     t = UNIT.read_text(encoding="utf-8")
     assert "8545/paper/" in t and "8545/live" not in t and "sendRawTransaction" not in t
     assert not (UNIT.parent / "live").exists()
+
+
+def moving(u, c, every=12):
+    """Ethereum の先頭が、時間とともに 1 ブロックずつ進む偽のチェーン。"""
+    t0, h0, inner = c.now, c.head["ethereum"], c.rpc
+
+    def rpc(chain, method, params, timeout=0):
+        c.head["ethereum"] = h0 + int((c.now - t0) // every)
+        return inner(chain, method, params, timeout)
+    u.rpc = rpc
+
+
+def test_near_line_watches_each_block_and_sees_a_two_block_window(u, c):
+    """線のすぐ手前では毎ブロック見る。2 ブロックだけ開いて取られた回でも、開いたブロックで見つけている。"""
+    moving(u, c)
+    c.lev[ETH3X] = 3_520_000_000_000_000_000                              # 線 3.5355 まで 約 0.2%
+    c.reward_from = 1001                                                 # 12 秒後に開く
+    st = {}
+    r = u.step(st)
+    assert r["watched"] >= 1 and (r["opportunities"], r["positive"], len(r["ready"])) == (1, 1, 1)
+    assert st["open"][KEY]["first_ok"] == 1001
+    c.take(1003)
+    c.now += 14
+    r = u.step(st)
+    assert r["race_cum"] == {"won_race": 1}
+
+
+def test_far_from_line_looks_once(u, c):
+    moving(u, c)
+    t = c.now
+    r = u.step({})
+    assert r["watched"] == 0 and c.now == t
+
+
+def test_watch_stops_on_time_and_on_error(u, c):
+    c.lev[ETH3X] = 3_520_000_000_000_000_000
+    t = c.now
+    r = u.step({})                                                       # 先頭が進まない：読み直さず、時間でやめる
+    assert r["watched"] == 0 and r["errors"] == 0 and u.WATCH_SEC <= c.now - t <= u.WATCH_SEC + u.WATCH_GAP
+    calls, inner = [], c.rpc
+
+    def rpc(chain, method, params, timeout=0):
+        if chain == "ethereum" and method == "eth_blockNumber":
+            calls.append(1)
+            if len(calls) > 1:
+                raise RuntimeError("timeout")
+        return inner(chain, method, params, timeout)
+    u.rpc = rpc
+    r = u.step({})
+    assert len(calls) == 2 and r["errors"] == 1
+
+
+@pytest.mark.parametrize("msg,errors", (("no capacity for lane paper", 0), ("timeout", 1)))
+def test_busy_relay_is_asked_once_more(u, c, msg, errors):
+    inner, n = c.rpc, []
+
+    def rpc(chain, method, params, timeout=0):
+        if chain == "arbitrum" and not n:
+            n.append(1)
+            raise RuntimeError(msg)
+        return inner(chain, method, params, timeout)
+    u.rpc = rpc
+    r = u.step({})
+    assert r["errors"] == errors and len(r["table"]) == (10 if not errors else 9)

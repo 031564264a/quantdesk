@@ -14,7 +14,8 @@
   - 報酬は native の ETH が呼んだ人に直接来る。元手も、売るトークンも無い。
 やること：10 本の契約の倍率・報酬・残高を 30 秒に 1 回、チェーンごとに 1 回の読み取りで見る。報酬が出ていれば、本番で送るのと同じ取引を eth_call と estimateGas し、報酬 − ガス代を出す。
   誰かが取ったら（RipcordCalled）、いつから取れたか・こちらの試算が先に通っていたかを残す（won_race / lost_race / unknown）。
-30 秒に 1 回なので、L2 の 1〜10 秒の回と、GOLD3x の 1 ブロックの回には間に合わない。
+ふだんは 30 秒に 1 回。Ethereum の 1 本でも線まで NEAR_PCT % 以内か、もう開いている間だけ、1 回の中で毎ブロック見る（12-25。GOLD3x の 1〜2 ブロックの回が
+  先に出せたかを数えるため。12-24 00:20 に GOLD3x は線まで 0.93% まで来た）。L2 の 1〜10 秒の回には間に合わないまま。
 取られた後に、何秒前から開いていたかをさかのぼって読むので、毎ブロック見ていれば間に合ったかは open_sec で分かる。数えるのは「間に合う回が何回あるか」。自己完結。
 """
 import json
@@ -59,6 +60,9 @@ GAS_PAD = 1.25                             # ガス価格の余裕。L2 の L1 �
 MIN_NET_USD = 0.5
 LOOKBACK_SEC = (2, 12, 36, 60, 108, 300)   # 取られた回が、何秒前から開いていたか
 MAX_LOG_RANGE = 3000
+NEAR_PCT = 1.0                             # 線までの値下がりがこれ以内なら、毎ブロック見る（ふだんは見ない＝runner の枠を塞がない）
+WATCH_SEC, WATCH_GAP = 22, 4               # 1 回の中で見続ける秒数と、先頭を聞く間隔（Ethereum は 1 ブロック 12 秒）
+RETRY_GAP = 1.5                            # 中継が「空きなし」と断ったとき、1 回だけ聞き直すまでの秒数
 
 SESSION = requests.Session()
 
@@ -187,6 +191,7 @@ def attempt(state, res, chain, addr, x, head, usd):
         return fail(res, "price_unreliable")
     if net / 1e18 * usd < MIN_NET_USD:
         return fail(res, "sim_negative" if net <= 0 else "dust_skipped")
+    res["ready"] = [y for y in res["ready"] if y["to"] != addr]        # 1 回の中で何度も見るので、同じ契約は新しい試算に置き換える
     res["ready"].append({"chain": chain, "name": TARGETS[chain][addr], "net_eth": w["net_eth"], "to": addr, "data": data})
     if "first_ok" not in w:
         w["first_ok"] = head
@@ -240,10 +245,35 @@ def follow(state, res, chain, lo, hi):
 
 # ---------- 1 回 ----------
 
-def one_chain(chain):
+def one_chain(chain, newer_than=None):
+    """newer_than があって先頭が進んでいなければ None（同じブロックは読み直さない）。"""
     head = int(rpc(chain, "eth_blockNumber", []), 16)
+    if newer_than is not None and head <= newer_than:
+        return None
     rows, usd = read_chain(chain, hex(head))
     return head, rows, usd
+
+
+def near(state, table):
+    """Ethereum のどれかが開いているか、線のすぐ手前か。"""
+    return any(k.startswith("ethereum:") for k in state["open"]) or any(
+        t["chain"] == "ethereum" and t["drop_pct"] is not None and t["drop_pct"] <= NEAR_PCT for t in table.values())
+
+
+def watch(state, res, usd, start, table):
+    """線の近くだけ、Ethereum を 1 ブロックごとに見る。1 度でも読めなければ、その回はやめる（次の回がすぐ来る）。"""
+    n = 0
+    while near(state, table) and time.time() - start < WATCH_SEC:
+        time.sleep(WATCH_GAP)
+        try:
+            r = one_chain("ethereum", state["seen"].get("ethereum"))
+        except Exception as e:  # noqa: BLE001
+            fail(res, "rpc_denied", f"ethereum:watch:{e}")
+            break
+        if r is not None:
+            handle(state, res, {"ethereum": r}, usd, time.time(), table)
+            n += 1
+    return n
 
 
 def _step(state, res):
@@ -252,10 +282,13 @@ def _step(state, res):
         state.setdefault(k, v)
 
     def safe(c):
-        try:
-            return c, one_chain(c)
-        except Exception as e:  # noqa: BLE001
-            return c, e
+        for last in (False, True):
+            try:
+                return c, one_chain(c)
+            except Exception as e:  # noqa: BLE001
+                if last or "no capacity" not in str(e):      # 時間切れは聞き直さない（1 回が長くなりすぎる）
+                    return c, e
+                time.sleep(RETRY_GAP)
     with ThreadPoolExecutor(len(TARGETS)) as ex:
         got = dict(ex.map(safe, TARGETS))
     if not isinstance(got["ethereum"], Exception) and got["ethereum"][2]:
@@ -264,11 +297,12 @@ def _step(state, res):
     usd = state.get("eth_usd", 0.0) if now - state.get("eth_usd_t", 0) < 3600 else 0.0
     table = {}
     handle(state, res, got, usd, now, table)
+    watched = watch(state, res, usd, now, table)
     if not res["opportunities"] and not state["open"]:
         fail(res, "no_opportunity")
     rows = sorted(table.values(), key=lambda t: 1e9 if t["drop_pct"] is None else t["drop_pct"])
     res.update(eth_usd=round(usd, 2), table=rows, open=state["open"], nearest=state["nearest"], race_cum=state["race_cum"], last_takes=state["takes"][-5:],
-               last_closed=state["closed"][-5:], skipped_blocks=state.get("skipped_blocks", 0), sec=round(time.time() - now, 2))
+               last_closed=state["closed"][-5:], skipped_blocks=state.get("skipped_blocks", 0), watched=watched, sec=round(time.time() - now, 2))
 
 
 def handle(state, res, got, usd, now, table):
