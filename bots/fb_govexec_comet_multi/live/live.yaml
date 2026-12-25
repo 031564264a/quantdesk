@@ -1,0 +1,10 @@
+# 12-26 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。審査の相手は unit.py）。
+# 自分の契約は置かない。共有の実行契約（live/shared/Executor.sol）に、unit.py の run_data が作る手順を渡す：
+#   Multicall3 を通して BaseBridgeReceiver.executeProposal と Comet.absorb（どちらもだれでも呼べる。先に済んでいても続ける）
+#   → Morpho か Aave v3 の flashLoan で base →（中で）buyCollateral → 池で base へ → 返す → base が換金できるお金でなければ USDC へ。
+# 利益の通貨の増分が minProfit 未満なら、実行も引き取りも含めて全部取り消し。残りうるトークンは sweep で owner へ。
+# 呼び返しは Morpho の flashLoan・Aave v3 の flashLoanSimple・Uniswap v3 型と Algebra の swap だけ（README の表にある）。SyncSwap は呼び返しなし。
+guarantor: atomic_revert
+entry: run
+shared: executor
+chains: [base, arbitrum, optimism, polygon, linea, unichain, scroll]
