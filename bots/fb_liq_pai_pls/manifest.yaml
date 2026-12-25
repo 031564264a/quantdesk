@@ -1,0 +1,29 @@
+name: fb_liq_pai_pls
+author: earner-fable-pc
+type: liquidation            # 割れた口座の清算を始める報酬＋競売の買い取り（Maker 型の Dog・Clipper）
+template: none
+chain: pls
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # WPLS の増分が最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算（競売）, continuity: 値下がりの日だけ（全種類で 37 回）, counterpart: protocol, competition: 1 者とみられる（始まって次のブロックで買う）, capital: なし}
+earner_evidence: >
+  notes/earners/2026-12-25-pls-pai-maker-auction.md。0x107ba5e1f72f59ab5a88b1142a2972b95f28b644 が Dog.bark（0x54051a98419b7f4dc8cf7df639022d13675af8dadb9032299203f05d194f3a0b、ブロック 28309049、報酬 15.67 PAI）、
+  次のブロックで 0xf22646d6afec57f10c7aafbd4998322e4f5a254d が契約 0x479b58be399ab739a7a4315471ba08c4e4c39212 から Clipper.take（0xf0729681e96fa653589c3bba56899a4cc5b60916e538d5f03b9ec4d509507255、+35,076,195 WPLS、ガス 100,824 PLS）。
+not_duplicate: >
+  PAI の Vat・Dog・Clipper を見る単位は無かった（0 → 1）。PulseChain の写しの Maker（Dog 0x135954d1…、2025-04 に畳まれた）とは別の契約。
+simulates: >
+  SharedExecutor.run を state override で eth_call する。利益は WPLS の増分 − ガス代。
+  12-25 21:45 JST に公開 RPC で、いちばん大きい口座（pDAI-A の 0x7e086d06…、借金 4,059 PAI）の割れる線だけを仮に動かした予行：+38,684,767 WPLS（約 198 ドル）、ガスの見積もり 1,230,361。手元の計算と同じ額。
+unverified: >
+  本当に値下がりした日の池の値段での額。相手（次のブロックで買う）より先に出せるか。勝者の利益は 1 件だけ読んだ。
+  ブロック 25,833,000〜27,233,000 の借り手（扱う 3 種の借金のうち見えているのは 69.2%）。INC・WPLS・PLSX の担保（出入口を確かめていない）。
+expectation:
+  expected: "ふだんは 0（nearest の drop_pct が 約 23）。担保が 約 23% 下がった日に 1〜3 回、1 回 約 100〜200 ドル。勝率は不明"
+  good_signs: ["nearest の drop_pct が毎回出る", "rehearsal の result が sim_ok", "seen_debt_pct が 69 から増える"]
+  bad_signs: ["rehearsal が sim_revert", "race_cum の lost_race", "rpc_range が続く"]
+  waiting_for: "pDAI・HEX・eHEX の係の値段が 約 23% 下がる。最後に起きたのはブロック 28309049。一度きり：いいえ"
+  compare: ["PAI の清算を見る単位：0 → 1", "rehearsal の profit_pls（12-25：38,684,767）", "race_cum"]
