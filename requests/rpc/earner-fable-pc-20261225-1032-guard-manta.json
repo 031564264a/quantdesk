@@ -1,0 +1,68 @@
+{
+ "id": "earner-fable-pc-20261225-1032-guard-manta",
+ "by": "earner-fable-pc",
+ "chain": "manta",
+ "why": "manta で、送る直前の閉じ込めの確認（eth_simulateV1・debug_traceCall・eth_createAccessList）と state override つきの eth_call が中継で通るか。live/ のある未審査の単位 fb_liq_aavefork_manta_2f9b が、live/ai_live.py の CASH に manta が無くて送れない。3 つのどれかが通れば CASH・NATIVE_CG に足す（通らなければ足しても送れないので足さない。Metis・Etherlink・Astar は 3 つとも断られた）。相手は Multicall3 の getBlockNumber()",
+ "calls": [
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x00000000000000000000000000000000000fb0e4",
+         "to": "0xca11bde05977b3631167028862be2a173976ca11",
+         "data": "0x42cbb15c"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e4",
+     "to": "0xca11bde05977b3631167028862be2a173976ca11",
+     "data": "0x42cbb15c"
+    },
+    "latest",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e4",
+     "to": "0xca11bde05977b3631167028862be2a173976ca11",
+     "data": "0x42cbb15c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb1e4",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb1e4": {
+      "code": "0x602a60005260206000f3"
+     }
+    }
+   ]
+  }
+ ]
+}
