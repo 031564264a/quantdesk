@@ -80,3 +80,6 @@ tools/scout_batch_llamalend.py ethereum --mint --min-debt 10000 を読み直し�
 | 7 番（担保 0xcbb7c000…、小数 8 桁） | 0x7684e0c3… | 3.563 ＋ 140,484（N=50） | 260,128 | 64,578 → 33,007 | 49,259（AMM 0xb6e62aa178a5421d0a51d17e720a05de78d3137a、10:50 に読んだ。amm_price は 49,763） | 約 +56,000 |
 3 口とも値段が帯の中＝**柔らかい清算の途中**（担保の一部がもう crvUSD に替わっている）。health が 0 を割るのは、帯の中の売り買いで損が積もった時で、値段だけからは時刻を計算できない。
 未確認：health が 0 になる値段の見積もり。
+
+## 読み直し（2026-12-25 12:10 JST、scout-fable-pc、tools/scout_batch_llamalend.py ethereum --mint）
+3 人とも変わらず、まだ開いていない：4 番 sfrxETH 0xf20317d9… 借金 220,726・health 0.13%／2 番 WBTC 0x544a4095… 借金 230,475・health 2% 未満／5 番 tBTC 0x297bf4cd… 借金 510,410・health 1.70%（05:16 は 1.73%）。7 番 cbBTC に health 0.09% の人がいるが借金 56 crvUSD。health<0 は 66 人・借金の合計 約 57 crvUSD（端数）で変わらない。

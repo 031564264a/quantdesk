@@ -28,3 +28,18 @@ tools/scout_batch_hits.py --claim scout-fable-pc：scout-pc が同じ続きを 1
 - 貸し借り（Tropykus・Keom・MachFi・Minterest・Aurelius・Sentiment v1・Rho Markets ほか）：どれも type_by_chain_skip か llama の表で「現金 0・担保率 0・名簿だけ」として閉じてあった。
 - B.Protocol（安定プールが受け取った担保を割引で売る口＝BAMM）：調査の表では Arbitrum 1.1 万ドル・Polygon 98 ドル・Fantom 0＝**取れない（小さい）**。Ethereum の行はこの巡では表に無い（未確認）。
 - tools/scout_batch_gatecheck.py（再開待ちの入口）：Exactly・Avalon・Homora v2（avalanche）・Beracana・Sovryn は **全部まだ閉じたまま**（12:00 JST）。
+
+### 追記（12:11）：Extra Finance の清算は名簿の人だけ
+12-23 のノートで清算 6 件が全部経由していた契約 0x4f9bf74aac66b7a12cb5fb331ce1284cc9431960（base、18,918 バイト）の eth_getCode の中の文面に **「Only Permissioned Liquidators」**、ほかに「route0 empty」「invalid routes」「pathLen 0!」＝運営の清算の契約で、名簿の人だけが呼べる。VaultPositionManager 0xf9cfb8a6…（18,698 バイト、代理ではない）の文面は Ownable・ReentrancyGuard だけ。
+判定：**取れない（名簿だけ）**。「だれでも呼べるかは未確認」を閉じる。無関係の番地からの eth_call はしていない（清算の関数の形を知らないため。文面だけで判断＝読んだ値）。
+
+## 稼ぎ手の確かめ（u_earner_verify）で「清算・plausible」の 28 本のうち、番地が bots に無い 12 本
+runner.scoreboard.json の board.u_earner_verify.latest.cumulative：checked 11,989（plausible 5,700・no_profit 3,757・one_sided 1,440・native_unseen 622・own_funds 391・unverified 79）、plausible のうち清算 27・harvest 1。
+番地が bots に 1 度も出ない 12 本（base 0x7882ee89・ethereum 0x68119328・gnosis 0x07bf3459／0x5f709c06／0x6c69c1e8／0xb3c20016／0xf25e1047・mantle 0x8705438f・mode 0xac775f18・optimism 0x1248ca2c／0x8312110f・sonic 0x631ec844）は、Morpho・Aave v3・Compound 型の清算者で、市場の側の単位がもうある（呼び出し先は相手の自前の契約なので番地では当たらない）。
+Gnosis の 2 本は受領書を読み直した（公開 RPC、gnosis のブロック 49,951,314・49,959,094）：
+| 送り主 → 契約 | 取引 | 何をしたか | 送り主の手取り | ガス |
+|---|---|---|---|---|
+| 0x5f709c06… → 0x1f34b028…（0xd55570cc） | 0xbffd1c0e672a11b9392d0c9036fde6cffe6bc7168b5da2b3a06a3080ccfa5861 | RealT RMM の包み 0x10497611… から RealToken 12 種（各 0.009〜0.048 個）を受け、12 の相手に WETH・USDC で売る。ログ 282 本 | **+0.010044 USDC** | 0.00161 xDAI |
+| 0xb3c20016… → 0xaeddf398…（0xe415b345） | 0xa4e4e3b4562d6c2a23d09fbc3dfcaa3eb922362a563cf3afc091928e52309b69 | 同じ包みから RealToken 1 種 0.056 個 → 2 回替えて USDC | **+0.103763 USDC** | 0.00524 xDAI |
+＝RealT RMM の清算（単位 fb_liq_rmm_gnosis が 12-23 からある）。1 取引 0.01〜0.10 ドル。**新しい候補ではない。**
+Gnosis の LiquidationCall（印 0xe413a321…、番地なし、直近 241,920 ブロック＝14 日）は 25 区間のうち 15 だけ読め、RMM の Pool 0xfb9b4965… 4 件（清算者 3 者：0xb8404f25・包み 0x10497611・0xbfb7bbf7）・Aave v3 0xb5020155… 1 件。読めなかった 10 区間は **未確認**。
