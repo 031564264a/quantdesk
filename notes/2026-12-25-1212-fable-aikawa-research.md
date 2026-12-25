@@ -10,7 +10,7 @@
 ## 深掘り（4 件。新しい候補 0）
 | 相手 | チェーン | 手口 | 測った数字 | だれでも呼べるか | 判定 |
 |---|---|---|---|---|---|
-| Extra Finance の VaultPositionManager 0xf9cfb8a62f50e10adde5aa888b44cf01c5957055（清算の契約 0x4f9bf74aac66b7a12cb5fb331ce1284cc9431960） | base | レバレッジ農業の位置の清算 | 直近 43 万ブロック（1 日）の印 0 件（2 ノード）。21 日ぶんは 232 区間中 33 だけ読め、持ち主の閉じ 3 件。清算の契約のコードに「Only Permissioned Liquidators」 | **名簿の人だけ** | 取れない（12-23 の「未確認」を閉じた） |
+| Extra Finance の VaultPositionManager 0xf9cfb8a62f50e10adde5aa888b44cf01c5957055（清算の契約 0x4f9bf74aac66b7a12cb5fb331ce1284cc9431960） | base | レバレッジ農業の位置の清算 | 直近 1 日は読めた 10／12 区間で印 0 件（直近 9,000 ブロックは 2 ノードで確かめた）。21 日ぶんは 232 区間中 33 だけ読め、持ち主の閉じ 3 件。清算の契約のコードに「Only Permissioned Liquidators」 | **名簿の人だけ** | 取れない（12-23 の「未確認」を閉じた） |
 | 0x5f709c069e92bdfed3f0ecd3c6ae72a09266d91d → 0x1f34b028…、0xb3c2001639082ed07f7eb161a9c76a4081eb0fdf → 0xaeddf398… | gnosis | RealT RMM の包み 0x10497611… の清算（RealToken を受けて売る） | 0xbffd1c0e672a…：+0.010044 USDC・ガス 0.00161 xDAI。0xa4e4e3b4562d…：+0.103763 USDC・ガス 0.00524 xDAI | 呼べる（単位 fb_liq_rmm_gnosis が 12-23 からある） | 新しくない・1 取引 0.01〜0.10 ドル |
 | crvUSD の発行市場の線のそばの 3 人（0xf20317d9・0x544a4095・0x297bf4cd） | ethereum | 清算（担保ごと受け取る） | 12:05：借金 220,726／230,475／510,410、health 0.13%／2% 未満／1.70%。05:16 から変わらず、まだ開いていない | 呼べる | 保留のまま（earners/2026-12-25-ethereum-crvusd-mint-near-zero-health に追記） |
 | 再開待ちの入口（tools/scout_batch_gatecheck.py：Exactly・Avalon・Homora v2・Beracana・Sovryn） | base・ethereum・avalanche・berachain・rsk | 止まっている清算 | 12:00：全部まだ閉じたまま（断りの文面は前と同じ） | 名簿・停止 | 待ち |
