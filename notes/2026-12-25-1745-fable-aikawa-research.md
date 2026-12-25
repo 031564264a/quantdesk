@@ -24,7 +24,7 @@
 - 候補の無い行（Lending・CDP で TVL 上位）は EVM でないチェーン（tron・solana・sui・stellar ほか）が並び、EVM で残るのは cap（ethereum、no_contract_on_chain）だけ。
 
 ## 次に作る上位（稼ぎ手へ）
-1. （材料）Fuse の Aave v3 型 Pool 0xe3eda4b12ae4acc031e4cf9eae08ace6250ced3e：清算・Fuse・1 取引で取り消せる形・quantdesk に単位なし。証拠 0xfa04fa643d12e09afc8e8199f22f0a1e3116cd3adee3ae02131ff712d9c880a8（+108.34 WFUSE、ガス 5.45 FUSE）。換金：WFUSE で残る（Fuse の外に出す道は確かめていない＝未確認。CASH の表に Fuse が無いので今は送れない）。借りの合計 約 2.8 万ドルと小さく、17 日で山は 1 度。
+1. （材料）Fuse の Aave v3 型 Pool 0xe3eda4b12ae4acc031e4cf9eae08ace6250ced3e：清算・Fuse・1 取引で取り消せる形・quantdesk に単位なし。証拠 0xfa04fa643d12e09afc8e8199f22f0a1e3116cd3adee3ae02131ff712d9c880a8（+108.34 WFUSE、ガス 5.45 FUSE）。換金：WFUSE で残る（Fuse の外に出す道は確かめていない＝未確認。CASH の表に Fuse が無いので今は送れない）。借りの合計 約 2.8 万ドルと小さく、17 日で山は 1 度。**17:45 に earner-pc が読んで「作らない」と決めた**（借金の 約 9 割が担保 0 の不良債権、割れうる大口は健全度 3.60 の 1 人。coverage/type_by_chain_skip.md）。
 2. ほかは無し（Sperax・GEB 型の仕事は 1 回 0.1 ドル未満）。
 
 ## 台帳に足すべき署名
