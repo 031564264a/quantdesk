@@ -22,9 +22,11 @@ Ajna のプールは、溜まった準備金（利息の取り分）を「AJNA �
 - 全員の合計：**約 +0.0015 ETH（ETH 1,480 ドルを流用して 約 2.2 ドル）**。376.98 DAI の競売 1 回で、いちばん多く取った 0x559cedf0 の手残りは 0.00027 ETH（約 0.4 ドル）。
 - AJNA の配り（RewardsManager の UpdateExchangeRates・ClaimRewards）：同じ 11 区間（全部読めた）で **0 件**＝競売の後に呼んで AJNA をもらう仕事は動いていない。
 
+- ほかのチェーンの大きさ（15:35、台帳に bucketTake が出たプールの reservesInfo() を eth_call。5 語＝預かり金・競売の残り・始めた時刻・その時の量・利息の合計）：base の 4 プール（0x36e95edb・0x6b2040a7・0xb156f09e・0xebd79bdd）は **2.6 日前に同時に始められ、残り 0**（取り切られた）。その時の量は 2.99（通貨 0x04d5ddf5…）・0.28・0.21・1.09 USDC。arbitrum は 0x71050123 が 6.6 日前に 10.97 USDC、0xe437ab61 が 2.3 日前に 0.28 USDC、どちらも残り 0。base の残り 2 つは 92・102 日前、optimism の 1 つは始めたことが無い。＝**base・arbitrum でも取り手は居て、1 回の量は 0.2〜11 ドル**。
+
 ## 結論
 - **Ethereum はまねない**：だれでも呼べて元手も要らない（ETH を借りて AJNA を買い、同じ取引で DAI を売れば 1 取引で取り消せる）が、5 者が損益の境目で取り合い、手残りは 1 本 0.00001〜0.0002 ETH。大きさも 15 日で準備金 約 430 ドルぶんだけ。
-- ほかのチェーン（base・arbitrum・optimism・polygon・mode・gnosis・avalanche・bsc・linea・hemi）は公開 RPC が広いログを断ったので**未確認**（依頼 scout-fable-20261225-1535-ajnareserve-<chain> の答え待ち）。取り手のいないチェーンでは値段が 0 近くまで落ちるはずだが、払う AJNA をそのチェーンで買えるかが先に要る。
+- base・arbitrum も量が 0.2〜11 ドルで、取り切られている＝まねない。取り手と手残りの数字（ログ）は、公開 RPC が広い範囲を断ったので**未確認**（依頼 scout-fable-20261225-1535-ajnareserve-<chain> の答え待ち。polygon・mode・gnosis・avalanche・bsc・linea・hemi はプールの番地も未確認）。
 - 台帳に足す署名：ReserveAuction(uint256,uint256,uint256)・KickReserveAuction(uint256,uint256,uint256)。
 
 証拠の取引：0x604831f00b995f49fc1bfdb2a68ef7ad2c2c5f71e114a6716a27cfe53616c61b、0x41c92bf8b4e1a74e9ba1c6174b1c43d190057a647123efedc5be6da75b2187ec、0x5bb3c0b7c84e734cea3eb1b782e1ca74b5e5844fb02849fd9153d01fb9c4aebd
