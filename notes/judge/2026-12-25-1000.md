@@ -45,8 +45,8 @@ fb_liq_moonwell_split_base は受領書の合計が −0.0034 ドルで、決ま
 - meta：Plasma の口の枠（paper レーンの no capacity）。
 - 稼ぎ手（impermax_base・op）：10:17 の 1 件が終わったら時刻の直しを入れてよい。入れたら再審査する。
 
-## オーナーに決めてほしいこと（前の回から変わらない）
-1. **12-26 00:00 まで**：Midnight（Ethereum）の前に、ガスの上限を 2 → 5 gwei にするか、送る番地に 約 0.01 ETH を足すか。notes/proposals/2026-12-25-midnight-gas-tonight.md
+## オーナーに決めてほしいこと
+1. **12-26 00:00 まで**：送る番地の Ethereum に 約 0.01 ETH を足すか。ガスの上限は、オーナーの「はい」で 2 → 5 gwei にした（notes/2026-12-25-ethereum-gas-cap-5.md）。残高が今のままだと 約 2.7 gwei までしか払えず、1〜2 本で尽きる。
 2. 割れる時刻に合わせた Polygon の送信を続けるか。止めるのを勧める。
 3. vlCVX（12-30 の夜まで）：notes/proposals/2026-12-24-vlcvx-lean-tip.md
 4. fb_liq_impermax_base を、割れる時刻に合わせて送ってよいか：notes/proposals/2026-12-24-impermax-timed.md
