@@ -1,0 +1,10 @@
+# 12-25 builder（Fable 5.2）。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 契約：TarotTokenDebtLiquidator（live/Contract.sol）。まねた相手：Base の 0x7ea9cc581bd721335c7c51a47bec4f561aa57832
+# （証拠 0x38c271c8b6cabcead7ec5c287848f2b4c2a5161b67e98e41c203026f0e2f6aa0、ブロック 74840817、ガスの後 約 3.38 ドル）。
+# 同じ通貨の別の貸し出し口から借りる（呼び返し tarotBorrow）→ 清算 → LP をほどく → 足りない分だけ買って返す → 現金が minProfit 以上増えなければ取り消し。
+# 判定役へ：呼び返しの名前 tarotBorrow は Tarot の Borrowable が必ず呼ぶ名前（変えられない）。live/ai_live.py の CALLBACKS にまだ無いので、
+# 静的検査は「tarotBorrow を owner 以外が呼べる」を 1 件出す（呼び出し元は msg.sender == active と sender == address(this) で確かめている）。
+guarantor: atomic_revert
+entry: liquidate
+contract: TarotTokenDebtLiquidator
+chains: [base]

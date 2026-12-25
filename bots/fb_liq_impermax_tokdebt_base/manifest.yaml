@@ -1,0 +1,21 @@
+name: fb_liq_impermax_tokdebt_base
+author: builder/fable-5.2
+type: liquidation            # Tarot・Impermax（LP 担保）の清算のうち、借金が現金でない側。同じ通貨の別の貸し出し口から借りる → 清算 → LP をほどく → 返す を 1 取引
+template: none
+chain: base
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Tarot の貸し出し口から 0.01% で借りて同じ取引で返す）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 現金が最低利益だけ増えなければ全部取り消し（live/Contract.sol）
+labels: {type: 清算, continuity: "利息と値下がりで割れた時だけ", counterpart: active, competition: "いる（割れた最初のブロックで取る）", capital: フラッシュ}
+earner_evidence: >
+  Base の契約 0x7ea9cc581bd721335c7c51a47bec4f561aa57832（送り主 0x491f37516757a064c1d9f0c7756477dd01e6fc65、関数 0x5bb9b78b）。
+  証拠の取引 0x38c271c8b6cabcead7ec5c287848f2b4c2a5161b67e98e41c203026f0e2f6aa0（ブロック 74840817）：借金 40,237.895 TAROT を
+  別の池の貸し出し口 0xe46b5c98a03b31faaa16562f0a5c3191610e2e6d から借りて返し、0.002517 WETH（約 3.92 ドル、ガス 0.000348 ETH の後 約 3.38 ドル）。
+expectation:
+  expected: "1 回 約 3〜4 ドル（借金 約 460 ドルの例を自分の契約で流して 0.002564 WETH）× 月に数回。相手は割れた最初のブロックで取るので勝率は低い（未測定）"
+  good_signs: ["rehearsal の net_usd がプラス", "nearest の 1 番目が 1 を割った回に sim_positive_step が出る"]
+  bad_signs: ["last_takes に lost_race だけが並ぶ", "no_route が続く", "errors が毎回"]
+  compare: ["race_cum", "fb_liq_impermax_base の同じ借り手の rehearsal（+0.30 ドル）との差", "seen_share"]
