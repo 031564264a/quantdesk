@@ -1,7 +1,7 @@
-# robinhood 0x119fdb8a40d0002ba5becd781829c8ccdef6c066（scout: u_scout_tx_earners、2026-12-25 08:22 JST 更新）
+# robinhood 0x119fdb8a40d0002ba5becd781829c8ccdef6c066（scout: u_scout_tx_earners、2026-12-25 08:37 JST 更新）
 
 - 手口：selector 0x669dc5b6（全取引の流し見で検出）（呼び出し先 0x278d858f05b94576c1e6f73285886876ff6ef8d2）
-- 直近24時間：68 回、推定利益 502.57 ドル、平均ガス代 0.0043 ドル
+- 直近24時間：74 回、推定利益 545.12 ドル、平均ガス代 0.0043 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xfc35e22e888c4b7801f227e2a38f3eb7aea5ff78a4cbbebc3910ce56e87efbcb, 0xe613fed14465abdfe7ec6b57bf4de352e14972801fdd42f213c30af036fefc69, 0xce18121535107e80686365faddc6ef6fd4c53cb29e3e0310f4cce5162b3279d4, 0x1ba3ded43ad1b7734101159d6d7040315226cd69704d100350cb3a45cd844ed7, 0x8cad689910c379a1f3fd6ab1866e9da2e64846eecfd266633a3459dce9824aab
+- 証拠の取引：0x47f07be8c749f9ebec8c97fb81deb7df81f50f1f275a236b71f5126186b6828b, 0x327ed8efa032fe09d6f9e6d9c3f3686c658c44acfffb588fd05c153394620650, 0xca3533706b6a2f38dd3a85321004a0fd6e82e13d81a0a862f3cadc8101c41b13, 0xc0659d5e7b1b90fa56cf427577e593dc9e6575dbc52acfac6c080832d9331fd5, 0xbe0fdf3e0c777be836dfc8caeb14da5862f635e8b6c7399116210b406f90a4d9
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
