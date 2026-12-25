@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-25 20:27:07 JST",
+ "answered_at": "2026-12-25 20:44:31 JST",
  "lane": "research",
  "calls": [
   {
@@ -83,12 +83,9 @@
      "toBlock": "0x5e9d6f8"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5e78d09",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -99,12 +96,9 @@
      "toBlock": "0x5e78d08"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5e54319",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -115,12 +109,9 @@
      "toBlock": "0x5e54318"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5e2f929",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -133,9 +124,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 17,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5e0af39",
+   "failed_from_block": "0x5e1fb41",
    "max_calls": 300
   },
   {
@@ -179,12 +170,9 @@
      "toBlock": "0x5dc1b58"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5d9d169",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -259,12 +247,9 @@
      "toBlock": "0x5d0a9a8"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5ce5fb9",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -275,12 +260,12 @@
      "toBlock": "0x5ce5fb8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x5cc15c9",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -291,7 +276,7 @@
      "toBlock": "0x5cc15c8"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 4,
    "chunk_blocks": 5000,
@@ -309,9 +294,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5c7f719",
+   "failed_from_block": "0x5c80aa1",
    "max_calls": 300
   },
   {
@@ -358,11 +343,14 @@
      "toBlock": "0x5c2ee08"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 96521001 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5c0a419",
+   "failed_from_block": "0x5c0cb29",
    "max_calls": 300
   },
   {
@@ -374,11 +362,14 @@
      "toBlock": "0x5c0a418"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5be5a29",
+   "failed_from_block": "0x5be6db1",
    "max_calls": 300
   },
   {
@@ -390,11 +381,14 @@
      "toBlock": "0x5be5a28"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5bc1039",
+   "failed_from_block": "0x5bc3749",
    "max_calls": 300
   },
   {
@@ -406,9 +400,12 @@
      "toBlock": "0x5bc1038"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 96061001 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5b9c649",
    "max_calls": 300
@@ -424,9 +421,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5b77c59",
+   "failed_from_block": "0x5b7b6f1",
    "max_calls": 300
   },
   {
@@ -440,9 +437,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5b53269",
+   "failed_from_block": "0x5b55979",
    "max_calls": 300
   },
   {
@@ -456,9 +453,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5b2e879",
+   "failed_from_block": "0x5b2fc01",
    "max_calls": 300
   },
   {
@@ -470,11 +467,11 @@
      "toBlock": "0x5b2e878"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5b09e89",
+   "failed_from_block": "0x5b0c599",
    "max_calls": 300
   },
   {
@@ -486,12 +483,12 @@
      "toBlock": "0x5b09e88"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x5ae5499",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -670,6 +667,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 35,
- "busy": 1
+ "incomplete": 24,
+ "busy": 3
 }
