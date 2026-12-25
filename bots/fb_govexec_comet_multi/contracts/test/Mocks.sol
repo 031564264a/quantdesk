@@ -79,8 +79,14 @@ contract Receiver {
 
     function init(uint256 n, uint256 o, address c, uint256 f) external { proposalCount = n; opens = o; done = false; comet = Comet(c); lcf = f; }
     function proposals(uint256 id) external view returns (uint256, address, uint256, bool) { return id == proposalCount ? (id, address(0), opens, done) : (id, address(0), uint256(1), true); }
-    function state(uint256 id) external view returns (uint256) { return id == proposalCount && !done ? 0 : 2; }
-    function executeProposal(uint256 id) external {
+    // Ethereum の Governor の形（state の番号と関数の名前だけが違う）
+    bool public gov;
+    function setGov(bool g) external { gov = g; }
+    function proposalEta(uint256 id) external view returns (uint256) { return id == proposalCount ? opens : 1; }
+    function execute(uint256 id) external { require(gov, "gov"); _exec(id); }
+    function executeProposal(uint256 id) external { require(!gov, "receiver"); _exec(id); }
+    function state(uint256 id) external view returns (uint256) { return id == proposalCount && !done ? (gov ? 5 : 0) : (gov ? 7 : 2); }
+    function _exec(uint256 id) internal {
         require(id == proposalCount && !done && block.timestamp >= opens, "not queued or too early");
         done = true;
         comet.setLcf(lcf);

@@ -341,6 +341,23 @@ def test_not_for_sale_and_no_change(env):
 
 
 @need_evm
+def test_ethereum_style_governor(env):
+    """Ethereum の Governor（state 5＝待ち・7＝実行済み、proposalEta、execute）でも同じ流れになる。"""
+    u, t = env["u"], env["t"]
+    env["c"]["governor"] = True
+    t(env["c"]["receiver"], "setGov(bool)", True)
+    r = u.step(env["st"])
+    p = r["chains"]["unichain"]["pending"][0]
+    assert p["opens"] == env["opens"] and p["rehearsal"]["result"] == "sim_ok", r
+    env["open"]()
+    it = u.step(env["st"])["intents"][0]
+    assert send(env, it) == pytest.approx(live(env)["live"]["usd"] * 1e6, abs=51)
+    clean(env)
+    u.step(env["st"])
+    assert live(env)["exec_seen_block"]                       # 実行済みになったことも見える
+
+
+@need_evm
 def test_forgets_after_six_hours(env):
     u = env["u"]
     u.step(env["st"])

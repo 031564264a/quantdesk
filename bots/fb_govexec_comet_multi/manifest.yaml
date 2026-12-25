@@ -2,7 +2,7 @@ name: fb_govexec_comet_multi
 author: earner-pc/opus-5.6
 type: keeper                 # 決まっている市場の畳みを自分で実行し、引き取り・割引の買い取り・売却を同じ取引で行う
 template: none
-chain: base,arbitrum,optimism,polygon,linea,unichain,scroll
+chain: base,arbitrum,optimism,polygon,linea,unichain,ethereum,scroll
 runner_unit: true
 interval_sec: 30
 enabled: true
@@ -18,10 +18,10 @@ not_duplicate: >
 simulates: >
   SharedExecutor.run（executeProposal → absorb → flashLoan → buyCollateral → 売却 → 返す）を state override で eth_call する。開く前は時刻を進めた予行。
 unverified: >
-  生きている 6 チェーンでの通しの試し（予約が無いので、いまは動かせない）。中継が時刻の上書きを通すか。24 時間で借り手を集め終わるか。取り合いの勝率。まとめた取引のガス。
+  生きている 7 チェーンでの通しの試し（予約が無いので、いまは動かせない）。中継が時刻の上書きを通すか。24 時間で借り手を集め終わるか。取り合いの勝率。まとめた取引のガス。
 expectation:
   expected: "予約が出るまでは no_opportunity だけ。1 チェーンに 1 時間 1 回しか読まない"
   good_signs: ["基準の下がる予約で pending に 1 件", "rehearsal の result が sim_ok・usd がプラス", "borrowers が増え back_left が減る"]
   bad_signs: ["seen の cut が 1 以上なのに absorbable が 0", "rehearsal が rpc_denied", "done の race が lost_race だけで live にもプラスが無い"]
-  waiting_for: "L2 の受け取り口に、清算の基準を下げる予約が入ること（24 時間後に開く）。最後は Mantle のブロック 103,809,577（2026-11-27 03:17 UTC）"
+  waiting_for: "L2 の受け取り口か Ethereum の Governor に、清算の基準を下げる予約が入ること（24 時間・2 日後に開く）。最後は Mantle のブロック 103,809,577（2026-11-27 03:17 UTC）"
   compare: ["Compound v3 の畳みを見る単位：0 → 1", "rehearsal の usd と、他人が取った額"]

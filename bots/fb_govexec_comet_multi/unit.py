@@ -11,11 +11,12 @@
   次に畳まれるのは借金の小さい市場から（推測）。12-25 の借金：base USDbC 1.6 万・linea USDC 1.0 万・base USDS 4.2 万・unichain USDC 4.7 万・arbitrum USDC.e 13.3 万ドル。
 うまくいっている印：基準の下がる予約が出ると pending に 1 件増え、borrowers が増え、開く前の rehearsal が sim_ok・usd がプラス。
 だめな印：基準が下がるのに absorbable が 0（借り手を知らない）。rehearsal が rpc_denied・no_profit のまま。
-待っている出来事：L2 の受け取り口（BaseBridgeReceiver）に、清算の基準を下げる予約が入ること。入ってから 24 時間後に、だれでも実行できる。最後は Mantle のブロック 103,809,577（2026-11-27 03:17 UTC）。次の時刻は、予約が出るまで分からない。
+待っている出来事：L2 の受け取り口（BaseBridgeReceiver）か Ethereum の Governor に、清算の基準を下げる予約が入ること。L2 は 24 時間後・Ethereum は 2 日後に、だれでも実行できる。最後は Mantle のブロック 103,809,577（2026-11-27 03:17 UTC）。次の時刻は、予約が出るまで分からない。
 一度きり：いいえ（ただし市場ごとに 1 回。1〜2 か月に 1 回ほど）。
 正直な限界：
   - 開く前には送らない（送る係の許可の表 PRE_OPEN に無い）。開いた時刻のブロックで実行まで取る先頭の人には、たぶん負ける。狙いは 2 番手以降の残り。
   - 借り手は、基準の下がる予約を見つけてから Withdraw のログをさかのぼって集める。24 時間で読み切れない古い借り手は知らない。知らない口座は引き取れない（他人が引き取った分の買い取りはできる）。
+  - Ethereum はガスが高い時、送る係の 1 回の上限（x_per_tx_usd）で断られることがある。
   - 売り場は Uniswap v3 型の池と、Scroll・Linea の SyncSwap（Classic）だけ。v2 型・v4・Curve は使わない。
 
 やること（1 回）：
@@ -77,6 +78,14 @@ CHAINS = {
                  "lenders": (("morpho", "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a"),),
                  "v3": ("0x1f98400000000000000000000000000000000003",), "cl": (), "alg": (),
                  "native": ("0x2c7118c4c88b9841fcf839074c26ae8f035f2921", OP_WETH), "block_sec": 1, "log_chunk": 10_000},
+    # Ethereum は受け取り口でなく Compound の Governor（execute(uint256)。12-26 に 629 番の 1 つ前のブロックで、無関係の番地から通ることを確かめた。実行は開いて 約 3 分後だった）。
+    # base が WBTC・wstETH の市場は、値段の建て方を確かめていないので入れない
+    "ethereum": {"receiver": "0x309a862bbc1a00e45506cb8a802d1ff10004c8c0", "governor": True, "weth": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "usdc": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+                 "comets": ("0xc3d688b66703497daa19211eedff47f25384cdc3", "0xa17581a9e3356d9a858b789d68b4d866e593ae94", "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840",
+                            "0x5d409e56d886231adaf00c8775665ad0f9897b56"),
+                 "lenders": (("morpho", MORPHO), ("aave", "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2")),
+                 "v3": (UNI, PANCAKE), "cl": (), "alg": (),
+                 "native": ("0xc3d688b66703497daa19211eedff47f25384cdc3", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"), "block_sec": 12, "log_chunk": 10_000},
     # 市場はもう畳まれた（借金 3.5 ドル）。過去のブロックでの再現（勝者の回）と、次の変更のために残す
     "scroll": {"receiver": "0xc6bf5a64896d679cf89843dbec6c0f5d3c9b610d", "weth": "0x5300000000000000000000000000000000000004", "usdc": "0x06efdbff2a14a7c8e15944d1f4a48f9f95f663a4",
                "comets": ("0xb2f97c1bd3bf02f5e74d13f02e3e26f93d77ce44",),
@@ -89,7 +98,8 @@ CASH_BASES = ("0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "0xd9aaec86b65d86f6a
               "0xaf88d065e77c8cc2239327c5edb3a432268e5831", "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8", "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
               "0x0b2c639c533813f4aa9d7837caf62653d097ff85", "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58", "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
               "0xc2132d05d31c914a87c6611c10748aeb04b58e8f", "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f", "0x176211869ca2b568f2a7d4ee941e073a821ee1ff",
-              "0x078d782b760474a361dda0af3839290b0ef57ad6", "0x06efdbff2a14a7c8e15944d1f4a48f9f95f663a4")
+              "0x078d782b760474a361dda0af3839290b0ef57ad6", "0x06efdbff2a14a7c8e15944d1f4a48f9f95f663a4",
+              "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xdac17f958d2ee523a2206206994597c13d831ec7")
 V3_FEES, CL_TICKS = (100, 500, 2500, 3000, 10000), (1, 10, 50, 100, 200)
 
 DRY_ADDR = "0x00000000000000000000000000000000000fb1e4"   # 仮の置き場所（試算はいつもここ。本番の番地は依頼を作る時だけ使う）
@@ -233,6 +243,17 @@ def fail(res, kind, detail=None):
 
 # ---------- 計算（通信なし） ----------
 
+def exec_call(chain, pid):
+    """決定の実行（だれでも呼べる）。L2 は受け取り口、Ethereum は Governor。"""
+    c = CHAINS[chain]
+    return c["receiver"], cd("execute(uint256)" if c.get("governor") else "executeProposal(uint256)", pid)
+
+
+def states(chain):
+    """state(id) の番号（待ち、実行済み）。"""
+    return (5, 7) if CHAINS[chain].get("governor") else (0, 2)
+
+
 def swaps(me, path):
     """path＝[(池, 渡す通貨, 受け取る通貨, 金庫), ...]。どれも、その時に持っている渡す通貨を全部替える。
     金庫が空なら Uniswap v3 型。金庫があれば SyncSwap の Classic（金庫に送る → 預ける → 替える。呼び返しは無い。2＝ラップした形で受け取る）。"""
@@ -253,7 +274,7 @@ def run_data(chain, job, min_profit, me=DRY_ADDR):
     実行と引き取りは Multicall3 を通して「失敗しても続ける」形で呼ぶ＝先に実行した人・先に引き取った人がいても、残りに進める。
     買い取り以降は断られたら全部取り消し。"""
     c, comet, base = CHAINS[chain], job["comet"], job["base"]
-    tries = [(c["receiver"], cd("executeProposal(uint256)", job["pid"]))] + [(comet, cd("absorb(address,address[])", me, [u])) for u in job["users"]]
+    tries = [exec_call(chain, job["pid"])] + [(comet, cd("absorb(address,address[])", me, [u])) for u in job["users"]]
     total = sum(x["amount"] for x in job["lots"])
     inner = [(base, ZERO, ZERO, 0, cd("approve(address,uint256)", comet, total))]
     for x in job["lots"]:
@@ -264,7 +285,7 @@ def run_data(chain, job, min_profit, me=DRY_ADDR):
             else cd("flashLoanSimple(address,address,uint256,bytes,uint16)", me, base, total, encode([STEP_T], [inner]), 0))
     steps = [(MULTICALL3, ZERO, ZERO, 0, S_TRY + encode(["bool", "(address,bytes)[]"], [False, tries])), (lender, lender, ZERO, 0, loan)]
     steps += swaps(me, job["out_path"])
-    left = sorted(({x["asset"] for x in job["lots"]} | {t for x in job["lots"] for h in x["path"] for t in h[1:3]} | {base}) - {job["out"]})
+    left = sorted(({x["asset"] for x in job["lots"]} | {t for x in job["lots"] for h in x["path"] for t in h[1:3]} | {t for h in job["out_path"] for t in h[1:3]} | {base}) - {job["out"]})
     return S_RUN + encode(RUN_TYPES, [steps, job["out"], min_profit, left])
 
 
@@ -304,7 +325,7 @@ def cuts(before, after):
 
 def after_exec(chain, pid, calls, at=None, extra=(), n=READ_CHUNK):
     """同じ 1 回の読みの中で、先に決定を実行（extra があれば引き取りも）してから calls を読む。もう実行済みなら、いまの値になる。"""
-    pre = [(CHAINS[chain]["receiver"], cd("executeProposal(uint256)", pid))] + list(extra)
+    pre = [exec_call(chain, pid)] + list(extra)
     out = []
     for i in range(0, len(calls), n):
         out += read_many(chain, pre + calls[i:i + n], at, n + len(pre))[len(pre):]
@@ -365,13 +386,14 @@ def look(chain, st, ts, now, res):
         raise ValueError("market_config_bad")
     n = word_int(n)
     ids = list(range(max(1, n - LAST_IDS + 1), n + 1))
-    r = read_many(chain, [(rc, cd("proposals(uint256)", i)) for i in ids] + [(rc, cd("state(uint256)", i)) for i in ids])
+    gov, wait = CHAINS[chain].get("governor"), states(chain)[0]
+    r = read_many(chain, [(rc, cd("proposalEta(uint256)" if gov else "proposals(uint256)", i)) for i in ids] + [(rc, cd("state(uint256)", i)) for i in ids])
     before = None
     for k, i in enumerate(ids):
         if not r[k] or r[len(ids) + k] is None:
             raise RpcError({"message": "予約が読めない"})
-        eta, done = proposal(r[k])
-        if done or word_int(r[len(ids) + k]) != 0 or str(i) in st.setdefault("pending", {}):
+        eta = word_int(r[k]) if gov else proposal(r[k])[0]
+        if word_int(r[len(ids) + k]) != wait or not eta or str(i) in st.setdefault("pending", {}):
             continue
         before = before or infos(chain, st)
         cut = cuts(before, infos(chain, st, i, max(ts, eta) + 1))
@@ -605,12 +627,12 @@ def cost_of(chain, st, job, at=None):
     return gas, gas * int(rpc(chain, "eth_gasPrice", []), 16) / 1e18 * px + L1_FEE_USD, src
 
 
-def executed_at(chain, p, block, now):
+def executed(chain, p, block, now):
     """他人が実行したかを見る。→ 実行済みなら True。見つけた時刻とブロックを残す。"""
     if p.get("exec_t"):
         return True
-    r = read_many(chain, [(CHAINS[chain]["receiver"], cd("proposals(uint256)", p["id"]))])[0]
-    if not r or not proposal(r)[1]:
+    r = read_many(chain, [(CHAINS[chain]["receiver"], cd("state(uint256)", p["id"]))])[0]
+    if not r or word_int(r) != states(chain)[1]:
         return False
     p.update({"exec_t": now, "exec_seen_block": block})
     return True
@@ -648,7 +670,7 @@ def work(chain, st, p, ts, block, deadline, res):
             row["kind"], row["result"] = classify_revert(e)
         p["rehearsal"] = row
         return True
-    if executed_at(chain, p, block, now) and now - p["exec_t"] > KEEP_SEC:
+    if executed(chain, p, block, now) and now - p["exec_t"] > KEEP_SEC:
         finish(st, p, "watched")
         return False
     if not p.get("exec_t") and left < -15 * 86400:            # 開いてから 15 日たっても実行されない（期限切れ）
