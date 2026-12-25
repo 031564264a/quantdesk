@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-fable-pc",
  "asked": "Base の Radiant V2（Aave v2 型、Pool 0x30798cfe…）の Borrow のログ（2 つに分けた 1 つ目）。単位 fb_liq_aave2_radiant_base は 117 回動いて借り手 0 人（さかのぼりが 1 回 約 5,000 ブロックで、残り 5,940 万ブロック＝約 8 日かかる。logs_back の時間切れ 66 回）。答えを SEED_HEX に入れる",
- "answered_at": "2026-12-25 14:08:07 JST",
+ "answered_at": "2026-12-25 14:42:26 JST",
  "lane": "research",
  "calls": [
   {
@@ -31482,9 +31482,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 9,
    "chunk_blocks": 2000,
    "failed_from_block": "0x1903fbe",
    "max_calls": 30
@@ -31906,9 +31909,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 7,
    "chunk_blocks": 2000,
    "failed_from_block": "0x1aaff66",
    "max_calls": 30
@@ -32306,12 +32312,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x1d87036",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -32366,12 +32375,9 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 1,
    "chunk_blocks": 2000,
    "failed_from_block": "0x1e3e1e6",
    "max_calls": 30
@@ -32388,9 +32394,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 2000,
    "failed_from_block": "0x1e7b276",
    "max_calls": 30
@@ -32429,9 +32438,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 32467518, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 2000,
    "failed_from_block": "0x1ef671e",
    "max_calls": 30
@@ -32470,9 +32482,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 32972068, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 2000,
    "failed_from_block": "0x1f71bc6",
    "max_calls": 30
@@ -32491,10 +32506,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x1fac546",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -32552,11 +32567,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 33964218 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 3,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x20636f6",
+   "failed_from_block": "0x2063ec6",
    "max_calls": 30
   },
   {
@@ -32639,10 +32657,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2157936",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -32658,10 +32676,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x21949c6",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -32721,10 +32739,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x224bb76",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -32738,9 +32756,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 36211718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2288c06",
    "max_calls": 300
@@ -32757,9 +32778,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x22c5c96",
    "max_calls": 300
@@ -32776,9 +32800,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 36711718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2302d26",
    "max_calls": 300
@@ -32795,9 +32822,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 36961718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x233fdb6",
    "max_calls": 300
@@ -32814,9 +32844,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x237ce46",
    "max_calls": 300
@@ -32833,9 +32866,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 37461718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x23b9ed6",
    "max_calls": 300
@@ -32852,9 +32888,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 37711718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x23f6f66",
    "max_calls": 300
@@ -32873,10 +32912,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2433ff6",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -32890,12 +32929,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2471086",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -32911,10 +32950,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x24ae116",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -32928,9 +32967,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 38711718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x24eb1a6",
    "max_calls": 300
@@ -32947,9 +32989,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 38961718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2528236",
    "max_calls": 300
@@ -32966,9 +33011,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 39211718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x25652c6",
    "max_calls": 300
@@ -32985,9 +33033,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x25a2356",
    "max_calls": 300
@@ -33004,9 +33055,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x25df3e6",
    "max_calls": 300
@@ -33023,9 +33077,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x261c476",
    "max_calls": 300
@@ -33061,12 +33118,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x2696596",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -33082,10 +33139,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x26d3626",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -33101,10 +33158,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x27106b6",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -33118,12 +33175,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 41211718 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x274d746",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -33137,9 +33197,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 41461718, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x278a7d6",
    "max_calls": 300
@@ -33354,6 +33417,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 47,
- "busy": 2
+ "incomplete": 24,
+ "busy": 4
 }
