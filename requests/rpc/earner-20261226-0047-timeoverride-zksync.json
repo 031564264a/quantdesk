@@ -1,0 +1,74 @@
+{
+ "id": "earner-20261226-0047-timeoverride-zksync",
+ "by": "earner-pc",
+ "why": "fb_govexec_comet_multi・_moonwell_multi・_venus_multi の予行は、eth_call の時刻の上書き（4 つ目の引数の time）が要る。中継で通るかを、予約が出る前に確かめる。答えが 0x773593ff（1,999,999,999）なら通る",
+ "chain": "zksync",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9cda624fbc7e059355ce98a31693d299facd963",
+     "data": "0x0f28c97d"
+    },
+    "latest",
+    {},
+    {
+     "time": "0x773593ff"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9cda624fbc7e059355ce98a31693d299facd963",
+     "data": "0x0f28c97d"
+    },
+    "latest",
+    {},
+    {
+     "time": "0x773593ff"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9cda624fbc7e059355ce98a31693d299facd963",
+     "data": "0x0f28c97d"
+    },
+    "latest",
+    {},
+    {
+     "time": "0x773593ff"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9cda624fbc7e059355ce98a31693d299facd963",
+     "data": "0x0f28c97d"
+    },
+    "latest",
+    {},
+    {
+     "time": "0x773593ff"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9cda624fbc7e059355ce98a31693d299facd963",
+     "data": "0x0f28c97d"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
