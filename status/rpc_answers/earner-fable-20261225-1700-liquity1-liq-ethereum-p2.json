@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "earner-fable-pc",
  "asked": "1545 の依頼は 26 区間を 1 本にして予算切れ（300 呼び出し）になったので 3 本に分けた。Liquity v1 本家（TroveManager 0xa39739ef…）の Liquidation の印。fb_keeper_lusd_eth の期待値の確かめ",
- "answered_at": "2026-12-25 17:55:34 JST",
+ "answered_at": "2026-12-25 19:09:44 JST",
  "lane": "research",
  "calls": [
   {
@@ -19,14 +19,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
    },
    "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x17defc8",
-   "max_calls": 300
+   "chunks": 22,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x17f0138",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -62,15 +62,9 @@
      "toBlock": "0x18221ff"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 20,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1820e78",
-   "max_calls": 300
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -129,13 +123,13 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
    },
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 13,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x185cb80",
+   "failed_from_block": "0x1860618",
    "max_calls": 300
   },
   {
@@ -150,11 +144,14 @@
      "toBlock": "0x1883c7f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 10,
+   "chunks": 15,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1877930",
+   "failed_from_block": "0x187c750",
    "max_calls": 300
   },
   {
@@ -169,12 +166,9 @@
      "toBlock": "0x189c31f"
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 8,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x188c538",
-   "max_calls": 300
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -188,14 +182,9 @@
      "toBlock": "0x18b49bf"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 12,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x18a99f8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
   }
- ],
- "incomplete": 2,
- "busy": 4
+ ]
 }

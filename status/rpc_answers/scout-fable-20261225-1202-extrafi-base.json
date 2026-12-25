@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-fable-pc",
  "asked": "Extra Finance のレバレッジ農業（VaultPositionManager 0xf9cfb8a6…）の清算を 21 日ぶん数える。12-23 のノートは 12-05 の半日 24 件・1 件 3 ドル以下・だれでも呼べるか未確認で止まっている。公開ノードは 232 区間のうち 199 を断った。",
- "answered_at": "2026-12-25 18:42:42 JST",
+ "answered_at": "2026-12-25 19:17:48 JST",
  "lane": "research",
  "calls": [
   {
@@ -5174,7 +5174,7 @@
      "blockTimestampMs": "0x1a24f3f0f00"
     }
    ],
-   "chunks": 47,
+   "chunks": 48,
    "chunk_blocks": 5000,
    "failed_from_block": "0x402f220",
    "max_calls": 300
@@ -5276,9 +5276,12 @@
      "toBlock": "0x4167a1f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 24,
+   "chunks": 25,
    "chunk_blocks": 2000,
    "failed_from_block": "0x41368f8",
    "max_calls": 30
@@ -5346,11 +5349,14 @@
      "toBlock": "0x428c99f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 42,
+   "chunks": 44,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4272f78",
+   "failed_from_block": "0x4274300",
    "max_calls": 300
   },
   {
@@ -5377,10 +5383,7 @@
      "toBlock": "0x431f15f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0xf9cfb8a62f50e10adde5aa888b44cf01c5957055",
@@ -5711,9 +5714,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x45b2440",
+   "failed_from_block": "0x45b4b50",
    "max_calls": 300
   },
   {
@@ -5725,10 +5728,7 @@
      "toBlock": "0x4644bff"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 3,
    "chunk_blocks": 5000,
@@ -5744,7 +5744,10 @@
      "toBlock": "0x468dfdf"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -5760,9 +5763,12 @@
      "toBlock": "0x46d73bf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46906f0",
    "max_calls": 300
@@ -5776,9 +5782,9 @@
      "toBlock": "0x472079f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x46d73c0",
    "max_calls": 300
@@ -5800,6 +5806,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 16,
- "busy": 4
+ "incomplete": 14,
+ "busy": 6
 }
