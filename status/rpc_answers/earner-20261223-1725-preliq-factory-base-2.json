@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 11:08:57 JST",
+ "answered_at": "2026-12-25 11:38:33 JST",
  "lane": "research",
  "calls": [
   {
@@ -1820,12 +1820,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 29,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 400,
-   "failed_from_block": "0x36a9752",
-   "max_calls": 30
+   "partial_to_block": "0x36a98e1",
+   "note": "範囲が広すぎるので 30 回（65600 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -2225,11 +2224,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3869682",
+   "failed_from_block": "0x386aa0a",
    "max_calls": 300
   },
   {
@@ -2373,7 +2375,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 4,
    "chunk_blocks": 5000,
@@ -2416,9 +2418,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3945222",
+   "failed_from_block": "0x39465aa",
    "max_calls": 300
   },
   {
@@ -2607,9 +2609,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3a39462",
    "max_calls": 300
@@ -2626,9 +2631,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3a51b02",
    "max_calls": 300
@@ -2647,12 +2652,12 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3a6a1a2",
+   "failed_from_block": "0x3a6b52a",
    "max_calls": 300
   }
  ],
- "incomplete": 18,
- "busy": 1
+ "incomplete": 15,
+ "busy": 3
 }

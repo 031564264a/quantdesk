@@ -3,7 +3,7 @@
  "chain": "arbitrum",
  "by": "live-ops",
  "asked": "本番の liq_flash_l2 が見る全市場の 12-04〜12-06（UTC）の LiquidationCall を数え、うちの形で取れたかを比べる（10:50 は中継のつなぎ直しなどで全部失敗。出し直し）",
- "answered_at": "2026-12-25 11:21:41 JST",
+ "answered_at": "2026-12-25 11:39:25 JST",
  "lane": "research",
  "calls": [
   {
@@ -1202,10 +1202,7 @@
      "toBlock": "0x1f9dbc88"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 8,
    "chunk_blocks": 5000,
@@ -26233,7 +26230,7 @@
      ]
     }
    ],
-   "chunks": 19,
+   "chunks": 20,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1f9f1c19",
    "max_calls": 300
@@ -26273,9 +26270,9 @@
      "removed": false
     }
    ],
-   "chunks": 9,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1f9fdf69",
+   "failed_from_block": "0x1f9ff2f1",
    "max_calls": 300
   },
   {
@@ -26309,9 +26306,12 @@
      "toBlock": "0x1fa3d708"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fa25069",
    "max_calls": 300
@@ -26497,9 +26497,12 @@
      "toBlock": "0x1fa25068"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fa0c9c9",
    "max_calls": 300
@@ -26516,11 +26519,14 @@
      "toBlock": "0x1fa3d708"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1fa25069",
+   "failed_from_block": "0x1fa27779",
    "max_calls": 300
   },
   {
@@ -26557,6 +26563,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 17,
- "busy": 3
+ "incomplete": 15,
+ "busy": 5
 }

@@ -1,5 +1,5 @@
 {
- "updated": 1798166489,
+ "updated": 1798166676,
  "cards": [
   {
    "id": "liq_aave_fork:aave_auto_arbitrum_0x3ff516",
@@ -3606,6 +3606,85 @@
    "evidence": [],
    "attempts": null,
    "routes": {},
+   "live_allowed": true
+  },
+  {
+   "id": "liq_aave_fork:aave_auto_manta_0x2f9bb7",
+   "template": "liq_aave_fork",
+   "status": "ready",
+   "chain": "manta",
+   "market": "aave_auto_manta_0x2f9bb7",
+   "pool": "0x2f9bb73a8e98793e26cb2f6c4ad037bdf1c6b269",
+   "wnative": null,
+   "count_24h": 1,
+   "net_pos_usd": 0.08,
+   "n_liquidators": 1,
+   "slow_share": 0.0,
+   "liquidators": [
+    "0xa5d049d10c4dbc2d5eb6bdf88985e64c25b1dd6a"
+   ],
+   "evidence": [
+    {
+     "tx": "0x22464f32bca71f1890168c2fac113f1bdfa99394f0c4a45551db3d7eeb09f20a",
+     "block": 10394129,
+     "liquidator": "0xa5d049d10c4dbc2d5eb6bdf88985e64c25b1dd6a",
+     "sender": "0xa59c4f8666d7bfa488ced5dabd498f4c55921ced",
+     "user": "0xa03025192f48f6f601eff11b83e9979bdd0b06ce",
+     "coll": "0xb73603c5d87fa094b7314c74ace2e64d165016fb",
+     "debt": "0xb73603c5d87fa094b7314c74ace2e64d165016fb",
+     "debt_amt": "2119470",
+     "net_usd": 0.0846,
+     "bucket": "same_block",
+     "market_id": null,
+     "c_coll": null,
+     "route": {
+      "contract": "0xa5d049d10c4dbc2d5eb6bdf88985e64c25b1dd6a",
+      "flash": [
+       {
+        "by": "uniswap_v3",
+        "lender": "0x462609c41ca27bd4240778c53c0908542b59b972"
+       }
+      ],
+      "swaps": [],
+      "kept": {},
+      "paid": {},
+      "selector": "0xf427901c"
+     },
+     "self_funded": false,
+     "kept_usd": 0.0,
+     "unrealized": false,
+     "builder_pay_usd": null
+    }
+   ],
+   "attempts": null,
+   "routes": {
+    "0xa5d049d10c4dbc2d5eb6bdf88985e64c25b1dd6a": {
+     "n": 1,
+     "contract": "0xa5d049d10c4dbc2d5eb6bdf88985e64c25b1dd6a",
+     "selector": "0xf427901c",
+     "flash": {
+      "uniswap_v3": 1
+     },
+     "pools": {},
+     "examples": [
+      {
+       "tx": "0x22464f32bca71f1890168c2fac113f1bdfa99394f0c4a45551db3d7eeb09f20a",
+       "net_usd": 0.0846,
+       "contract": "0xa5d049d10c4dbc2d5eb6bdf88985e64c25b1dd6a",
+       "flash": [
+        {
+         "by": "uniswap_v3",
+         "lender": "0x462609c41ca27bd4240778c53c0908542b59b972"
+        }
+       ],
+       "swaps": [],
+       "kept": {},
+       "paid": {},
+       "selector": "0xf427901c"
+      }
+     ]
+    }
+   },
    "live_allowed": true
   },
   {
