@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-25 21:00:31 JST",
+ "answered_at": "2026-12-25 21:15:18 JST",
  "lane": "research",
  "calls": [
   {
@@ -192,11 +192,7 @@
      "toBlock": "0x18534b8"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [
+   "result": [
     {
      "removed": false,
      "logIndex": "0x61",
@@ -226,10 +222,8 @@
      ]
     }
    ],
-   "chunks": 28,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x184e699",
-   "max_calls": 300
+   "chunks": 32,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -611,12 +605,9 @@
      "toBlock": "0x1777918"
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 29,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1775209",
-   "max_calls": 300
+   "result": [],
+   "chunks": 31,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -656,6 +647,5 @@
    "failed_from_block": "0x1712401",
    "max_calls": 300
   }
- ],
- "busy": 2
+ ]
 }
