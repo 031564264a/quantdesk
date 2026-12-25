@@ -165,8 +165,9 @@ function render(d) {
       const mine = (d.ai_sent || []).filter((x) => x.unit === r.bot && x.chain === r.chain);
       r.sent = mine.length; r.landed = mine.filter((x) => x.status === "0x1").length; r.reverted = mine.filter((x) => x.status && x.status !== "0x1").length;
     }
+    const only = d.only || [], off = only.length > 0 && !only.includes(r.bot);      // 12-26：止めた bot は灰色で「停止中」（前は時刻の無い行が全部緑だった）
     const live = r.updated && (Date.now() / 1000 - r.updated) < 600;
-    return `<tr><td><span class="dot" style="background:${live || !r.updated ? "var(--green)" : "var(--red)"}"></span>${esc(r.bot)}</td><td>${esc(r.chain)}</td><td>${esc(m[0])}</td><td>${esc(m[1])}</td>`
+    return `<tr><td><span class="dot" style="background:${off || !r.updated ? "#999" : live ? "var(--green)" : "var(--red)"}"></span>${esc(r.bot)}${off ? ' <span class="mut">停止中</span>' : ""}</td><td>${esc(r.chain)}</td><td>${esc(m[0])}</td><td>${esc(m[1])}</td>`
       + ["watching", "candidates", "sim_ok", "sim_positive", "sent", "landed", "reverted", "errors"].map((k) =>
         `<td class="n">${k === "watching" && r[k] == null && r.bot.startsWith("fb_") ? '<span class="mut">対象外（借り手を見張らない型）</span>' : num(r[k])}</td>`).join("") + "</tr>";
   }).join("");

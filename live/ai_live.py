@@ -801,6 +801,21 @@ def _wake():
         w.poke()
 
 
+def landing(chain, rec, last_ok, t_sent):
+    """12-26：見つけてから・送ってから、取引の入ったブロックの時刻まで（ms）。Base は 0.2 秒ごとなのに時刻は秒までしか書かれないので、
+    秒が変わった所のブロックから数えて 0.2 秒刻みに直す。計測だけ：読めなければ空。"""
+    if chain != "base" or not rec:
+        return {}
+    try:
+        n = int(rec["blockNumber"], 16)
+        ts = {k: int(rpc(chain, "eth_getBlockByNumber", [hex(k), False])["timestamp"], 16) for k in range(n - 5, n + 1)}
+        edge = max(k for k in ts if k - 1 in ts and ts[k] > ts[k - 1])
+        at = ts[edge] + (n - edge) * 0.2
+        return {"land_after_send_ms": _ms(t_sent, at), "land_after_intent_ms": _ms(last_ok, at), "tx_index": int(rec["transactionIndex"], 16)}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def settle_result(job, rec):
     """受領書（無ければ None）から、帳簿に足す数と記録の 1 行を作る。帳簿には触れない（足すのは apply_result）。"""
     chain, to, cost, npx = job["chain"], job["to"], job["cost"], job["npx"]
@@ -862,6 +877,7 @@ def _settle_bg(job):
             job["done"]()
         except Exception:  # noqa: BLE001
             pass
+        job["stage"].update(landing(job["chain"], rec, job["last_ok"], job["t_sent"]))
         try:
             res = settle_result(job, rec)
         except Exception as e:  # noqa: BLE001
@@ -1428,11 +1444,11 @@ WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
                   "manta": "0x0dc808adce2099a9f62aa87d9670745aba741746"}      # 12-25：manta の WETH は ETH の値段で数える（DefiLlama でのチェーンの名前は確かめていない）
 
 
-def _sim_logs(chain, to, data):
+def _sim_logs(chain, to, data, over=None):
     """同じ取引を試しに動かしたときのログ（Transfer を数えるため）。動かせなければ例外。"""
     call = {"from": OWNER, "to": to, "data": data}
     try:
-        r = rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{"calls": [call]}], "traceTransfers": True}, "latest"], timeout=30)
+        r = rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{**({"stateOverrides": over} if over else {}), "calls": [call]}], "traceTransfers": True}, "latest"], timeout=30)
         c = r[0]["calls"][0]
         if c.get("status") != "0x1":
             raise RuntimeError(f"試しに動かすと取り消し：{str(c.get('error'))[:160]}")
@@ -1440,7 +1456,7 @@ def _sim_logs(chain, to, data):
     except RuntimeError as e:
         if "取り消し" in str(e):
             raise
-    tr = rpc(chain, "debug_traceCall", [call, "latest", {"tracer": "callTracer", "tracerConfig": {"withLog": True}}], timeout=30)
+    tr = rpc(chain, "debug_traceCall", [call, "latest", {"tracer": "callTracer", "tracerConfig": {"withLog": True}, **({"stateOverrides": over} if over else {})}], timeout=30)
     if tr.get("error"):
         raise RuntimeError(f"試しに動かすと取り消し：{str(tr.get('error'))[:160]}")
     out, stack = [], [tr]
@@ -1554,13 +1570,13 @@ def _probe_read(chain, to, data, toks, at=None):
     return net
 
 
-def sim_early(chain, to, data, stage=None):
+def sim_early(chain, to, data, stage=None, over=None):
     """閉じ込めの確認に使う試しの実行（ログで見る方法）を、ほかの読み取りと同時に出しておく（12-24）。返すのは Future か None。
     判断（CASH 以外が残らないか・ガス代を引いてプラスか）は今までどおり no_trap_check が、全部の答えがそろってから行う。
     残高で見る方法のチェーン（PROBE_FIRST）は手数料が決まってからでないと聞けないので、今までどおり後で聞く。"""
     if not CASH.get(chain) or chain in PROBE_FIRST:
         return None
-    return AUX_POOL.submit(timed, stage if stage is not None else {}, "r_sim_ms", _sim_logs, chain, to, data)
+    return AUX_POOL.submit(timed, stage if stage is not None else {}, "r_sim_ms", _sim_logs, chain, to, data, *([over] if over else []))
 
 
 def _net_after(chain, to, data, cash, fee=None, logs=None):
@@ -1677,12 +1693,12 @@ def _net_usd(chain, net, cash):
     return True, "", usd
 
 
-BAL_POOL = ThreadPoolExecutor(max_workers=2)
-AUX_POOL = ThreadPoolExecutor(max_workers=8)      # 12-24：POOL の中の仕事（fees）から出す読み取り・番号・試しの実行。POOL に入れ子で出すと詰まるので分ける
+BAL_POOL = ThreadPoolExecutor(max_workers=4)
+AUX_POOL = ThreadPoolExecutor(max_workers=16)      # 12-24：POOL の中の仕事（fees）から出す読み取り・番号・試しの実行。POOL に入れ子で出すと詰まるので分ける
 PRIV_POOL = ThreadPoolExecutor(max_workers=6)
 _PRIV_SEEN = {}
 _DEC = {}                                     # (チェーン, トークン) → 桁。変わらないので 1 回だけ聞く
-POOL = ThreadPoolExecutor(max_workers=6)      # 送る前の読み取りを同時に聞く
+POOL = ThreadPoolExecutor(max_workers=12)      # 送る前の読み取りを同時に聞く（12-26：練習と重なっても待たないよう 6 → 12）
 _SIGNERS = {}
 # 12-24 計測だけ（送るかどうかには使わない）：工程ごとの所要（ms）。notes/2026-12-24-0330-stage-timing.md
 _SEND_MS, _STAGE_SKIP, _PICK = {}, {}, {"seen": {}, "ms": [], "warm": False}
@@ -2295,6 +2311,105 @@ def timed(stage, name, fn, *a):
         stage[name] = _ms(t, time.time())
 
 
+def ask_all(chain, to, data, limits, stage, over=None):
+    """送る前の読み取りを全部同時に出す。execute と practice（練習）が同じものを通る。over は練習だけが使う状態の書き換え。
+    12-23：前は順番に聞いていた（往復の数だけ遅い）。12-24：番号と、閉じ込めの確認の試しの実行も同時。使うのは、確認を全部通った後だけ。"""
+    call, ex = {"from": OWNER, "to": to, "data": data}, [over] if over else []
+    f_call = POOL.submit(timed, stage, "r_call_ms", rpc, chain, "eth_call", [call, "latest", *ex])   # 利益が無ければ契約が取り消す
+    f_gas = POOL.submit(timed, stage, "r_gas_ms", rpc, chain, "eth_estimateGas", [call, "latest", *ex] if over else [call])
+    f_fee, f_px = POOL.submit(timed, stage, "r_fee_ms", fees, chain, limits), POOL.submit(timed, stage, "r_px_ms", native_usd, chain)
+    f_bal = BAL_POOL.submit(timed, stage, "r_bal_ms", rpc, chain, "eth_getBalance", [OWNER, "latest"])
+    f_nonce = AUX_POOL.submit(timed, stage, "r_nonce_ms", rpc, chain, "eth_getTransactionCount", [OWNER, "pending"])
+    return f_call, f_gas, f_fee, f_px, f_bal, f_nonce, sim_early(chain, to, data, stage, over)
+
+
+# ---------------- 練習（12-26 オーナー指示「送信が発生しない場合も、paperで署名直前までの処理時間を計測する」） ----------------
+# 署名の係には触れない・送らない。単位が成績表に置いた practice（用意済みの借り手の calldata と、市場に現金があることにする書き換え）を、
+# 本番と同じ関数（ask_all・fit_fee・no_trap_check・取引の組み立て）に通し、工程ごとの所要を ai_live_practice.json に残す
+PRACTICE_SEC = 45
+PRACTICE_KEEP = 300
+_PRACTICE = {}
+
+
+def practice(unit, chain, to, data, over, limits):
+    """→ 工程ごとの所要（ms）。最後まで通れば total_ms がある。通らなければ why。"""
+    import rlp
+    stage, t0 = {}, time.time()
+    try:
+        f_call, f_gas, f_fee, f_px, f_bal, f_nonce, f_logs = ask_all(chain, to, data, limits, stage, over)
+        f_call.result()
+        gas = int(int(f_gas.result(), 16) * 1.2)
+        max_fee, tip, _ = f_fee.result()
+        npx, bal = f_px.result() or 0, int(f_bal.result(), 16)
+        stage["quote_ms"] = _ms(t0, time.time())
+        floor = (max_fee - tip) * 9 // 16 + tip
+        max_fee = fit_fee(max_fee, floor, gas, npx, limits.get("x_per_tx_usd", 0), bal)
+        t1 = time.time()
+        safe, why, net = no_trap_check(chain, to, data, gas * max_fee / 1e18 * npx, (gas, floor), f_logs)
+        stage["trap_ms"] = _ms(t1, time.time())
+        t2 = time.time()
+        nonce = int(f_nonce.result(3), 16)
+        kec(b"\x02" + rlp.encode([chain_id(chain), nonce, tip, max_fee, gas, bytes.fromhex(to[2:]), 0, bytes.fromhex(data[2:]), []]))
+        stage["build_ms"] = _ms(t2, time.time())
+        stage["total_ms"] = _ms(t0, time.time())      # 依頼を調べ始めてから、署名の直前まで
+        stage["safe"], stage["net_usd"] = bool(safe), None if net is None else round(net, 4)
+        if not safe:
+            stage["why"] = str(why)[:160]
+    except Exception as e:  # noqa: BLE001
+        stage["why"] = f"{type(e).__name__}: {str(e)[:160]}"
+    return stage
+
+
+def recover_ms():
+    """署名の答えの確かめ（公開鍵の復元）だけの所要。誰でも作れる試験用の値で測る（本物の鍵・署名の係には触れない）。"""
+    from eth_keys import keys
+    d = b"\x02" * 32
+    sg = keys.PrivateKey(b"\x01" * 32).sign_msg_hash(d)
+    t = time.time()
+    sg.recover_public_key_from_msg_hash(d)
+    return round((time.time() - t) * 1000, 1)
+
+
+def practice_over(cash):
+    """「この市場に現金がある」ことにする状態の書き換え（トークンの残高と、市場の帳簿の現金）。"""
+    key = kec(bytes(12) + bytes.fromhex(cash["holder"][2:]) + int(cash["slot"]).to_bytes(32, "big"))
+    val = "0x" + int(cash["amount"]).to_bytes(32, "big").hex()
+    return {cash["token"]: {"stateDiff": {"0x" + bytes(key).hex(): val}},
+            cash["holder"]: {"stateDiff": {"0x" + (20).to_bytes(32, "big").hex(): val}}}      # 市場が自分で数えている現金（getCash は残高とこの値の小さい方）
+
+
+def practice_once():
+    reg, b, limits, n = jload(REG, {}), board(), load_limits(), 0
+    for unit in sorted(EV_UNITS):
+        pr = ((b.get(unit) or {}).get("latest") or {}).get("practice") or {}
+        chain, data = pr.get("chain"), str(pr.get("data") or "")
+        to = (reg.get(unit) or {}).get(chain)
+        if not to or not re.fullmatch(r"0x[0-9a-fA-F]+", data) or chain_busy(chain) or _hot(b, unit, time.time()):
+            continue
+        st = practice(unit, chain, to, data, practice_over(pr["cash"]), limits)
+        rows = _PRACTICE.setdefault(unit, [])
+        rows.append(st)
+        del rows[:-PRACTICE_KEEP]
+        n += 1
+    if n:
+        keys_ = ("total_ms", "quote_ms", "trap_ms", "build_ms", "r_call_ms", "r_gas_ms", "r_fee_ms", "r_px_ms", "r_bal_ms", "r_nonce_ms", "r_sim_ms")
+        jsave(OUT.with_name("ai_live_practice.json"), {
+            "updated": jst(), "recover_ms": recover_ms(),
+            "units": {u: {"n": len(rs), "done": sum(1 for x in rs if "total_ms" in x), "safe": sum(1 for x in rs if x.get("safe")),
+                          **{k: pct([x[k] for x in rs if k in x and "total_ms" in x]) for k in keys_}, "last": rs[-1]} for u, rs in _PRACTICE.items()}})
+    return n
+
+
+def _practice_loop():
+    while True:
+        time.sleep(PRACTICE_SEC)
+        try:
+            if not burst_quiet("base") and not KILL.exists():
+                practice_once()
+        except Exception as e:  # noqa: BLE001
+            print("practice", str(e)[:200], flush=True)
+
+
 def execute(signer_cls=KmsSigner, now=None):
     now0 = time.time()
     now = now or now0
@@ -2403,16 +2518,8 @@ def execute(signer_cls=KmsSigner, now=None):
                     _, gas, max_fee, tip, cost, deadline = pre
                     cap, npx = max_fee, native_usd(chain) or 0
                 else:
-                    # 12-23 夜：下の読み取りと同時に聞く（前は、この答えを待ってから次を聞いていた＝往復 1 回分遅い。本番の確認は 0.56〜3.35 秒かかっていた）。
-                    # 取り消し・読めないときは、今までどおりここで例外になって送らない
-                    f_call = POOL.submit(timed, stage, "r_call_ms", rpc, chain, "eth_call", [{"from": OWNER, "to": to, "data": data}, "latest"])   # 利益が無ければ契約が取り消す
-                    # 12-23（稼ぎ手）：ガス・手数料・値段は互いに関係ないので同時に聞く（前は順番に聞いていた）。どれか読めなければ今までどおり送らない
-                    f_gas = POOL.submit(timed, stage, "r_gas_ms", rpc, chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}])
-                    f_fee, f_px = POOL.submit(timed, stage, "r_fee_ms", fees, chain, limits), POOL.submit(timed, stage, "r_px_ms", native_usd, chain)
-                    f_bal = BAL_POOL.submit(timed, stage, "r_bal_ms", rpc, chain, "eth_getBalance", [OWNER, "latest"])
-                    # 12-24：番号と、閉じ込めの確認の試しの実行も同時に出す（前は確認の後に順番に聞いていた）。使うのは、下の確認を全部通った後だけ
-                    f_nonce = AUX_POOL.submit(rpc, chain, "eth_getTransactionCount", [OWNER, "pending"])
-                    f_logs = sim_early(chain, to, data, stage)
+                    # 送る前の読み取りを全部同時に出す（ask_all）。取り消し・読めないときは、ここで例外になって送らない
+                    f_call, f_gas, f_fee, f_px, f_bal, f_nonce, f_logs = ask_all(chain, to, data, limits, stage)
                     f_call.result()
                     gas = int(int(f_gas.result(), 16) * 1.2)
                     max_fee, tip, cap = f_fee.result()
@@ -2548,6 +2655,7 @@ if __name__ == "__main__":
     elif cmd == "execute":
         threading.Thread(target=_burst_check_loop, daemon=True).start()
         threading.Thread(target=_burst_timing_loop, daemon=True).start()
+        threading.Thread(target=_practice_loop, daemon=True).start()
         # 12-24：受領書を別のスレッドで待つ（QD_AI_EXEC_ASYNC=0 で前の形に戻せる）。前の起動が残した結果待ちを引き継げるまで、execute は始めない
         ASYNC_RECEIPT = os.environ.get("QD_AI_EXEC_ASYNC", "1") != "0"
         while True:

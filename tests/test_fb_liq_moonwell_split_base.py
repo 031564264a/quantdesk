@@ -898,3 +898,14 @@ def test_quick_best_does_not_wait_for_the_slow_answers():
     assert got == [0, 100, None] and time.time() - t < 2             # 良い形が 1 つ：遅い答えを待たない
     threading.Timer(0.3, ev.set).start()
     assert u.quick_best(ask, ["poor", "slow"], lambda g, x: g >= 50) == [1, 200]      # 安い形だけなら全部待つ
+
+
+def test_practice_input_is_only_a_measurement():
+    m, d = next(iter(u.SPLITTERS)), MUSDC
+    usdc = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+    tok = next(iter(u.BAL_SLOT)) if m == d else "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+    st = {"inc": 107 * 10 ** 16, "markets": {m: tok, d: usdc}, "routes": {(tok + "|" + usdc): {"r": [[["0x" + "61" * 20, 0, usdc]]]}},
+          "ready": {BORROWER: {"t": 1, "m_debt": d, "cap": 10 ** 9, "price": 10 ** 30, "colls": {m: [10 ** 8, 10 ** 33]}}}}
+    pr = u.practice_input(st)
+    assert m == d or (pr["cash"]["holder"] == m and pr["cash"]["token"] == tok and int(pr["cash"]["amount"]) > 0 and pr["data"].startswith("0x"))
+    assert u.practice_input({"ready": {}, "markets": {}}) is None

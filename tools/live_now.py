@@ -146,6 +146,15 @@ def balances():
         return dict(ex.map(one, NATIVE.items()))
 
 
+def only_units():
+    """live/only_units.txt の名前（無ければ空＝全部動かす）。runner・送る係と同じ読み方。"""
+    try:
+        t = (R / "live" / "only_units.txt").read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return sorted({ln.split("#")[0].strip() for ln in t.splitlines()} - {""})
+
+
 def ai_paper(deployed):
     """本番に出した AI の単位の paper の数字（見張り・候補・試算・エラー）。runner の scoreboard から。"""
     out = {}
@@ -160,7 +169,7 @@ def ai_paper(deployed):
             watch = next((lt[k] for k in ("watched_accounts", "watching", "borrowers", "accounts") if isinstance(lt.get(k), int)), None)
             out[unit] = {"watching": watch, "candidates": t.get("opportunities"),
                          "sim_ok": (t.get("positive") or 0) + (fk.get("sim_negative") or 0),
-                         "sim_positive": t.get("positive_verified"), "errors": t.get("errors"), "runs": v.get("runs")}
+                         "sim_positive": t.get("positive_verified"), "errors": t.get("errors"), "runs": v.get("runs"), "updated": v.get("last_ok")}
     return out
 
 
@@ -526,6 +535,7 @@ def main():
         "relay": {k: rh.get(k) for k in ("updated", "ok", "calls", "waits", "denied", "over_2s", "clogged", "actions", "excluded_nodes")} if rh else None,
         "ai_exec": {"sent": (ex.get("sent") or [])[-10:], "skipped": ex.get("skipped") or {}, "updated": ex.get("updated")},
         "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
+        "only": only_units(),      # 12-26：いま動かしている単位（空なら全部）。画面で止めた bot を「停止中」と出す
         # 12-20 オーナー「ーになってるところ、記載できるなら全てして」：AI の単位の行に paper の成績（runner の scoreboard）を出す
         "ai_paper": ai_paper(load(R / "live" / "ai_deployed.json", {})),
         # 12-20：送った取引の履歴（live/ai_live.py が wiki に足していく。利益は送る直前の試算）

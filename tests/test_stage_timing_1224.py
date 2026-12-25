@@ -72,3 +72,35 @@ def test_pickup_counts_only_new_nonempty_intents_after_warmup(tmp_path, monkeypa
     m.note_pickup("u", {"last_ok": 11.0}, 11.07)
     m.note_pickup("u", {"last_ok": "bad"}, 12.0)   # 読めなくても例外にしない
     assert m._PICK["ms"] == [70]
+
+
+def test_practice_stops_before_signing_and_records_stages(tmp_path, monkeypatch):
+    """12-26：送信が無くても、署名の直前までを本番と同じ関数で測る。署名・送信の口には触れない。"""
+    m = T._load(tmp_path, monkeypatch)
+    asked = []
+
+    def rpc(chain, method, params, timeout=15):
+        asked.append(method)
+        assert method not in ("eth_sendRawTransaction",)
+        return {"eth_call": "0x" + "00" * 31 + "0a", "eth_estimateGas": "0x100000", "eth_getBalance": hex(10 ** 18), "eth_getTransactionCount": "0x5",
+                "eth_maxPriorityFeePerGas": "0x1", "eth_getBlockByNumber": {"baseFeePerGas": "0x4c4b40"}, "eth_chainId": "0x2105"}[method]
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "native_usd", lambda c: 1500.0)
+    monkeypatch.setattr(m, "cached_signer", lambda *a: (_ for _ in ()).throw(AssertionError("署名の係に触れた")))
+    monkeypatch.setattr(m, "sim_early", lambda *a: None)
+    monkeypatch.setattr(m, "no_trap_check", lambda *a: (True, "", 1.0))
+    over = m.practice_over({"token": "0x" + "11" * 20, "holder": "0x" + "22" * 20, "slot": 9, "amount": "5"})
+    st = m.practice("fb_x", "base", "0x" + "33" * 20, "0x1234", over, {"x_per_tx_usd": 5, "max_gas_gwei": {"base": 2}})
+    assert st["safe"] and {"quote_ms", "trap_ms", "build_ms", "total_ms", "r_call_ms", "r_gas_ms", "r_nonce_ms"} <= set(st), st
+    monkeypatch.setattr(m, "no_trap_check", lambda *a: (False, "閉じ込めの恐れ", None))
+    st = m.practice("fb_x", "base", "0x" + "33" * 20, "0x1234", over, {"x_per_tx_usd": 5, "max_gas_gwei": {"base": 2}})
+    assert not st["safe"] and st["why"] == "閉じ込めの恐れ"
+
+
+def test_landing_counts_from_the_block_where_the_second_changes(tmp_path, monkeypatch):
+    m = T._load(tmp_path, monkeypatch)
+    ts = {75021383: 652, 75021384: 652, 75021385: 652, 75021386: 652, 75021387: 653, 75021388: 653}
+    monkeypatch.setattr(m, "rpc", lambda c, me, p: {"timestamp": hex(ts[int(p[0], 16)])})
+    out = m.landing("base", {"blockNumber": hex(75021388), "transactionIndex": "0x23"}, 651.4, 652.832)
+    assert out == {"land_after_send_ms": 368, "land_after_intent_ms": 1800, "tx_index": 35}
+    assert m.landing("polygon", {}, 0, 0) == {}

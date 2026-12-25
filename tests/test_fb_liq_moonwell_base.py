@@ -1072,3 +1072,11 @@ def test_quick_best_does_not_wait_for_the_slow_answers():
     assert got == [0, 100, None] and time.time() - t < 2             # 良い形が 1 つ：遅い答えを待たない
     threading.Timer(0.3, ev.set).start()
     assert u.quick_best(ask, ["poor", "slow"], lambda g, x: g >= 50) == [1, 200]      # 安い形だけなら全部待つ
+
+
+def test_practice_input_is_only_a_measurement():
+    st = _ready_state()
+    pr = u.practice_input(st)
+    if pr is not None:
+        assert pr["chain"] == "base" and int(pr["cash"]["amount"]) > 0 and pr["cash"]["holder"] in next(iter(st["ready"].values()))["colls"]
+    assert u.practice_input({"ready": {}, "markets": {}}) is None

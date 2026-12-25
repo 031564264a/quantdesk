@@ -707,6 +707,30 @@ def live_now(data):
         return None
 
 
+# 残高の置き場所（balanceOf の mapping の slot）。練習の入力で、市場に現金があることにするためだけに使う
+BAL_SLOT = {"0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": 9, "0x4200000000000000000000000000000000000006": 3,
+            "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42": 9, "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf": 9}
+PRACTICE_USD = 200
+
+
+def practice_input(state):
+    """送る係の練習（署名の直前までの所要の計測）に渡す形：用意済みの借り手 1 人の calldata と、その担保の市場に現金があることにする書き換え。送る依頼ではない。"""
+    inc = max(state.get("inc") or 0, 10 ** 18)
+    for b, e in sorted(state.get("ready", {}).items(), key=lambda x: -usd(x[1]["cap"], x[1]["price"])):
+        if e.get("opens"):
+            continue                              # 時刻がまだの人は、いま試すと取り消される
+        for m, (have, price) in e["colls"].items():
+            tok = str(state["markets"].get(m, "")).lower()
+            rs = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
+            size = min(PRACTICE_USD, usd(e["cap"], e["price"]), usd(have, price) * 0.9)
+            if tok not in BAL_SLOT or not rs or m == e["m_debt"] or size < PRACTICE_USD / 2:
+                continue
+            repay, cash = int(size * 1e36 / e["price"]), int(size * 1.3 * inc / 1e18 * 1e36 / price)
+            return {"chain": CHAIN, "data": "0x" + las_data(SPLITTERS[m], 0, e["m_debt"], m, b, repay, [tuple(h) for h in rs[0]], 1).hex(),
+                    "cash": {"token": tok, "holder": m, "slot": BAL_SLOT[tok], "amount": str(cash)}}
+    return None
+
+
 def drill_calls(state):
     """練習用の手順：用意した借り手の、返せる額が大きい順に BIG_TRY 本（現金が無いので取り消される）。"""
     out = []
@@ -1552,6 +1576,13 @@ def _step(state, res):
     })
 
 
+def _quiet(fn, *a):
+    try:
+        return fn(*a)
+    except Exception:  # noqa: BLE001  計測の用意の失敗で、見張りを止めない
+        return None
+
+
 LATE = {"job": None}      # 先回しで先に返した回の、まだ終わっていない重い処理（結果は捨てる）
 
 
@@ -1595,6 +1626,7 @@ def step(state: dict) -> dict:
                         "ms_p50": pctl(box["ms"], 0.5), "ms_p95": pctl(box["ms"], 0.95), "err": box["err"]}
         res["lat_ms"] = lat_report()
         res["hedged"] = dict(HEDGED)
+        res["practice"] = _quiet(practice_input, snap)
         res["big_log"] = state.get("big_log", [])[-6:]
         return res
     finally:

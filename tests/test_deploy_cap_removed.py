@@ -78,7 +78,7 @@ def test_ai_paper_fills_rows_from_scoreboard(monkeypatch, tmp_path):
     monkeypatch.setattr(ln, "R", tmp_path)
     (tmp_path / "runner").mkdir()
     (tmp_path / "runner" / "scoreboard_ds.json").write_text(json.dumps({"board": {"fb_x": {
-        "runs": 9, "totals": {"opportunities": 5, "positive": 1, "positive_verified": 1, "errors": 3,
+        "runs": 9, "last_ok": 123.5, "totals": {"opportunities": 5, "positive": 1, "positive_verified": 1, "errors": 3,
                               "fail_by_kind": {"sim_negative": 2}}, "latest": {"borrowers": 40, "watched_accounts": 7}}}}))
     got = ln.ai_paper({"fb_x": {"base": "0x1"}, "fb_missing": {"base": "0x2"}})
-    assert got == {"fb_x": {"watching": 7, "candidates": 5, "sim_ok": 3, "sim_positive": 1, "errors": 3, "runs": 9}}
+    assert got == {"fb_x": {"watching": 7, "candidates": 5, "sim_ok": 3, "sim_positive": 1, "errors": 3, "runs": 9, "updated": 123.5}}

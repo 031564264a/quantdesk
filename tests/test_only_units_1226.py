@@ -41,3 +41,12 @@ def test_runner_restarts_when_the_file_is_newer_than_the_process():
     i = sh.index("ct=$($U git log -1 --format=%ct -- runner ")
     assert i < sh.index("stat -c %Y runner/runner.py") < sh.index("st=$(started_at qd-runner)")
     assert '"only": sorted(pick)' in (ROOT / "runner/runner.py").read_text(encoding="utf-8")
+
+
+def test_dashboard_does_not_show_stopped_bots_as_online():
+    """12-26 オーナー「ダッシュボードではオンラインですが」：時刻の無い行を全部緑にしていた。止めた bot は「停止中」と出す。"""
+    for p in ("index.html", "docs/index.html"):
+        h = (ROOT / p).read_text(encoding="utf-8")
+        assert "停止中</span>" in h and "live || !r.updated ?" not in h
+    t = (ROOT / "tools/live_now.py").read_text(encoding="utf-8")
+    assert '"only": only_units()' in t and '"updated": v.get("last_ok")' in t
