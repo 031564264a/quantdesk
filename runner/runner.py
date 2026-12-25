@@ -529,8 +529,37 @@ def start_sampler(acc):
     threading.Thread(target=loop, daemon=True, name="cpu-sample").start()
 
 
+# 12-25 meta（P227 の計測の答え）：cpu_sample の上から 3 番目が requests の get_netrc_auth だった。requests.post は 1 回ごとに ~/.netrc・~/_netrc が
+# あるかと、プロキシの環境変数を探し直す。ファイルを見るたびに GIL を手放して取り直すので、スレッドが混んでいると CPU の時間より長く待つ。
+# 中継（rpc_relay.py）は 12-22 に同じ理由で止めてある。設定が 1 つでもあれば何も変えない（起動時に 1 回だけ見る）。
+REQUESTS_ENV = ("http_proxy", "https_proxy", "all_proxy", "requests_ca_bundle", "curl_ca_bundle", "netrc")
+
+
+def skip_env_lookup(env=None, home=None):
+    """requests が呼び出しごとに設定を探し直すのをやめる。やめたら True、設定がある・requests が無いときは False。"""
+    env = os.environ if env is None else env
+    if any(v and k.lower() in REQUESTS_ENV for k, v in env.items()):
+        return False
+    try:
+        home = Path.home() if home is None else Path(home)
+        if any((home / f).exists() for f in (".netrc", "_netrc")):
+            return False
+        import requests
+    except Exception:  # noqa: BLE001
+        return False
+    init = requests.Session.__init__
+    if not getattr(init, "no_env", False):
+        def quick(self, *a, **k):
+            init(self, *a, **k)
+            self.trust_env = False
+        quick.no_env = True
+        requests.Session.__init__ = quick
+    return True
+
+
 def main():
     lower_priority()
+    no_env = skip_env_lookup()
     sampled = {}
     start_sampler(sampled)
     board = load_board()
@@ -659,6 +688,7 @@ def main():
                     rep["tiers"] = {k: sum(1 for v in tiers.values() if v == k) for k in ("hot", "normal", "cool", "cold")}
                     rep["start_ms"] = pct3(start_ms)
                     rep["cpu_sample"] = sample_stats(sampled)
+                    rep["no_env"] = no_env
                     rep["heads"] = {c: {"block_sec": round(heads.block_sec[c], 3) if c in heads.block_sec else None, "polls": heads.polls.get(c, 0)}
                                     for c in sorted(heads.chains)}
                     for n, k in tiers.items():
