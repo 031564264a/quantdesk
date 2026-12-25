@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "清算の基準の変更（引き下げ）が直近 60 日に何回あったか。その直後の清算を数えるため",
- "answered_at": "2026-12-25 22:12:18 JST",
+ "answered_at": "2026-12-25 22:35:43 JST",
  "lane": "research",
  "calls": [
   {
@@ -24,12 +24,15 @@
      "toBlock": "0x5cabbb4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5c9489d",
-   "max_calls": 300
+   "chunks": 8,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5c9a65d",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -49,11 +52,14 @@
      "toBlock": "0x5cc4254"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 7,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5cae2c5",
+   "failed_from_block": "0x5cb11a5",
    "max_calls": 30
   },
   {
@@ -146,12 +152,9 @@
      "toBlock": "0x5d25cd4"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 15,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5d1fb2d",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -237,12 +240,9 @@
      "toBlock": "0x5d87754"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 16,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5d82935",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -284,12 +284,9 @@
      "toBlock": "0x5db8494"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 17,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5db49fd",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -331,12 +328,9 @@
      "toBlock": "0x5de91d4"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5dd3245",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -356,12 +350,9 @@
      "toBlock": "0x5e01874"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5de91d5",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -381,12 +372,9 @@
      "toBlock": "0x5e19f14"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 11,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5e0ef4d",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -608,6 +596,5 @@
    "chunks": 19,
    "chunk_blocks": 5000
   }
- ],
- "incomplete": 8
+ ]
 }
