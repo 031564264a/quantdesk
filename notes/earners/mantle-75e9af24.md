@@ -1,0 +1,4 @@
+# mantle 0x75e9af24e74c8852e6df38d5f71448a230e4508a
+Compound v3 の市場の畳みの瞬間の取り手（詳しくは notes/earners/2026-12-25-comet-winddown-execute-and-absorb.md）。
+呼び出し先：0x36cf4682f39180962cf232e66593eee08999adb3
+証拠の取引：0x0527cc4ddc68b1951f6d0b91f6369fc25fe9b75a2f78a46e543be9ae396a428e

@@ -1,0 +1,4 @@
+# scroll 0x287a382d8cb23eb33f9dbcd86182a0252423b08c
+Compound v3 の市場の畳みの瞬間の取り手（詳しくは notes/earners/2026-12-25-comet-winddown-execute-and-absorb.md）。
+呼び出し先：0xab640feb654a42564a1785e0fd4a7bf5512a8ee4
+証拠の取引：0x7379a31bcc7c6874b8d12605409fe9c2b361eb17890af253f92be5dab64c3027、0xce31539a6246dacfc224a3adf47d1a3e100efe14c96dcbe0d097c0c8ef1658cc

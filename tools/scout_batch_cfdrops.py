@@ -36,6 +36,14 @@ def factors(res, word=1):
     return tuple(int.from_bytes(x[32 * word:32 * word + 32], "big") / 1e18 if ok and len(x) >= 32 * word + 32 else None for ok, x in unagg(res))
 
 
+def liq_words(x):
+    """LiquidateBorrow の印 → 清算した人・返した額・受け取った市場。Compound v2 は全部データ、Venus の小さい池は番地が topics に入る（同じ印の番号）。"""
+    d = x["data"][2:]
+    if len(x["topics"]) >= 4:
+        return {"who": "0x" + x["topics"][1][-40:], "repay": int(d[:64], 16), "seizeToken": "0x" + x["topics"][3][-40:]}
+    return {"who": "0x" + d[24:64], "repay": int(d[128:192], 16), "seizeToken": "0x" + d[216:256]}
+
+
 def changes(points):
     """[(ブロック, 掛け目の一覧 か None)]（古い順）→ 変わった区間 [(前のブロック, 後のブロック, 前, 後)]。読めなかった点は飛ばす。"""
     out, prev = [], None
@@ -94,7 +102,7 @@ def main():
             if isinstance(c.get("result"), list):
                 row["logs_ok"] += 1
                 row["liqs"] += [{"b": int(x["blockNumber"], 16) - iv[1], "i": int(x["transactionIndex"], 16), "tx": x["transactionHash"], "m": sym[[m.lower() for m in ms].index(x["address"].lower())],
-                                 "who": "0x" + x["data"][26:66], "repay": int(x["data"][130:194], 16), "seizeToken": "0x" + x["data"][218:258]} for x in c["result"]]
+                                 **liq_words(x)} for x in c["result"]]
         return row
 
     with ThreadPoolExecutor(6) as ex:
