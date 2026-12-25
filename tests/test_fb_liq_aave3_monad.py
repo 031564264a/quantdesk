@@ -117,7 +117,11 @@ def test_gate_and_manifest():
     # Monad は CASH・NATIVE_CG にもうある（12-24）。受け取る通貨（USDC・WMON）が表に入っていること
     assert set(u0.NO_EXIT) <= set(ai_live.CASH["monad"]) and "monad" in ai_live.NATIVE_CG
     assert "args_monad" in cfg and cfg["args_monad"][0].lower() == u0.POOL and cfg["chains"] == ["monad"]
-    assert u0.CHAIN == "monad" and u0.LOG_CHUNK == 100 and u0.SEED_HEX == "" and u0.CL_TICKS == () and u0.SYNC_FACTORY == u0.CL_FACTORY == u0.ZERO
+    assert u0.CHAIN == "monad" and u0.LOG_CHUNK == 100 and u0.CL_TICKS == () and u0.SYNC_FACTORY == u0.CL_FACTORY == u0.ZERO
+    # 12-25：前もって集めた借り手（公開ノードの広いログ）。重なり無し・40 桁。読み終わった範囲は、取りこぼしの確かめが済むまで (0, 0) のまま
+    seed = u0.SEED_HEX.split()
+    assert len(seed) == len(set(seed)) >= 150 and all(len(a) == 40 and int(a, 16) > 0 for a in seed)
+    assert (u0.SEED_FROM, u0.SEED_TO) in ((0, 0), (84568225, 131156325))
     qs = u0.pool_queries(u0.WETH, u0.USDC)      # 空の工場には聞かない：相手の工場（Uniswap v3 型）だけ
     assert qs and all(k == 0 and f == u0.V3_FACTORIES[0] and d[:4] == u0.S_V3POOL for f, d, k in qs)
     assert u0.EVIDENCE_V2_POOLS == () and len(u0.EVIDENCE_POOLS) == 2 and u0.USDC in u0.MIDS and u0.USDT in u0.MIDS
