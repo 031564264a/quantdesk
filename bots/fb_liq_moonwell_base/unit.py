@@ -950,8 +950,8 @@ CASH_KEY = {
     "0xd64bcb70c613a6d1f4d7d57ba64bb4a0767a9682": ("0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf", "0x9621c8729c290ae6589e666bf2db92b179e501f1ba61ac5b30f2c83056cf31c1"),
 }
 PLAN_TTL = 900            # 先の試算を使ってよい秒数（送る係が最新の状態で必ず確かめ直すので、古くても損にはならない）
-PLAN_GAP = 2.0            # 先の試算を足す間隔
-PLAN_PAIRS = 2            # 1 回に試算する（借り手, 担保の市場）の数
+PLAN_GAP = 3.0            # 先の試算を足す間隔。1 組ずつ・1 本ずつ：2 秒ごとに 2 組を同時に出すと、見張りの読み取りの p95 が 134 → 300 ms に悪くなった（12-26 実測）
+PLAN_PAIRS = 1            # 1 回に試算する（借り手, 担保の市場）の数
 PLAN_ROUTES = 4
 PLAN_HAIR = 0.8           # 見込みの利益をこの割合に下げて minProfit の元にする（量が違うときのずれの分）
 PLAN_RETRY = 30           # 先の試算で出した組は、この秒数はふつうの試算に戻す（送る係が断ったときに同じ依頼を繰り返さない）
@@ -962,6 +962,14 @@ def cash_over(m, amount):
     tok, key = CASH_KEY[m]
     val = "0x" + int(amount).to_bytes(32, "big").hex()
     return {tok: {"stateDiff": {key: val}}, m: {"stateDiff": {"0x" + (20).to_bytes(32, "big").hex(): val}}}
+
+
+def plan_gas(data, over):
+    """先の試算の形のガスの量（1.2 倍）。送る係の署名の下書きに使う。読めなければ None（送る係が今までどおり自分で見積もる）。"""
+    try:
+        return int(int(rpc_now("eth_estimateGas", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex()}, "latest", {**dry_override(), **over}], 6), 16) * 1.25)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def plan_some(state, now):
@@ -981,20 +989,25 @@ def plan_some(state, now):
     for _, _, b, m, amt in sorted(todo)[:PLAN_PAIRS]:
         e = state["ready"][b]
         rs = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
+        old = PLAN.get((b, m))
+        if old and old["g"] > 0:      # 前に良かった道があれば、次の回はその道と 1 番目だけ
+            rs = [old["route"]] + [r for r in rs[:1] if [tuple(h) for h in r] != old["route"]]
         jobs += [(b, m, amt, [tuple(h) for h in r]) for r in rs[:PLAN_ROUTES]]
 
     def one(x):
         b, m, amt, route = x
         e = state["ready"][b]
         return live_now(liq_data(0, e["m_debt"], m, b, amt, route, 1), cash_over(m, e["colls"][m][0] * 2))
-    with ThreadPoolExecutor(3) as ex:
-        got = list(ex.map(one, jobs))
+    got = [one(x) for x in jobs]
     for (b, m, amt, route), g in zip(jobs, got):
         if g is None:
             continue
         best = PLAN.get((b, m))
         if not best or best["t"] != now or g > best["g"]:
             PLAN[(b, m)] = {"t": now, "debt": state["ready"][b]["m_debt"], "rep": amt, "g": g, "route": route}
+    for (b, m), pl in list(PLAN.items()):
+        if pl["t"] == now and pl["g"] > 0:
+            pl["gas"] = plan_gas(liq_data(0, pl["debt"], m, b, pl["rep"], pl["route"], 1), cash_over(m, state["ready"][b]["colls"][m][0] * 2))
     for k in [k for k in PLAN if now - PLAN[k]["t"] > PLAN_TTL]:
         PLAN.pop(k, None)
     return len(jobs)
@@ -1011,7 +1024,7 @@ def planned(state, tries, t0):
         return None
     PLAN_USED[(b, m)] = t0
     PLAN_N["fast"] += 1
-    log = {"t": int(t0), "before_sec": round(time.time() - t0, 2), "sim_sec": 0.0, "tries": 0, "passed": 1, "unread": 0, "plan": True, "plan_age": round(t0 - pl["t"]),
+    log = {"t": int(t0), "gas": pl.get("gas"), "profit": int(g / PLAN_HAIR), "before_sec": round(time.time() - t0, 2), "sim_sec": 0.0, "tries": 0, "passed": 1, "unread": 0, "plan": True, "plan_age": round(t0 - pl["t"]),
            "repay_usd": round(v, 2), "profit_usd": round(usd(g, e["price"]), 4)}
     return log, (usd(g, e["price"]), g, (v, m, b, amt, pl["route"]), e["m_debt"])
 
@@ -1074,7 +1087,8 @@ def big_take(state, res, t0, hit):
         return False
     p_usd, profit, (_, m, b, amt, route), m_debt = best
     state["big_t"] = t0 - (BIG_AGAIN_SEC - 0.5 if log.get("plan") else 0)      # 先の試算の依頼が断られたら、すぐふつうの試算でやり直す
-    res.setdefault("intents", []).append({"chain": CHAIN, "ptoken": str(state["markets"].get(m_debt, "")).lower(), "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
+    res.setdefault("intents", []).append({"chain": CHAIN, "ptoken": str(state["markets"].get(m_debt, "")).lower(),
+                                          **({"gas": log["gas"], "profit": str(log["profit"])} if log.get("gas") else {}), "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
                                           "data": "0x" + liq_data(0, m_debt, m, b, amt, route, max(1, int(profit * BIG_KEEP))).hex()})
     res["opportunities"] = res.get("opportunities", 0) + 1
     return True

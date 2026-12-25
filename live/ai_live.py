@@ -48,7 +48,7 @@ HDR = {"X-QD-Caller": "ai_live", "X-QD-Fresh": "1"}
 # 12-20（要因 1「利益の 8 割は同じブロックで取られる」）：単位の依頼を拾う間隔 5 秒 → 1 秒（12-17 に 20 → 5 秒）。
 # 依頼が無い回はファイルを読むだけで RPC を使わない。単位そのものは runner の最短 30 秒ごとなので、同じブロックには届かない
 EXEC_POLL_SEC = float(os.environ.get("QD_AI_EXEC_POLL_SEC", "1"))
-EXEC_WATCH_SEC = 0.05                         # 依頼のフォルダを見る間隔（inotify が使えるときは、その知らせでもっと早く起きる）
+EXEC_WATCH_SEC = 0.01                         # 依頼のフォルダを見る間隔（inotify が使えるときは、その知らせでもっと早く起きる）
 REG = ROOT / "live" / "ai_deployed.json"     # {単位: {チェーン: 契約}}（このプログラムだけが書く）
 LEDGER = ROOT / "live" / "ai_ledger.json"
 # 12-24 オーナー指示（「1 市場＝1 bot＝1 契約でなくてよい。複数掛け持つように」「2 で」）：共有の実行契約。チェーンごとに 1 つだけ置き、
@@ -323,9 +323,12 @@ def fresh_intents(old, new):
     return False
 
 
+_FAST = threading.local()      # 送る前の読み取り（timed の中）だけ、中継に「速い所へ同時に聞く」を頼む（12-26）
+
+
 def rpc(chain, method, params, timeout=15):
     j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                      headers=HDR, timeout=timeout).json()
+                      headers={**HDR, "X-QD-Race": "1"} if getattr(_FAST, "on", False) else HDR, timeout=timeout).json()
     if "error" in j:
         raise RuntimeError(json.dumps(j["error"])[:300])
     return j["result"]
@@ -504,6 +507,14 @@ class KmsSigner:
                                 config=Config(connect_timeout=2, read_timeout=3, retries={"max_attempts": 2}, tcp_keepalive=True))      # 12-24：つないだ口を保つ（使い回しは cached_signer）
         self.key_id = key_id
 
+    def warm(self):
+        """KMS までの接続だけを開けておく（12-26）。前は送るたびに、使われずに切れた接続をつなぎ直していた。
+        /ping は認証も鍵も要らない生存確認の口で、署名とは関係ない（費用もかからない）。→ 往復の ms"""
+        from botocore.awsrequest import AWSRequest
+        t = time.time()
+        self.kms._endpoint.http_session.send(AWSRequest(method="GET", url=self.kms.meta.endpoint_url.rstrip("/") + "/ping").prepare())
+        return _ms(t, time.time())
+
     def sign_digest(self, digest):
         from eth_keys import keys
         der = self.kms.sign(KeyId=self.key_id, Message=digest, MessageType="DIGEST", SigningAlgorithm="ECDSA_SHA_256")["Signature"]
@@ -555,10 +566,10 @@ def presign(chain, signer, to, data, gas, max_fee, tip, f_nonce):
 
 
 def adopt_fee(pre, gas, max_fee, tip, floor):
-    """先に署名した値段を使ってよいか。確認の後に決まった値段より高くなく（＝払う額は許された額まで）、3% 以上は安くないときだけ。"""
+    """先に署名した値段を使ってよいか。確認の後に決まった値段より高くなく（＝払う額は許された額まで）、3 割以上は安くないときだけ（30 日の実測で、勝ち負けは値段より早さで決まっていた）。"""
     if not pre or pre["gas"] != gas:
         return False
-    return floor <= pre["max_fee"] <= max_fee and pre["max_fee"] >= max_fee * 0.97 and tip * 0.9 <= pre["tip"] <= max(tip, 0) and pre["tip"] <= pre["max_fee"]
+    return floor <= pre["max_fee"] <= max_fee and pre["max_fee"] >= max_fee * 0.7 and tip * 0.7 <= pre["tip"] <= max(tip, 0) and pre["tip"] <= pre["max_fee"]
 
 
 def send_tx(chain, signer, to, data, gas, max_fee, tip):
@@ -650,7 +661,7 @@ def _llama_usd(key):
 
 
 WARM_SEC = 15
-_WARM_MS = []
+_WARM_MS, _KMS_MS = [], []
 
 
 def warm_prices(chains=("base",)):
@@ -672,14 +683,63 @@ def warm_prices(chains=("base",)):
             _PRICES[key] = (time.time(), px)
 
 
+HOT_SEC, HOT_KEEP = 2.0, 6.0
+_HOT = {}      # チェーン → {"t", "fee": fees() の答え, "nonce", "bal"}。依頼を見た瞬間に署名を始めるための下書き用。送るかの判断と、最後の番号・値段には使わない
+
+
+def warm_hot(chain, limits):
+    f_fee = AUX_POOL.submit(fees, chain, limits)
+    f_n = AUX_POOL.submit(rpc, chain, "eth_getTransactionCount", [OWNER, "pending"])
+    bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16)
+    _HOT[chain] = {"t": time.time(), "fee": f_fee.result(), "nonce": f_n.result(), "bal": bal}
+
+
 def _warm_loop():
+    last = 0.0
     while True:
         try:
-            warm_prices()
-            chain_id("base")
+            if time.time() - last >= WARM_SEC:
+                last = time.time()
+                warm_prices()
+                chain_id("base")
+            for sg in list(_SIGNERS.values()):
+                if hasattr(sg, "warm") and time.time() - last < HOT_SEC:      # 値段と同じ WARM_SEC ごと
+                    _KMS_MS.append(sg.warm())
+                    del _KMS_MS[:-300]
+            if not chain_busy("base"):
+                warm_hot("base", load_limits())
         except Exception as e:  # noqa: BLE001
             print("warm", str(e)[:160], flush=True)
-        time.sleep(WARM_SEC)
+        time.sleep(HOT_SEC)
+
+
+class _Ready:
+    """もう分かっている値を Future と同じ形で渡す。"""
+    def __init__(self, v):
+        self.v = v
+
+    def result(self, timeout=None):
+        return self.v
+
+
+def early_sign(unit, chain, signer, to, data, it, limits, room, p_ok):
+    """依頼を見た瞬間に、単位の見込み（profit・gas・ptoken）と 2 秒前までの基本料金・番号で署名の下書きを始める。→ start_presign と同じ形か None。
+    使うのは、確認が全部通り、確認で決まった値段・ガスの量・番号と合うときだけ（adopt_fee・send_tx）。合わなければ捨てて署名し直す。"""
+    h = _HOT.get(chain)
+    try:
+        gas, profit = int(it.get("gas") or 0), int(it.get("profit") or 0)
+    except (TypeError, ValueError):
+        return None
+    if not h or time.time() - h["t"] > HOT_KEEP or not 100_000 <= gas <= 5_000_000 or profit <= 0:
+        return None
+    max_fee, tip, cap = h["fee"]
+    npx = native_usd(chain) or 0
+    if not npx or not cap:
+        return None
+    fee0, floor = (max_fee, tip) if max_fee < cap else None, min(cap, (max_fee - tip) * 9 // 16 + tip)
+    if max_fee < cap:
+        max_fee = fit_fee(max_fee, floor, gas, npx, room, h["bal"])
+    return start_presign(unit, chain, signer, to, data, it, limits, "0x" + f"{profit:064x}", room, gas, max_fee, tip, cap, fee0, floor, npx, h["bal"], p_ok, _Ready(h["nonce"]))
 
 
 def native_usd(chain):
@@ -689,7 +749,7 @@ def native_usd(chain):
 
 
 def fees(chain, limits):
-    f_tip = AUX_POOL.submit(rpc, chain, "eth_maxPriorityFeePerGas", [])      # 12-24：最新ブロックと同時に聞く（前は順番＝往復 2 回）
+    f_tip = AUX_POOL.submit(timed, {}, "tip", rpc, chain, "eth_maxPriorityFeePerGas", [])      # 12-24：最新ブロックと同時に聞く（前は順番＝往復 2 回）
     blk = rpc(chain, "eth_getBlockByNumber", ["latest", False])
     base = int(blk.get("baseFeePerGas") or "0x0", 16)
     try:
@@ -2370,9 +2430,11 @@ def _sim_at(chain, to, data, at, gas=None):
 def timed(stage, name, fn, *a):
     """計測だけ：1 つの読み取りにかかった時間を stage に残す（12-26。確認の 0.5〜0.8 秒を、どの読み取りが決めているか）。答えと例外はそのまま。"""
     t = time.time()
+    _FAST.on = True
     try:
         return fn(*a)
     finally:
+        _FAST.on = False
         stage[name] = _ms(t, time.time())
 
 
@@ -2466,7 +2528,7 @@ def practice_once():
     if n:
         keys_ = ("total_ms", "quote_ms", "trap_ms", "build_ms", "r_call_ms", "r_gas_ms", "r_fee_ms", "r_px_ms", "r_bal_ms", "r_nonce_ms", "r_sim_ms")
         jsave(OUT.with_name("ai_live_practice.json"), {
-            "updated": jst(), "v": 2, "recover_ms": recover_ms(), "price_site_ms": pct(_WARM_MS),
+            "updated": jst(), "v": 2, "recover_ms": recover_ms(), "price_site_ms": pct(_WARM_MS), "kms_ping_ms": pct(_KMS_MS), "hot_age_ms": _ms((_HOT.get("base") or {}).get("t") or time.time(), time.time()),
             "units": {u: {"n": len(rs), "done": sum(1 for x in rs if "total_ms" in x), "safe": sum(1 for x in rs if x.get("safe")),
                           **{k: pct([x[k] for x in rs if k in x and "total_ms" in x]) for k in keys_}, "last": rs[-1]} for u, rs in _PRACTICE.items()}})
     return n
@@ -2646,8 +2708,18 @@ def execute(signer_cls=KmsSigner, now=None):
                 else:
                     # 送る前の読み取りを全部同時に出す（ask_all）。取り消し・読めないときは、ここで例外になって送らない
                     f_call, f_gas, f_fee, f_px, f_bal, f_nonce, f_logs = ask_all(chain, to, data, limits, stage)
+                    try:
+                        if ASYNC_RECEIPT and unit in EV_UNITS and not KILL.exists():
+                            pre_sig = early_sign(unit, chain, cached_signer(signer_cls, key), to, data, it, limits, room_of(), win_rate(unit, led))
+                    except Exception as e:  # noqa: BLE001  下書きの失敗で、いつもの道を止めない
+                        stage["early_err"] = str(e)[:100]
                     f_call.result()
-                    gas = int(int(f_gas.result(), 16) * 1.2)
+                    est = int(f_gas.result(), 16)
+                    gas = int(est * 1.2)
+                    if pre_sig and est * 1.1 <= pre_sig["gas"] <= est * 1.6:
+                        gas = pre_sig["gas"]           # 下書きのガスの量をそのまま使う（この先の費用・上限・純益は、全部この量で数える）
+                    elif pre_sig:
+                        pre_sig = None
                     max_fee, tip, cap = f_fee.result()
                     npx = f_px.result() or 0
                     try:
@@ -2671,7 +2743,7 @@ def execute(signer_cls=KmsSigner, now=None):
                 elif not why:
                     t_trap = time.time()
                     try:                               # 閉じ込めの確認の答えを待つ間に、署名だけ先に進める（送るのは全部通った後）
-                        if ASYNC_RECEIPT:
+                        if ASYNC_RECEIPT and pre_sig is None:
                             pre_sig = start_presign(unit, chain, cached_signer(signer_cls, key), to, data, it, limits, f_call.result(), room_of(), gas, max_fee, tip, cap, fee0, floor, npx, bal, win_rate(unit, led), f_nonce)
                     except Exception as e:  # noqa: BLE001  先回しの失敗で、いつもの道を止めない
                         stage["presign_err"] = str(e)[:100]

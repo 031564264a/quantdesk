@@ -72,8 +72,8 @@ def test_sender_wakes_up_when_an_intent_file_changes(tmp_path, monkeypatch):
     os.utime(f, ns=(time.time_ns() + 10 ** 9, time.time_ns() + 10 ** 9))
     assert s1 and m.intents_signature() != s1
     src = (ROOT / "live/ai_live.py").read_text(encoding="utf-8")
-    # 12-24：待ち方は Waiter（inotify が使えなければ同じ 0.05 秒の見張り）に変わった。間隔は同じ
-    assert "sig != last_sig" in src and "waiter.wait(EXEC_WATCH_SEC)" in src and m.EXEC_WATCH_SEC == 0.05
+    # 12-24：待ち方は Waiter（inotify が使えなければ同じ 0.05 秒の見張り）に変わった。12-26：0.05 → 0.01 秒（オーナー「0.4秒になるまで改善」）
+    assert "sig != last_sig" in src and "waiter.wait(EXEC_WATCH_SEC)" in src and m.EXEC_WATCH_SEC == 0.01
 
 
 @pytest.mark.parametrize("unit", ["fb_liq_moonwell_base", "fb_liq_aave2_poly_3f4a"])

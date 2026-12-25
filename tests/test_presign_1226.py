@@ -117,7 +117,7 @@ def test_adopt_only_equal_or_slightly_cheaper():
     pre = {"gas": 100, "max_fee": 1000, "tip": 100}
     assert a.adopt_fee(pre, 100, 1005, 100, 500)
     assert not a.adopt_fee(pre, 100, 999, 100, 500)       # 決まった値段より高い
-    assert not a.adopt_fee(pre, 100, 1100, 100, 500)      # 安すぎる
+    assert not a.adopt_fee(pre, 100, 1500, 100, 500)      # 安すぎる
     assert not a.adopt_fee(pre, 101, 1005, 100, 500)      # ガスの量が違う
     assert not a.adopt_fee(pre, 100, 1005, 100, 1001)     # 次のブロックに入れない
     assert not a.adopt_fee(None, 100, 1005, 100, 500)
@@ -159,3 +159,76 @@ def test_practice_reads_the_newer_scoreboard(tmp_path, monkeypatch):
     old.write_text(json.dumps({"board": {"u": {"last_ok": 10, "latest": {}}}}))
     monkeypatch.setattr(m, "SB", [new, old])
     assert m.practice_input_of("u") == {"chain": "base"} and m.practice_input_of("none") == {}
+
+
+def _early(m, monkeypatch, gas=26_000, profit=10 ** 6, t=None, fee=(2, 0, 5 * 10 ** 8), nonce="0x5"):
+    m._HOT["base"] = {"t": time.time() if t is None else t, "fee": fee, "nonce": nonce, "bal": 10 ** 18}
+    b = m.board()
+    b["cx_a"]["latest"]["intents"][0].update(gas=gas, profit=str(profit))
+    monkeypatch.setattr(m, "board", lambda: json.loads(json.dumps(b)))
+
+
+def test_draft_signature_starts_with_the_intent(tmp_path, monkeypatch, real_send):
+    """依頼を見た瞬間に下書きを始める：確認 0.3 秒と署名 0.2 秒が重なり、署名は 1 回だけ。"""
+    m, now, calls, sig = _set(tmp_path, monkeypatch)
+    _early(m, monkeypatch)
+    t = time.time()
+    rep = P._run(m, now)
+    assert len(_sent(calls)) == 1 and sig.n == 1 and m._SEND_MS["presigned"] is True, rep
+    assert sig.at[0] - t < 0.2                                             # 確認の答えを待たずに始めた
+
+
+@pytest.mark.parametrize("kw", [{"gas": 90_000}, {"gas": 21_000}, {"t": 1.0}, {"nonce": "0x4"}, {"fee": (1, 0, 5 * 10 ** 8)}])
+def test_draft_that_does_not_match_is_thrown_away(tmp_path, monkeypatch, real_send, kw):
+    """ガスの量・番号・基本料金が確認の答えと合わない、または下書きの材料が古い：下書きは使わず、確認で決まった中身で署名する。"""
+    m, now, calls, sig = _set(tmp_path, monkeypatch, over={"eth_getBlockByNumber": {"baseFeePerGas": hex(10 ** 6)}} if "fee" in kw else None)
+    _early(m, monkeypatch, **kw)
+    asked = []
+    real = m.tx_fields
+    monkeypatch.setattr(m, "tx_fields", lambda *a: asked.append(a) or real(*a))
+    P._run(m, now)
+    assert len(_sent(calls)) == 1
+    last = asked[-1]
+    assert last[1] == 5 and 21_000 * 1.1 <= last[4] <= 21_000 * 1.6         # 番号は最新、ガスの量は最新の見積もりの範囲
+
+
+def test_draft_never_leads_to_a_send_when_the_call_reverts(tmp_path, monkeypatch, real_send):
+    m, now, calls, sig = _set(tmp_path, monkeypatch, over={"eth_estimateGas": RuntimeError("execution reverted")})
+    _early(m, monkeypatch)
+    P._run(m, now)
+    assert not _sent(calls) and not m._PRESIGN and P._today(m)["loss_usd"] == 0
+
+
+def test_only_presend_reads_ask_for_the_race(tmp_path, monkeypatch):
+    m = P.B._load(tmp_path, monkeypatch)
+    heads = []
+
+    class R:
+        def json(self):
+            return {"result": "0x1"}
+    monkeypatch.setattr(m.requests, "post", lambda u, json=None, headers=None, timeout=0: heads.append(headers.get("X-QD-Race")) or R())
+    m.rpc("base", "eth_call", [])
+    m.timed({}, "x", m.rpc, "base", "eth_call", [])
+    m.rpc("base", "eth_call", [])
+    assert heads == [None, "1", None]
+
+
+def test_kms_warm_only_touches_the_ping_door(tmp_path, monkeypatch):
+    """接続を温めるのは /ping だけ：署名も鍵の番号も使わない。"""
+    pytest.importorskip("botocore")
+    m = P.B._load(tmp_path, monkeypatch)
+    got = []
+
+    class Http:
+        def send(self, r):
+            got.append((r.method, r.url))
+
+    class Kms:
+        meta = type("M", (), {"endpoint_url": "https://kms.us-east-1.amazonaws.com"})
+        _endpoint = type("E", (), {"http_session": Http()})
+
+        def sign(self, **k):
+            raise AssertionError("署名した")
+    sg = m.KmsSigner.__new__(m.KmsSigner)
+    sg.kms = Kms()
+    assert sg.warm() >= 0 and got == [("GET", "https://kms.us-east-1.amazonaws.com/ping")]

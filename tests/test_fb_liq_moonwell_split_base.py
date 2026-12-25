@@ -932,6 +932,7 @@ def test_plan_ahead_then_no_simulation_when_cash_arrives(monkeypatch):
         seen.append(over)
         return (5 if b"\x62" * 20 in data else 3) * 10 ** 16
     monkeypatch.setattr(u, "live_now", sim)
+    monkeypatch.setattr(u, "rpc_now", lambda me, p, t=6: hex(1_000_000) if me == "eth_estimateGas" else 1 / 0)
     now = 10 ** 9 + 5
     assert u.plan_some(st, now) == 2 and all(o and m in o for o in seen)      # 試算は必ず「現金がある」ことにした状態で
     assert u.plan_some(st, now + 1) == 0 and u.plan_some(st, now + 5) == 0      # 間隔をあける・新しい組は試し直さない
@@ -941,6 +942,7 @@ def test_plan_ahead_then_no_simulation_when_cash_arrives(monkeypatch):
     tries = [(u.usd(amt, st["ready"][b]["price"]), m, b, amt, [("0x" + "61" * 20, 0, "0x" + "00" * 20)])]
     seen.clear()
     log, best = u.planned(st, tries, now + 10)
+    assert log["gas"] == 1_250_000 and log["profit"] == int(best[1] / u.PLAN_HAIR)      # 送る係の署名の下書きに渡す見込み
     assert not seen and log["plan"] and best[2][4] == pl["route"] and best[2][3] == amt
     assert best[1] == int(pl["g"] * (amt / pl["rep"]) * u.PLAN_HAIR)      # 額に比例させ、さらに控えめに
     assert u.planned(st, tries, now + 11) is None                          # 同じ組を続けて出さない
@@ -955,7 +957,8 @@ def test_plan_intent_keeps_min_profit_and_retries_soon(monkeypatch):
     best = (10.0, 10 ** 16, (100.0, m, b, 10 ** 17, [("0x" + "61" * 20, 0, "0x4200000000000000000000000000000000000006")]), st["ready"][b]["m_debt"])
     for plan, back in ((True, u.BIG_AGAIN_SEC - 0.5), (False, 0)):
         s2, res = dict(st), {}
-        assert u.big_take(s2, res, 1000.0, ({"plan": plan}, best))
+        assert u.big_take(s2, res, 1000.0, ({"plan": plan, "gas": 1_250_000, "profit": 9} if plan else {}, best))
+        assert ("gas" in res["intents"][0]) == plan and res["intents"][0]["ptoken"].startswith("0x")
         assert s2["big_t"] == 1000.0 - back
         data = res["intents"][0]["data"]
         assert f"{int(10 ** 16 * u.BIG_KEEP):064x}" in data                # minProfit 付き（足りなければ取り消し）

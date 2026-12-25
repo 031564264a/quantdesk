@@ -863,6 +863,9 @@ def main():
             res = sanitize(name, u["dir"], u["mod"].step(st) or {}, u.get("explore"))
             if other.taken(name, time.time()):
                 return              # 動かしている間に qd-runner-fast へ移った：状態も依頼も上書きしない
+            early = name in fast and bool(res.get("intents"))
+            if early:      # 12-26：中身のある依頼は、状態の保存（数百 KB）より先に書く。送る係が待つ時間を減らす
+                write_intents(name, res, time.time(), {c: heads.h.get(c) for c in fast[name]}, {"t0": round(t0, 3), "head_seen": seen0})
             s1 = time.thread_time()
             blob = json.dumps(st)
             write_state(statef, blob)
@@ -882,7 +885,8 @@ def main():
                 sb["state_kb"] = round(len(blob) / 1024, 1)
                 sb["state_ms"] = round(0.9 * sb.get("state_ms", state_ms) + 0.1 * state_ms, 1)
             if name in fast:
-                write_intents(name, res, time.time(), {c: heads.h.get(c) for c in fast[name]}, {"t0": round(t0, 3), "head_seen": seen0})
+                if not early:
+                    write_intents(name, res, time.time(), {c: heads.h.get(c) for c in fast[name]}, {"t0": round(t0, 3), "head_seen": seen0})
                 pace.note(name, fast[name], res, time.time())
                 with lock:
                     sb["fast"] = 1
