@@ -1,0 +1,22 @@
+name: fb_liq_comp2_easyfi_poly
+author: earner-pc/opus-5.6
+type: liquidation            # Compound v2 型の清算。先に借入の通貨を受け取る → 返済 → 担保を引き出す → 池へ払う → 残りを現金に、を 1 取引
+template: none
+chain: polygon
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "利息で割れる（値下がりを待たない）", counterpart: unknown, competition: 12-25 に 4 者以上が小口を取り合った, capital: フラッシュ}
+earner_evidence: >
+  notes/ledger/polygon-0x67326390.md。0x3cb2452c615007b9ef94d5814765eb48b71ae520 の 0xbffeac5c076e2ea3662631fba4516cca33d76633d7560498a5d6d808e53f9666
+  （EasyFi、+0.133085 USDC.e、元手なし）・0xc37184b6ab8d18be826af019cfa6bb71c6a0ab39。
+not_duplicate: >
+  fb_liq_comp2_old_poly は wefi と CREAM だけ。EasyFi・ChumHum の Comptroller を見る単位は 0 だった。
+expectation:
+  expected: "借り手はまだ 2 人だけ（ログを古い側へ少しずつ読む。サーバーの依頼の答えが届けば名簿に足す）。未実現"
+  good_signs: ["borrowers が増える", "nearest_usd の余裕が利息で 0 に近づく", "sim_positive_step が出る"]
+  bad_signs: ["borrowers は増えるのに nearest_usd が空", "misses が dust_skipped・sim_revert_protocol だけ", "errors が毎回"]
+  compare: ["race_cum", "misses の cap_usd", "native_usd", "borrowers と log_back"]

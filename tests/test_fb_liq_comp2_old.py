@@ -18,7 +18,8 @@ from eth_abi import encode
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-UNITS = ("fb_liq_comp2_old_aurora", "fb_liq_comp2_old_arb", "fb_liq_comp2_old_poly", "fb_liq_comp2_basic_iotex", "fb_liq_sumer_arb", "fb_liq_sumer_bera")
+UNITS = ("fb_liq_comp2_old_aurora", "fb_liq_comp2_old_arb", "fb_liq_comp2_old_poly", "fb_liq_comp2_basic_iotex", "fb_liq_sumer_arb", "fb_liq_sumer_bera",
+         "fb_liq_comp2_easyfi_poly")
 LIVE = ("fb_liq_comp2_old_arb", "fb_liq_comp2_old_poly", "fb_liq_sumer_arb", "fb_liq_sumer_bera")
 E18 = 10 ** 18
 
