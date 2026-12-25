@@ -1,0 +1,318 @@
+{
+ "id": "scout-20261225-2023-raindex-ethereum",
+ "chain": "ethereum",
+ "by": "scout-pc",
+ "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
+ "answered_at": "2026-12-25 20:27:07 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x1953a49",
+     "toBlock": "0x1978438"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 9,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x195ea11",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x192f059",
+     "toBlock": "0x1953a48"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 13,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x193ee41",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x190a669",
+     "toBlock": "0x192f058"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 7,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1912f21",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x18e5c79",
+     "toBlock": "0x190a668"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x18e8389",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x18c1289",
+     "toBlock": "0x18e5c78"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x18c1289",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x189c899",
+     "toBlock": "0x18c1288"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [
+    {
+     "removed": false,
+     "logIndex": "0xe9",
+     "transactionIndex": "0xbc",
+     "transactionHash": "0xe7d98c1a99aaa63bd0800c7c1948a72d8f7f6958a57f11a7faaef14ef8ab075b",
+     "blockHash": "0x7f76d7cad4865479da2311d90215700ecb5cd1fcd4a762e68acf81195d16cfe6",
+     "blockNumber": "0x18a1270",
+     "blockTimestamp": "0x6a8c6197",
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "data": "0x000000000000000000000000981cd7c8791da55f0c00ae98b68fef75ffaf3e9f2f0d10d722dcafeb61553e13eac603a15adb1b07be6fd8febb294f43d4f938240000000000000000000000000000000000000000000000000000000000000060000000000000000000000000981cd7c8791da55f0c00ae98b68fef75ffaf3e9f00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000026097b30ba25bdd892d4c14a4f581a26909512b908889368411d9dcc5336b7a43a90000000000000000000000008853d126bc23a45b9f807739b6ea0b38ef56900500000000000000000000000023f77e7bc935503e437166498d7d72f2ea290e1f000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000ad0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000ad78ebc5ac620000000000000000000000000000000000000000000000000000000000000000002d0200000024080500021810000001100001361100000110000101100000031000041e1200002213000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000230f1e241c621d5af670dad83ebcdd18971e2995000000000000000000000000000000000000000000000000000000000000001264b3b255db85cec016da6fa5b289271270a7c4d889fd3697fe69c6b40d1c1feb0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000000664b3b255db85cec016da6fa5b289271270a7c4d889fd3697fe69c6b40d1c1feb",
+     "topics": [
+      "0x3ce8bbe652d8778b67dd565c479c3bbaa843e55e477d075f756f889ec4bbdaee"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0xea",
+     "transactionIndex": "0xbc",
+     "transactionHash": "0xe7d98c1a99aaa63bd0800c7c1948a72d8f7f6958a57f11a7faaef14ef8ab075b",
+     "blockHash": "0x7f76d7cad4865479da2311d90215700ecb5cd1fcd4a762e68acf81195d16cfe6",
+     "blockNumber": "0x18a1270",
+     "blockTimestamp": "0x6a8c6197",
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "data": "0x000000000000000000000000981cd7c8791da55f0c00ae98b68fef75ffaf3e9f2f0d10d722dcafeb61553e13eac603a15adb1b07be6fd8febb294f43d4f9382400000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000124ff0a89c674ee7874a30058f32f2a20302e2063616c63756c6174652d696f202a2f200a7573696e672d776f7264732d66726f6d203078323234313065326134363236316131423165333839396130373266333033303232383031433736340a6d61782d6f75747075743a206d61782d76616c756528292c0a696f3a206966280a2020657175616c2d746f280a202020206f75747075742d746f6b656e28290a202020203078646163313766393538643265653532336132323036323036393934353937633133643833316563370a2020290a202031322e350a2020696e762831322e35290a293b0a0a2f2a20312e2068616e646c652d696f202a2f200a3a3b011bff13109e41336ff20278186170706c69636174696f6e2f6f637465742d73747265616d00000000000000000000000000000000000000000000000000000000",
+     "topics": [
+      "0xd46c2c56b35c8210e9e712ec3f02242d5fc90187c0ac8ed80cc33626846ec369"
+     ]
+    }
+   ],
+   "chunks": 5,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x18a2a41",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x1877ea9",
+     "toBlock": "0x189c898"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1879231",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x18534b9",
+     "toBlock": "0x1877ea8"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x18534b9",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x182eac9",
+     "toBlock": "0x18534b8"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x182eac9",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x180a0d9",
+     "toBlock": "0x182eac8"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x180a0d9",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x17e56e9",
+     "toBlock": "0x180a0d8"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x17e56e9",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x17c0cf9",
+     "toBlock": "0x17e56e8"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "result_so_far": [],
+   "chunks": 8,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x17c95b1",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x179c309",
+     "toBlock": "0x17c0cf8"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 13,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x17ac0f1",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x1777919",
+     "toBlock": "0x179c308"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1778ca1",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x1752f29",
+     "toBlock": "0x1777918"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 10,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x175f279",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x172e539",
+     "toBlock": "0x1752f28"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x172e539",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0ea6d458488d1cf51695e1d6e4744e6fb715d37c",
+     "fromBlock": "0x1709b49",
+     "toBlock": "0x172e538"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 7,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1712401",
+   "max_calls": 300
+  }
+ ],
+ "incomplete": 15
+}

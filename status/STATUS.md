@@ -1,4 +1,4 @@
-# STATUS（12-25 20:29 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 20:39 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,10 +8,10 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
-- 健康診断：**要対応** liq_flash_l2@base seed_stale（試し打ちの見張りの一覧が 107 分更新されていない）／liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 226 分更新されていない）／relay live_denied（本番の呼び出しを断った回数が 1 回増えた（容量切れ））
+- 健康診断：**要対応** liq_flash_l2@base seed_stale（試し打ちの見張りの一覧が 116 分更新されていない）／liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 235 分更新されていない）
 - liq_flash_l2：候補 7804・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 54391・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 54493・試算プラス 0・送信 0・着地 0
 - 24 時間：-3.82 ドル（利益 0.11・損失 3.93・送信 4 回・デプロイ 11 回。損失はデプロイ代を含む。pnl.json の events の合計）
 - これまでの全部の本番（単位の送る係も含む）：送信 34 回・デプロイ 75 回
 
@@ -24,11 +24,11 @@
 - aave_ethereum：点数 8.479・24h 7 件・純益 508.75 ドル・清算者 6・遅い割合 0.0
 - aave_auto_gnosis_0xfb9b49：点数 2.663・24h 4 件・純益 79.88 ドル・清算者 3・遅い割合 None
 - morpho_base：点数 1.43・24h 7 件・純益 28.6 ドル・清算者 6・遅い割合 0.2
-- aave_bsc：点数 0.97・24h 3 件・純益 2.52 ドル・清算者 2・遅い割合 0.67
 - aave2_polygon：点数 0.643・24h 13 件・純益 19.04 ドル・清算者 8・遅い割合 0.17
+- aave2_ethereum：点数 0.4・24h 7 件・純益 8.34 ドル・清算者 5・遅い割合 0.14
 
 ## 機会カード（cards.json）
-- covered 8, needs_template 30, ready 13
+- covered 8, needs_template 31, ready 13
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
