@@ -1,0 +1,114 @@
+{
+ "id": "chat-pc-20261225-1140-cov-borrow-ethereum",
+ "chain": "ethereum",
+ "by": "chat-pc",
+ "asked": "網羅調査：清算の試算の相手にする、借入のある実在の口座を Borrow の記録から探す（読むだけ）",
+ "answered_at": "2026-12-25 11:44:37 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xa422ca380bd70eef876292839222159e41aaee17",
+     "topics": [
+      "0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b",
+      "0x0000000000000000000000006b175474e89094c44da98b954eedeac495271d0f"
+     ],
+     "fromBlock": "0x18f4c3f",
+     "toBlock": "0x190d2df"
+    }
+   ],
+   "result": [
+    {
+     "address": "0xa422ca380bd70eef876292839222159e41aaee17",
+     "topics": [
+      "0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b",
+      "0x0000000000000000000000006b175474e89094c44da98b954eedeac495271d0f",
+      "0x000000000000000000000000123409736537e2d3c401c17470a55790315085f4",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "data": "0x000000000000000000000000123409736537e2d3c401c17470a55790315085f4000000000000000000000000000000000000000000000000ed4f67667b2e00000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000001f04ce3d4d63917b7fc4c8c",
+     "blockHash": "0x5252b6e15dd87a4abe07982320acb5df7d6579971038305c1361d4597dfe0c8c",
+     "blockNumber": "0x190d2df",
+     "blockTimestamp": "0x6addb85b",
+     "transactionHash": "0x2bb596a4daad736744541057e15fe9e3e01ea331d882fd58313d999e554b47bb",
+     "transactionIndex": "0xfa",
+     "logIndex": "0x5e8",
+     "removed": false
+    }
+   ],
+   "chunks": 21,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xa422ca380bd70eef876292839222159e41aaee17",
+     "topics": [
+      "0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b",
+      "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+     ],
+     "fromBlock": "0x193e3fd",
+     "toBlock": "0x1956a9d"
+    }
+   ],
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xa422ca380bd70eef876292839222159e41aaee17",
+     "topics": [
+      "0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b",
+      "0x000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7"
+     ],
+     "fromBlock": "0x19292bd",
+     "toBlock": "0x194195d"
+    }
+   ],
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0xe6",
+     "transactionIndex": "0x90",
+     "transactionHash": "0x53eb334fffc066cc84aab2f488d8de0204185c076de03450ca32fa8996144010",
+     "blockHash": "0xa49c451f0dd648e40c9da593002819c63703783cc1aa1c8899f6067c96985a8f",
+     "blockNumber": "0x1932dc5",
+     "blockTimestamp": "0x6afa126f",
+     "address": "0xa422ca380bd70eef876292839222159e41aaee17",
+     "data": "0x000000000000000000000000123409736537e2d3c401c17470a55790315085f400000000000000000000000000000000000000000000000000000000003cb6f80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000001f04ee3ac717117d81de712",
+     "topics": [
+      "0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b",
+      "0x000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7",
+      "0x000000000000000000000000123409736537e2d3c401c17470a55790315085f4",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    }
+   ],
+   "chunks": 21,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9f72dc67cec672bb99e3d02cbea0a21536a2b657",
+     "topics": [
+      "0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b",
+      "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+     ],
+     "fromBlock": "0x18288e9",
+     "toBlock": "0x1840f89"
+    }
+   ],
+   "result": [],
+   "chunks": 21,
+   "chunk_blocks": 5000
+  }
+ ]
+}
