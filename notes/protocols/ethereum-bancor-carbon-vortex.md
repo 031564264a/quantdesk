@@ -31,5 +31,5 @@ CarbonVortex（0xD053Dcd7037AF7204cecE544Ea9F227824d79801。eth_getCode で契�
 **取れない。** 14 日で買い 10 回・execute 6 回、どれも 6 者・4 者がガス代すれすれで取り合い、1 回の残りは最大でも 1.8 ドル、ふつうは 0.1 ドル未満。合計しても 5 ドルに届かない。単位は作らない。
 
 ## 未確認
-- Carbon の分家（Sei・Celo・Mantle・Base・Coti・TAC など）の Vortex は番地を確かめていないので読んでいない。取り手の少ないチェーンなら残る時間が長いかもしれない（次の回の候補。番地は Carbon の CarbonController の owner・fee の送り先からたどる）。
+- Carbon の分家の Vortex は番地を確かめていないので読んでいない。ただし調査の表（llama_survey）の TVL は Sei 32.1 万ドル・Coti 0.59 万・Celo 0.55 万・TAC 85 ドル（Graphene＝Mantle・Base・Fantom・IOTA は TVL の欄なし）。Ethereum は Bancor 全体で 1,517 万ドルあって 14 日の売り出しが合わせて 約 0.30 ETH（約 470 ドル）なので、分家は手数料そのものが 1 桁以上小さい＝読まずに「小さい」で閉じる。
 - topic0 0x5a387f90… の名前は確かめていない（買いと execute の両方の取引に出る）。
