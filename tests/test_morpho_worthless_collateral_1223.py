@@ -1,6 +1,8 @@
 """12-23 paper-judge：担保がほぼ 0 の貸し倒れが試算の枠（4 人）をふさぎ、割れる寸前の 1 秒ごとの読み直しも止めていた（fb_liq_morpho_katana。機会 0 → 136、全部 取り消し）。
 同じ形の 5 単位で、貸し倒れを外し、担保のある人を先に試すことを確かめる。"""
 import importlib.util
+import time
+import types
 from pathlib import Path
 
 import pytest
@@ -36,8 +38,11 @@ def run(u, monkeypatch, people, looks=None):
     monkeypatch.setattr(u, "read", read)
     monkeypatch.setattr(u, "evaluate", lambda state, res, p, *a: asked.append(p["user"]))
     clock = [1_800_000_000.0]
-    monkeypatch.setattr(u.time, "time", lambda: clock[0])
-    monkeypatch.setattr(u.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    # 時計はこの単位の中だけ差し替える（time そのものを替えると、ほかのテストが残した裏のスレッドの sleep でも時計が進む。12-25 meta）
+    fake = types.ModuleType("time")
+    fake.__dict__.update(time.__dict__)
+    fake.time, fake.sleep = (lambda: clock[0]), (lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(u, "time", fake)
     res = u.step({})
     assert res["errors"] == 0, res
     return asked, res, n[0]
