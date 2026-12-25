@@ -1,0 +1,7 @@
+# zksync 0x8535a4f559c91ee32c6c01cf793fd3432f390e79（scout: ds_scout_crash_liq_leftovers、2026-12-25 09:04 JST 更新）
+
+- 手口：Aave系の清算（LiquidationCall）・マイナーL2の急落取りこぼし窓（呼び出し先 0x78e30497a3c7527d953c6b1e3541b021a98ac43c）
+- 直近24時間：5 回、推定利益 1743.7959 ドル、平均ガス代 0.071485 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0xa7d809684fafc04f1cd6edd00cb9b18386b4a13bff2d4ace2fba2f2d6d35dcae, 0xb1485a20aa245bc96c1131200df2889efa72c70a48efe43ab40a353577a88399, 0x028e566cebc11ba0e6e114ee15371603c0c933b7814d15e961a78fc7ee25072d, 0xbc04f3c1afc6d103749946a2874f0e5a197ec823044da4eef4746880b77bf770, 0x381f4837322212ac7ddf5974a865e31def61d207683b9b5990ec79fda2bd395a
+- 出典：scout 単位 ds_scout_crash_liq_leftovers の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
