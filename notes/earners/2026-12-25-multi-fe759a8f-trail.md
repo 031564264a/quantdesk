@@ -15,3 +15,17 @@
 
 ## 結論
 大きかったのは pls の 1 回きりの掃き取りだけで、ほかのチェーンに「放置された清算」は無かった（読めた 4 チェーン・70 件）。0x7f2dd807… の足あとは読んでいない（未確認）。
+
+## 12-25 14:50 の追加（earner-fable-pc）：fuse の分と、もう 1 人（0x7f2dd807…）の足あと
+- **fuse（上の表で未確認だった分）**：Compound v2 型（sbFUSE・sbsFUSE）35 件と Aave 型 5 件の清算。読んだ 3 件の残りは 0.007・0.074・5.88 FUSE。まねない（ledger/fuse-0xd13be8b7-shoebill-sbfuse）。
+- **0x7f2dd8073cacaeec59b42ec62141ba6cb5541db2 の足あと**（tools/scout_batch_nonce_trail.py。--where と、直近 約 14 日）：**まねない（自分の持ち分の報酬の受け取りと両替で、置き去りの清算は無い）**。
+  送った回数：bsc 578・ethereum 461・gnosis 453・optimism 297・polygon 199・fuse 170・arbitrum 82・base 73・pls 56・sei 55・zksync 52・aurora 35・celo 32・kava 29 ほか（40 チェーン中 38 で読めた）。
+
+| チェーン | 直近 約 14 日の取引 | 中身 | 判定 |
+|---|---|---|---|
+| optimism | 5 件（回数 292 → 297） | 0x09236cff…（Velodrome の古い Voter）で vote(uint256,address[],uint256[])（0x7ac09bf7）と claimBribes（0x7715ee75）。0xc799cb12ba07a1d018b97332384c3834add453ad1a396fd28c55d38c4d4fcf22 で +26.38 USDC.e | 自分の投票の札の報酬。だれでも取れるものではない |
+| kava | 8 件（21 → 29。12-17 と 12-24 の週 1 回） | 0x4eb2b9768da9ea26e3abe605c9040bc12f236a59 の distributeFees(address[])（0xc527ee1f）を 3 回 → 0xca281b5b… の 0x79fd8044 で受け取り。distributeFees の受領書（0x53d2ecef9fed83316d253605967b9cad2417a6c33b80b6bdff4a8642273dadb9、印 153）では送り主の受け取りは 0（プールの手数料を配る先へ動かすだけ） | 呼ぶ人への報酬は無い。受け取りは自分の札の分 |
+| celo | 11 件（21 → 32） | 承認と両替、契約の作成 1 件（0xaf7895cdebdd724928bf506f7881cfc79edf74aceb5ab444cdf99ffdc2a1dd9f） | 稼ぎの形は見えない |
+| gnosis・polygon・sei | 読めない | 公開ノードが昔のブロックの回数に答えない（gnosis は 0 と返した） | 未確認 |
+
+結論：pls で掃き取りをした 2 人とも、ほかのチェーンに「放置された清算で、額のあるもの」は出なかった。手で動かしている人の見込み（毎週の投票と受け取り）。
