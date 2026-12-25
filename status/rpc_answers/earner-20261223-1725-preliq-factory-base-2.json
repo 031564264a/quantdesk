@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 14:53:04 JST",
+ "answered_at": "2026-12-25 15:28:36 JST",
  "lane": "research",
  "calls": [
   {
@@ -2225,9 +2225,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 59195552, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 22,
+   "chunks": 23,
    "chunk_blocks": 2000,
    "failed_from_block": "0x3873e7a",
    "max_calls": 30
@@ -2376,9 +2379,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 11,
+   "chunks": 12,
    "chunk_blocks": 2000,
    "failed_from_block": "0x391ae5a",
    "max_calls": 30
@@ -2439,9 +2445,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 2000,
    "failed_from_block": "0x395ec4a",
    "max_calls": 30
@@ -2480,11 +2489,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 60370052, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 12,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3991cb2",
+   "failed_from_block": "0x3992c52",
    "max_calls": 30
   },
   {
@@ -2521,9 +2533,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 2000,
    "failed_from_block": "0x39c1e3a",
    "max_calls": 30
@@ -2667,5 +2682,5 @@
    "chunk_blocks": 5000
   }
  ],
- "incomplete": 5
+ "busy": 3
 }
