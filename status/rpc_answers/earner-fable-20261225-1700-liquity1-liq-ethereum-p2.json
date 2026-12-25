@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "earner-fable-pc",
  "asked": "1545 の依頼は 26 区間を 1 本にして予算切れ（300 呼び出し）になったので 3 本に分けた。Liquity v1 本家（TroveManager 0xa39739ef…）の Liquidation の印。fb_keeper_lusd_eth の期待値の確かめ",
- "answered_at": "2026-12-25 16:50:25 JST",
+ "answered_at": "2026-12-25 17:55:34 JST",
  "lane": "research",
  "calls": [
   {
@@ -18,9 +18,12 @@
      "toBlock": "0x17f14bf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 5000,
    "failed_from_block": "0x17defc8",
    "max_calls": 300
@@ -59,11 +62,14 @@
      "toBlock": "0x18221ff"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 20,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1814b28",
+   "failed_from_block": "0x1820e78",
    "max_calls": 300
   },
   {
@@ -100,11 +106,14 @@
      "toBlock": "0x1852f3f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x183cfb0",
+   "failed_from_block": "0x18444e0",
    "max_calls": 300
   },
   {
@@ -119,11 +128,14 @@
      "toBlock": "0x186b5df"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x18569d8",
+   "failed_from_block": "0x185cb80",
    "max_calls": 300
   },
   {
@@ -140,9 +152,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 10,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x18765a8",
+   "failed_from_block": "0x1877930",
    "max_calls": 300
   },
   {
@@ -157,11 +169,11 @@
      "toBlock": "0x189c31f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 8,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1883c80",
+   "failed_from_block": "0x188c538",
    "max_calls": 300
   },
   {
@@ -176,14 +188,14 @@
      "toBlock": "0x18b49bf"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 12,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x189d6a8",
+   "failed_from_block": "0x18a99f8",
    "max_calls": 300
   }
  ],
- "incomplete": 6,
- "busy": 1
+ "incomplete": 2,
+ "busy": 4
 }
