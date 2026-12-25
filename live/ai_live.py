@@ -647,8 +647,8 @@ def fit_fee(max_fee, floor, gas, native, room_usd, balance=None):
 
 
 # 12-26 オーナー許可「はい」（Base の Moonwell の bot の、大口だけのガス代の引き上げ）。この表の単位だけ。値は「受け取りのうちガス代に回してよい割合」の上限
-# 12-26 01:50 オーナー指示「動的ガス価格の算出は paper で検証」：本番では切っておく（空）。検証が済み、オーナーが許可したら {"fb_liq_moonwell_split_base": 0.8} に戻す
-BIG_BID = {}
+# 12-26 オーナー指示「paper を通さず本番で使う」。止めるときは空（{}）にする
+BIG_BID = {"fb_liq_moonwell_split_base": 0.8}
 BIG_BID_MIN_USD = 1.0        # 受け取り（ガス代の前）がこれ未満なら、今までの値段のまま
 
 
@@ -671,6 +671,15 @@ def big_bid(unit, chain, limits, data, profit_hex, got_usd, room_usd, gas, max_f
     new = min(int(pay / native * 1e18 / gas), int(top_gwei * 1e9), balance // gas)
     base = max(0, max_fee - tip) // 2                       # fees() は 基本料金 × 2 ＋ チップ
     return (new, max(tip, new - base * 9 // 8)) if new > max_fee else None
+
+
+def only_units():
+    """live/only_units.txt に名前があれば、その単位だけをデプロイ・送信の対象にする（12-26 オーナー指示「このbot以外一旦全部止めて」）。無い・空なら全部。"""
+    try:
+        t = (ROOT / "live" / "only_units.txt").read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return frozenset()
+    return frozenset(ln.split("#")[0].strip() for ln in t.splitlines()) - {""}
 
 
 def ledger():
@@ -1155,8 +1164,11 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
     shared0 = copy.deepcopy(shared_reg)
     b = board()
     signer = None
+    pick = only_units()
     for d in sorted((ROOT / "bots").glob("*/live/live.yaml")):
         unit = d.parent.parent.name
+        if pick and unit not in pick:
+            continue
         ok, probs, cfg = gate(unit, b)
         if not ok:
             report["units"][unit] = {"gate": probs[:6]}
@@ -2273,7 +2285,10 @@ def execute(signer_cls=KmsSigner, now=None):
     signer = None
     private_settle(today, report, now)
     # 開く時刻が決まっている単位を先に。12-24：その次に、中身のある依頼がある単位を先に（前は台帳の順で、依頼のある単位が後ろだと前の単位の関門の分だけ待った）
+    pick = only_units()
     for unit, chains in sorted(reg.items(), key=lambda x: (x[0] not in PRE_OPEN and x[0] not in PRE_OPEN_ONCE, not _hot(b, x[0], now))):
+        if pick and unit not in pick:
+            continue
         v = b.get(unit) or {}
         latest = v.get("latest") or {}
         ok, probs, cfg = gate(unit, b)

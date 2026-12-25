@@ -12,3 +12,23 @@ qd-bot-morpho-hold-dryrun.service    # 同上の試し打ち
 qd-bot-liq-morpho-dryrun.service    # 2026-12-22 オーナー指示「本番と重複している paper を減らす」：本番 qd-live-liq-morpho-base と同じ市場・同じ試算。本番に渡すものは無い。成績：試算プラス 0
 qd-bot-fast-morpho-base.service     # 同上：Morpho（Base）を本番が見ている。成績：won 2・lost 0・見張り外 389、推定純益 0
 qd-bot-arb-cycle-dryrun.service   # 2026-12-22 オーナー「paper を使わなくてもいいか含めて判断して」：Polygon の循環裁定の試し打ち。約 1,578 万回の試算でプラス 0、本番も動いていない
+# 2026-12-26 オーナー指示「paperと本番このbot以外一旦全部止めて良いよ。他のタスクも全部止めていい。」：fb_liq_moonwell_split_base だけを残す（live/only_units.txt）。
+# 戻すとき：この行から下を消し、live/only_units.txt を消す（サービスは次の同期で有効になる。本番の qd-live-* はオーナーが起動する）
+qd-live-liq-flash-l2.service
+qd-live-liq-morpho-base.service
+qd-bot-liq-flash-dryrun.service
+qd-bot-fast-aave-small.service
+qd-runner.service
+qd-runner-fast2.service
+qd-ds-builder.timer
+qd-cx-builder.timer
+qd-free-builder.timer
+qd-fable-builder.timer
+qd-fable-earner.timer
+qd-gpt-judge.timer
+qd-ledger.timer
+qd-coverage.timer
+qd-local-label.timer
+qd-tx-skim.service
+qd-llama-survey.service
+qd-coverage-view.service

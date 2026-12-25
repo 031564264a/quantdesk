@@ -290,6 +290,15 @@ def crash_keep():
         return frozenset()
 
 
+def only_units():
+    """live/only_units.txt に名前があれば、その単位だけを動かす（12-26 オーナー指示「このbot以外一旦全部止めて」）。ファイルが無い・空なら今までどおり全部。"""
+    try:
+        t = (BOTS.parent / "live" / "only_units.txt").read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return frozenset()
+    return frozenset(ln.split("#")[0].strip() for ln in t.splitlines()) - {""}
+
+
 def fast_units():
     """本番に契約がある単位 → チェーンの一覧。読めなければ空（その回は前の動き）。"""
     try:
@@ -924,8 +933,11 @@ def main():
             fast = fast_units() or (fast if FAST_ONLY else {})      # 書きかけで読めない回に、本番の単位を手放さない
             away = other.refresh(now)
             seed = None
+            pick = only_units()
             for f in sorted(BOTS.glob("*/unit.py")):
                 name, m = f.parent.name, f.stat().st_mtime
+                if pick and name not in pick:
+                    continue
                 if (ONLY and not name.startswith(ONLY)) or (not ONLY and SKIP and name.startswith(SKIP)):
                     continue
                 if (f.parent / "DISABLED").exists() and not is_research(f.parent):
@@ -948,7 +960,7 @@ def main():
                 except Exception as e:  # noqa: BLE001
                     board.setdefault(name, {"runs": 0, "fail_streak": 0, "paused_until": 0, "totals": {}, "latest": {}})
                     board[name]["load_error"] = f"{type(e).__name__}: {str(e)[:200]}"
-            for name in [n for n in units if not (BOTS / n / "unit.py").exists()
+            for name in [n for n in units if not (BOTS / n / "unit.py").exists() or (pick and n not in pick)
                          or ((BOTS / n / "DISABLED").exists() and not is_research(BOTS / n))
                          or units[n].get("research") != is_research(BOTS / n)
                          or (FAST_ONLY and (n not in fast or not mine(n)))]:

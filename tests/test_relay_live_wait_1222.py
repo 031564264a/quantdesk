@@ -135,4 +135,5 @@ def test_fast_aave_small_leaves_live_markets_to_live():
 def test_stopped_twins_are_listed():
     names = [ln.split()[0] for ln in (ROOT / "deploy/stopped.txt").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
     assert {"qd-bot-liq-morpho-dryrun.service", "qd-bot-fast-morpho-base.service"} <= set(names)
-    assert "qd-bot-liq-flash-dryrun.service" not in names       # 本番に借り手の一覧を渡しているので止めない
+    # dryrun は本番に借り手の一覧を渡しているので、本番の liq_flash_l2 が動いている間は止めない（12-26：両方いっしょに止めた）
+    assert "qd-bot-liq-flash-dryrun.service" not in names or "qd-live-liq-flash-l2.service" in names

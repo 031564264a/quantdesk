@@ -8,6 +8,7 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
 import requests
 from eth_abi import decode, encode
 
@@ -24,6 +25,16 @@ def load():
 
 
 u = load()
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """書き忘れた読み取りが、本物の中継へつなぎに行って待たないようにする。"""
+    def refuse(*a, **k):
+        raise requests.exceptions.ConnectionError("テストでは通信しない")
+    monkeypatch.setattr(u.SESSION, "post", refuse)
+    monkeypatch.setattr(u.requests, "post", refuse)
+
 MUSDC = "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22"
 MCBBTC = "0xf877acafa28c19b96727966690b2f44d35ad5976"
 MWETH = "0x628ff693426583d9a7fb391e54366292f509d457"
@@ -775,10 +786,9 @@ def test_ready_keeps_only_sellable_debt_and_split_collateral():
     assert len(st["ready"]) == u.READY_MAX
 
 
-def test_big_bid_is_only_for_large_profit_and_always_leaves_a_margin(monkeypatch):
+def test_big_bid_is_only_for_large_profit_and_always_leaves_a_margin():
     from live import ai_live as a
-    assert a.BIG_BID == {}                      # 12-26 オーナー指示：paper の検証が済むまで本番では使わない
-    monkeypatch.setattr(a, "BIG_BID", {"fb_liq_moonwell_split_base": 0.8})
+    assert a.BIG_BID == {"fb_liq_moonwell_split_base": 0.8}      # 12-26 オーナーが許可した 1 単位だけ
     lim = {"big_bid_max_gwei": {"base": 5}}
     unit, gas, g = "fb_liq_moonwell_split_base", 1_300_000, 10 ** 9
     profit = 8_120_780

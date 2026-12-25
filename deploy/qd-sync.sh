@@ -18,6 +18,8 @@ case "$(date -u +%H%M)" in 234?|235?|0000) exit 0 ;; esac
 hold() { while case "$(date -u +%H%M)" in 235?|0000) true ;; *) false ;; esac; do sleep 5; done; }
 R=/home/ubuntu/quantdesk
 U="sudo -u ubuntu"
+# 12-26：deploy/stopped.txt に書いた名前か（下の「入れ直す」道が、止めたものを起こさないように）
+stopped() { grep -v '^#' $R/deploy/stopped.txt 2>/dev/null | awk '{print $1}' | grep -qx "$1"; }
 JST() { TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'; }
 # サーバーを途中で止めると git の作業中ロックが残り、以後の commit/pull が全部失敗する。10分以上古いロックは消す
 find $R/.git $R/wiki/.git -maxdepth 1 -name '*.lock' -mmin +10 -delete 2>/dev/null
@@ -66,17 +68,17 @@ systemctl is-active -q qd-livestatus.timer || systemctl enable --now qd-livestat
 # 12-18：livestatus が 10:09 JST から止まっていた。毎回の記録（所要時間・終了コード・push）を wiki に出して外から見えるように
 { tail -n 60 $R/livestatus/run.log 2>/dev/null; echo "--- systemctl"; systemctl status qd-livestatus.service --no-pager 2>&1 | head -8; } > $R/wiki/status/livestatus_run.txt 2>&1 || true
 # 12-18 08:10 オーナー指示「まずは 90 チェーンの全取引を取得して」：流し見の係（読むだけ）を入れて動かし続け、コードが変われば入れ直す
-cmp -s $R/live/qd-tx-skim.service /etc/systemd/system/qd-tx-skim.service || { cp $R/live/qd-tx-skim.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable qd-tx-skim >/dev/null 2>&1; systemctl restart qd-tx-skim; }
-systemctl is-active -q qd-tx-skim || systemctl enable --now qd-tx-skim >/dev/null 2>&1
+stopped qd-tx-skim.service || cmp -s $R/live/qd-tx-skim.service /etc/systemd/system/qd-tx-skim.service || { cp $R/live/qd-tx-skim.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable qd-tx-skim >/dev/null 2>&1; systemctl restart qd-tx-skim; }
+stopped qd-tx-skim.service || systemctl is-active -q qd-tx-skim || systemctl enable --now qd-tx-skim >/dev/null 2>&1
 TS=$(date -d "$(systemctl show -p ActiveEnterTimestamp --value qd-tx-skim)" +%s 2>/dev/null || echo 0)
-[ "$(stat -c %Y $R/tools/tx_skim.py)" -gt "$TS" ] && systemctl restart qd-tx-skim
+stopped qd-tx-skim.service || { [ "$(stat -c %Y $R/tools/tx_skim.py)" -gt "$TS" ] && systemctl restart qd-tx-skim; }
 [ -f $R/data/tx_skim_export.json ] && cp $R/data/tx_skim_export.json $R/wiki/status/tx_skim.json
 journalctl -u qd-tx-skim -n 3 --no-pager > $R/wiki/status/tx_skim.txt 2>&1 || true
 # 12-18 オーナー指示「DefiLlama の EVM のプロトコルを 1 チェーンずつ全部見る。すべて RPC で確かめる」：tools/llama_survey.py（読むだけ・research レーン）。
 # 1 回 25 件・最大約 9 分なので、同期を止めないよう別のユニットで動かす（qd-sync は oneshot で、& の子は終わるときに止められるため systemd-run）。
 # 同じ名前のユニットが動いていれば systemd-run が断る＝二重に動かない。結果は次の同期で wiki status/llama_survey/ に写す。
 mkdir -p $R/data/llama_survey && chown ubuntu:ubuntu $R/data/llama_survey
-[ $SLOT = 0 ] || systemctl is-active -q qd-llama-survey || systemd-run --quiet --collect --unit=qd-llama-survey --uid=ubuntu \
+[ $SLOT = 0 ] || stopped qd-llama-survey.service || systemctl is-active -q qd-llama-survey || systemd-run --quiet --collect --unit=qd-llama-survey --uid=ubuntu \
   -p RuntimeMaxSec=900 -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/llama_survey.py $R >/dev/null 2>&1 || true
 if [ -f $R/data/llama_survey/index.json ]; then
   mkdir -p $R/wiki/status/llama_survey
@@ -95,7 +97,7 @@ systemctl is-active -q qd-rpc-requests || systemd-run --quiet --collect --unit=q
 # 12-24 11:20 meta（P201）：名前を qd-coverage → qd-coverage-view に。同じ名前の deploy/qd-coverage.service（網羅調査、09:08 に追加）が下の cp で置かれ、
 # systemd-run が起動できず、09:06 から測定が止まっていた。失敗も見えるように、起動の結果を coverage_run.txt に出す
 if [ -z "$(find $R/data/coverage.json -mmin -50 2>/dev/null)" ]; then
-  systemctl is-active -q qd-coverage-view || systemd-run --quiet --collect --unit=qd-coverage-view --uid=ubuntu -p RuntimeMaxSec=420 -p MemoryMax=400M -p CPUWeight=30 \
+  stopped qd-coverage-view.service || systemctl is-active -q qd-coverage-view || systemd-run --quiet --collect --unit=qd-coverage-view --uid=ubuntu -p RuntimeMaxSec=420 -p MemoryMax=400M -p CPUWeight=30 \
     -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/coverage.py $R >$R/data/coverage_start.txt 2>&1 || true
 fi
 for f in coverage.json coverage.md; do [ -f $R/data/$f ] && cp -u $R/data/$f $R/wiki/status/$f && chown ubuntu:ubuntu $R/wiki/status/$f; done
@@ -163,7 +165,7 @@ fi
 # 12-16 19:22 オーナー指示：本番への自動展開（liq_flash_l2 の市場に契約をデプロイして再起動）。
 # オーナーが /etc/quantdesk/AUTO_RELEASE を作るまで何もしない。limits.yaml・入金・停止スイッチはオーナーのまま（live/auto_release.py）
 hold
-timeout 900 /home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
+stopped qd-live-liq-flash-l2.service || timeout 900 /home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
 # 12-17 15:06 オーナー指示：承認ファイル /etc/quantdesk/live-approved/morpho_hold_base.json を置いて qd-live-morpho-hold-base を 1 回だけ起動する
 # （live/start_request.json。値は live/requests/morpho_hold_base.md と同じ。起動前に live/gate.py の関門を通る）。
 # AUTO_RELEASE があり停止スイッチが無いときだけ。同じ id は二度と行わない（/var/lib/quantdesk/start_done_<id>）。結果は wiki status/live_start.txt。
@@ -300,6 +302,7 @@ fi
 # 12-15 22:00：作り手（Codex・無料 AI）の timer を確実に入れる。21:45 の services.txt に qd-free-builder.timer が無かった（一度も有効化されていない）。
 # 中身が /etc と違うか、有効でなければ、service と timer を置き直して有効化・再起動する。結果は wiki status/builder_install.txt に残す。
 for t in qd-fable-builder qd-free-builder qd-cx-builder qd-fable-earner; do
+  stopped $t.timer && continue
   # 12-16 06:30：06:06 のオーナーの確認で qd-free-builder.timer は「enabled だが inactive (dead)・Trigger n/a」＝一度も start されていなかった。
   # enabled だけ見ていたので直さなかった。動いていない（is-active でない）ときも入れ直す。
   if ! systemctl is-enabled -q $t.timer 2>/dev/null || ! systemctl is-active -q $t.timer 2>/dev/null \
@@ -312,7 +315,7 @@ for t in qd-fable-builder qd-free-builder qd-cx-builder qd-fable-earner; do
 done
 # 12-15 19:20 Opus：手元 PC の LLM（Tailscale）の url をオーナーが config/local_llm.yaml に書いたら、ラベル付けの timer を有効にする
 # 12-15 20:25：中身が変わったら置き直す（仕事を途切れなく振る worker に替えた）
-if grep -q '^url: *"\?http' $R/config/local_llm.yaml 2>/dev/null; then
+if ! stopped qd-local-label.timer && grep -q '^url: *"\?http' $R/config/local_llm.yaml 2>/dev/null; then
   if ! systemctl is-enabled -q qd-local-label.timer 2>/dev/null || ! cmp -s $R/deploy/qd-local-label.service /etc/systemd/system/qd-local-label.service \
      || ! cmp -s $R/deploy/qd-local-label.timer /etc/systemd/system/qd-local-label.timer; then
     cp $R/deploy/qd-local-label.* /etc/systemd/system/ && systemctl daemon-reload && systemctl enable qd-local-label.timer \
