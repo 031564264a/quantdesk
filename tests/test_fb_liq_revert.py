@@ -1,19 +1,42 @@
-"""bots/fb_liq_revert_base・fb_liq_revert_arb・fb_liq_revert_eth のテスト（ネットワークなし）。契約そのものは contracts/test/RevertLiquidator.t.sol を forge で動かす。"""
+"""bots/fb_liq_revert_base・fb_liq_revert_arb・fb_liq_revert_eth のテスト（ネットワークなし）。契約そのものは contracts/test/RevertLiquidator.t.sol を forge で動かす。
+fb_liq_revert_eth だけは共有の実行契約（live/shared/Executor.sol）に手順を渡す（12-25）。同じ動きのテストを通し、手順は anvil に本物の共有の契約を置いて送る。"""
 import importlib.util
 import json
 import re
 import shutil
+import socket
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
+import requests
 from eth_abi import decode, encode
 
 ROOT = Path(__file__).resolve().parents[1]
 UNITS = {"fb_liq_revert_base": "base", "fb_liq_revert_arb": "arbitrum", "fb_liq_revert_eth": "ethereum"}
-FORGE, SOLC = shutil.which("forge"), shutil.which("solc")
+OWN = ("fb_liq_revert_base", "fb_liq_revert_arb")                    # 自分の契約を持つ単位
+SHARED = "fb_liq_revert_eth"                                        # 共有の実行契約を使う単位
+EXEC_SOL = ROOT / "live" / "shared" / "Executor.sol"
+ME = "0x" + "e7" * 20
+
+
+def tool(name):
+    for d in (Path("/opt/tools"), Path.home() / ".foundry" / "bin", Path.home() / ".local" / "bin"):
+        for n in (name, name + ".exe"):
+            if (d / n).exists():
+                return str(d / n)
+    return shutil.which(name)
+
+
+FORGE, SOLC, ANVIL = tool("forge"), tool("solc"), tool("anvil")
 E6 = 10 ** 6
 BTC, P1, P2, P3, P4 = ("0x" + x * 20 for x in ("b7", "d1", "d2", "d3", "d4"))
+
+
+def solc_json(path):
+    out = subprocess.run([SOLC, "--optimize", "--optimize-runs", "200", "--combined-json", "bin,bin-runtime", str(path)], capture_output=True, text=True, check=True, encoding="utf-8").stdout
+    return {k.split(":")[-1]: v for k, v in json.loads(out)["contracts"].items()}
 
 
 @pytest.fixture(params=UNITS)
@@ -21,6 +44,7 @@ def u(request):
     spec = importlib.util.spec_from_file_location(request.param + "_unit", ROOT / "bots" / request.param / "unit.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
+    m.RUNNER_CTX = {"executors": {m.CHAIN: ME}}
     m.IDS_SEC = 0                                                   # 一覧は毎回読む（間隔を見るテストだけ戻す）
     return m
 
@@ -85,16 +109,43 @@ class Chain:
         if tx["to"] == u.MULTICALL3:
             arg = decode(["(address,bool,bytes)[]"], data[4:])[0]
             return "0x" + encode(["(bool,bytes)[]"], [[self.one(a.lower(), d) for a, _, d in arg]]).hex()
-        assert tx["to"] == u.DRY_ADDR and tx["from"] == u.DRY_OWNER and params[2] == u.override() and tx["data"].startswith(u.SEL_LIQ)
+        assert tx["to"] == u.DRY_ADDR and tx["from"] == u.DRY_OWNER and params[2] == u.override()
         a = args(u, tx["data"])
         self.sims.append(a)
         p = self.profit(a[0], a[4], a[5])
         if isinstance(p, str):
+            if u.NAME == SHARED and p.startswith(u.sel("SwapShort(uint256,uint256)")):      # 共有の契約では、借りた分を返せない時は Morpho の手順（0 番）で止まる
+                p = u.sel("StepFailed(uint256,bytes)") + encode(["uint256", "bytes"], [0, b""]).hex()
             raise u.RpcError({"code": 3, "message": "execution reverted", "data": p})
+        if u.NAME == SHARED:
+            assert a[6] == 2 ** 200                                 # 試算は、届かない最低利益で呼んで NoProfit の額を読む
+            raise u.RpcError({"code": 3, "message": "execution reverted", "data": u.sel("NoProfit(uint256,uint256)") + encode(["uint256", "uint256"], [p, a[6]]).hex()})
         return hex(p)
 
 
 def args(u, data):
+    """依頼の data → (番号, token0, token1, 借りる額, 道0, 道1, 最低利益)。共有の契約の手順も同じ形に戻す。"""
+    if u.NAME == SHARED:
+        steps, tok, need, sweep = decode([u.STEP + "[]", "address", "uint256", "address[]"], bytes.fromhex(data[10:]))
+        assert data.startswith(u.SEL_RUN) and tok == u.USDC and u.USDC not in sweep and len(steps) == 1 and steps[0][0] == steps[0][1] == u.MORPHO
+        t, repay, inner = decode(["address", "uint256", "bytes"], steps[0][4][4:])
+        back, st = decode(["address", u.STEP + "[]"], inner)
+        me = decode(["(uint256,uint256,uint256,address,bytes,uint256)"], st[1][4][4:])[0]
+        assert t == back == u.USDC and [s[0] for s in st[:3]] == [u.USDC, u.VAULT, u.USDC] and all(s[1] == u.ZERO for s in st[:3])
+        assert me[3] == (u.DRY_ADDR if need == 2 ** 200 else ME) and me[1:3] == (0, 0)
+        assert decode(["address", "uint256"], st[0][4][4:]) == (u.VAULT, repay) and decode(["address", "uint256"], st[2][4][4:]) == (u.VAULT, 0)
+        roads, new = [], True                                       # 売りの並びを、USDC で終わる道ごとに分ける
+        for s in st[3:]:
+            to, up = decode(["address", "bool", "int256", "uint160", "bytes"], s[4][4:])[:2]
+            out = u.WETH if s[0] == P3 else u.USDC
+            assert s[0] == s[1] and s[3] == 68 and to == me[3] and up == (int(s[2], 16) < int(out, 16))
+            if new:
+                roads.append((s[2], []))
+            roads[-1][1].append((s[0], out))
+            new = out == u.USDC
+        t1, r1 = roads[1] if len(roads) == 2 else (u.USDC, [])
+        assert set(sweep) == {x for x in (roads[0][0], t1, *(h[1] for _, r in roads for h in r)) if x != u.USDC}
+        return me[0], roads[0][0], t1, repay, tuple(roads[0][1]), tuple(r1), need
     return decode(["uint256", "address", "address", "uint256", u.HOPS, u.HOPS, "uint256"], bytes.fromhex(data[10:]))
 
 
@@ -230,7 +281,7 @@ def test_losses_and_reverts_are_not_counted(u, ch):
     assert r["fail_kind"] == {"sim_negative": 1} and r["positive"] == 0 and "intents" not in r
     ch.profit = lambda *a: u.sel("SwapShort(uint256,uint256)") + "00" * 64
     r = run(u, st, ch)
-    assert r["fail_kind"] == {"sim_revert_swap": 1} and r["candidates"][0]["why"] == "SwapShort" and r["errors"] == 0
+    assert r["fail_kind"] == {"sim_revert_swap": 1} and r["candidates"][0]["why"] == ("RepayShort" if u.NAME == SHARED else "SwapShort") and r["errors"] == 0
     ch.pos[6] = ("0x" + "77" * 20, u.USDC)                          # 売り場の無い通貨
     assert run(u, st, ch)["fail_kind"] == {"no_route": 1}
     ch.loan[6] = (10.0, 9.9, 9.7)                                   # 20 USDC より小さい借金
@@ -263,11 +314,15 @@ def test_min_profit(u):
 
 
 def test_units_differ_only_in_chain_values():
-    srcs = [(ROOT / "bots" / n / "unit.py").read_text(encoding="utf-8") for n in UNITS]
-    cut = [re.sub(r"# ---- チェーンごとの値.*?# ---- ここまで ----", "", s, flags=re.S).replace(n, "X", 1) for s, n in zip(srcs, UNITS)]
+    # Base と Arbitrum は 1 字も違わない。Ethereum は「試算」の節と呼び方だけが違い、一覧・見張り・ログ・道の選び方は同じ
+    srcs = [(ROOT / "bots" / n / "unit.py").read_text(encoding="utf-8") for n in OWN]
+    cut = [re.sub(r"# ---- チェーンごとの値.*?# ---- ここまで ----", "", s, flags=re.S).replace(n, "X", 1) for s, n in zip(srcs, OWN)]
     # 先頭の 1 行（単位の名前）だけは違ってよい
     assert len({c.split("\n", 1)[1] for c in cut}) == 1
-    assert len({(ROOT / "bots" / n / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n") for n in UNITS}) == 1
+    assert len({(ROOT / "bots" / n / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n") for n in OWN}) == 1
+    eth = (ROOT / "bots" / SHARED / "unit.py").read_text(encoding="utf-8")
+    part = lambda t: t[t.index("# ---------- 借金のある LP の一覧"):t.index("# ---------- 試算")]  # noqa: E731
+    assert part(eth) == part(srcs[0]) and len(part(eth)) > 4000
 
 
 def test_source_gate_and_live_files(u):
@@ -282,20 +337,28 @@ def test_source_gate_and_live_files(u):
           "ethereum": "0xae72fd3ebe714d523268b6c5fc21ad77bfe51496fc1ee59b48be39ca10f3558d"}[u.CHAIN]
     for must in ("0x862a6d56013c803d3a07b180882898bbf60aceaa", tx):
         assert must in src and must in man
-    sol = (d / "live" / "Contract.sol").read_text(encoding="utf-8")
     cfg = ai_live.load_yaml_flat(d / "live" / "live.yaml")
-    assert ai_live.static_check(sol, cfg["entry"]) == [] and cfg["guarantor"] == "flashloan_revert" and cfg["chains"] == [u.CHAIN]
-    assert ai_live.selector_of(sol, cfg["entry"]) == u.SEL_LIQ
-    assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.MORPHO, u.VAULT, u.USDC]
+    assert cfg["chains"] == [u.CHAIN]
+    if u.NAME == SHARED:
+        assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "run" and cfg["shared"] == "executor" and not (d / "live" / "Contract.sol").exists()
+        assert ai_live.selector_of(EXEC_SOL.read_text(encoding="utf-8"), "run") == u.SEL_RUN
+        assert all(x in src for x in ("期待値：", "うまくいっている印：", "だめな印：", "待っている出来事："))
+    else:
+        sol = (d / "live" / "Contract.sol").read_text(encoding="utf-8")
+        assert ai_live.static_check(sol, cfg["entry"]) == [] and cfg["guarantor"] == "flashloan_revert" and ai_live.selector_of(sol, cfg["entry"]) == u.SEL_LIQ
+        assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.MORPHO, u.VAULT, u.USDC]
     assert u.USDC in {k.lower() for k in ai_live.CASH[u.CHAIN]}              # 利益が換金できるお金で残る
 
 
 @pytest.mark.skipif(not SOLC, reason="solc が無い")
 def test_embedded_bytecode_matches_source(u):
-    out = subprocess.run([SOLC, "--optimize", "--optimize-runs", "200", "--combined-json", "bin-runtime", str(ROOT / "bots" / u.NAME / "live" / "Contract.sol")],
-                         capture_output=True, text=True, check=True).stdout
-    now = next(v["bin-runtime"] for k, v in json.loads(out)["contracts"].items() if k.endswith(":RevertLiquidator"))
-    assert u.RUNTIME[2:-106] == now[:-106] and len(now) > 5000               # 末尾はメタデータ
+    path, name = (EXEC_SOL, "SharedExecutor") if u.NAME == SHARED else (ROOT / "bots" / u.NAME / "live" / "Contract.sol", "RevertLiquidator")
+    now, got = solc_json(path)[name]["bin-runtime"], u.RUNTIME[2:]
+    if u.NAME == SHARED:
+        own = u.DRY_OWNER[2:].rjust(64, "0")
+        assert got.count(own) >= 1
+        got = got.replace(own, "0" * 64)
+    assert got[:-106] == now[:-106] and len(now) > 4000                      # 末尾はメタデータ
 
 
 @pytest.mark.skipif(not FORGE, reason="forge が無い")
@@ -303,3 +366,110 @@ def test_contract_with_forge(tmp_path):
     shutil.copytree(ROOT / "bots" / "fb_liq_revert_base", tmp_path / "x", ignore=shutil.ignore_patterns("out", "cache"))
     p = subprocess.run([FORGE, "test"], cwd=tmp_path / "x", capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert p.returncode == 0 and "10 passed; 0 failed" in p.stdout, (p.stdout + p.stderr)[-1500:]
+
+
+# ---------- 共有の実行契約（anvil に本当に置いて送る） ----------
+
+def _rpc(url, m, p):
+    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=10).json()
+    if "error" in j:
+        raise RuntimeError(j["error"])
+    return j["result"]
+
+
+@pytest.fixture(scope="module")
+def town():
+    if not (ANVIL and SOLC):
+        pytest.skip("anvil/solc が無い")
+    arts = {**solc_json(ROOT / "bots" / SHARED / "contracts" / "test" / "Mocks.sol"), **solc_json(EXEC_SOL)}
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    p, url = subprocess.Popen([ANVIL, "--port", str(port), "--silent"]), f"http://127.0.0.1:{port}"
+    for _ in range(80):
+        try:
+            _rpc(url, "eth_chainId", [])
+            break
+        except Exception:  # noqa: BLE001
+            time.sleep(0.1)
+    yield url, arts
+    p.terminate()
+
+
+class Town:
+    """WETH・USDC の LP を担保にした 1,000 USDC の借金。金庫は give0（WETH）・give1（USDC）を渡す。プールは 1 対 1 × 0.999（どちらも 6 桁で数える）。"""
+
+    def __init__(self, town, mp, give0=1030 * E6, give1=0):
+        spec = importlib.util.spec_from_file_location("revert_eth_town", ROOT / "bots" / SHARED / "unit.py")
+        u = self.u = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(u)
+        self.url, self.arts = town
+        self.boss, self.owner, self.bad = _rpc(self.url, "eth_accounts", [])[:3]
+        self.usdc, self.weth, self.morpho = self.make("Token"), self.make("Token"), self.make("Morpho")
+        self.vault = self.make("Vault", ["address"] * 3, [self.weth, self.usdc, self.usdc])
+        self.pool = self.make("Pool", ["address"] * 2, [self.weth, self.usdc])
+        for tok, to in ((self.usdc, self.morpho), (self.usdc, self.pool), (self.weth, self.vault), (self.usdc, self.vault)):
+            self.do(tok, "mint(address,uint256)", to, 10 ** 12)
+        self.exe = self.make("SharedExecutor", ["address"], [self.owner])
+        self.do(self.vault, "set(uint256,uint256,uint256)", 1000 * E6, give0, give1)
+        for k, v in {"USDC": self.usdc, "WETH": self.weth, "MORPHO": self.morpho, "VAULT": self.vault, "rpc": self.rpc}.items():
+            mp.setattr(u, k, v)
+        self.way = [(self.pool, self.usdc)]
+
+    def rpc(self, m, p, timeout=20):
+        j = requests.post(self.url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=10).json()
+        if "error" in j:
+            raise self.u.RpcError(j["error"])
+        return j["result"]
+
+    def send(self, frm, to, data):
+        h = _rpc(self.url, "eth_sendTransaction", [{"from": frm, "data": data, "gas": hex(6_000_000), **({"to": to} if to else {})}])
+        for _ in range(100):
+            r = _rpc(self.url, "eth_getTransactionReceipt", [h])
+            if r:
+                return r
+            time.sleep(0.05)
+        raise TimeoutError
+
+    def make(self, name, types=(), args_=()):
+        r = self.send(self.boss, None, "0x" + self.arts[name]["bin"] + encode(list(types), list(args_)).hex())
+        assert r["status"] == "0x1"
+        return r["contractAddress"].lower()
+
+    def do(self, to, sig, *a):
+        assert self.send(self.boss, to, "0x" + self.u.enc(sig, *a).hex())["status"] == "0x1"
+
+    def read(self, to, sig, *a):
+        return int(_rpc(self.url, "eth_call", [{"to": to, "data": "0x" + self.u.enc(sig, *a).hex()}, "latest"]), 16)
+
+    def bal(self, tok, who):
+        return self.read(tok, "balanceOf(address)", who)
+
+    def run(self, need, r0=None, r1=(), frm=None):
+        d = self.u.liq_data(6, self.weth, self.usdc, 1001 * E6, self.way if r0 is None else r0, r1, need, self.exe)
+        return self.send(frm or self.owner, self.exe, d)["status"] == "0x1"
+
+
+def test_shared_send_pays_the_owner_and_leaves_nothing(town, monkeypatch):
+    t = Town(town, monkeypatch, 1030 * E6, 5 * E6)
+    want = 1030 * E6 * 9990 // 10000 + 5 * E6 - 1000 * E6
+    assert t.u.simulate(6, t.weth, t.usdc, 1001 * E6, t.way, []) == (want, None, t.way, [])
+    assert not t.run(want + 1) and not t.run(1, frm=t.bad)                       # 最低利益に 1 足りない・owner 以外 → 全部取り消し
+    assert t.run(want) and t.bal(t.usdc, t.owner) == want and t.bal(t.usdc, t.morpho) == 10 ** 12
+    assert t.bal(t.usdc, t.exe) == t.bal(t.weth, t.exe) == t.read(t.usdc, "allowance(address,address)", t.exe, t.vault) == 0
+    assert not t.run(1)                                                         # もう清算できない
+
+
+def test_shared_loss_is_reverted_and_named(town, monkeypatch):
+    t = Town(town, monkeypatch, 1000 * E6)                                      # 売る手数料に負ける
+    p, why, *_ = t.u.simulate(6, t.weth, t.usdc, 1001 * E6, t.way, [])
+    assert p is None and why == "RepayShort" and not t.run(1)
+    t.do(t.vault, "set(uint256,uint256,uint256)", 0, 0, 0)                      # 健全になった人
+    assert t.u.simulate(6, t.weth, t.usdc, 1001 * E6, t.way, [])[1] == "NotLiquidatable" and not t.run(1)
+
+
+def test_shared_one_sided_lp_skips_the_empty_side(town, monkeypatch):
+    """LP が片側だけ（届く WETH が 0）だと、0 を売る手順をプールが断る。その側を売らない形でやり直して、利益を読む。"""
+    t = Town(town, monkeypatch, 0, 1020 * E6)
+    assert t.u.simulate(6, t.weth, t.usdc, 1001 * E6, t.way, []) == (20 * E6, None, None, [])
+    assert not t.run(1) and t.run(20 * E6, r0=()) and t.bal(t.usdc, t.owner) == 20 * E6
