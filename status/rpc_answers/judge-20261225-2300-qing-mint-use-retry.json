@@ -1,0 +1,77 @@
+{
+ "id": "judge-20261225-2300-qing-mint-use-retry",
+ "chain": "pls",
+ "by": "paper-judge",
+ "asked": "fb_mint_qing_pls：発行の口が 2 者より前から使われていたか。22:00 の依頼で 0xd11f6892 の 4 区間だけ、100,000 ブロックより前を読まないノードに当たって答えが出なかった分のやり直し",
+ "answered_at": "2026-12-25 23:03:00 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xd11f6892e2d7df8422fba01680ec8c7cd7d28457",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "fromBlock": "0x18cba80",
+     "toBlock": "0x18cce07"
+    }
+   ],
+   "result": [],
+   "ms": 9260.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xd11f6892e2d7df8422fba01680ec8c7cd7d28457",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "fromBlock": "0x19bfcc0",
+     "toBlock": "0x19c1047"
+    }
+   ],
+   "result": [],
+   "ms": 317.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xd11f6892e2d7df8422fba01680ec8c7cd7d28457",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "fromBlock": "0x1a831c0",
+     "toBlock": "0x1a84547"
+    }
+   ],
+   "result": [],
+   "ms": 405.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xd11f6892e2d7df8422fba01680ec8c7cd7d28457",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "fromBlock": "0x1ae4c40",
+     "toBlock": "0x1ae5fc7"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "eth_getLogs reaches back at most 100000 blocks, to 28297701"
+   },
+   "ms": 234.8
+  }
+ ]
+}
