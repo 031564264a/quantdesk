@@ -653,6 +653,23 @@ BIG_BID = {"fb_liq_moonwell_split_base": 0.8}
 BIG_BID_MIN_USD = 1.0        # 受け取り（ガス代の前）がこれ未満なら、今までの値段のまま
 
 
+# 12-26 オーナー指示「どちらのbotも期待純利益がマイナスの場合は送信しない」。取り消しになる見込みまで入れて数える単位
+EV_UNITS = frozenset({"fb_liq_moonwell_base", "fb_liq_moonwell_split_base"})
+EV_PRIOR = (9, 1)      # 記録が少ない間の見積もり（10 本中 9 本成功）。実際の成功・取り消しをこれに足して割合を出す
+
+
+def win_rate(unit, led):
+    """この単位の取引が成功する見込み（0〜1）。帳簿の _rate の実績と EV_PRIOR から。"""
+    rate = led.get("_rate") or {}
+    ok, bad = rate.get(unit + "|ok", 0), rate.get(unit + "|bad", 0)
+    return (ok + EV_PRIOR[0]) / (ok + bad + sum(EV_PRIOR))
+
+
+def ev_ok(got_usd, cost, p):
+    """期待純利益 = 成功の見込み × 受け取り − ガス代（取り消しでも全額払うとみなす）。プラスのときだけ True。"""
+    return got_usd * p - cost > 0
+
+
 def big_bid(unit, chain, limits, data, profit_hex, got_usd, room_usd, gas, max_fee, tip, native, balance):
     """大口のときだけ、払う上限とチップを上げる。→ (maxFeePerGas, チップ) か None（今までの値段のまま）。
     払うのは「受け取りの BIG_BID の割合」「契約の minProfit が守る割合 − 5%」「room_usd（1 回・1 日の上限の残り）」のいちばん小さい所まで。
@@ -817,6 +834,9 @@ def apply_result(res, today, state, led=None):
     # 12-17 01:58：通知とダッシュボード用に、成功・取り消しと利益（送る直前の試算の純益。依頼の why の「純益 X ドル」）を帳簿に残す
     if not ok_tx:
         state[job["unit"]] = job["now"] + SEND_GAP - job["gap"]      # 次は now + SEND_GAP から（間隔の短い単位も、取り消し・受領書なしの後は普通に休む）
+    if led is not None and job["unit"] in EV_UNITS:
+        rate, k = led.setdefault("_rate", {}), job["unit"] + ("|ok" if ok_tx else "|bad")      # 数だけの形（帳簿は増分を足して合わせる）
+        rate[k] = rate.get(k, 0) + 1
     today["landed" if ok_tx else "reverted"] = today.get("landed" if ok_tx else "reverted", 0) + 1
     pm = re.search(r"純益\s*([0-9.]+)\s*ドル", job["why"])
     if got is not None:
@@ -2421,10 +2441,20 @@ def execute(signer_cls=KmsSigner, now=None):
                     elif unit in BIG_BID and got_usd is not None and fee0:
                         room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
                         up = big_bid(unit, chain, limits, data, f_call.result(), got_usd, room, gas, fee0[0], fee0[1], npx, bal)
+                        if up and unit in EV_UNITS and not ev_ok(got_usd, gas * up[0] / 1e18 * npx, win_rate(unit, led)):
+                            up = None                  # 上げると期待純利益がマイナス：今までの値段のまま（下でもう一度確かめる）
                         if up:
                             max_fee, tip = up
                             cost = gas * max_fee / 1e18 * npx
                             stage["big_bid_gwei"] = round(max_fee / 1e9, 3)
+                    if not why and unit in EV_UNITS:
+                        p_ok = win_rate(unit, led)
+                        if got_usd is None or not ev_ok(got_usd, cost, p_ok):
+                            low = int((got_usd or 0) * p_ok * 0.99 / npx * 1e18 / gas)      # 払う上限を下げて黒字になるなら、下げて送る
+                            if low >= floor and low >= tip:
+                                max_fee, cost = min(max_fee, low), gas * min(max_fee, low) / 1e18 * npx
+                            else:
+                                why = f"期待純利益がマイナス（受け取り {got_usd or 0:.4f} × 成功の見込み {p_ok:.2f} − ガス {cost:.4f} ドル）"
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
                     _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}
@@ -2473,7 +2503,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     stage["receipt_ms"] = _ms(t_sent, time.time())      # 受領書が読めるまで（0.5 秒おきに聞くので、その刻みを含む）
                     done()
                     res = settle_result(job, rec)
-                    apply_result(res, today, state)
+                    apply_result(res, today, state, led)
                     report["sent"].append(res["row"])
                 if it.get("opens_at"):
                     break                              # 残りは同じ機会の小さい版。2 本目は出さない

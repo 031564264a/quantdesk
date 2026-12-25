@@ -687,7 +687,10 @@ def note_ready(state, borrower, positions, now):
 def ready_repay(state, e, m_coll, cash):
     """用意した借り手の返済額：返せる上限と、取れる担保（分配後の現金と借り手の担保の小さい方）の小さい方。"""
     have, price = e["colls"][m_coll]
-    cap = usd(min(have, cash), price) * 1e18 / max(state["inc"], 10 ** 18)
+    inc = max(state["inc"], 10 ** 18)
+    if m_coll == e["m_debt"] and inc > 10 ** 18:      # 借りと担保が同じ市場：返済したお金がその市場の現金になる。足りないのは上乗せの分だけ（12-05 の 0xedac4667 など）
+        cash = cash * inc // (inc - 10 ** 18)
+    cap = usd(min(have, cash), price) * 1e18 / inc
     return min(e["cap"], int(cap * 1e36 / e["price"])) * 9995 // 10000
 
 
@@ -734,7 +737,7 @@ def big_find(state, t0):
         tried = dead[2] if dead and t0 - dead[1] < BIG_DEAD_SEC and abs(cash - dead[0]) <= dead[0] * 0.02 else []
         # さっき全部取り消しだった人だけ休む（0.1 秒ごとに試し直さない）。同じ市場の、まだ試していない人は続けて試す
         es = sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"] and b not in tried), reverse=True)[:2]
-        if not es or usd(cash, ready[es[0][1]]["colls"][m][1]) < BIG_CASH_USD:
+        if not es or es[0][0] * max(state["inc"], 10 ** 18) / 1e18 < BIG_CASH_USD * 0.99:
             continue
         cashes[m] = [cash, dead[1] if tried else t0, tried + [b for _, b in es]]
         for n, (v, b) in enumerate(es):
@@ -842,7 +845,10 @@ def pick_pair(positions, close_factor, incentive, exclude=(), only=None):
     # 持ち続ける形にはしない（売れない・評価が違って損をする、を避ける）。
     def takeable(p):
         v = usd(p["bal"] * p["rate"] // 10 ** 18, p["price"])
-        return min(v, usd(p["cash"], p["price"])) if "cash" in p else v
+        if "cash" not in p:
+            return v
+        k = incentive / (incentive - 10 ** 18) if p["m"] == d["m"] and incentive > 10 ** 18 else 1      # 同じ市場なら、返済したお金も現金になる
+        return min(v, usd(p["cash"], p["price"]) * k)
     c = max(colls, key=lambda p: (takeable(p), usd(p["bal"] * p["rate"] // 10 ** 18, p["price"])))      # 現金が全部 0 なら大きい担保の市場を待つ
     coll_usd = takeable(c)
     # 12-18 16:30 profit-fix：返済が「担保の市場の現金」で抑えられたかを返す（塵の理由が借り手の小ささか、現金不足かを分ける）

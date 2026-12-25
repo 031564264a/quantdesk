@@ -343,6 +343,7 @@ S_LIQUIDITY = sel("getAccountLiquidity(address)")
 S_ASSETS = sel("getAssetsIn(address)")
 S_DEBT = sel("borrowBalanceStored(address)")
 S_SNAP = sel("getAccountSnapshot(address)")
+S_ACCRUE = sel("accrueInterest()")
 S_CASH = sel("getCash()")   # 12-18 07:20：担保の市場に残っている現金（引き出せる上限）
 S_UNDERLYING = sel("underlying()")
 S_COMPTROLLER = sel("comptroller()")
@@ -546,7 +547,10 @@ def pick_pair(positions, close_factor, incentive, exclude=()):
     # 持ち続ける形にはしない（売れない・評価が違って損をする、を避ける）。
     def takeable(p):
         v = usd(p["bal"] * p["rate"] // 10 ** 18, p["price"])
-        return min(v, usd(p["cash"], p["price"])) if "cash" in p else v
+        if "cash" not in p:
+            return v
+        k = incentive / (incentive - 10 ** 18) if p["m"] == d["m"] and incentive > 10 ** 18 else 1      # 同じ市場なら、返済したお金も現金になる
+        return min(v, usd(p["cash"], p["price"]) * k)
     # 現金が 1 つも無いとき（全部 0）は、いちばん大きい担保の市場を選び、その市場に現金が戻るのを待つ
     c = max(colls, key=lambda p: (takeable(p), usd(p["bal"] * p["rate"] // 10 ** 18, p["price"])))
     coll_usd = takeable(c)
@@ -775,10 +779,73 @@ def _try(f, *a):
         return None
 
 
+# 12-26：Moonwell の価格の入口は、新しい価格を最大 10 秒おくらせて出す。だから「この時刻になると割れる」が先に分かる。
+# 30 日の実測：上乗せ 5 ドル以上の 308 件のうち 49 件は、取引を何も待たず時刻だけで割れ、47 件は 8 秒前に分かった（notes/2026-12-26-1400-moonwell-30days.md）。
+# ここは用意（借り手・返済額・道）と記録だけ。割れる前に送ることはしない（送る係の決まりは変えていない）
+SOON_SEC = 9
+SOON_CHUNK = 100
+SOON_MAX = 6
+SOON_POOL = ThreadPoolExecutor(4)
+
+
+def liq_at(state, bs, at):
+    """時刻を at に進めた最新の状態での {借り手: 不足（ドル、余裕ならマイナス）}。利息も at まで進める。"""
+    acc = [(m, S_ACCRUE) for m in sorted(state["markets"])]
+    calls = acc + [(COMPTROLLER, S_LIQUIDITY + addr_word(b)) for b in bs]
+    tx = {"from": DRY_OWNER, "to": MULTICALL3, "gas": hex(9_500_000), "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls])).hex()}
+    try:
+        out = rpc_now("eth_call", [tx, "latest", {}, {"time": hex(at)}], 5)
+    except RpcError:                             # 時刻を進める eth_call が使えない提供元：送る係と同じ eth_simulateV1 で聞く
+        c = rpc_now("eth_simulateV1", [{"blockStateCalls": [{"blockOverrides": {"time": hex(at)}, "calls": [tx]}]}, "latest"], 5)[0]["calls"][0]
+        if c.get("status") != "0x1":
+            raise
+        out = c["returnData"]
+    got = {}
+    for b, (ok, r) in zip(bs, decode(["(bool,bytes)[]"], bytes.fromhex(out[2:]))[0][len(acc):]):
+        if ok and len(r) >= 96:
+            err, liq, sf = decode(["uint256", "uint256", "uint256"], r[:96])
+            if err == 0:
+                got[b] = (sf - liq) / 1e18
+    return got
+
+
+def find_soon(state, res, short, t0):
+    """いまは割れていないが SOON_SEC 秒以内に時刻だけで割れる人を見つけ、割れる時刻つきで用意しておく。"""
+    room, debt, now_short = state.get("room", {}), state.get("debt", {}), {b for b, _ in short}
+    ready = state.setdefault("ready", {})
+    for b in [b for b, e in ready.items() if e.get("opens") and t0 > e["opens"] + 30 and b not in now_short]:
+        ready.pop(b)                             # 見込みがはずれた人
+    hot = [b for b in state.get("borrowers", {}) if b not in now_short and 0 <= room.get(b, -1) < HOT_SHARE * debt.get(b, 0) and debt.get(b, 0) >= 2 * BIG_CASH_USD
+           and not (ready.get(b) or {}).get("opens")]
+    t = time.time()
+    parts = [hot[i:i + SOON_CHUNK] for i in range(0, len(hot), SOON_CHUNK)]
+    far = {}
+    for g in SOON_POOL.map(lambda x: _try(liq_at, state, x, int(t) + SOON_SEC), parts):
+        far.update(g or {})
+    found = sorted((b for b, sf in far.items() if sf > 0), key=lambda b: -debt.get(b, 0))[:SOON_MAX]
+    if found:
+        by = list(SOON_POOL.map(lambda k: _try(liq_at, state, found, int(t) + k), range(0, SOON_SEC)))
+        for b in found:
+            opens = next((int(t) + k for k, g in enumerate(by) if g and g.get(b, 0) > 0), int(t) + SOON_SEC)
+            ps = _try(positions_of, state, b)
+            if ps is None:
+                continue
+            note_ready(state, b, ps, t0)
+            e = state["ready"].get(b)
+            if e:
+                e["opens"] = opens
+            state["soon_log"] = (state.get("soon_log", []) + [{"b": b[:10], "at": int(t), "opens": opens, "debt": round(debt.get(b, 0), 1), "ready": bool(e)}])[-20:]
+    res["soon"] = {"hot": len(hot), "read": len(far), "found": len(found), "ms": round((time.time() - t) * 1000)}
+    res["soon_log"] = state.get("soon_log", [])[-6:]
+
+
 def ready_repay(state, e, m_coll, cash):
     """用意した借り手の返済額：返せる上限と、取れる担保（市場の現金と借り手の担保の小さい方）の小さい方。"""
     have, price = e["colls"][m_coll]
-    cap = usd(min(have, cash), price) * 1e18 / max(state["inc"], 10 ** 18)
+    inc = max(state["inc"], 10 ** 18)
+    if m_coll == e["m_debt"] and inc > 10 ** 18:      # 借りと担保が同じ市場：返済したお金がその市場の現金になる。足りないのは上乗せの分だけ（12-05 の 0xedac4667 など）
+        cash = cash * inc // (inc - 10 ** 18)
+    cap = usd(min(have, cash), price) * 1e18 / inc
     return min(e["cap"], int(cap * 1e36 / e["price"])) * 9995 // 10000
 
 
@@ -808,7 +875,7 @@ def drill_calls(state):
 def big_find(state, t0):
     """現金が BIG_CASH_USD を超えた市場があれば、用意した借り手で本番の契約への試算を同時に行う（state は読むだけ）。
     → (記録, いちばん利益の大きい形)。現金が無ければ None"""
-    ready = {b: e for b, e in state.get("ready", {}).items() if t0 - e["t"] < READY_TTL}
+    ready = {b: e for b, e in state.get("ready", {}).items() if t0 - e["t"] < READY_TTL and t0 >= e.get("opens", 0) - 0.2}      # まだ割れない人は、割れる時刻まで待つ
     ms = sorted({m for e in ready.values() for m in e["colls"]})
     if not ms:
         return None
@@ -824,9 +891,9 @@ def big_find(state, t0):
         tried = dead[2] if dead and t0 - dead[1] < BIG_DEAD_SEC and abs(cash - dead[0]) <= dead[0] * 0.02 else []
         # さっき全部取り消しだった人だけ休む（0.1 秒ごとに試し直さない）。同じ市場の、まだ試していない人は続けて試す
         es = sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"] and b not in tried), reverse=True)[:2]
-        if not es or usd(cash, ready[es[0][1]]["colls"][m][1]) < BIG_CASH_USD:
+        if not es or es[0][0] * max(state["inc"], 10 ** 18) / 1e18 < BIG_CASH_USD * 0.99:
             continue
-        cashes[m] = [cash, dead[1] if tried else t0, tried + [b for _, b in es]]
+        cashes[m] = [cash, dead[1] if tried else t0, tried + [b for _, b in es if t0 > ready[b].get("opens", 0) + 5]]      # 割れる時刻の前後は、取り消しでも休まず試し続ける
         for n, (v, b) in enumerate(es):
             e = ready[b]
             if v < BIG_CASH_USD / 2:
@@ -1343,6 +1410,12 @@ def _step(state, res):
             return
     except Exception as e:  # noqa: BLE001
         res["ready_error"] = (type(e).__name__ + ": " + str(e))[:160]
+    t1 = time.time()
+    try:
+        find_soon(state, res, short, t0)
+    except Exception as e:  # noqa: BLE001
+        res["soon_error"] = (type(e).__name__ + ": " + str(e))[:160]
+    parts["soon"] = round(time.time() - t1, 2)
     eps = state.setdefault("episodes", {})
     short_set = {b for b, _ in short}
     for b in [b for b in eps if first and b not in short_set]:

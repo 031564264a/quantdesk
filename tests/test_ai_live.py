@@ -787,3 +787,36 @@ def test_wrapped_native_is_priced_as_native(monkeypatch):
     assert asked == ["coingecko:plume", "coingecko:okb"]
     monkeypatch.setattr(al, "_llama_usd", lambda k: None)
     assert al._token_usd("okb", al.WRAPPED_NATIVE["okb"], "price") is None
+
+
+def test_expected_value_gate_counts_the_chance_of_a_revert(tmp_path, monkeypatch):
+    """12-26 オーナー指示「期待純利益がマイナスの場合は送信しない」。成功の見込み × 受け取り が ガス代 以下なら送らない。"""
+    m = _load(tmp_path, monkeypatch)
+    u = "fb_liq_moonwell_base"
+    assert m.win_rate(u, {}) == 0.9
+    led = {}
+    job = {"unit": u, "h": "0x1", "now": 1, "gap": 3, "why": "", "hold": None}
+    for ok in (True, False, False):
+        m.apply_result({"job": job, "used": 0.0, "ok": ok, "got": None, "row": {}}, {"loss_usd": 0.0, "sent": 0}, {}, led)
+    assert led["_rate"] == {u + "|ok": 1, u + "|bad": 2} and abs(m.win_rate(u, led) - 10 / 13) < 1e-9
+    assert m.ev_ok(1.0, 0.5, 0.9) and not m.ev_ok(1.0, 0.95, 0.9) and not m.ev_ok(1.0, 0.8, 10 / 13)
+
+
+def test_expected_loss_is_not_sent_and_the_rate_is_saved(tmp_path, monkeypatch):
+    """受け取り 1 ドル。基本料金が 0.93 ドル分かかるとき：成功すれば黒字でも、見込み 0.9 では期待値がマイナスなので送らない。安ければ送り、成功を帳簿に残す。"""
+    m = _load(tmp_path, monkeypatch)
+    (tmp_path / "live" / "limits.yaml").write_text("x_per_tx_usd: 5\nn_daily_loss_usd: 20\nmax_gas_gwei: {base: 100000}\n")
+    ctr, now = _one_intent(m, monkeypatch, tmp_path)
+    monkeypatch.setattr(m, "EV_UNITS", frozenset({"cx_a"}))
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    sent = []
+    monkeypatch.setattr(m, "send_tx", lambda *a: sent.append(a) or "0xh")
+    gas = int(21000 * 1.2)
+    base = int(0.93 / 3000 * 1e18 / gas / 9 * 8)              # 下限（基本料金 × 1.125）で 0.93 ドル
+    _exec_env(m, monkeypatch, ctr, {"eth_getBlockByNumber": {"baseFeePerGas": hex(base)}})
+    r = m.execute(signer_cls=lambda k: object(), now=now)
+    assert not sent and "期待純利益がマイナス" in str(r["skipped"])
+    _exec_env(m, monkeypatch, ctr, {"eth_getBlockByNumber": {"baseFeePerGas": hex(base // 2)}})
+    m.execute(signer_cls=lambda k: object(), now=now)
+    assert len(sent) == 1 and gas * sent[0][5] / 1e18 * 3000 < 0.9
+    assert json.loads(m.LEDGER.read_text())["_rate"] == {"cx_a|ok": 1}

@@ -258,7 +258,7 @@ def test_step_counts_verified_profit_once(monkeypatch):
     st = _state_with_route(ch)
     r = u.step(st)
     # 12-19 18:20：1 回の時間の内訳（ログ・借り手の読み・現金待ち・試算）を成績に出す
-    assert set(r["sec_parts"]) == {"markets", "logs", "accounts", "cash_wait", "candidates"}
+    assert set(r["sec_parts"]) == {"markets", "logs", "accounts", "soon", "cash_wait", "candidates"}
     assert sum(r["sec_parts"].values()) <= r["sec"] + 0.1
     assert r["errors"] == 0, r
     assert r["markets"] == 3 and r["borrowers"] == 1 and r["shortfall_accounts"] == 1
@@ -887,13 +887,13 @@ def test_watch_does_not_wait_for_the_slow_part(monkeypatch):
 
     def slow(state):
         state["half"], go["cash"] = 1, 10576 * 10 ** 18
-        time.sleep(1.5)
+        time.sleep(4)
         return {"opportunities": 0}
     monkeypatch.setattr(u, "_step_run", slow)
     monkeypatch.setattr(u, "rpc_now", lambda m, p, timeout=6: _fake(go["cash"], 175_000_000, seen)(m, p))
     st = _ready_state(now)
     res = u.step(st)
-    assert time.time() - now < 1.0 and len(res["intents"]) == 1 and "half" not in st
+    assert time.time() - now < 3.0 and len(res["intents"]) == 1 and "half" not in st
     assert res["lat_ms"]["hit"]["n"] >= 1
     json.dumps(st), json.dumps(res)
 
@@ -911,18 +911,20 @@ def test_fill_ready_reads_a_few_of_the_largest_each_time(monkeypatch):
 
 def test_slow_first_read_is_backed_up(monkeypatch):
     """1 本目の答えが遅いときだけ、もう 1 本聞いて先の答えを使う。両方だめなら例外。"""
+    import threading
     import time as _t
-    calls = []
+    calls, free = [], threading.Event()
 
     def slow_first(m, p, timeout=6):
         calls.append(p[0]["gas"])
         if len(calls) == 1:
-            _t.sleep(0.6)
+            free.wait(5)
             return "0xaa"
         return "0xbb"
     monkeypatch.setattr(u, "rpc_now", slow_first)
     t = _t.time()
-    assert u.read_first({"gas": "0x10"}) == "0xbb" and _t.time() - t < 0.5 and calls == ["0x10", "0xf"]
+    assert u.read_first({"gas": "0x10"}) == "0xbb" and _t.time() - t < 4 and calls == ["0x10", "0xf"]
+    free.set()
     calls.append("x")
     monkeypatch.setattr(u, "rpc_now", lambda m, p, timeout=6: calls.append(1) or "0xcc")
     n = len(calls)
@@ -967,3 +969,59 @@ def test_other_borrowers_are_tried_after_one_is_dead(monkeypatch):
     n = len(seen)
     u.big_find(st, 1003)
     assert len(seen) == n                                                      # 全員だめなら休む
+
+
+def test_same_market_repay_counts_as_cash(monkeypatch):
+    """借りと担保が同じ市場：返済したお金が市場の現金になるので、現金の 1 ÷（上乗せ）倍まで取れる。別の市場では今までどおり。"""
+    st = {"markets": {DEBT: u.USDC.lower(), VIRT: A(2)}, "inc": 110 * 10 ** 16, "cf": 5 * 10 ** 17, "routes": {}}
+    px = 10 ** 30
+    u.note_ready(st, WHO, [{"m": DEBT, "bal": 5000 * 10 ** 6, "borrow": 4000 * 10 ** 6, "rate": 10 ** 18, "price": px}], 1000)
+    e = st["ready"][WHO]
+    assert st["routes"][(u.USDC + "|" + u.USDC).lower()]["r"] == [[]]
+    assert abs(u.ready_repay(st, e, DEBT, 100 * 10 ** 6) - 1000 * 10 ** 6) < 10 ** 6          # 現金 100 → 返済 1,000
+    assert u.ready_repay(st, e, DEBT, 10 ** 12) == 2000 * 10 ** 6 * 9995 // 10000             # 返せる上限まで
+    seen = []
+    monkeypatch.setattr(u, "rpc_now", _fake(100 * 10 ** 6, 60 * 10 ** 6, seen))
+    log, best = u.big_find(st, 1000)
+    assert best and best[0] > 50 and seen
+    p = [{"m": DEBT, "bal": 5000 * 10 ** 6, "borrow": 4000 * 10 ** 6, "rate": 10 ** 18, "price": px, "cash": 100 * 10 ** 6}]
+    same = u.pick_pair(p, 5 * 10 ** 17, 110 * 10 ** 16)
+    other = u.pick_pair([dict(p[0], borrow=0, m=VIRT), dict(p[0], bal=0)], 5 * 10 ** 17, 110 * 10 ** 16)
+    assert 900 < same["repay_usd"] < 1000 and 80 < other["repay_usd"] < 91
+
+
+def test_soon_broken_borrower_is_prepared_and_waits_for_the_time(monkeypatch):
+    """価格の待ちが切れる時刻に割れる人：時刻つきで用意し、その時刻までは試さず、時刻の前後は取り消しでも休まない。"""
+    st = _ready_state()
+    ps = [{"m": VIRT, "bal": 408407 * 10 ** 18, "borrow": 0, "rate": 10 ** 18, "price": 332723650000000000},
+          {"m": DEBT, "bal": 0, "borrow": 85823234078, "rate": 10 ** 18, "price": 999741700000000000000000000000}]
+    st.update(ready={}, borrowers={WHO: 1, A(5): 1}, room={WHO: 10.0, A(5): 10.0}, debt={WHO: 85000.0, A(5): 85000.0})
+    monkeypatch.setattr(u, "positions_of", lambda s, b: ps)
+    monkeypatch.setattr(u.time, "time", lambda: 2000.4)
+    asked = []
+
+    def send(m, p, timeout=6):
+        at = int(p[3]["time"], 16)
+        asked.append(at)
+        calls = u.decode(["bool", "(address,bytes)[]"], bytes.fromhex(p[0]["data"][10:]))[1]
+        out = []
+        for to, d in calls:
+            hit = WHO[2:].lower() in d.hex() and at >= 2006
+            out.append((True, u.encode(["uint256"] * 3, [0, 0 if hit else 10 ** 18, 10 ** 19 if hit else 0]) if d[:4] == u.S_LIQUIDITY else b""))
+        return "0x" + u.encode(["(bool,bytes)[]"], [out]).hex()
+    monkeypatch.setattr(u, "rpc_now", send)
+    res = {}
+    u.find_soon(st, res, [], 2000)
+    assert res["soon"]["found"] == 1 and set(st["ready"]) == {WHO} and st["ready"][WHO]["opens"] == 2006 and "intents" not in res
+    n = len(asked)
+    u.find_soon(st, res, [], 2001)
+    assert len(asked) == n + 1                                                 # もう用意した人は聞き直さない
+    seen = []
+    monkeypatch.setattr(u, "rpc_now", _fake(10 ** 24, 0, seen))
+    assert u.big_find(st, 2004) is None and not seen                           # まだ割れない
+    u.big_find(st, 2006)
+    a = len(seen)
+    u.big_find(st, 2006.1)
+    assert a and len(seen) == 2 * a                                            # 取り消しでも続けて試す
+    u.find_soon({**st, "borrowers": {}}, {}, [], 2040)
+    assert WHO not in st["ready"]                                              # はずれた見込みは捨てる

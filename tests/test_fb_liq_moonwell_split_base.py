@@ -854,18 +854,20 @@ def test_cash_that_only_reverts_is_not_retried_every_time(monkeypatch):
 
 def test_slow_first_read_is_backed_up(monkeypatch):
     """1 本目の答えが遅いときだけ、もう 1 本聞いて先の答えを使う。両方だめなら例外。"""
+    import threading
     import time as _t
-    calls = []
+    calls, free = [], threading.Event()
 
     def slow_first(m, p, timeout=6):
         calls.append(p[0]["gas"])
         if len(calls) == 1:
-            _t.sleep(0.6)
+            free.wait(5)
             return "0xaa"
         return "0xbb"
     monkeypatch.setattr(u, "rpc_now", slow_first)
     t = _t.time()
-    assert u.read_first({"gas": "0x10"}) == "0xbb" and _t.time() - t < 0.5 and calls == ["0x10", "0xf"]
+    assert u.read_first({"gas": "0x10"}) == "0xbb" and _t.time() - t < 4 and calls == ["0x10", "0xf"]
+    free.set()
     calls.append("x")
     monkeypatch.setattr(u, "rpc_now", lambda m, p, timeout=6: calls.append(1) or "0xcc")
     n = len(calls)
