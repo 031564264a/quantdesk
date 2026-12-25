@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "Raindex（だれでも埋められる注文板）に置きっぱなしの注文が残っているかを、注文の登録と取り消しのログで確かめる",
- "answered_at": "2026-12-25 20:44:31 JST",
+ "answered_at": "2026-12-25 21:00:33 JST",
  "lane": "research",
  "calls": [
   {
@@ -122,12 +122,9 @@
      "toBlock": "0x5e2f928"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 17,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5e1fb41",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -138,12 +135,9 @@
      "toBlock": "0x5e0af38"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5de6549",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -154,12 +148,9 @@
      "toBlock": "0x5de6548"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5dc1b59",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -183,12 +174,9 @@
      "toBlock": "0x5d9d168"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5d78779",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -260,12 +248,12 @@
      "toBlock": "0x5ce5fb8"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x5cc15c9",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -467,9 +455,12 @@
      "toBlock": "0x5b2e878"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 5000,
    "failed_from_block": "0x5b0c599",
    "max_calls": 300
@@ -483,12 +474,12 @@
      "toBlock": "0x5b09e88"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
+   "chunks": 0,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x5ae5499",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -499,12 +490,15 @@
      "toBlock": "0x5ae5498"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5ac0aa9",
-   "max_calls": 300
+   "chunks": 7,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5ac6099",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -517,9 +511,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5a9c0b9",
+   "failed_from_block": "0x5a9e7c9",
    "max_calls": 300
   },
   {
@@ -533,9 +527,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5a776c9",
+   "failed_from_block": "0x5a78a51",
    "max_calls": 300
   },
   {
@@ -547,12 +541,15 @@
      "toBlock": "0x5a776c8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5a52cd9",
-   "max_calls": 300
+   "chunks": 5,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5a55fa1",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -563,11 +560,14 @@
      "toBlock": "0x5a52cd8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5a2e2e9",
+   "failed_from_block": "0x5a2f671",
    "max_calls": 300
   },
   {
@@ -667,6 +667,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 24,
+ "incomplete": 19,
  "busy": 3
 }
