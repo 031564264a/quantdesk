@@ -1,7 +1,7 @@
-# monad 0xa3d67fec56e53c3487da41b3e1fb60406b91e367（scout: u_scout_tx_earners、2026-12-26 01:58 JST 更新）
+# monad 0xa3d67fec56e53c3487da41b3e1fb60406b91e367（scout: u_scout_tx_earners、2026-12-26 02:11 JST 更新）
 
 - 手口：selector 0x4ccf0801（全取引の流し見で検出）（呼び出し先 0x80c74517bcc2d67ffe02d3ed886796272f647210）
-- 直近24時間：42 回、推定利益 248.28 ドル、平均ガス代 0.0024 ドル
+- 直近24時間：39 回、推定利益 247.38 ドル、平均ガス代 0.0025 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0xa40b536506991d3eafc9a43ecdafa2f3b9833369714b3bd91be3172befa9d71d, 0x1b34f9db476ac1825987a6656cd7a6b68ea76b2c45863af932f7e25b60769c3d, 0x848e41d06bc350f14fc00fb946f1a4bf7dc88bf83fcdbda58b9e6e6ca6692ae0, 0x79113bf094cfa1b864e35f2519693980e35bb25f4e13efe5fcca7746083ebbd3, 0xc48fc02abd2c71ba7a1e097399b1d9fea9a7ab00b4588e2a1874a17e2d91aa8e
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
