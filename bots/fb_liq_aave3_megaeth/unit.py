@@ -119,6 +119,7 @@ SEED_HEX = ""
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 25         # 売り場の値段が戻った瞬間に利益が出るので、次の回にはもう一度試す
+STUCK_AFTER, STUCK_SKIP_SEC, STUCK_SMALL_USD = 3, 1800, 10      # 同じ理由だけで続けて断られた回数 → 機会に数えない。借金がこの額（ドル）未満なら、この秒だけ試算も休む
 GAS_FALLBACK = 1_200_000
 
 SESSION = requests.Session()
@@ -931,7 +932,9 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
     asked = state.get("asked", {})
-    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: asked.get(x[0], [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先
+    stuck = state["stuck"] = {b: k for b, k in state.get("stuck", {}).items() if b in bad_set}
+    # まだ頼んでいない人・頼んでから長い人が先。取れないと分かっている人（stuck）は最後
+    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: (stuck.get(x[0], 0) >= STUCK_AFTER, asked.get(x[0], [0])[0]))[:MAX_CANDIDATES]
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
     # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
     deadline = max(deadline, time.time() + 14)
@@ -974,7 +977,19 @@ def _step(state, res):
             c["result"] = top
             cands.append(c)
             skip[user] = t0 + SKIP_FAIL_SEC
+            # 12-25 paper-judge：清算そのものが同じ理由で断られる・担保の売り場が 1 つも無い、が STUCK_AFTER 回続いた人は機会に数えない（居座りがチェーンの警報を出し続けていた。P234）。
+            # 試算は今までどおり続ける（池の一時停止が解けた時に遅れないため）。休むのは借金の小さい人だけ。売り場の値段が理由の取り消し（sim_revert_swap）は対象にしない
+            if len(set(reverts)) == 1 and (top == "sim_revert_protocol" or reverts[0] == ("sim_revert_route", "no_pool")):
+                stuck[user] = stuck.get(user, 0) + 1
+                if stuck[user] >= STUCK_AFTER:
+                    res["opportunities"] -= 1
+                    c["stuck"] = stuck[user]
+                    if pair["debt_usd"] < STUCK_SMALL_USD:
+                        skip[user] = t0 + STUCK_SKIP_SEC
+            else:
+                stuck.pop(user, None)
             continue
+        stuck.pop(user, None)
         gas, gas_src = gas_of(best["data"])
         p_usd = paid_usd(best["profit"], best, pair, prices, state["unit"], base_usd)      # 受け取る通貨で数える
         cost, net = net_usd(p_usd, gas, gas_price, native_usd)
