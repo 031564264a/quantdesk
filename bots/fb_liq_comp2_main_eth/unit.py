@@ -482,6 +482,21 @@ def parse_logs(logs):
 
 
 # 12-20 オーナー指示「全ての bot が同じブロックに届くように」：本番の単位は新しいブロックごとに動く（runner の fast）。
+# 借り手の種。12-25 11:15、依頼 earner-pc-20261225-1050-comp2-main-borrowers-p1・p2 の答え（Borrow のログ。480 区間のうち 231 区間が読めた）のうち、いま借金 50 ドル以上の 28 人・約 184 万ドル。
+# 新しい借り入れは 2,400 万ブロックより前で止まっているので、直近からのさかのぼりだけでは何時間も見えない
+SEED = (
+    "0x73dc936eb57cc024f2a21c2ba3549e7328baa3f1", "0x970014692673c12f735103f58f2c683e1f45bf51", "0x22da378980c493d101ce057e3c9a9126b3b80a0e",
+    "0x9a568bfeb8cb19e4bafcb57ee69498d57d9591ca", "0x342bf4e93930b576b24df05b44dd845305d87e0d", "0x4c69939dd51fb2a265a1619677a3522fb782a8e5",
+    "0x9bebc5bcea7c5fe51aaa33d25b8bc832c6feef16", "0xb35bc14eb3b326b4f8aa856d91c133a8750852c5", "0xc85793b756ccf04f2bdfed1fc3a551cad8dd340e",
+    "0x06d7438cc3e810411751362efc42266ab1a27802", "0x7812b54ced140bcd19abb8a765378a4402c640e1", "0x61503239088dece13b3da0da8c07de8605274f4e",
+    "0x79f74f8b96718657ab317cea3eb76e1e5e95519e", "0x2104d8ea71937b1d03d9cb3b69c00fa1bf0273ad", "0x0c907310c8570026bf2ef59a97a6d190a1e5a27e",
+    "0x63f82739895035809a493e81e69c7c8244b04a79", "0x36fdfdb25d942ac1900dadd8ac38bfa8480fb5b0", "0x8aed839290acf85269e1658e68302ba0e4b8e4c3",
+    "0x22b32585ce86c57f5d9487f07e3cae08b65c9548", "0x0db2f818f034d022c42d5380725aaf16fd557b7f", "0x1c742eef96bef8c63cda7b2b7d62620d42adfbbb",
+    "0xb07421eecdb730794b3a7e76e54e7683c3687d8b", "0x21f836ef326abed3ebf2eac9817c9ed1022c7716", "0xfbfcc709abe8ebc1c029238eee6459d2905311a9",
+    "0x95215ed0244c66b740a18da00d29496591390969", "0x489bf60a8a0d3884286816d9d1e9bc266064d5fb", "0xa98e339f5a0f135792286d481b4e23d91a667d3f",
+    "0x6f11473ff193bc902f067413757ce1f6b016a13b",
+)
+
 # さかのぼり（古い借り手を増やす）は急がないので BACK_EVERY_SEC に 1 回だけにし、毎ブロックの回を短くする（前は毎回 4 秒前後）
 BACK_EVERY_SEC = 30
 DEBT_EVERY_SEC = 30       # 見えている借金を数える間隔（まとめ読み 1 回ずつ）
@@ -499,6 +514,10 @@ def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     markets = list(state["markets"])
     known = state.setdefault("borrowers", {})
+    if state.get("seed_n") != len(SEED):              # 種を足した版に替わった時に 1 回だけ入れる（動いている単位にも入る）
+        for a in SEED:
+            known.setdefault(a, 0)
+        state["seed_n"] = len(SEED)
     if "fwd" not in state:
         state["fwd"] = max(0, head - FWD_START)
         state["back"] = state["fwd"]

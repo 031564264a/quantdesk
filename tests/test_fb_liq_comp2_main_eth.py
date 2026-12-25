@@ -36,6 +36,7 @@ def load():
 
 
 u = load()
+REAL_SEED, u.SEED = u.SEED, ()               # 偽の市場に本物の借り手を混ぜない（種そのものは最後のテストで見る）
 ANVIL, FORGE = tool("anvil"), tool("forge")
 need_evm = pytest.mark.skipif(not (ANVIL and FORGE), reason="anvil/forge が無い")
 REQUIRED = ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step", "fail_kind")
@@ -787,3 +788,15 @@ def test_a_timeout_on_old_logs_narrows_the_range(monkeypatch):
         state["back_t"] = 0
         u.scan(state, 26_704_000, {"fail_kind": {}, "errors": 0})
     assert asked == [20_000, 10_000] + [5_000] * u.BACK_CHUNKS and state["back"] == 26_661_108 - 5_000 * u.BACK_CHUNKS and state["back_chunk"] == 5_000
+
+
+def test_seeds_are_added_once_to_a_running_unit(monkeypatch):
+    monkeypatch.setattr(u, "SEED", REAL_SEED)
+    assert len(u.SEED) == len(set(u.SEED)) == 28 and all(len(a) == 42 and a == a.lower() for a in u.SEED)
+    monkeypatch.setattr(u, "get_logs", lambda *a: [])
+    state = {"markets": {A(1): {}}, "fwd": 101, "back": 100, "back_floor": 0, "borrowers": {A(7): 55, u.SEED[0]: 60}}
+    u.scan(state, 100, {"fail_kind": {}, "errors": 0})
+    assert len(state["borrowers"]) == 29 and state["borrowers"][A(7)] == 55 and state["borrowers"][u.SEED[0]] == 60
+    del state["borrowers"][u.SEED[1]]
+    u.scan(state, 100, {"fail_kind": {}, "errors": 0})
+    assert u.SEED[1] not in state["borrowers"]
