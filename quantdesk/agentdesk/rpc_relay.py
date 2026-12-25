@@ -334,6 +334,7 @@ class Provider:
     # 12-16 06:30 Opus（オーナー指示「稼ぎ手の抽出・RPC の設計を見直す」）：提供元ごとの能力を自動で覚える
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
+    lat_ew: float = 0.0     # eth_call の速さ（ms、指数平均。0＝まだ測っていない）
     behind_at: dict = field(default_factory=dict)     # chain -> 大きく遅れた先頭を答えた時刻（BEHIND_BLOCKS）。新しい先頭を答えたら消える
     pending: bool = False   # 12-20：「pending」の状態（Base の Flashblocks＝ブロックの途中の確定済みの取引）を正しく返す提供元
     too_big: dict = field(default_factory=dict)       # chain -> (413 で断られた一番小さい要求の文字数, 覚えた時刻)
@@ -429,6 +430,12 @@ class Provider:
 # ほかの 2 本以上の先頭よりこれだけ遅れた答えは返さずに聞き直し、その提供元は新しい先頭を答えるまで、ほかに送り先が無いときだけ使う。
 # 幅は広く取る（heads は聞いた時の値で古いことがあるが、ほかの heads は必ず本当の先頭以下なので、遅れていないものを誤って外すことはない）
 BEHIND_BLOCKS = 3000
+# 12-26（0.4 秒へ）：見張り（X-QD-Fresh の eth_call）だけは、残りの枠の多い順ではなく速い順に選ぶ。
+# 前：Base の見張りは 24〜34 ms の所があるのに 90〜470 ms の公開ノードへ回り、読み取りの p50 93・p95 340 ms だった
+FAST_READS = frozenset({"eth_call"})
+FAST_QUOTA = 10_000_000      # 月の枠がこれ以上の提供元を先に使う（枠の小さい提供元は、本番の送る前の確認のために残す）
+LAG_BLOCKS = 100             # 「ここまでしか実行していない」と自分で言った番号が、これより遅れていれば外す
+LAG_ERR = re.compile(r"latest executed:? *#?(\d+)", re.I)
 BEHIND_RETRY_SEC = 600      # この間隔で eth_blockNumber を 1 回だけ送り、追いついたかを確かめる
 
 
@@ -510,7 +517,7 @@ class Router:
         return (chain, method, pk), self.cache_ttl  # 短時間だけ共有
 
     def pick(self, lane: str, chain: str, method: str | None = None, skip=(), need_block: int | None = None,
-             span: int | None = None) -> Provider | None:
+             span: int | None = None, fast: bool = False) -> Provider | None:
         now = self.clock()
         cands = []
         top = lane in ("live", UNIT_LANE)
@@ -543,6 +550,8 @@ class Router:
             if aside and "live" in p.lanes and not p.name.startswith("pub_"):
                 keyed = 0                     # 本番の第一候補は最後に使う（ほかが空いていなければ使う）
             sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
+            if fast:                              # 見張り：枠の大きい提供元の中で、いちばん速い所（測っていない所は先に 1 回試す）
+                keyed, rem = (1 if p.monthly >= FAST_QUOTA else 0), -p.lat_ew
             cands.append((sound, keyed, rem, p))
         if not cands:
             self.pick_miss_by[f"{lane}:{chain}"] += 1
@@ -835,8 +844,9 @@ class Router:
             if pend:
                 pend_skip = {q.name for q in self.on_chain(chain) if not q.pending}
                 tried |= pend_skip
-        else:   # pending の窓口の枠は pending の呼び出しに残す
+        elif not (fresh and lane == UNIT_LANE and method in FAST_READS):   # pending の窓口の枠は pending の呼び出しに残す（見張りだけは latest でも使う）
             tried |= {q.name for q in self.on_chain(chain) if q.pending}
+        fast = fresh and lane == UNIT_LANE and method in FAST_READS
         waits, split = 0, LIVE_WAIT_SPLIT if lane in ("live", UNIT_LANE) else 1
         last_plan_err = None
         need, span = self._block_need(method, params)
@@ -855,12 +865,12 @@ class Router:
         null_res, nulls = None, 0            # 12-24（P205）：null の受領書を別の提供元で確かめる
         while True:
             with self.lock:
-                p = self.pick(lane, chain, method, tried, need, span)
+                p = self.pick(lane, chain, method, tried, need, span, fast)
                 if p is None and pend_skip:   # Flashblocks の提供元が空いていない：待たずにふつうの提供元へ（速さが目的なので）
                     tried -= pend_skip
                     pend_skip = set()
                     self.pending_fallback[chain] += 1
-                    p = self.pick(lane, chain, method, tried, need, span)
+                    p = self.pick(lane, chain, method, tried, need, span, fast)
                 # 12-16 06:40：本番での挙動が確かめきれていないので、QD_RELAY_LOG_SPLIT=0 で分割を止められる（中継の再起動で効く）
                 if p is None and method == "eth_getLogs" and span and _depth < 2 and os.environ.get("QD_RELAY_LOG_SPLIT", "1") != "0":
                     # 幅のせいで誰にも送れない：いまログを読める提供元の、一番広い上限で分ける。
@@ -930,7 +940,14 @@ class Router:
                 self.report_error(p, "server_error")
                 continue
             p.latency_ms_sum += ms
+            if method in FAST_READS:
+                p.lat_ew = ms if not p.lat_ew else p.lat_ew * 0.9 + ms * 0.1
             err = res.get("error") if isinstance(res, dict) else None
+            lag = LAG_ERR.search(str(err.get("message", ""))) if isinstance(err, dict) else None
+            if lag and self.head_seen.get(chain, 0) - int(lag.group(1)) > LAG_BLOCKS:      # 遅れている：古い残高や状態を「最新」として答えるので外す
+                with self.lock:
+                    p.behind_at[chain] = self.clock()
+                    p.errors["behind"] += 1
             if err is not None and not isinstance(err, dict):   # 文字列のエラーを返す提供元への備え（07:23 JST の AttributeError: str has no get の候補）
                 err = {"code": None, "message": str(err)}
             # 12-22：BSC の公開ノード（bsc-dataseed 系）は eth_getLogs だけを、1 ブロックでも -32005「limit exceeded」で断る（eth_call は通る）。
@@ -1214,7 +1231,7 @@ class Router:
             "race": {k: round(v, 1) for k, v in self.race_n.items()},
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
-                           "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "last_err": dict(p.last_err),
+                           "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "call_ms": round(p.lat_ew, 1), "last_err": dict(p.last_err),
                            "chains": list(p.chains), "rps": p.rps, "rps_now": round(p.eff_rps(), 2), "streak": p.streak,
                            "cooldown_sec": round(max(0.0, p.cooldown_until - self.clock()), 1),
                            "fail": round(p.fail_score(self.clock()), 3)}

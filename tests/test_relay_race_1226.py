@@ -50,3 +50,42 @@ def test_falls_back_when_nobody_answers_or_only_one_is_left():
     assert r.race("live", "base", "eth_simulateV1", [], _send({k: (0.0, bad) for k in "abc"}, log)) is None
     assert _router(["a"]).race("live", "base", "eth_call", [], _send({"a": (0.0, OK)}, log)) is None
     assert "eth_sendRawTransaction" not in rr.RACE_OK and "eth_getLogs" not in rr.RACE_OK
+
+
+def _watch_router():
+    P = rr.Provider
+    return rr.Router([P("small", ["base"], "http://x", 50, 3_000_000, ["live", "paper"]), P("slow", ["base"], "http://x", 50, 30_000_000, ["paper"]),
+                      P("quick", ["base"], "http://x", 50, 30_000_000, ["paper"]), P("flash", ["base"], "http://x", 50, 60_000_000, ["live"], pending=True)])
+
+
+MS = {"small": 5.0, "slow": 300.0, "quick": 30.0, "flash": 24.0}
+
+
+def _call(r, log, lane="unit", fresh=True, err=None):
+    def send(p, body):
+        log.append(p.name)
+        return dict((err or {}).get(p.name) or OK), MS[p.name]
+    return r.call(lane, "base", "eth_call", [{"to": "0x1", "data": hex(len(log) + 1000)}, "latest"], send, fresh=fresh)
+
+
+def test_watch_reads_go_to_the_fastest_big_quota_provider():
+    r, log = _watch_router(), []
+    for _ in range(12):
+        _call(r, log)
+    assert set(log[-6:]) == {"flash"} and "small" not in log               # 枠の小さい所（本番の確認用）は使わない
+    log.clear()
+    for _ in range(6):
+        _call(r, log, fresh=False)
+    assert "flash" not in log                                              # ふつうの読み取りの選び方は変わらない
+    log.clear()
+    _call(r, log, lane="paper")
+    assert log[0] != "flash"
+
+
+def test_provider_that_says_it_is_behind_is_dropped():
+    r, log = _watch_router(), []
+    r.head_seen["base"] = 75_194_119
+    late = {"flash": {"error": {"code": -32603, "message": "state at block #75193937 is not available, block has not been executed yet (latest executed: #75193194)"}}}
+    for _ in range(4):
+        _call(r, log, err=late)
+    assert log.count("flash") == 1 and "base" in next(p for p in r.providers if p.name == "flash").behind_at
