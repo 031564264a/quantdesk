@@ -1,0 +1,27 @@
+name: fb_liq_aave4_split_avax
+author: earner/opus-5.6
+type: liquidation            # 清算（Aave V4）。fb_liq_aave4_avax と同じ市場で、担保を 2 つ以上の売り場に分けて売る
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: false               # 止めて置く（unit.py の ENABLED も False）。動かすか・本番に出すかはオーナーが別に決める
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。live/ は無い
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: まれ, counterpart: 確認済み, competition: 強い, capital: フラッシュ}
+earner_evidence: >
+  同じ Spoke 0x435272ceff93a1e657e8abfdf0a13e95900a3a56 で担保を分けて売った清算者 0xa8fcef0f8959befccd10060df57e51fad3fb44cc
+  （取引 0xff7d976ee6c30398f50a94d85b66e87eb58b6dbeb44de9d30f5ded0feb367db6、+237.32 USDC）・0x1885c5dc0e04fa65efd4d54cfb17b044375b056a
+  （取引 0x681f611aebce61e360a7503a3e73e69989b34fac79e0c20bf5e2016cbb00a12e、+86.92 USDC）。
+not_duplicate: >
+  fb_liq_aave4_avax と市場は同じ。違いは売り方だけ（1 本の道 → 分ける・売り場の一覧）。2 本を同時に本番で動かさない（同じ人を 2 回清算しようとする）。
+simulates: >
+  共有の実行契約 SharedExecutor.run(...) を state override で仮の番地に置き、借りる → 清算 → 分けて売る → 返す を eth_call する。
+unverified: >
+  サーバーの中継での動作と 1 回の時間、相手より先に出せるか。
+expectation:
+  expected: "ふだんは no_opportunity。値下がりの日の清算で、前の単位より 1 件あたりの利益が増える（数字は notes/fb/2026-12-25-aave4-split-sell.md）"
+  good_signs: ["candidates の legs が 2 つ以上で result が sim_ok"]
+  bad_signs: ["sim_revert_swap・budget_cut が続く"]
+  compare: ["同じ機会の net_usd：fb_liq_aave4_avax と fb_liq_aave4_split_avax"]
