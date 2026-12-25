@@ -33,6 +33,9 @@ def test_falls_back_but_keeps_revert_as_the_answer():
     assert _rpc({"https://a/": TimeoutError(), "https://b/": {"error": {"code": 429}}, "https://c/": {"result": "0x2"}})("eth_call", [])["node"] == "c"
     r = _rpc({"https://a/": {"error": {"code": 3, "message": "execution reverted"}}, "https://b/": {"result": "0x"}})("eth_call", [])
     assert r["error"]["code"] == 3 and r["node"] == "a"
+    # 12-25：古い状態を持たないノードの断りにも revert の字が入る（取り消しではない）→ 次のノードに聞く
+    old = {"error": {"code": -32603, "message": "insufficient changesets to revert to block #160412600. Available changeset range: 161272032..=161282096"}}
+    assert _rpc({"https://a/": old, "https://b/": {"result": "0x01"}})("eth_call", []) == {"result": "0x01", "node": "b"}
 
 
 def test_empty_logs_are_checked_on_another_node():

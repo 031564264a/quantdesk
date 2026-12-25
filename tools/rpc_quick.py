@@ -57,7 +57,9 @@ def _post(url, body, timeout=TIMEOUT):
 
 
 def is_revert(err):
-    return isinstance(err, dict) and (err.get("code") == 3 or "revert" in str(err.get("message", "")).lower())
+    # 12-25：古い状態を持たないノードの断り「insufficient changesets to revert to block …」を契約の取り消しと取り違え、次のノードを試していなかった
+    m = str(err.get("message", "")).lower() if isinstance(err, dict) else ""
+    return isinstance(err, dict) and (err.get("code") == 3 or "revert" in m) and "changeset" not in m
 
 
 def make_rpc(urls, budget, post=_post, sleep=time.sleep):
