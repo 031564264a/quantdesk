@@ -1,0 +1,22 @@
+name: fb_liq_aave3_multi
+author: earner/opus-5.6
+type: liquidation            # Aave v3 型の清算（フラッシュローン ＋ 清算 ＋ 換金を 1 取引）。型のプログラムの 1 本目
+template: none
+chain: multi                 # markets.json の 33 チェーン・70 市場
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。依頼（intents）も出さない。live/ は無い
+guarantor: atomic_revert     # 試算の形は共有の実行契約 live/shared/Executor.sol の run（利益が足りなければ全部取り消し）
+labels: {type: 清算, continuity: "値下がりの日と、利息で割れる人", counterpart: active, competition: 多い, capital: フラッシュ}
+earner_evidence: >
+  markets.json の 4 列目（その Pool の清算者。status/markets.json の 12-15〜12-25）。動きの元は Sonic の
+  0x89d162b16540d73b124a234787e9fc2ff6d1332c（bots/fb_liq_aave3_sonic。手順・道・試算はその写し）。
+not_duplicate: >
+  同じ市場を見る単位が約 30 本ある。わざと重ねている：同じ機会を拾えるかと、1 市場あたりの CPU を比べるため（オーナー 12-25「清算の型を1つ試算用に作って」）。
+expectation:
+  expected: "ふだんは 0〜少し。est_net_usd は誰にも先を越されなければの額（未実現・勝率なし）"
+  good_signs: ["markets_ready が 70、accounts が増え、chains の left が減る", "他人の清算が出た市場で race_cum の sim_first が増える"]
+  bad_signs: ["同じチェーンの err が続く", "cut が 0 でない回が続く", "race_cum の unknown が lost_race より多いまま"]
+  compare: ["cpu_ms_all ÷ markets（1 市場あたり）", "race_cum", "last_liqs の ours"]
