@@ -96,7 +96,8 @@ PRIVATE_BID = 0.9                             # 残る利益のうち、作り�
 SEND_GAP = 60                                 # 同じ単位の送信の間隔（秒）
 # 12-23 19:20 稼ぎ手：成功した後の間隔だけを短くする単位（秒）。取り消しになったら、今までどおり SEND_GAP だけ休む（空振りのガス代は増えない）。
 # 11-27 の Base の Midnight は、期限の 60〜120 秒後の 60 秒で 97 件が清算された。60 秒に 1 本では、最初の 1 本の残りを全部逃す
-SEND_GAP_OK = {"fb_liq_midnight_base": 3}
+# 12-26 オーナー指示「小口の方は、最速で」：12-05 の値下がりでは 1 分に何件も並んだ。60 秒に 1 本では残りを全部逃すので、Moonwell の 2 単位も足す
+SEND_GAP_OK = {"fb_liq_midnight_base": 3, "fb_liq_moonwell_base": 3, "fb_liq_moonwell_split_base": 3}
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
 CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallback", "executeOperation", "onMorphoFlashLoan", "onMorphoLiquidate",

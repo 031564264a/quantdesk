@@ -300,15 +300,15 @@ L1_FEE_USD = 0.001        # L1 に載せる分。12-22：Base の自分の受領
 
 # 先回しの道（12-26、fb_liq_moonwell_split_base の写し）：取り逃した 12-24 の VIRTUAL の清算（0x25189fe2…、受け取り 182.70 ドル）は、
 # 担保の市場の現金が 0 で待っていた借り手（不足 17,858 ドル）を、預け入れで現金が入った同じブロックで取られた。
-# 現金を約 0.1 秒ごとに読み、増えたら、用意しておいた借り手・額・道ですぐ試算する。分配口のある 4 市場は split の単位が見る（2 本で重ねない）
-SPLIT_MARKETS = ("0x628ff693426583d9a7fb391e54366292f509d457", "0xb682c840b5f4fc58b20769e691a6fa1305a501a2",
-                 "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22", "0xf877acafa28c19b96727966690b2f44d35ad5976")
+# 現金を約 0.1 秒ごとに読み、増えたら、用意しておいた借り手・額・道ですぐ試算する。分配口のある 4 市場も、現金が
+# 市場にある分はここで見る（値下がりの日の大口の多くは WETH・cbBTC の担保。split の単位と重なっても、2 本目は送る前の試算で取り消しになり送られない）
 LIVE_CASH = ("0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913")   # 利益が残る借入の資産（送る係の CASH）
 BIG_CASH_USD = 5.0
 BIG_TRY = 6               # 同時に試す数（借り手 × 道 × 額）
 BIG_KEEP = 0.9            # minProfit ＝ 試算の利益のこの割合
 READY_MAX = 120           # 用意しておく借り手の数
 READY_TTL = 12 * 3600
+NEW_MAX = 12              # 新しく割れた人を、1 回にここまで同時に読んで、その場で試算する
 READY_FILL = 3            # 現金を待っている人のうち、まだ用意の無い人を 1 回に読む数
 BIG_DEAD_SEC = 30         # 全部取り消しだった市場は、現金が 2% 以上変わるか、この秒数がたつまで試し直さない
 BIG_AGAIN_SEC = 3         # 依頼を出した直後は見張りを休む
@@ -712,7 +712,7 @@ def note_ready(state, borrower, positions, now):
     ready.pop(borrower, None)
     debts = [p for p in positions if p["borrow"] > 0 and p["price"] > 0 and str(state["markets"].get(p["m"], "")).lower() in LIVE_CASH]
     colls = {p["m"]: [p["bal"] * p["rate"] // 10 ** 18, p["price"]] for p in positions
-             if p["m"] not in SPLIT_MARKETS and p["bal"] > 0 and p["price"] > 0 and usd(p["bal"] * p["rate"] // 10 ** 18, p["price"]) >= BIG_CASH_USD}
+             if p["bal"] > 0 and p["price"] > 0 and usd(p["bal"] * p["rate"] // 10 ** 18, p["price"]) >= BIG_CASH_USD}
     if not debts or not colls:
         return
     d = max(debts, key=lambda p: usd(p["borrow"], p["price"]))
@@ -729,8 +729,7 @@ def note_ready(state, borrower, positions, now):
 
 def fill_ready(state, short, now, deadline):
     """割れている人のうち、まだ用意が無い（か古い）人を 1 回に READY_FILL 人ずつ、不足の大きい順に読む。用意できない人も印を付けて、毎回は読まない。"""
-    seen = {b: t for b, t in state.get("ready_seen", {}).items() if now - t < READY_TTL / 2}
-    state["ready_seen"] = seen
+    seen = state.setdefault("ready_seen", {})
     n = 0
     for b, _ in sorted(short, key=lambda x: -x[1]):
         if n >= READY_FILL or time.time() > deadline:
@@ -740,6 +739,40 @@ def fill_ready(state, short, now, deadline):
         n += 1
         note_ready(state, b, positions_of(state, b), now)
         seen[b] = int(now)
+
+
+def fresh_first(state, res, short, t0):
+    """新しく割れた人（前の回は割れていなかった人）を、大きい順に同時に読み、その場で本番と同じ中身を試算する。→ 依頼を出したら True
+    12-05 の値下がりでは、10 秒以上取られずに残っていた大口が 14 件あった（上乗せ 計 約 1,780 ドル）。前は 1 人ずつ・1 本ずつ試していた。"""
+    now_short = {b for b, _ in short}
+    seen = {b: t for b, t in state.get("ready_seen", {}).items() if b in now_short and t0 - t < READY_TTL / 2}      # 健全に戻った人は忘れる
+    state["ready_seen"] = seen
+    if "short_was" not in state:                 # 最初の回は、前から割れている人（不良債権など）ばかり。少しずつ読む（fill_ready）
+        state["short_was"] = sorted(now_short)
+        return False
+    was = set(state["short_was"])
+    new = [b for b, _ in short if b not in was][:NEW_MAX]
+    state["short_was"] = sorted(now_short - {b for b, _ in short if b not in was and b not in new})      # 読めなかった分は次の回も新しい人
+    if not new:
+        return False
+    with ThreadPoolExecutor(6) as ex:
+        got = list(ex.map(lambda b: _try(positions_of, state, b), new))
+    for b, ps in zip(new, got):
+        if ps is None:
+            state["short_was"].remove(b)
+            continue
+        note_ready(state, b, ps, t0)
+        seen[b] = int(t0)
+    res["fresh"] = len(new)
+    hit = big_find(state, t0)
+    return bool(hit) and big_take(state, res, t0, hit)
+
+
+def _try(f, *a):
+    try:
+        return f(*a)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def ready_repay(state, e, m_coll, cash):
@@ -787,13 +820,13 @@ def big_find(state, t0):
         if not (ok and len(r) >= 32):
             continue
         cash = int.from_bytes(r[:32], "big")
-        es = sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"]), reverse=True)[:2]
+        dead = state.get("big_dead", {}).get(m)
+        tried = dead[2] if dead and t0 - dead[1] < BIG_DEAD_SEC and abs(cash - dead[0]) <= dead[0] * 0.02 else []
+        # さっき全部取り消しだった人だけ休む（0.1 秒ごとに試し直さない）。同じ市場の、まだ試していない人は続けて試す
+        es = sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"] and b not in tried), reverse=True)[:2]
         if not es or usd(cash, ready[es[0][1]]["colls"][m][1]) < BIG_CASH_USD:
             continue
-        dead = state.get("big_dead", {}).get(m)
-        if dead and t0 - dead[1] < BIG_DEAD_SEC and abs(cash - dead[0]) <= dead[0] * 0.02:
-            continue                     # さっき全部取り消しだった現金のまま。0.1 秒ごとに試し直さない
-        cashes[m] = cash
+        cashes[m] = [cash, dead[1] if tried else t0, tried + [b for _, b in es]]
         for n, (v, b) in enumerate(es):
             e = ready[b]
             if v < BIG_CASH_USD / 2:
@@ -815,7 +848,7 @@ def big_find(state, t0):
     if best and best[0] < BIG_CASH_USD * 0.02:
         best = None
     if not best and not log["unread"]:
-        state.setdefault("big_dead", {}).update({m: [c, t0] for m, c in cashes.items()})
+        state.setdefault("big_dead", {}).update(cashes)
     return log, best and (best[0], best[1], best[2], ready[best[2][2]]["m_debt"])
 
 
@@ -1303,6 +1336,13 @@ def _step(state, res):
     t1 = time.time()
     short = shortfalls(state, res)
     parts["accounts"] = round(time.time() - t1, 2)
+    try:
+        if fresh_first(state, res, short, t0):      # 依頼が出たら、残りの処理は次の回へ
+            res.update({"head": head, "sec_parts": parts, "markets": len(state["markets"]), "borrowers": len(state.get("borrowers", {})),
+                        "shortfall_accounts": len(short), "race_cum": state.get("race_cum"), "sec": round(time.time() - t0, 2)})
+            return
+    except Exception as e:  # noqa: BLE001
+        res["ready_error"] = (type(e).__name__ + ": " + str(e))[:160]
     eps = state.setdefault("episodes", {})
     short_set = {b for b, _ in short}
     for b in [b for b in eps if first and b not in short_set]:

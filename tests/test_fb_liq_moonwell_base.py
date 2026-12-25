@@ -875,13 +875,10 @@ def test_virtual_deposit_is_taken_with_the_prepared_borrower(monkeypatch):
     assert all(len(p) == 3 and p[1] == "latest" for p in seen)      # 本番と同じ中身を最新で
 
 
-def test_split_markets_and_unsellable_debts_are_left_out():
-    st = {"markets": {u.SPLIT_MARKETS[0]: A(1), VIRT: A(2), DEBT: A(3)}, "inc": 107 * 10 ** 16, "cf": 5 * 10 ** 17}
+def test_unsellable_debts_are_left_out():
+    st = {"markets": {VIRT: A(2), DEBT: A(3)}, "inc": 107 * 10 ** 16, "cf": 5 * 10 ** 17}
     p = lambda m, bal, bor: {"m": m, "bal": bal, "borrow": bor, "rate": 10 ** 18, "price": 10 ** 18}  # noqa: E731
     u.note_ready(st, WHO, [p(VIRT, 10 ** 21, 0), p(DEBT, 0, 10 ** 21)], 1)                 # 借入が CASH に無い
-    assert not st["ready"]
-    st["markets"][DEBT] = u.USDC.lower()
-    u.note_ready(st, WHO, [p(u.SPLIT_MARKETS[0], 10 ** 21, 0), p(DEBT, 0, 10 ** 21)], 1)   # split の単位の持ち場
     assert not st["ready"]
 
 
@@ -936,3 +933,37 @@ def test_slow_first_read_is_backed_up(monkeypatch):
     monkeypatch.setattr(u, "rpc_now", broken)
     with pytest.raises(u.RpcError):
         u.read_first({"gas": "0x10"})
+
+
+def test_newly_broken_borrowers_go_first_and_together(monkeypatch):
+    """値下がりで新しく割れた人だけを読み、その場で依頼にする。前から割れている人は対象にしない。"""
+    base = _ready_state()
+    st = {k: base[k] for k in ("markets", "inc", "cf", "routes")}
+    read, seen = [], []
+    pos = [{"m": VIRT, "bal": 408407 * 10 ** 18, "borrow": 0, "rate": 10 ** 18, "price": 332723650000000000},
+           {"m": DEBT, "bal": 0, "borrow": 85823234078, "rate": 10 ** 18, "price": 999741700000000000000000000000}]
+    monkeypatch.setattr(u, "positions_of", lambda s, b: read.append(b) or pos)
+    monkeypatch.setattr(u, "rpc_now", _fake(10 ** 24, 175_000_000, seen))
+    assert not u.fresh_first(st, {}, [(A(1), 5)], 1000) and not read          # 最初の回
+    assert not u.fresh_first(st, {}, [(A(1), 5)], 1001) and not read
+    res = {}
+    assert u.fresh_first(st, res, [(WHO, 9), (A(1), 5)], 1002) and read == [WHO] and len(res["intents"]) == 1
+    assert not u.fresh_first(st, {}, [(WHO, 9), (A(1), 5)], 1003) and read == [WHO]
+    u.fresh_first(st, {}, [(A(1), 5)], 1004)                                  # 健全に戻り、また割れたら、もう一度新しい人
+    assert u.fresh_first(st, {}, [(WHO, 9), (A(1), 5)], 1005) and read == [WHO, WHO]
+
+
+def test_other_borrowers_are_tried_after_one_is_dead(monkeypatch):
+    st, seen = _ready_state(), []
+    for i in range(1, 5):
+        st["ready"][A(i)] = dict(st["ready"][WHO], cap=st["ready"][WHO]["cap"] - i)
+    monkeypatch.setattr(u, "rpc_now", _fake(10 ** 24, 0, seen))
+    who = lambda: {u.decode(["uint8", "address", "address", "address"], bytes.fromhex(p[0]["data"][10:]))[3] for p in seen}  # noqa: E731
+    u.big_find(st, 1000)
+    first = who()
+    u.big_find(st, 1001)
+    u.big_find(st, 1002)
+    assert len(first) == 2 and who() == {WHO, A(1), A(2), A(3), A(4)}
+    n = len(seen)
+    u.big_find(st, 1003)
+    assert len(seen) == n                                                      # 全員だめなら休む

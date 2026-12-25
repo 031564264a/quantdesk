@@ -730,13 +730,13 @@ def big_find(state, t0):
         if not (ok0 and oks and ok1 and len(r0) >= 32 and len(r1) >= 32):
             continue
         cash = int.from_bytes(r1[:32], "big")
-        es = sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"]), reverse=True)[:2]
+        dead = state.get("big_dead", {}).get(m)
+        tried = dead[2] if dead and t0 - dead[1] < BIG_DEAD_SEC and abs(cash - dead[0]) <= dead[0] * 0.02 else []
+        # さっき全部取り消しだった人だけ休む（0.1 秒ごとに試し直さない）。同じ市場の、まだ試していない人は続けて試す
+        es = sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"] and b not in tried), reverse=True)[:2]
         if not es or usd(cash, ready[es[0][1]]["colls"][m][1]) < BIG_CASH_USD:
             continue
-        dead = state.get("big_dead", {}).get(m)
-        if dead and t0 - dead[1] < BIG_DEAD_SEC and abs(cash - dead[0]) <= dead[0] * 0.02:
-            continue                     # さっき全部取り消しだった現金のまま。0.1 秒ごとに試し直さない
-        cashes[m] = cash
+        cashes[m] = [cash, dead[1] if tried else t0, tried + [b for _, b in es]]
         for n, (v, b) in enumerate(es):
             e = ready[b]
             if v < BIG_CASH_USD / 2:     # 分配口ではなく市場に直接入った現金でも、大口はここで取る（送る係は同じチェーンに 2 本を重ねない）
@@ -758,7 +758,7 @@ def big_find(state, t0):
     if best and best[0] < BIG_CASH_USD * 0.02:
         best = None
     if not best and not log["unread"]:
-        state.setdefault("big_dead", {}).update({m: [c, t0] for m, c in cashes.items()})
+        state.setdefault("big_dead", {}).update(cashes)
     return log, best and (best[0], best[1], best[2], ready[best[2][2]]["m_debt"])
 
 
