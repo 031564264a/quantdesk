@@ -1,4 +1,4 @@
-# manta 0xcd43a9c1 の貸し借り（Shoebill の MANTA の池、Compound v2 型）の清算（2026-12-25 19:55 JST、earner-fable-pc）
+# manta 0xcd43a9c1 の貸し借り（Shoebill の MANTA の池、Compound v2 型）の清算（2026-12-25 19:46 JST、earner-fable-pc）
 
 範囲の表（status/coverage.md 18:39 版）の「盲点の契約」（7 日 69 件・取り手 3）を公開 RPC（pacific-rpc.manta.network、tools/rpc_quick.py）で読んだ。
 
