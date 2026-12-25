@@ -65,3 +65,6 @@ fxBASE()＝0x2b9c1f069ddcd873275b3363986081bda94a3aa3（名前「Sigma Stability
 | 0x9cacc286…（契約の作成の中で清算）・0x5c5baf14… | 3 | 285.11 | 0（送り主・宛先には残らない） | 0 | 0xbd46fe904b… |
 
 ＝**14 日で 15 取引・7 者・手取りの合計 約 74 ドル、うち 67 ドルは 0x1e3a7ad5 の同じ日の 2 件**（fb/…fb_liq_rmm_gnosis の根拠の 2 取引と同じ）。残りは 1 件 0.01〜5 ドル。
+
+### 追記（12:16）：うちの単位との突き合わせ
+status/runner_ds.scoreboard.json の fb_liq_rmm_gnosis：runs 2,448・positive 0・race_cum は lost_race 8／won 0／unknown 2。last_takes の 5 件（0xa2025f00…・0xc277446b…・0xbffd1c0e…・0xfd65a93c…・0xa4e4e3b4…）は上の表の取引と同じで、相手の手取りは 1 件 0.01〜0.10 ドル＝**負けた 8 件で逃したのは合計 約 1 ドル**。大きかったのは 12-23 より前の 0x1e3a7ad5 の 2 件（67 ドル）だけ。
