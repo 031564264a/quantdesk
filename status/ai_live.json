@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26 00:02 JST",
+ "updated": "2026-12-26 00:07 JST",
  "mode": "deploy",
  "units": {
   "cx_arbitrum_compound_dust": {
@@ -180,7 +180,7 @@
    "scroll": "plus_waiting（審査済み。試算のプラスか依頼が 1 回出たら置く）"
   },
   "fb_liq_aave3_sei": {
-   "sei": "error {\"code\": -32000, \"message\": \"eth_estimateGas rejected due to rate limit: server busy\"}"
+   "sei": "deposit_needed（残高 $0.0000）"
   },
   "fb_liq_aave3_soneium": {
    "soneium": "deposit_needed（残高 $0.0000）"
@@ -461,6 +461,11 @@
   "fb_redeem_fxb_eth": {
    "gate": [
     "paper の試算でプラスが 1 回も無い"
+   ]
+  },
+  "fb_redeem_jarvis_poly": {
+   "gate": [
+    "単位が止まっている"
    ]
   },
   "fb_redeem_lai_bsc": {
