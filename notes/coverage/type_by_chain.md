@@ -267,7 +267,7 @@
 | Morpho Blue | Pharos | 31,327,858 | fb_liq_morpho_stable_pharos |
 | Morpho Blue | Flare | 11,218,499 | fb_liq_morpho_flr |
 | Morpho Blue | World Chain | 6,176,159 | 見た（12-24 公開ノードが道具に無く、） |
-| Morpho Blue | Katana | 4,105,156 | fb_liq_morpho_katana |
+| Morpho Blue | Katana | 4,105,156 | fb_liq_morpho_katana、fb_liq_morpho_yv_katana |
 | Morpho Blue | Etherlink | 3,321,359 | 見た（12-25 作らない） |
 | Lido Lend | Ethereum | 1,796,255 | cx_eth_morpho_venue_split_scout、fb_liq_morpho_eth、fb_liq_morphopre_eth |
 | Morpho Blue | Citrea | 1,595,895 | 見た（12-25 作らない） |
