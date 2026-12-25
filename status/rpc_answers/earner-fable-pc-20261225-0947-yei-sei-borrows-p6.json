@@ -1,0 +1,780 @@
+{
+ "id": "earner-fable-pc-20261225-0947-yei-sei-borrows-p6",
+ "chain": "sei",
+ "by": "earner-fable-pc",
+ "asked": "Sei の YeiLend（Aave v3 型、Pool 0x4a4d9abd…）の Borrow のログ 246,750,000〜248,499,999。前の依頼 …-0617-yei-sei-borrows-p1〜p4（242,250,000〜）は 160 区間のほぼ全部が 'requested fromBlock … is before earliest available block 246647260' で読めなかった（中継のノードは約 360 万ブロック＝約 17 日分しかログを持たない）。読める範囲だけを新しい側から頼み直す。単位 fb_liq_aave3_sei に見えているのは 47 人・74 ドル、市場の借金は 約 124.5 万ドル。答えの借り手を getUserAccountData で読み、借金のある人を一覧に入れる",
+ "answered_at": "2026-12-25 10:03:35 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xecf0bd0",
+     "toBlock": "0xecfcf1f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248450000 is before earliest available block 250573688"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xecf0bd0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xece4880",
+     "toBlock": "0xecf0bcf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248400000 is before earliest available block 250573688"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xece4880",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xecd8530",
+     "toBlock": "0xece487f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 248350007 is unavailable: failed to load state at height 248350007; state store version 248350007 is below earliest available version 250574114 (latest height: 250674698): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xecd8530",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeccc1e0",
+     "toBlock": "0xecd852f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248300000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeccc1e0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xecbfe90",
+     "toBlock": "0xeccc1df",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248250000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xecbfe90",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xecb3b40",
+     "toBlock": "0xecbfe8f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248200000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xecb3b40",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeca77f0",
+     "toBlock": "0xecb3b3f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248150000 is before earliest available block 250573688"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeca77f0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec9b4a0",
+     "toBlock": "0xeca77ef",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 248100007 is unavailable: failed to load state at height 248100007; state store version 248100007 is below earliest available version 250573921 (latest height: 250674706): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec9b4a0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec8f150",
+     "toBlock": "0xec9b49f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 248050007 is unavailable: failed to load state at height 248050007; state store version 248050007 is below earliest available version 250574114 (latest height: 250674705): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec8f150",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec82e00",
+     "toBlock": "0xec8f14f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248000000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec82e00",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec76ab0",
+     "toBlock": "0xec82dff",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247950007 is unavailable: failed to load state at height 247950007; state store version 247950007 is below earliest available version 250574114 (latest height: 250674703): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec76ab0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec6a760",
+     "toBlock": "0xec76aaf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247902000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec6a760",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec5e410",
+     "toBlock": "0xec6a75f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247850007 is unavailable: failed to load state at height 247850007; state store version 247850007 is below earliest available version 250574084 (latest height: 250674704): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec5e410",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec520c0",
+     "toBlock": "0xec5e40f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247807007 is unavailable: failed to load state at height 247807007; state store version 247807007 is below earliest available version 250574114 (latest height: 250674706): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec53448",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec45d70",
+     "toBlock": "0xec520bf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247750007 is unavailable: failed to load state at height 247750007; state store version 247750007 is below earliest available version 250574114 (latest height: 250674704): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec45d70",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec39a20",
+     "toBlock": "0xec45d6f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247702007 is unavailable: failed to load state at height 247702007; state store version 247702007 is below earliest available version 250573921 (latest height: 250674705): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec39a20",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec2d6d0",
+     "toBlock": "0xec39a1f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247650000 is before earliest available block 250574576"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec2d6d0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec21380",
+     "toBlock": "0xec2d6cf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247600007 is unavailable: failed to load state at height 247600007; state store version 247600007 is below earliest available version 250574114 (latest height: 250674699): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec21380",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec15030",
+     "toBlock": "0xec2137f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247550007 is unavailable: failed to load state at height 247550007; state store version 247550007 is below earliest available version 250574114 (latest height: 250674699): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec15030",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xec08ce0",
+     "toBlock": "0xec1502f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247505007 is unavailable: failed to load state at height 247505007; state store version 247505007 is below earliest available version 250573921 (latest height: 250674700): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xec0a068",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebfc990",
+     "toBlock": "0xec08cdf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247450000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebfc990",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebf0640",
+     "toBlock": "0xebfc98f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247400000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebf0640",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebe42f0",
+     "toBlock": "0xebf063f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247350000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebe42f0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebd7fa0",
+     "toBlock": "0xebe42ef",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247302007 is unavailable: failed to load state at height 247302007; state store version 247302007 is below earliest available version 250573959 (latest height: 250674701): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebd7fa0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebcbc50",
+     "toBlock": "0xebd7f9f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247250007 is unavailable: failed to load state at height 247250007; state store version 247250007 is below earliest available version 250573959 (latest height: 250674700): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebcbc50",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebbf900",
+     "toBlock": "0xebcbc4f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247200007 is unavailable: failed to load state at height 247200007; state store version 247200007 is below earliest available version 250574114 (latest height: 250674700): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebbf900",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xebb35b0",
+     "toBlock": "0xebbf8ff",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247152007 is unavailable: failed to load state at height 247152007; state store version 247152007 is below earliest available version 250574114 (latest height: 250674701): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xebb35b0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeba7260",
+     "toBlock": "0xebb35af",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 247100000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeba7260",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb9af10",
+     "toBlock": "0xeba725f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247050007 is unavailable: failed to load state at height 247050007; state store version 247050007 is below earliest available version 250574114 (latest height: 250674701): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb9af10",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb8ebc0",
+     "toBlock": "0xeb9af0f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 247000007 is unavailable: failed to load state at height 247000007; state store version 247000007 is below earliest available version 250573959 (latest height: 250674702): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb8ebc0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb82870",
+     "toBlock": "0xeb8ebbf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246950000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb82870",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb76520",
+     "toBlock": "0xeb8286f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246902000 is before earliest available block 250574267"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb76520",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb6a1d0",
+     "toBlock": "0xeb7651f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246852000 is before earliest available block 250572934"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb6a1d0",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb5de80",
+     "toBlock": "0xeb6a1cf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 246800000 is before earliest available block 250572934"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb5de80",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeb51b30",
+     "toBlock": "0xeb5de7f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "state at height 246755007 is unavailable: failed to load state at height 246755007; state store version 246755007 is below earliest available version 250574114 (latest height: 250674704): invalid request [/build/sei-cosmos/baseapp/abci.go:700]"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xeb52eb8",
+   "max_calls": 300
+  }
+ ]
+}
