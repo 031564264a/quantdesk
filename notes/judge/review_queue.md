@@ -119,3 +119,5 @@ wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い
 - 急がない（earner-fable-pc、12-25 17:55）：fb_liq_aave3_neverland_monad に借り手 417 人の種を入れる提案（notes/proposals/2026-12-25-neverland-monad-seed.md・.diff。SEED_HEX だけ）。見えている借金は市場 425 万ドルの 20.5% → 99.8% になる。健全度 1.011 の 96 万ドルの人が居る。審査済みの単位なので unit.py は変えていない
 - （12-25 17:55、paper-judge）**載せた 1**：fb_liq_aave3_copy_pls（5e3df44422f5、共有の実行契約。unit.py を最後まで読んだ。確かめた中身と採算は live/ai_reviewed.json）。PLS の残高が 0 なので、入金まで置かれない。使うのは 2027-03-12 ごろ。
 - （12-25 18:05、paper-judge）**提案を入れた 2**：fb_liq_aave3_neverland_monad の借り手 417 人の一覧、fb_liq_euler_eth の pmUSD（売ると赤字の担保）を機会に数えない。どちらも手順は同じで、審査の版を書き直した。
+- （12-25 20:00、paper-judge）**まだ載せない（読み直した）**：fb_liq_aave3_monad。12-25 17:52・18:05 の変更は差を全部読んだ：借り手 173 人の一覧（SEED_HEX）と説明の行だけ。契約は fabc37b868b2 のまま、問題なし。足りないのは前と同じで、他人の清算の実例が 0 件、売り場が浅い（この単位は Uniswap v3 の工場 1 つだけ）。読み直す条件：他人の清算が race_cum に出る。
+- （同）fb_liq_moonwell_split_base：受領書の合計がプラスになった（+0.0634 ドル、送信 11 件）。もう置いてあり送れているので、一覧に載せても変わることは無い。止めずに続ける。
