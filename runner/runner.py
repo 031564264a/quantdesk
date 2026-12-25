@@ -275,12 +275,17 @@ def write_state(path, blob):
         path.write_text(blob)
 
 
+# 12-25（オーナー「急落の警報の間も、この試算用のプログラム 1 本だけは動かし続けるように、サーバーの設定を変えてよいですか？ → はい」）：
+# 未審査でも急落の間に止めない単位。清算がいちばん出る時間に休むと、型のプログラムの成績が測れない。足すときは 1 本ずつオーナーに確かめる。
+CRASH_KEEP_PAPER = frozenset({"fb_liq_aave3_multi"})
+
+
 def crash_keep():
     """急落の間も止めない paper の単位：審査済み（live/ai_reviewed.json）で、まだ本番に置かれていないもの（置かれた単位は qd-runner-fast が動かす）。
     12-24 paper-judge（P194）：置くのは試算のプラスか依頼が 1 回出た時（12-23 オーナー決定）。急落の時だけ開く市場の単位が急落の間に止まると、
     プラスが出ず、いつまでも置かれない。読めなければ空（前の動き＝全部止める）。"""
     try:
-        return frozenset(json.loads(REVIEWED.read_text(encoding="utf-8")))
+        return frozenset(json.loads(REVIEWED.read_text(encoding="utf-8"))) | CRASH_KEEP_PAPER
     except Exception:  # noqa: BLE001
         return frozenset()
 
