@@ -52,7 +52,7 @@ CHAINS = {
                  "venues": []},
 }
 # 借り手の種 {チェーン: {借入の金庫: [口座]}}。12-25 10:20 に EVC の ControllerStatus のログ（公開ノードで直近、サーバーの答え earner-pc-20261225-0958-euler-eth-borrowers-p1・p2）から集め、
-# 担保も借入も凍っていない金庫で、いま借金 50 ドル以上の人だけ（見えている借金 約 125 万ドル ÷ 市場 約 210 万ドル）。読めなかった範囲は依頼 earner-pc-20261225-1024-euler-eth-borrowers-r* の答えで足す。後はログで足す
+# 担保も借入も凍っていない金庫で、いま借金 50 ドル以上の人だけ（見えている借金 約 125 万ドル ÷ 市場 約 210 万ドル）。12-25 10:50 に、残りの答え p3・p4・r1・r2 から 44 人（借金 約 60 万ドル）を足した。読めなかった範囲が 207 残る。後はログで足す
 SEEDS = {
     "ethereum": {
         "0xd8b27cf359b7d15710a5be299af6e7bf904984c2": (                                    # WETH
@@ -64,12 +64,17 @@ SEEDS = {
             "0xa9cbc3779d9d54518c0f2b8f3bb9c838de45066b", "0xad3c447c7ca1b323f0e0bac8f9ec03f2080fd9db", "0xb15a9112143f89cd97e3a80c7fd99e121a3812a9",
             "0xb2c170ed62a66573d77073caee2b394dd9c1b8e0", "0xbd6923ad7b9b33738e8fe9d87c7fc4e7f96b75af", "0xea5f01d1cdde20cad6440bf4e9d4086480181661",
             "0xf1443b349af8d40e5c60439adf2d4bd2a2e8fa26",
+            "0x0a9aca1ae6b4e60931a1a8ef034580074bff763d", "0x6edae298d23e73d64d670fb6bec4608baabc6d74", "0x899cb6db802da7e6b758841513a0c07faa406fa6",
+            "0xa6b2bab8cad6fda9ef88e4db350e8d448e104fa1", "0xad3c447c7ca1b323f0e0bac8f9ec03f2080fd9da", "0xe8abb066f12c68e5cb00a56d08b20148a0139005",
+            "0xfcc00a8228f9707b434fcffe80ce2f395697f7af",
         ),
         "0x797dd80692c3b2dadabce8e30c07fde5307d48a9": (                                    # USDC
             "0x0bbf7580e036ea5d69abe679cc90117eec2e3dc1", "0x23e69bf1ada63b7ef0d7f453fa64c61a257b72f0", "0x49fa31e71e4a508050fb8316b1012613803fc370",
             "0x5d81d3051ddd4e929c76bc572d4f1586c7b752ac", "0x61f3734fb5177fe61e1d0692c7519c1917b691d5", "0x639b7f9c8b447e3cb35f3bcbd74ba1e94a354da3",
             "0x931398c19a02a94a70c86596f998811d071a7e91", "0xbe19b3929a6f4388542e6a07bb3f97d1b0597d5f", "0xc018453dea0bd91f1f371e78c3b81ad69c10962f",
             "0xebdab70c35a5d7874bdd9041af263192836917a4", "0xfcae242ea28456ac1f73b234b5d8590b152ddd3e",
+            "0x211215c35359c4f45997297f71179f3a793eeb45", "0x3a8306fb4fa0811a86955f4421600e3b500a9e42", "0x3da24ad3c32101333ed52f36fa9c3c0a2e03d242",
+            "0x9adc736c398acc00140aeb6f2c43448a4fd00b05", "0xc91407aacd6dade1f3825beceef19f8b8c8adc9b", "0xd0cae02373c612e7fa2643f6742d5264685d2c75",
         ),
         "0x0f4e2af3042fdecc3a10707252e8d617db3b35c3": (                                    # USDrf
             "0x29ff57f9730fe51cf107fa3e6348250596100663", "0x35a690a69fd77f4fcb1cae776aec7823b3c23ae3", "0x46dca9ddf4507f8133a6b58dbb594d2533dcb718",
@@ -81,12 +86,14 @@ SEEDS = {
             "0x59bed610fca1b04a9b224e837356f3a94560f47d", "0x62bf8b205853fa6473061dc93b380e51e56a969d", "0x62bf8b205853fa6473061dc93b380e51e56a969e",
             "0xa47b8a0f97f4f666a99d672b2aa2481e8d01808d", "0xb038ded384bde51019c7375555babbcaef103963", "0xbd810c549c287c759ff9044efeb1712bc1a58edc",
             "0xf2c92c0619248bd4be58fbf944cd655dc30186cb", "0xf56996fa045726564674c6ddf02e8e5e7b7af5a2",
+            "0xce5a88cbd0ac3c8560c213956c55ad66c46584f7",
         ),
         "0xba98fc35c9dfd69178ad5dce9fa29c64554783b5": (                                    # PYUSD
             "0xf56996fa045726564674c6ddf02e8e5e7b7af5a6", "0xf7c40919a01780fe6f477c1535de0a969854bb4a",
         ),
         "0xab2726daf820aa9270d14db9b18c8d187cbf2f30": (                                    # USDC
             "0x2dc4c8744950a019a3e38b45b65bf46cdbdbab35", "0xf7c40919a01780fe6f477c1535de0a969854bb49",
+            "0xb69a6b4102e7d8fe5b2c65cb17b0d74850ca22a6", "0xeef5d4f199af67596a702c213883ff77764942ed", "0xeef5d4f199af67596a702c213883ff77764942ee",
         ),
         "0xef240d6f1f2373be393153f3125a3b514b204775": (                                    # USDrf
             "0x06b205bc4ab036d4c1a83c51da18457a6d96fd51", "0x35a690a69fd77f4fcb1cae776aec7823b3c23ae0", "0x8f78070669a67fcab7efb2358386701584bd7ef1",
@@ -94,13 +101,19 @@ SEEDS = {
         "0x313603fa690301b0caeef8069c065862f9162162": (                                    # USDT
             "0x3a8306fb4fa0811a86955f4421600e3b500a9e44", "0x70c325255bbbb0ecdfb7266d52499d77f25e3c7c", "0x864e8b0bc85dea5c312ce7c2ce5393fd1d88d98e",
             "0xd12f341261729afbee04e89309c0accda3059099", "0xfaf6ed6aa81f6101ffdb493b24b47315a7a9f8ac", "0xffec601226f6781088e10dba10feeb0533f60ccd",
+            "0x247a5c5cd6b0a7bc09850c5f5221cca9b8327ebd", "0x25420f306a203a02e33fd778fbd7867d76cfeb3f", "0x3a8306fb4fa0811a86955f4421600e3b500a9e41",
+            "0x409c6c5ec5c479673f4c09fb80d0f182fcff643f", "0x7cecaf26321dc34f0fb84684c761ef6939b04e8c", "0xbf21702d7213bc7a95fc0ecb1e4a4e43c2380773",
+            "0xf8e63ce2b3c53a8fe9a014e3468c89ad3c321c0b", "0xfd41dc8df72d91312ec0f982172c637ba4faf1a6",
         ),
         "0x3a8992754e2ef51d8f90620d2766278af5c59b90": (                                    # USR
             "0x87b227a1a5f31b61f4e62ba91c84dae7abcd0026", "0xc09d07ac6d6541242f2a60fbef303cac600402f1",
+            "0x743d7b30661d65b41960bf6b5d1bb93cf7972a70",
         ),
         "0xe0a80d35bb6618cba260120b279d357978c42bce": (                                    # USDC
             "0x1542c2006154387b7c62abe190a880acb3ca0ec2", "0x2871daca43476365f93c2f6a0ee75e742fee118c", "0x860b0f90b281ae6a4974213ba7b7861bb3ec7f82",
             "0xac18f1ba4fd1945a760b49d488aff6466477ba1b",
+            "0x15133f905696c4cadca0cd91c417df030076f97a", "0x2015744489bc9c9732c3f6f2a6a30209db25073f", "0x2f7a63db56f314bf05e37eb901e698a40d1270e3",
+            "0xed0da42ef260bf6a739a7fb9dda720d5124298dc",
         ),
         "0x3c089c265a86ecfb9ba6d5a3efbe27eaba29e6c4": (                                    # USDC
             "0x8f78070669a67fcab7efb2358386701584bd7ef2",
@@ -125,9 +138,13 @@ SEEDS = {
         ),
         "0xcbc9b61177444a793b85442d3a953b90f6170b7d": (                                    # USDC
             "0x4a276ef49165fae9375e2939cbf4b690dc0b5c3d", "0x89cc5e12c6c45714b40e8ae224a417448203e3c2",
+            "0x045f6dcd770b1a8ca153cf821906e008de6c74b8", "0x045f6dcd770b1a8ca153cf821906e008de6c74b9", "0x045f6dcd770b1a8ca153cf821906e008de6c74be",
+            "0x50174919350fd2944439ba719488b78ec4be9356", "0x8401e07bf943087499a7c5dbae8d338452666667", "0x8b56fa892a1c6b1ce4cffd7643254ceab08a73c4",
+            "0xbb13d96f722a2328420663ea845e0ef1eb3295a0",
         ),
         "0x45c3b59d53e2e148aaa6a857521059676d5c0489": (                                    # WETH
             "0x10629a41f0de953b2a71a8fabbbfcee90410039d", "0x775e16bf4d954ed1d4061aeb6cc4c78ece49b015", "0xb530fd37eb68d7961d311070a404e9587b87e4f2",
+            "0x8062511602a163fe84d1d2300117ea8cc1600cbd",
         ),
         "0x2daca71cb58285212dc05d65cfd4f59a82bc4cf6": (                                    # USDe
             "0x8c2a6eb67fd291617c1ccccd2bfa5f36fd0de15f", "0xb16973d40a144728dd718dfe2456ed6d658a9729",
@@ -143,9 +160,12 @@ SEEDS = {
         ),
         "0x5108b9a91132a3052963271cbc5c7c1484da428e": (                                    # USDC
             "0x82cfdff27cec8b15951c73c35db9d4a3913c02ba",
+            "0x570f6be69ea854f7c2fb93609a2bb4090b96719d",
         ),
         "0xbc4b4ac47582c3e38ce5940b80da65401f4628f1": (                                    # wstETH
             "0xcabe7ddb088e47bf4291b42affb8fa261b75500b",
+            "0x3eea2501db7289c510d8c3c5e58a3ee78c82411e", "0x3eea2501db7289c510d8c3c5e58a3ee78c82411f", "0xc85762a27fa0bd4233639236067ce3eb726a87de",
+            "0xde5319ff7aa503a412770c3d41bd27cf2afd0d6d", "0xde5319ff7aa503a412770c3d41bd27cf2afd0d6e",
         ),
     },
 }
@@ -671,8 +691,9 @@ def one_chain(chain, st, now, px):
     """1 つのチェーンの 1 回分。ほかのチェーンの失敗に巻き込まれないように、結果は別に持つ。"""
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}, "candidates": [], "heads": {}}
     try:
-        if "acc" not in st:
-            st["acc"] = {a: v for v, us in SEEDS[chain].items() for a in us}
+        seeds = {a: v for v, us in SEEDS[chain].items() for a in us}
+        if "acc" not in st or st.get("seeds_n") != len(seeds):      # 種を足した版に替わった時は、動いている単位の一覧にも足す（前は最初の 1 回だけで、足しても効かなかった）
+            st["acc"], st["seeds_n"] = {**seeds, **st.get("acc", {})}, len(seeds)
         head = res["heads"][chain] = int(rpc(chain, "eth_blockNumber", []), 16)
         if now - st.get("log_t", 0) >= LOG_EVERY_SEC:
             st["log_t"] = now

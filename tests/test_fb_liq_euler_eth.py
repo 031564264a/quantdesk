@@ -382,3 +382,16 @@ def test_unsold_collateral_is_never_left(env):
     assert row["result"] == "sim_ok"
     deliver(e, res, [e.cash, e.other, cv])
     assert e.bal(e.other, e.me) == 0
+
+
+def test_new_seeds_reach_a_running_unit(u, monkeypatch):
+    """前は種を読むのが最初の 1 回だけで、後から足した借り手は動いている単位に入らなかった。"""
+    who = [a for us in u.SEEDS["ethereum"].values() for a in us]
+    assert len(who) == len({x.lower() for x in who}) == 137
+    monkeypatch.setattr(u, "rpc", lambda *a, **k: (_ for _ in ()).throw(u.RpcError({"message": "stop"})))
+    st = {"acc": {"0x" + "ab" * 20: "0x" + "cd" * 20}}
+    u.one_chain("ethereum", st, 0, {})
+    assert len(st["acc"]) == 138
+    st["acc"].pop(who[0])                                             # 返し終えて外した人は、同じ版の間は戻さない
+    u.one_chain("ethereum", st, 0, {})
+    assert len(st["acc"]) == 137

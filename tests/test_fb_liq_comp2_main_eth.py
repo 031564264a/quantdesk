@@ -770,3 +770,20 @@ def test_seen_debt_is_counted_a_little_at_a_time(monkeypatch):
     monkeypatch.setattr(u, "multicall", lambda c: 1 / 0)
     u.note_debts(st, res, now + u.DEBT_EVERY_SEC)
     assert res["debt_error"] and res["debt_total_usd"] == 25 * 14 * 5
+
+
+def test_a_timeout_on_old_logs_narrows_the_range(monkeypatch):
+    """12-25：サーバーで同じ 2 万ブロックを頼み続け、毎回 30 秒の時間切れになっていた。時間切れでも幅を半分にし、読めたら進む。"""
+    asked = []
+
+    def logs(markets, frm, to):
+        asked.append(to - frm + 1)
+        if to - frm + 1 > 5000:
+            raise RuntimeError("HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=30)")
+        return []
+    monkeypatch.setattr(u, "get_logs", logs)
+    state = {"markets": {"0x" + "11" * 20: {}}, "fwd": 26_704_001, "back": 26_661_108, "back_floor": 0}
+    for _ in range(3):
+        state["back_t"] = 0
+        u.scan(state, 26_704_000, {"fail_kind": {}, "errors": 0})
+    assert asked == [20_000, 10_000] + [5_000] * u.BACK_CHUNKS and state["back"] == 26_661_108 - 5_000 * u.BACK_CHUNKS and state["back_chunk"] == 5_000

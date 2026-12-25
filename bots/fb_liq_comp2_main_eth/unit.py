@@ -529,7 +529,7 @@ def scan(state, head, res):
         except Exception as e:  # noqa: BLE001
             kind = rpc_kind(e)
             fail(res, kind, "logs_back:" + str(e)[:120])
-            if kind == "rpc_range":
+            if kind == "rpc_range" or "timed out" in str(e).lower():      # 時間切れも幅が広すぎる合図（12-25：同じ 2 万ブロックを頼み続け、1 回 30 秒を使っていた）
                 state["back_chunk"] = max(BACK_CHUNK_MIN, width // 2)
             break
         for k, v in b.items():
