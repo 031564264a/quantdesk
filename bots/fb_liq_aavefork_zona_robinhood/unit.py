@@ -58,7 +58,7 @@ ALG_FACTORIES = ()
 V2_ROUTERS = ()
 EDGES = ()
 FIXED = {}
-NATIVE_USD_FALLBACK, NATIVE_MIN_USD = 1570.0, 100.0       # この市場のオラクルに WETH の値段が無い。ガス代の計算にだけ使う（12-24 の Kaskad のオラクルの値）
+NATIVE_USD_FALLBACK, NATIVE_MIN_USD = 1570.0, 100.0       # この市場のオラクルに WETH の値段が無い。ガス代と、利益（WETH）をドルに直すのに使う（12-24 の Kaskad のオラクルの値）
 L1_FEE_USD = 0.0             # L1 の分はガスの見積もりに入る（Arbitrum 型）
 LOG_CHUNK = 5000
 SEED_TO, BACK_FLOOR = 145576446, 0      # 下の一覧は、始まりから 12-24 までの Borrow のログ 46 件の全員（借金 0.5 ドル以上）
@@ -344,6 +344,8 @@ def paid_usd(profit, best, pair, prices, unit, base_usd):
     if best["paid"] == pair["debt"]:
         return value_usd(profit, pair["debt_dec"], prices.get(pair["debt"], 0), unit, base_usd)
     px = prices.get(CASH_OUT, 0)
+    if px <= 0 and CASH_OUT == WNATIVE and NATIVE_USD_FALLBACK > 0:      # zona だけ（12-25）：WETH の値段が無い。ガス代と同じ値で数える（前は 1 枚 1 ドルと数え、依頼が出なかった）
+        return profit / 10 ** CASH_DEC * NATIVE_USD_FALLBACK
     return value_usd(profit, CASH_DEC, px, unit, base_usd) if px > 0 else profit / 10 ** CASH_DEC
 
 

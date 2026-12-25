@@ -86,9 +86,36 @@ def test_addresses_are_wellformed(u):
 
 
 def test_units_differ_only_in_config():
-    """6 つの単位は設定だけが違う（片方だけ直すと、もう片方が古いまま残る）。"""
+    """6 つの単位は設定だけが違う（片方だけ直すと、もう片方が古いまま残る）。例外は zona の paid_usd の 2 行だけ（12-25）。"""
+    z = (ROOT / "bots" / "fb_liq_aavefork_zona_robinhood" / "unit.py").read_text(encoding="utf-8")
+    only = z[z.index("    if px <= 0 and CASH_OUT == WNATIVE"):z.index("    return value_usd(profit, CASH_DEC, px")]
+    assert only.count("\n") == 2 and only.endswith("        return profit / 10 ** CASH_DEC * NATIVE_USD_FALLBACK\n")
     cut = lambda n: (lambda s: s[s.index("# ---------- ここから下は"):])((ROOT / "bots" / n / "unit.py").read_text(encoding="utf-8"))  # noqa: E731
-    assert len({cut(n) for n in UNITS}) == 1
+    assert all(only not in cut(n) for n in UNITS if n != "fb_liq_aavefork_zona_robinhood")
+    assert len({cut(n).replace(only, "") for n in UNITS}) == 1
+
+
+def test_zona_counts_weth_profit_without_oracle_price():
+    """Zona のオラクルには WETH の値段が無い。前は 0.01 WETH の利益を 0.01 ドルと数え、ガス代に負けて依頼が出なかった。"""
+    z = load("fb_liq_aavefork_zona_robinhood")
+    usdc, unit = z.STABLES[0], 10 ** 8
+    pair, best, none = {"debt": usdc, "debt_dec": 6}, {"paid": z.CASH_OUT}, {usdc: unit}
+    base, native = z.base_and_native(none, unit)
+    p = z.paid_usd(10 ** 16, best, pair, none, unit, base)
+    assert abs(p - 15.7) < 1e-9 and native == 1570.0
+    assert abs(z.paid_usd(10 ** 16, best, pair, {**none, z.CASH_OUT: 2000 * unit}, unit, base) - 20.0) < 1e-9      # 値段があるときは今までどおり
+    assert z.paid_usd(5 * 10 ** 6, {"paid": usdc}, pair, none, unit, base) == 5.0                                    # 借入の通貨のまま受け取るときも同じ
+    # 純益の符号と minProfit は、固定の値段が実際とずれても変わらない（利益もガス代も同じ WETH の量どうしの比）
+    gas, price = 1_500_000, 10 ** 9            # 0.0015 WETH
+    for fixed in (300.0, 1570.0, 5000.0):
+        z.NATIVE_USD_FALLBACK = fixed
+        for profit in (10 ** 15, 2 * 10 ** 15, 10 ** 16):
+            usd = z.paid_usd(profit, best, pair, none, unit, base)
+            cost, net = z.net_usd(usd, gas, price, z.base_and_native(none, unit)[1])
+            assert (net > 0) == (profit > gas * price)
+            if net > 0:
+                want = min(profit, max(profit // 2, gas * price * 3 // 2))
+                assert abs(z.min_profit_floor(profit, usd, cost) - want) <= 10 ** 6
 
 
 def test_executor_comes_from_runner(u):
