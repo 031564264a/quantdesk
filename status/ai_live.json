@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 10:07 JST",
+ "updated": "2026-12-25 10:10 JST",
  "mode": "deploy",
  "units": {
   "cx_arbitrum_compound_dust": {
@@ -88,9 +88,7 @@
    "celo": "plus_waiting（審査済み。試算のプラスか依頼が 1 回出たら置く）"
   },
   "fb_keeper_nerite_arb": {
-   "gate": [
-    "paper の試算でプラスが 1 回も無い"
-   ]
+   "arbitrum": "shared 0x237dc55f46cfbdb7421a89096bf9f3eaa2424332（置いてある共有の契約を使う。費用 0）"
   },
   "fb_keeper_powercity_pls": {
    "pls": "deposit_needed（残高 $0.0000）"
@@ -192,9 +190,7 @@
    "zksync": "deposit_needed（残高 $0.0000）"
   },
   "fb_liq_aave4_arc": {
-   "gate": [
-    "paper の試算でプラスが 1 回も無い"
-   ]
+   "arc": "plus_waiting（審査済み。試算のプラスか依頼が 1 回出たら置く）"
   },
   "fb_liq_aave4_ethena_eth": {
    "gate": [
@@ -302,6 +298,12 @@
   "fb_liq_hyperlend_hyperevm": {
    "gate": [
     "単位が止まっている"
+   ]
+  },
+  "fb_liq_impermax_tokdebt_base": {
+   "gate": [
+    "tarotBorrow を owner 以外が呼べる",
+    "paper の試算でプラスが 1 回も無い"
    ]
   },
   "fb_liq_lendle_mantle": {
