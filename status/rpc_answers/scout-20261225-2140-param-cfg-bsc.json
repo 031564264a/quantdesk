@@ -3,7 +3,7 @@
  "chain": "bsc",
  "by": "scout-pc",
  "asked": "清算の基準の変更（引き下げ）が直近 30 日に何回あったか。その直後の清算を数えるため",
- "answered_at": "2026-12-25 22:30:32 JST",
+ "answered_at": "2026-12-25 22:50:52 JST",
  "lane": "research",
  "calls": [
   {
@@ -199,9 +199,12 @@
      "toBlock": "0x820873b"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x81f009c",
    "max_calls": 300
@@ -399,11 +402,14 @@
      "toBlock": "0x82b359b"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x829c284",
+   "failed_from_block": "0x829d60c",
    "max_calls": 300
   },
   {
@@ -1151,9 +1157,12 @@
      "toBlock": "0x852e1db"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: add 'address' or 'topics' to the log filter, or narrow the block range"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x8516ec4",
    "max_calls": 300
@@ -1681,6 +1690,5 @@
    "failed_from_block": "0x86ce604",
    "max_calls": 300
   }
- ],
- "incomplete": 3
+ ]
 }
