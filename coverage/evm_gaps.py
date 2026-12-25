@@ -1504,6 +1504,449 @@ def part3(sec):
     return out
 
 
+# =====================================================================
+# v2full：大きい工場（BNB Chain など）の v2 型の池を全部読む（途中から続けられる）
+# =====================================================================
+def _db(key):
+    import sqlite3
+    from common import OUT
+    db = sqlite3.connect(str(OUT / f"evm_gaps_v2full_{key.split(':')[1]}.sqlite"), check_same_thread=False)
+    db.execute("create table if not exists chunks(factory text, lo int, hi int, n_read int, n_funded int, primary key(factory, lo))")
+    db.execute("create table if not exists pools(pool blob primary key, factory text, t0 blob, t1 blob)")
+    db.execute("create table if not exists sims(pool blob primary key, ok int, err text)")
+    db.execute("create table if not exists meta(k text primary key, v text)")
+    db.commit()
+    return db
+
+
+def _mc_raw(url, calls, override=None, timeout=40):
+    """Multicall3.aggregate3 を 1 回。返り値 ([(ok, hex)], エラー文)。接続・回数制限の失敗は (None, 文)。"""
+    data = "0x82ad56cb" + encode(["(address,bool,bytes)[]"], [[(to, True, bytes.fromhex(d[2:])) for to, d in calls]]).hex()
+    params = [{"to": MC3, "data": data}, "latest"] + ([override] if override else [])
+    try:
+        r = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": params}, timeout=timeout,
+                          headers={"Content-Type": "application/json", **UA})
+        if r.status_code == 429:
+            return None, "429"
+        j = r.json()
+        h = j.get("result") if isinstance(j, dict) else None
+        if not isinstance(h, str) or len(h) < 130:
+            return None, str(j.get("error") if isinstance(j, dict) else j)[:120]
+        res = decode(["(bool,bytes)[]"], bytes.fromhex(h[2:]))[0]
+        if len(res) != len(calls):
+            return None, "件数が合わない"
+        return [(bool(ok), "0x" + b.hex()) for ok, b in res], None
+    except Exception as e:  # noqa: BLE001
+        return None, f"{type(e).__name__}: {str(e)[:80]}"
+
+
+def v2full_read(key, urls, facs, db, sec, CH=1000):
+    """工場ごとに allPairs(i) → getReserves・token0・token1 を読み、両方の残高が 0 でない池を DB に入れる。
+    接続先 1 つにつき同時に 1 本だけ。断られたら休んでから続け、区間は列に戻す。"""
+    import queue
+    dl = time.time() + sec
+    done = {(f, lo) for f, lo in db.execute("select factory, lo from chunks")}
+    q = queue.Queue()
+    for f, n in sorted(facs, key=lambda x: x[1]):
+        for lo in range(0, n, CH):
+            if (f, lo) not in done:
+                q.put((f, lo, min(n, lo + CH)))
+    total_chunks = q.qsize()
+    lock, st = threading.Lock(), {"chunks": 0, "pairs": 0, "funded": 0, "fail": 0, "retired": []}
+    sel_ap, s_r, s_0, s_1 = sel("allPairs(uint256)"), sel("getReserves()"), sel("token0()"), sel("token1()")
+
+    def work(url):
+        fails = 0
+        while time.time() < dl:
+            try:
+                f, lo, hi = q.get_nowait()
+            except queue.Empty:
+                return
+            ok = False
+            r, err = _mc_raw(url, [(f, sel_ap + pad_int(i)) for i in range(lo, hi)])
+            if r is not None and all(x[0] for x in r):
+                addrs = ["0x" + x[1][-40:] for x in r]
+                det, err = [], None
+                for i in range(0, len(addrs), 500):
+                    part, err = _mc_raw(url, [(a, s) for a in addrs[i:i + 500] for s in (s_r, s_0, s_1)])
+                    if part is None:
+                        break
+                    det += part
+                if err is None:
+                    rows = []
+                    for j, a in enumerate(addrs):
+                        rs, x, y = det[3 * j], det[3 * j + 1], det[3 * j + 2]
+                        if w(rs, 0) and w(rs, 1) and a_(x) and a_(y):
+                            rows.append((bytes.fromhex(a[2:]), f, bytes.fromhex(a_(x)[2:]), bytes.fromhex(a_(y)[2:])))
+                    with lock:
+                        db.executemany("insert or replace into pools values(?,?,?,?)", rows)
+                        db.execute("insert or replace into chunks values(?,?,?,?,?)", (f, lo, hi, hi - lo, len(rows)))
+                        st["chunks"] += 1
+                        st["pairs"] += hi - lo
+                        st["funded"] += len(rows)
+                        if st["chunks"] % 50 == 0:
+                            db.commit()
+                    ok = True
+            if ok:
+                fails = 0
+                continue
+            q.put((f, lo, hi))                 # 読めなかった区間は列に戻す（ほかの接続先が読む）
+            fails += 1
+            with lock:
+                st["fail"] += 1
+            if fails >= 8:
+                with lock:
+                    st["retired"].append((url, str(err)[:60]))
+                return
+            time.sleep(min(60, 3 * fails * (4 if err == "429" else 1)))
+
+    t0 = time.time()
+
+    def report():
+        while time.time() < dl and (q.qsize() or st["chunks"] < total_chunks) and not stop.is_set():
+            stop.wait(30)
+            print(f"   v2full {key}: {st['chunks']}/{total_chunks} 区間・{st['pairs']} 池・残高あり {st['funded']}・失敗 {st['fail']}・"
+                  f"{round(st['pairs'] / max(1, time.time() - t0))} 池/秒・やめた接続先 {len(st['retired'])}", flush=True)
+    stop = threading.Event()
+    rp = threading.Thread(target=report, daemon=True)
+    rp.start()
+    with ThreadPoolExecutor(len(urls)) as ex:
+        list(ex.map(work, urls))
+    stop.set()
+    db.commit()
+    st["left_chunks"] = q.qsize()
+    st["seconds"] = round(time.time() - t0)
+    return st
+
+
+def v2full_judge(key, urls, db, sec, NB=60):
+    """同じ組に残高のある池が 2 つ以上ある組を、enum_scan.quote_v2 と同じ swap の試算で判定する（両方向）。
+    Multicall3 にまとめて投げる：受け取り先（QUOTER）にコードを上書きで置き、池が出金して呼び戻したときの (送り主, amount0) を取り消しの中身で受け取る。
+    送り主は Multicall3 になる（quote_v2 では QUOTER）。それ以外は同じ。結果は DB に残すので途中から続けられる。"""
+    dl = time.time() + sec
+    db.execute("create index if not exists pools_pair on pools(t0, t1)")
+    db.commit()
+    groups = {}
+    for pool, t0, t1 in db.execute("select pool, t0, t1 from pools where (t0, t1) in (select t0, t1 from pools group by t0, t1 having count(*) >= 2)"):
+        groups.setdefault((t0, t1), []).append(pool)
+    have = {p: (ok, err) for p, ok, err in db.execute("select pool, ok, err from sims")}
+    ovr = {E.QUOTER: {"code": E.QUOTER_CODE}}
+    s_r, s_sw = sel("getReserves()"), sel("swap(uint256,uint256,address,bytes)")
+    mc_int = int(MC3, 16)
+    # 上書きが通る接続先だけ使う（1 回試す）
+    good = []
+
+    def probe(u):
+        r, err = _mc_raw(u, [(E.QUOTER, "0x12345678" + pad_int(7) + pad_int(9))], override=ovr, timeout=20)
+        return u if r and r[0][0] is False and len(r[0][1]) == 130 and word(r[0][1], 0) == 7 else None
+    with ThreadPoolExecutor(len(urls)) as ex:
+        good = [u for u in ex.map(probe, urls) if u]
+    lock = threading.Lock()
+    st = {"endpoints_with_override": len(good), "groups": len(groups), "pools_in_groups": sum(len(g) for g in groups.values()), "sim_calls": 0, "fail": 0}
+    if not good:
+        return st, groups, have
+    import queue
+
+    def round_todo():
+        """まだ 2 つ通っていない組の、まだ試していない池（組ごとに 2 つずつ）。"""
+        todo = []
+        for g in groups.values():
+            okn = sum(1 for p in g if have.get(p, (None,))[0] == 1)
+            if okn >= 2:
+                continue
+            fresh = [p for p in g if p not in have]
+            todo += fresh[:max(2, 2 - okn)]
+        return todo
+
+    def sim_batch(url, pools):
+        """返り値 {pool: (ok, err)}。接続の失敗は None。"""
+        r, err = _mc_raw(url, [("0x" + p.hex(), s_r) for p in pools])
+        if r is None:
+            return None, err
+        out, calls, idx = {}, [], []
+        for p, x in zip(pools, r):
+            r0, r1 = w(x, 0), w(x, 1)
+            if r0 is None or r1 is None:
+                out[p] = (0, "残高を読めない")
+            elif r0 < 10000 or r1 < 10000:
+                out[p] = (0, "残高が無い")
+            else:
+                for z, rr in ((True, r0), (False, r1)):
+                    amt = rr // 10000
+                    calls.append(("0x" + p.hex(), s_sw + pad_int(amt if z else 0) + pad_int(0 if z else amt) + pad_addr(E.QUOTER) + pad_int(128) + pad_int(1) + "01".ljust(64, "0")))
+                    idx.append((p, amt if z else 0))
+        if calls:
+            r, err = _mc_raw(url, calls, override=ovr)
+            if r is None:
+                if len(pools) == 1:       # 1 つだけでも全体が失敗する池（ガスを使い切るトークンなど）
+                    return {pools[0]: (0, "試算の全体が失敗：" + str(err)[:60])}, None
+                return None, err
+            bad = {}
+            for (p, a0), x in zip(idx, r):
+                good_ = x[0] is False and len(x[1]) == 130 and word(x[1], 0) == mc_int and word(x[1], 1) == a0
+                if not good_:
+                    bad.setdefault(p, why_of([x]) if x[0] is False else "取り消されなかった")
+            for p in {p for p, _ in idx}:
+                out[p] = (0, str(bad[p] or "呼び戻しの中身が合わない")[:60]) if p in bad else (1, None)
+        return out, None
+
+    rounds = 0
+    while time.time() < dl:
+        todo = round_todo()
+        if not todo:
+            break
+        rounds += 1
+        q = queue.Queue()
+        for i in range(0, len(todo), NB):
+            q.put(todo[i:i + NB])
+        nb0 = q.qsize()
+        print(f"   v2full {key} 判定 {rounds} 回目：池 {len(todo)}（{nb0} 回分）", flush=True)
+
+        def work(url):
+            fails = 0
+            while time.time() < dl:
+                try:
+                    part = q.get_nowait()
+                except queue.Empty:
+                    return
+                out, err = sim_batch(url, part)
+                with lock:
+                    st["sim_calls"] += 1
+                if out is None:
+                    with lock:
+                        st["fail"] += 1
+                    if len(part) > 1:              # 半分に割って戻す（1 つの池が全体を落とすことがある）
+                        h = len(part) // 2
+                        q.put(part[:h])
+                        q.put(part[h:])
+                    else:
+                        q.put(part)
+                    fails += 1
+                    if fails >= 10:
+                        return
+                    time.sleep(min(30, 2 * fails * (4 if err == "429" else 1)))
+                    continue
+                fails = 0
+                with lock:
+                    have.update(out)
+                    db.executemany("insert or replace into sims values(?,?,?)", [(p, v[0], v[1]) for p, v in out.items()])
+        with ThreadPoolExecutor(len(good)) as ex:
+            list(ex.map(work, good))
+        db.commit()
+    st["rounds"] = rounds
+    # 照合：まとめた試算の結果を、enum_scan.pool_check（1 件ずつ・送り主 QUOTER）と 60 個の池で比べる
+    import random
+    smp = random.Random(1).sample(sorted(have), min(60, len(have)))
+    ev_ = Evm(good[:6], timeout=20)
+    same = diff = 0
+    for p in smp:
+        q = {"pool": "0x" + p.hex(), "kind": "v2"}
+        try:
+            E.pool_check(ev_, q, "latest")
+        except Exception:  # noqa: BLE001
+            continue
+        if q.get("ok") is None:
+            continue
+        same += (q["ok"] is True) == (have[p][0] == 1)
+        diff += (q["ok"] is True) != (have[p][0] == 1)
+    st["crosscheck_pool_check"] = {"sampled": len(smp), "same": same, "different": diff}
+    return st, groups, have
+
+
+def merge_pairs(old, new):
+    """組の一覧を合わせる。前に決まった判定（can・cannot）を、読めなかった結果（undetermined・unexamined）で上書きしない。can はどちらかが can なら can。"""
+    rank = {"can": 3, "cannot": 2, "undetermined": 1, "unexamined": 0}
+    by = {p["id"]: p for p in old}
+    for p in new:
+        o = by.get(p["id"])
+        if o is None or rank[p["status"]] > rank[o["status"]]:
+            by[p["id"]] = p
+    return list(by.values())
+
+
+def count_pairs(arb):
+    for k in ("can", "cannot", "undetermined", "unexamined"):
+        arb[k] = sum(1 for p in arb["pairs"] if p["status"] == k)
+    arb["candidates"] = len(arb["pairs"])
+    arb["examined"] = arb["candidates"] - arb["unexamined"]
+
+
+def p1_summary(out):
+    cs = out["chains"].values()
+    out["summary"].update({"v2_pairs_total": sum(r.get("v2_pairs_total") or 0 for r in cs), "v2_pairs_read": sum(r.get("v2_pairs_read") or 0 for r in cs),
+                           "v2_pairs_unread": sum(r.get("v2_pairs_unread") or 0 for r in cs),
+                           **{k: sum(r["arb"].get(k, 0) for r in cs if r.get("arb")) for k in ("pools_total", "candidates", "examined", "can", "cannot", "undetermined", "unexamined")}})
+
+
+def v2full(key, sec):
+    chains, conn = load("chains.json", {}), load("conn.json", {})
+    c = chains[key]
+    urls = list(dict.fromkeys([h["url"] for h in conn[key].get("http_ok", [])] + [u for u in (c.get("rpc") or []) if isinstance(u, str) and u.startswith("https://") and keyless(u)]))
+
+    def alive(u):                          # Multicall3 で 500 件が通る接続先だけ
+        r, _ = _mc_raw(u, [(MC3, sel("getBlockNumber()"))] * 500, timeout=20)
+        return u if r and all(x[0] for x in r) else None
+    with ThreadPoolExecutor(len(urls)) as ex:
+        good = [u for u in ex.map(alive, urls) if u]
+    print(f"v2full {key}: 接続先 {len(urls)} のうち Multicall3 が通る {len(good)}", flush=True)
+    db = _db(key)
+    cur = load(OUTFILE, {}) or {}
+    old = ((cur.get("part1") or {}).get("chains") or {}).get(key) or {}
+    # 工場：part1 と同じ候補から
+    en, fs = load_retry("enum_scan.json", {}), load("factory_scan.json", {})
+    roots = []
+    for name, qs in (("github_dex_roots.json", None), ("explorer_roots.json", ("UniswapV2Factory", "UniswapV3Factory", "PancakeFactory", "AlgebraFactory", "PairFactory"))):
+        roots += [x["address"] for x in ((load(name, {}) or {}).get(key) or {}).get("roots", []) if qs is None or x.get("query") in qs]
+    for r in (en.get(key), fs.get(key)):
+        roots += [q["factory"] for pr in ((r or {}).get("arb") or {}).get("pairs", []) for q in pr["pools"] if q.get("factory")]
+    roots = list(dict.fromkeys(lower(a) for a in roots))
+    facs = None
+    for u in good[:6]:
+        r, _ = _mc_raw(u, [(a, sel("allPairsLength()")) for a in roots])
+        if r is not None:
+            facs = [(a, w(x)) for a, x in zip(roots, r) if x[1] and len(x[1]) == 66 and w(x)]
+            break
+    total = sum(n for _, n in facs)
+    print(f"v2full {key}: v2 の工場 {len(facs)}・池 {total}", flush=True)
+    rs = v2full_read(key, good, facs, db, sec * 0.6)
+    n_read = db.execute("select coalesce(sum(n_read), 0) from chunks").fetchone()[0]
+    n_fund = db.execute("select count(*) from pools").fetchone()[0]
+    print(f"v2full {key}: 読んだ {n_read}/{total}・残高あり {n_fund}・{rs}", flush=True)
+    js, groups, have = v2full_judge(key, good, db, sec * 0.4)
+    pairs = []
+    fac_of = {}
+    for (t0, t1), g in groups.items():
+        oks = [p for p in g if have.get(p, (None,))[0] == 1]
+        tried = [p for p in g if p in have]
+        ta, tb = "0x" + t0.hex(), "0x" + t1.hex()
+        if len(oks) >= 2:
+            st, why, show = "can", "両方向の試算が通った池が 2 つ以上", oks[:2]
+        elif len(tried) < len(g):
+            st, why, show = "unexamined", "時間切れで試算していない池がある", (oks + [p for p in g if p not in have])[:2]
+        else:
+            st, show = "cannot", (oks + [p for p in g if have[p][0] != 1])[:3]
+            why = "試算が通る池が 2 つ無い：" + str(next((have[p][1] for p in g if have[p][0] != 1), ""))[:60]
+        pairs.append({"id": f"{key}:{ta}-{tb}", "tokens": [ta, tb], "status": st, "reason": why, "n_pools": len(g),
+                      "pools": [{"pool": "0x" + p.hex(), "kind": "v2", "ok": (have[p][0] == 1) if p in have else None,
+                                 "method": "Multicall3 経由の state override の試算（v2full）" if p in have else None,
+                                 "error": have[p][1] if p in have else None} for p in show]})
+    fmap = {}
+    for pr in pairs:
+        for q in pr["pools"]:
+            fmap[bytes.fromhex(q["pool"][2:])] = q
+    for i in range(0, len(fmap), 900):
+        ks = list(fmap)[i:i + 900]
+        for p, f in db.execute("select pool, factory from pools where pool in (%s)" % ",".join("?" * len(ks)), ks):
+            fmap[p]["factory"] = f
+    # 書き込み：前の判定を、読めなかった結果で上書きしない
+    with LOCK:
+        cur = load(OUTFILE, {}) or {}
+        ch = cur["part1"]["chains"].setdefault(key, {"key": key, "name": c["name"], "arb": {"pairs": []}})
+        arb = ch["arb"]
+        before = {k: arb.get(k) for k in ("candidates", "can", "cannot", "undetermined", "unexamined")}
+        arb["pairs"] = merge_pairs(arb.get("pairs", []), pairs)
+        count_pairs(arb)
+        arb["pools_total"] = max(arb.get("pools_total") or 0, n_fund)
+        ch["v2_pairs_total"], ch["v2_pairs_read"], ch["v2_pairs_unread"] = total, n_read, total - n_read
+        ch["v2full"] = {"at": now(), "before": {**before, "v2_pairs_read": old.get("v2_pairs_read")}, "endpoints_used": len(good), "factories": len(facs),
+                        "pairs_total": total, "pairs_read": n_read, "pairs_unread": total - n_read, "pools_funded": n_fund, "read": rs, "judge": js,
+                        "checkpoint": f"data/coverage/evm_gaps_v2full_{key.split(':')[1]}.sqlite",
+                        "note": "v2 型の池だけ。残高あり＝両方の残高が 0 でない。試算は enum_scan.quote_v2 と同じ swap を Multicall3 にまとめたもの（送り主が Multicall3 になる）"}
+        ch.setdefault("evidence", []).append(ev("onchain_state", "工場の allPairs(i) と池の getReserves・token0・token1（Multicall3、公開の接続先）", {"read": n_read, "total": total}))
+        ch["evidence"].append(ev("simulation", "池の swap の eth_call（受け取り先のコードを上書き。Multicall3 にまとめて両方向）", js))
+        p1_summary(cur["part1"])
+        cur["at"] = now()
+        cur["summary"]["part1"] = cur["part1"]["summary"]
+        save(OUTFILE, cur)
+    print("v2full", key, {k: arb[k] for k in ("candidates", "examined", "can", "cannot", "undetermined", "unexamined")}, "前", before, js, flush=True)
+
+
+def p2fix(sec):
+    """part2 の手直し：①時間切れで試算していない組（相手の v2/v3 の池）をやり直す ②Balancer v3 の金庫が止まっているかを読んで残す
+    ③solidly_stable の数え方をそろえる（enumerated＝stable の池の数。工場の全部の池は factory_pools_read）。"""
+    chains, conn = load("chains.json", {}), load("conn.json", {})
+    with LOCK:
+        cur = load(OUTFILE, {}) or {}
+    p2 = cur["part2"]
+    for key, r in p2["chains"].items():
+        if r.get("state") != "scanned":
+            continue
+        urls = [h["url"] for h in conn[key].get("http_ok", [])]
+        rd = Reader(urls, key)
+        rd.detect()
+        t = r["types"]
+        b3 = t["balancer_v3"]
+        x = rd.calls([(BAL_V3, sel("isVaultPaused()")), (BAL_V3, sel("getVaultPausedState()"))])
+        if x[0][0] is True:
+            b3["vault_paused"] = bool(w(x[0]))
+            b3["vault_pause_window_end"], b3["vault_buffer_period_end"] = w(x[1], 1), w(x[1], 2)
+            b3["evidence"] = ev("onchain_state", f"eth_call {BAL_V3} isVaultPaused() / getVaultPausedState()", {"paused": b3["vault_paused"]})
+            if b3["vault_paused"]:
+                b3["note"] = "金庫（Vault）が止められている。swap の見積もり（Router.querySwapSingleTokenExactIn）は VaultPaused() で取り消される＝今は swap できない"
+        ss = t["solidly_stable"]
+        if "factory_pools_read" not in ss:
+            ss["factory_pools_read"] = sum(v["read"] for v in ss.get("factories", {}).values())
+            ss["factory_pools_unread"] = sum(v["unread"] for v in ss.get("factories", {}).values())
+            ss["enumerated"] = sum(v["stable"] for v in ss.get("factories", {}).values())
+            ss["note"] = "工場の池を全部読み、stable() が true の池だけを数えた（volatile の池は v2 型として enum_scan・factory_scan が数える）"
+        lk = r.get("lookup") or {}
+        todo = [p for p in r["arb"]["pairs"] if p["status"] == "unexamined"]
+        fixed = 0
+        for p in todo:
+            a, b = p["tokens"]
+            calls, tag = [], []
+            for f in lk.get("v2_factories", []):
+                calls.append((f, fn("getPair(address,address)", ["address", "address"], [a, b])))
+                tag.append((f, "v2"))
+            for f in lk.get("v3_factories", []):
+                for fee in FEES:
+                    calls.append((f, fn("getPool(address,address,uint24)", ["address", "address", "uint24"], [a, b, fee])))
+                    tag.append((f, "v3"))
+            okn = sum(1 for q in p["pools"] if q.get("ok") is True)
+            und = 0
+            for (f, kind), y in zip(tag, rd.calls(calls)):
+                pa = a_(y)
+                if not pa or okn >= 2 or any(q["pool"] == pa for q in p["pools"]):
+                    continue
+                q = {"pool": pa, "kind": kind, "factory": f, "t0": a, "t1": b}
+                check_any(urls[:3], q, [WNATIVE[key]])
+                p["pools"].append({kk: q.get(kk) for kk in ("pool", "kind", "factory", "ok", "method", "error")})
+                okn += q["ok"] is True
+                und += q["ok"] is None
+            if okn >= 2:
+                p["status"], p["reason"] = "can", "新しい型の池を含めて、両方向の試算が通った池が 2 つ以上"
+            elif und:
+                p["status"], p["reason"] = "undetermined", "試算の答えが取れない池がある"
+            else:
+                p["status"], p["reason"] = "cannot", "試算が両方向に通る相手の池が無い"
+            fixed += 1
+        if todo:
+            count_pairs(r["arb"])
+            r["arb"]["by_type_can"] = {}
+            for p in r["arb"]["pairs"]:
+                if p["status"] == "can":
+                    for kd in {q["kind"] for q in p["pools"] if q.get("ok") is True}:
+                        r["arb"]["by_type_can"][kd] = r["arb"]["by_type_can"].get(kd, 0) + 1
+            for tn, i in t.items():
+                i["pairs_can"] = r["arb"]["by_type_can"].get(tn, 0)
+        print(f"  p2fix {key}: 試算し直した組 {fixed}・Balancer v3 の金庫が止まっている＝{b3.get('vault_paused')}", flush=True)
+    cs = [r for r in p2["chains"].values() if r.get("state") == "scanned"]
+    sm = p2["summary"]
+    sm.update({k: sum(r["arb"].get(k, 0) for r in cs) for k in ("candidates", "examined", "can", "cannot", "undetermined", "unexamined")})
+    for tn, v in sm["by_type"].items():
+        v["enumerated"] = sum(r["types"][tn].get("enumerated") or 0 for r in cs)
+        v["pairs_can"] = sum(r["types"][tn].get("pairs_can") or 0 for r in cs)
+    sm["by_type"]["solidly_stable"]["factory_pools_read"] = sum(r["types"]["solidly_stable"].get("factory_pools_read") or 0 for r in cs)
+    sm["by_type"]["balancer_v3"]["chains_vault_paused"] = sum(1 for r in cs if r["types"]["balancer_v3"].get("vault_paused"))
+    with LOCK:
+        now_ = load(OUTFILE, {}) or {}
+        now_["part2"] = p2
+        now_["summary"]["part2"] = sm
+        now_["at"] = now()
+        save(OUTFILE, now_)
+    print("p2fix", {k: v for k, v in sm.items() if k != "by_type"}, flush=True)
+
+
 def save_part(name, obj):
     with LOCK:
         cur = load(OUTFILE, {}) or {}
@@ -1519,6 +1962,13 @@ def main():
     sec = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
     if len(sys.argv) > 3:
         ONLY.update(sys.argv[3].split(","))
+    if what == "v2full":               # python evm_gaps.py v2full <秒> <chain key>
+        for k in sorted(ONLY) or ["eip155:56"]:
+            v2full(k, sec)
+        return
+    if what == "p2fix":
+        p2fix(sec)
+        return
     parts = {"part1": part1, "part2": part2, "part3": part3}
     names = list(parts) if what == "all" else [what]
 

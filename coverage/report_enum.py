@@ -84,7 +84,7 @@ def main():
           "- 系統：" + "、".join(f"{k} {v}" for k, v in sorted(fam.items(), key=lambda kv: -kv[1])) + "。", f"- アビトラの未調査の候補（ログの列挙）：{A['unexamined_log']} 組。", "",
           "## 非 EVM のアビトラ", "", "| チェーン | 候補 | 調べた | できる | できない | 判定がつかない | 未調査 |", "|---|---|---|---|---|---|---|"]
     md += [f"| {r['chain']} | {r['candidates']} | {r['examined']} | {r['can']} | {r['cannot']} | {r['undetermined']} | {r['unexamined']} |" for r in ne]
-    md += ["", "Solana・Stellar・XRPL は取引の試算ではなく、台帳の状態と公式の計算式での計算。", "", "## 非 EVM の清算（署名なしの試算）", "",
+    md += ["", "Solana・Stellar・XRPL と、Algorand の大半は取引の試算ではなく、台帳の状態と公式の計算式での計算。", "", "## 非 EVM の清算（署名なしの試算）", "",
            "| プロトコル | 判定 | 読んだ市場 | 借入のある市場 |", "|---|---|---|---|"]
     md += [f"| {p['protocol']} | {p['status']} | {p['markets_read'] or ''} | {p['markets_with_borrow'] or ''} |" for p in S["nonevm"]["liq"]]
     md += ["", "## 取引所（気配の確認だけ。試算ではない）", "", f"- 気配を直接読めた {S['cex']['direct_venues']}。2 つ以上で気配がある銘柄 {cx.get('on_2plus')}。"]

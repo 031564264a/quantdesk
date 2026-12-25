@@ -648,6 +648,31 @@ def merge_chain(old, new):
     return r
 
 
+def retry_chain(c, conn, r, sec):
+    """判定がついていない契約だけを、同じ読み取りと試算でもう一度判定する。判定がつかなければ前の記録を残す。"""
+    key, dl = c["key"], time.time() + sec
+    evm = Evm([h["url"] for h in conn.get("http_ok", [])])
+
+    def do(m):
+        if m["status"] != "unexplored" or m["family"] == "morpho_blue" or time.time() > dl:
+            return m
+        n = mk(key, c, m["contract"], "unknown", m["found_by"])
+        try:
+            for fn in (e_aave, e_comp, e_comet, e_euler):
+                fn(evm, n, dl)
+                if n["family"] != "unknown":
+                    break
+        except Exception:  # noqa: BLE001
+            return m
+        if n["family"] == "unknown":
+            return {**m, "reason": "系統を読めなかった"} if (m.get("reason") or "").startswith("上限") else m
+        finish(n)
+        return n if n["status"] != "unexplored" or m["family"] == "unknown" else m
+    with ThreadPoolExecutor(INNER) as ex:
+        r["liq_markets"] = list(ex.map(do, r.get("liq_markets", [])))
+    return r
+
+
 def morpho_ids():
     """Morpho の公式 API（blue-api.morpho.org。2027-01-31 に終了予定と応答に出る）から、全市場の ID をチェーンと契約ごとに集める。"""
     import requests
@@ -752,6 +777,17 @@ def main():
             out[r["key"]] = r
             mm = next((m for m in r["liq_markets"] if m["contract"] == j[3]), None)
             print(f"  {r['key']} {r.get('name')}: ID {len(j[4])} → {mm and (mm['status'], mm.get('sub_with_borrow'), mm.get('sub_read'))}", flush=True)
+        save("enum_scan.json", out)
+        s = summary(out)
+        save("enum_summary.json", s)
+        print(s)
+        return
+    if only == "retry":
+        jobs = [(chains[k], conn[k], r, sec) for k, r in out.items() if k in chains and k in conn
+                and any(m["status"] == "unexplored" for m in r.get("liq_markets", []))]
+        with ThreadPoolExecutor(24) as ex:
+            for r in ex.map(lambda j: retry_chain(*j), jobs):
+                out[r["key"]] = r
         save("enum_scan.json", out)
         s = summary(out)
         save("enum_summary.json", s)

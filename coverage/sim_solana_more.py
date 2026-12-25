@@ -739,5 +739,858 @@ def main():
     print(json.dumps({k: v for k, v in out.items() if k not in ("pairs", "evidence", "method", "lists_not_found")}, ensure_ascii=False, indent=1)[:6000])
 
 
+# =====================================================================================================================
+# 2 回目（resolve）：1 回目で undetermined だった組の池を、チェーンの口座だけで判定する（Jupiter の回数制限に頼らない）。
+#   ・Meteora DAMM v2：流動性は 2^128 の物差し（Δb = L·Δ√P >> 128。出典 SPEC2["damm2"]）。1 回目は 2^64 で割って切り捨てていたので、割らずに計算する。
+#   ・Orca Whirlpool／Raydium CLMM：今の刻みの流動性が 0 でも、刻みの配列（tick array）を読み、次の刻みをまたいだ先で計算する。
+#   ・Meteora DLMM：ビンの配列（bin array）を読み、今のビンとその先のビンの残高から計算する（ビンの中は定和：out = in × 値段）。
+#   ・Meteora DAMM v1：池の持ち分（金庫の LP）× 金庫の残高 ÷ LP の総数 で池の残高を出し、定積の式で計算する（安定型の曲線は未対応）。
+#   ・定積の池のほこり：量を大きくしても 0 になるか（＝出る側の残高が 1 以下か）まで確かめる。
+# 使うのは getMultipleAccounts だけ。組は 1 回目の順（残高の多い順）に進め、途中で JSON に書き戻す（再開できる）。
+# 読めなかった池は元のまま残す（前に決まった判定を、読みの失敗で上書きしない）。
+# 使い方：python coverage/sim_solana_more.py resolve [調べる組の上限]
+# =====================================================================================================================
+import hashlib
+
+SPEC2 = {
+    "damm2": "https://github.com/MeteoraAg/damm-v2/blob/main/programs/cp-amm/src/liquidity_handler/concentrated_liquidity.rs（get_delta_amount_b_unsigned_unchecked：prod.overflowing_shr(128)）・state/pool.rs",
+    "orca_tick_array": "https://github.com/orca-so/whirlpools/blob/main/programs/whirlpool/src/state/tick_array.rs・fixed_tick_array.rs・dynamic_tick_array.rs（PDA の種：\"tick_array\"・池・開始の刻みの文字列。1 配列 88 刻み）",
+    "orca_swap": "https://github.com/orca-so/whirlpools/blob/main/programs/whirlpool/src/manager/swap_manager.rs",
+    "ray_clmm_tick_array": "https://github.com/raydium-io/raydium-clmm/blob/master/programs/amm/src/states/tick_array.rs（PDA の種：\"tick_array\"・池・開始の刻み（i32 big-endian）。1 配列 60 刻み）・states/pool.rs（tick_array_bitmap）・states/tickarray_bitmap_extension.rs",
+    "dlmm": "https://github.com/MeteoraAg/dlmm-sdk/blob/main/programs/lb_clmm/src/state/bin.rs（Bin::swap・get_amount_out：out = in × price >> 64）・state/bin_array.rs（PDA の種：\"bin_array\"・池・番号（i64 little-endian）。1 配列 70 ビン）・state/lb_pair.rs",
+    "damm1": "https://github.com/MeteoraAg/damm-v1-sdk/tree/main/programs/dynamic-amm（Pool：a_vault・b_vault・a_vault_lp・b_vault_lp・fees・curve_type）",
+    "damm1_vault": "https://github.com/MeteoraAg/vault-sdk/blob/main/programs/vault/src/state.rs（Vault：total_amount・lp_mint・locked_profit_tracker。get_amount_by_share = share × unlocked ÷ lp_supply）",
+}
+WH_PROG, CL_PROG, LB_PROG = "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc", "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK", "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo"
+MIN_TICK, MAX_TICK = -443636, 443636
+_P = 2 ** 255 - 19
+_D = (-121665 * pow(121666, _P - 2, _P)) % _P
+RSTAT = {"calls": 0, "errors": 0, "r429": 0, "accounts": 0, "bytes": 0}
+
+
+def b58d(s):
+    n = 0
+    for c in s:
+        n = n * 58 + AL.index(c)
+    return n.to_bytes(32, "big")
+
+
+def on_curve(b):
+    """ed25519 の曲線上の点か（PDA は曲線の外でなければならない）。"""
+    y = int.from_bytes(b, "little") & ((1 << 255) - 1)
+    if y >= _P:
+        return False
+    u, v = (y * y - 1) % _P, (_D * y * y + 1) % _P
+    x2 = u * pow(v, _P - 2, _P) % _P
+    return x2 == 0 or pow(x2, (_P - 1) // 2, _P) == 1
+
+
+def pda(seeds, prog):
+    """プログラムの派生アドレス（Solana の find_program_address と同じ）。"""
+    pb = b58d(prog)
+    for bump in range(255, -1, -1):
+        h = hashlib.sha256(b"".join(seeds) + bytes([bump]) + pb + b"ProgramDerivedAddress").digest()
+        if not on_curve(h):
+            return b58e(h)
+    return None
+
+
+_RS = requests.Session()
+_RLAST = [0.0]
+
+
+def rpc_get(ids, sl=None):
+    """getMultipleAccounts（100 件まで）。返り値：[データ / False（口座なし）]、読めなければ None。大きい読みは間隔を空ける（30 秒 100MB の制限）。"""
+    url = RPCS[0][0]
+    cfg = {"encoding": "base64"}
+    if sl:
+        cfg["dataSlice"] = {"offset": 0, "length": sl}
+    gap = 0.27 if sl and sl <= 2000 else 0.7
+    for attempt in range(6):
+        d = gap - (time.time() - _RLAST[0])
+        if d > 0:
+            time.sleep(d)
+        _RLAST[0] = time.time()
+        try:
+            RSTAT["calls"] += 1
+            r = _RS.post(url, json={"jsonrpc": "2.0", "id": 1, "method": "getMultipleAccounts", "params": [ids, cfg]}, timeout=60, headers=H)
+            if r.status_code == 429:
+                RSTAT["r429"] += 1
+                time.sleep(min(30, 4 * (attempt + 1)))
+                continue
+            v = r.json()["result"]["value"]
+            out = [base64.b64decode(x["data"][0]) if x else False for x in v]
+            RSTAT["accounts"] += len(ids)
+            RSTAT["bytes"] += len(r.content)
+            return out
+        except Exception:  # noqa: BLE001
+            RSTAT["errors"] += 1
+            time.sleep(min(30, 3 * (attempt + 1)))
+    return None
+
+
+def read_many(items):
+    """items: [(口座, 切り出す長さ or None)] → {口座: データ / False / None（読めず）}"""
+    by = {}
+    for a, sl in items:
+        if a:
+            by.setdefault(sl, {})[a] = 1
+    out = {}
+    for sl, ids in by.items():
+        ids = list(ids)
+        for i in range(0, len(ids), 100):
+            part = ids[i:i + 100]
+            r = rpc_get(part, sl)
+            for j, a in enumerate(part):
+                out[a] = None if r is None else r[j]
+    return out
+
+
+def i128(d, o):
+    return int.from_bytes(d[o:o + 16], "little", signed=True)
+
+
+def cl_walk(sp, liq, tick_cur, ticks, lo_known, hi_known, none_below, none_above, fee):
+    """集中流動性の池：刻みをまたいで両方向の swap を計算する。ticks＝{刻み: liquidity_net}（読めた配列の中の、使われている刻み）。
+    lo_known・hi_known＝刻みの情報が全部そろっている範囲。none_below・none_above＝その外に使われている刻みが無いと確かめたか。
+    返り値 (下向きの結果, 上向きの結果)。結果は dict（通った）／False（どの量でも出ない）／None（分からない）。"""
+    f = min(max(fee or 0, 0), 0.99)
+
+    def down():
+        s, l, acc_in = sp, liq, 0
+        below = sorted((t for t in ticks if t <= tick_cur), reverse=True)
+        for t in below + [None]:
+            if t is None:
+                sb = tick_sqrt(max(lo_known, MIN_TICK))
+            else:
+                sb = tick_sqrt(t)
+            if sb < s and l > 0:
+                for st in (max(sb, s - max(1, s // 20000)), sb):
+                    o = int((l * (s - st) >> 64) * (1 - f))
+                    if o >= 1:
+                        return {"a_in": int((acc_in + l * Q64 * (s - st) // (s * st) + 1) / (1 - f)) + 1, "b_out": o}
+                acc_in += l * Q64 * (s - sb) // (s * sb) + 1
+            if t is None:
+                break
+            if sb < s:
+                s = sb
+            l = max(0, l - ticks[t])
+        return False if none_below else None
+
+    def up():
+        s, l, acc_in = sp, liq, 0
+        above = sorted(t for t in ticks if t > tick_cur)
+        for t in above + [None]:
+            if t is None:
+                sb = tick_sqrt(min(hi_known, MAX_TICK))
+            else:
+                sb = tick_sqrt(t)
+            if sb > s and l > 0:
+                for st in (min(sb, s + max(1, s // 20000)), sb):
+                    o = int((l * Q64 * (st - s) // (s * st)) * (1 - f))
+                    if o >= 1:
+                        return {"b_in": int((acc_in + (l * (st - s) >> 64) + 1) / (1 - f)) + 1, "a_out": o}
+                acc_in += (l * (sb - s) >> 64) + 1
+            if t is None:
+                break
+            if sb > s:
+                s = sb
+            l = max(0, l + ticks[t])
+        return False if none_above else None
+    return down(), up()
+
+
+def merge_dirs(dn, upq, extra=None):
+    """両方向の結果 → (ok, 理由, q)"""
+    if dn is False or upq is False:
+        return False, "刻みの配列を読んだが、片方の向きに流動性が無い（どの量でも出る量が 0）", None
+    if dn is None or upq is None:
+        return None, "読んだ刻みの配列の範囲に流動性が無い（もっと遠い配列を読まないと分からない）", None
+    q = {**dn, **upq}
+    if extra:
+        q.update(extra)
+    return True, None, q
+
+
+def cp_any(ra, rb, fee):
+    """定積の池：量を変えて両方向を計算。どの量でも 0 なら False。"""
+    if ra <= 1 or rb <= 1:
+        return False, "出る側の残高が 1 以下（どの量を入れても出る量が 0）", None
+    f = min(max(fee or 0, 0), 0.99)
+    res = {}
+    for key_in, key_out, rin, rout in (("a_in", "b_out", ra, rb), ("b_in", "a_out", rb, ra)):
+        got = None
+        for amt in (rin // 10000, rin // 100, rin, rin * 100, rin * 10 ** 6, 1 << 62):
+            amt = min(max(1, amt), 1 << 62)
+            ai = int(amt * (1 - f))
+            o = ai * rout // (rin + ai) if ai > 0 else 0
+            if o >= 1:
+                got = (amt, o)
+                break
+        if not got:
+            return False, "どの量を入れても出る量が 0（残高が小さすぎる）", None
+        res[key_in], res[key_out] = got
+    return True, None, res
+
+
+def parse_whirl_array(d, pool_b):
+    """Whirlpool の刻みの配列（固定長・可変長）→ (開始の刻み, {番号: liquidity_net}) / None"""
+    if len(d) == 9988:
+        if d[9956:9988] != pool_b:
+            return None
+        start = struct.unpack_from("<i", d, 8)[0]
+        return start, {i: i128(d, 12 + 113 * i + 1) for i in range(88) if d[12 + 113 * i]}
+    if len(d) >= 148 and d[12:44] == pool_b:
+        start = struct.unpack_from("<i", d, 8)[0]
+        out, o = {}, 60
+        for i in range(88):
+            if o >= len(d):
+                return None
+            if d[o]:
+                out[i] = i128(d, o + 1)
+                o += 113
+            else:
+                o += 1
+        return start, out
+    return None
+
+
+def bits_of(words):
+    return [i for i in range(len(words) * 64) if words[i // 64] >> (i % 64) & 1]
+
+
+def resolve_chunk(entries, nowts):
+    """entries: [池の記録（dict）]。口座を読み、決まったものだけ記録を書き換える。"""
+    SL = {"orca": 245, "ray_clmm": 1032, "ray_cpmm": 413, "ray_amm": 464, "damm2": 490, "dlmm": 712, "damm1": 880}
+    acc = read_many([(e["pool"], SL[e["venue"]]) for e in entries])
+    ctx, need2 = {}, []
+
+    def done(e, ok, why, q=None, method="onchain_formula_r2"):
+        e["ok"] = ok
+        e["method"] = method
+        e["r2"] = 1
+        e.pop("why", None)
+        e.pop("why2", None)
+        e.pop("q", None)
+        if why:
+            e["why"] = why
+        if q:
+            e["q"] = q
+
+    for e in entries:
+        d = acc.get(e["pool"])
+        v, pid = e["venue"], e["pool"]
+        if d is None:
+            continue                      # 読めなかった：元のまま
+        if d is False:
+            done(e, False, "池の口座がチェーンに無い（閉じられた）")
+            continue
+        try:
+            pb = b58d(pid)
+            if v == "orca":
+                if len(d) < 245:
+                    continue
+                sp_, liq, tick, spacing = u128(d, 65), u128(d, 49), struct.unpack_from("<i", d, 81)[0], struct.unpack_from("<H", d, 41)[0]
+                span = spacing * 88
+                st = (tick // span) * span
+                arrs = [(k, pda([b"tick_array", pb, str(st + k * span).encode()], WH_PROG)) for k in (-2, -1, 0, 1, 2)
+                        if MIN_TICK - span < st + k * span <= MAX_TICK]
+                ctx[pid] = {"sp": sp_, "liq": liq, "tick": tick, "spacing": spacing, "st": st, "span": span, "arrs": arrs, "pb": pb,
+                            "fee": struct.unpack_from("<H", d, 45)[0] / 1e6, "va": b58e(d[133:165]), "vb": b58e(d[213:245]),
+                            "ma": b58e(d[101:133]), "mb": b58e(d[181:213])}
+                need2 += [(a, None) for _, a in arrs] + [(ctx[pid]["va"], 72), (ctx[pid]["vb"], 72)]
+            elif v == "ray_clmm":
+                if len(d) < 1032:
+                    continue
+                if d[389] & 16:
+                    done(e, False, "池の状態で swap が止められている（status の 5 番目のビット）")
+                    continue
+                sp_, liq, tick, spacing = u128(d, 253), u128(d, 237), struct.unpack_from("<i", d, 269)[0], struct.unpack_from("<H", d, 235)[0]
+                if not spacing:
+                    continue
+                span = spacing * 60
+                cur = tick // span + 512
+                bits = bits_of(struct.unpack_from("<16Q", d, 904))
+                below, above = [b for b in bits if b < cur], [b for b in bits if b > cur]
+                pick_ = ([below[-1]] if below else []) + ([cur] if cur in bits else []) + ([above[0]] if above else [])
+                arrs = [(b, pda([b"tick_array", pb, struct.pack(">i", (b - 512) * span)], CL_PROG)) for b in pick_]
+                # ビットの表（±512 配列）の外に刻みがありうるのは、刻みの幅が小さいときだけ。そのときは拡張の表を読む
+                ext = pda([b"pool_tick_array_bitmap_extension", pb], CL_PROG) if 512 * span < MAX_TICK else None
+                cfg = b58e(d[9:41])
+                ctx[pid] = {"sp": sp_, "liq": liq, "tick": tick, "spacing": spacing, "span": span, "cur": cur, "arrs": arrs, "ext": ext, "cfg": cfg,
+                            "more_below": len(below) > 1, "more_above": len(above) > 1, "pb": pb, "ma": b58e(d[73:105]), "mb": b58e(d[105:137])}
+                need2 += [(a, None) for _, a in arrs] + [(cfg, 60)] + ([(ext, None)] if ext else [])
+            elif v == "damm2":
+                if len(d) < 482:
+                    continue
+                if d[481] != 0:
+                    done(e, False, "池の状態が無効（pool_status が 0 でない）")
+                    continue
+                L, lo, hi, sp_ = u128(d, 360), max(1, u128(d, 424)), u128(d, 440), u128(d, 456)
+                cliff = struct.unpack_from("<Q", d, 8)[0]
+                f = cliff / 1e9 if 0 < cliff < 10 ** 9 else 0.0
+                if L == 0:
+                    done(e, False, "池の流動性が 0（liquidity が 0。どの量でも出る量が 0）")
+                    continue
+                if not (lo <= sp_ <= hi):
+                    done(e, None, "値段が範囲の外にある（口座の値が想定と違う）")
+                    continue
+                full_b, full_a = L * (sp_ - lo) >> 128, (L * (hi - sp_) // (sp_ * hi)) if hi > sp_ else 0
+                if int(full_b * (1 - f)) < 1 or int(full_a * (1 - f)) < 1:
+                    done(e, False, "値段の端まで動かしても出る量が 0（流動性が小さすぎる。どの量でも 0）")
+                    continue
+                q = {}
+                for st in (max(lo, sp_ - max(1, sp_ // 20000)), lo):
+                    o = int((L * (sp_ - st) >> 128) * (1 - f))
+                    if o >= 1:
+                        q["a_in"], q["b_out"] = int((L * (sp_ - st) // (sp_ * st) + 1) / (1 - f)) + 1, o
+                        break
+                for st in (min(hi, sp_ + max(1, sp_ // 20000)), hi):
+                    o = int((L * (st - sp_) // (sp_ * st)) * (1 - f))
+                    if o >= 1:
+                        q["b_in"], q["a_out"] = int(((L * (st - sp_) >> 128) + 1) / (1 - f)) + 1, o
+                        break
+                if len(q) == 4:
+                    q.update({"mint_a": b58e(d[168:200]), "mint_b": b58e(d[200:232]), "fee": f})
+                    done(e, True, None, q)
+            elif v == "ray_cpmm":
+                if len(d) < 413:
+                    continue
+                if d[329] & 4:
+                    done(e, False, "池の状態で swap が止められている（status の 3 番目のビット）")
+                    continue
+                if struct.unpack_from("<Q", d, 373)[0] > nowts:
+                    done(e, False, "まだ開いていない（open_time が先）")
+                    continue
+                f_, c_ = struct.unpack_from("<4Q", d, 341), struct.unpack_from("<2Q", d, 397)
+                ctx[pid] = {"va": b58e(d[72:104]), "vb": b58e(d[104:136]), "suba": f_[0] + f_[2] + c_[0], "subb": f_[1] + f_[3] + c_[1], "fee": 0.0025,
+                            "ma": b58e(d[168:200]), "mb": b58e(d[200:232])}
+                need2 += [(ctx[pid]["va"], 72), (ctx[pid]["vb"], 72)]
+            elif v == "ray_amm":
+                if len(d) < 464:
+                    continue
+                u = struct.unpack_from("<32Q", d, 0)
+                if u[0] not in (1, 6, 7):
+                    done(e, False, f"池の状態が swap できない値（status={u[0]}）")
+                    continue
+                if u[28] > nowts:
+                    done(e, False, "まだ開いていない（poolOpenTime が先）")
+                    continue
+                ctx[pid] = {"va": b58e(d[336:368]), "vb": b58e(d[368:400]), "suba": u[24], "subb": u[25], "fee": (u[22] / u[23]) if u[23] else 0.0025,
+                            "ma": b58e(d[400:432]), "mb": b58e(d[432:464])}
+                need2 += [(ctx[pid]["va"], 72), (ctx[pid]["vb"], 72)]
+            elif v == "dlmm":
+                if len(d) < 712:
+                    continue
+                if d[82] != 0:
+                    done(e, False, "池の状態が無効（status が 0 でない）")
+                    continue
+                act, step = struct.unpack_from("<i", d, 76)[0], struct.unpack_from("<H", d, 80)[0]
+                idx = act // 70
+                bits = [b - 512 for b in bits_of(struct.unpack_from("<16Q", d, 584))]
+                below, above = [b for b in bits if b < idx], [b for b in bits if b > idx]
+                f = min(0.5, struct.unpack_from("<H", d, 8)[0] * step * 10 * (10 ** d[38] if d[38] < 6 else 1) / 1e9)
+                ctx[pid] = {"act": act, "idx": idx, "below": below[-2:], "above": above[:2], "more_below": len(below) > 2, "more_above": len(above) > 2,
+                            "edge": abs(idx) >= 510, "pb": pb, "fee": f, "rx": b58e(d[152:184]), "ry": b58e(d[184:216]),
+                            "pfx": struct.unpack_from("<Q", d, 216)[0], "pfy": struct.unpack_from("<Q", d, 224)[0],
+                            "ma": b58e(d[88:120]), "mb": b58e(d[120:152]), "cur_arr": pda([b"bin_array", pb, struct.pack("<q", idx)], LB_PROG),
+                            "ext": pda([b"bitmap", pb], LB_PROG)}
+                need2 += [(ctx[pid]["cur_arr"], None), (ctx[pid]["rx"], 72), (ctx[pid]["ry"], 72), (ctx[pid]["ext"], 8)]
+            elif v == "damm1":
+                if len(d) < 880:
+                    continue
+                if d[233] == 0:
+                    done(e, False, "池が無効（enabled が 0）")
+                    continue
+                if d[874] != 0:
+                    done(e, None, "安定型の曲線（stable）の池。口座からの計算は未対応")
+                    continue
+                fn, fd = struct.unpack_from("<2Q", d, 330)
+                ctx[pid] = {"vault_a": b58e(d[104:136]), "vault_b": b58e(d[136:168]), "lp_a": b58e(d[168:200]), "lp_b": b58e(d[200:232]),
+                            "fee": (fn / fd) if fd else 0.0, "ma": b58e(d[40:72]), "mb": b58e(d[72:104])}
+                need2 += [(ctx[pid]["vault_a"], 1227), (ctx[pid]["vault_b"], 1227), (ctx[pid]["lp_a"], 72), (ctx[pid]["lp_b"], 72)]
+        except Exception as ex:  # noqa: BLE001
+            e["r2_error"] = f"{type(ex).__name__}: {str(ex)[:80]}"
+    a2 = read_many(need2)
+
+    # 3 回目の読み：DLMM の隣の配列、DAMM v1 の LP の総数
+    need3 = []
+    for e in entries:
+        c = ctx.get(e["pool"])
+        if not c:
+            continue
+        if e["venue"] == "dlmm":
+            c["nb"] = [(b, pda([b"bin_array", c["pb"], struct.pack("<q", b)], LB_PROG)) for b in c["below"] + c["above"]]
+            cur = a2.get(c["cur_arr"])
+            if cur is None:
+                continue
+            bins = dlmm_bins(cur, c["pb"]) if cur else {}
+            has_y = any(y > 0 for i, (x, y, p) in bins.items() if i <= c["act"])
+            has_x = any(x > 0 for i, (x, y, p) in bins.items() if i >= c["act"])
+            c["bins"] = bins
+            if not (has_x and has_y):
+                c["want"] = [a for b, a in c["nb"] if (b < c["idx"] and not has_y) or (b > c["idx"] and not has_x)]
+                need3 += [(a, None) for a in c["want"]]
+        elif e["venue"] == "damm1":
+            for k in ("vault_a", "vault_b"):
+                vd = a2.get(c[k])
+                if vd:
+                    c[k + "_lpmint"] = b58e(vd[115:147])
+                    need3.append((c[k + "_lpmint"], 82))
+    a3 = read_many(need3)
+
+    for e in entries:
+        c = ctx.get(e["pool"])
+        if not c:
+            continue
+        v = e["venue"]
+        try:
+            if v in ("ray_cpmm", "ray_amm"):
+                a, b = a2.get(c["va"]), a2.get(c["vb"])
+                if a is None or b is None:
+                    continue
+                if a is False or b is False:
+                    done(e, False, "金庫の口座がチェーンに無い")
+                    continue
+                ra, rb = struct.unpack_from("<Q", a, 64)[0] - c["suba"], struct.unpack_from("<Q", b, 64)[0] - c["subb"]
+                ok, why, q = cp_any(ra, rb, c["fee"])
+                if q:
+                    q.update({"mint_a": c["ma"], "mint_b": c["mb"]})
+                done(e, ok, why, q)
+            elif v == "orca":
+                datas = [(k, a2.get(a)) for k, a in c["arrs"]]
+                if any(x is None for _, x in datas):
+                    continue
+                ticks = {}
+                bad = False
+                for k, x in datas:
+                    if x is False:
+                        continue                # 配列の口座が無い＝その範囲に使われている刻みは無い
+                    pr = parse_whirl_array(x, c["pb"])
+                    if pr is None:
+                        bad = True
+                        break
+                    for i, net in pr[1].items():
+                        ticks[pr[0] + i * c["spacing"]] = net
+                if bad:
+                    e["r2_error"] = "刻みの配列の形が読めない"
+                    continue
+                ks = [k for k, _ in c["arrs"]]
+                lo_known, hi_known = c["st"] + min(ks) * c["span"], c["st"] + (max(ks) + 1) * c["span"]
+                va, vb = a2.get(c["va"]), a2.get(c["vb"])
+                bal_a = struct.unpack_from("<Q", va, 64)[0] if va else None
+                bal_b = struct.unpack_from("<Q", vb, 64)[0] if vb else None
+                # 下向き（A を入れて B が出る）は、今より下の流動性＝金庫 B の残高が要る。残高が 0 なら、遠くにも流動性は無い
+                dn, upq = cl_walk(c["sp"], c["liq"], c["tick"], ticks, lo_known, hi_known,
+                                  lo_known <= MIN_TICK or bal_b == 0, hi_known >= MAX_TICK or bal_a == 0, c["fee"])
+                ok, why, q = merge_dirs(dn, upq, {"mint_a": c["ma"], "mint_b": c["mb"], "fee": c["fee"]})
+                done(e, ok, why, q)
+            elif v == "ray_clmm":
+                datas = [(b, a2.get(a)) for b, a in c["arrs"]]
+                cfg = a2.get(c["cfg"])
+                ext = a2.get(c["ext"]) if c["ext"] else False
+                if any(x is None for _, x in datas) or cfg is None or ext is None:
+                    continue
+                fee = struct.unpack_from("<I", cfg, 47)[0] / 1e6 if cfg and len(cfg) >= 51 else 0.0025
+                ticks = {}
+                for b, x in datas:
+                    if not x or len(x) < 44 + 168 * 60 or x[8:40] != c["pb"]:
+                        continue
+                    for i in range(60):
+                        o = 44 + 168 * i
+                        if u128(x, o + 20):
+                            ticks[struct.unpack_from("<i", x, o)[0]] = i128(x, o + 4)
+                bs = [b for b, _ in c["arrs"]]
+                lo_b, hi_b = min(bs + [c["cur"]]), max(bs + [c["cur"]])
+                ext_pos = bool(ext) and len(ext) >= 1832 and any(ext[40:936])
+                ext_neg = bool(ext) and len(ext) >= 1832 and any(ext[936:1832])
+                # ビットの表で、読んだ配列より外に立っているビットが無く、拡張の表も空なら、その外に刻みは無い
+                none_below = (not c["more_below"]) and not ext_neg
+                none_above = (not c["more_above"]) and not ext_pos
+                lo_known = MIN_TICK if none_below else (lo_b - 512) * c["span"]
+                hi_known = MAX_TICK if none_above else (hi_b - 512 + 1) * c["span"]
+                dn, upq = cl_walk(c["sp"], c["liq"], c["tick"], ticks, lo_known, hi_known, none_below, none_above, fee)
+                ok, why, q = merge_dirs(dn, upq, {"mint_a": c["ma"], "mint_b": c["mb"], "fee": fee})
+                done(e, ok, why, q)
+            elif v == "dlmm":
+                if "bins" not in c:
+                    continue
+                bins = dict(c["bins"])
+                miss = False
+                for a in c.get("want", []):
+                    x = a3.get(a)
+                    if x is None:
+                        miss = True
+                    elif x:
+                        bins.update(dlmm_bins(x, c["pb"]))
+                if miss:
+                    continue
+                rx, ry = a2.get(c["rx"]), a2.get(c["ry"])
+                ysrc = sorted((i for i, (x, y, p) in bins.items() if i <= c["act"] and y > 0 and p > 0), reverse=True)
+                xsrc = sorted(i for i, (x, y, p) in bins.items() if i >= c["act"] and x > 0 and p > 0)
+                f = c["fee"]
+                q = {}
+                if ysrc:
+                    x_, y_, p_ = bins[ysrc[0]]
+                    o = min(y_, max(y_ // 10000, 1000, 1000 * p_ >> 64))      # 入れる量が 1000 単位より小さくならないようにする（丸めの影響を避ける）
+                    q["a_in"], q["b_out"] = int(((o << 64) // p_ + 1) / (1 - f)) + 1, o
+                if xsrc:
+                    x_, y_, p_ = bins[xsrc[0]]
+                    o = min(x_, max(x_ // 10000, 1000, (1000 << 64) // p_))
+                    q["b_in"], q["a_out"] = int(((o * p_ >> 64) + 1) / (1 - f)) + 1, o
+                if len(q) == 4:
+                    q.update({"mint_a": c["ma"], "mint_b": c["mb"], "fee": f, "bins": [ysrc[0], xsrc[0]], "active": c["act"]})
+                    done(e, True, None, q)
+                    continue
+                # 片方が見つからない：金庫（reserve）の残高が手数料の取り置き以下なら、その側の流動性はどこにも無い
+                no_y = bool(ry) and struct.unpack_from("<Q", ry, 64)[0] <= c["pfy"]
+                no_x = bool(rx) and struct.unpack_from("<Q", rx, 64)[0] <= c["pfx"]
+                ext = a2.get(c["ext"])                 # ビットの表の拡張（±512 配列の外）。口座が無ければ、外に配列は無い
+                far_y = c["more_below"] or ext is not False
+                far_x = c["more_above"] or ext is not False
+                if (not ysrc and (no_y or not far_y)) or (not xsrc and (no_x or not far_x)):
+                    done(e, False, "ビンの配列を読んだが、片方の向きに残高が無い（どの量でも出る量が 0）")
+                else:
+                    done(e, None, "読んだビンの配列（今の配列と前後 2 つずつ）に残高が無い（もっと遠い配列を読まないと分からない）")
+            elif v == "damm1":
+                res = []
+                for k, lpk in (("vault_a", "lp_a"), ("vault_b", "lp_b")):
+                    vd, la = a2.get(c[k]), a2.get(c[lpk])
+                    mint = a3.get(c.get(k + "_lpmint")) if c.get(k + "_lpmint") else None
+                    if vd is None or la is None or mint is None:
+                        res = None
+                        break
+                    if not vd or not la or not mint:
+                        res.append(0)
+                        continue
+                    total = struct.unpack_from("<Q", vd, 11)[0]
+                    lp_locked, last_report, degr = struct.unpack_from("<QqQ", vd, 1203)
+                    dur = max(0, nowts - last_report)
+                    ratio = max(0, 10 ** 12 - dur * degr)
+                    unlocked = total - lp_locked * ratio // 10 ** 12
+                    sup = struct.unpack_from("<Q", mint, 36)[0]
+                    res.append(struct.unpack_from("<Q", la, 64)[0] * unlocked // sup if sup else 0)
+                if res is None:
+                    continue
+                ok, why, q = cp_any(res[0], res[1], c["fee"])
+                if q:
+                    q.update({"mint_a": c["ma"], "mint_b": c["mb"], "fee": c["fee"]})
+                done(e, ok, why, q)
+        except Exception as ex:  # noqa: BLE001
+            e["r2_error"] = f"{type(ex).__name__}: {str(ex)[:80]}"
+
+
+def dlmm_bins(d, pool_b):
+    """DLMM のビンの配列 → {ビンの番号: (X の残高, Y の残高, 値段 Q64)}"""
+    if not d or len(d) < 56 + 144 * 70 or d[24:56] != pool_b:
+        return {}
+    idx = struct.unpack_from("<q", d, 8)[0]
+    out = {}
+    for j in range(70):
+        o = 56 + 144 * j
+        x, y = struct.unpack_from("<2Q", d, o)
+        if x or y:
+            out[idx * 70 + j] = (x, y, u128(d, o + 16))
+    return out
+
+
+def rejudge(row):
+    plist = row.get("pools") or []
+    seenj, ok_n = set(), 0
+    for e in plist:
+        if e["ok"] is True:
+            if e.get("method") == "jupiter_single_dex":
+                if e["venue"] in seenj:
+                    continue
+                seenj.add(e["venue"])
+            ok_n += 1
+    if ok_n >= 2:
+        return "can", "両方向の試算が通った池が 2 つ以上"
+    maybe = sum(1 for e in plist if e["ok"] is not False)
+    if row.get("n_pools", len(plist)) <= len(plist) and maybe < 2:
+        return "cannot", "全部の池を調べ、swap が通りうる池が 2 つに満たない"
+    if maybe < 2:
+        return "undetermined", "調べた池では足りない（この組には、まだ調べていない池が残っている）"
+    return "undetermined", next((e.get("why") for e in plist if e["ok"] is None and e.get("why")), "試算の結果が出ない池がある")
+
+
+def write_out(d):
+    OUT.mkdir(parents=True, exist_ok=True)
+    p = OUT / "sim_solana_more.json"
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.replace(p)
+
+
+def recount(d):
+    cnt = {"can": 0, "cannot": 0, "undetermined": 0, "unexamined": 0}
+    for r in d["pairs"]:
+        cnt[r["status"]] += 1
+    d.update({"examined": cnt["can"] + cnt["cannot"] + cnt["undetermined"], "can": cnt["can"], "cannot": cnt["cannot"],
+              "undetermined": cnt["undetermined"], "unexamined": cnt["unexamined"]})
+    return cnt
+
+
+def ray_quote(inp, out, amt, pool):
+    try:
+        r = requests.get("https://transaction-v1.raydium.io/compute/swap-base-in", params={"inputMint": inp, "outputMint": out, "amount": amt,
+                         "slippageBps": 50, "txVersion": "V0"}, timeout=20, headers=H)
+        time.sleep(0.6)
+        j = r.json()
+        dd = j.get("data") or {}
+        rp = dd.get("routePlan") or []
+        if len(rp) == 1 and rp[0].get("poolId") == pool:
+            return int(dd.get("outputAmount") or 0), None
+        return 0, ("経路がこの池 1 つではない" if rp else str(j.get("msg") or r.status_code)[:60])
+    except Exception as ex:  # noqa: BLE001
+        return 0, type(ex).__name__
+
+
+def cross_check2(d, per_venue=12):
+    """2 回目に通った池を、場所ごとに Jupiter の見積もり（その DEX だけ・直接の経路・同じ量）と比べる。"""
+    lab = {"orca": "Whirlpool", "ray_clmm": "Raydium CLMM", "ray_cpmm": "Raydium CP", "ray_amm": "Raydium", "damm2": "Meteora DAMM v2",
+           "dlmm": "Meteora DLMM", "damm1": "Meteora"}
+    global JUP_END
+    JUP_END = time.time() - T0 + 1500
+    rows, seen = [], {}
+    for r in d["pairs"]:
+        ps = r.get("pools") or []
+        if r.get("n_pools") != len(ps):
+            continue
+        for e in ps:
+            v = e["venue"]
+            if e.get("method") != "onchain_formula_r2" or e["ok"] is not True or v not in lab or seen.get(v, 0) >= per_venue:
+                continue
+            if sum(1 for x in ps if x["venue"] == v) != 1 or (e.get("tvl_usd") or 0) < 50:
+                continue
+            q = e["q"]
+            seen[v] = seen.get(v, 0) + 1
+            o1, e1 = jup(q["mint_a"], q["mint_b"], q["a_in"], lab[v])
+            o2, e2 = jup(q["mint_b"], q["mint_a"], q["b_in"], lab[v])
+            src = "jupiter"
+            if not o1 and not o2 and v == "orca":          # Jupiter が扱わない池は、Orca 自身の見積もり API（池 1 つの経路）と比べる
+                p1, x1, e1 = orca_quote(q["mint_a"], q["mint_b"], q["a_in"])
+                p2, x2, e2 = orca_quote(q["mint_b"], q["mint_a"], q["b_in"])
+                o1, o2, src = (x1 if p1 == e["pool"] else 0), (x2 if p2 == e["pool"] else 0), "orca_quote_api"
+            if not o1 and not o2 and v.startswith("ray_"):  # Raydium 自身の compute API（経路がこの池 1 つのときだけ）
+                o1, e1 = ray_quote(q["mint_a"], q["mint_b"], q["a_in"], e["pool"])
+                o2, e2 = ray_quote(q["mint_b"], q["mint_a"], q["b_in"], e["pool"])
+                src = "raydium_compute_api"
+            rows.append({"venue": v, "pool": e["pool"], "a_in": q["a_in"], "onchain_b_out": q["b_out"], "jupiter_b_out": o1 or None,
+                         "ratio_ab": round(o1 / q["b_out"], 4) if o1 else None, "b_in": q["b_in"], "onchain_a_out": q["a_out"],
+                         "jupiter_a_out": o2 or None, "ratio_ba": round(o2 / q["a_out"], 4) if o2 else None, "quote_source": src, "jupiter_error": e1 or e2})
+        if len(seen) == len(lab) and all(n >= per_venue for n in seen.values()):
+            break
+    by = {}
+    for x in rows:
+        b = by.setdefault(x["venue"], {"sampled": 0, "directions_answered": 0, "within_2pct": 0})
+        b["sampled"] += 1
+        for k in ("ratio_ab", "ratio_ba"):
+            if x[k] is not None:
+                b["directions_answered"] += 1
+                b["within_2pct"] += 1 if abs(x[k] - 1) <= 0.02 else 0
+    return {"note": "2 回目に通った池の、チェーンからの計算と見積もり（Jupiter：同じ DEX だけ・直接の経路・同じ量。Jupiter が答えないときは Orca・Raydium 自身の API）の比。池が 1 つだけの場所・残高 50 ドル以上から、残高の多い順に取った",
+            "by_venue": by, "rows": rows}
+
+
+def resolve(limit=None):
+    d = None
+    for _ in range(3):
+        d = load("sim_solana_more.json")
+        if d:
+            break
+        time.sleep(3)
+    if not d:
+        raise SystemExit("sim_solana_more.json が読めない")
+    before = d.get("round2", {}).get("before") or {k: d.get(k) for k in ("examined", "can", "cannot", "undetermined", "unexamined")}
+    SUP = {"orca", "ray_clmm", "ray_cpmm", "ray_amm", "damm2", "dlmm", "damm1"}
+    todo = [r for r in d["pairs"] if r["status"] == "undetermined" and any(e["ok"] is None and not e.get("r2") and e["venue"] in SUP for e in r.get("pools") or [])]
+    if limit:
+        todo = todo[:limit]
+    print("2 回目：調べる組", len(todo), flush=True)
+    CH, done_pairs, last_save = 1500, 0, time.time()
+    stat = {"pools_tried": 0, "pools_true": 0, "pools_false": 0, "pools_unknown": 0, "pools_unread": 0}
+    for i in range(0, len(todo), CH):
+        part = todo[i:i + CH]
+        ents = [e for r in part for e in r["pools"] if e["ok"] is None and not e.get("r2") and e["venue"] in SUP]
+        resolve_chunk(ents, int(time.time()))
+        for e in ents:
+            stat["pools_tried"] += 1
+            if not e.get("r2"):
+                stat["pools_unread"] += 1
+            else:
+                stat["pools_true" if e["ok"] is True else "pools_false" if e["ok"] is False else "pools_unknown"] += 1
+        for r in part:
+            st, why = rejudge(r)
+            if r["status"] == "undetermined":           # 決まっていた判定（can・cannot）は変えない
+                r["status"], r["reason"] = st, why
+        done_pairs += len(part)
+        cnt = recount(d)
+        print("2 回目", done_pairs, "/", len(todo), "組", round(time.time() - T0), "秒", json.dumps(cnt), json.dumps(stat), json.dumps(RSTAT), flush=True)
+        if time.time() - last_save > 600 or i + CH >= len(todo):
+            d["round2"] = {**{k: v for k, v in (d.get("round2") or {}).items() if k in ("extend", "orca_far", "runs")},
+                           "at": now(), "before": before, "after": cnt, "pools": dict(stat), "rpc": dict(RSTAT), "finished": i + CH >= len(todo)}
+            write_out(d)
+            last_save = time.time()
+    cnt = recount(d)
+    cc = cross_check2(d)
+    by_reason = {}
+    for r in d["pairs"]:
+        if r["status"] == "undetermined":
+            by_reason[r["reason"]] = by_reason.get(r["reason"], 0) + 1
+    keep = {k: v for k, v in (d.get("round2") or {}).items() if k in ("extend", "orca_far", "runs")}
+    keep["runs"] = (keep.get("runs") or []) + [{"at": now(), "seconds": round(time.time() - T0), "pairs": len(todo), "pools": dict(stat), "rpc": dict(RSTAT)}]
+    d["round2"] = {**keep, "at": now(), "seconds": round(time.time() - T0), "before": before, "after": cnt, "pools": {**d.get("round2", {}).get("pools_total", {}), **stat},
+                   "rpc": dict(RSTAT), "finished": True, "cross_check": cc, "jupiter": dict(JSTAT),
+                   "undetermined_by_reason": dict(sorted(by_reason.items(), key=lambda kv: -kv[1])),
+                   "method": {
+                       "onchain_formula_r2": "getMultipleAccounts だけで、池・金庫・刻みの配列・ビンの配列を読み、公式の式で両方向を計算（刻み・ビンをまたぐ）",
+                       "damm2_scaling": "DAMM v2 の liquidity は 2^128 の物差し（Δb = L·Δ√P >> 128、Δa = L·Δ√P ÷ (√Pa·√Pb)）。1 回目の『2^64 で割る』は物差しとしては合っていたが、切り捨てで小さい池が 0 になっていた。2 回目は割らずに計算",
+                       "limits": ["Orca は今の配列と前後 2 つずつ（公式の swap が 1 回で渡せる範囲）だけ読む。その外は、金庫の残高が 0 のときだけ『無い』と決める",
+                                  "Raydium CLMM は池のビットの表（±512 配列）と拡張の表で、使われている配列を選んで読む",
+                                  "DLMM は今の配列と、ビットの表で立っている前後 2 つずつまで。手数料は基本の分だけ（変動の分は入れていない）",
+                                  "DAMM v1 は定積の池だけ。安定型（stable）は未対応。金庫が貸し出し中で引き出せない場合は見ていない",
+                                  "Token-2022 の送金手数料・フック・凍結は見ていない。取引の実行（simulateTransaction）ではない"]},
+                   "spec": SPEC2}
+    d["at"] = now()
+    d["evidence"] = [x for x in d.get("evidence", []) if x.get("source") != "2 回目：式と口座の並びの出典"] + [
+        ev("official_spec", "2 回目：式と口座の並びの出典", SPEC2)]
+    write_out(d)
+    print(json.dumps({"before": before, "after": cnt, "pools": stat, "cross_check": cc["by_venue"], "undetermined_by_reason": d["round2"]["undetermined_by_reason"]},
+                     ensure_ascii=False, indent=1)[:5000])
+
+
+def extend(cap=30):
+    """まだ undetermined の組に、1 回目で調べなかった池（残高の順で 4 つ目から）を足す。一覧を読み直す。足した池は resolve が調べる。"""
+    d = load("sim_solana_more.json")
+    if not d:
+        raise SystemExit("sim_solana_more.json が読めない")
+    th = [threading.Thread(target=f, args=a) for f, a in (
+        (list_raydium, ()), (list_orca, ()), (list_damm1, ()), (list_small, ()),
+        (list_meteora, ("meteora_dlmm", "dlmm", "https://dlmm.datapi.meteora.ag/pools")),
+        (list_meteora, ("meteora_damm_v2", "damm2", "https://damm-v2.datapi.meteora.ag/pools")))]
+    for t in th:
+        t.start()
+    for t in th:
+        t.join()
+    print("一覧", json.dumps({k: (v.get("pools"), v.get("complete")) for k, v in LISTS.items()}), round(time.time() - T0), "秒", flush=True)
+    bad = [k for k in ("raydium", "orca", "meteora_dlmm", "meteora_damm_v2", "meteora_damm_v1") if not (LISTS.get(k) or {}).get("complete")]
+    if bad:
+        raise SystemExit(f"一覧が全部は読めなかったので、何も変えない：{bad}")
+    added, rows_changed, capped = 0, 0, 0
+    for r in d["pairs"]:
+        if r["status"] != "undetermined":
+            continue
+        k = tuple(sorted(r["pair"]))
+        fresh = sorted(POOLS.get(k) or [], key=lambda p: -p[2])
+        have = {e["pool"] for e in r.get("pools") or []}
+        new = [p for p in fresh if p[1] not in have]
+        room = max(0, cap - len(have))
+        if len(new) > room:
+            capped += 1
+        for venue, pid, tvl, fee in new[:room]:
+            r.setdefault("pools", []).append({"venue": venue, "pool": pid, "tvl_usd": round(tvl, 2), "ok": None, "method": None,
+                                              "why": "2 回目で足した池（まだ調べていない）"})
+            added += 1
+        if new:
+            rows_changed += 1
+        r["n_pools"] = len(have) + len(new)
+    d.setdefault("round2", {})["extend"] = {"at": now(), "pools_added": added, "pairs_with_new_pools": rows_changed, "pairs_over_cap": capped, "cap_pools_per_pair": cap,
+                                            "lists": {k: v.get("pools") for k, v in LISTS.items()}}
+    d["pools_per_pair_examined"] = f"1 回目は 3、2 回目は {cap} まで"
+    write_out(d)
+    print(json.dumps(d["round2"]["extend"], ensure_ascii=False), flush=True)
+
+
+def orca_far(min_spacing=64, limit=None):
+    """Orca の池で、前後 2 配列に流動性が見つからなかったもの：全部の刻みの配列の有無を確かめ（1 バイトだけ読む）、ある配列を読んで計算し直す。
+    刻みの幅が小さい池は配列の数が多すぎる（幅 1 で 1 万個）ので、min_spacing 以上の池だけ。"""
+    d = load("sim_solana_more.json")
+    if not d:
+        raise SystemExit("sim_solana_more.json が読めない")
+    tgt = [(r, e) for r in d["pairs"] if r["status"] == "undetermined" for e in r.get("pools") or []
+           if e["venue"] == "orca" and e["ok"] is None and e.get("r2") == 1 and (e.get("why") or "").startswith("読んだ刻みの配列の範囲")]
+    if limit:
+        tgt = tgt[:limit]
+    print("Orca の遠い配列：池", len(tgt), flush=True)
+    stat = {"pools": 0, "true": 0, "false": 0, "unknown": 0, "skipped_small_spacing": 0, "unread": 0}
+    last_save = time.time()
+    for i in range(0, len(tgt), 200):
+        part = tgt[i:i + 200]
+        acc = read_many([(e["pool"], 245) for _, e in part])
+        plan, need = {}, []
+        for r, e in part:
+            dd = acc.get(e["pool"])
+            if not dd or len(dd) < 245:
+                stat["unread"] += 1
+                continue
+            spacing = struct.unpack_from("<H", dd, 41)[0]
+            if spacing < min_spacing:
+                stat["skipped_small_spacing"] += 1
+                continue
+            pb, span = b58d(e["pool"]), spacing * 88
+            starts = list(range((MIN_TICK // span) * span, MAX_TICK + 1, span))
+            arrs = [(st, pda([b"tick_array", pb, str(st).encode()], WH_PROG)) for st in starts]
+            plan[e["pool"]] = {"d": dd, "spacing": spacing, "arrs": arrs, "pb": pb}
+            need += [(a, 1) for _, a in arrs]
+        ex = read_many(need)
+        need2 = [(a, None) for c in plan.values() for _, a in c["arrs"] if ex.get(a)]
+        full = read_many(need2)
+        for r, e in part:
+            c = plan.get(e["pool"])
+            if not c:
+                continue
+            stat["pools"] += 1
+            if any(ex.get(a) is None for _, a in c["arrs"]) or any(full.get(a) is None for _, a in c["arrs"] if ex.get(a)):
+                stat["unread"] += 1
+                continue
+            ticks, bad = {}, False
+            for st, a in c["arrs"]:
+                if ex.get(a):
+                    pr = parse_whirl_array(full[a], c["pb"])
+                    if pr is None:
+                        bad = True
+                        break
+                    for j, net in pr[1].items():
+                        ticks[pr[0] + j * c["spacing"]] = net
+            if bad:
+                stat["unread"] += 1
+                continue
+            dd = c["d"]
+            fee = struct.unpack_from("<H", dd, 45)[0] / 1e6
+            dn, upq = cl_walk(u128(dd, 65), u128(dd, 49), struct.unpack_from("<i", dd, 81)[0], ticks, MIN_TICK, MAX_TICK, True, True, fee)
+            ok, why, q = merge_dirs(dn, upq, {"mint_a": b58e(dd[101:133]), "mint_b": b58e(dd[181:213]), "fee": fee})
+            if ok is None:
+                stat["unknown"] += 1
+                continue
+            e["ok"], e["method"], e["r2"] = ok, "onchain_formula_r2", 2
+            e.pop("why", None)
+            e.pop("q", None)
+            if why:
+                e["why"] = "全部の刻みの配列を確かめたが、片方の向きに流動性が無い（どの量でも出る量が 0）"
+            if q:
+                e["q"] = q
+            stat["true" if ok else "false"] += 1
+            st_, why_ = rejudge(r)
+            if r["status"] == "undetermined":
+                r["status"], r["reason"] = st_, why_
+        print("Orca 遠い配列", i + len(part), "/", len(tgt), round(time.time() - T0), "秒", json.dumps(stat), json.dumps(RSTAT), flush=True)
+        if time.time() - last_save > 600 or i + 200 >= len(tgt):
+            cnt = recount(d)
+            d.setdefault("round2", {})["orca_far"] = {"at": now(), "min_spacing": min_spacing, **stat}
+            d["round2"]["after"] = cnt
+            write_out(d)
+            last_save = time.time()
+    print(json.dumps({"after": recount(d), "orca_far": stat}, ensure_ascii=False), flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    if mode == "resolve":
+        resolve(int(sys.argv[2]) if len(sys.argv) > 2 else None)
+    elif mode == "extend":
+        extend()
+    elif mode == "orca_far":
+        orca_far(int(sys.argv[2]) if len(sys.argv) > 2 else 64, int(sys.argv[3]) if len(sys.argv) > 3 else None)
+    else:
+        main()
