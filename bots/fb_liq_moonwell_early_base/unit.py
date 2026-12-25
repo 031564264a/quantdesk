@@ -947,7 +947,8 @@ def take(state, res, hit):
     state.setdefault("sent", {})[b] = rid
     state["sent"] = dict(list(state["sent"].items())[-300:])
     res["intents"] = [{"chain": CHAIN, "why": f"{b[:10]} 早い入口 純益 {net:.4f} ドル",
-                       "data": "0x" + liq_data(0, d, m, b, amt, route, min_profit_floor(hit["g"], hit["usd"], hit["cost"])).hex()}]
+                       "data": "0x" + liq_data(0, d, m, b, amt, route, min_profit_floor(hit["g"], hit["usd"], hit["cost"])).hex(),
+                       "ptoken": state["markets"][m]["u"]}]      # 利益が残るお金（返済した資産）。送る係が、確認を待つ間に署名を始めるための見込みに使う
     res["opportunities"] += 1
     res["sim_positive_step"] += 1
     res["positive"] += 1

@@ -219,6 +219,7 @@ def test_new_price_opens_the_entrance_and_one_intent_is_made(chain):
     chain.sims.clear()
     r = u.step(st)
     assert r["sim_positive_step"] == 1 and len(r["intents"]) == 1 and r["intents"][0]["chain"] == "base", r
+    assert re.fullmatch(r"0x[0-9a-f]{40}", r["intents"][0]["ptoken"]) and r["intents"][0]["ptoken"] in {x["u"] for x in st["markets"].values()}      # 署名の先回しの見込みに使う
     a = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"], bytes.fromhex(r["intents"][0]["data"][10:]))
     assert a[:4] == (0, chain.mu, chain.mw, chain.bob)
     assert a[4] == int(775 * 1e6) * 9995 // 10000                       # 借金の半分（closeFactor）
