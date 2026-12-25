@@ -3,7 +3,7 @@
  "chain": "arbitrum",
  "by": "scout-fable-pc",
  "asked": "Ajna の準備金の競売（ReserveAuction・KickReserveAuction）を番地なしで 14 日ぶん（ethereum は 30 日ぶん）読み、取り手と手残りを数える",
- "answered_at": "2026-12-25 16:00:43 JST",
+ "answered_at": "2026-12-25 16:15:38 JST",
  "lane": "research",
  "calls": [
   {
@@ -20,9 +20,12 @@
      "toBlock": "0x1ffa7218"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1ff5f1c1",
    "max_calls": 300
@@ -46,7 +49,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 13,
+   "chunks": 14,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1ff234b9",
    "max_calls": 300
@@ -65,9 +68,12 @@
      "toBlock": "0x1ff14a58"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fecb679",
    "max_calls": 300
@@ -86,11 +92,14 @@
      "toBlock": "0x1fecb678"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 17,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1fe92081",
+   "failed_from_block": "0x1fe93409",
    "max_calls": 300
   },
   {
@@ -107,11 +116,14 @@
      "toBlock": "0x1fe82298"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1fe38eb9",
+   "failed_from_block": "0x1fe3a241",
    "max_calls": 300
   },
   {
@@ -130,9 +142,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1fdf0e61",
+   "failed_from_block": "0x1fdf3571",
    "max_calls": 300
   },
   {
@@ -149,9 +161,12 @@
      "toBlock": "0x1fdefad8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fdab519",
    "max_calls": 300
@@ -196,7 +211,7 @@
     "message": "no capacity for lane research"
    },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fd179d1",
    "max_calls": 300
@@ -215,9 +230,12 @@
      "toBlock": "0x1fd13f38"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fccbee1",
    "max_calls": 300
@@ -236,9 +254,12 @@
      "toBlock": "0x1fccab58"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fc81779",
    "max_calls": 300
@@ -257,9 +278,12 @@
      "toBlock": "0x1fc81778"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fc3be31",
    "max_calls": 300
@@ -278,10 +302,7 @@
      "toBlock": "0x1fc38398"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 5000,
@@ -373,6 +394,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 14,
- "busy": 3
+ "incomplete": 7,
+ "busy": 9
 }
