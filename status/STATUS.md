@@ -1,4 +1,4 @@
-# STATUS（12-25 20:58 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 21:03 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,10 +8,10 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
-- 健康診断：**要対応** liq_flash_l2@base seed_stale（試し打ちの見張りの一覧が 135 分更新されていない）／liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 254 分更新されていない）
+- 健康診断：**要対応** liq_flash_l2@base seed_stale（試し打ちの見張りの一覧が 140 分更新されていない）／liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 259 分更新されていない）
 - liq_flash_l2：候補 7804・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 54601・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 54709・試算プラス 0・送信 0・着地 0
 - 24 時間：-1.99 ドル（利益 0.11・損失 2.10・送信 3 回・デプロイ 11 回。損失はデプロイ代を含む。pnl.json の events の合計）
 - これまでの全部の本番（単位の送る係も含む）：送信 34 回・デプロイ 75 回
 
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P228 本番に出た単位の列（unit）が Arbitrum で遅い。0.5 秒超えは 15.7%〔12-25 10:20〕・20.1%〔10:36〕（fixing（12-25）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 69 / notes の全ページ 14961
+- 渡したページ 69 / notes の全ページ 14967
