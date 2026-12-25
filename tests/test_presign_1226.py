@@ -232,3 +232,11 @@ def test_kms_warm_only_touches_the_ping_door(tmp_path, monkeypatch):
     sg = m.KmsSigner.__new__(m.KmsSigner)
     sg.kms = Kms()
     assert sg.warm() >= 0 and got == [("GET", "https://kms.us-east-1.amazonaws.com/ping")]
+
+
+def test_early_entry_unit_is_wired_with_a_careful_win_rate(tmp_path, monkeypatch):
+    m = P.B._load(tmp_path, monkeypatch)
+    u = "fb_liq_moonwell_early_base"
+    assert u in m.EV_UNITS and u in m.PLACE_AHEAD and m.SEND_GAP_OK[u] == 3 and u not in m.BIG_BID      # ガス代の引き上げは入れない
+    assert m.win_rate(u, {}) == 0.2 and m.win_rate("fb_liq_moonwell_base", {}) == 0.9
+    assert u in (ROOT / "live" / "only_units.txt").read_text(encoding="utf-8")

@@ -1,0 +1,35 @@
+name: fb_liq_moonwell_early_base
+author: builder
+type: liquidation            # 清算（Compound v2 型。Moonwell の値段の入口から。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none
+chain: base
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 署名鍵を持たない。送信しない（依頼 intents を出すだけ）
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・売れ残り・清算の失敗はどれもリバート（失うのはガス代だけ）
+earner_evidence: >
+  Moonwell（Base）の値段の口（Chainlink OEV ラッパー）の公開の関数 updatePriceEarlyAndLiquidate(borrower, repayAmount, mTokenCollateral, mTokenLoan)
+  を使う清算者。契約 0xa0000470c3e42e9ecc0ddf083cdce04c6c344457（証拠の取引
+  0x2320be611166e884b19bfed82ec7a6a20cd488b98e91264869016ff67a893f1c、ブロック 66170384、値の更新の 3 ブロック後）、
+  契約 0x3f7d7e3282559583448dd488a9df7852febff86c（証拠の取引 0xf461af4e55841bab66f1268294895f4cef66999478b333032507ceda557cf985、
+  ブロック 66168399、値の更新と同じブロック）。30 日の件数と再現は notes/2026-12-26-moonwell-early-entry.md。
+not_duplicate: >
+  fb_liq_moonwell_base・fb_liq_moonwell_split_base は mToken.liquidateBorrow（値段の待ち 10 秒が切れてから）。この単位は待ちの間だけ、
+  別の入口（ラッパー）で、いまの値ではまだ割れていない人だけを扱う。もう割れている人・残り 2 秒未満・誰かが値を反映させた回には出さない。
+simulates: >
+  CForkEarlyLiquidator.liquidateEarly(src, mDebt, mColl, borrower, repay, route, minProfit)（live/Contract.sol）を、実行後バイトコードを
+  state override で仮のアドレスに置いて最新の状態で eth_call する（本番で送る calldata と同じ形）。
+expectation:
+  expected: "round_log に値の更新が並び、割れる人が居た時だけ sim_log に試算が出る。静かな日は機会 0 が普通（30 日で約 200 件、ほとんどは値下がりの日）。"
+  good_signs:
+    - "hit_log の found_ms が 300 以下"
+    - "race_cum.won_race が 1 以上"
+  bad_signs:
+    - "round_log の seen_after_sec がいつも 1 秒を超える（見張りが遅い）"
+    - "sim_log の errs が entrance_or_pool ばかり（手元の計算が外れている）"
+    - "race_cum が lost_race ばかり（1〜3 ブロックで取る相手に負けている）"
+  compare:
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "hit_log の net_usd の合計"

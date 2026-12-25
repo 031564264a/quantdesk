@@ -97,7 +97,7 @@ SEND_GAP = 60                                 # 同じ単位の送信の間隔�
 # 12-23 19:20 稼ぎ手：成功した後の間隔だけを短くする単位（秒）。取り消しになったら、今までどおり SEND_GAP だけ休む（空振りのガス代は増えない）。
 # 11-27 の Base の Midnight は、期限の 60〜120 秒後の 60 秒で 97 件が清算された。60 秒に 1 本では、最初の 1 本の残りを全部逃す
 # 12-26 オーナー指示「小口の方は、最速で」：12-05 の値下がりでは 1 分に何件も並んだ。60 秒に 1 本では残りを全部逃すので、Moonwell の 2 単位も足す
-SEND_GAP_OK = {"fb_liq_midnight_base": 3, "fb_liq_moonwell_base": 3, "fb_liq_moonwell_split_base": 3}
+SEND_GAP_OK = {"fb_liq_midnight_base": 3, "fb_liq_moonwell_base": 3, "fb_liq_moonwell_split_base": 3, "fb_liq_moonwell_early_base": 3}
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
 CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallback", "executeOperation", "onMorphoFlashLoan", "onMorphoLiquidate",
@@ -781,15 +781,18 @@ BIG_BID_MIN_USD = 1.0        # 受け取り（ガス代の前）がこれ未満�
 
 
 # 12-26 オーナー指示「どちらのbotも期待純利益がマイナスの場合は送信しない」。取り消しになる見込みまで入れて数える単位
-EV_UNITS = frozenset({"fb_liq_moonwell_base", "fb_liq_moonwell_split_base"})
+EV_UNITS = frozenset({"fb_liq_moonwell_base", "fb_liq_moonwell_split_base", "fb_liq_moonwell_early_base"})
 EV_PRIOR = (9, 1)      # 記録が少ない間の見積もり（10 本中 9 本成功）。実際の成功・取り消しをこれに足して割合を出す
+# 実績の無い早い入口は、先に取られることを多めに見込む（30 日の再現で、1 秒の遅れなら 59 件中 19 件の勝ち）
+EV_PRIOR_BY = {"fb_liq_moonwell_early_base": (2, 8)}
 
 
 def win_rate(unit, led):
     """この単位の取引が成功する見込み（0〜1）。帳簿の _rate の実績と EV_PRIOR から。"""
     rate = led.get("_rate") or {}
     ok, bad = rate.get(unit + "|ok", 0), rate.get(unit + "|bad", 0)
-    return (ok + EV_PRIOR[0]) / (ok + bad + sum(EV_PRIOR))
+    prior = EV_PRIOR_BY.get(unit, EV_PRIOR)
+    return (ok + prior[0]) / (ok + bad + sum(prior))
 
 
 def ev_ok(got_usd, cost, p):
@@ -1302,7 +1305,9 @@ DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_liq_abra_weth
 # 12-24 14:40 オーナー指示（「ガスの残高があること → 後で出せばいいので必要ない」）：残高 0 のチェーンの審査済みも入れる。
 # 残高が足りない間は deposit_needed と出るだけで、費用はかからない。入金されたら置く
 PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
-               "fb_liq_aave3_zksync", "fb_liq_venus_zksync", "fb_liq_aave3_xlayer", "fb_liq_morpho_plume", "fb_liq_aave3_sei"}
+               "fb_liq_aave3_zksync", "fb_liq_venus_zksync", "fb_liq_aave3_xlayer", "fb_liq_morpho_plume", "fb_liq_aave3_sei",
+               # 12-26 オーナー「専用の入り口は本番でいいです」「本番にデプロイさせといて」。約 0.02 ドル。機会は 0.4〜0.6 秒で終わるので、依頼が出てから置くと最初の 1 回を必ず逃す
+               "fb_liq_moonwell_early_base"}
 
 
 def plus_seen(unit, chain, v):
