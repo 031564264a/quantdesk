@@ -382,7 +382,7 @@ def fast_due(chains, heads, last_heads, last_start, now):
 #     清算の線に近い借り手がいない（単位が nearest に書く HF の最小が COOL_HF 以上。HF を書かない単位は「分からない」）／警報が出ていない。
 #     → HF が分からない単位は COOL_GAP_SEC（6 秒）おき、HF が COLD_HF 以上と分かる単位は COLD_GAP_SEC（12 秒）おき。
 #   戻す条件（どれか 1 つ）：その回に機会・プラスの試算・依頼が出た（HOT_SEC の間は「熱い」＝先に動かす）／HF が COOL_HF を割った／
-#     同じチェーンのどれかの単位に機会が出た・値段が ALERT_SEC の間に ALERT_MOVE 以上動いた（そのチェーンの警報）／
+#     同じチェーンのどれかの単位に新しい機会が出た（同じ数のまま居座る機会は数えない。Pace.fresh）・値段が ALERT_SEC の間に ALERT_MOVE 以上動いた（そのチェーンの警報）／
 #     2 本以上の単位で値段が CRASH_MOVE 以上動いた・ALERT_CHAINS 以上のチェーンで値段が ALERT_MOVE 以上動いた（全体の警報＝急落。機会だけでは出さない）。警報の間は誰も間隔を空けない。
 #   全体の警報の間、paper の runner（qd-runner・qd-runner-ds）は新しい回を始めない（CPU と中継の枠を本番の単位に回す。最長 CRASH_HOLD_SEC）。
 COOL = os.environ.get("RUNNER_COOL", "1") == "1"
@@ -409,10 +409,18 @@ def min_hf(latest):
     return best
 
 
+def _num(res, k):
+    return res.get(k) if isinstance(res.get(k), (int, float)) else 0
+
+
+def gain(res):
+    """この回に、プラスの試算か依頼が出たか。"""
+    return bool(res.get("intents")) or _num(res, "sim_positive_step") > 0 or _num(res, "sim_positive_now") > 0
+
+
 def found(res):
     """この回に、機会・プラスの試算・依頼のどれかが出たか。"""
-    num = lambda k: res.get(k) if isinstance(res.get(k), (int, float)) else 0  # noqa: E731
-    return bool(res.get("intents")) or num("opportunities") > 0 or num("sim_positive_step") > 0 or num("sim_positive_now") > 0
+    return gain(res) or _num(res, "opportunities") > 0
 
 
 class Pace:
@@ -420,13 +428,26 @@ class Pace:
 
     def __init__(self):
         self.hot, self.chain_alert, self.crash_until, self.crash_why, self.px, self.movers = {}, {}, 0.0, "", {}, {}
+        self.stand = {}     # 単位 → {機会の数: 最後に見た時刻}。居座っている機会を見分ける（fresh）
         self.moved = {}     # チェーン → 値動きの警報の期限。急落（全体の警報）はこれだけで数える
         self.lock = threading.Lock()
+
+    def fresh(self, name, res, now):
+        """知らせるほど新しい機会か（lock を持って呼ぶ）。プラスの試算・依頼はいつも知らせる。機会だけのときは、HOT_SEC の間に見た数より増えた回だけ。
+        12-25 meta（P234）：売ると赤字の塵を毎回「機会」と数える単位（fb_liq_silo1_all_arb など）が、arbitrum・base・ethereum の警報を出しっぱなしにし、
+        その 3 チェーンでは誰の間隔も空かなかった。機会を出した単位そのものは、前と同じく毎ブロック動く（tier）。"""
+        n = _num(res, "opportunities")
+        q = {k: t for k, t in self.stand.get(name, {}).items() if now - t <= HOT_SEC}
+        new = n > max(q, default=0)
+        if n > 0:
+            q[n] = now
+        self.stand[name] = q
+        return gain(res) or new
 
     def note(self, name, chains, res, now):
         """1 回の成績から、熱い単位・値動き・警報を更新する。"""
         with self.lock:
-            if found(res):
+            if self.fresh(name, res, now):
                 self.hot[name] = now + HOT_SEC
                 for c in chains:
                     self.chain_alert[c] = (now + ALERT_SEC, f"{name} に機会")

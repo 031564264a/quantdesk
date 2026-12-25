@@ -85,6 +85,29 @@ def test_found_makes_hot_and_alerts_the_chain():
     assert not m.found({"opportunities": 0, "intents": [], "errors": 3, "sim_positive_now": "x"})
 
 
+def test_standing_opportunities_do_not_keep_the_alert_on():
+    """12-25 P234：赤字の塵を毎回数える単位が、チェーンの警報を出しっぱなしにしない。増えた・プラス・依頼は知らせる。"""
+    m = _m()
+    p, mod = m.Pace(), Mod()
+    for t in range(0, 7200, 10):                                                                       # 0 と 3 を行き来しても同じ
+        p.note("fb_dust", ["arbitrum"], {"opportunities": 3 if t % 30 else 0}, 1000.0 + t)
+    now = 1000.0 + 7200
+    assert p.tier("fb_a", mod, ["arbitrum"], _sb(), now)[0] == "cool"                                  # 同じチェーンの遠い単位は空ける
+    assert p.tier("fb_dust", mod, ["arbitrum"], _sb(opportunities=2000), now) == ("normal", 0.0)       # 本人は毎ブロックのまま
+    p.note("fb_dust", ["arbitrum"], {"opportunities": 4}, now)                                         # 1 つ増えた
+    assert p.tier("fb_a", mod, ["arbitrum"], _sb(), now)[0] == "normal"
+    assert p.tier("fb_dust", mod, ["arbitrum"], _sb(opportunities=2000), now)[0] == "hot"
+    later = now + m.ALERT_SEC + 1
+    for res in ({"opportunities": 3, "sim_positive_now": 1}, {"opportunities": 3, "sim_positive_step": 1}, {"opportunities": 3, "intents": [{"x": 1}]}):
+        assert p.tier("fb_a", mod, ["arbitrum"], _sb(), later)[0] == "cool"
+        p.note("fb_dust", ["arbitrum"], res, later)                                                    # 数が同じでもプラス・依頼なら知らせる
+        assert p.tier("fb_a", mod, ["arbitrum"], _sb(), later)[0] == "normal"
+        later += m.ALERT_SEC + 1
+    later += m.HOT_SEC + 1                                                                             # しばらく消えていて、また出た
+    p.note("fb_dust", ["arbitrum"], {"opportunities": 1}, later)
+    assert p.tier("fb_a", mod, ["arbitrum"], _sb(), later)[0] == "normal"
+
+
 def test_price_move_alerts_and_crash_needs_two_units():
     m = _m()
     p, now, mod = m.Pace(), 1000.0, Mod()
