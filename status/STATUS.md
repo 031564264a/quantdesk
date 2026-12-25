@@ -1,4 +1,4 @@
-# STATUS（12-26 00:24 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-26 00:36 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -11,42 +11,42 @@
 - 健康診断：問題なし
 - liq_flash_l2：候補 7834・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 55092・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 55093・試算プラス 0・送信 0・着地 0
 - 24 時間：-1.94 ドル（利益 0.11・損失 2.05・送信 3 回・デプロイ 9 回。損失はデプロイ代を含む。pnl.json の events の合計）
 - これまでの全部の本番（単位の送る係も含む）：送信 34 回・デプロイ 75 回
 
 ## 歩留まり（calibration.json。本番の側は常駐の bot だけで、単位の送信は入っていない）
-- paper 推定プラスの単位 28 → 同じ取引の試算プラス 12 → 本番 試算プラス 45・着地 1
+- paper 推定プラスの単位 29 → 同じ取引の試算プラス 13 → 本番 試算プラス 45・着地 1
 - 判断：本番の着地が少ない（試算プラスに対して着地 1/45）
 - 型×チェーンで機会 0（止める候補）：arb:ink, liq:polygon, liq:linea, keeper:base, keeper:scroll, liq:gnosis, liq:ink, scout:multi, scout:base, scout:arbitrum, scout:optimism, scout:polygon
 
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
-- morpho_base：点数 424684.189・24h 40 件・純益 12329540.97 ドル・清算者 9・遅い割合 0.21
+- morpho_base：点数 369886.229・24h 41 件・純益 12329540.97 ドル・清算者 10・遅い割合 0.2
 - aave_auto_gnosis_0xfb9b49：点数 2.528・24h 6 件・純益 75.83 ドル・清算者 3・遅い割合 None
+- aave2_ethereum：点数 0.847・24h 8 件・純益 23.1 ドル・清算者 6・遅い割合 0.12
 - aave2_polygon：点数 0.722・24h 13 件・純益 18.56 ドル・清算者 9・遅い割合 0.25
 - aave_scroll：点数 0.571・24h 4 件・純益 6.53 ドル・清算者 4・遅い割合 0.25
-- aave2_ethereum：点数 0.396・24h 7 件・純益 8.26 ドル・清算者 5・遅い割合 0.14
 
 ## 機会カード（cards.json）
-- covered 8, needs_template 31, ready 15
+- covered 8, needs_template 31, ready 14
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-26 00:06 fable error liq_aave_fork:aave_auto_abstract_0x8f16b
-- card 12-26 00:07 fable claimed liq_aave_fork:aave_sonic
-- card 12-26 00:07 fable error liq_aave_fork:aave_sonic
-- codex 12-24 04:47  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
+- card 12-26 00:34 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
+- card 12-26 00:36 openrouter:google claimed liq_aave_fork:aave_auto_sei_0x4a4d9a
+- card 12-26 00:36 openrouter:google error liq_aave_fork:aave_auto_sei_0x4a4d9a
 - codex 12-24 05:18  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-24 05:49  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-26 00:22 fable HTTP 401 
-- free 12-26 00:23 fable  earner:optimism-0x8312110f.md
-- free 12-26 00:23 fable HTTP 401 
+- codex 12-26 00:27  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
+- free 12-26 00:35 openrouter:google no_card 
+- free 12-26 00:36 openrouter:google HTTP 401 
+- free 12-26 00:36 openrouter:google cardfill: HTTP 401 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P170 送る直前の「閉じ込め」の確かめ（live/ai_live.py の cash_delta）が、Aave v2 の預かり証の丸めで出る最小単位（open（12-23 1）
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P228 本番に出た単位の列（unit）が Arbitrum で遅い。0.5 秒超えは 15.7%〔12-25 10:20〕・20.1%〔10:36〕（fixing（12-25）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 65 / notes の全ページ 15094
+- 渡したページ 64 / notes の全ページ 15098
