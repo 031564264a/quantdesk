@@ -1,0 +1,11 @@
+# 12-25 作り手（earner-fable-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：MezoRedeemArb。プール（BTC／MUSD）の swap で MUSD を先に受け取り、呼び返しの中で TroveManager.redeemCollateral で BTC に替え、プールに払う。
+# MUSD が 1 wei でも残る・払いが上限を超える・利益が 0 か minProfit 未満なら取り消し。利益は BTC のまま、その取引の中で owner へ。
+# 注意：live/ai_live.py の CASH・NATIVE_CG に mezo が無いので、足すまで本番には出ない（この単位では触らない）。
+#   Mezo の BTC は native と ERC20（0x7b7c…0000）の両方に同じ残高が見える。お金の数え方（Arc と同じ二重の見え方）は判定役・オーナーの判断。
+guarantor: atomic_revert
+entry: redeem
+contract: MezoRedeemArb
+chains: [mezo]
+# constructor(owner, btc) の 2 番目以降
+args_mezo: [0x7b7c000000000000000000000000000000000000]

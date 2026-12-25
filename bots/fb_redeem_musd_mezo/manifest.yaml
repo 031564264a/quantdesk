@@ -1,0 +1,29 @@
+name: fb_redeem_musd_mezo
+author: earner-fable-pc/fable-5.2
+type: arbitrage              # 償還の裁定（MUSD をプールで買い、額面で BTC に償還する。1 取引、利益不足は取り消し）
+template: none               # 型の表に Liquity v1 型の償還は無い
+chain: mezo
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手は使わない。MUSD が残る・払いが上限を超える・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 償還の裁定, continuity: ときどき（MUSD がプールで大きく売られたとき）, counterpart: passive, competition: 高い（窓は 1〜2 ブロック・2〜3 者）, capital: フラッシュ（swap の呼び返し）}
+earner_evidence: >
+  Mezo の TroveManager 0x94afb503dbca74ac3e4929baceedfce19b93c193 の償還。14 日で 40 件、買って償還する 4 者の手取り 約 52.7 ドル（notes/earners/mezo-2781f296.md）。
+  0x2781f2963131728247d619fbabd99e3062bebf2c の 0xb2f0334015bbdc4631c0413daeb54132a90facb7814cded861852d1ced3bd832 は 998.76 MUSD で +0.00068338 BTC、
+  0x109b455fac927bd42a96cbe83db0108c660a53a8 の 0x31013e1c8f172cb57307509c660c256cc833fa8e861547e9296c60b0ca649c0f は 35.04 MUSD で +0.0000013108 BTC（元手なしの形）。
+  2026-12-25 に公開 RPC で受領書と追跡を読んだ。
+not_duplicate: >
+  fb_redeem_zkusd_linea は Linea の ZKUSD、fb_redeem_lai_bsc は BSC の LAI、fb_redeem_base_6b29 は Base の USDL。Mezo を見る単位は無い。
+simulates: >
+  MezoRedeemArb.redeem(plan, minProfit)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は BTC の増分。
+  過去の 2 ブロック（14,122,530・13,985,601）で、相手の取引と同じ額が出ることを確かめた（notes/fb/2026-12-25-1500-fb_redeem_musd_mezo.md）。
+unverified: >
+  30 秒おきの見張りで、窓が残っているうちに見えるか（相手は同じブロックか次のブロックで取る）。Mezo で送る前の閉じ込めの確認が動くか。BTC を Mezo の外へ出す橋。
+expectation:
+  expected: "ふだんは edge_bps がマイナスで機会なし。MUSD が約 0.9895 ドルを割ると開く。1 回 0.05〜30 ドル、14 日で市場全体 約 50 ドル"
+  good_signs: ["edge_bps がプラスの回に sim_positive_step が出る", "race_cum の won_race が増える"]
+  bad_signs: ["lost_race ばかり（窓を 1 回も見ていない）", "sim_revert_protocol が続く"]
+  compare: ["positive_verified：0 → 1 以上", "race_cum の won_race と lost_race"]
