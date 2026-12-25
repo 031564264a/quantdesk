@@ -776,13 +776,14 @@ def test_fix_unit_only_touches_the_default():
     assert st == {"unit": 10 ** 8, "unit_src": "guess_usd8"}
 
 
-SEED_REAL = u.SEED_HEX
+SEED_REAL, SEED_RANGE = u.SEED_HEX, (u.SEED_FROM, u.SEED_TO)
 
 
 @pytest.fixture(autouse=True)
 def _no_seed(monkeypatch):
     """本物の借り手の一覧は、手元のチェーンのテストには入れない（居ない人ばかりになる）。"""
     monkeypatch.setattr(u, "SEED_HEX", "")
+    monkeypatch.setattr(u, "SEED_TO", 0)
 
 
 def test_seed_borrowers_and_back_budget(monkeypatch):
@@ -812,3 +813,17 @@ def test_seed_borrowers_and_back_budget(monkeypatch):
     st, res = {"markets": {}, "fwd": 50_000, "back": 50_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
     u.scan(*((st, 50_100, 1000.0, res) if u.scan.__code__.co_argcount == 4 else (st, 50_100, res)))
     assert len(asked) == 2          # 新しい側 1 回と、古い側 1 回だけ
+
+
+def test_seed_covers_market_and_stops_backfill(monkeypatch):
+    """12-26：本物の一覧は重なりなしで入り、もう読み終えた古い側（サーバーの今の状態：back 25,801,827・back_floor 0）は読まない。"""
+    ls = SEED_REAL.split()
+    assert len(ls) == len(set(ls)) > 1000
+    monkeypatch.setattr(u, "SEED_HEX", SEED_REAL)
+    monkeypatch.setattr(u, "SEED_FROM", SEED_RANGE[0])
+    monkeypatch.setattr(u, "SEED_TO", SEED_RANGE[1])
+    asked = []
+    monkeypatch.setattr(u, "get_logs", lambda *a: asked.append(a[:2]) or [])
+    st = {"fwd": 37_193_900, "back": 25_801_827, "back_floor": 0, "rescan_1225": 1, "borrowers": {}}
+    u.scan(st, 37_194_000, {"fail_kind": {}, "errors": 0})
+    assert len(st["borrowers"]) == len(ls) and asked and min(a[0] for a in asked) >= 37_193_900      # 新しい側だけを読む
