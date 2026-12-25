@@ -1,4 +1,4 @@
-# STATUS（12-26 00:08 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-26 00:12 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -28,7 +28,7 @@
 - aave_scroll：点数 0.571・24h 4 件・純益 6.53 ドル・清算者 4・遅い割合 0.25
 
 ## 機会カード（cards.json）
-- covered 8, needs_template 31, ready 17
+- covered 8, needs_template 31, ready 16
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -44,9 +44,9 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-24 05:49  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-26 00:06 fable cardfill: HTTP 401 
-- free 12-26 00:07 fable HTTP 401 
-- free 12-26 00:07 fable cardfill: HTTP 401 
+- free 12-26 00:11 fable HTTP 401 
+- free 12-26 00:12 fable  earner:ethereum-0x4a00d2e6.md
+- free 12-26 00:12 fable HTTP 401 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P170 送る直前の「閉じ込め」の確かめ（live/ai_live.py の cash_delta）が、Aave v2 の預かり証の丸めで出る最小単位（open（12-23 1）
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P228 本番に出た単位の列（unit）が Arbitrum で遅い。0.5 秒超えは 15.7%〔12-25 10:20〕・20.1%〔10:36〕（fixing（12-25）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 68 / notes の全ページ 15092
+- 渡したページ 65 / notes の全ページ 15093
