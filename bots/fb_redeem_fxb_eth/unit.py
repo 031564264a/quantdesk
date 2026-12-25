@@ -15,8 +15,8 @@
   最後に起きた日時とブロック：前の券の満期 2025-01-01 00:00 UTC、ブロック 21525891。次に起きうる時刻：上の 1 回だけ（この池の次の券は無い）。
 一度きり：はい。期限（2027-01-01 09:00 JST）が paper の判定より先に来うるので、判定役に先に審査を頼む（notes/judge/review_queue.md）。
 正直な限界：
-  - 満期の最初のブロックに入れるには、開く前に送る必要がある。この単位は「満期の後のブロックを見てから」依頼を出すので、早くて満期 +1〜2 ブロック。
-    開く前に送る（live/ai_live.py の PRE_OPEN の形）にするかは判定役・会話の AI の判断（この単位では触らない）。
+  - 満期の最初のブロックに入れるには、開く前に送る必要がある。80 秒前から opens_at つきの依頼も出すが、送る係の許可の表（live/ai_live.py の PRE_OPEN）に
+    この単位は無いので、今は断られる（足すかはオーナーの判断。notes/proposals/2026-12-25-fxb-pre-open.md）。足されなければ、早くて満期 +1〜2 ブロック。
   - 公開の口に出すと、同じ差を狙うほかの bot と取り合いになる。run は owner だけなので、取引の写しは通らない。
   - 満期の前に池の流動性が抜ける・差が埋まると 0 になる。券の契約が持つ FRAX が発行枚数より少なければ焼けない（毎回読む：backing_ok）。
   - 池の get_dy は時刻で変わる（満期に向けて券の値段が上がる）。予行は読み取りも試算も時刻を進めて行う。
@@ -68,6 +68,7 @@ LEAVE_PCT = 98                # 貸し手の残高のうち借りてよい割合
 TOP = 2                       # 試算する額の数（借り方 2 つずつ）
 REHEARSE_EVERY_SEC = 1800
 REHEARSE_AT = MATURITY + 11   # 予行の時刻（満期の後の最初のブロックの見込み）
+PRE_SEC = 80                  # 満期のこの秒数前から、開く前の依頼（opens_at つき）も出す
 IDLE_QUOTE_SEC = 60           # 満期の後、差が無い間の読み直しの間
 INTENT_AGAIN_SEC = 12         # 同じ機会の依頼を出し直すまでの間（1 ブロック）
 GAS_FALLBACK = 800_000        # 12-25 の時刻を進めた見積もり：morpho 732,153・flash 596,618
@@ -318,6 +319,26 @@ def rehearse(state, now):
     state["rehearse_t"] = now
 
 
+def pre_intent(res):
+    """満期の直前：時刻を進めた試算が通れば、開く時刻（opens_at）を付けた依頼を出す。成績には数えない。
+    送ってよいか・いつ送るか・最後の確認は送る係（live/ai_live.py の pre_open）が決める。許可の表に無ければ、送る係が断る。"""
+    me = executor()
+    if not me:
+        return
+    try:
+        _, ranked, avail = quote(REHEARSE_AT)
+        got, plan = best_sim(ranked, avail, REHEARSE_AT)
+        usd = native_usd()
+        cost = int(GAS_FALLBACK * int(rpc("eth_gasPrice", []), 16) / E18 * usd * 1e6) + 1
+        mp = min_profit_for(got, cost)
+        net = (got - cost) / 1e6
+        res["pre"] = {"usdc": round(got / 1e6, 2), "plan": plan_view(plan), "net_usd": round(net, 2)}
+        if usd and mp and net >= MIN_NET_USD:
+            res["intents"] = [{"chain": CHAIN, "opens_at": MATURITY, "why": f"FXB_20261231 を池で買って額面で焼く（開く前）純益 {net:.2f} ドル", "data": "0x" + run_data(plan, mp, me).hex()}]
+    except Exception as e:  # noqa: BLE001
+        res["pre"] = {"result": classify_revert(e)[1]}
+
+
 def settle(state, st, block, res):
     """満期の後に差が消えた：先にプラスを見ていた → won、見ていない → lost（満期の時に差があった場合だけ数える）。1 回だけ。"""
     if state.get("gone") or not state.get("edge_seen_block"):
@@ -336,6 +357,8 @@ def _step(state, res):
         fail(res, "no_opportunity")
         if t0 - state.get("rehearse_t", 0) >= REHEARSE_EVERY_SEC:
             rehearse(state, t0)
+        if MATURITY - ts <= PRE_SEC:
+            pre_intent(res)
         res["rehearsal"] = state.get("rehearsal")
         res["sec"] = round(time.time() - t0, 2)
         return

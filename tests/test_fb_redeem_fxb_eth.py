@@ -300,6 +300,30 @@ def test_before_maturity_no_intent_and_tx_reverts(env):
 
 
 @need_evm
+def test_pre_open_intent_only_just_before_maturity(env):
+    """満期の 80 秒前から opens_at つきの依頼を出す（成績には数えない）。早すぎる・共有の契約が無い時は出さない。その依頼は満期の後に通る。"""
+    u = env["u"]
+    now = int(_rpc(env["url"], "eth_getBlockByNumber", ["latest", False])["timestamp"], 16)
+    env["maturity"](now + 2000)
+    st = {"rehearse_t": time.time()}
+    assert "intents" not in u.step(st)
+    env["maturity"](now + 70)
+    r = u.step(st)
+    assert len(r["intents"]) == 1 and r["intents"][0]["opens_at"] == now + 70 and r["positive"] == 0 and r["opportunities"] == 0 and r["pre"]["usdc"] == 400.0, r
+    data = r["intents"][0]["data"]
+    assert data == "0x" + u.run_data(("morpho", 100_000 * E18), 200 * 10 ** 6, env["ex"]).hex()
+    env["tx"]({"to": env["ex"], "data": data}, ok=False)                   # 早く入れば取り消し
+    ctx, u.RUNNER_CTX = u.RUNNER_CTX, {}
+    assert "intents" not in u.step(st)
+    u.RUNNER_CTX = ctx
+    env["maturity"](1)
+    before = env["bal"](u.USDC, env["me"])
+    env["tx"]({"to": env["ex"], "data": data})
+    assert env["bal"](u.USDC, env["me"]) - before == 400 * 10 ** 6
+    clean(env)
+
+
+@need_evm
 def test_after_maturity_from_step_to_receipt(env):
     """満期の後：依頼 → 本物の共有の契約で通り、見込みどおりの USDC が owner に届き、契約に何も残らない。手数料の無い Morpho の道が選ばれる。"""
     u = env["u"]
