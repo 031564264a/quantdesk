@@ -150,6 +150,9 @@ def shape_counts(method, params) -> dict:
 
 
 METHOD_BLOCK_SEC = 3600
+# 12-25 meta（P235）：P204 の続き。古さを数えられない「Archive ... not available」1 回で、chainstack_base（Base で一番大きい毎秒 22 回の口）の
+# eth_call が 1 時間外れていた。12-25 17:28 の 1 回の後、使った回数は 1 分 約 400 → 30 回、unit:base の eth_call が空きを待った回数は 1 分 約 15 → 380 回
+ARCHIVE_BLOCK_SEC = 60
 # 12-22（オーナー「RPC が頻繁に詰まっているので定期的に対策するように」）：詰まりへの自動の対策。
 # 前：429 のたびに 60 秒外し、戻ると同じ速さで送ってまた 429（bsc の公開ノード 9 本が 57 分で 52〜57 回ずつ＝毎分）。
 # 枠の切れた alchemy は 77 回中 77 回断られても毎分送り続けていた。時間切れの多い提供元（pub_ethereum_7 227 回・1 回最大 8 秒）も優先順位が同じだった。
@@ -962,11 +965,16 @@ class Router:
                 with self.lock:
                     p.errors["plan_limited"] += 1
                     note_last_err(p, "plan_limited", err, method, self.clock())
+                    if ARCHIVE_PLAN_ERR.search(str(err.get("message", ""))) and "plan_limited" in p.last_err:
+                        p.last_err["plan_limited"]["age"] = age      # 何ブロック前の読みで断られたか（None は番号の無い読み）
                     # 12-20 meta（P115）：chainstack_base の文面は「Archive, Debug and Trace requests are not available on your current plan」
                     # （method eth_getLogs）。古いブロックの読みだけの断りなので、eth_call など本番 bot の読みまで 1 時間失わないようメソッドだけ外す
                     if age is not None and age >= OLD_LOGS_MIN_AGE and ARCHIVE_PLAN_ERR.search(str(err.get("message", ""))):
                         # 12-24 paper-judge（P204）：番号を指定した古いブロックの読みなら、メソッドごとではなく「その古さより前」だけ別へ回す
                         self._keep_age(p, chain, method, age)
+                    elif ARCHIVE_PLAN_ERR.search(str(err.get("message", ""))) and (method == "eth_getLogs" or method in BLOCK_ARG):
+                        # 12-25 meta（P235）：古さが分からない・128 ブロックより新しい読みの断り。最新の読みは通るので、1 時間ではなく短く外す
+                        p.bad_methods[method] = self.clock() + ARCHIVE_BLOCK_SEC
                     elif err.get("code") == -32601 or re.search(r"method|does not exist|requires an api key|archive|debug|trace|core evm requests", str(err.get("message", "")), re.I):
                         # 12-16 02:20 Opus（P55）：swiftnodes 等の「eth_getLogs requires an API key」はそのメソッドだけ外す
                         # （cx_scroll/ink_liquidator_mirror が毎回この文言で失敗していた。提供元ごと外すと他のメソッドまで失う）
