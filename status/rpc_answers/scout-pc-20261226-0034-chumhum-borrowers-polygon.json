@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout",
  "asked": "放置された貸し借り ChumHum（Polygon）の借り手の一覧。残りの現金 約 3,900 ドル",
- "answered_at": "2026-12-26 05:57:14 JST",
+ "answered_at": "2026-12-26 06:15:15 JST",
  "lane": "research",
  "calls": [
   {
@@ -324,12 +324,11 @@
      "toBlock": "0xcaf11f"
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 28,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xca1e30",
-   "max_calls": 30
+   "partial_to_block": "0xca3d6f",
+   "note": "範囲が広すぎるので 30 回（104000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -351,11 +350,11 @@
      "toBlock": "0xcd3b0f"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 14,
+   "chunks": 23,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xcbb470",
+   "failed_from_block": "0xcc4110",
    "max_calls": 30
   },
   {
@@ -528,11 +527,11 @@
      "toBlock": "0xdaf6af"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 13,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xd8dba0",
+   "failed_from_block": "0xd958a0",
    "max_calls": 30
   },
   {
@@ -1978,11 +1977,54 @@
     }
    ],
    "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0xfb01d0",
-   "max_calls": 300
+   "result_so_far": [
+    {
+     "address": "0x1f9d433dd998a8730762ee86d80dc01de22103a7",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ],
+     "data": "0x000000000000000000000000bc746417a60ad16f4e03222ff464ab882667351a0000000000000000000000000000000000000000000000000000000002bde7800000000000000000000000000000000000000000000000000000000002bde7800000000000000000000000000000000000000000000000000000000d15cba8b7",
+     "blockNumber": "0xfb0a89",
+     "transactionHash": "0xb3e7fc7fda5865153a9101e4e299e1d1d28a9c2a3e794ffa0dce027dfd9b6904",
+     "transactionIndex": "0xa",
+     "blockHash": "0xd54f8b4ff982a73901a0075ffa12a800f0a0935c3b387856efe9a19a49bbbe3c",
+     "blockTimestamp": "0x60e09fb7",
+     "logIndex": "0x99",
+     "removed": false
+    },
+    {
+     "address": "0xf16cf9e9cd4d0cab003ae8cd1389a9f6404c3a73",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ],
+     "data": "0x000000000000000000000000e5d6445ffc76b84ab7a13d820e8372fd682e7134000000000000000000000000000000000000000000000000000000000010c8e00000000000000000000000000000000000000000000000000000000002f1d4ca00000000000000000000000000000000000000000000000000000000080fbbfc",
+     "blockNumber": "0xfb1ba3",
+     "transactionHash": "0x7f5ca4ceacda00b0e5a2f564211d73e459130510591fabf23fd8eeb56e7b7f78",
+     "transactionIndex": "0x4",
+     "blockHash": "0xc510310932d1ca59b9e46c099cba089d0af300b708ef5c4649d344ff2bb45117",
+     "blockTimestamp": "0x60e0c7fb",
+     "logIndex": "0x12",
+     "removed": false
+    },
+    {
+     "address": "0x09ffa2bec7050ab351be019691bce9263ffcd88a",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ],
+     "data": "0x000000000000000000000000842ccf4b31a7facc427488b977e599de4e965807000000000000000000000000000000000000000000000000016345785d8a000000000000000000000000000000000000000000000000000083379096f47ce025000000000000000000000000000000000000000000000001c321ebf457df7f6e",
+     "blockNumber": "0xfb1bbf",
+     "transactionHash": "0x3bddaae277290b6ee43f13c2f6cce6861b0ab3ef0fba4313f1f519d13c8f5f20",
+     "transactionIndex": "0x2",
+     "blockHash": "0x9912d821cbe6f894d515fcf0b636214c762087216b7a74d4957bf6d389b07769",
+     "blockTimestamp": "0x60e0c833",
+     "logIndex": "0x1d",
+     "removed": false
+    }
+   ],
+   "chunks": 7,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0xfb5f90",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -5657,6 +5699,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 150,
- "busy": 3
+ "incomplete": 152
 }
