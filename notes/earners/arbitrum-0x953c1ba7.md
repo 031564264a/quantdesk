@@ -33,4 +33,4 @@
 - gnosis 0x189e22d9a8ce4be40ae1b133d713981955ab3d44d25f68971f7cdb53b4de11f0：+23.81 xDAI。条件つきトークン（0xceafdd6b…）を焼いて中身を受け取る＝**予測市場の仕組みなので触らない**。
 - pls 0x1ae45e4535df5dba202e1ce582a54daa3d21509150a918e569e0ca1c8917fd0c：+1,176,220 PLS。中身は読んでいない（片側＝手持ちの売りの可能性。未確認）。
 - celo（14 件のうち 3 件を読んだ）・base（3 件）・polygon（3 件）・optimism（2 件）：自分の持ち物の両替か送金で、手残りは見えない。
-- 読めなかった：cro・unichain・okb・sei は 0 区間、avalanche 7/25・base 8/24・polygon 10/24。bsc は結果が無い。
+- 読めなかった：cro・unichain・okb・sei は 0 区間、avalanche 7/25・base 8/24・polygon 10/24・bsc 6/24（bsc は 290 件。ledger/bsc-0x953c1ba7）。
