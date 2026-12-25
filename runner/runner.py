@@ -295,6 +295,14 @@ def fast_units():
             if isinstance(v, dict) and not u.startswith("_")}
 
 
+def watch_chains(fast, units, mine=lambda n: True):
+    """最新ブロックを聞くチェーン＝この runner が今動かしている本番の単位のチェーンだけ。
+    12-25 meta（P230）：前は台帳（ai_deployed.json）の全部の単位のチェーンだったので、止まった単位（DISABLED）が 1 本でもあるチェーンは、
+    qd-runner-fast・qd-runner-ds・qd-runner の 3 つが別々に聞き続けていた（arbitrum・avalanche・polygon など 6 チェーンで約 3.2 倍）。"""
+    return {c for n, cs in fast.items() if n in units and mine(n) and not units[n].get("research")
+            and getattr(units[n]["mod"], "ENABLED", True) for c in cs}
+
+
 def ask_head(c):
     import urllib.request
     req = urllib.request.Request(HEAD_RELAY + c, data=json.dumps(
@@ -537,10 +545,10 @@ def is_exploration(name, unit_dir):
         return False
 
 
-def sanitize(name, unit_dir, res):
-    """step の戻り値を、こちらの paper の成績（OWN_KEYS）と探索・誤りの欄に分ける。"""
+def sanitize(name, unit_dir, res, explore=None):
+    """step の戻り値を、こちらの paper の成績（OWN_KEYS）と探索・誤りの欄に分ける。explore は読んでおいた is_exploration の答え。"""
     res = dict(res)
-    if is_exploration(name, unit_dir):
+    if is_exploration(name, unit_dir) if explore is None else explore:
         for k in OWN_KEYS:
             if k in res:
                 res["observed_" + k] = res.pop(k)
@@ -660,6 +668,20 @@ def shared_executors(path=None):
         return {}
 
 
+class Executors:
+    """共有の実行契約の番地を EXEC_SEC おきに読む（12-25 meta、P227：前は本番の単位の 1 回ごとに読み直していた）。"""
+    EXEC_SEC = 5.0
+
+    def __init__(self, path=None):
+        self.path, self.at, self.d = path, -1e18, {}
+
+    def get(self, now=None):
+        now = time.monotonic() if now is None else now
+        if now - self.at >= self.EXEC_SEC:
+            self.d, self.at = shared_executors(self.path), now
+        return dict(self.d)
+
+
 # 12-25 meta（P227）：qd-runner-fast は 1 プロセスの上限（1 コア）に張り付いている。何に使っているかを、動かしたまま数える（中継の cpu_sample と同じやり方）。
 # 0.2 秒に 1 回、全スレッドの「いま実行している関数」を見て数えるだけ。計測だけで、動かし方には使わない。RUNNER_SAMPLE_HZ=0 で止まる。
 # C の中で GIL を持ったままの処理（大きい JSON の読み書き）は少なめに出るので、そちらは成績表の state_kb・state_ms で見る
@@ -749,6 +771,7 @@ def main():
     fast, last_heads, last_start = {}, {}, {}
     pace, tiers, start_ms, crash_since = Pace(), {}, [], [0.0]
     last_scan = 0
+    executors = Executors()
     # 12-25：組 1 は組 2 だけを見る。組 2 は誰にも譲らない（受け持つのは自分の割り当てだけ）。paper の runner は両方を見る
     other = Elsewheres([FAST2_OUT] if FAST_ONLY and FAST_GROUP == 1 else [] if FAST_ONLY else [FAST_OUT, FAST2_OUT])
     away, last_away = frozenset(), 0
@@ -791,13 +814,13 @@ def main():
             # 使うかどうかは単位しだい（globals().get("RUNNER_CTX")）。import は要らず、state にも入れない（自己完結の決まりは同じ）
             u["mod"].RUNNER_CTX = {"heads": {c: heads.h.get(c) for c in fast[name]}, "head_seen": seen0,
                                    "alert": pace.alert(fast[name], t0), "crash": pace.crash(t0),
-                                   "executors": shared_executors()}      # 共有の実行契約の番地（手順の中に自分の番地が要る単位のため）
+                                   "executors": executors.get()}      # 共有の実行契約の番地（手順の中に自分の番地が要る単位のため）
             late = [t0 - v for v in seen0.values() if v]
             if late:
                 start_ms.append(round(min(late) * 1000))
                 del start_ms[:-2000]
         try:
-            res = sanitize(name, u["dir"], u["mod"].step(st) or {})
+            res = sanitize(name, u["dir"], u["mod"].step(st) or {}, u.get("explore"))
             if other.taken(name, time.time()):
                 return              # 動かしている間に qd-runner-fast へ移った：状態も依頼も上書きしない
             s1 = time.thread_time()
@@ -867,7 +890,6 @@ def main():
             last_scan = now
             fast = fast_units() or (fast if FAST_ONLY else {})      # 書きかけで読めない回に、本番の単位を手放さない
             away = other.refresh(now)
-            heads.chains = {c for n, cs in fast.items() if mine(n) for c in cs}
             seed = None
             for f in sorted(BOTS.glob("*/unit.py")):
                 name, m = f.parent.name, f.stat().st_mtime
@@ -882,9 +904,11 @@ def main():
                     if more_runs(board.get(name), seed.get(name)):
                         board[name] = more_runs(board.get(name), seed.get(name))
                 if mtimes.get(name) == m:
+                    units[name]["explore"] = is_exploration(name, f.parent)      # 1 分に 1 回だけ読む（前は 1 回動かすごと）
                     continue
                 try:
-                    units[name] = {"mod": load_unit(f), "dir": f.parent, "research": is_research(f.parent)}
+                    units[name] = {"mod": load_unit(f), "dir": f.parent, "research": is_research(f.parent),
+                                   "explore": is_exploration(name, f.parent)}
                     mtimes[name] = m
                     next_run.setdefault(name, now + (stagger(name, RESEARCH_INTERVAL_SEC) if units[name]["research"]
                                                      else HANDOVER_SEC if FAST_ONLY else 0))
@@ -899,6 +923,7 @@ def main():
                     continue
                 units.pop(name)
                 mtimes.pop(name, None)
+            heads.chains = watch_chains(fast, units, mine)
             with lock:
                 for name in (() if FAST_ONLY else away):            # 成績表は 1 枚のまま：qd-runner-fast・fast2 の成績を写す
                     if other.board.get(name):
@@ -931,7 +956,7 @@ def main():
             last_away, was = now, away
             away = other.refresh(now)
             if away != was or (FAST_GROUP == 2 and FAST_ONLY):
-                heads.chains = {c for n, cs in fast.items() if mine(n) for c in cs}
+                heads.chains = watch_chains(fast, units, mine)
             if FAST_ONLY:
                 if away != was:                   # 組 2 が止まった・戻った：次の見直しを待たずに読み込み、成績表を書く
                     last_scan = 0
