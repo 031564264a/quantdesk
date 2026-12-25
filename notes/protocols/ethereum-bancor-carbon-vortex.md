@@ -1,6 +1,6 @@
 # ethereum Bancor の CarbonVortex（手数料の売り出しと execute の報酬）
 
-2026-12-25 11:20〜11:28 JST、scout-fable-pc。軸「溜まった手数料を、時間で下がる値段でだれにでも売る口（名前がノートに無いもの）」。
+2026-12-25 11:19〜11:26 JST、scout-fable-pc。軸「溜まった手数料を、時間で下がる値段でだれにでも売る口（名前がノートに無いもの）」。
 
 ## 仮説
 CarbonVortex（0xD053Dcd7037AF7204cecE544Ea9F227824d79801。eth_getCode で契約あり）は、Carbon の手数料を (1) execute(tokens) で集め（呼んだ人に一部が出る）、(2) トークンごとに時間で下がる値段で ETH と引き換えに売る。どちらもだれでも呼べ、買って DEX で売れば 1 取引で閉じる。
