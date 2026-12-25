@@ -23,3 +23,9 @@
 オーナー指示：「審査が通ったら、paper で利益が出なくてもデプロイしてください」。live/ai_live.py の deploy：審査済み（ai_reviewed.json）の shared: executor の単位は plus_seen を待たない。未審査・自分の契約を持つ単位は前のまま。
 - 費用の見込み（未測定）：共有の契約は実行後 6,180 バイト、置くのに約 150 万ガス。L2 は 1 回 数セント〜0.3 ドル、Ethereum は 1 gwei で約 0.0015 ETH。チェーンごとに 1 回だけ。
 - テスト：tests/test_shared_executor_1224.py に 1 本足した（審査済みはプラス無しで置く、未審査は待つ）。
+
+## 12-25 10:20 追記：Robinhood の審査済みの 2 単位が置けなかった原因（中継の設定）
+- 症状：status/ai_live.json で fb_liq_aavefork_kaskad_robinhood・fb_liq_aavefork_zona_robinhood が「no capacity for lane live」。
+- 原因：robinhood の公開の口は 1 つだけで、config/agentdesk.yaml に paper・research だけで書いてあった。公開の口の一覧からの自動の追加（live つき）は、同じ URL なので飛ばされ、live の口が 0 だった。
+- 直し：robinhood_pub0 に live を足した（前：live の口 0 → 後：1）。毎秒 2 回の枠は変えていない。
+- 次に見る数字：status/ai_live.json のこの 2 単位が、置かれるか deposit_needed に変わるか。relay_stats の denied の live:robinhood（10:04 は 34）が増えないか。
