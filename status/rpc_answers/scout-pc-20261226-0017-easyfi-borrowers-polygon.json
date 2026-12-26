@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout",
  "asked": "放置された貸し借り EasyFi（Polygon）の借り手の一覧。残りの現金 約 3.2 万ドルに対して、利息で割れる口座があるかを見る",
- "answered_at": "2026-12-26 11:09:14 JST",
+ "answered_at": "2026-12-26 11:21:14 JST",
  "lane": "research",
  "calls": [
   {
@@ -4399,12 +4399,11 @@
      "toBlock": "0x13c9eaf"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 17,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x13b2b98",
-   "max_calls": 30
+   "partial_to_block": "0x13bf6b7",
+   "note": "範囲が広すぎるので 30 回（107000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -4460,9 +4459,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 16,
+   "chunks": 26,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x13fa420",
+   "failed_from_block": "0x1404060",
    "max_calls": 30
   },
   {
@@ -4488,11 +4487,11 @@
      "toBlock": "0x1437c7f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 22,
+   "chunks": 29,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x1424bd0",
+   "failed_from_block": "0x142a990",
    "max_calls": 30
   },
   {
@@ -4989,11 +4988,11 @@
      "toBlock": "0x16a656f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1681b80",
+   "failed_from_block": "0x1687d28",
    "max_calls": 300
   },
   {
@@ -5447,5 +5446,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 32
+ "incomplete": 29,
+ "busy": 2
 }
