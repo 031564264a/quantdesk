@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout",
  "asked": "放置された貸し借り ChumHum（Polygon）の借り手の一覧。残りの現金 約 3,900 ドル",
- "answered_at": "2026-12-26 11:53:20 JST",
+ "answered_at": "2026-12-26 12:02:41 JST",
  "lane": "research",
  "calls": [
   {
@@ -13172,12 +13172,9 @@
      "toBlock": "0x1568f4f"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
-   "result_so_far": [],
-   "chunks": 17,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1557de0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 31,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -13199,12 +13196,51 @@
      "toBlock": "0x158d93f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
-   "result_so_far": [],
-   "chunks": 8,
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0x42a",
+     "transactionIndex": "0x1c5",
+     "transactionHash": "0xa8876dfcd780aba86cf0f78d14cc9270edef4a89b0429f5fdc8326cda2a32cfd",
+     "blockHash": "0xd01034c315528908c848c58536a966f79d1bfc76067c5c005a93d129e0c2e262",
+     "blockNumber": "0x157050b",
+     "address": "0x010445389a8473e49ebca5cffc41996aa50cd90b",
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f000000000000000000000000000000000000000000000000000000001dcd6500000000000000000000000000000000000000000000000000000000001dcd6500000000000000000000000000000000000000000000000000000000002a909667",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x2ee",
+     "transactionIndex": "0x13b",
+     "transactionHash": "0x98e9b5d02135738386ed4c57d034a3c778afcd1b4d8b1396e84d70cad9202c7a",
+     "blockHash": "0x797610853cb4e3e021b829b4ffb90b584161d5ba8b6006417fe3f8d8c54779aa",
+     "blockNumber": "0x1570714",
+     "address": "0x010445389a8473e49ebca5cffc41996aa50cd90b",
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f000000000000000000000000000000000000000000000000000000001dcd6500000000000000000000000000000000000000000000000000000000003b9ad44d00000000000000000000000000000000000000000000000000000000485e0a1d",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x1d8",
+     "transactionIndex": "0x59",
+     "transactionHash": "0x7020df73c7851959f5e9ad77b83131fa3a11f9c9b50ca311e598f9edd5ce66ee",
+     "blockHash": "0x4a17b628c5bf6d9b774110a418f28e90677dd1a7e09b6b8a776d7f7112afa4a1",
+     "blockNumber": "0x15709b5",
+     "address": "0x1f9d433dd998a8730762ee86d80dc01de22103a7",
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f000000000000000000000000000000000000000000000000000000000660b0c0000000000000000000000000000000000000000000000000000000004192d316000000000000000000000000000000000000000000000000000000009239865a",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ]
+    }
+   ],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x156ed10",
-   "max_calls": 30
+   "partial_to_block": "0x15844cf",
+   "note": "範囲が広すぎるので 30 回（112000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -13252,12 +13288,11 @@
      "toBlock": "0x15d6d1f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
-   "result_so_far": [],
-   "chunks": 26,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x15cc910",
-   "max_calls": 30
+   "partial_to_block": "0x15d078f",
+   "note": "範囲が広すぎるので 30 回（124000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -13320,7 +13355,7 @@
      "toBlock": "0x16200ff"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 20,
    "chunk_blocks": 4000,
@@ -13347,7 +13382,7 @@
      "toBlock": "0x1644aef"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 12,
    "chunk_blocks": 4000,
@@ -13374,7 +13409,7 @@
      "toBlock": "0x16694df"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 7,
    "chunk_blocks": 4000,
@@ -13401,7 +13436,7 @@
      "toBlock": "0x168decf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 3,
    "chunk_blocks": 5000,
@@ -13428,7 +13463,7 @@
      "toBlock": "0x16b28bf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 3,
    "chunk_blocks": 5000,
@@ -13455,7 +13490,7 @@
      "toBlock": "0x16d72af"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 3,
    "chunk_blocks": 5000,
@@ -13482,9 +13517,9 @@
      "toBlock": "0x16fbc9f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x16d72b0",
    "max_calls": 300
@@ -13509,7 +13544,7 @@
      "toBlock": "0x172068f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "removed": false,
@@ -13698,7 +13733,7 @@
      "toBlock": "0x174507f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0x09ffa2bec7050ab351be019691bce9263ffcd88a",
@@ -13740,7 +13775,7 @@
      "toBlock": "0x1769a6f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "removed": false,
@@ -13821,7 +13856,7 @@
      "toBlock": "0x178e45f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0xf16cf9e9cd4d0cab003ae8cd1389a9f6404c3a73",
@@ -13863,7 +13898,7 @@
      "toBlock": "0x17b2e4f"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 5000,
@@ -13890,7 +13925,7 @@
      "toBlock": "0x17d783f"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "removed": false,
@@ -13931,12 +13966,75 @@
      "toBlock": "0x17fc22f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x17d7840",
-   "max_calls": 300
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0x4c",
+     "transactionIndex": "0x1a",
+     "transactionHash": "0x71454a0f4690085bfc581b264588ef86319bddb66136a820add8fa3e17cdd914",
+     "blockHash": "0x7da54e16d836ed0f687d64d03f1879d29d55665dda1d76151c22b8b2b82604d0",
+     "blockNumber": "0x17db261",
+     "address": "0x1f9d433dd998a8730762ee86d80dc01de22103a7",
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f000000000000000000000000000000000000000000000000000000003b9aca000000000000000000000000000000000000000000000000000000000079d420c900000000000000000000000000000000000000000000000000000000a6a57dc9",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x2dd",
+     "transactionIndex": "0x27",
+     "transactionHash": "0x55bdd49fe30f6848286ff9813bde4b60bbc9b4c839bd30a75911a7f46e662c39",
+     "blockHash": "0xb2561033a24c11a6e3d3157fa5072be8644aeffe6c6d2fa6d78764ab1b428f00",
+     "blockNumber": "0x17db33b",
+     "address": "0x1f9d433dd998a8730762ee86d80dc01de22103a7",
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f000000000000000000000000000000000000000000000000000000002faf080000000000000000000000000000000000000000000000000000000000a9833eed00000000000000000000000000000000000000000000000000000000d654a413",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x4f",
+     "transactionIndex": "0x15",
+     "transactionHash": "0xfba02e18baa669d59baa9ea55009af00797960c6e0fcf50619e0e9ad16baca1b",
+     "blockHash": "0x4477b4c1a8be9563f687c0d4c9581a20d7fa9bfb513073f0949fb8e86cea4435",
+     "blockNumber": "0x17e4a56",
+     "address": "0x1f9d433dd998a8730762ee86d80dc01de22103a7",
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f0000000000000000000000000000000000000000000000000000000017d78400000000000000000000000000000000000000000000000000000000006cabb78c000000000000000000000000000000000000000000000000000000009986ef93",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x85",
+     "transactionIndex": "0x1f",
+     "transactionHash": "0x555e6b47d500871aa92296bd7ad2e6f9dbe4c19445e0ada620548f40ff885cfd",
+     "blockHash": "0x03a93433edc0d94e5524d6e289bc51427a84d599e4099baaadd4e7ec6e2a50b5",
+     "blockNumber": "0x17e4b88",
+     "address": "0x010445389a8473e49ebca5cffc41996aa50cd90b",
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f0000000000000000000000000000000000000000000000000000000026be3680000000000000000000000000000000000000000000000000000000007a1cfdb2000000000000000000000000000000000000000000000000000000008e332626",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x278",
+     "transactionIndex": "0x8b",
+     "transactionHash": "0x3b9a374bc42d2fb429493f3427ff8010301a0947d7db21fd93ac1ab564130c66",
+     "blockHash": "0xc728bb46089fad7e3443323d37f70f3706dbc0d3a410b3f9c9a2448bc213aa0e",
+     "blockNumber": "0x17e4d59",
+     "address": "0x1f9d433dd998a8730762ee86d80dc01de22103a7",
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f000000000000000000000000000000000000000000000000000000002887fa00000000000000000000000000000000000000000000000000000000009533f33d00000000000000000000000000000000000000000000000000000000c20f4661",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ]
+    }
+   ],
+   "chunks": 30,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -13958,12 +14056,40 @@
      "toBlock": "0x1820c1f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x17fc230",
-   "max_calls": 300
+   "error": "budget_exhausted",
+   "result_so_far": [
+    {
+     "removed": false,
+     "logIndex": "0xa",
+     "transactionIndex": "0x1",
+     "transactionHash": "0x033e659adaa5519b450f66f93bf45ac5d82aec88193e61f3f3dd59017d0cf229",
+     "blockHash": "0xb285f0ee8c0e13c14161c38493416cf9d73d622e4ec1bd176ef9df9d57429dd6",
+     "blockNumber": "0x180f12a",
+     "address": "0x1f9d433dd998a8730762ee86d80dc01de22103a7",
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f000000000000000000000000000000000000000000000000000000000f2941900000000000000000000000000000000000000000000000000000000059f10b980000000000000000000000000000000000000000000000000000000086e7ea41",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ]
+    },
+    {
+     "address": "0x09ffa2bec7050ab351be019691bce9263ffcd88a",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ],
+     "data": "0x000000000000000000000000302c469a8e85d9f6d604d5e7ca4836b86220d22f00000000000000000000000000000000000000000000000000ca8132b032800000000000000000000000000000000000000000000000000000ca8132b158ee2000000000000000000000000000000000000000000000000004a54904138acaf1",
+     "blockNumber": "0x1812e7a",
+     "transactionHash": "0x2ca23a4598f6dfa8dd21962078428228dc1865aad0c89efb88236af57290942d",
+     "transactionIndex": "0x7a",
+     "blockHash": "0x4fa00d31f2e7f05fcffe7ada4bab38a82b1dc3d654b1df39c2bae4ea79d5cb4f",
+     "blockTimestamp": "0x62157324",
+     "logIndex": "0x1b9",
+     "removed": false
+    }
+   ],
+   "chunks": 24,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1816fe0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -13985,12 +14111,12 @@
      "toBlock": "0x184560f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1820c20",
-   "max_calls": 300
+   "chunks": 17,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1831d90",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -14012,12 +14138,12 @@
      "toBlock": "0x1869fff"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1845610",
-   "max_calls": 300
+   "chunks": 5,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x18484f0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -14039,9 +14165,9 @@
      "toBlock": "0x188e9ef"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x186a000",
    "max_calls": 300
@@ -14066,9 +14192,9 @@
      "toBlock": "0x18b33df"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x188e9f0",
    "max_calls": 300
@@ -14093,9 +14219,9 @@
      "toBlock": "0x18d7dcf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x18b33e0",
    "max_calls": 300
@@ -14120,9 +14246,9 @@
      "toBlock": "0x18fc7bf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x18d7dd0",
    "max_calls": 300
@@ -14147,9 +14273,9 @@
      "toBlock": "0x19211af"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x18fc7c0",
    "max_calls": 300
@@ -14174,9 +14300,9 @@
      "toBlock": "0x1945b9f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x19211b0",
    "max_calls": 300
@@ -14201,9 +14327,9 @@
      "toBlock": "0x196a58f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1945ba0",
    "max_calls": 300
@@ -14228,9 +14354,9 @@
      "toBlock": "0x198ef7f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x196a590",
    "max_calls": 300
@@ -14255,9 +14381,9 @@
      "toBlock": "0x19b396f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x198ef80",
    "max_calls": 300
@@ -14282,9 +14408,9 @@
      "toBlock": "0x19d835f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x19b3970",
    "max_calls": 300
@@ -14309,9 +14435,9 @@
      "toBlock": "0x19fcd4f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x19d8360",
    "max_calls": 300
@@ -14336,9 +14462,9 @@
      "toBlock": "0x1a2173f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x19fcd50",
    "max_calls": 300
@@ -14363,9 +14489,9 @@
      "toBlock": "0x1a4612f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1a21740",
    "max_calls": 300
@@ -14390,9 +14516,9 @@
      "toBlock": "0x1a6ab1f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1a46130",
    "max_calls": 300
@@ -14417,9 +14543,9 @@
      "toBlock": "0x1a8f50f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1a6ab20",
    "max_calls": 300
@@ -14444,9 +14570,9 @@
      "toBlock": "0x1ab3eff"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1a8f510",
    "max_calls": 300
@@ -14471,9 +14597,9 @@
      "toBlock": "0x1ad88ef"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1ab3f00",
    "max_calls": 300
@@ -14498,9 +14624,9 @@
      "toBlock": "0x1afd2df"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1ad88f0",
    "max_calls": 300
@@ -14525,9 +14651,9 @@
      "toBlock": "0x1b21ccf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1afd2e0",
    "max_calls": 300
@@ -14552,9 +14678,9 @@
      "toBlock": "0x1b466bf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1b21cd0",
    "max_calls": 300
@@ -14579,9 +14705,9 @@
      "toBlock": "0x1b6b0af"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1b466c0",
    "max_calls": 300
@@ -14606,9 +14732,9 @@
      "toBlock": "0x1b8fa9f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1b6b0b0",
    "max_calls": 300
@@ -14633,9 +14759,9 @@
      "toBlock": "0x1bb448f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1b8faa0",
    "max_calls": 300
@@ -14660,9 +14786,9 @@
      "toBlock": "0x1bd8e7f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1bb4490",
    "max_calls": 300
@@ -14687,9 +14813,9 @@
      "toBlock": "0x1bfd86f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1bd8e80",
    "max_calls": 300
@@ -14714,9 +14840,9 @@
      "toBlock": "0x1c2225f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1bfd870",
    "max_calls": 300
@@ -14741,9 +14867,9 @@
      "toBlock": "0x1c46c4f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1c22260",
    "max_calls": 300
@@ -14768,9 +14894,9 @@
      "toBlock": "0x1c6b63f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1c46c50",
    "max_calls": 300
@@ -14795,9 +14921,9 @@
      "toBlock": "0x1c9002f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1c6b640",
    "max_calls": 300
@@ -14822,9 +14948,9 @@
      "toBlock": "0x1cb4a1f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1c90030",
    "max_calls": 300
@@ -14849,9 +14975,9 @@
      "toBlock": "0x1cd940f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1cb4a20",
    "max_calls": 300
@@ -14876,9 +15002,9 @@
      "toBlock": "0x1cfddff"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1cd9410",
    "max_calls": 300
@@ -14903,9 +15029,9 @@
      "toBlock": "0x1d227ef"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1cfde00",
    "max_calls": 300
@@ -14930,9 +15056,9 @@
      "toBlock": "0x1d471df"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1d227f0",
    "max_calls": 300
@@ -14957,9 +15083,9 @@
      "toBlock": "0x1d6bbcf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1d471e0",
    "max_calls": 300
@@ -14984,9 +15110,9 @@
      "toBlock": "0x1d905bf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1d6bbd0",
    "max_calls": 300
@@ -15011,9 +15137,9 @@
      "toBlock": "0x1db4faf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1d905c0",
    "max_calls": 300
@@ -15038,9 +15164,9 @@
      "toBlock": "0x1dd999f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1db4fb0",
    "max_calls": 300
@@ -15065,9 +15191,9 @@
      "toBlock": "0x1dfe38f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1dd99a0",
    "max_calls": 300
@@ -15092,9 +15218,9 @@
      "toBlock": "0x1e22d7f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1dfe390",
    "max_calls": 300
@@ -15119,9 +15245,9 @@
      "toBlock": "0x1e4776f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1e22d80",
    "max_calls": 300
@@ -15146,9 +15272,9 @@
      "toBlock": "0x1e6c15f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1e47770",
    "max_calls": 300
@@ -15173,9 +15299,9 @@
      "toBlock": "0x1e90b4f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1e6c160",
    "max_calls": 300
@@ -15200,9 +15326,9 @@
      "toBlock": "0x1eb553f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1e90b50",
    "max_calls": 300
@@ -15227,9 +15353,9 @@
      "toBlock": "0x1ed9f2f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1eb5540",
    "max_calls": 300
@@ -15254,9 +15380,9 @@
      "toBlock": "0x1efe91f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1ed9f30",
    "max_calls": 300
@@ -15281,9 +15407,9 @@
      "toBlock": "0x1f2330f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1efe920",
    "max_calls": 300
@@ -15308,9 +15434,9 @@
      "toBlock": "0x1f47cff"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1f23310",
    "max_calls": 300
@@ -15335,9 +15461,9 @@
      "toBlock": "0x1f6c6ef"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1f47d00",
    "max_calls": 300
@@ -15362,9 +15488,9 @@
      "toBlock": "0x1f910df"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1f6c6f0",
    "max_calls": 300
@@ -15389,9 +15515,9 @@
      "toBlock": "0x1fb5acf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1f910e0",
    "max_calls": 300
@@ -15416,9 +15542,9 @@
      "toBlock": "0x1fda4bf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fb5ad0",
    "max_calls": 300
@@ -15443,9 +15569,9 @@
      "toBlock": "0x1ffeeaf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1fda4c0",
    "max_calls": 300
@@ -15470,9 +15596,9 @@
      "toBlock": "0x202389f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1ffeeb0",
    "max_calls": 300
@@ -15497,9 +15623,9 @@
      "toBlock": "0x204828f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x20238a0",
    "max_calls": 300
@@ -15524,9 +15650,9 @@
      "toBlock": "0x206cc7f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2048290",
    "max_calls": 300
@@ -15551,9 +15677,9 @@
      "toBlock": "0x209166f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x206cc80",
    "max_calls": 300
@@ -15578,9 +15704,9 @@
      "toBlock": "0x20b605f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2091670",
    "max_calls": 300
@@ -15605,9 +15731,9 @@
      "toBlock": "0x20daa4f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x20b6060",
    "max_calls": 300
@@ -15632,9 +15758,9 @@
      "toBlock": "0x20ff43f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x20daa50",
    "max_calls": 300
@@ -15659,9 +15785,9 @@
      "toBlock": "0x2123e2f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x20ff440",
    "max_calls": 300
@@ -15686,9 +15812,9 @@
      "toBlock": "0x214881f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2123e30",
    "max_calls": 300
@@ -15713,9 +15839,9 @@
      "toBlock": "0x216d20f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2148820",
    "max_calls": 300
@@ -15740,9 +15866,9 @@
      "toBlock": "0x2191bff"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x216d210",
    "max_calls": 300
@@ -15767,9 +15893,9 @@
      "toBlock": "0x21b65ef"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2191c00",
    "max_calls": 300
@@ -15794,9 +15920,9 @@
      "toBlock": "0x21dafdf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x21b65f0",
    "max_calls": 300
@@ -15821,9 +15947,9 @@
      "toBlock": "0x21ff9cf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x21dafe0",
    "max_calls": 300
@@ -15848,9 +15974,9 @@
      "toBlock": "0x22243bf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x21ff9d0",
    "max_calls": 300
@@ -15875,9 +16001,9 @@
      "toBlock": "0x2248daf"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x22243c0",
    "max_calls": 300
@@ -15902,9 +16028,9 @@
      "toBlock": "0x226d79f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2248db0",
    "max_calls": 300
@@ -15929,9 +16055,9 @@
      "toBlock": "0x229218f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x226d7a0",
    "max_calls": 300
@@ -15956,9 +16082,9 @@
      "toBlock": "0x22b6b7f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2292190",
    "max_calls": 300
@@ -15983,9 +16109,9 @@
      "toBlock": "0x22db56f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x22b6b80",
    "max_calls": 300
@@ -16010,9 +16136,9 @@
      "toBlock": "0x22fff5f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x22db570",
    "max_calls": 300
@@ -16037,9 +16163,9 @@
      "toBlock": "0x232494f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x22fff60",
    "max_calls": 300
@@ -16064,14 +16190,14 @@
      "toBlock": "0x234933f"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 0,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2324950",
    "max_calls": 300
   }
  ],
- "relay_down": 96,
- "incomplete": 96
+ "incomplete": 90,
+ "busy": 2
 }
