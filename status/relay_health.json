@@ -1,41 +1,41 @@
 {
- "updated": "2026-12-26 15:48 JST",
+ "updated": "2026-12-26 16:03 JST",
  "ok": false,
- "t": 1798267722,
- "calls": 38288,
- "waits": 3867,
+ "t": 1798268623,
+ "calls": 39274,
+ "waits": 3797,
  "denied": 0,
- "over_2s": 52,
+ "over_2s": 53,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 105,
-   "waits": 96,
+   "calls": 124,
+   "waits": 85,
    "denied": 0,
-   "wait_rate": 0.914,
-   "in_a_row": 1,
+   "wait_rate": 0.685,
+   "in_a_row": 2,
    "why": null,
    "delay": {
-    "avg_ms": 271.8,
-    "over_500ms": 0.1714,
-    "over_2s": 0.0095
+    "avg_ms": 222.0,
+    "over_500ms": 0.1371,
+    "over_2s": 0.0
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 20.8,
-   "over_500ms": 0.0046,
+   "avg_ms": 20.9,
+   "over_500ms": 0.001,
    "over_2s": 0.0
   }
  },
  "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 79.7,
-   "over_500ms": 0.0103,
-   "over_2s": 0.0005
+   "avg_ms": 79.8,
+   "over_500ms": 0.0089,
+   "over_2s": 0.0004
   }
  },
  "actions": [
@@ -74,6 +74,7 @@
   "alchemy",
   "alchemy_base",
   "alchemy_eth",
+  "base_flashblocks",
   "infura_avalanche",
   "infura_base",
   "infura_bsc",
@@ -89,124 +90,15 @@
   "pub_base_9",
   "pub_bsc_1",
   "pub_celo_4",
+  "pub_ethereum_3",
   "pub_mantle_5",
+  "pub_optimism_1",
   "pub_polygon_1",
   "pub_polygon_2",
   "pub_polygon_4",
   "pub_polygon_5"
  ],
  "history": [
-  {
-   "t": 1798092471,
-   "calls": 205767,
-   "waits": 86234,
-   "denied": 115,
-   "over_2s": 2481,
-   "clogged": [
-    "paper:polygon",
-    "research:base",
-    "research:hyperevm",
-    "research:polygon",
-    "research:avalanche",
-    "paper:okb",
-    "research:frax",
-    "paper:avalanche",
-    "paper:arbitrum",
-    "research:ethereum",
-    "paper:optimism",
-    "research:flr",
-    "research:robinhood",
-    "research:optimism",
-    "research:etlk",
-    "research:arbitrum",
-    "research:story",
-    "research:bsc",
-    "research:fraxtal",
-    "research:berachain",
-    "research:opbnb",
-    "research:taiko",
-    "paper:zkcro",
-    "paper:frax",
-    "paper:unichain",
-    "research:arbitrum-nova",
-    "paper:arc",
-    "research:imx",
-    "paper:ink",
-    "paper:plume-mainnet"
-   ],
-   "live_ms": {
-    "optimism": {
-     "avg_ms": 23.8,
-     "over_500ms": 0.0005,
-     "over_2s": 0.0
-    },
-    "base": {
-     "avg_ms": 28.7,
-     "over_500ms": 0.0003,
-     "over_2s": 0.0
-    },
-    "avalanche": {
-     "avg_ms": 28.0,
-     "over_500ms": 0.0007,
-     "over_2s": 0.0
-    },
-    "ink": {
-     "avg_ms": 62.8,
-     "over_500ms": 0.0002,
-     "over_2s": 0.0
-    },
-    "bsc": {
-     "avg_ms": 26.3,
-     "over_500ms": 0.0007,
-     "over_2s": 0.0
-    },
-    "ethereum": {
-     "avg_ms": 31.8,
-     "over_500ms": 0.0011,
-     "over_2s": 0.0003
-    },
-    "arbitrum": {
-     "avg_ms": 77.3,
-     "over_500ms": 0.0124,
-     "over_2s": 0.0016
-    },
-    "scroll": {
-     "avg_ms": 26.2,
-     "over_500ms": 0.0015,
-     "over_2s": 0.0
-    },
-    "polygon": {
-     "avg_ms": 63.5,
-     "over_500ms": 0.0082,
-     "over_2s": 0.0011
-    },
-    "sei": {
-     "avg_ms": 125.4,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "plume-mainnet": {
-     "avg_ms": 95.3,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "zksync": {
-     "avg_ms": 149.2,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "okb": {
-     "avg_ms": 187.4,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    }
-   },
-   "unit_slow": {
-    "polygon": 0.2783,
-    "avalanche": 0.2059,
-    "berachain": 0.1343
-   }
-  },
   {
    "t": 1798093386,
    "calls": 204037,
@@ -18465,6 +18357,24 @@
     "base": {
      "avg_ms": 20.8,
      "over_500ms": 0.0046,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
+  },
+  {
+   "t": 1798268623,
+   "calls": 39274,
+   "waits": 3797,
+   "denied": 0,
+   "over_2s": 53,
+   "clogged": [
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 20.9,
+     "over_500ms": 0.001,
      "over_2s": 0.0
     }
    },
