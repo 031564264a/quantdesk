@@ -1,44 +1,45 @@
 {
- "updated": "2026-12-26 23:48 JST",
+ "updated": "2026-12-27 00:03 JST",
  "ok": false,
- "t": 1798296522,
- "calls": 37810,
- "waits": 1150,
+ "t": 1798297424,
+ "calls": 37697,
+ "waits": 670,
  "denied": 0,
- "over_2s": 19,
+ "over_2s": 6,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 139,
-   "waits": 166,
+   "calls": 128,
+   "waits": 154,
    "denied": 0,
-   "wait_rate": 1.194,
-   "in_a_row": 33,
+   "wait_rate": 1.203,
+   "in_a_row": 34,
    "why": null,
    "delay": {
-    "avg_ms": 344.3,
-    "over_500ms": 0.2662,
-    "over_2s": 0.0
+    "avg_ms": 344.4,
+    "over_500ms": 0.2188,
+    "over_2s": 0.0078
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 21.3,
-   "over_500ms": 0.001,
+   "avg_ms": 22.6,
+   "over_500ms": 0.0,
    "over_2s": 0.0
   }
  },
  "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 72.5,
-   "over_500ms": 0.0069,
-   "over_2s": 0.0
+   "avg_ms": 71.6,
+   "over_500ms": 0.0064,
+   "over_2s": 0.0001
   }
  },
  "actions": [
+  "公開ノードの一覧を作り直して中継を再起動",
   "鍵が止められている提供元 2（オーナーの確認が要る）",
   "無料枠の使い切り・支払い待ちの提供元 13（drpc・infura）"
  ],
@@ -78,6 +79,7 @@
   "pub_arbitrum_4",
   "pub_arbitrum_6",
   "pub_arbitrum_8",
+  "pub_avalanche_2",
   "pub_avalanche_6",
   "pub_base_1",
   "pub_base_5",
@@ -92,119 +94,10 @@
   "pub_optimism_1",
   "pub_polygon_1",
   "pub_polygon_2",
-  "pub_polygon_4"
+  "pub_polygon_4",
+  "pub_scroll_6"
  ],
  "history": [
-  {
-   "t": 1798121266,
-   "calls": 207972,
-   "waits": 87976,
-   "denied": 113,
-   "over_2s": 2590,
-   "clogged": [
-    "research:base",
-    "research:avalanche",
-    "paper:ethereum",
-    "paper:base",
-    "research:citrea",
-    "paper:polygon",
-    "research:arc",
-    "paper:arbitrum",
-    "research:flr",
-    "paper:avalanche",
-    "research:bsc",
-    "research:polygon",
-    "paper:optimism",
-    "research:robinhood",
-    "research:arbitrum",
-    "research:ethereum",
-    "research:pharos",
-    "paper:bsc",
-    "research:hyperevm",
-    "research:fraxtal",
-    "research:opbnb",
-    "research:story",
-    "research:taiko",
-    "paper:zkcro",
-    "research:etn-mainnet",
-    "research:arbitrum-nova",
-    "paper:ink",
-    "paper:unichain"
-   ],
-   "live_ms": {
-    "arbitrum": {
-     "avg_ms": 82.4,
-     "over_500ms": 0.0122,
-     "over_2s": 0.0015
-    },
-    "bsc": {
-     "avg_ms": 32.0,
-     "over_500ms": 0.0017,
-     "over_2s": 0.0
-    },
-    "avalanche": {
-     "avg_ms": 32.9,
-     "over_500ms": 0.0026,
-     "over_2s": 0.0
-    },
-    "ink": {
-     "avg_ms": 65.9,
-     "over_500ms": 0.0012,
-     "over_2s": 0.0
-    },
-    "ethereum": {
-     "avg_ms": 39.1,
-     "over_500ms": 0.0043,
-     "over_2s": 0.0017
-    },
-    "scroll": {
-     "avg_ms": 26.7,
-     "over_500ms": 0.0016,
-     "over_2s": 0.0
-    },
-    "polygon": {
-     "avg_ms": 69.3,
-     "over_500ms": 0.0136,
-     "over_2s": 0.0009
-    },
-    "optimism": {
-     "avg_ms": 26.8,
-     "over_500ms": 0.0013,
-     "over_2s": 0.0
-    },
-    "base": {
-     "avg_ms": 30.7,
-     "over_500ms": 0.0002,
-     "over_2s": 0.0
-    },
-    "sei": {
-     "avg_ms": 204.4,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "plume-mainnet": {
-     "avg_ms": 187.9,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "zksync": {
-     "avg_ms": 198.0,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "okb": {
-     "avg_ms": 131.5,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    }
-   },
-   "unit_slow": {
-    "polygon": 0.128,
-    "arbitrum": 0.1274,
-    "avalanche": 0.1272,
-    "flr": 0.125
-   }
-  },
   {
    "t": 1798122181,
    "calls": 199677,
@@ -15615,6 +15508,24 @@
     "base": {
      "avg_ms": 21.3,
      "over_500ms": 0.001,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
+  },
+  {
+   "t": 1798297424,
+   "calls": 37697,
+   "waits": 670,
+   "denied": 0,
+   "over_2s": 6,
+   "clogged": [
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 22.6,
+     "over_500ms": 0.0,
      "over_2s": 0.0
     }
    },
