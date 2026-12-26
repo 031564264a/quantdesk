@@ -797,7 +797,10 @@ def test_expected_value_gate_counts_the_chance_of_a_revert(tmp_path, monkeypatch
     led = {}
     job = {"unit": u, "h": "0x1", "now": 1, "gap": 3, "why": "", "hold": None}
     for ok in (True, False, False):
-        m.apply_result({"job": job, "used": 0.0, "ok": ok, "got": None, "row": {}}, {"loss_usd": 0.0, "sent": 0}, {}, led)
+        m.apply_result({"job": job, "used": 0.0, "ok": ok, "got": None, "row": {"status": "0x1" if ok else "0x0"}}, {"loss_usd": 0.0, "sent": 0}, {}, led)
+    day = {"loss_usd": 0.0, "sent": 0}
+    m.apply_result({"job": job, "used": 0.5, "ok": False, "got": None, "row": {"status": None}}, day, {}, led)
+    assert day["loss_usd"] == 0.5                     # 受領書が無い（結果不明）：損には数え、成功の割合には入れない
     assert led["_rate"] == {u + "|ok": 1, u + "|bad": 2} and abs(m.win_rate(u, led) - 10 / 13) < 1e-9
     assert m.ev_ok(1.0, 0.5, 0.9) and not m.ev_ok(1.0, 0.95, 0.9) and not m.ev_ok(1.0, 0.8, 10 / 13)
 

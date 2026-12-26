@@ -255,6 +255,35 @@ def test_no_intent(chain, why):
     assert "intents" not in r and r["est_net_usd"] == 0 and not chain.sims, r
 
 
+def test_refused_intent_is_made_again_in_the_same_round(chain):
+    """12-26：依頼を出しただけでは送信済みにしない。入口が開いたままなら 2 秒後に出し直す（同じ回に 3 回まで）。機会は 1 回だけ数える。"""
+    st = ready(chain)
+    r = u.step(st)
+    b = chain.bob
+    assert len(r["intents"]) == 1 and r["opportunities"] == 1 and "intents" not in u.step(st)
+    for n in (2, 3):
+        st["sent"][b][1] -= u.RESEND_SEC + 0.1
+        r = u.step(st)
+        assert len(r["intents"]) == 1 and r["opportunities"] == 0 and st["sent"][b][2] == n
+    st["sent"][b][1] -= u.RESEND_SEC + 0.1
+    assert "intents" not in u.step(st)
+
+
+def test_only_borrowers_that_were_tried_are_given_up(chain, monkeypatch):
+    st = ready(chain)
+    now = u.read_all(st, chain.rpc)
+    c = u.broken(st, now)[0]
+    many = [(c[0] - i, A(0x500 + i), *c[2:]) for i in range(8)]
+    dead = {}
+    monkeypatch.setattr(u, "live_now", lambda *a, **k: (None, u.RpcError({"code": 3, "message": "execution reverted"})))
+    log, hit = u.attempt(st, now, many, dead)
+    assert hit is None and {k[0] for k in dead} == {A(0x500 + i) for i in range(5)} and set(dead.values()) == {1} and log["tries"] <= u.TRY_MAX
+    dead.clear()
+    monkeypatch.setattr(u, "live_now", lambda *a, **k: (None, u.RpcError({"code": -32005, "message": "no capacity"})))
+    u.attempt(st, now, many, dead)
+    assert not dead                                                      # 読めなかっただけの人は数えない
+
+
 def test_late_state_is_not_used_and_one_round_is_logged_once(chain):
     """12-26：遅れた提供元の状態（90〜280 秒前）を使わない。同じ更新は、回をまたいでも 1 回だけ数える。"""
     st = ready(chain)

@@ -72,6 +72,8 @@ READ_MAX = 120             # 1 回に読み直す人の数
 EDGE = 0.002               # 手元の計算の誤差（利息・丸め）。この割合まで余裕がある人も試算にかける。本当に割れたかは eth_call が決める
 MIN_LEFT = 2               # 値の待ちの残り（秒）がこれより短ければ出さない
 TRY_MAX = 12               # 同時の試算の数
+TRY_SHARE = (6, 2, 2, 1, 1)      # 12 本の枠を、大きい順の借り手 5 人に分ける数（余りは先頭から埋める）
+RESEND_SEC, RESEND_MAX = 2, 3   # 依頼を出しても入口が開いたままなら（送る係が断った・届かなかった）、この秒数の後に出し直す。同じ回に 3 回まで
 GRACE = 0.05               # 良い答えが 1 つ出てから、ほかの答えを待つ秒数
 WATCH_GAP, WATCH_SEC = 0.1, 2.0
 NO_COOL = True             # runner に間隔を空けさせない
@@ -845,6 +847,13 @@ def pair_key(st, m_coll, m_debt):
     return st["markets"][m_coll]["u"].lower() + "|" + st["markets"][m_debt]["u"].lower()
 
 
+def asked_now(st, b, rid):
+    """この回に、この借り手の依頼を出したばかりか（RESEND_SEC 以内、または RESEND_MAX 回出した）。
+    12-26：前は依頼を作った時点で「送信済み」とし、送る係が断っても同じ回には出し直さなかった。本当に送っていれば、送る係が結果を待つ間は 2 本目を断る。"""
+    s = st.get("sent", {}).get(b)
+    return isinstance(s, list) and s[0] == rid and (time.time() - s[1] < RESEND_SEC or s[2] >= RESEND_MAX)
+
+
 def broken(st, now):
     """新しい値で割れ、いまの値ではまだ割れていない人。→ [(返済のドル, 借り手, 担保の市場, 借金の市場, 返済額, 新しい値の回)]（大きい順）"""
     out, mk, inc = [], st["markets"], max(st["inc"], E18)
@@ -860,7 +869,7 @@ def broken(st, now):
             if room0 < debt0:                          # ふつうの入口で取れる人は、ほかの 2 単位の仕事
                 continue
             d = debt_market(st, pos, px)
-            if not d or st.get("sent", {}).get(b) == str(x["rid"]):
+            if not d or asked_now(st, b, str(x["rid"])):
                 continue
             share = 1 + (inc / E18 - 1) * mk[m]["bps"] / 10_000      # 呼び手が受け取る担保（返済 1 に対して）。引き出せるのは市場の現金まで
             cap = min(usd(pos[d][1], px[d]) * st["cf"] / E18, usd(pos[m][0], px[m]) * E18 / inc * 0.999, usd(x["cash"], px[m]) / share * 0.999)
@@ -887,19 +896,27 @@ def quick_best(fn, tries, good):
         ex.shutdown(wait=False, cancel_futures=True)
 
 
-def attempt(st, now, cands):
+def spread(lists, n):
+    """同時に試す n 本の枠を、大きい順の借り手に分ける（TRY_SHARE）。余った枠は、先頭の人から順に残りの形で埋める。
+    2 人までなら前と同じ配分。3 人以上のとき、いちばん大きい人だけで枠が埋まり、ほかの人を 1 度も試さないことが無いようにする。"""
+    take = [min(len(x), k) for x, k in zip(lists, TRY_SHARE)]
+    for i, x in enumerate(lists[:len(take)]):
+        take[i] += min(len(x) - take[i], n - sum(take))
+    return [y for x, k in zip(lists, take) for y in x[:k]]
+
+
+def attempt(st, now, cands, dead=None):
     """割れる人の、道と大きさの組を同時に試算する。→ (記録, いちばん期待純利益の大きい形 か None)"""
-    tries = []
-    for i, (cap, b, m, d, repay, rid) in enumerate(cands):
+    lists, judged, dead = [], set(), {} if dead is None else dead
+    for cap, b, m, d, repay, rid in cands[:len(TRY_SHARE)]:
         routes = [[]] if st["markets"][m]["u"] == st["markets"][d]["u"] else (st.get("routes", {}).get(pair_key(st, m, d)) or {}).get("r") or []
-        if i == 0:
-            shapes = [(r, repay) for r in routes] + [(r, repay // k) for r in routes[:2] for k in (2, 5)]
-        else:
-            shapes = [(r, repay) for r in routes[:2]]
-        tries += [(cap * a / max(repay, 1), b, m, d, a, r, rid) for r, a in shapes if a > 0]
+        shapes = [(r, repay) for r in routes] + [(r, repay // k) for r in routes[:2] for k in (2, 5)]
+        k = 2 * dead.get((b, rid), 0) % max(len(shapes), 1)      # 前に通らなかった人は、まだ試していない形から
+        lists.append([(cap * a / max(repay, 1), b, m, d, a, r, rid) for r, a in shapes[k:] + shapes[:k] if a > 0])
+    tries = spread(lists, TRY_MAX)
     if not tries:
         return {"why": "no_route"}, None
-    tries, errs, t = tries[:TRY_MAX], [], time.time()
+    errs, t = [], time.time()
     eth = next((now["px"][m] / 1e18 for m, x in st["markets"].items() if x["u"] == WETH.lower()), 0)
     cost = GAS_EST * (st.get("gas_price") or 10 ** 8) / 1e18 * eth + L1_FEE_USD
     px = {m: early_px(st, now, m) for m in {x[2] for x in tries}}
@@ -908,6 +925,8 @@ def attempt(st, now, cands):
         g, e = live_now(liq_data(0, x[3], x[2], x[1], x[4], x[5]), tag=EYE_TAG)
         if e is not None:
             errs.append(classify_revert(e))
+        if e is None or "revert" in str(e).lower():
+            judged.add((x[1], x[6]))
         return g
     value = lambda g, x: usd(g, px[x[2]][x[3]])  # noqa: E731
     got = quick_best(one, tries, lambda g, x: value(g, x) * WIN_PRIOR > cost)
@@ -915,6 +934,8 @@ def attempt(st, now, cands):
     log = {"block": now["block"], "tries": len(tries), "passed": sum(1 for g in got if g), "sim_ms": round((time.time() - t) * 1000),
            "repay_usd": round(tries[0][0], 2), "errs": errs[:4], "cost_usd": round(cost, 5), "profit_usd": best and round(best[0], 4)}
     if not best or not eth or best[0] * WIN_PRIOR <= cost:
+        for key in judged:                                   # 本当に試して答えが出た人だけ（前は、試していない 2・3 番目の人まで数えていた）
+            dead[key] = dead.get(key, 0) + 1
         return log, None
     return log, {"usd": best[0], "g": best[1], "x": best[2], "cost": cost}
 
@@ -939,11 +960,9 @@ def look(st, box):
     cands = [c for c in cands if box["dead"].get((c[1], c[5]), 0) < 3]      # 3 回続けて通らなかった人は、次の値まで休む
     if not cands:
         return None
-    log, hit = attempt(st, now, cands)
+    log, hit = attempt(st, now, cands, box["dead"])
     box["logs"].append(log)
     if not hit:
-        for c in cands[:3]:
-            box["dead"][(c[1], c[5])] = box["dead"].get((c[1], c[5]), 0) + 1
         return None
     return {**hit, "t0": t, "read_ms": round(ms), "block": now["block"], "log": log}
 
@@ -977,15 +996,18 @@ def take(state, res, hit):
     """通った形を依頼にする。"""
     cap, b, m, d, amt, route, rid = hit["x"]
     net = hit["usd"] - hit["cost"]
-    state.setdefault("sent", {})[b] = rid
+    old = state.setdefault("sent", {}).pop(b, None)
+    n = old[2] + 1 if isinstance(old, list) and old[0] == rid else 1
+    state["sent"][b] = [rid, round(time.time(), 2), n]
     state["sent"] = dict(list(state["sent"].items())[-300:])
     res["intents"] = [{"chain": CHAIN, "why": f"{b[:10]} 早い入口 純益 {net:.4f} ドル",
                        "data": "0x" + liq_data(0, d, m, b, amt, route, min_profit_floor(hit["g"], hit["usd"], hit["cost"])).hex(),
                        "pending": True, "ptoken": state["markets"][m]["u"]}]      # 利益が残るお金（返済した資産）。送る係が、確認を待つ間に署名を始めるための見込みに使う
-    res["opportunities"] += 1
-    res["sim_positive_step"] += 1
-    res["positive"] += 1
-    res["est_net_usd"] = round(net, 6)
+    if n == 1:                    # 出し直しは、機会として 2 回数えない
+        res["opportunities"] += 1
+        res["sim_positive_step"] += 1
+        res["positive"] += 1
+        res["est_net_usd"] = round(net, 6)
     ms = round((time.time() - hit["t0"]) * 1000)
     ep = {"t": round(time.time(), 2), "block": hit["block"], "net_usd": round(net, 4), "repay_usd": round(cap, 2), "m_coll": m, "m_debt": d,
           "read_ms": hit["read_ms"], "sim_ms": hit["log"]["sim_ms"], "found_ms": ms}

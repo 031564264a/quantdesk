@@ -236,6 +236,7 @@ PENDING_MAX_SEC = 240     # 置いた依頼の候補を確かめ直すまでの�
 BIG_CASH_USD = 5.0
 BIG_TRY = 12              # 同時に試す数（借り手 × 道 × 額）。12-26：6 → 12。いちばん大きい借り手は道を全部（8 本まで）試す。
 # 前は深い順の上 2 本だけで、残高はあるのに今の値段では売れないプールに当たり、cbXRP・wstETH の件を落としていた（12-05 の 0x4f571999 は 7 本目だけが通る）
+TRY_SHARE = (6, 2, 2, 1, 1)      # 12 本の枠を、大きい順の借り手 5 人に分ける数（余りは先頭から埋める）
 BIG_GRACE = 0.08          # 見込みの半分以上の利益が出る形が 1 つ通ったら、ほかの答えを待つ秒数
 BIG_GAS = 1_100_000       # 証拠の取引の実績 1,083,272。送る係が自分で見積もり直す
 BIG_KEEP = 0.9            # 大口の minProfit ＝ 試算の利益のこの割合。送る係はこの割合より少なくしかガス代を払わない（通れば必ず黒字）
@@ -853,6 +854,15 @@ def planned(state, tries, t0):
     return log, (usd(g, e["price"]), g, (v, m, b, amt, pl["route"]), e["m_debt"])
 
 
+def spread(lists, n):
+    """同時に試す n 本の枠を、大きい順の借り手に分ける（TRY_SHARE）。余った枠は、先頭の人から順に残りの形で埋める。
+    2 人までなら前と同じ配分。3 人以上のとき、いちばん大きい人だけで枠が埋まり、ほかの人を 1 度も試さないことが無いようにする。"""
+    take = [min(len(x), k) for x, k in zip(lists, TRY_SHARE)]
+    for i, x in enumerate(lists[:len(take)]):
+        take[i] += min(len(x) - take[i], n - sum(take))
+    return [y for x, k in zip(lists, take) for y in x[:k]]
+
+
 def big_find(state, t0):
     """分配後の現金が BIG_CASH_USD を超えた市場があれば、用意した借り手で本番の契約への試算を同時に行う（state は読むだけ）。
     → (記録, いちばん利益の大きい形)。現金が無ければ None"""
@@ -863,7 +873,7 @@ def big_find(state, t0):
     part = [x for m in ms for x in ((m, S_CASH), (SPLITTERS[m], S_SPLIT), (m, S_CASH))]
     tx = {"from": DRY_OWNER, "to": MULTICALL3, "gas": hex(SIM_GAS), "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, part])).hex()}
     rs = decode(["(bool,bytes)[]"], bytes.fromhex(read_first(tx)[2:]))[0]
-    tries, cashes = [], {}
+    found, cashes = [], {}
     for i, m in enumerate(ms):
         (ok0, r0), (oks, _), (ok1, r1) = rs[3 * i:3 * i + 3]
         if not (ok0 and oks and ok1 and len(r0) >= 32 and len(r1) >= 32):
@@ -871,22 +881,27 @@ def big_find(state, t0):
         cash = int.from_bytes(r1[:32], "big")
         dead = state.get("big_dead", {}).get(m)
         tried = dead[2] if dead and t0 - dead[1] < BIG_DEAD_SEC and abs(cash - dead[0]) <= dead[0] * 0.02 else []
-        # さっき全部取り消しだった人だけ休む（0.1 秒ごとに試し直さない）。同じ市場の、まだ試していない人は続けて試す
-        es = sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"] and b not in tried), reverse=True)[:2]
-        if not es or es[0][0] * max(state["inc"], 10 ** 18) / 1e18 < BIG_CASH_USD * 0.99:
-            continue
-        cashes[m] = [cash, dead[1] if tried else t0, tried + [b for _, b in es]]
-        for n, (v, b) in enumerate(es):
+        # さっき取り消しだった形（借り手|番号）だけ休む（0.1 秒ごとに試し直さない）。まだ試していない形と人は続けて試す。
+        # 12-26：前は借り手ごとに休ませ、12 本の枠から漏れて 1 度も試していない人まで 30 秒休ませていた
+        es = []
+        for v, b in sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"]), reverse=True):
+            if len(es) >= len(TRY_SHARE) or v < BIG_CASH_USD / 2:
+                break
             e = ready[b]
-            if v < BIG_CASH_USD / 2:     # 分配口ではなく市場に直接入った現金でも、大口はここで取る（送る係は同じチェーンに 2 本を重ねない）
-                continue
             routes = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
             repay = ready_repay(state, e, m, cash)
-            for route, amt in [(x, repay) for x in (routes if n == 0 else routes[:2])] + ([(routes[0], repay * 98 // 100), (routes[0], repay // 2)] if routes and n == 0 else []):
-                tries.append((v, m, b, amt, [tuple(h) for h in route]))
-    if not tries:
+            shapes = [(x, repay) for x in routes] + ([(routes[0], repay * 98 // 100), (routes[0], repay // 2)] if routes else [])
+            left = [(v, m, b, amt, [tuple(h) for h in route], f"{b}|{n}") for n, (route, amt) in enumerate(shapes) if f"{b}|{n}" not in tried]
+            if left:
+                es.append((v, left))
+        if not es or es[0][0] * max(state["inc"], 10 ** 18) / 1e18 < BIG_CASH_USD * 0.99:
+            continue
+        cashes[m] = [cash, dead[1] if tried else t0, list(tried)]
+        found += es
+    if not found:
         return None
-    tries = sorted(tries, key=lambda x: -x[0])[:BIG_TRY]
+    picked = spread([x for _, x in sorted(found, key=lambda y: -y[0])], BIG_TRY)
+    tries = [x[:5] for x in picked]
     fast = planned(state, tries, t0)
     if fast:
         return fast
@@ -899,8 +914,11 @@ def big_find(state, t0):
            "repay_usd": round(tries[0][0], 2), "profit_usd": round(best[0], 4) if best else None}
     if best and best[0] < BIG_CASH_USD * 0.02:
         best = None
-    if not best and not log["unread"]:
-        state.setdefault("big_dead", {}).update(cashes)
+    if not best:
+        for g, x in zip(got, picked):
+            if g is not None:      # 読めなかった形は、失敗に数えない
+                cashes[x[1]][2].append(x[5])
+        state.setdefault("big_dead", {}).update({m: c for m, c in cashes.items() if c[2]})
     return log, best and (best[0], best[1], best[2], ready[best[2][2]]["m_debt"])
 
 

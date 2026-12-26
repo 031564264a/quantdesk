@@ -120,3 +120,25 @@ def test_trap_check_judges_the_early_answer_exactly_like_its_own(tmp_path, monke
     assert not ok and "取り消し" in why                                                            # 試しの実行が取り消しなら送らない
     ok, why, net = m.no_trap_check("base", to, "0x12", 0.1, (21000, 1), _fut(err=RuntimeError("rate limited")))
     assert not ok and "試しに動かせない" in why                                                    # 確かめられないときも送らない
+
+
+def test_send_without_an_answer_is_not_treated_as_unsent(tmp_path, monkeypatch):
+    """12-26：返事が無いだけの送信は、届いているかもしれない。自分で計算したハッシュを返し（受領書を待つ）、番号は覚えない。"""
+    import requests
+    ans = {"eth_chainId": "0x2105", "eth_getTransactionCount": "0x7", "eth_sendRawTransaction": requests.exceptions.ReadTimeout("timed out")}
+    m, calls = _m(tmp_path, monkeypatch, ans)
+    noted, raws, fake = [], [], m.rpc
+    monkeypatch.setattr(m, "nonce_note", lambda *a: noted.append(a))
+    monkeypatch.setattr(m, "rpc", lambda c, method, params, *a, **k: (raws.append(params[0]) if method == "eth_sendRawTransaction" else None, fake(c, method, params, *a, **k))[1])
+    to = "0x" + "11" * 20
+    for e in (ans["eth_sendRawTransaction"], RuntimeError('{"code": -32000, "message": "ReadTimeout", "data": "no_answer"}'), ValueError("bad json")):
+        ans["eth_sendRawTransaction"] = e
+        assert m.send_tx("base", Sig(), to, "0x12", 21000, 10, 1) == "0x" + m.kec(bytes.fromhex(raws[-1][2:])).hex()
+    assert not noted and m._SEND_MS["send_unsure"]
+    for e in (RuntimeError("nonce too low"), requests.exceptions.ConnectionError("NewConnectionError: refused")):      # はっきり送れていない：今までどおり例外
+        ans["eth_sendRawTransaction"] = e
+        with pytest.raises(type(e)):
+            m.send_tx("base", Sig(), to, "0x12", 21000, 10, 1)
+    ans["eth_sendRawTransaction"] = requests.exceptions.ReadTimeout("timed out")
+    with pytest.raises(requests.exceptions.ReadTimeout):                                                               # デプロイの道は変えない
+        m.send_tx("base", Sig(), None, "0x12", 21000, 10, 1)

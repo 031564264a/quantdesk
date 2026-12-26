@@ -965,10 +965,39 @@ def test_other_borrowers_are_tried_after_one_is_dead(monkeypatch):
     first = who()
     u.big_find(st, 1001)
     u.big_find(st, 1002)
-    assert len(first) == 2 and who() == {WHO, A(1), A(2), A(3), A(4)}
+    assert len(first) == 5 and who() == {WHO, A(1), A(2), A(3), A(4)}          # 1 回目から 5 人とも試す（前は 2 人）
+    for i in range(20):
+        u.big_find(st, 1003 + i / 10)
     n = len(seen)
-    u.big_find(st, 1003)
-    assert len(seen) == n                                                      # 全員だめなら休む
+    u.big_find(st, 1006)
+    assert len(seen) == n                                                      # 全員の全部の形がだめなら休む
+
+
+def test_borrower_left_out_of_the_slots_is_not_rested(monkeypatch):
+    """12-26（外のレビューの指摘。再現）：別の市場の人が 12 本の枠から漏れたとき、1 度も試さずに 30 秒休ませていた。"""
+    st, seen = _ready_state(), []
+    key, m0 = next(iter(st["routes"])), next(iter(st["ready"][WHO]["colls"]))
+    st["routes"][key]["r"] = [[[A(0x100 + i), 0, A(0x99)]] for i in range(8)]
+    for i in range(1, 9):
+        st["ready"][A(i)] = dict(st["ready"][WHO], cap=st["ready"][WHO]["cap"] - i)
+    monkeypatch.setattr(u, "rpc_now", _fake(10 ** 24, 0, seen))
+    who = lambda: {u.decode(["uint8", "address", "address", "address"], bytes.fromhex(p[0]["data"][10:]))[3] for p in seen}  # noqa: E731
+    u.big_find(st, 1000)
+    assert len(seen) == u.BIG_TRY and len(who()) == 5
+    rested = {x.split("|")[0] for x in st["big_dead"][m0][2]}
+    assert rested == who() and len(st["big_dead"][m0][2]) == u.BIG_TRY         # 休むのは、本当に試した形だけ
+    for i in range(12):
+        u.big_find(st, 1000.1 + i / 10)
+    assert who() == {WHO} | {A(i) for i in range(1, 9)}                        # 続けて全員を試す
+    assert len({p[0]["data"] for p in seen}) == len(seen)                      # 同じ形は 2 度試さない
+
+
+def test_slots_are_shared_only_when_there_are_many_borrowers():
+    ten = lambda c: [c + str(i) for i in range(10)]  # noqa: E731
+    count = lambda *ls: [sum(1 for y in u.spread(list(ls), 12) if y[0] == c) for c in "abcdef"[:len(ls)]]  # noqa: E731
+    assert count(ten("a")) == [10] and count(ten("a"), ten("b")) == [10, 2]    # 2 人までは前と同じ配分
+    assert count(*[ten(c) for c in "abcdef"]) == [6, 2, 2, 1, 1, 0]
+    assert u.spread([], 12) == []
 
 
 def test_same_market_repay_counts_as_cash(monkeypatch):

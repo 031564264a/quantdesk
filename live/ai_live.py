@@ -572,6 +572,13 @@ def adopt_fee(pre, gas, max_fee, tip, floor):
     return floor <= pre["max_fee"] <= max_fee and pre["max_fee"] >= max_fee * 0.7 and tip * 0.7 <= pre["tip"] <= max(tip, 0) and pre["tip"] <= pre["max_fee"]
 
 
+def send_unsure(e):
+    """送信の失敗が「返事が無い・読めない」（届いたか分からない）なら True。はっきり断られた（RuntimeError）・中継につながらなかったなら False。"""
+    if isinstance(e, requests.exceptions.ConnectionError) and "NewConnectionError" in str(e):
+        return False
+    return "no_answer" in str(e) if isinstance(e, RuntimeError) else True
+
+
 def send_tx(chain, signer, to, data, gas, max_fee, tip):
     """_EARLY_NONCE に番号があれば、それを使う（12-24。前は確認が全部終わってから読んでいた＝往復 1 回分遅い）。
     読めていなければ今までどおりここで読む。同じアドレスの別の送信が間に入ると番号が重なり、この 1 本は入らない（損は無い。署名の間は前も同じ）。"""
@@ -600,11 +607,17 @@ def send_tx(chain, signer, to, data, gas, max_fee, tip):
             sig = None
     v, r, s = sig or signer.sign_digest(digest)
     t2 = time.time()
+    raw = b"\x02" + rlp.encode(f + [v, r, s])
     try:
-        h = rpc(chain, "eth_sendRawTransaction", ["0x" + (b"\x02" + rlp.encode(f + [v, r, s])).hex()])
-    except Exception:
+        h = rpc(chain, "eth_sendRawTransaction", ["0x" + raw.hex()])
+    except Exception as e:
         _CID.pop(chain, None)      # 覚えた chainId が違っていた場合に備えて、次は聞き直す
-        raise
+        if to is None or not send_unsure(e):
+            raise
+        # 12-26：返事が無いだけで、届いているかもしれない。送れなかったことにせず、番号（ハッシュ）を自分で計算して受領書を待つ。
+        # 押さえた額は結果が出るまで外さず、受領書が無ければ最悪の額を損に数える。取引の番号（nonce）は覚えない（届いていなければ次が詰まる）
+        _SEND_MS.update(nonce_ms=_ms(t0, t1), sign_ms=_ms(t1, t2), send_ms=_ms(t2, time.time()), presigned=bool(sig), send_unsure=str(e)[:80])
+        return "0x" + kec(raw).hex()
     nonce_note(chain, nonce)
     _SEND_MS.update(nonce_ms=_ms(t0, t1), sign_ms=_ms(t1, t2), send_ms=_ms(t2, time.time()), presigned=bool(sig))      # 計測だけ
     return h
@@ -995,7 +1008,7 @@ def apply_result(res, today, state, led=None):
     # 12-17 01:58：通知とダッシュボード用に、成功・取り消しと利益（送る直前の試算の純益。依頼の why の「純益 X ドル」）を帳簿に残す
     if not ok_tx:
         state[job["unit"]] = job["now"] + SEND_GAP - job["gap"]      # 次は now + SEND_GAP から（間隔の短い単位も、取り消し・受領書なしの後は普通に休む）
-    if led is not None and job["unit"] in EV_UNITS:
+    if led is not None and job["unit"] in EV_UNITS and res["row"].get("status") is not None:      # 受領書が無い＝結果不明は、成功の割合に入れない
         rate, k = led.setdefault("_rate", {}), job["unit"] + ("|ok" if ok_tx else "|bad")      # 数だけの形（帳簿は増分を足して合わせる）
         rate[k] = rate.get(k, 0) + 1
     today["landed" if ok_tx else "reverted"] = today.get("landed" if ok_tx else "reverted", 0) + 1

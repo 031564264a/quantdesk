@@ -1196,7 +1196,7 @@ class Router:
                 with self.lock:
                     self.send_by[(chain, p.name)]["sent"] += 1
                     self.send_by[(chain, p.name)]["refused"] += 1
-                return p, {"error": {"code": -32000, "message": f"{type(e).__name__}"}}
+                return p, {"error": {"code": -32000, "message": f"{type(e).__name__}", "data": "no_answer"}}
         errs, known = [], False
         for f in as_completed([SEND_POOL.submit(one, p) for p in ps]):
             p, res = f.result()
@@ -1218,7 +1218,8 @@ class Router:
         if known:                                   # 別の口から先に届いていた＝送れている
             from Crypto.Hash import keccak
             return {"jsonrpc": "2.0", "id": 1, "result": "0x" + keccak.new(digest_bits=256, data=bytes.fromhex(params[0][2:])).hexdigest()}
-        return {"jsonrpc": "2.0", "id": 1, "error": errs[0]}
+        # 1 か所でも返事が無ければ、届いているかもしれない：断りよりも先に伝える（送る係が、送れなかったことにしないように）
+        return {"jsonrpc": "2.0", "id": 1, "error": next((e for e in errs if e.get("data") == "no_answer"), errs[0])}
 
     def _cache_put(self, key, res, ttl):
         if "_raw" in res:                         # 大きな結果は共有しない（下の上限と同じ理由）
