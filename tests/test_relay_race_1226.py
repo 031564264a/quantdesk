@@ -136,6 +136,27 @@ def test_age_of_the_watched_state_is_counted_per_provider():
     assert sum(a[0] for a in ages) == 4 and all(1.0 <= a[1] <= 2.5 for a in ages if a[0]), ages
 
 
+def test_watch_reads_go_to_the_freshest_provider_once_measured():
+    """返事は速いが状態が 0.8 秒古い所より、返事が少し遅くても新しい所を選ぶ。測れた公開ノードは枠が小さくても先の組。"""
+    P, clk = rr.Provider, [1000.0]
+    ps = [P("flash", ["base"], "http://x", 4, 60_000_000, ["live"], pending=True), P("public", ["base"], "http://x", 4, 30_000_000, ["paper"]),
+          P("pub_base_5", ["base"], "http://x", 4, 5_000_000, ["paper"]), P("keyed", ["base"], "http://x", 4, 3_000_000, ["live", "paper"])]
+    r = rr.Router(ps, clock=lambda: clk[0])
+    ages = {"flash": 0.75, "public": 0.32, "pub_base_5": 0.45, "keyed": 0.30}
+    for p in ps:
+        p.lat_ew = {"flash": 19.0, "public": 25.0, "pub_base_5": 90.0, "keyed": 7.0}[p.name]
+    assert r.pick("unit", "base", "eth_call", fast=True).name == "flash"          # まだ測れていない：今までどおり返事の速い順
+    for p in ps:
+        p.ages, p.age_ew = [rr.AGE_MIN_N, 0.0], ages[p.name]
+    order = []
+    for _ in range(16):
+        p = r.pick("unit", "base", "eth_call", fast=True)
+        p.window.append(clk[0])
+        order.append(p.name)
+    assert list(dict.fromkeys(order)) == ["public", "pub_base_5", "flash", "keyed"], order      # 本番の確認用の小さい枠（keyed）は最後
+    assert r.pick("unit", "base", "eth_call") is None and rr.Router(ps[:2]).pick("paper", "base", "eth_call").name == "public"
+
+
 def test_fallback_from_pending_keeps_known_late_providers_out():
     r, log = _watch_router(), []
     for p in r.providers:

@@ -338,7 +338,8 @@ class Provider:
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
     lat_ew: float = 0.0     # eth_call の速さ（ms、指数平均。0＝まだ測っていない）
-    ages: list = field(default_factory=lambda: [0, 0.0])     # 見張りに答えた状態の古さ（回数, 秒の合計）。提供元どうしの平均の差＝新しさの差。数えるだけ
+    ages: list = field(default_factory=lambda: [0, 0.0])     # 見張りに答えた状態の古さ（回数, 秒の合計）。提供元どうしの平均の差＝新しさの差
+    age_ew: float = 0.0     # 同じ値の最近の平均（秒。返事の時間も入る）。見張りの行き先を選ぶのに使う
     stale_at: dict = field(default_factory=dict)      # chain -> 見張りに古い状態を答えた時刻（STALE_SEC）
     behind_at: dict = field(default_factory=dict)     # chain -> 大きく遅れた先頭を答えた時刻（BEHIND_BLOCKS）。新しい先頭を答えたら消える
     pending: bool = False   # 12-20：「pending」の状態（Base の Flashblocks＝ブロックの途中の確定済みの取引）を正しく返す提供元
@@ -439,6 +440,10 @@ BEHIND_BLOCKS = 3000
 # 前：Base の見張りは 24〜34 ms の所があるのに 90〜470 ms の公開ノードへ回り、読み取りの p50 93・p95 340 ms だった
 FAST_READS = frozenset({"eth_call"})
 FAST_QUOTA = 10_000_000      # 月の枠がこれ以上の提供元を先に使う（枠の小さい提供元は、本番の送る前の確認のために残す）
+# 12-26：状態の古さを測れた提供元（この回数以上）は、返事の速さではなく古さの小さい順に選ぶ（古さには返事の時間も入っている）。
+# 前：Base の見張りの 4 割が返事の速い mainnet-preconf（19 ms）へ行っていたが、状態は平均 0.754 秒前で、publicnode（0.324 秒前）より 0.43 秒古かった。
+# 新しいと測れた公開ノード（pub_）は、枠が小さくても先の組に入れる
+AGE_MIN_N = 20
 LAG_BLOCKS = 100             # 「ここまでしか実行していない」と自分で言った番号が、これより遅れていれば外す
 LAG_ERR = re.compile(r"latest executed:? *#?(\d+)", re.I)
 # 12-26（オーナー「はい」：専用の入口が値段の更新に気づくのが遅い件）：見張りの答えの中のブロックの時刻（X-QD-Time-At＝何語目か）がこれより古ければ、
@@ -560,7 +565,8 @@ class Router:
                 keyed = 0                     # 本番の第一候補は最後に使う（ほかが空いていなければ使う）
             sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
             if fast:                              # 見張り：枠の大きい提供元の中で、いちばん速い所（測っていない所は先に 1 回試す）
-                keyed, rem = (1 if p.monthly >= FAST_QUOTA else 0), -p.lat_ew
+                known = p.ages[0] >= AGE_MIN_N
+                keyed, rem = (1 if p.monthly >= FAST_QUOTA or (known and p.name.startswith("pub_")) else 0), -(p.age_ew * 1000 if known else p.lat_ew)
             cands.append((sound, keyed, rem, p))
         if not cands:
             self.pick_miss_by[f"{lane}:{chain}"] += 1
@@ -1091,6 +1097,8 @@ class Router:
                     with self.lock:
                         p.ages[0] += 1
                         p.ages[1] += old
+                        w = max(0.02, 1 / p.ages[0])       # はじめは普通の平均、50 回からは最近の値に寄せる
+                        p.age_ew += (old - p.age_ew) * w
             if "result" in res and method not in NO_CACHE:
                 self._cache_put(key, res, ttl)
             return res
@@ -1268,7 +1276,7 @@ class Router:
             "race": {k: round(v, 1) for k, v in self.race_n.items()},
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
-                           "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "call_ms": round(p.lat_ew, 1), "age": [p.ages[0], round(p.ages[1] / p.ages[0], 3) if p.ages[0] else None], "last_err": dict(p.last_err),
+                           "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "call_ms": round(p.lat_ew, 1), "age": [p.ages[0], round(p.ages[1] / p.ages[0], 3) if p.ages[0] else None, round(p.age_ew, 3)], "last_err": dict(p.last_err),
                            "chains": list(p.chains), "rps": p.rps, "rps_now": round(p.eff_rps(), 2), "streak": p.streak,
                            "cooldown_sec": round(max(0.0, p.cooldown_until - self.clock()), 1),
                            "fail": round(p.fail_score(self.clock()), 3)}
