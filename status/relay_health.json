@@ -1,46 +1,51 @@
 {
- "updated": "2026-12-26 10:03 JST",
+ "updated": "2026-12-26 10:18 JST",
  "ok": false,
- "t": 1798247023,
- "calls": 46948,
- "waits": 14225,
- "denied": 0,
- "over_2s": 218,
+ "t": 1798247922,
+ "calls": 44049,
+ "waits": 15772,
+ "denied": 11,
+ "over_2s": 256,
  "clogged": [
   {
    "lane": "research",
    "chain": "polygon",
-   "calls": 285,
-   "waits": 7089,
+   "calls": 250,
+   "waits": 6791,
    "denied": 0,
-   "wait_rate": 24.874,
-   "in_a_row": 3,
+   "wait_rate": 27.164,
+   "in_a_row": 4,
    "why": null,
    "delay": {
-    "avg_ms": 6538.2,
-    "over_500ms": 0.9368,
-    "over_2s": 0.6456
+    "avg_ms": 8433.8,
+    "over_500ms": 0.915,
+    "over_2s": 0.4818
    }
   },
   {
    "lane": "research",
    "chain": "base",
-   "calls": 159,
-   "waits": 4641,
-   "denied": 0,
-   "wait_rate": 29.189,
-   "in_a_row": 3,
+   "calls": 222,
+   "waits": 4823,
+   "denied": 11,
+   "wait_rate": 21.725,
+   "in_a_row": 4,
    "why": null,
    "delay": {
-    "avg_ms": 6686.6,
-    "over_500ms": 0.3145,
-    "over_2s": 0.2013
+    "avg_ms": 4813.4,
+    "over_500ms": 0.4521,
+    "over_2s": 0.274
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 19.9,
+   "avg_ms": 20.1,
+   "over_500ms": 0.0,
+   "over_2s": 0.0
+  },
+  "polygon": {
+   "avg_ms": 21.6,
    "over_500ms": 0.0,
    "over_2s": 0.0
   }
@@ -48,9 +53,9 @@
  "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 49.9,
-   "over_500ms": 0.0071,
-   "over_2s": 0.0
+   "avg_ms": 66.9,
+   "over_500ms": 0.0142,
+   "over_2s": 0.0018
   }
  },
  "actions": [
@@ -90,106 +95,21 @@
   "alchemy_base",
   "alchemy_eth",
   "base_flashblocks",
-  "infura_base",
   "infura_polygon",
-  "pub_arbitrum_4",
+  "pub_arbitrum_6",
+  "pub_arbitrum_8",
   "pub_avalanche_2",
   "pub_base_1",
   "pub_base_5",
   "pub_base_7",
   "pub_base_8",
   "pub_celo_4",
-  "pub_ethereum_3",
   "pub_mantle_5",
-  "pub_optimism_1",
   "pub_polygon_1",
   "pub_polygon_2",
   "pub_polygon_4"
  ],
  "history": [
-  {
-   "t": 1798071582,
-   "calls": 148143,
-   "waits": 59651,
-   "denied": 38,
-   "over_2s": 1501,
-   "clogged": [
-    "live:polygon",
-    "research:berachain",
-    "research:base",
-    "research:apechain",
-    "research:polygon",
-    "paper:arbitrum",
-    "paper:polygon",
-    "paper:bsc",
-    "research:hyperevm",
-    "research:arbitrum",
-    "research:ethereum",
-    "research:avalanche",
-    "research:bsc",
-    "research:bob",
-    "research:fraxtal",
-    "research:taiko",
-    "research:opbnb",
-    "research:robinhood",
-    "research:story",
-    "research:arc",
-    "research:ink",
-    "research:arbitrum-nova",
-    "paper:zkcro",
-    "paper:ink",
-    "paper:katana",
-    "research:imx",
-    "paper:unichain"
-   ],
-   "live_ms": {
-    "ink": {
-     "avg_ms": 65.1,
-     "over_500ms": 0.0008,
-     "over_2s": 0.0
-    },
-    "avalanche": {
-     "avg_ms": 32.8,
-     "over_500ms": 0.0015,
-     "over_2s": 0.0
-    },
-    "polygon": {
-     "avg_ms": 110.0,
-     "over_500ms": 0.0488,
-     "over_2s": 0.0037
-    },
-    "bsc": {
-     "avg_ms": 31.2,
-     "over_500ms": 0.0016,
-     "over_2s": 0.0
-    },
-    "optimism": {
-     "avg_ms": 26.4,
-     "over_500ms": 0.0013,
-     "over_2s": 0.0
-    },
-    "base": {
-     "avg_ms": 32.6,
-     "over_500ms": 0.0004,
-     "over_2s": 0.0
-    },
-    "arbitrum": {
-     "avg_ms": 73.7,
-     "over_500ms": 0.0074,
-     "over_2s": 0.0034
-    },
-    "ethereum": {
-     "avg_ms": 33.7,
-     "over_500ms": 0.0018,
-     "over_2s": 0.0
-    },
-    "scroll": {
-     "avg_ms": 27.0,
-     "over_500ms": 0.0008,
-     "over_2s": 0.0
-    }
-   }
-  },
   {
    "t": 1798072487,
    "calls": 189411,
@@ -20014,6 +19934,30 @@
    "live_ms": {
     "base": {
      "avg_ms": 19.9,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
+  },
+  {
+   "t": 1798247922,
+   "calls": 44049,
+   "waits": 15772,
+   "denied": 11,
+   "over_2s": 256,
+   "clogged": [
+    "research:polygon",
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 20.1,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    },
+    "polygon": {
+     "avg_ms": 21.6,
      "over_500ms": 0.0,
      "over_2s": 0.0
     }
