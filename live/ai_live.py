@@ -716,7 +716,7 @@ _HOT = {}      # チェーン → {"t", "fee": fees() の答え, "nonce", "bal"}
 
 
 def warm_hot(chain, limits):
-    f_fee = AUX_POOL.submit(fees, chain, limits)
+    f_fee = AUX_POOL.submit(fees, chain, limits, True)
     f_n = AUX_POOL.submit(rpc, chain, "eth_getTransactionCount", [OWNER, "pending"])
     bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16)
     _HOT[chain] = {"t": time.time(), "fee": f_fee.result(), "nonce": f_n.result(), "bal": bal}
@@ -777,14 +777,26 @@ def native_usd(chain):
     return px or (_llama_usd(NATIVE_ALT[chain]) if chain in NATIVE_ALT else None)
 
 
-def fees(chain, limits):
-    f_tip = AUX_POOL.submit(timed, {}, "tip", rpc, chain, "eth_maxPriorityFeePerGas", [])      # 12-24：最新ブロックと同時に聞く（前は順番＝往復 2 回）
+TIP_KEEP = 3.0      # 12-26：裏で読んだチップの相場（warm_hot、2 秒ごと）を、送る直前の確認で使ってよい秒数。基本料金は必ず読み直す
+_TIP = {}           # チェーン → (読んだ時刻, チップ)
+
+
+def fees(chain, limits, warm=False):
+    """12-26：チップの相場は、裏で読んだばかりの値があれば聞き直さない（確認が、2 本のうち遅い方の返事を待っていた）。上限の数え方は同じ。"""
+    at, tip = _TIP.get(chain, (0.0, 0))
+    f_tip = None
+    if warm or not 0 <= time.time() - at <= TIP_KEEP:
+        f_tip = AUX_POOL.submit(timed, {}, "tip", rpc, chain, "eth_maxPriorityFeePerGas", [])      # 12-24：最新ブロックと同時に聞く（前は順番＝往復 2 回）
+    t = time.time()
     blk = rpc(chain, "eth_getBlockByNumber", ["latest", False])
     base = int(blk.get("baseFeePerGas") or "0x0", 16)
-    try:
-        tip = int(f_tip.result(), 16)
-    except RuntimeError:
-        tip = 0
+    if f_tip is not None:
+        try:
+            tip = int(f_tip.result(), 16)
+            if warm:
+                _TIP[chain] = (t, tip)
+        except RuntimeError:
+            tip = 0
     g = chain_cap(limits, chain)
     cap = base * 2 + tip if g is None else int(g * 1e9)
     return min(base * 2 + tip, cap), min(tip, cap), cap
