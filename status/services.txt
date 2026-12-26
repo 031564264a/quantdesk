@@ -1,5 +1,6 @@
-更新: 2026-12-26 11:03 JST
+更新: 2026-12-26 11:06 JST
 qd-ai-exec.service active
+qd-livestatus.service activating
 qd-notify.service active
 qd-relay.service active
 qd-rpc-requests.service active
@@ -11,39 +12,40 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:           15827        1718        4075           2       10389       14109
+Mem:           15827        1776        4015           2       10390       14050
 mem qd-ai-exec.service 73MB
 mem qd-notify.service 17MB
-mem qd-relay.service 477MB
+mem qd-relay.service 491MB
 mem qd-rpc-requests.service 151MB
-mem qd-runner-ds.service 45MB
-mem qd-runner-fast.service 70MB
-loadavg 2.03 1.91 1.48 1/450 754136 nproc 4
+mem qd-runner-ds.service 44MB
+mem qd-runner-fast.service 73MB
+loadavg 1.54 1.63 1.44 1/464 767990 nproc 4
 weight qd-ai-exec.service 1000
 weight qd-relay.service 1000
 weight qd-rpc-requests.service 30
 weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
-cpu qd-ai-exec.service 22s since Sat 2026-12-26 02:00:52 UTC
+cpu qd-ai-exec.service 39s since Sat 2026-12-26 02:00:52 UTC
 cpu qd-notify.service 16s since Fri 2026-12-25 06:58:16 UTC
-cpu qd-relay.service 89s since Sat 2026-12-26 02:01:00 UTC
+cpu qd-relay.service 143s since Sat 2026-12-26 02:01:00 UTC
 cpu qd-rpc-requests.service 2s since Sat 2026-12-26 02:03:15 UTC
-cpu qd-runner-ds.service 1s since Sat 2026-12-26 02:00:53 UTC
-cpu qd-runner-fast.service 61s since Sat 2026-12-26 02:00:53 UTC
-cpu_pressure some avg10=5.55 avg60=4.80 avg300=3.52 total=122950692952
-proc_stat cpu  44760430 9174318 9079610 14074270 387664 0 1775806 1118147 0 0
-io_pressure some avg10=0.03 avg60=0.21 avg300=0.14 total=2931382233
+cpu qd-runner-ds.service 2s since Sat 2026-12-26 02:00:53 UTC
+cpu qd-runner-fast.service 128s since Sat 2026-12-26 02:00:53 UTC
+cpu_pressure some avg10=4.41 avg60=2.78 avg300=2.87 total=122954989522
+proc_stat cpu  44773799 9174379 9085086 14123039 387877 0 1776442 1118931 0 0
+io_pressure some avg10=0.16 avg60=0.49 avg300=0.24 total=2932033909
 mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2511607577
 vmstat pswpin 628262 pswpout 648023 pgmajfault 278928 pgscan_direct 21076 oom_kill 0 
 swap SwapTotal:2097148 SwapFree:2096912 
-ctxt ctxt=3685426379 processes=21723535 procs_running=1 procs_blocked=0 
-disk nvme0n1 reads=17397384 read_sectors=179582495 writes=29959349 write_sectors=2089771035 io_ms=17155660
-cg qd-ai-exec.service threads=15 cpu_wait_usec=511687 io_wait_usec=84705 
-cg qd-notify.service threads=1 cpu_wait_usec=24958385 io_wait_usec=587000 
-cg qd-relay.service threads=158 cpu_wait_usec=7442688 io_wait_usec=6109 
-cg qd-rpc-requests.service threads=36 cpu_wait_usec=124588 io_wait_usec=0 
-cg qd-runner-ds.service threads=3 cpu_wait_usec=345582 io_wait_usec=0 
-cg qd-runner-fast.service threads=37 cpu_wait_usec=2431292 io_wait_usec=481 
+ctxt ctxt=3686404588 processes=21737400 procs_running=5 procs_blocked=0 
+disk nvme0n1 reads=17397384 read_sectors=179582495 writes=29986885 write_sectors=2090524403 io_ms=17160644
+cg qd-ai-exec.service threads=15 cpu_wait_usec=761500 io_wait_usec=86327 
+cg qd-notify.service threads=1 cpu_wait_usec=24959558 io_wait_usec=587000 
+cg qd-relay.service threads=169 cpu_wait_usec=9288141 io_wait_usec=6109 
+cg qd-rpc-requests.service threads=36 cpu_wait_usec=132603 io_wait_usec=0 
+cg qd-runner-ds.service threads=3 cpu_wait_usec=430090 io_wait_usec=0 
+cg qd-runner-fast.service threads=37 cpu_wait_usec=3973815 io_wait_usec=1915 
+runnable 1 python
 runnable 1 ps
 bots_running 0
 -- No entries --
@@ -66,9 +68,6 @@ Dec 26 02:01:12 ip-172-31-22-67 start_relay.sh[740903]: [relay] keyed providers:
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-runner-ds.service qd-runner-fast.service 
-Dec 26 01:48:53 ip-172-31-22-67 bash[696131]: restarted qd-runner-ds
-Dec 26 01:48:53 ip-172-31-22-67 bash[696131]: restarted qd-runner-fast
-Dec 26 01:49:00 ip-172-31-22-67 bash[696131]: restarted qd-relay
 Dec 26 02:00:53 ip-172-31-22-67 bash[727967]: restarted qd-runner-ds
 Dec 26 02:00:53 ip-172-31-22-67 bash[727967]: restarted qd-runner-fast
 Dec 26 02:01:00 ip-172-31-22-67 bash[727967]: restarted qd-relay
