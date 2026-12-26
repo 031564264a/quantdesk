@@ -1,10 +1,15 @@
 {
- "updated": "2026-12-26 11:00 JST",
+ "updated": "2026-12-26 11:03 JST",
  "mode": "execute",
  "sent": [],
  "skipped": {},
- "pickup_ms": null,
- "execute_ms": 5,
+ "pickup_ms": {
+  "p50": 11,
+  "p95": 11,
+  "p99": 11,
+  "n": 1
+ },
+ "execute_ms": 10,
  "last_skips": [
   {
    "unit": "fb_peg_frxusd_eth@ethereum",
@@ -499,6 +504,31 @@
    "head": 75164623,
    "first": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xeeddaac5000000000000000000000000000000000000000000000000000000000000000e\"}",
    "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xeeddaac5000000000000000000000000000000000000000000000000000000000000000e\"}"
+  },
+  {
+   "unit": "fb_liq_moonwell_split_base@base",
+   "run": 1798250511.518,
+   "at": "2026-12-26 11:01 JST",
+   "age_ms": 105,
+   "stage_ms": {
+    "start_ms": 57,
+    "step_ms": 19356,
+    "pickup_ms": 12,
+    "r_px_ms": 0,
+    "r_call_ms": 20,
+    "r_sim_ms": 28,
+    "r_nonce_ms": 32,
+    "r_fee_ms": 69,
+    "r_bal_ms": 72,
+    "r_gas_ms": 84,
+    "quote_ms": 91,
+    "trap_ms": 1,
+    "checked_ms": 93
+   },
+   "intent": "0x75219e9f 純益 0.0059 ドル",
+   "head": 75300678,
+   "first": "期待純利益がマイナス（受け取り 0.0208 × 成功の見込み 0.90 − ガス 0.0198 ドル）",
+   "why": "期待純利益がマイナス（受け取り 0.0208 × 成功の見込み 0.90 − ガス 0.0198 ドル）"
   }
  ]
 }
