@@ -73,13 +73,13 @@ class Resp:
         return self.j
 
 
-def run(monkeypatch, tmp_path, args, bal=6_150_000 * 10 ** 9, codes=(200,), origin=42161, **kw):
-    amt = int(float(args[args.index("--amount-eth") + 1]) * 10 ** 18)
+def run(monkeypatch, tmp_path, args, bal=6_150_000 * 10 ** 9, codes=(200,), origin=42161, usd=("4.67", "4.58"), **kw):
+    amt = int(float(args[args.index("--amount-pol" if "--amount-pol" in args else "--amount-eth") + 1]) * 10 ** 18)
     asked, sent, codes = [], [], list(codes)
     monkeypatch.setattr(rb.bot, "KILL", tmp_path / "KILL")
     monkeypatch.setattr(rb.time, "sleep", lambda s: None)
     monkeypatch.setenv("KMS_KEY_ID", "test")
-    quote = q(data={"chainId": origin, "value": str(amt), **kw}, currencyIn={"amountUsd": "4.67"}, currencyOut={"amount": str(amt * 98 // 100), "amountUsd": "4.58"})
+    quote = q(data={"chainId": origin, "value": str(amt), **kw}, currencyIn={"amountUsd": usd[0]}, currencyOut={"amount": str(amt * 98 // 100), "amountUsd": usd[1]})
 
     def post(url, json, timeout):
         asked.append(json)
@@ -131,3 +131,39 @@ def test_kill_switch_stops_it(monkeypatch, tmp_path):
     (tmp_path / "KILL").write_text("")
     with pytest.raises(SystemExit, match="停止スイッチ"):
         run(monkeypatch, tmp_path, ["ethereum", "--from", "arbitrum", "--amount-eth", "0.001", "--send"])
+
+
+# ---------- 12-26 オーナー許可：Polygon の POL を Base の ETH へ ----------
+
+POL = 167 * 10 ** 18
+
+
+def test_polygon_to_base(monkeypatch, tmp_path):
+    asked, sent, signed = run(monkeypatch, tmp_path, ["base", "--from", "polygon", "--amount-pol", "80", "--send"], bal=POL, origin=137)
+    assert (asked[0]["originChainId"], asked[0]["destinationChainId"], asked[0]["amount"]) == (137, 8453, str(80 * 10 ** 18))
+    assert asked[0]["user"] == asked[0]["recipient"] == rb.bot.OWNER and {c for c, _ in sent} == {"polygon"}
+    assert len(signed) == 1 and signed[0]["chainId"] == 137 and signed[0]["value"] == 80 * 10 ** 18 and signed[0]["maxPriorityFeePerGas"] == 30 * 10 ** 9
+
+
+def test_polygon_without_send_only_quotes(monkeypatch, tmp_path):
+    assert run(monkeypatch, tmp_path, ["base", "--from", "polygon", "--amount-pol", "80"], bal=POL, origin=137)[2] == []
+
+
+@pytest.mark.parametrize("args,kw", [
+    (["base", "--from", "polygon", "--amount-eth", "0.001"], {}),               # qd-sync の依頼の書き方では動かない
+    (["base", "--from", "polygon", "--amount-pol", "80", "--amount-eth", "0.001"], {}),
+    (["base", "--from", "arbitrum", "--amount-eth", "0.001"], {"origin": 42161}),
+    (["arbitrum", "--from", "polygon", "--amount-pol", "80"], {}),
+    (["arbitrum", "--amount-pol", "80"], {"origin": 8453}),
+    (["base", "--from", "polygon", "--amount-pol", "86"], {}),                  # 1 回の上限
+    (["base", "--from", "polygon", "--amount-pol", "nan"], {}),
+    (["base", "--from", "polygon", "--amount-pol", "80"], {"bal": 82 * 10 ** 18}),   # 3 POL を残せない
+    (["base", "--from", "polygon", "--amount-pol", "80"], {"usd": ("6.5", "6.4")}),  # ドルの上限
+    (["base", "--from", "polygon", "--amount-pol", "80"], {"usd": ("4.6", "3.9")}),  # 受け取りが少ない
+    (["base", "--from", "polygon", "--amount-pol", "80"], {"origin": 8453}),
+])
+def test_polygon_refuses(monkeypatch, tmp_path, args, kw):
+    signed = []
+    with pytest.raises((SystemExit, ValueError)):
+        signed = run(monkeypatch, tmp_path, [*args, "--send"], **{"bal": POL, "origin": 137, **kw})[2]
+    assert signed == []

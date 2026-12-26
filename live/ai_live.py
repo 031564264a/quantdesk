@@ -2474,7 +2474,8 @@ def timed(stage, name, fn, *a):
 
 # 確定前（Flashblocks の pending）の状態で確かめてよいチェーン（12-26）。印の付いた依頼だけ。確かめる項目は同じで、読む状態だけが約 1 ブロック新しい。
 # 単位は確定前の現金を見て依頼を出すので、ふつうの最新で確かめると「まだ現金が無い」と断ってしまう
-PENDING_OK = frozenset({"base"})
+# 12-26 夜：base を外した。Base の無料の窓口の pending は、1 つ前のブロックの状態と同じ中身だった（60 回中 60 回）。最新なら 3 か所へ同時に聞ける
+PENDING_OK = frozenset()
 
 
 def state_tag(it, chain):

@@ -244,10 +244,14 @@ def test_early_entry_unit_is_wired_with_a_careful_win_rate(tmp_path, monkeypatch
     assert u in (ROOT / "live" / "only_units.txt").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("mark,chain,tag", [(True, "base", "pending"), (None, "base", "latest"), ("yes", "base", "latest"), (True, "polygon", "latest")])
-def test_pending_mark_only_changes_the_state_that_is_read(tmp_path, monkeypatch, mark, chain, tag):
-    """確定前の状態で確かめるのは、印の付いた Base の依頼だけ。聞く項目（呼び出し・ガス・試しの実行・残高・番号・手数料）は減らない。"""
+@pytest.mark.parametrize("ok,mark,chain,tag", [
+    (None, True, "base", "latest"),            # 12-26 夜：いまの設定では、印があっても最新で確かめる（確定前の中身は 1 つ前のブロックと同じだった）
+    ({"base"}, True, "base", "pending"), ({"base"}, None, "base", "latest"), ({"base"}, "yes", "base", "latest"), ({"base"}, True, "polygon", "latest")])
+def test_pending_mark_only_changes_the_state_that_is_read(tmp_path, monkeypatch, ok, mark, chain, tag):
+    """確定前の状態で確かめるのは、PENDING_OK のチェーンの印の付いた依頼だけ。聞く項目（呼び出し・ガス・試しの実行・残高・番号・手数料）は減らない。"""
     m = P.B._load(tmp_path, monkeypatch)
+    if ok is not None:
+        monkeypatch.setattr(m, "PENDING_OK", ok)
     seen = []
     monkeypatch.setattr(m, "rpc", lambda c, me, p, **k: seen.append((me, p)) or [{"calls": [{"status": "0x1", "logs": []}]}])
     monkeypatch.setattr(m, "fees", lambda *a: seen.append(("fees", [])))

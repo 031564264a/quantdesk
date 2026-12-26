@@ -338,6 +338,7 @@ class Provider:
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
     lat_ew: float = 0.0     # eth_call の速さ（ms、指数平均。0＝まだ測っていない）
+    ages: list = field(default_factory=lambda: [0, 0.0])     # 見張りに答えた状態の古さ（回数, 秒の合計）。提供元どうしの平均の差＝新しさの差。数えるだけ
     stale_at: dict = field(default_factory=dict)      # chain -> 見張りに古い状態を答えた時刻（STALE_SEC）
     behind_at: dict = field(default_factory=dict)     # chain -> 大きく遅れた先頭を答えた時刻（BEHIND_BLOCKS）。新しい先頭を答えたら消える
     pending: bool = False   # 12-20：「pending」の状態（Base の Flashblocks＝ブロックの途中の確定済みの取引）を正しく返す提供元
@@ -1086,6 +1087,10 @@ class Router:
                         p.errors["stale"] += 1
                     behind_res = res
                     continue
+                if old is not None and "latest" in params:
+                    with self.lock:
+                        p.ages[0] += 1
+                        p.ages[1] += old
             if "result" in res and method not in NO_CACHE:
                 self._cache_put(key, res, ttl)
             return res
@@ -1263,7 +1268,7 @@ class Router:
             "race": {k: round(v, 1) for k, v in self.race_n.items()},
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
-                           "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "call_ms": round(p.lat_ew, 1), "last_err": dict(p.last_err),
+                           "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "call_ms": round(p.lat_ew, 1), "age": [p.ages[0], round(p.ages[1] / p.ages[0], 3) if p.ages[0] else None], "last_err": dict(p.last_err),
                            "chains": list(p.chains), "rps": p.rps, "rps_now": round(p.eff_rps(), 2), "streak": p.streak,
                            "cooldown_sec": round(max(0.0, p.cooldown_until - self.clock()), 1),
                            "fail": round(p.fail_score(self.clock()), 3)}

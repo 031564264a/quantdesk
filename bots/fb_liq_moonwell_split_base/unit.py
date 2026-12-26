@@ -653,9 +653,9 @@ def drill(tries_of):
         pass
 
 
-# 12-26（0.4 秒へ）：見張りと、見張りが見つけた後の試算は「pending」＝Flashblocks の確定前の状態を読む。同じブロックが中央値で約 0.21 秒早く見える（141 ブロックの実測）。
-# 中継は pending を正しく返す窓口に回し、そこが空いていなければふつうの最新で答える。送る係は、印（pending）の付いた依頼を同じ状態で確かめる
-EYE_TAG = "pending"
+# 12-26：見張りと、見張りが見つけた後の試算が読む状態。前は「pending」（確定前）だったが、中身は 1 つ前のブロックの状態と同じだった
+# （60 回中 60 回。番号だけが 1 つ大きく見えて、早いと読み違えていた）。pending は読める窓口が 1 つだけで、送る前の確認も 3 か所へ同時に聞けないので、最新に戻した
+EYE_TAG = "latest"
 HEDGE_SEC = 0.08          # 現金の読み取りがこの時間で答えなければ、同じ中身をもう 1 本聞き、先に来た答えを使う（遅い提供元 1 つで見張りが止まらないように）
 HEDGE_POOL = ThreadPoolExecutor(6)
 HEDGED = {"n": 0, "second": 0}
@@ -933,7 +933,7 @@ def big_take(state, res, t0, hit):
         return False
     p_usd, profit, (_, m, b, amt, route), m_debt = best
     state["big_t"] = t0 - (BIG_AGAIN_SEC - 0.5 if log.get("plan") else 0)      # 先の試算の依頼が断られたら、すぐふつうの試算でやり直す
-    res.setdefault("intents", []).append({"chain": CHAIN, "pending": True, "ptoken": str(state["markets"].get(m_debt, "")).lower(),
+    res.setdefault("intents", []).append({"chain": CHAIN, "pending": EYE_TAG == "pending", "ptoken": str(state["markets"].get(m_debt, "")).lower(),
                                           **({"gas": log["gas"], "profit": str(log["profit"])} if log.get("gas") else {}), "why": f"{b[:10]} 大口 利益 {p_usd:.4f} ドル（ガス代の前）",
                                           "data": "0x" + las_data(SPLITTERS[m], 0, m_debt, m, b, amt, route, max(1, int(profit * BIG_KEEP))).hex()})
     state.setdefault("intent_sent", {})[b] = [intent_key(m_debt, m, amt, 0, len(route)), int(t0)]

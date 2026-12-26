@@ -772,9 +772,9 @@ def judge(state, res, early):
 
 # ---------- 見張り ----------
 
-# 12-26（0.4 秒へ）：見張りと、見張りが見つけた後の試算は「pending」＝Flashblocks の確定前の状態を読む。同じブロックが中央値で約 0.21 秒早く見える（141 ブロックの実測）。
-# 中継は pending を正しく返す窓口に回し、そこが空いていなければふつうの最新で答える。送る係は、印（pending）の付いた依頼を同じ状態で確かめる
-EYE_TAG = "pending"
+# 12-26：見張りと、見張りが見つけた後の試算が読む状態。前は「pending」（確定前）だったが、中身は 1 つ前のブロックの状態と同じだった
+# （60 回中 60 回。番号だけが 1 つ大きく見えて、早いと読み違えていた）。pending は読める窓口が 1 つだけで、送る前の確認も 3 か所へ同時に聞けないので、最新に戻した
+EYE_TAG = "latest"
 STALE_SEC = 3             # 読んだ状態のブロックの時刻がこれより古ければ使わない（遅れた提供元の答え。12-26：38 回中 7 回が 90〜280 秒前の状態だった）
 HEDGE_SEC = 0.08          # 見張りの読み取りがこの時間で答えなければ、もう 1 本聞き、先に来た答えを使う（bots/fb_liq_moonwell_base から写した）
 HEDGE_POOL = ThreadPoolExecutor(6)
@@ -1002,7 +1002,7 @@ def take(state, res, hit):
     state["sent"] = dict(list(state["sent"].items())[-300:])
     res["intents"] = [{"chain": CHAIN, "why": f"{b[:10]} 早い入口 純益 {net:.4f} ドル",
                        "data": "0x" + liq_data(0, d, m, b, amt, route, min_profit_floor(hit["g"], hit["usd"], hit["cost"])).hex(),
-                       "pending": True, "ptoken": state["markets"][m]["u"]}]      # 利益が残るお金（返済した資産）。送る係が、確認を待つ間に署名を始めるための見込みに使う
+                       "pending": EYE_TAG == "pending", "ptoken": state["markets"][m]["u"]}]      # 利益が残るお金（返済した資産）。送る係が、確認を待つ間に署名を始めるための見込みに使う
     if n == 1:                    # 出し直しは、機会として 2 回数えない
         res["opportunities"] += 1
         res["sim_positive_step"] += 1

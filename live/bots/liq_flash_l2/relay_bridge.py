@@ -12,6 +12,9 @@
   sudo bash -c 'set -a; . /etc/quantdesk/liq_flash_l2.env; set +a; /home/ubuntu/qd/bin/python relay_bridge.py arbitrum --send'   # KMS で署名して送る
   チェーンは arbitrum / optimism / ink / scroll（ETH で受け取る）、polygon（POL で受け取る。ガス代は POL のため）。金額は --amount-eth 0.0008（省略時 0.0008 ETH）。
 
+  12-26 オーナー許可：Polygon の POL を Base の ETH へ移すときだけ、金額は --amount-pol で書く（--amount-eth では動かない＝qd-sync の依頼からは実行されない）：
+  sudo bash -c 'set -a; . /etc/quantdesk/liq_flash_l2.env; set +a; /home/ubuntu/qd/bin/python relay_bridge.py base --from polygon --amount-pol 80 --send'
+
 守り：1 回 MAX_AMOUNT_ETH まで／送った後も Base に KEEP_ON_BASE_ETH を残す／受取先が自分のアドレスで、受け取る額が
       送る額の 90% 以上か、手数料が 0.00005 ETH（約 0.08 ドル）以下の見積もりだけ／送る前に同じ取引を eth_call で試算／停止スイッチがあれば送らない。
 """
@@ -23,6 +26,7 @@ import requests
 
 import bot
 
+BASE_CHAIN_ID = 8453
 QUOTE_URL = "https://api.relay.link/quote"
 # 12-19：mantle（MNT で受け取る。ガス代は MNT のため）を足した。polygon と同じく、違う通貨で受け取るのでドル建てで比べる
 DEST = {"arbitrum": 42161, "optimism": 10, "ink": 57073, "scroll": 534352, "polygon": 137, "mantle": 5000,
@@ -35,9 +39,9 @@ DEST = {"arbitrum": 42161, "optimism": 10, "ink": 57073, "scroll": 534352, "poly
         # 12-24：zksync（ETH）・xlayer（OKB）・plume（PLUME）を足した。審査済みの単位（fb_liq_aave3_zksync・fb_liq_venus_zksync・
         # fb_liq_aave3_xlayer・fb_liq_morpho_plume）が残高 0 で置けないため。Relay の対応チェーンの一覧で 3 つとも受け取り可を確かめた
         # （sei は一覧に無いので足していない）。守りはほかの送り先と同じ（notes/2026-12-24-1530-deposit-draft.md）
-        "zksync": 324, "xlayer": 196, "plume": 98866}
+        "zksync": 324, "xlayer": 196, "plume": 98866,
+        "base": BASE_CHAIN_ID}        # 12-26：base は polygon からだけ
 ETH_DEST = {"arbitrum", "optimism", "ink", "scroll", "ethereum", "linea", "zksync"}  # 受け取りも ETH。polygon は POL（ネイティブ）で受け取る
-BASE_CHAIN_ID = 8453
 # 12-23 オーナー許可「はい、分配機能を直してください」：送り元に Arbitrum を足した（ビットバンクが安く出金できるのは Arbitrum）。
 # 送り元はこの 2 つだけ。値は（チェーン番号、送った後も必ず残す ETH、エクスプローラー）
 NATIVE = "0x0000000000000000000000000000000000000000"
@@ -51,7 +55,12 @@ MAX_AMOUNT_ETH = 0.003           # 1 回に送る上限（約 4 ドル）
 KEEP_ON_BASE_ETH = 0.0006        # Base の本番（Aave・Morpho・Moonwell）のガス代として残す
 KEEP_ON_ARBITRUM_ETH = 0.0015    # Arbitrum の清算（12-27 の利息の清算など）のガス代として残す
 ORIGIN = {"base": (BASE_CHAIN_ID, KEEP_ON_BASE_ETH, "https://basescan.org/tx/"),
-          "arbitrum": (42161, KEEP_ON_ARBITRUM_ETH, "https://arbiscan.io/tx/")}
+          "arbitrum": (42161, KEEP_ON_ARBITRUM_ETH, "https://arbiscan.io/tx/"),
+          "polygon": (137, 3.0, "https://polygonscan.com/tx/")}      # 12-26：残すのは 3 POL（約 0.17 ドル）
+MAX_AMOUNT_POL = 85.0            # 1 回に送る POL の上限（いまの値段で約 4.9 ドル。ETH の上限 0.003 と同じくらい）
+MAX_POL_USD = 6.0                # POL の値段が上がっても、1 回はこのドルまで
+MAX_GAS_COST_POL = 0.5           # Polygon で送る取引のガス代の上限（約 0.03 ドル）
+TIP_POLYGON = 30 * 10 ** 9       # Polygon はチップの下限が約 25〜30 gwei
 MIN_OUT_RATIO = 0.90             # 受け取りがこれ未満の見積もりは使わない（ただし手数料が下の絶対額以下なら使う）
 # 12-20 00:30（オーナー指示「改善して」）：少額（0.0001 ETH）は Relay の固定の手数料の割合が大きく、optimism 87%・scroll 61%・ink 87% で
 # 3 件とも止まった。手数料そのものは 0.02〜0.06 ドル。割合で駄目でも、手数料が絶対額でこれ以下なら送る（どちらも超えたら送らない）
@@ -101,20 +110,28 @@ def main():
     if chain not in ORIGIN or chain == dest:
         raise SystemExit(f"送り元は {'・'.join(ORIGIN)} だけ（送り先と同じは不可）：{chain}")
     origin_id, keep, scan = ORIGIN[chain]
+    pol = chain == "polygon"
+    if pol != (dest == "base"):
+        raise SystemExit("polygon から送れるのは base だけ、base へ送れるのは polygon からだけ")
+    if pol != ("--amount-pol" in sys.argv) or (pol and "--amount-eth" in sys.argv):
+        raise SystemExit("polygon から送る額は --amount-pol、ほかは --amount-eth で書く")
     amount_eth = DEFAULT_AMOUNT_ETH
     if "--amount-eth" in sys.argv:
         amount_eth = float(sys.argv[sys.argv.index("--amount-eth") + 1])
-    if amount_eth <= 0 or amount_eth > MAX_AMOUNT_ETH:
-        raise SystemExit(f"金額は 0〜{MAX_AMOUNT_ETH} ETH")
+    if pol:
+        amount_eth = float(sys.argv[sys.argv.index("--amount-pol") + 1])
+    unit, top, gas_top = ("POL", MAX_AMOUNT_POL, MAX_GAS_COST_POL) if pol else ("ETH", MAX_AMOUNT_ETH, MAX_GAS_COST_ETH)
+    if not 0 < amount_eth <= top:
+        raise SystemExit(f"金額は 0〜{top} {unit}")
     if bot.KILL.exists():
         raise SystemExit("停止スイッチ /etc/quantdesk/KILL がある")
     amount = int(amount_eth * 10 ** 18)
     bot.RELAY = "http://127.0.0.1:8545/live/"
     owner = bot.OWNER
     bal = int(bot.rpc(chain, "eth_getBalance", [owner, "latest"]), 16)
-    print(f"{chain} の残高 {bal / 1e18:.6f} ETH")
+    print(f"{chain} の残高 {bal / 1e18:.6f} {unit}")
     if bal - amount < int(keep * 10 ** 18):
-        raise SystemExit(f"送ると {chain} の残りが {keep} ETH を下回る（{chain} の本番のガス代が無くなる）")
+        raise SystemExit(f"送ると {chain} の残りが {keep} {unit} を下回る（{chain} の本番のガス代が無くなる）")
     body = {
         "user": owner, "recipient": owner, "originChainId": origin_id, "destinationChainId": DEST[dest],
         "originCurrency": NATIVE, "destinationCurrency": NATIVE, "amount": str(amount), "tradeType": "EXACT_INPUT",
@@ -126,20 +143,22 @@ def main():
         time.sleep(wait)
     if q.status_code != 200:
         raise SystemExit(f"Relay の見積もりが取れない（{q.status_code}）: {q.text[:300]}")
-    tx, why = check_quote(q.json(), owner, amount, dest in ETH_DEST, origin_id)
+    tx, why = check_quote(q.json(), owner, amount, dest in ETH_DEST and not pol, origin_id)
     if why:
         raise SystemExit(why)
     co = q.json()["details"]["currencyOut"]
-    print(f"{dest} へ {amount / 1e18:.6f} ETH を送り、{int(co['amount']) / 1e18:.6f}（{'ETH' if dest in ETH_DEST else 'そのチェーンのガスの通貨'}、${co.get('amountUsd')}）を受け取る見積もり（宛先 {tx['to']}）")
+    if pol and float(q.json()["details"]["currencyIn"]["amountUsd"]) > MAX_POL_USD:
+        raise SystemExit(f"1 回に送る額が {MAX_POL_USD} ドルを超える")
+    print(f"{dest} へ {amount / 1e18:.6f} {unit} を送り、{int(co['amount']) / 1e18:.6f}（{'ETH' if dest in ETH_DEST or pol else 'そのチェーンのガスの通貨'}、${co.get('amountUsd')}）を受け取る見積もり（宛先 {tx['to']}）")
     # 送る前に同じ取引を試算する（失敗するなら送らない）
     call = {"from": owner, "to": tx["to"], "value": hex(tx["value"]), "data": tx["data"]}
     bot.rpc(chain, "eth_call", [call, "latest"])
     gas = int(bot.rpc(chain, "eth_estimateGas", [call]), 16) * 3 // 2
     base_fee = int(bot.rpc(chain, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
-    tip = 10 ** 6
+    tip = TIP_POLYGON if pol else 10 ** 6
     max_fee = base_fee * 2 + tip
-    if gas * max_fee > MAX_GAS_COST_ETH * 10 ** 18:
-        raise SystemExit(f"ガス代が高い（{gas * max_fee / 1e18:.6f} ETH）")
+    if gas * max_fee > int(gas_top * 10 ** 18):
+        raise SystemExit(f"ガス代が高い（{gas * max_fee / 1e18:.6f} {unit}）")
     if not send:
         print("見積もりだけ（送るには --send）")
         return

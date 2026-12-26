@@ -125,6 +125,17 @@ def test_late_state_is_asked_again_and_that_provider_rests():
     assert r2.call("unit", "base", "eth_call", [{"to": "0x1"}, "latest"], lambda p, b: (word(time.time() - 500), 5.0), fresh=True, time_at=1)["result"]      # 全部が古ければ、そのまま返す（単位の側で捨てる）
 
 
+def test_age_of_the_watched_state_is_counted_per_provider():
+    """12-26：最新を読んだ答えの古さを、提供元ごとに数える（どこがいちばん新しいかをサーバーで比べるため）。確定前は番号が 1 つ先なので混ぜない。"""
+    r = _watch_router()
+    send = lambda p, b: ({"result": "0x" + "00" * 32 + f"{int(time.time()) - 1:064x}"}, MS[p.name])  # noqa: E731
+    for i in range(4):
+        r.call("unit", "base", "eth_call", [{"to": "0x1", "data": hex(i)}, "latest"], send, fresh=True, time_at=1)
+    r.call("unit", "base", "eth_call", [{"to": "0x1", "data": "0x99"}, "pending"], send, fresh=True, time_at=1)
+    ages = [p["age"] for p in r.stats()["providers"]]
+    assert sum(a[0] for a in ages) == 4 and all(1.0 <= a[1] <= 2.5 for a in ages if a[0]), ages
+
+
 def test_fallback_from_pending_keeps_known_late_providers_out():
     r, log = _watch_router(), []
     for p in r.providers:
