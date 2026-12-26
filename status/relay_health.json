@@ -1,59 +1,50 @@
 {
- "updated": "2026-12-26 16:18 JST",
+ "updated": "2026-12-26 16:33 JST",
  "ok": false,
- "t": 1798269524,
- "calls": 38269,
- "waits": 3535,
+ "t": 1798270423,
+ "calls": 38724,
+ "waits": 2645,
  "denied": 0,
- "over_2s": 77,
+ "over_2s": 51,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 128,
-   "waits": 109,
+   "calls": 121,
+   "waits": 126,
    "denied": 0,
-   "wait_rate": 0.852,
-   "in_a_row": 3,
+   "wait_rate": 1.041,
+   "in_a_row": 4,
    "why": null,
    "delay": {
-    "avg_ms": 260.5,
-    "over_500ms": 0.1719,
-    "over_2s": 0.0078
+    "avg_ms": 305.9,
+    "over_500ms": 0.2149,
+    "over_2s": 0.0083
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 19.8,
-   "over_500ms": 0.0015,
+   "avg_ms": 17.8,
+   "over_500ms": 0.001,
    "over_2s": 0.0
   }
  },
  "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 83.0,
-   "over_500ms": 0.0103,
-   "over_2s": 0.0006
+   "avg_ms": 75.8,
+   "over_500ms": 0.0073,
+   "over_2s": 0.0001
   }
  },
  "actions": [
-  "鍵が止められている提供元 11（オーナーの確認が要る）",
+  "鍵が止められている提供元 2（オーナーの確認が要る）",
   "無料枠の使い切り・支払い待ちの提供元 12（drpc）"
  ],
  "key_dead": [
-  "ankr_arbitrum",
-  "ankr_avalanche",
   "ankr_base",
-  "ankr_bsc",
-  "ankr_celo",
-  "ankr_ethereum",
-  "ankr_gnosis",
-  "ankr_mantle",
-  "ankr_optimism",
-  "ankr_polygon",
-  "ankr_scroll"
+  "ankr_polygon"
  ],
  "quota_out": [
   "drpc_arbitrum",
@@ -69,12 +60,13 @@
   "drpc_polygon",
   "drpc_scroll"
  ],
- "excluded_nodes": 6,
+ "excluded_nodes": 5,
  "slowed": [
   "alchemy",
   "alchemy_base",
   "alchemy_eth",
   "base_flashblocks",
+  "drpc_bsc",
   "infura_avalanche",
   "infura_base",
   "infura_bsc",
@@ -84,6 +76,7 @@
   "infura_polygon",
   "infura_scroll",
   "pub_arbitrum_4",
+  "pub_arbitrum_8",
   "pub_base_1",
   "pub_base_5",
   "pub_base_7",
@@ -101,113 +94,6 @@
   "pub_polygon_4"
  ],
  "history": [
-  {
-   "t": 1798094269,
-   "calls": 208992,
-   "waits": 97399,
-   "denied": 263,
-   "over_2s": 2553,
-   "clogged": [
-    "research:base",
-    "paper:polygon",
-    "research:avalanche",
-    "research:polygon",
-    "research:bsc",
-    "paper:avalanche",
-    "research:hyperevm",
-    "research:flr",
-    "research:vic",
-    "research:optimism",
-    "paper:optimism",
-    "research:robinhood",
-    "paper:bsc",
-    "research:fraxtal",
-    "research:arbitrum",
-    "research:story",
-    "research:berachain",
-    "research:taiko",
-    "research:opbnb",
-    "research:arc",
-    "paper:zkcro",
-    "research:arbitrum-nova",
-    "paper:arc",
-    "paper:ink",
-    "paper:unichain"
-   ],
-   "live_ms": {
-    "optimism": {
-     "avg_ms": 24.0,
-     "over_500ms": 0.0005,
-     "over_2s": 0.0
-    },
-    "base": {
-     "avg_ms": 28.3,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "avalanche": {
-     "avg_ms": 29.2,
-     "over_500ms": 0.0011,
-     "over_2s": 0.0
-    },
-    "ink": {
-     "avg_ms": 65.7,
-     "over_500ms": 0.0006,
-     "over_2s": 0.0
-    },
-    "bsc": {
-     "avg_ms": 26.2,
-     "over_500ms": 0.0003,
-     "over_2s": 0.0
-    },
-    "ethereum": {
-     "avg_ms": 30.7,
-     "over_500ms": 0.0014,
-     "over_2s": 0.0003
-    },
-    "arbitrum": {
-     "avg_ms": 73.1,
-     "over_500ms": 0.0115,
-     "over_2s": 0.0013
-    },
-    "scroll": {
-     "avg_ms": 23.1,
-     "over_500ms": 0.0003,
-     "over_2s": 0.0
-    },
-    "polygon": {
-     "avg_ms": 65.6,
-     "over_500ms": 0.0116,
-     "over_2s": 0.0014
-    },
-    "sei": {
-     "avg_ms": 156.1,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "plume-mainnet": {
-     "avg_ms": 86.5,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "zksync": {
-     "avg_ms": 260.2,
-     "over_500ms": 0.125,
-     "over_2s": 0.0
-    },
-    "okb": {
-     "avg_ms": 217.9,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    }
-   },
-   "unit_slow": {
-    "polygon": 0.2879,
-    "avalanche": 0.2024,
-    "berachain": 0.1219,
-    "flr": 0.1091
-   }
-  },
   {
    "t": 1798095162,
    "calls": 214612,
@@ -18287,6 +18173,24 @@
     "base": {
      "avg_ms": 19.8,
      "over_500ms": 0.0015,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
+  },
+  {
+   "t": 1798270423,
+   "calls": 38724,
+   "waits": 2645,
+   "denied": 0,
+   "over_2s": 51,
+   "clogged": [
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 17.8,
+     "over_500ms": 0.001,
      "over_2s": 0.0
     }
    },
