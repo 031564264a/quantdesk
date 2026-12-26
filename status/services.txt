@@ -1,4 +1,4 @@
-更新: 2026-12-26 22:48 JST
+更新: 2026-12-26 23:03 JST
 qd-ai-exec.service active
 qd-notify.service active
 qd-relay.service active
@@ -11,39 +11,40 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:           15827        1886        3781           2       10514       13941
+Mem:           15827        1873        3792           2       10516       13953
 mem qd-ai-exec.service 77MB
 mem qd-notify.service 17MB
 mem qd-relay.service 606MB
 mem qd-rpc-requests.service 148MB
 mem qd-runner-ds.service 44MB
 mem qd-runner-fast.service 78MB
-loadavg 0.94 0.63 0.64 1/527 1962294 nproc 4
+loadavg 1.56 0.82 0.68 1/520 1983628 nproc 4
 weight qd-ai-exec.service 1000
 weight qd-relay.service 1000
 weight qd-rpc-requests.service 30
 weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
-cpu qd-ai-exec.service 2576s since Sat 2026-12-26 06:48:52 UTC
+cpu qd-ai-exec.service 2668s since Sat 2026-12-26 06:48:52 UTC
 cpu qd-notify.service 5s since Sat 2026-12-26 06:24:33 UTC
-cpu qd-relay.service 6700s since Sat 2026-12-26 06:24:33 UTC
-cpu qd-rpc-requests.service 2s since Sat 2026-12-26 13:48:13 UTC
-cpu qd-runner-ds.service 110s since Sat 2026-12-26 07:33:53 UTC
-cpu qd-runner-fast.service 6339s since Sat 2026-12-26 07:33:53 UTC
-cpu_pressure some avg10=3.79 avg60=2.31 avg300=1.06 total=123591781556
-proc_stat cpu  47041581 9190675 9793918 27460917 401940 0 1906969 1366177 0 0
-io_pressure some avg10=0.08 avg60=0.35 avg300=0.11 total=2975650282
-mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2511607588
+cpu qd-relay.service 6926s since Sat 2026-12-26 06:24:33 UTC
+cpu qd-rpc-requests.service 2s since Sat 2026-12-26 14:03:13 UTC
+cpu qd-runner-ds.service 115s since Sat 2026-12-26 07:33:53 UTC
+cpu qd-runner-fast.service 6597s since Sat 2026-12-26 07:33:53 UTC
+cpu_pressure some avg10=3.56 avg60=2.30 avg300=1.15 total=123604693000
+proc_stat cpu  47088812 9190993 9807793 27747961 402176 0 1909737 1371592 0 0
+io_pressure some avg10=0.11 avg60=0.39 avg300=0.13 total=2976400019
+mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2511607589
 vmstat pswpin 628262 pswpout 648023 pgmajfault 280072 pgscan_direct 21076 oom_kill 0 
 swap SwapTotal:2097148 SwapFree:2096916 
-ctxt ctxt=3861903960 processes=22931693 procs_running=1 procs_blocked=0 
-disk nvme0n1 reads=17400619 read_sectors=179656335 writes=32136799 write_sectors=2181615851 io_ms=17644401
-cg qd-ai-exec.service threads=20 cpu_wait_usec=27469621 io_wait_usec=687084 
-cg qd-notify.service threads=1 cpu_wait_usec=210820 io_wait_usec=66728 
-cg qd-relay.service threads=243 cpu_wait_usec=187945398 io_wait_usec=4000 
-cg qd-rpc-requests.service threads=19 cpu_wait_usec=18386 io_wait_usec=0 
-cg qd-runner-ds.service threads=3 cpu_wait_usec=7134689 io_wait_usec=62319 
-cg qd-runner-fast.service threads=39 cpu_wait_usec=105243991 io_wait_usec=509161 
+ctxt ctxt=3865641205 processes=22953026 procs_running=2 procs_blocked=0 
+disk nvme0n1 reads=17400619 read_sectors=179656335 writes=32172546 write_sectors=2183383179 io_ms=17653494
+cg qd-ai-exec.service threads=20 cpu_wait_usec=28515016 io_wait_usec=727349 
+cg qd-notify.service threads=1 cpu_wait_usec=213630 io_wait_usec=66728 
+cg qd-relay.service threads=238 cpu_wait_usec=194455308 io_wait_usec=4000 
+cg qd-rpc-requests.service threads=19 cpu_wait_usec=32132 io_wait_usec=0 
+cg qd-runner-ds.service threads=3 cpu_wait_usec=7434487 io_wait_usec=62319 
+cg qd-runner-fast.service threads=39 cpu_wait_usec=109727116 io_wait_usec=518646 
+runnable 2 python
 runnable 1 ps
 bots_running 0
 -- No entries --
