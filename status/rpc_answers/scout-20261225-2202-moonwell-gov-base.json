@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Moonwell（Base）の TemporalGovernor の予約と実行（直近 60 日）。担保の掛け目の引き下げの実行と同じ取引で清算した人がいるか・いま予約中のものがあるか",
- "answered_at": "2026-12-26 09:33:15 JST",
+ "answered_at": "2026-12-26 09:48:14 JST",
  "lane": "research",
  "calls": [
   {
@@ -1782,11 +1782,11 @@
      "toBlock": "0x37d58bc"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 8,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x37bf15d",
+   "failed_from_block": "0x37c00fd",
    "max_calls": 30
   },
   {
@@ -1819,9 +1819,9 @@
    ],
    "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 8,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x37ef6cd",
+   "failed_from_block": "0x37f066d",
    "max_calls": 30
   },
   {
@@ -1833,9 +1833,12 @@
      "toBlock": "0x381ec9c"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 58752015 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 2000,
    "failed_from_block": "0x380759d",
    "max_calls": 30
@@ -2456,12 +2459,9 @@
      "toBlock": "0x3b7547c"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3b5cddd",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -2474,9 +2474,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3b7547d",
+   "failed_from_block": "0x3b78f15",
    "max_calls": 300
   },
   {
@@ -4512,6 +4512,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 143,
+ "incomplete": 141,
  "busy": 2
 }
