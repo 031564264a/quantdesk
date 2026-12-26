@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Moonwell（Base）の TemporalGovernor の予約と実行（直近 60 日）。担保の掛け目の引き下げの実行と同じ取引で清算した人がいるか・いま予約中のものがあるか",
- "answered_at": "2026-12-26 10:21:14 JST",
+ "answered_at": "2026-12-26 10:33:15 JST",
  "lane": "research",
  "calls": [
   {
@@ -1782,9 +1782,12 @@
      "toBlock": "0x37d58bc"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 58480565, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 21,
+   "chunks": 22,
    "chunk_blocks": 2000,
    "failed_from_block": "0x37c56ed",
    "max_calls": 30
@@ -2139,10 +2142,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 1,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x398cffd",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2245,9 +2248,12 @@
      "toBlock": "0x3a37e5c"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 60946565, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3a1f7bd",
    "max_calls": 300
@@ -2542,12 +2548,9 @@
      "toBlock": "0x3bef59c"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 17,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3bebb05",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -2592,9 +2595,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3c202dd",
+   "failed_from_block": "0x3c28b95",
    "max_calls": 300
   },
   {
@@ -2608,9 +2611,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3c3897d",
+   "failed_from_block": "0x3c3b08d",
    "max_calls": 300
   },
   {
@@ -2624,9 +2627,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3c5101d",
+   "failed_from_block": "0x3c523a5",
    "max_calls": 300
   },
   {
@@ -4518,5 +4521,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 137
+ "incomplete": 134
 }
