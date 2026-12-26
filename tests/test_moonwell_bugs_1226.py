@@ -66,6 +66,6 @@ def test_early_profit_token_is_the_debt():
 
 def test_age_rank_ignores_small_differences():
     from quantdesk.agentdesk.rpc_relay import age_rank
-    p = lambda a, ms: SimpleNamespace(age_ew=a, lat_ew=ms)                    # noqa: E731
+    p = lambda a, ms: SimpleNamespace(age_ew=a, lat_ew=ms, lates=0, late_ew=0.0)                    # noqa: E731
     assert age_rank(p(0.48, 15)) < age_rank(p(0.40, 90))                      # 測り方のぶれの範囲：速い方
     assert age_rank(p(0.40, 90)) < age_rank(p(0.75, 15))                      # 本当に古い所は後

@@ -339,6 +339,8 @@ class Provider:
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
     lat_ew: float = 0.0     # eth_call の速さ（ms、指数平均。0＝まだ測っていない）
     ages: list = field(default_factory=lambda: [0, 0.0])     # 見張りに答えた状態の古さ（回数, 秒の合計）。提供元どうしの平均の差＝新しさの差
+    lates: int = 0          # 新しいブロックの知らせの後の読み取り（X-QD-Head）に答えた回数
+    late_ew: float = 0.0    # そのうち、知らせのブロックより古い状態を答えた割合（最近の平均）。12-26：秒の単位の時刻より細かく比べられる
     age_ew: float = 0.0     # 同じ値の最近の平均（秒。返事の時間も入る）。見張りの行き先を選ぶのに使う
     stale_at: dict = field(default_factory=dict)      # chain -> 見張りに古い状態を答えた時刻（STALE_SEC）
     behind_at: dict = field(default_factory=dict)     # chain -> 大きく遅れた先頭を答えた時刻（BEHIND_BLOCKS）。新しい先頭を答えたら消える
@@ -449,7 +451,22 @@ AGE_MIN_N = 20
 def age_rank(p) -> float:
     """見張りの行き先の順（小さいほど先）：状態の古さを 0.25 秒刻みで比べ、同じなら返事の速い方。
     12-26 の確認：ブロックの時刻は秒の単位なので、同じ新しさの提供元でも測った古さに 0.1〜0.2 秒の差が出る。その差で順を決めない。"""
-    return round(p.age_ew / 0.25) * 1000 + p.lat_ew
+    return (round(p.late_ew / 0.1) if p.lates >= AGE_MIN_N else round(p.age_ew / 0.25)) * 1000 + p.lat_ew
+
+
+def head_of(v):
+    """X-QD-Head: 「語の位置,ブロック番号」→ (位置, 番号)。形が違えば None。"""
+    m = re.fullmatch(r"(-1|\d{1,4}),(\d{1,12})", v or "")
+    return (int(m[1]), int(m[2])) if m and int(m[2]) else None
+
+
+def word_at(res, at):
+    """答えの at 語目（32 バイトごと。-1 は最後）の数。読めなければ None。"""
+    try:
+        r = (res["result"] if "_raw" not in res else json.loads(res["_raw"])["result"])[2:]
+        return int(r[64 * at:64 * (at + 1)] if at >= 0 else r[-64:], 16)
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
 
 
 LAG_BLOCKS = 100             # 「ここまでしか実行していない」と自分で言った番号が、これより遅れていれば外す
@@ -573,7 +590,7 @@ class Router:
                 keyed = 0                     # 本番の第一候補は最後に使う（ほかが空いていなければ使う）
             sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
             if fast:                              # 見張り：枠の大きい提供元の中で、いちばん速い所（測っていない所は先に 1 回試す）
-                known = p.ages[0] >= AGE_MIN_N
+                known = max(p.ages[0], p.lates) >= AGE_MIN_N
                 keyed, rem = (1 if p.monthly >= FAST_QUOTA or (known and p.name.startswith("pub_")) else 0), -(age_rank(p) if known else p.lat_ew)
             cands.append((sound, keyed, rem, p))
         if not cands:
@@ -806,16 +823,16 @@ class Router:
             self.split_calls += 1
         return {"jsonrpc": "2.0", "id": 1, "result": out}
 
-    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, time_at: int | None = None) -> dict:
+    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, time_at: int | None = None, head=None) -> dict:
         """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。
         fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。
         12-24：同じ要求が往復の途中にあれば、その答えを一緒に受け取る（JOIN_MAX_AGE_FRESH・NO_JOIN の説明）。"""
         if _depth or not JOIN_ON or method in NO_JOIN or method.startswith("qd_"):
-            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at)
+            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at, head)
         try:
             pk = json.dumps(params, sort_keys=True)
         except (TypeError, ValueError):
-            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at)
+            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at, head)
         jk = (lane, fresh, chain, method, pk)
         strict = fresh or lane in ("live", UNIT_LANE)
         mine = None
@@ -837,9 +854,9 @@ class Router:
                 return dict(res)              # 先の 1 本が空きを待ちきれなかった：同じだけ待ち直さず、同じ答えを返す
             with self.lock:
                 self.join_miss += 1           # 先の 1 本が失敗・断り・時間切れ：自分で聞く
-            return self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at)
+            return self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at, head)
         try:
-            res = self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at)
+            res = self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at, head)
             if mine is not None:
                 mine[2] = res
             return res
@@ -858,7 +875,7 @@ class Router:
         if lane == "live":
             self.live_real[chain] = now
 
-    def _call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, pk=None, time_at=None) -> dict:
+    def _call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, pk=None, time_at=None, head=None) -> dict:
         if method == "eth_sendRawTransaction" and lane == "live":
             out = self._broadcast(chain, params, send)
             if out is not None:
@@ -898,6 +915,7 @@ class Router:
         tried |= refusers
         with self.lock:
             tried |= self._latest_only(chain, method, params)
+        late_res = None                      # 12-26：知らせのブロック（head＝(語の位置, 番号)）より古い答え。1 回だけ別の提供元に聞き直す
         behind_res = None                    # 大きく遅れた先頭の答え（ほかに答える提供元が無いときだけ返す）
         empty_res, empty_from = None, None   # 12-16 07:20：空の eth_getLogs を 1 回だけ別の提供元で確かめる
         null_res, nulls = None, 0            # 12-24（P205）：null の受領書を別の提供元で確かめる
@@ -931,6 +949,8 @@ class Router:
                         return empty_res
                     if null_res is not None:           # 聞き直す先が無い：null をそのまま返す（控えない）
                         return null_res
+                    if late_res is not None:
+                        return late_res
                     if behind_res is not None:
                         return behind_res
                     if last_plan_err is not None:      # どの提供元でも断られた：最後のエラーをそのまま返す
@@ -941,6 +961,8 @@ class Router:
                     self.denied_last[f"{lane}:{chain}"] = {"method": method, "at": round(self.clock(), 1),
                                                            "tried": sorted(tried), "waits": waits}
                     return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": f"no capacity for lane {lane}"}}
+            if late_res is not None and (p == "wait" or not isinstance(p, Provider)):
+                return late_res              # 空くのを待つより、いまの答えを返す（見張りは次のブロックでまた読む）
             if isinstance(p, tuple):
                 return self._split_logs(lane, chain, params, p[1], send, _depth)
             if p == "wait":                      # 1秒あたりの上限だけが理由なら、少し待って送る
@@ -1107,6 +1129,16 @@ class Router:
                         p.ages[1] += old
                         w = max(0.02, 1 / p.ages[0])       # はじめは普通の平均、50 回からは最近の値に寄せる
                         p.age_ew += (old - p.age_ew) * w
+            if head is not None and "latest" in params and (n := word_at(res, head[0])):
+                late = n < head[1]
+                with self.lock:
+                    p.lates += 1
+                    p.late_ew += (late - p.late_ew) * max(0.02, 1 / p.lates)
+                if late and late_res is None:
+                    late_res = res
+                    continue
+                if late and (word_at(late_res, head[0]) or 0) > n:
+                    return late_res
             if "result" in res and method not in NO_CACHE:
                 self._cache_put(key, res, ttl)
             return res
@@ -1284,7 +1316,7 @@ class Router:
             "race": {k: round(v, 1) for k, v in self.race_n.items()},
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
-                           "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "call_ms": round(p.lat_ew, 1), "age": [p.ages[0], round(p.ages[1] / p.ages[0], 3) if p.ages[0] else None, round(p.age_ew, 3)], "last_err": dict(p.last_err),
+                           "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "call_ms": round(p.lat_ew, 1), "age": [p.ages[0], round(p.ages[1] / p.ages[0], 3) if p.ages[0] else None, round(p.age_ew, 3)], "late": [p.lates, round(p.late_ew, 3)], "last_err": dict(p.last_err),
                            "chains": list(p.chains), "rps": p.rps, "rps_now": round(p.eff_rps(), 2), "streak": p.streak,
                            "cooldown_sec": round(max(0.0, p.cooldown_until - self.clock()), 1),
                            "fail": round(p.fail_score(self.clock()), 3)}
@@ -2090,7 +2122,7 @@ class Shards:
                 self.fallback[i] += 1
             return None
         h = {"Content-Type": "application/json"}
-        for k in ("X-QD-Caller", "X-QD-Fresh", "X-QD-Race", "X-QD-Time-At"):
+        for k in ("X-QD-Caller", "X-QD-Fresh", "X-QD-Race", "X-QD-Time-At", "X-QD-Head"):
             v = headers.get(k)
             if v:
                 h[k] = v
@@ -2214,7 +2246,8 @@ def serve(cfg: dict):
                     res = router.race(lane, parts[1], body["method"], body.get("params", []), out_send)
                     res = dict(res) if res is not None else None
                 if res is None:
-                    res = router.call(lane, parts[1], body["method"], body.get("params", []), out_send, fresh=fresh, time_at=int(at) if (at := self.headers.get("X-QD-Time-At") or "").isdigit() else None)
+                    res = router.call(lane, parts[1], body["method"], body.get("params", []), out_send, fresh=fresh, time_at=int(at) if (at := self.headers.get("X-QD-Time-At") or "").isdigit() else None,
+                                      **({"head": h} if (h := head_of(self.headers.get("X-QD-Head"))) else {}))
                 note_handler_ms(lane, (time.monotonic() - t0) * 1000, parts[1])
             if "_raw" in res and body.get("id", 1) == 1:
                 out = res["_raw"]

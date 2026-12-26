@@ -1,0 +1,87 @@
+"""12-26 オーナー指示「0.2秒後に取られた5件を全部取れるようにして」：知らせのブロックより古い答えを使わない（X-QD-Head）。"""
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+from quantdesk.agentdesk import rpc_relay as rr
+
+ROOT = Path(__file__).resolve().parents[1]
+W = lambda n: {"result": "0x" + f"{7:064x}" + f"{n:064x}"}      # noqa: E731
+
+
+def router(n=2):
+    ps = [rr.Provider(name=f"p{i}", url=f"http://x/{i}", chains=["base"], lanes=["live", "paper"], rps=50, monthly=10 ** 8) for i in range(n)]
+    for i, p in enumerate(ps):
+        p.lat_ew = 10.0 + i
+    return rr.Router(ps)
+
+
+def ask(r, table, i=0, head=(-1, 100), log=None):
+    def send(p, body):
+        if log is not None:
+            log.append(p.name)
+        return W(table[p.name]), 5.0
+    return rr.word_at(r.call("unit", "base", "eth_call", [{"to": "0x1", "data": hex(i)}, "latest"], send, fresh=True, head=head), -1)
+
+
+def test_header():
+    assert rr.head_of("-1,51234567") == (-1, 51234567) and rr.head_of("12,5") == (12, 5)
+    assert [rr.head_of(x) for x in (None, "", "-1,0", "-2,5", "1,2,3", "x")] == [None] * 6
+    assert rr.word_at(W(9), 0) == 7 and rr.word_at({"error": {}}, 0) is None
+
+
+def test_older_answer_is_asked_again_once():
+    r, log = router(), []
+    assert ask(r, {"p0": 98, "p1": 100}, log=log) == 100 and log == ["p0", "p1"]
+    log.clear()
+    assert ask(r, {"p0": 100, "p1": 100}, i=1, log=log) == 100 and len(log) == 1        # 新しければ 1 回だけ
+    assert ask(router(), {"p0": 99, "p1": 97}) == 99                                    # どちらも古ければ新しい方
+    assert ask(router(1), {"p0": 97}) == 97                                             # 聞く先が無ければそのまま
+
+
+def test_provider_that_lags_goes_last():
+    r, log = router(), []
+    for i in range(80):
+        ask(r, {"p0": 97, "p1": 100}, i=i, log=log)
+    log.clear()
+    for i in range(80, 90):
+        ask(r, {"p0": 97, "p1": 100}, i=i, log=log)
+    assert log == ["p1"] * 10
+    assert {p["name"]: p["late"][1] > 0.5 for p in r.stats()["providers"]} == {"p0": True, "p1": False}
+
+
+def test_full_provider_does_not_make_the_late_answer_wait():
+    r = router()
+    r.sleep = lambda s: pytest.fail("待たない")
+    p1 = r.providers[1]
+    p1.window.extend([r.clock()] * 60)
+    assert ask(r, {"p0": 98, "p1": 100}) == 98
+
+
+@pytest.mark.parametrize("name,at", [("fb_liq_moonwell_base", -1), ("fb_liq_moonwell_split_base", -1), ("fb_liq_moonwell_early_base", None)])
+def test_units_ask_with_the_head(name, at, monkeypatch):
+    s = importlib.util.spec_from_file_location("h_" + name, ROOT / "bots" / name / "unit.py")
+    u = importlib.util.module_from_spec(s)
+    s.loader.exec_module(u)
+    calls = [("0x" + "11" * 20, b"\x01\x02\x03\x04")] * 3
+    if at is None:
+        calls = [(u.MULTICALL3, u.S_TIME), (u.MULTICALL3, u.S_BLOCK)] + calls
+    else:
+        calls += [(u.MULTICALL3, u.S_BLOCKNO)]
+    ans = [(True, (100 + i).to_bytes(32, "big")) for i in range(len(calls))]
+    out = "0x" + u.encode(["(bool,bytes)[]"], [ans]).hex()
+    seen = []
+
+    class S:
+        def post(self, url, json=None, headers=None, timeout=None):
+            seen.append(headers.get("X-QD-Head"))
+            return type("R", (), {"json": lambda self: {"result": out}})()
+    monkeypatch.setattr(u, "WATCH_SESSION", S())
+    tx = {"to": u.MULTICALL3, "gas": "0x100", "data": "0x" + (u.S_TRY + u.encode(["bool", "(address,bytes)[]"], [False, calls])).hex()}
+    for n in (0, 555):
+        u.HEAD["n"] = n
+        assert (u.read_first("eth_call", [tx, "latest"]) if at is None else u.read_first(tx)) == out
+    assert seen[0] is None
+    where, n = rr.head_of(seen[1])
+    assert n == 555 and rr.word_at({"result": out}, where) == (101 if at is None else 103)      # ブロックの番号の場所

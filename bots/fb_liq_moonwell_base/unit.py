@@ -410,10 +410,10 @@ def rpc(method, params, timeout=20):
     return _rpc_send(method, params, timeout)
 
 
-def rpc_now(method, params, timeout=6):
+def rpc_now(method, params, timeout=6, head=None):
     """中継の使い回し（最長 2 秒前の答え）を使わずに、いまの答えを読む。Base は 0.2 秒ごとにブロックが進むので、先回しの道はこれだけを使う。"""
     r = WATCH_SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                           headers={"X-QD-Caller": NAME, "X-QD-Fresh": "1"}, timeout=timeout)
+                           headers={"X-QD-Caller": NAME, "X-QD-Fresh": "1", **({"X-QD-Head": head} if head else {})}, timeout=timeout)
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
@@ -695,6 +695,7 @@ def drill(tries_of):
 
 # 12-26：見張りと、見張りが見つけた後の試算が読む状態。前は「pending」（確定前）だったが、中身は 1 つ前のブロックの状態と同じだった
 # （60 回中 60 回。番号だけが 1 つ大きく見えて、早いと読み違えていた）。pending は読める窓口が 1 つだけで、送る前の確認も 3 か所へ同時に聞けないので、最新に戻した
+S_BLOCKNO = bytes.fromhex("42cbb15c")      # Multicall3 の getBlockNumber()。見張りの答えがどのブロックの状態かを見る
 EYE_TAG = "latest"
 HEDGE_SEC = 0.08          # 現金の読み取りがこの時間で答えなければ、同じ中身をもう 1 本聞き、先に来た答えを使う（遅い提供元 1 つで見張りが止まらないように）
 HEDGE_POOL = ThreadPoolExecutor(6)
@@ -704,12 +705,13 @@ HEDGED = {"n": 0, "second": 0}
 def read_first(tx):
     """最新の状態での eth_call。2 本目はガスの上限を 1 だけ変える（中継が同じ要求をまとめて、1 本目と一緒に待たせないように）。"""
     HEDGED["n"] += 1
-    a = HEDGE_POOL.submit(rpc_now, "eth_call", [tx, EYE_TAG], 3)
+    head = [f"-1,{HEAD['n']}"] if HEAD["n"] else []      # 最後の答え（ブロックの番号）が知らせより古ければ、中継が別の窓口に聞き直す
+    a = HEDGE_POOL.submit(rpc_now, "eth_call", [tx, EYE_TAG], 3, *head)
     done, _ = wait([a], timeout=HEDGE_SEC)
     if done:
         return a.result()
     HEDGED["second"] += 1
-    b = HEDGE_POOL.submit(rpc_now, "eth_call", [{**tx, "gas": hex(int(tx["gas"], 16) - 1)}, EYE_TAG], 3)
+    b = HEDGE_POOL.submit(rpc_now, "eth_call", [{**tx, "gas": hex(int(tx["gas"], 16) - 1)}, EYE_TAG], 3, *head)
     done, rest = wait([a, b], return_when=FIRST_COMPLETED)
     for f in list(done) + list(rest):
         try:
@@ -1053,7 +1055,7 @@ def big_find(state, t0):
     if not ms:
         return None
     tx = {"from": DRY_OWNER, "to": MULTICALL3, "gas": hex(SIM_GAS),
-          "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(m, S_CASH) for m in ms]])).hex()}
+          "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(m, S_CASH) for m in ms] + [(MULTICALL3, S_BLOCKNO)]])).hex()}
     rs = decode(["(bool,bytes)[]"], bytes.fromhex(read_first(tx)[2:]))[0]
     found, cashes = [], {}
     for m, (ok, r) in zip(ms, rs):

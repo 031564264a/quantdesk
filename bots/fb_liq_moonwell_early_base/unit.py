@@ -367,10 +367,10 @@ def rpc(method, params, timeout=20):
     return j["result"]
 
 
-def rpc_now(method, params, timeout=6, time_at=None):
+def rpc_now(method, params, timeout=6, time_at=None, head=None):
     """中継の使い回し（最長 2 秒前の答え）を使わずに、いまの答えを読む。Base は 0.2 秒ごとにブロックが進むので、先回しの道はこれだけを使う。"""
     r = WATCH_SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                           headers={"X-QD-Caller": NAME, "X-QD-Fresh": "1", **({"X-QD-Time-At": str(time_at)} if time_at else {})}, timeout=timeout)
+                           headers={"X-QD-Caller": NAME, "X-QD-Fresh": "1", **({"X-QD-Time-At": str(time_at)} if time_at else {}), **({"X-QD-Head": head} if head else {})}, timeout=timeout)
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
@@ -787,7 +787,7 @@ def read_first(method, params, timeout=3):
     2 本目はガスの上限を 1 だけ変える（中継が同じ要求をまとめて、1 本目と一緒に待たせないように）。"""
     tx, tag = params
     n = int(tx["data"][138:202], 16)      # まとめ読みの本数
-    ask = lambda x: HEDGE_POOL.submit(rpc_now, method, [x, tag], timeout, n + 5)      # noqa: E731  # n + 5 語目＝1 つ目の答え（ブロックの時刻）
+    ask = lambda x: HEDGE_POOL.submit(rpc_now, method, [x, tag], timeout, n + 5, *([f"{n + 9},{HEAD['n']}"] if HEAD["n"] else []))      # noqa: E731  # n + 5 語目＝1 つ目の答え（ブロックの時刻）
     a = ask(tx)
     done, _ = wait([a], timeout=HEDGE_SEC)
     if done:
