@@ -113,15 +113,13 @@ def test_one_read_per_block_while_heads_arrive(name, monkeypatch):
     assert asked[3:] == [100]
 
 
-def test_mostly_late_provider_is_used_only_when_the_rest_are_full():
-    """枠の小さい（keyed 0）提供元より後。全部埋まっていれば使う。"""
-    r, log = router(), []
-    p0, p1 = r.providers
-    p1.monthly = 10 ** 6
-    p0.lates, p0.late_ew = 50, 0.78
-    ask(r, {"p0": 97, "p1": 100}, log=log)
-    assert log == ["p1"]
-    p1.window.extend([r.clock()] * 60)
-    log.clear()
-    ask(r, {"p0": 100, "p1": 100}, i=1, log=log)
-    assert log == ["p0"]
+def test_order_is_time_plus_the_cost_of_asking_again():
+    """古い割合が少し増えただけで、4 倍遅い所に負けない。ほとんど古い所は、遅くても新しい所の後。枠の小さい所は最後（送る前の確認に残す）。"""
+    r = router(4)
+    for p, (late, ms, month) in zip(r.providers, ((0.06, 29, 10 ** 8), (0.0, 128, 10 ** 8), (0.87, 24, 10 ** 8), (0.0, 10, 10 ** 6))):
+        p.lates, p.late_ew, p.lat_ew, p.monthly = 50, late, ms, month
+    got, skip = [], set()
+    for _ in range(4):
+        got.append(r.pick("unit", "base", "eth_call", skip, fast=True).name)
+        skip.add(got[-1])
+    assert got == ["p0", "p1", "p2", "p3"]
