@@ -344,6 +344,7 @@ class Provider:
     age_ew: float = 0.0     # 同じ値の最近の平均（秒。返事の時間も入る）。見張りの行き先を選ぶのに使う
     stale_at: dict = field(default_factory=dict)      # chain -> 見張りに古い状態を答えた時刻（STALE_SEC）
     behind_at: dict = field(default_factory=dict)     # chain -> 大きく遅れた先頭を答えた時刻（BEHIND_BLOCKS）。新しい先頭を答えたら消える
+    spare: bool = False     # 12-26：見張り（X-QD-Fresh の eth_call）と本番の確認のために空けておく。ほかの読み取りは、よそが埋まっているときだけ使う
     pending: bool = False   # 12-20：「pending」の状態（Base の Flashblocks＝ブロックの途中の確定済みの取引）を正しく返す提供元
     too_big: dict = field(default_factory=dict)       # chain -> (413 で断られた一番小さい要求の文字数, 覚えた時刻)
     old_logs: dict = field(default_factory=dict)      # chain（eth_getLogs 以外は「chain|メソッド」） -> (断られた一番新しい古さ（最新から何ブロック前か）, 覚えた時刻)
@@ -592,6 +593,8 @@ class Router:
             if aside and "live" in p.lanes and not p.name.startswith("pub_"):
                 keyed = 0                     # 本番の第一候補は最後に使う（ほかが空いていなければ使う）
             sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
+            if p.spare and not fast and lane != "live":
+                sound = -1
             if fast:                              # 見張り：枠の大きい提供元の中で、いちばん速い所（測っていない所は先に 1 回試す）
                 known = max(p.ages[0], p.lates) >= AGE_MIN_N
                 keyed, rem = (1 if p.monthly >= FAST_QUOTA or (known and p.name.startswith("pub_")) else 0), -(age_rank(p) if known else p.lat_ew)
@@ -1864,7 +1867,7 @@ def build_router(cfg: dict, mine=None) -> Router:
     """mine（チェーン名 → この係の担当か）を渡すと、担当のチェーンの提供元だけで作る（分けた係。Shards の説明）。"""
     rc = cfg["rpc"]
     keep = (lambda ps: ps) if mine is None else (lambda ps: [p for p in ps if any(mine(c) for c in p.chains)])
-    ps = keep([Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")))
+    ps = keep([Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")), spare=bool(d.get("spare")))
                for d in rc["providers"]])
     ps += keep(providers_from_chains(ps))
     if os.environ.get("QD_RELAY_KEYED", "1") != "0":

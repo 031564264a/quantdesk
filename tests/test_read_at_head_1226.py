@@ -123,3 +123,21 @@ def test_order_is_time_plus_the_cost_of_asking_again():
         got.append(r.pick("unit", "base", "eth_call", skip, fast=True).name)
         skip.add(got[-1])
     assert got == ["p0", "p1", "p2", "p3"]
+
+
+def test_spare_provider_is_kept_for_the_watch():
+    """急がない読み取りは、空けておく提供元をよそが埋まっているときだけ使う。見張りと本番の確認は今までどおり。"""
+    r = router()
+    p0, p1 = r.providers
+    p0.spare = True
+    assert r.pick("unit", "base", "eth_call", fast=True).name == "p0"
+    assert r.pick("live", "base", "eth_call").name == "p0"
+    assert {r.pick(x, "base", "eth_call").name for x in ("unit", "paper")} == {"p1"}
+    p1.window.extend([r.clock()] * 60)
+    assert r.pick("unit", "base", "eth_call").name == "p0"
+
+
+def test_config_keeps_two_base_providers_spare():
+    import yaml
+    ps = yaml.safe_load((ROOT / "config" / "agentdesk.yaml").read_text(encoding="utf-8"))["rpc"]["providers"]
+    assert {p["name"] for p in ps if p.get("spare")} == {"base_public", "chainstack_base"}
