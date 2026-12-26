@@ -263,6 +263,7 @@ LIVE_CASH = ("0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f
 
 SESSION = requests.Session()
 WATCH_SESSION = requests.Session()      # 先回しの見張りの接続（重い処理の接続と分ける）
+HEAD_SESSION = requests.Session()
 
 
 def kec(b):
@@ -949,6 +950,29 @@ def big_first(state, res, t0):
     return bool(hit) and big_take(state, res, t0, hit)
 
 
+# 12-26 オーナー指示「ブロックに入るまでを0.4にして」：新しいブロックの知らせ（中継の qd_newHead）が届いたら、次の間隔を待たずに読む。
+# 知らせが来ない・切れているときは、今までどおり WATCH_GAP ごとに読む
+HEAD = {"n": 0, "got": 0, "off": 0.0}
+
+
+def wait_head(sec):
+    """次のブロックの知らせが来るまで待つ（長くて sec 秒）。読んでいる間に来ていれば、すぐ戻る。聞けなければ 5 秒は聞かずに、ただ待つ。"""
+    if sec <= 0:
+        return
+    end = time.monotonic() + sec
+    if time.monotonic() >= HEAD["off"]:
+        try:
+            r = HEAD_SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": "qd_newHead", "params": [HEAD["n"], int(sec * 1000)]},
+                                  headers={"X-QD-Caller": NAME}, timeout=sec + 0.2)
+            n = int(r.json()["result"]["n"])
+            if n != HEAD["n"]:
+                HEAD["n"], HEAD["got"] = n, HEAD["got"] + 1
+                return
+        except Exception:  # noqa: BLE001
+            HEAD["off"] = time.monotonic() + 5
+    time.sleep(max(0.0, end - time.monotonic()))
+
+
 def watch(snap, box, until):
     """重い処理と並んで、WATCH_GAP 秒ごとに現金を見続ける。通る形を見つけたら返す（それまで返らない）。box["on"] が False か until で終わる。"""
     while box["on"] and time.time() < until:
@@ -968,7 +992,7 @@ def watch(snap, box, until):
                     return hit
         except Exception as e:  # noqa: BLE001
             box["err"] = (type(e).__name__ + ": " + str(e))[:160]
-        time.sleep(max(0.0, WATCH_GAP - (time.time() - t)))
+        wait_head(WATCH_GAP - (time.time() - t))
     return None
 
 
@@ -1743,7 +1767,7 @@ def step(state: dict) -> dict:
             state["big_log"] = (state.get("big_log", []) + box["logs"][:5])[-20:]
         state["big_dead"] = {**state.get("big_dead", {}), **dict(snap["big_dead"])}
         res["watch"] = {"n": box["n"], "gap_p50": pctl(box["gap"][1:], 0.5), "gap_p95": pctl(box["gap"][1:], 0.95),
-                        "ms_p50": pctl(box["ms"], 0.5), "ms_p95": pctl(box["ms"], 0.95), "err": box["err"]}
+                        "ms_p50": pctl(box["ms"], 0.5), "ms_p95": pctl(box["ms"], 0.95), "err": box["err"], "heads": HEAD["got"]}
         res["lat_ms"] = lat_report()
         res["hedged"] = dict(HEDGED)
         res["practice"] = _quiet(practice_input, snap)

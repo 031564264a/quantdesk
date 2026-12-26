@@ -47,6 +47,9 @@ rpc:
     # 中身つきで配る公開の口は publicnode だけだった（blockmachine は番号だけ、drpc は回数の上限）。1 秒 約 160 件・約 290 KB。
     # 使うのは計測の単位 bots/fb_follow_measure_bsc だけ（notes/2026-12-24-1300-follow-4chains.md）。重ければこの 1 行を消す
     - {chain: bsc, urls: ["wss://bsc-rpc.publicnode.com"], selectors: ["0x6fadcf72"]}
+    # 12-26 オーナー指示「ブロックに入るまでを0.4にして」：Base の新しいブロックの知らせ（中身は番号だけ。1 秒 5 件）。Moonwell の 3 本の見張りが、届いた瞬間に読む。
+    # PC の実測（40 秒・200 ブロック）：状態が手に入るまで 0.1 秒ごと 中央 0.088 秒 → 知らせで 0.061 秒。切れても見張りは今までどおり 0.1 秒ごとに読む
+    - {chain: base, heads: true, urls: ["wss://base-rpc.publicnode.com", "wss://base.gateway.tenderly.co"]}
   providers:                # 鍵はURLごと環境変数で渡す（Secrets Manager → ALCHEMY_ARB_URL）
     - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper]}
     - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [live, paper, research]}  # 12-22 同じ

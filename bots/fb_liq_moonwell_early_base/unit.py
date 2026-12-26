@@ -296,6 +296,7 @@ fecc9eb00a1cf6211b7e7454c1a7fc677bc6b800000fc9 fed5b6f65d42af35b87795f5c05da2ac0
 
 SESSION = requests.Session()
 WATCH_SESSION = requests.Session()      # 見張りの接続（用意の仕事と分ける）
+HEAD_SESSION = requests.Session()
 
 
 def kec(b):
@@ -967,6 +968,29 @@ def look(st, box):
     return {**hit, "t0": t, "read_ms": round(ms), "block": now["block"], "log": log}
 
 
+# 12-26 オーナー指示「ブロックに入るまでを0.4にして」：新しいブロックの知らせ（中継の qd_newHead）が届いたら、次の間隔を待たずに読む。
+# 知らせが来ない・切れているときは、今までどおり WATCH_GAP ごとに読む
+HEAD = {"n": 0, "got": 0, "off": 0.0}
+
+
+def wait_head(sec):
+    """次のブロックの知らせが来るまで待つ（長くて sec 秒）。読んでいる間に来ていれば、すぐ戻る。聞けなければ 5 秒は聞かずに、ただ待つ。"""
+    if sec <= 0:
+        return
+    end = time.monotonic() + sec
+    if time.monotonic() >= HEAD["off"]:
+        try:
+            r = HEAD_SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": "qd_newHead", "params": [HEAD["n"], int(sec * 1000)]},
+                                  headers={"X-QD-Caller": NAME}, timeout=sec + 0.2)
+            n = int(r.json()["result"]["n"])
+            if n != HEAD["n"]:
+                HEAD["n"], HEAD["got"] = n, HEAD["got"] + 1
+                return
+        except Exception:  # noqa: BLE001
+            HEAD["off"] = time.monotonic() + 5
+    time.sleep(max(0.0, end - time.monotonic()))
+
+
 def watch(st, box, until, busy):
     """until まで（用意の仕事が残っていれば、それが終わるまで）WATCH_GAP ごとに見る。見つけたらすぐ返す。"""
     while True:
@@ -984,7 +1008,7 @@ def watch(st, box, until, busy):
         t2 = time.time()
         if t2 >= until and (not busy() or t2 >= until + CHORE_WAIT):
             return None
-        time.sleep(max(0.0, WATCH_GAP - (t2 - t)))
+        wait_head(WATCH_GAP - (t2 - t))
 
 
 def pctl(xs, q):

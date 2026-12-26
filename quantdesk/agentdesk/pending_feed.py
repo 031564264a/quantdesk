@@ -6,6 +6,7 @@
 
 - qd_pendingTx [since, wait_ms] -> {"seq": 最後の番号, "now": 時刻, "txs": [{"seq", "t", "tx"}]}  設定した関数（selectors）の取引だけ
 - qd_seenAt [[hash, ...]] -> {hash: 時刻}   どの取引をいつ見たか（競争相手が何ミリ秒後に出したかを測る）
+- qd_newHead [since, wait_ms] -> {"n": いちばん新しいブロック番号, "t": 届いた時刻, "now": 時刻}   since より新しいブロックが届くまで待つ（heads の口だけ）
 """
 import json
 import re
@@ -33,6 +34,8 @@ def next_wait(wait, err, quota_wait):
 
 
 class Feed(threading.Thread):
+    SUB = ["newPendingTransactions", True]
+
     def __init__(self, chain, url, selectors, clock=time.time):
         super().__init__(daemon=True)
         # 12-23：url は 1 本でも一覧でもよい。一覧なら全部を同時に聞き、先に届いたものを使う（公開の口によって 0.3 秒ほど違う）
@@ -95,7 +98,7 @@ class Feed(threading.Thread):
                     from websockets.sync.client import connect
                 # compression=None：公開の口は圧縮を使っていない（12-24 に確かめた）。交渉だけ省く
                 with connect(url, max_size=2 ** 25, open_timeout=10, compression=None) as w:
-                    w.send(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_subscribe", "params": ["newPendingTransactions", True]}))
+                    w.send(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_subscribe", "params": self.SUB}))
                     first = json.loads(w.recv(timeout=10))
                     if "error" in first:
                         raise RuntimeError(str(first["error"])[:160])
@@ -150,10 +153,42 @@ class Feed(threading.Thread):
                 "age_sec": round(self.clock() - self.last_msg, 1) if self.last_msg else None, "last_error": self.last_error}
 
 
+class Heads(Feed):
+    """新しいブロックの知らせ（newHeads）。12-26 オーナー指示「ブロックに入るまでを0.4にして」：見張りが次の間隔を待たずに読めるようにする。"""
+    SUB = ["newHeads"]
+
+    def __init__(self, chain, url, clock=time.time):
+        super().__init__(chain, url, [], clock)
+        self.n, self.t = 0, 0.0
+
+    def on_message(self, raw, url=None):
+        now, url = self.clock(), url or self.urls[0]
+        self.src[url]["msgs"] += 1
+        self.msgs += 1
+        self.last_msg = now
+        try:
+            n = int(json.loads(raw)["params"]["result"]["number"], 16)
+        except (KeyError, TypeError, ValueError):
+            return
+        with self.cv:
+            if n > self.n or n < self.n - 1000:      # 大きく戻ったときだけ、つなぎ先の作り直しとみて合わせる
+                self.n, self.t, self.seq = n, now, self.seq + 1
+                self.src[url]["first_matched"] += 1
+                self.cv.notify_all()
+
+    def head(self, since, wait_ms):
+        end = time.monotonic() + min(max(int(wait_ms), 0), MAX_WAIT_MS) / 1000
+        with self.cv:
+            while self.n == since and (left := end - time.monotonic()) > 0:
+                self.cv.wait(left)
+            return {"n": self.n, "t": self.t, "now": self.clock()}
+
+
 def start(cfgs):
     out = {}
     for c in cfgs or []:
-        out[c["chain"]] = f = Feed(c["chain"], c.get("urls") or c["url"], c["selectors"])
+        u = c.get("urls") or c["url"]
+        out[c["chain"]] = f = Heads(c["chain"], u) if c.get("heads") else Feed(c["chain"], u, c["selectors"])
         f.start()
     return out
 
@@ -163,6 +198,10 @@ def answer(feeds, chain, method, params):
     if f is None:
         return {"error": {"code": -32601, "message": f"no pending feed for {chain}"}}
     try:
+        if isinstance(f, Heads) != (method == "qd_newHead"):
+            return {"error": {"code": -32601, "message": f"no {method} for {chain}"}}
+        if method == "qd_newHead":
+            return {"result": f.head(int(params[0]), int(params[1]))}
         if method == "qd_pendingTx":
             return {"result": f.pending(int(params[0]), int(params[1]))}
         if method == "qd_seenAt":
