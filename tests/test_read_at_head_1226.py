@@ -42,6 +42,8 @@ def test_older_answer_is_asked_again_once():
 
 def test_provider_that_lags_goes_last():
     r, log = router(), []
+    for p in r.providers:
+        p.rps = 500                         # 枠のあふれで別の窓口に回る分を混ぜない
     for i in range(80):
         ask(r, {"p0": 97, "p1": 100}, i=i, log=log)
     log.clear()
@@ -85,3 +87,27 @@ def test_units_ask_with_the_head(name, at, monkeypatch):
     assert seen[0] is None
     where, n = rr.head_of(seen[1])
     assert n == 555 and rr.word_at({"result": out}, where) == (101 if at is None else 103)      # ブロックの番号の場所
+
+
+@pytest.mark.parametrize("name", ["base", "split_base", "early_base"])
+def test_one_read_per_block_while_heads_arrive(name, monkeypatch):
+    """知らせが届いている間は次のブロックまで待つ。1 秒来なければ、今までどおり 0.1 秒ごと。"""
+    s = importlib.util.spec_from_file_location("w_" + name, ROOT / f"bots/fb_liq_moonwell_{name}/unit.py")
+    u = importlib.util.module_from_spec(s)
+    s.loader.exec_module(u)
+    asked, box = [], {"n": 7}
+
+    class S:
+        def post(self, url, json=None, headers=None, timeout=None):
+            asked.append(json["params"][1])
+            return type("R", (), {"json": lambda self: {"result": {"n": box["n"]}}})()
+    monkeypatch.setattr(u, "HEAD_SESSION", S())
+    monkeypatch.setattr(u.time, "sleep", lambda s: None)
+    u.wait_head(0.1)
+    u.wait_head(0.1)
+    u.wait_head(-0.05)                      # 読み取りが長引いたあとも、同じブロックは読み直さない
+    assert asked == [100, 300, 300]
+    u.HEAD["at"] -= 5
+    u.wait_head(0.1)
+    u.wait_head(-0.05)
+    assert asked[3:] == [100]

@@ -70,6 +70,7 @@ def test_unit_wakes_on_the_head_and_falls_back_to_the_gap(name, monkeypatch):
     t = time.monotonic()
     u.wait_head(0.05)                                             # 同じ番号：間隔まで待つ
     assert 0.04 <= time.monotonic() - t < 0.5
+    u.HEAD["at"] -= 5                                            # 知らせが途切れている：間隔を過ぎていれば、聞かずに戻る
     u.wait_head(-1)
     assert s.asked == 2
     s.f = lambda n, ms: {"error": {"code": -32601}}

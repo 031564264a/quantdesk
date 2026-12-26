@@ -956,21 +956,23 @@ def big_first(state, res, t0):
 
 # 12-26 オーナー指示「ブロックに入るまでを0.4にして」：新しいブロックの知らせ（中継の qd_newHead）が届いたら、次の間隔を待たずに読む。
 # 知らせが来ない・切れているときは、今までどおり WATCH_GAP ごとに読む
-HEAD = {"n": 0, "got": 0, "off": 0.0}
+HEAD = {"n": 0, "got": 0, "off": 0.0, "at": -9.0}
+HEAD_WAIT = 0.3          # 知らせが届いている間は、次のブロックまで読まない（Base は 0.2 秒ごと）。前は 0.1 秒で時間切れになり、同じブロックを 2 回読んでいた
 
 
 def wait_head(sec):
     """次のブロックの知らせが来るまで待つ（長くて sec 秒）。読んでいる間に来ていれば、すぐ戻る。聞けなければ 5 秒は聞かずに、ただ待つ。"""
-    if sec <= 0:
+    now = time.monotonic()
+    end, ask = now + sec, HEAD_WAIT if now - HEAD["at"] < 1 else sec
+    if ask <= 0:
         return
-    end = time.monotonic() + sec
-    if time.monotonic() >= HEAD["off"]:
+    if now >= HEAD["off"]:
         try:
-            r = HEAD_SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": "qd_newHead", "params": [HEAD["n"], int(sec * 1000)]},
-                                  headers={"X-QD-Caller": NAME}, timeout=sec + 0.2)
+            r = HEAD_SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": "qd_newHead", "params": [HEAD["n"], int(ask * 1000)]},
+                                  headers={"X-QD-Caller": NAME}, timeout=ask + 0.2)
             n = int(r.json()["result"]["n"])
             if n != HEAD["n"]:
-                HEAD["n"], HEAD["got"] = n, HEAD["got"] + 1
+                HEAD["n"], HEAD["got"], HEAD["at"] = n, HEAD["got"] + 1, time.monotonic()
                 return
         except Exception:  # noqa: BLE001
             HEAD["off"] = time.monotonic() + 5
