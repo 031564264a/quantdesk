@@ -1,17 +1,15 @@
 {
- "updated": "2026-12-27 06:03 JST",
+ "updated": "2026-12-27 06:18 JST",
  "mode": "execute",
  "sent": [],
- "skipped": {
-  "fb_liq_moonwell_split_base@base": "dry run の純益がガス代以下（受け取り 0.0152 − ガス 0.0292 ドル）"
- },
+ "skipped": {},
  "pickup_ms": {
   "p50": 10,
   "p95": 30,
   "p99": 30,
-  "n": 8
+  "n": 9
  },
- "execute_ms": 47,
+ "execute_ms": 5,
  "last_skips": [
   {
    "unit": "fb_peg_frxusd_eth@ethereum",
@@ -681,6 +679,31 @@
    "head": 75643228,
    "first": "dry run の純益がガス代以下（受け取り 0.0152 − ガス 0.0292 ドル）",
    "why": "dry run の純益がガス代以下（受け取り 0.0152 − ガス 0.0292 ドル）"
+  },
+  {
+   "unit": "fb_liq_moonwell_split_base@base",
+   "run": 1798319171.45,
+   "at": "2026-12-27 06:06 JST",
+   "age_ms": 58,
+   "stage_ms": {
+    "start_ms": 157,
+    "step_ms": 1028,
+    "pickup_ms": 20,
+    "r_px_ms": 0,
+    "r_bal_ms": 21,
+    "r_call_ms": 23,
+    "r_fee_ms": 24,
+    "r_nonce_ms": 28,
+    "r_gas_ms": 28,
+    "quote_ms": 33,
+    "r_sim_ms": 28,
+    "trap_ms": 2,
+    "checked_ms": 38
+   },
+   "intent": "0x360a669b 純益 0.0029 ドル",
+   "head": 75643978,
+   "first": "dry run の純益がガス代以下（受け取り 0.0168 − ガス 0.0331 ドル）",
+   "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xeeddaac5000000000000000000000000000000000000000000000000000000000000000e\"}"
   }
  ]
 }
