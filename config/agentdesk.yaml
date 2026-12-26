@@ -59,7 +59,8 @@ rpc:
     - {name: eth_public, chains: [ethereum], url: "https://ethereum-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-22 オーナー指示：本番にも使う
     - {name: alchemy_base, chains: [base], url: "${ALCHEMY_BASE_URL}", rps: 5, monthly: 300000, lanes: [live, paper]}
     # 12-26：毎秒 10 → 20。見張り 3 本（約 15 回）があふれ、3 割が 1〜4 ブロック古い base_flashblocks へ回っていた。429 が続けば 12 に戻す
-    - {name: base_public, chains: [base], url: "https://base-rpc.publicnode.com", rps: 20, monthly: 30000000, lanes: [live, paper, research]}  # 12-22 オーナー指示：本番にも使う
+    # 12-26 11:55：20 → 30（15 分で 約 7,500 回・429 は 0。PC から毎秒 約 30 回も断り 0）。月の数は中継が自分で決めた目安なので、合わせて 3,000 万 → 6,000 万。429 が出たら 20 に戻す
+    - {name: base_public, chains: [base], url: "https://base-rpc.publicnode.com", rps: 30, monthly: 60000000, lanes: [live, paper, research]}  # 12-22 オーナー指示：本番にも使う
     # 12-20（要因 1）：Base 公式の Flashblocks の窓口。「pending」で 200ms ごとの途中の状態（確定して並んだ取引）を返す。
     # pending を指す呼び出しだけ中継がここへ回す（rpc_relay.py の pending_skip）。本番の清算 bot が同じブロックで送るため
     # 12-20 14:05：rps 10 では 14 分で 4,375 回あふれた（6,141 回中、平均 48ms・エラー 0）→ 20 に。試し打ち（paper）は外して本番に空ける

@@ -111,3 +111,17 @@ def test_one_read_per_block_while_heads_arrive(name, monkeypatch):
     u.wait_head(0.1)
     u.wait_head(-0.05)
     assert asked[3:] == [100]
+
+
+def test_mostly_late_provider_is_used_only_when_the_rest_are_full():
+    """枠の小さい（keyed 0）提供元より後。全部埋まっていれば使う。"""
+    r, log = router(), []
+    p0, p1 = r.providers
+    p1.monthly = 10 ** 6
+    p0.lates, p0.late_ew = 50, 0.78
+    ask(r, {"p0": 97, "p1": 100}, log=log)
+    assert log == ["p1"]
+    p1.window.extend([r.clock()] * 60)
+    log.clear()
+    ask(r, {"p0": 100, "p1": 100}, i=1, log=log)
+    assert log == ["p0"]

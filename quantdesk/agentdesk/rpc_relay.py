@@ -446,6 +446,7 @@ FAST_QUOTA = 10_000_000      # 月の枠がこれ以上の提供元を先に使�
 # 前：Base の見張りの 4 割が返事の速い mainnet-preconf（19 ms）へ行っていたが、状態は平均 0.754 秒前で、publicnode（0.324 秒前）より 0.43 秒古かった。
 # 新しいと測れた公開ノード（pub_）は、枠が小さくても先の組に入れる
 AGE_MIN_N = 20
+LATE_LAST = 0.5              # 12-26：古い答えの割合がこれを超える提供元は最後に使う（base_flashblocks は 0.78 で、見張りの 23% が行っていた）
 
 
 def age_rank(p) -> float:
@@ -591,6 +592,8 @@ class Router:
             sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
             if fast:                              # 見張り：枠の大きい提供元の中で、いちばん速い所（測っていない所は先に 1 回試す）
                 known = max(p.ages[0], p.lates) >= AGE_MIN_N
+                if p.lates >= AGE_MIN_N and p.late_ew > LATE_LAST:
+                    sound = 0                     # 知らせのブロックより古い答えが多い所は、ほかが全部埋まっているときだけ
                 keyed, rem = (1 if p.monthly >= FAST_QUOTA or (known and p.name.startswith("pub_")) else 0), -(age_rank(p) if known else p.lat_ew)
             cands.append((sound, keyed, rem, p))
         if not cands:
