@@ -6,6 +6,7 @@ unit.py に埋め込んだ実行後バイトコードを state override で試�
 import hashlib
 import importlib.util
 import json
+import re
 import shutil
 import socket
 import subprocess
@@ -71,10 +72,10 @@ def test_gate_and_manifest():
     for x in u.EARNERS + (u.EVIDENCE_TX, u.EVIDENCE_TX2, u.EVIDENCE_POOL):
         assert x in man and x in src.split('"""')[1]
     assert all(t in man for t in u.EVIDENCE_TARGETS[:2]) and len(set(u.EVIDENCE_TARGETS)) == 3 and len(set(u.EARNERS)) == 4
-    # fb_liq_moonwell_base との分担：あちらが捨てる 0.5 ドル未満だけを見る（境目は同じ値）
+    # fb_liq_moonwell_base との分担：あちらが捨てる小さい返済を見る。12-26 からあちらは 0.2 ドルまで取る（この単位は止めてある）
     base = ROOT / "bots" / "fb_liq_moonwell_base" / "unit.py"
     if base.exists():
-        assert "MIN_REPAY_USD = %s " % u.MAX_REPAY_USD in base.read_text()
+        assert u.MIN_REPAY_USD <= float(re.search(r"^MIN_REPAY_USD = ([0-9.]+)", base.read_text(encoding="utf-8"), re.M).group(1)) <= u.MAX_REPAY_USD
     assert 0 < u.MIN_REPAY_USD < u.MAX_REPAY_USD and u.MAX_SIMS <= u.MAX_CANDIDATES
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
     # 本番用の契約：機械の関門の静的検査を通り、calldata の関数が entry と同じ、constructor の引数が単位の設定と同じ

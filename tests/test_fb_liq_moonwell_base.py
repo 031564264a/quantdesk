@@ -624,7 +624,7 @@ def test_cash_capped_dust_is_released_when_cash_returns(monkeypatch):
     state = {"cash_wait": {"0xb1": ["0xa", E // 10, E], "0xb2": ["0xa", E // 10, E], "0xgone": ["0xa", 0, E]}}
     skip = {"0xb1": 9e18, "0xb2": 9e18}
     res = {"fail_kind": {}, "errors": 0}
-    monkeypatch.setattr(u, "multicall", lambda calls: [(True, encode(["uint256"], [E // 10 + E // 4]))])   # +0.25 ドル：まだ
+    monkeypatch.setattr(u, "multicall", lambda calls: [(True, encode(["uint256"], [E // 10 + E // 10]))])   # +0.1 ドル：まだ
     u.release_cash_wait(state, skip, res)
     assert set(skip) == {"0xb1", "0xb2"} and "0xgone" not in state["cash_wait"] and res["cash_released"] == 0
     monkeypatch.setattr(u, "multicall", lambda calls: [(True, encode(["uint256"], [50 * E]))])            # 現金が戻った

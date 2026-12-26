@@ -218,9 +218,9 @@ def test_step_positive_once_and_intent(monkeypatch):
 
 
 def test_no_intent_when_margin_is_thin_or_debt_is_not_cash(monkeypatch):
-    # 利益 0.00002 WETH × 3000 = 0.06 ドル、ガス 200 万 × 0.006 gwei × 3000 = 0.036 ドル（＋L1 0.001）：ガス後は +0.023 ドルだが、
-    # 送る係のガス代の勘定（L2 のガス × 1.2 × 手数料の上限 ≒ 2.4 倍 ＝ 0.086 ドル）に届かない小口
-    patch_step(monkeypatch, positions(), profit=2 * 10 ** 13)
+    # 利益 0.000017 WETH × 3000 = 0.051 ドル、ガス 200 万 × 0.006 gwei × 3000 = 0.036 ドル（＋L1 0.001）：ガス後は +0.014 ドルだが、
+    # 送る係のガス代の勘定（L2 のガス × 1.45 ＝ 0.0522 ドル）に届かない小口
+    patch_step(monkeypatch, positions(), profit=17 * 10 ** 12)
     monkeypatch.setattr(u, "gas_of", lambda data: (2_000_000, "estimate"))
     r = u.step({})
     assert r["positive"] == 1 and "intents" not in r and r["intent_held"] == {"margin": 1}
@@ -621,9 +621,9 @@ def test_recording_does_not_change_intents(monkeypatch):
 
 def test_thin_line_follows_gas_price_and_is_not_stuck():
     """12-25：送る下限に届かなかった組の線は、ガスの値段に合わせて動く。前は「その時の現金の 1.2 倍」を消さずに覚え、ガスが安くなった後も止めていた。"""
-    # ガスが高い時（0.0147 gwei・L2 のガス代 0.0314 ドル）に現金 100 万で利益 0.043 ドル → 届く見込みの現金は 1.8 × 0.0314 / 0.043 × 1.02 倍
+    # ガスが高い時（0.0147 gwei・L2 のガス代 0.0314 ドル）に現金 100 万で利益 0.043 ドル → 届く見込みの現金は 1.45 × 0.0314 / 0.043 × 1.02 倍
     e = u.thin_entry(1_000_000, 0.043, 0.0314 + u.L1_FEE_USD, 14_700_000)
-    assert 1_300_000 < e[0] < 1_400_000 and e[1] == 14_700_000
+    assert 1_050_000 < e[0] < 1_100_000 and e[1] == 14_700_000
     assert u.thin_need(e, 14_700_000) == e[0]
     assert u.thin_need(e, 6_000_000) < 600_000                 # 0.006 gwei に下がれば、同じ現金で足りる
     # 前の版が残した形（数 1 つ）と空は、線なしとして測り直す
@@ -638,8 +638,11 @@ def test_thin_line_follows_gas_price_and_is_not_stuck():
 
 
 def test_intent_margin_is_above_contract_floor_and_sender_floor():
-    # 送る係は、赤字に見えると払う上限を下げて送る。その下限（ガス 1.2 倍 × 基本料金 1.125 倍 ÷ 0.95）と、契約に渡す下限（ガス代の 1.5 倍）より上
-    assert u.INTENT_MARGIN > 1.2 * 1.125 / 0.95 and u.INTENT_MARGIN > 1.5
+    # 送る係は、赤字に見えると払う上限を下げて送る。その下限（ガス 1.2 倍 × 基本料金 1.125 倍 ÷ 0.95）と、契約に渡す下限（ガス代の 1.5 倍。薄いときは試算の利益まで）は、必ずガス代より上
+    assert 1.2 * 1.125 / 0.95 < u.INTENT_MARGIN < 1.5
+    for r in (1.45, 1.6, 3.0):                                  # 利益がガス代の r 倍：契約の下限は必ずガス代より上で、試算の利益を超えない
+        f = u.min_profit_floor(1_000_000, 0.012 * r, 0.012)
+        assert f / 1_000_000 * 0.012 * r > 0.012 * 1.35 and f <= 1_000_000
     # 12-25 に確かめた取り逃し 0xe507719d…（相手の受け取り 0.0349 ドル。うちのガス 137 万 × 0.00514 gwei × 1540 ＝ 0.0109 ドル）は依頼になる
     cost = 1_374_431 * 5_140_000 / 1e18 * 1540 + u.L1_FEE_USD
     state = {"markets": {MUSDC: u.USDC.lower()}}
@@ -968,3 +971,10 @@ def test_cash_over_touches_only_the_market_and_its_token():
     for m, (tok, key) in u.CASH_KEY.items():
         o = u.cash_over(m, 7)
         assert set(o) == {tok, m} and set(o[tok]["stateDiff"]) == {key} and len(o[m]["stateDiff"]) == 1
+
+
+def test_small_repay_has_no_gap_between_the_two_units():
+    """12-26：前は返済 0.25〜0.5 ドルの件を、この単位が base に渡し、base が「塵」として捨てていた。"""
+    import re
+    base = open(__file__.replace("tests", "bots").replace("test_fb_liq_moonwell_split_base.py", "fb_liq_moonwell_base/unit.py"), encoding="utf-8").read()
+    assert float(re.search(r"^MIN_REPAY_USD = ([0-9.]+)", base, re.M).group(1)) == u.MIN_REPAY_USD
