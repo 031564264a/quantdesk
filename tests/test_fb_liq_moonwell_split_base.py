@@ -218,9 +218,9 @@ def test_step_positive_once_and_intent(monkeypatch):
 
 
 def test_no_intent_when_margin_is_thin_or_debt_is_not_cash(monkeypatch):
-    # 利益 0.000017 WETH × 3000 = 0.051 ドル、ガス 200 万 × 0.006 gwei × 3000 = 0.036 ドル（＋L1 0.001）：ガス後は +0.014 ドルだが、
-    # 送る係のガス代の勘定（L2 のガス × 1.45 ＝ 0.0522 ドル）に届かない小口
-    patch_step(monkeypatch, positions(), profit=17 * 10 ** 12)
+    # 利益 0.000014 WETH × 3000 = 0.042 ドル、ガス 200 万 × 0.006 gwei × 3000 = 0.036 ドル（＋L1 0.001）：ガス後は +0.005 ドルだが、
+    # 送る係のガス代の勘定（L2 のガス × 1.2 ＝ 0.0432 ドル）に届かない小口
+    patch_step(monkeypatch, positions(), profit=14 * 10 ** 12)
     monkeypatch.setattr(u, "gas_of", lambda data: (2_000_000, "estimate"))
     r = u.step({})
     assert r["positive"] == 1 and "intents" not in r and r["intent_held"] == {"margin": 1}
@@ -621,8 +621,8 @@ def test_recording_does_not_change_intents(monkeypatch):
 
 def test_thin_line_follows_gas_price_and_is_not_stuck():
     """12-25：送る下限に届かなかった組の線は、ガスの値段に合わせて動く。前は「その時の現金の 1.2 倍」を消さずに覚え、ガスが安くなった後も止めていた。"""
-    # ガスが高い時（0.0147 gwei・L2 のガス代 0.0314 ドル）に現金 100 万で利益 0.043 ドル → 届く見込みの現金は 1.45 × 0.0314 / 0.043 × 1.02 倍
-    e = u.thin_entry(1_000_000, 0.043, 0.0314 + u.L1_FEE_USD, 14_700_000)
+    # ガスが高い時（0.0147 gwei・L2 のガス代 0.0314 ドル）に現金 100 万で利益 0.035 ドル → 届く見込みの現金は 1.2 × 0.0314 / 0.035 × 1.02 倍
+    e = u.thin_entry(1_000_000, 0.035, 0.0314 + u.L1_FEE_USD, 14_700_000)
     assert 1_050_000 < e[0] < 1_100_000 and e[1] == 14_700_000
     assert u.thin_need(e, 14_700_000) == e[0]
     assert u.thin_need(e, 6_000_000) < 600_000                 # 0.006 gwei に下がれば、同じ現金で足りる
@@ -638,8 +638,9 @@ def test_thin_line_follows_gas_price_and_is_not_stuck():
 
 
 def test_intent_margin_is_above_contract_floor_and_sender_floor():
-    # 送る係は、赤字に見えると払う上限を下げて送る。その下限（ガス 1.2 倍 × 基本料金 1.125 倍 ÷ 0.95）と、契約に渡す下限（ガス代の 1.5 倍。薄いときは試算の利益まで）は、必ずガス代より上
-    assert 1.2 * 1.125 / 0.95 < u.INTENT_MARGIN < 1.5
+    # 送る係は、赤字に見えると払う上限を下げて送る。その下限（実際に使う見込みのガス × 基本料金 1.125 倍 ÷ 成功の見込み 0.95）と、契約に渡す下限（ガス代の 1.5 倍。薄いときは試算の利益まで）は、必ずガス代より上
+    assert 1.125 / 0.95 < u.INTENT_MARGIN == 1.2
+    assert u.min_profit_floor(1_000_000, 0.012 * 1.2, 0.012) == 1_000_000      # 薄いときは試算どおりでなければ取り消し（12-18 P69）
     for r in (1.45, 1.6, 3.0):                                  # 利益がガス代の r 倍：契約の下限は必ずガス代より上で、試算の利益を超えない
         f = u.min_profit_floor(1_000_000, 0.012 * r, 0.012)
         assert f / 1_000_000 * 0.012 * r > 0.012 * 1.35 and f <= 1_000_000
@@ -797,8 +798,9 @@ def test_big_bid_is_only_for_large_profit_and_always_leaves_a_margin(monkeypatch
     from live import ai_live as a
     assert a.BIG_BID == {"fb_liq_moonwell_split_base": 0.1}      # 12-26 オーナーが許可した 1 単位だけ。割合は 30 日の実測で決めた
     fee, _ = a.big_bid("fb_liq_moonwell_split_base", "base", {"big_bid_max_gwei": {"base": 5}}, "0x" + u.las_data(u.SPLITTERS[MCBBTC], 0, MUSDC, MCBBTC, BORROWER, 10 ** 8, ROUTE, 9).hex(),
-                       "0x" + w(10).hex(), 8.12, 5.0, 1_300_000, 12 * 10 ** 6, 10 ** 6, 1574.0, 10 ** 18)
-    assert 0.38 * 10 ** 9 < fee < 0.41 * 10 ** 9                 # 8.12 ドルの 1 割
+                       "0x" + w(10).hex(), 25.0, 5.0, 1_300_000, 12 * 10 ** 6, 10 ** 6, 1574.0, 10 ** 18)
+    assert 1.2 * 10 ** 9 < fee < 1.24 * 10 ** 9                 # 25 ドルの 1 割
+    monkeypatch.setattr(a, "best_share", lambda got, top: top)
     monkeypatch.setitem(a.BIG_BID, "fb_liq_moonwell_split_base", 0.8)                # ここから下は、割合を上げても上限と守りが効くこと
     lim = {"big_bid_max_gwei": {"base": 5}}
     unit, gas, g = "fb_liq_moonwell_split_base", 1_300_000, 10 ** 9

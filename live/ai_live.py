@@ -809,6 +809,21 @@ BIG_BID = {"fb_liq_moonwell_split_base": 0.1}
 BIG_BID_MIN_USD = 1.0        # 受け取り（ガス代の前）がこれ未満なら、今までの値段のまま
 
 
+# 12-26 夜 オーナー指示「入札額別の期待利益判定をアストラの言う通りにして」：上乗せの割合ごとの勝率から、期待純利益が最大の額を選ぶ。BIG_BID は割合の上限。
+# 値は 30 日の実測（先に取れた 95 件、うちの遅れの分布で計算。notes/2026-12-26-1100-moonwell-bid-ev.md）。（受け取りの下限, {割合: 勝率}）
+BID_WIN = ((20.0, {0.0: 0.497, 0.05: 0.565, 0.10: 0.633, 0.15: 0.633, 0.20: 0.633}),
+           (5.0, {0.0: 0.620, 0.05: 0.634, 0.10: 0.660, 0.15: 0.677, 0.20: 0.677}),
+           (0.0, {0.0: 0.924, 0.05: 0.924, 0.10: 0.924, 0.15: 0.924, 0.20: 0.924}))
+# 費用を「ガスの上限（見積もりの 1.2 倍）」ではなく「実際に使う見込みの量（見積もり）」で数える単位。1 回・1 日の上限と残高は、今までどおり上限の量で数える
+USED_GAS_UNITS = frozenset({"fb_liq_moonwell_split_base"})
+
+
+def best_share(got_usd, top):
+    """上乗せに回す割合。期待純利益 ＝ 勝率 ×（受け取り − 入札）−（1 − 勝率）× 入札 が最大のもの（同じなら安い方）。0 なら上乗せしない。"""
+    win = next(w for lo, w in BID_WIN if got_usd >= lo)
+    return max((f for f in win if f <= top), key=lambda f: (round(win[f] - f, 6), -f))
+
+
 # 12-26 オーナー指示「どちらのbotも期待純利益がマイナスの場合は送信しない」。取り消しになる見込みまで入れて数える単位
 EV_UNITS = frozenset({"fb_liq_moonwell_base", "fb_liq_moonwell_split_base", "fb_liq_moonwell_early_base"})
 EV_PRIOR = (9, 1)      # 記録が少ない間の見積もり（10 本中 9 本成功）。実際の成功・取り消しをこれに足して割合を出す
@@ -831,7 +846,7 @@ def ev_ok(got_usd, cost, p):
 
 def big_bid(unit, chain, limits, data, profit_hex, got_usd, room_usd, gas, max_fee, tip, native, balance):
     """大口のときだけ、払う上限とチップを上げる。→ (maxFeePerGas, チップ) か None（今までの値段のまま）。
-    払うのは「受け取りの BIG_BID の割合」「契約の minProfit が守る割合 − 5%」「room_usd（1 回・1 日の上限の残り）」のいちばん小さい所まで。
+    払うのは「受け取りのうち、期待純利益が最大の割合（best_share。上限は BIG_BID）」「契約の minProfit が守る割合 − 5%」「room_usd（1 回・1 日の上限の残り）」のいちばん小さい所まで。
     だから、取引が通れば必ず黒字、取り消されても 1 回の上限（x_per_tx_usd）まで。ガス価格の上限は limits.yaml の big_bid_max_gwei（無いチェーンは上げない）。"""
     top_gwei = float((limits.get("big_bid_max_gwei") or {}).get(chain) or 0)
     if unit not in BIG_BID or top_gwei <= 0 or got_usd < BIG_BID_MIN_USD or gas <= 0 or native <= 0 or not balance:
@@ -842,7 +857,7 @@ def big_bid(unit, chain, limits, data, profit_hex, got_usd, room_usd, gas, max_f
         return None
     if profit <= 0 or floor > profit:
         return None
-    pay = min(got_usd * min(BIG_BID[unit], floor / profit - 0.05), room_usd)
+    pay = min(got_usd * min(best_share(got_usd, BIG_BID[unit]), floor / profit - 0.05), room_usd)
     if pay <= 0:
         return None
     new = min(int(pay / native * 1e18 / gas), int(top_gwei * 1e9), balance // gas)
@@ -2593,8 +2608,10 @@ def _practice_loop():
             print("practice", str(e)[:200], flush=True)
 
 
-def fee_plan(unit, chain, limits, data, call_hex, got_usd, safe, why, room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok):
-    """確かめた受け取り（got_usd、ガス代の前）から、送ってよいかと払う値段を決める。→ (断る理由か None, maxFeePerGas, チップ, 大口の入札か)"""
+def fee_plan(unit, chain, limits, data, call_hex, got_usd, safe, why, room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok, est=None):
+    """確かめた受け取り（got_usd、ガス代の前）から、送ってよいかと払う値段を決める。→ (断る理由か None, maxFeePerGas, チップ, 大口の入札か)
+    est は見積もりのガスの量。USED_GAS_UNITS の単位だけ、黒字かどうかをこの量で数える（払う上限は、この量で受け取りを超えない所まで下げる）。"""
+    lim_gas, gas = gas, (min(est, gas) if est and unit in USED_GAS_UNITS else gas)
     cost = gas * max_fee / 1e18 * npx
     if not safe and got_usd is not None and max_fee < cap:
         # 12-23：基本料金の 2 倍で数えると赤字でも、払う上限（maxFeePerGas）を受け取る額に収まるまで下げれば黒字。
@@ -2606,7 +2623,7 @@ def fee_plan(unit, chain, limits, data, call_hex, got_usd, safe, why, room, gas,
         return why or "確かめられない", max_fee, tip, False
     big = False
     if unit in BIG_BID and got_usd is not None and fee0:
-        up = big_bid(unit, chain, limits, data, call_hex, got_usd, room, gas, fee0[0], fee0[1], npx, bal)
+        up = big_bid(unit, chain, limits, data, call_hex, got_usd, room, lim_gas, fee0[0], fee0[1], npx, bal)
         if up and unit in EV_UNITS and not ev_ok(got_usd, gas * up[0] / 1e18 * npx, p_ok):
             up = None                  # 上げると期待純利益がマイナス：今までの値段のまま（下でもう一度確かめる）
         if up:
@@ -2630,7 +2647,7 @@ def guess_got(chain, token, call_hex):
     return int(str(call_hex)[2:66], 16) / (1e6 if kind == "usd" else 1e18) * px if px else None
 
 
-def start_presign(unit, chain, signer, to, data, it, limits, call_hex, room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok, f_nonce):
+def start_presign(unit, chain, signer, to, data, it, limits, call_hex, room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok, f_nonce, est=None):
     """閉じ込めの確認を待つ間に、見込みの値段で署名を始める。→ {"gas", "max_fee", "tip", "fut"} か None（先回ししない）。"""
     if unit not in EV_UNITS or f_nonce is None or not npx or not cap or burst_quiet(chain):
         return None
@@ -2639,7 +2656,7 @@ def start_presign(unit, chain, signer, to, data, it, limits, call_hex, room, gas
         return None
     got *= 0.995                       # 決まる値段より高くならないよう、少し低く見込む
     safe = got > gas * max_fee / 1e18 * npx
-    why, mf, tp, _ = fee_plan(unit, chain, limits, data, call_hex, got, safe, "", room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok)
+    why, mf, tp, _ = fee_plan(unit, chain, limits, data, call_hex, got, safe, "", room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok, est)
     if why or gas * mf / 1e18 * npx > min(limits.get("x_per_tx_usd", 0), room):
         return None
     return {"gas": gas, "max_fee": mf, "tip": tp, "fut": AUX_POOL.submit(presign, chain, signer, to, data, gas, mf, tp, f_nonce)}
@@ -2793,13 +2810,13 @@ def execute(signer_cls=KmsSigner, now=None):
                     t_trap = time.time()
                     try:                               # 閉じ込めの確認の答えを待つ間に、署名だけ先に進める（送るのは全部通った後）
                         if ASYNC_RECEIPT and pre_sig is None:
-                            pre_sig = start_presign(unit, chain, cached_signer(signer_cls, key), to, data, it, limits, f_call.result(), room_of(), gas, max_fee, tip, cap, fee0, floor, npx, bal, win_rate(unit, led), f_nonce)
+                            pre_sig = start_presign(unit, chain, cached_signer(signer_cls, key), to, data, it, limits, f_call.result(), room_of(), gas, max_fee, tip, cap, fee0, floor, npx, bal, win_rate(unit, led), f_nonce, est)
                     except Exception as e:  # noqa: BLE001  先回しの失敗で、いつもの道を止めない
                         stage["presign_err"] = str(e)[:100]
                     safe, why_t, net_usd = no_trap_check(chain, to, data, cost, (gas, floor), f_logs)   # 12-18 16:55：閉じ込めの守りと dry run の純益
                     stage["trap_ms"] = _ms(t_trap, time.time())
                     got_usd = None if net_usd is None else net_usd + cost      # ガス代の前の受け取り
-                    why, max_fee, tip, big = fee_plan(unit, chain, limits, data, f_call.result(), got_usd, safe, why_t, room_of(), gas, max_fee, tip, cap, fee0, floor, npx, bal, win_rate(unit, led))
+                    why, max_fee, tip, big = fee_plan(unit, chain, limits, data, f_call.result(), got_usd, safe, why_t, room_of(), gas, max_fee, tip, cap, fee0, floor, npx, bal, win_rate(unit, led), est)
                     if big:
                         stage["big_bid_gwei"] = round(max_fee / 1e9, 3)
                     if not why and adopt_fee(pre_sig, gas, max_fee, tip, floor):      # 先に署名した値段（決まった値段以下）をそのまま使う
