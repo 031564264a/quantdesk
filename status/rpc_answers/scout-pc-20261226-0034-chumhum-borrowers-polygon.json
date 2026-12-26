@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout",
  "asked": "放置された貸し借り ChumHum（Polygon）の借り手の一覧。残りの現金 約 3,900 ドル",
- "answered_at": "2026-12-26 19:33:15 JST",
+ "answered_at": "2026-12-26 19:48:14 JST",
  "lane": "research",
  "calls": [
   {
@@ -16778,8 +16778,7 @@
      "toBlock": "0x206cc7f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0x152b6ed7a59d7c724b46c117d9cfd3136354c8c4",
      "topics": [
@@ -16809,10 +16808,10 @@
      "removed": false
     }
    ],
-   "chunks": 26,
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x20614e8",
-   "max_calls": 30
+   "partial_to_block": "0x2065367",
+   "note": "範囲が広すぎるので 30 回（119000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -16887,10 +16886,25 @@
     }
    ],
    "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 5,
+   "result_so_far": [
+    {
+     "address": "0x152b6ed7a59d7c724b46c117d9cfd3136354c8c4",
+     "topics": [
+      "0x13ed6866d4e1ee6da46f845c46d7e54120883d75c5ea9a2dacc1c4ca8984ab80"
+     ],
+     "data": "0x00000000000000000000000053498839353845a30745b56a22524df934f746de0000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000000000000000000000000000013966252b319dc00e0000000000000000000000000000000000000000000000196045af45739f14fd",
+     "blockNumber": "0x20c2088",
+     "transactionHash": "0xd07b331936456ec419c54f9d0a729c89569f1bfb10ad8ae2ebe37b45c20b0b66",
+     "transactionIndex": "0x26",
+     "blockHash": "0xfdd02160c3d9159b5f97c326bda8a6fcf664771b807ae785b6d4f1327f11ea16",
+     "blockTimestamp": "0x6349d51d",
+     "logIndex": "0xfe",
+     "removed": false
+    }
+   ],
+   "chunks": 16,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x20ba6b0",
+   "failed_from_block": "0x20c5290",
    "max_calls": 30
   },
   {
@@ -16915,9 +16929,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 19,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x20e3308",
+   "failed_from_block": "0x20ecf48",
    "max_calls": 30
   },
   {
@@ -17293,10 +17307,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x22db570",
-   "max_calls": 300
+   "chunks": 8,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x22e2aa0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -17353,5 +17367,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 19
+ "incomplete": 18
 }
