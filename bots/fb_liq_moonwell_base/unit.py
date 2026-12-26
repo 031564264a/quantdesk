@@ -17,6 +17,7 @@
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。
 自己完結（他の bot を import しない）。プール探しと契約の安全の作りは liq_morpho_base（MorphoLiquidator v2）から必要な部分を写した。
 """
+import hashlib
 import json
 import time
 from concurrent.futures import ALL_COMPLETED, FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -311,6 +312,7 @@ BIG_TRY = 12              # 同時に試す数（借り手 × 道 × 額）。12
 TRY_SHARE = (6, 2, 2, 1, 1)      # 12 本の枠を、大きい順の借り手 5 人に分ける数（余りは先頭から埋める）
 BIG_GRACE = 0.01          # 見込みの半分以上の利益が出る形が 1 つ通ったら、ほかの答えを待つ秒数
 SMALL_GRACE = 0.1         # 小口（利幅が薄く、道の差が効く）で、1 つ通った後にほかの道の答えを待つ秒数
+QUICK_MAX = 1.5          # 同時の試算を待つ上限（秒）。12-26：前は上限が無く、1 本の答えが来ないと最長 6 秒、見張りも止まった。来ない答えは「読めなかった」
 BIG_KEEP = 0.9            # minProfit ＝ 試算の利益のこの割合
 READY_MAX = 120           # 用意しておく借り手の数
 READY_TTL = 12 * 3600
@@ -915,20 +917,25 @@ def drill_calls(state):
     return out[:BIG_TRY]
 
 
+def route_tag(route):
+    """道の見分け（通るプールと順番で決まる。並び順や段数だけでは決めない）"""
+    return hashlib.sha1(json.dumps(route, default=str).encode()).hexdigest()[:8]
+
+
 def quick_best(fn, tries, good, grace=None):
     """全部を同時に試し、良い答え（good）が 1 つ出たら BIG_GRACE 秒だけ待って進む。答えの無いものは None（読めなかった扱い）。
     12-26 03:28 の実例：相手は現金が入った次のブロック（0.2 秒後）に取った。うちは全部の答えを待って 0.64 秒かかった"""
     ex = ThreadPoolExecutor(BIG_TRY)
     try:
         fs = [ex.submit(fn, x) for x in tries]
-        left, end = set(fs), None
+        left, end, stop = set(fs), None, time.time() + QUICK_MAX
         while left:
-            done, left = wait(left, timeout=None if end is None else max(0, end - time.time()), return_when=FIRST_COMPLETED)
+            done, left = wait(left, timeout=max(0, (stop if end is None else min(end, stop)) - time.time()), return_when=FIRST_COMPLETED)
             if end is None and any(not f.exception() and f.result() and f.result() > 0 and good(f.result(), x) for f, x in zip(fs, tries) if f in done):
                 end = time.time() + (BIG_GRACE if grace is None else grace)
             if not done:
                 break
-        return [f.result() if f.done() else None for f in fs]
+        return [f.result() if f.done() and not f.exception() else None for f in fs]
     finally:
         ex.shutdown(wait=False, cancel_futures=True)
 
@@ -1075,7 +1082,8 @@ def big_find(state, t0):
             routes = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
             repay = ready_repay(state, e, m, cash)
             shapes = [(x, repay) for x in routes] + ([(routes[0], repay * 98 // 100), (routes[0], repay // 2)] if routes else [])
-            left = [(v, m, b, amt, [tuple(h) for h in route], f"{b}|{n}") for n, (route, amt) in enumerate(shapes) if f"{b}|{n}" not in tried]
+            names = [f"{b}|{route_tag(r)}|{max(0, n - len(routes) + 1)}" for n, (r, _) in enumerate(shapes)]      # 12-26：前は並びの番号。道の順が変わると、試していない形を休ませた
+            left = [(v, m, b, amt, [tuple(h) for h in route], k) for k, (route, amt) in zip(names, shapes) if k not in tried]
             if left:
                 es.append((v, left))
         if not es or es[0][0] * max(state["inc"], 10 ** 18) / 1e18 < BIG_CASH_USD * 0.99:
@@ -1725,7 +1733,9 @@ def _step(state, res):
             names = [n for _, n in reverts] or ["no_time"]
             note_verdict(state, borrower, "sim_fail:" + max(sorted(set(names)), key=names.count), head, pair)
             cands.append(c)
-            skip[borrower] = t0 + SKIP_FAIL_SEC
+            # 12-26：1 本も答えが出ていない（中継の失敗・時間切れ）なら休ませない。前は「取れない」と同じ 30 分の休みにしていた
+            if any(not k.startswith("rpc_") for k, _ in reverts):
+                skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd, cost, net = net_usd(best["profit"], pair["debt_price"], gas, gas_price, eth_usd)
@@ -1833,8 +1843,10 @@ def step(state: dict) -> dict:
             res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
             if job is not None:
                 PIN["until"], LATE["job"] = 0, job      # 重い処理は次の読み取りで止まる
-        if hit and not res.get("intents"):
+        if hit:                     # 12-26：前は、小口の依頼が同じ回にあると大口を捨てていた。大口を先に、小口は後ろに（送る係は 1 本ずつ、直前に確かめて送る）
+            small = res.pop("intents", None) or []
             big_take(state, res, t0, hit)
+            res["intents"] = (res.get("intents") or []) + small
         elif box["logs"]:
             state["big_log"] = (state.get("big_log", []) + box["logs"][:5])[-20:]
         state["big_dead"] = {**state.get("big_dead", {}), **dict(snap["big_dead"])}

@@ -505,7 +505,7 @@ def test_slow_run_defers_intent_to_the_head_of_the_next_run(monkeypatch):
     c = r2["candidates"][0]
     assert c["result"] == "fast_recheck" and c["intent"] == 1 and minp == c["min_profit"]
     assert 48857000000000 >= minp >= int(1.5 * (0.0126 + 0.001) / 3000 * 1e18) and "intent_held" not in r2
-    assert "pending" not in state and state["intent_sent"][BORROWER][0].endswith("|0|1") and r2["sec"] < 20
+    assert "pending" not in state and state["intent_sent"][BORROWER][0].endswith("|0|" + u.route_tag(route)) and r2["sec"] < 20
     # その次の（遅い）回：同じ形は出し直さない・置き直さない
     monkeypatch.setattr(u, "FRESH_SEC", -1)
     monkeypatch.setattr(u, "scan", lambda state, head, res: [])

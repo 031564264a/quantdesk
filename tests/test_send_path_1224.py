@@ -171,7 +171,7 @@ def test_missing_receipt_counts_the_worst_case(tmp_path, monkeypatch):
     worst = worst or m._DONE[0]["used"]
     r = _run(m, now)
     t = _today(m)
-    assert t["reverted"] == 1 and t["sent"] == 1 and abs(t["loss_usd"] - round(worst, 6)) < 1e-9 and r["sent"][0]["status"] is None
+    assert t["unknown"] == 1 and t["sent"] == 1 and abs(t["loss_usd"] - round(worst, 6)) < 1e-9 and r["sent"][0]["status"] is None
     assert m.ledger()[0]["_last_send"]["cx_a"] == now                      # 受領書なしの後は、普通の間隔（60 秒）休む
 
 
@@ -208,7 +208,7 @@ def test_restart_carries_holds_and_fingerprints(tmp_path, monkeypatch):
     before = _today(m)["loss_usd"]
     assert m.recover_pending() == 1 and m.held_usd() == held and not m.chain_busy("base")
     r = _run(m, now)
-    assert abs(_today(m)["loss_usd"] - before - round(held, 6)) < 2e-6 and _today(m)["reverted"] == 1 and "再起動" in r["sent"][-1]["settle_error"]
+    assert abs(_today(m)["loss_usd"] - before - round(held, 6)) < 2e-6 and _today(m)["unknown"] == 1 and "再起動" in r["sent"][-1]["settle_error"]
     assert m.held_usd() == 0 and m.jload_strict(m.pending_path())["jobs"] == {}
     # ---- 帳簿には入ったが、ファイルから消す前に止まった行：2 度数えない ----
     m.pending_path().write_text(saved, encoding="utf-8")

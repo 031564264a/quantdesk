@@ -1038,7 +1038,8 @@ def apply_result(res, today, state, led=None):
     if led is not None and job["unit"] in EV_UNITS and res["row"].get("status") is not None:      # 受領書が無い＝結果不明は、成功の割合に入れない
         rate, k = led.setdefault("_rate", {}), job["unit"] + ("|ok" if ok_tx else "|bad")      # 数だけの形（帳簿は増分を足して合わせる）
         rate[k] = rate.get(k, 0) + 1
-    today["landed" if ok_tx else "reverted"] = today.get("landed" if ok_tx else "reverted", 0) + 1
+    k = "landed" if ok_tx else "reverted" if res["row"].get("status") is not None else "unknown"      # 12-26：受領書が無い＝結果不明は、取り消しに数えない（損は今までどおり最悪の額で足す）
+    today[k] = today.get(k, 0) + 1
     pm = re.search(r"純益\s*([0-9.]+)\s*ドル", job["why"])
     if got is not None:
         today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got, 0.0), 6)

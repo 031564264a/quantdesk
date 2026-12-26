@@ -75,6 +75,7 @@ TRY_MAX = 12               # 同時の試算の数
 TRY_SHARE = (6, 2, 2, 1, 1)      # 12 本の枠を、大きい順の借り手 5 人に分ける数（余りは先頭から埋める）
 RESEND_SEC, RESEND_MAX = 2, 3   # 依頼を出しても入口が開いたままなら（送る係が断った・届かなかった）、この秒数の後に出し直す。同じ回に 3 回まで
 GRACE = 0.01               # 良い答えが 1 つ出てから、ほかの答えを待つ秒数
+QUICK_MAX = 1.5          # 同時の試算を待つ上限（秒）。12-26：前は上限が無く、1 本の答えが来ないと最長 6 秒、見張りも止まった。来ない答えは「読めなかった」
 WATCH_GAP, WATCH_SEC = 0.1, 2.0
 NO_COOL = True             # runner に間隔を空けさせない
 LOG_CHUNK, FWD_CHUNKS, FWD_START = 2000, 5, 3000
@@ -885,14 +886,14 @@ def quick_best(fn, tries, good):
     ex = ThreadPoolExecutor(TRY_MAX)
     try:
         fs = [ex.submit(fn, x) for x in tries]
-        left, end = set(fs), None
+        left, end, stop = set(fs), None, time.time() + QUICK_MAX
         while left:
-            done, left = wait(left, timeout=None if end is None else max(0, end - time.time()), return_when=FIRST_COMPLETED)
+            done, left = wait(left, timeout=max(0, (stop if end is None else min(end, stop)) - time.time()), return_when=FIRST_COMPLETED)
             if end is None and any(not f.exception() and f.result() and f.result() > 0 and good(f.result(), x) for f, x in zip(fs, tries) if f in done):
                 end = time.time() + GRACE
             if not done:
                 break
-        return [f.result() if f.done() else None for f in fs]
+        return [f.result() if f.done() and not f.exception() else None for f in fs]
     finally:
         ex.shutdown(wait=False, cancel_futures=True)
 
@@ -935,7 +936,7 @@ def attempt(st, now, cands, dead=None):
     log = {"block": now["block"], "tries": len(tries), "passed": sum(1 for g in got if g), "sim_ms": round((time.time() - t) * 1000),
            "repay_usd": round(tries[0][0], 2), "errs": errs[:4], "cost_usd": round(cost, 5), "profit_usd": best and round(best[0], 4)}
     if not best or not eth or best[0] * WIN_PRIOR <= cost:
-        for key in judged:                                   # 本当に試して答えが出た人だけ（前は、試していない 2・3 番目の人まで数えていた）
+        for key in judged if eth else ():                                   # 本当に試して答えが出た人だけ（前は、試していない 2・3 番目の人まで数えていた）
             dead[key] = dead.get(key, 0) + 1
         return log, None
     return log, {"usd": best[0], "g": best[1], "x": best[2], "cost": cost}
