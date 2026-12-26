@@ -2617,8 +2617,10 @@ def fee_plan(unit, chain, limits, data, call_hex, got_usd, safe, why, room, gas,
         # 12-23：基本料金の 2 倍で数えると赤字でも、払う上限（maxFeePerGas）を受け取る額に収まるまで下げれば黒字。
         # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）を割るなら今までどおり送らない。どう転んでもガス代は受け取る額を超えない
         low = int(got_usd * 0.95 / npx * 1e18 / gas)
-        if floor <= low < max_fee:
-            max_fee, cost, safe = low, gas * low / 1e18 * npx, True
+        # 12-26：低い線が今の値段より上（見込みの量で数えればもう黒字）なら、値段はそのまま送る。前はこの幅だけ断っていた
+        if floor <= low:
+            max_fee = min(max_fee, low)
+            cost, safe = gas * max_fee / 1e18 * npx, True
     if not safe:
         return why or "確かめられない", max_fee, tip, False
     big = False

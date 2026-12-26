@@ -629,7 +629,7 @@ def test_thin_line_follows_gas_price_and_is_not_stuck():
     # 前の版が残した形（数 1 つ）と空は、線なしとして測り直す
     assert u.thin_need(1_200_000, 6_000_000) == 0 and u.thin_need(0, 6_000_000) == 0
     # 待っている借り手も、いまのガスの値段で見直す
-    state = {"inc": 11 * 10 ** 17, "split_cash": {MUSDC: [10_000, 1_000_000]}, "cash_wait": {BORROWER: [MUSDC, e[0], P_USDC, e[1]]}}
+    state = {"inc": 11 * 10 ** 17, "split_cash": {MUSDC: [10_000, 1_000_000]}, "cash_wait": {BORROWER: [MUSDC, e[0], P_USDC, *e[1:]]}}
     skip = {BORROWER: 9e9}
     u.release_cash_wait(state, skip, {}, 14_700_000)
     assert BORROWER in skip

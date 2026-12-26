@@ -210,10 +210,12 @@ REDEEM_BLOCK_SEC = 1800      # 12-18：担保の引き出し（redeem）が失�
 # こちらは 0.5 ドルたまるのを待っていた。依頼を出す条件（INTENT_MARGIN）は変えていないので、合わない小口は出さない
 # 12-26：0.25 → 0.2（いまのガス代で損をしない境目の近く。base の単位と同じ値にすること：違うと、間の件をどちらも取らない）
 MIN_REPAY_USD = 0.2
+THIN_TTL = 600            # 下の線を信じる秒数。過ぎたら 1 人だけ試算して引き直す
 THIN_SLACK = 1.02         # 「プラスだが送る下限（INTENT_MARGIN）に届かない」と分かった組は、下限に届く見込みの現金（thin_need）のこの倍になるまで試算し直さない
 CAND_BUDGET_SEC = 30      # 読み終わってから試算に必ず残す秒数
 STEP_BUDGET_SEC = 50      # 12-19 22:45：150 → 50。成績表で 1 回 152.66 秒（間隔 60 秒・依頼の寿命 90 秒）。古い試算の依頼を出さないよう 1 回を間隔の中に収める
 SKIP_DUST_SEC = 1800      # 塵の借り手を次に見るまで（分配口に手数料がたまれば取れる額が増えるので短め）
+SKIP_AWAY_SEC = 60        # 担保の市場がこの回だけ対象から外れている借り手を次に見るまで
 SKIP_FAIL_SEC = 1800      # 試算が全部リバート・ガス後マイナスだった借り手を次に見るまで
 GAS_FALLBACK = 900_000    # eth_estimateGas が使えないときの見積もり
 L1_FEE_USD = 0.001        # L1 に載せる分。12-22：0.02 → 0.001（自分の受領書 6 件の最大は約 0.000015 ドル）。送る下限は INTENT_MARGIN が決める
@@ -1385,13 +1387,15 @@ def gas_of(data):
 def thin_entry(cash, p_usd, cost_usd, gas_price):
     """送る下限に届かなかった組の覚え：[下限に届く見込みの現金, その時のガスの値段]。利益は取れる現金にほぼ比例する（返済額が現金で決まるため）。"""
     need = INTENT_MARGIN * max(0.0, cost_usd - L1_FEE_USD)
-    return [int(cash * need / p_usd * THIN_SLACK) if p_usd > 0 else int(cash * 2), int(gas_price)]
+    return [int(cash * need / p_usd * THIN_SLACK) if p_usd > 0 else int(cash * 2), int(gas_price), INTENT_MARGIN, int(time.time())]
 
 
 def thin_need(entry, gas_price):
     """いまのガスの値段で、送る下限に届く見込みの現金。12-25：前は「その時の現金の 1.2 倍」を 1 つの数で覚えたまま消さず、
-    ガスが高い時に覚えた線が、安くなった後も残っていた（取り逃し 10 件の理由 margin_wait）。前の形（数 1 つ）は捨てる。"""
-    if not isinstance(entry, (list, tuple)) or len(entry) != 2 or entry[1] <= 0:
+    ガスが高い時に覚えた線が、安くなった後も残っていた（取り逃し 10 件の理由 margin_wait）。前の形は捨てる。
+    12-26：線は THIN_TTL 秒で捨てて測り直す。前は消えず、下限を 1.8 → 1.2 倍に下げても前の線のまま待ち、急落のときに覚えた高い線も残った
+    （取り逃し 0x164d45fe…：取れる利益はガス代の 2.5 倍あったのに 1 時間以上出さなかった。原因の見込み）"""
+    if not isinstance(entry, (list, tuple)) or len(entry) != 4 or entry[1] <= 0 or entry[2] != INTENT_MARGIN or time.time() - entry[3] > THIN_TTL:
         return 0
     return int(entry[0] * gas_price / entry[1])
 
@@ -1404,7 +1408,7 @@ def release_cash_wait(state, skip, res, gas_price=0):
     n, sc = 0, state.get("split_cash", {})
     for b, (m, floor, price, *gas0) in list(cw.items()):      # floor：分配後の現金がこれを超えるまでは待つ（最小単位）
         if gas0 and gas_price > 0:                     # 送る下限で待っている分は、いまのガスの値段で線を引き直す
-            floor = thin_need([floor, gas0[0]], gas_price)
+            floor = thin_need([floor, *gas0], gas_price)
         cash = sc.get(m, [0, 0])[1]
         if cash > floor and usd(cash, price) * 0.98 * 0.998 * 1e18 / max(state["inc"], 10 ** 18) >= MIN_REPAY_USD:
             skip.pop(b, None)
@@ -1499,7 +1503,8 @@ def judge_races(state, fresh, known_before, res):
         if ep and lq["block"] > ep["block"]:
             race["won_race"] += 1
             state.setdefault("won", []).append({"borrower": lq["borrower"], "our_block": ep["block"], "their_block": lq["block"],
-                                               "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]})
+                                               "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"],
+                                               "last": (state.get("seen", {}).get(lq["borrower"]) or [None])[0]})      # 取られる前の最後の判定（出さなかった理由）
             state["won"] = state["won"][-10:]
             eps.pop(lq["borrower"], None)
         elif lq["borrower"] in known_before:
@@ -1576,7 +1581,9 @@ def _step(state, res):
             # 担保の市場の顔ぶれは変わりにくい：分配口の市場に担保が 1 つも無い借り手は 6 時間、あるが今は取れない借り手は 30 分
             has = any(p["m"] in SPLITTERS and p["bal"] > 0 for p in positions)
             note_verdict(state, borrower, "split_coll_not_takeable" if has else "no_split_coll", head)
-            skip[borrower] = t0 + (SKIP_DUST_SEC if has else SKIP_OTHER_SEC)
+            # 12-26：この回だけ外れている市場（分配後の現金が読めない・取られた直後）の担保があるなら 1 分で見直す。前は 30 分見なかった
+            out = [m for m in {p["m"] for p in positions if p["bal"] > 0} & set(SPLITTERS) if m in blocked or m not in split_ms]
+            skip[borrower] = t0 + (SKIP_AWAY_SEC if out else SKIP_DUST_SEC if has else SKIP_OTHER_SEC)
             continue
         if usd(pair["cash_now"], pair["coll_price"]) * 0.98 * 1e18 / max(state["inc"], 10 ** 18) >= max(MIN_REPAY_USD, pair["repay_usd"]):
             res["left_to_base"] += 1         # 今の現金だけで足りる → fb_liq_moonwell_base の持ち場
@@ -1597,7 +1604,7 @@ def _step(state, res):
             fail(res, "dust_skipped")
             note_verdict(state, borrower, "margin_wait", head, pair)
             skip[borrower] = t0 + SKIP_DUST_SEC
-            state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], thin[0], pair["coll_price"], thin[1]]
+            state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], thin[0], pair["coll_price"], *thin[1:]]
             continue
         if eth_usd <= 0:
             fail(res, "price_unreliable", "ETH の価格が取れない")
@@ -1692,7 +1699,7 @@ def _step(state, res):
         if held == "margin" and pair.get("cash_capped"):
             thin = state["thin"][pair["m_coll"] + pair["m_debt"]] = thin_entry(pair["cash"], p_usd, cost, gas_price)
             skip[borrower] = t0 + SKIP_DUST_SEC
-            state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], thin[0], pair["coll_price"], thin[1]]
+            state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], thin[0], pair["coll_price"], *thin[1:]]
         if borrower not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[borrower] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1

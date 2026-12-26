@@ -1457,7 +1457,8 @@ def release_cash_wait(state, skip, res):
     now_cash = {m: int.from_bytes(r[:32], "big") for m, (ok, r) in zip(ms, rs) if ok and len(r) >= 32}
     n = 0
     for b, (m, cash0, price) in list(cw.items()):
-        if m in now_cash and usd(now_cash[m] - cash0, price) >= MIN_REPAY_USD:
+        # 12-26：増えた分ではなく、いまの現金の全部で足りるかを見る（前は 0.19 ドルで待つと 0.39 ドルになるまで見直さなかった）
+        if now_cash.get(m, 0) > cash0 and usd(now_cash[m], price) * 0.98 * 0.998 * 1e18 / max(state.get("inc", 0), 10 ** 18) >= MIN_REPAY_USD:
             skip.pop(b, None)
             cw.pop(b, None)
             n += 1
@@ -1571,7 +1572,8 @@ def judge_races(state, fresh, known_before, res):
         if ep and lq["block"] > ep["block"]:
             race["won_race"] += 1
             state.setdefault("won", []).append({"borrower": lq["borrower"], "our_block": ep["block"], "their_block": lq["block"],
-                                               "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]})
+                                               "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"],
+                                               "last": (state.get("seen", {}).get(lq["borrower"]) or [None])[0]})      # 取られる前の最後の判定（出さなかった理由）
             state["won"] = state["won"][-10:]
             eps.pop(lq["borrower"], None)
         elif lq["borrower"] in known_before:
@@ -1641,6 +1643,7 @@ def _step(state, res):
     eth_usd = eth_price(state) if todo else 0.0
     gas_price = int(rpc("eth_gasPrice", []), 16) if todo else 0
     note_look(state, short_set, todo, head, True, "waiting")
+    nets = []
     for borrower, sf in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1
@@ -1725,12 +1728,15 @@ def _step(state, res):
             "chain": CHAIN, "why": f"{borrower[:10]} 純益 {net:.4f} ドル",
             "data": "0x" + liq_data(best["src"], pair["m_debt"], pair["m_coll"], borrower, best["repay"], best["route"],
                                     min_profit_floor(best["profit"], p_usd, cost)).hex()})
+        nets.append(net)
         note_verdict(state, borrower, "sim_positive:intent", head, pair)
         if borrower not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[borrower] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+    if len(nets) > 1 and len(nets) == len(res["intents"]):      # 送る係は先頭の 3 件しか見ない：純益の大きい順に並べる
+        res["intents"] = [it for _, it in sorted(zip(nets, res["intents"]), key=lambda x: -x[0])]
     if not todo:
         fail(res, "no_opportunity")
     parts["candidates"] = round(time.time() - t1, 2)

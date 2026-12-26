@@ -444,6 +444,14 @@ FAST_QUOTA = 10_000_000      # 月の枠がこれ以上の提供元を先に使�
 # 前：Base の見張りの 4 割が返事の速い mainnet-preconf（19 ms）へ行っていたが、状態は平均 0.754 秒前で、publicnode（0.324 秒前）より 0.43 秒古かった。
 # 新しいと測れた公開ノード（pub_）は、枠が小さくても先の組に入れる
 AGE_MIN_N = 20
+
+
+def age_rank(p) -> float:
+    """見張りの行き先の順（小さいほど先）：状態の古さを 0.25 秒刻みで比べ、同じなら返事の速い方。
+    12-26 の確認：ブロックの時刻は秒の単位なので、同じ新しさの提供元でも測った古さに 0.1〜0.2 秒の差が出る。その差で順を決めない。"""
+    return round(p.age_ew / 0.25) * 1000 + p.lat_ew
+
+
 LAG_BLOCKS = 100             # 「ここまでしか実行していない」と自分で言った番号が、これより遅れていれば外す
 LAG_ERR = re.compile(r"latest executed:? *#?(\d+)", re.I)
 # 12-26（オーナー「はい」：専用の入口が値段の更新に気づくのが遅い件）：見張りの答えの中のブロックの時刻（X-QD-Time-At＝何語目か）がこれより古ければ、
@@ -566,7 +574,7 @@ class Router:
             sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
             if fast:                              # 見張り：枠の大きい提供元の中で、いちばん速い所（測っていない所は先に 1 回試す）
                 known = p.ages[0] >= AGE_MIN_N
-                keyed, rem = (1 if p.monthly >= FAST_QUOTA or (known and p.name.startswith("pub_")) else 0), -(p.age_ew * 1000 if known else p.lat_ew)
+                keyed, rem = (1 if p.monthly >= FAST_QUOTA or (known and p.name.startswith("pub_")) else 0), -(age_rank(p) if known else p.lat_ew)
             cands.append((sound, keyed, rem, p))
         if not cands:
             self.pick_miss_by[f"{lane}:{chain}"] += 1
