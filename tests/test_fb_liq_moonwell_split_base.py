@@ -3,6 +3,7 @@
 試算する取引の形は、サーバーが証拠の取引の 1 つ前のブロックで動かして成功した eth_call
 （requests/rpc/fb-20261219-1430-moonwell-split-shape.json の最後の呼び出し）と 1 バイトも違わないことを確かめる。
 """
+import time
 import importlib.util
 import json
 import sys
@@ -700,37 +701,36 @@ def test_live_dry_reads_latest_even_when_the_run_is_pinned(monkeypatch):
     assert u.live_dry(b"\x00")[0] is False and u.PIN["block"] == "0x4783718"
 
 
-def test_simulate_stops_after_first_pass_when_slow(monkeypatch):
-    """通る形が見つかり QUICK_SEC を過ぎていたら、小さい額は試さない（1 回 1 秒・道 8 本で 32 回 → 8 回）。速い時は全部比べる。"""
-    clock, tried = {"t": 1000.0, "step": 1.0}, []
-
-    class Clock:
-        @staticmethod
-        def time():
-            return clock["t"]
+def test_simulate_tries_routes_together(monkeypatch):
+    """道 8 本を同時に試し、通ったらいちばん良い道だけ小さい額も比べる（前は 1 本ずつ最大 32 回）。"""
+    tried, mode = [], {"fail_full": False, "half_better": False}
+    pools = ["0x" + f"{i:040x}" for i in range(1, 9)]
 
     def then(m_coll, data, override):
-        clock["t"] += clock["step"]
-        repay = decode(["uint8", "address", "address", "address", "uint256", u.HOP, "uint256"], data[4:])[4]
-        tried.append(repay)
-        if fail_full and repay == 1000:
+        a = decode(["uint8", "address", "address", "address", "uint256", u.HOP, "uint256"], data[4:])
+        repay, pool = a[4], int(a[5][0][0], 16)
+        tried.append((repay, pool))
+        time.sleep(0.05)
+        if mode["fail_full"] and repay == 1000:
             raise u.RpcError({"code": 3, "message": "execution reverted"})
-        return repay
-    monkeypatch.setattr(u, "time", Clock)
+        return (5000 if mode["half_better"] and repay == 500 else repay) + pool
     monkeypatch.setattr(u, "split_then", then)
-    monkeypatch.setattr(u, "routes_for", lambda *a: [[(POOL, 0, u.WETH)]] * 8)
+    monkeypatch.setattr(u, "routes_for", lambda *a: [[(p, 0, u.WETH)] for p in pools])
     state = {"markets": {MUSDC: u.USDC, MWETH: u.WETH}}
     pair = {"m_coll": MUSDC, "m_debt": MWETH, "repay": 1000}
-    fail_full = False
-    assert u.simulate(state, BORROWER, pair, 0, 9e9, [])["repay"] == 1000 and tried == [1000] * 8
-    # 全部の額が通らない時は、次の額へ進む
+    t = time.time()
+    best = u.simulate(state, BORROWER, pair, 0, 9e9, [])
+    assert best["repay"] == 1000 and best["profit"] == 1008 and best["route"][0][0] == pools[7]
+    assert len(tried) == 11 and time.time() - t < 0.5                      # 1 本ずつなら 32 本 × 0.05 = 1.6 秒
+    mode["half_better"] = True                                             # 小さい額の方が得なら、そちらを選ぶ
+    assert u.simulate(state, BORROWER, pair, 0, 9e9, [])["repay"] == 500
+    mode.update(fail_full=True, half_better=False)
     tried.clear()
-    fail_full = True
-    assert u.simulate(state, BORROWER, pair, 0, 9e9, [])["repay"] == 500 and tried == [1000] * 8 + [500] * 8
-    # 中継が速ければ、今までどおり 32 回
+    rev = []
+    assert u.simulate(state, BORROWER, pair, 0, 9e9, rev)["repay"] == 500  # 全額が通らなければ次の額を全部の道で
+    assert len(rev) == 8 and len([x for x in tried if x[0] == 500]) == 8
     tried.clear()
-    clock["step"], fail_full = 0.01, False
-    assert u.simulate(state, BORROWER, pair, 0, 9e9, [])["repay"] == 1000 and len(tried) == 32
+    assert u.simulate(state, BORROWER, pair, 0, 0, []) is None and not tried      # 持ち時間が無ければ試さない
 
 
 # ---------- 12-26：現金が急に増えた時の先回し（big_first）と、大口だけのガス代 ----------

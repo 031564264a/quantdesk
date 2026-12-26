@@ -310,6 +310,7 @@ BIG_TRY = 12              # 同時に試す数（借り手 × 道 × 額）。12
 # 前は深い順の上 2 本だけで、残高はあるのに今の値段では売れないプールに当たり、cbXRP・wstETH の件を落としていた（12-05 の 0x4f571999 は 7 本目だけが通る）
 TRY_SHARE = (6, 2, 2, 1, 1)      # 12 本の枠を、大きい順の借り手 5 人に分ける数（余りは先頭から埋める）
 BIG_GRACE = 0.01          # 見込みの半分以上の利益が出る形が 1 つ通ったら、ほかの答えを待つ秒数
+SMALL_GRACE = 0.1         # 小口（利幅が薄く、道の差が効く）で、1 つ通った後にほかの道の答えを待つ秒数
 BIG_KEEP = 0.9            # minProfit ＝ 試算の利益のこの割合
 READY_MAX = 120           # 用意しておく借り手の数
 READY_TTL = 12 * 3600
@@ -914,7 +915,7 @@ def drill_calls(state):
     return out[:BIG_TRY]
 
 
-def quick_best(fn, tries, good):
+def quick_best(fn, tries, good, grace=None):
     """全部を同時に試し、良い答え（good）が 1 つ出たら BIG_GRACE 秒だけ待って進む。答えの無いものは None（読めなかった扱い）。
     12-26 03:28 の実例：相手は現金が入った次のブロック（0.2 秒後）に取った。うちは全部の答えを待って 0.64 秒かかった"""
     ex = ThreadPoolExecutor(BIG_TRY)
@@ -924,7 +925,7 @@ def quick_best(fn, tries, good):
         while left:
             done, left = wait(left, timeout=None if end is None else max(0, end - time.time()), return_when=FIRST_COMPLETED)
             if end is None and any(not f.exception() and f.result() and f.result() > 0 and good(f.result(), x) for f, x in zip(fs, tries) if f in done):
-                end = time.time() + BIG_GRACE
+                end = time.time() + (BIG_GRACE if grace is None else grace)
             if not done:
                 break
         return [f.result() if f.done() else None for f in fs]
@@ -1415,24 +1416,35 @@ def simulate(state, borrower, pair, now, deadline, reverts):
         return None
     best = None
     override = dry_override()
+
+    def sim(x):
+        src, route, repay = x
+        data = liq_data(src, pair["m_debt"], pair["m_coll"], borrower, repay, route)
+        try:
+            return decode(["uint256"], call(DRY_ADDR, data, frm=DRY_OWNER, override=override, gas=SIM_GAS))[0]
+        except Exception as e:  # noqa: BLE001
+            reverts.append(classify_revert(e))
+            return None
+
+    # 12-26：同じ額の道を全部同時に試し、通ったら、いちばん良い道だけ小さい額も同時に比べる（1 本ずつ最大 32 回・約 2 秒 → 2 往復・11 回）。
+    # 実例 0xa635be1f：見つけたのは相手の 2.2 秒前、1 本ずつの試算に 2.1 秒かかり、終わる前に取られた
     for src in (0, 1):
-        for route in routes:
-            for num, den in SIZES:
-                if time.time() > deadline:
-                    return best
-                repay = pair["repay"] * num // den
-                if repay <= 0:
-                    continue
-                data = liq_data(src, pair["m_debt"], pair["m_coll"], borrower, repay, route)
-                try:
-                    profit = decode(["uint256"], call(DRY_ADDR, data, frm=DRY_OWNER, override=override, gas=SIM_GAS))[0]
-                except Exception as e:  # noqa: BLE001
-                    reverts.append(classify_revert(e))
-                    continue
-                if best is None or profit > best["profit"]:
-                    best = {"src": src, "route": route, "repay": repay, "profit": profit, "data": data}
-        if best is not None:
-            break
+        for i, (num, den) in enumerate(SIZES):
+            if time.time() > deadline:
+                return best
+            tries = [(src, r, pair["repay"] * num // den) for r in routes if pair["repay"] * num // den > 0]
+            if not tries:
+                continue
+            for _ in range(2):
+                for (_s, route, repay), profit in zip(tries, quick_best(sim, tries, lambda p, x: True, SMALL_GRACE)):
+                    if profit is not None and (best is None or profit > best["profit"]):
+                        data = liq_data(src, pair["m_debt"], pair["m_coll"], borrower, repay, route)
+                        best = {"src": src, "route": route, "repay": repay, "profit": profit, "data": data}
+                tries = [(src, best["route"], pair["repay"] * n // d) for n, d in SIZES[i + 1:] if pair["repay"] * n // d > 0] if best else []
+                if not tries or time.time() > deadline:
+                    break
+            if best is not None:
+                return best
     return best
 
 
