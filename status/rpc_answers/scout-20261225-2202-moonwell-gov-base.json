@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Moonwell（Base）の TemporalGovernor の予約と実行（直近 60 日）。担保の掛け目の引き下げの実行と同じ取引で清算した人がいるか・いま予約中のものがあるか",
- "answered_at": "2026-12-26 09:06:14 JST",
+ "answered_at": "2026-12-26 09:18:14 JST",
  "lane": "research",
  "calls": [
   {
@@ -1649,11 +1649,14 @@
      "toBlock": "0x372aa5c"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 57785265 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 13,
+   "chunks": 17,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3719cd5",
+   "failed_from_block": "0x371b445",
    "max_calls": 30
   },
   {
@@ -1684,11 +1687,14 @@
      "toBlock": "0x375b79c"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 12,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3747365",
+   "failed_from_block": "0x3748305",
    "max_calls": 30
   },
   {
@@ -1700,11 +1706,14 @@
      "toBlock": "0x3773e3c"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 58087915, earliest available 61500000"
+   },
    "result_so_far": [],
-   "chunks": 12,
+   "chunks": 19,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x37624fd",
+   "failed_from_block": "0x37653dd",
    "max_calls": 30
   },
   {
@@ -2399,12 +2408,12 @@
      "toBlock": "0x3b2c09c"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3b14d85",
-   "max_calls": 300
+   "chunks": 14,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x3b1fd4d",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2415,12 +2424,12 @@
      "toBlock": "0x3b4473c"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3b2c09d",
-   "max_calls": 300
+   "chunks": 9,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x3b34955",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2433,9 +2442,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 19,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x3b4473d",
+   "failed_from_block": "0x3b5ba55",
    "max_calls": 300
   },
   {
@@ -4503,6 +4512,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 146,
+ "incomplete": 143,
  "busy": 2
 }
