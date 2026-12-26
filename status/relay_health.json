@@ -1,41 +1,41 @@
 {
- "updated": "2026-12-26 16:03 JST",
+ "updated": "2026-12-26 16:18 JST",
  "ok": false,
- "t": 1798268623,
- "calls": 39274,
- "waits": 3797,
+ "t": 1798269524,
+ "calls": 38269,
+ "waits": 3535,
  "denied": 0,
- "over_2s": 53,
+ "over_2s": 77,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 124,
-   "waits": 85,
+   "calls": 128,
+   "waits": 109,
    "denied": 0,
-   "wait_rate": 0.685,
-   "in_a_row": 2,
+   "wait_rate": 0.852,
+   "in_a_row": 3,
    "why": null,
    "delay": {
-    "avg_ms": 222.0,
-    "over_500ms": 0.1371,
-    "over_2s": 0.0
+    "avg_ms": 260.5,
+    "over_500ms": 0.1719,
+    "over_2s": 0.0078
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 20.9,
-   "over_500ms": 0.001,
+   "avg_ms": 19.8,
+   "over_500ms": 0.0015,
    "over_2s": 0.0
   }
  },
  "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 79.8,
-   "over_500ms": 0.0089,
-   "over_2s": 0.0004
+   "avg_ms": 83.0,
+   "over_500ms": 0.0103,
+   "over_2s": 0.0006
   }
  },
  "actions": [
@@ -69,7 +69,7 @@
   "drpc_polygon",
   "drpc_scroll"
  ],
- "excluded_nodes": 7,
+ "excluded_nodes": 6,
  "slowed": [
   "alchemy",
   "alchemy_base",
@@ -83,6 +83,7 @@
   "infura_mantle",
   "infura_polygon",
   "infura_scroll",
+  "pub_arbitrum_4",
   "pub_base_1",
   "pub_base_5",
   "pub_base_7",
@@ -91,122 +92,15 @@
   "pub_bsc_1",
   "pub_celo_4",
   "pub_ethereum_3",
+  "pub_mantle_4",
   "pub_mantle_5",
+  "pub_mantle_7",
   "pub_optimism_1",
   "pub_polygon_1",
   "pub_polygon_2",
-  "pub_polygon_4",
-  "pub_polygon_5"
+  "pub_polygon_4"
  ],
  "history": [
-  {
-   "t": 1798093386,
-   "calls": 204037,
-   "waits": 114773,
-   "denied": 217,
-   "over_2s": 3293,
-   "clogged": [
-    "research:base",
-    "research:avalanche",
-    "research:ethereum",
-    "paper:polygon",
-    "research:hyperevm",
-    "paper:ethereum",
-    "paper:avalanche",
-    "paper:base",
-    "research:polygon",
-    "paper:optimism",
-    "research:bsc",
-    "research:flr",
-    "paper:bsc",
-    "research:robinhood",
-    "research:fraxtal",
-    "research:story",
-    "research:arbitrum",
-    "research:taiko",
-    "research:opbnb",
-    "research:berachain",
-    "paper:zkcro",
-    "paper:arc",
-    "research:arbitrum-nova",
-    "paper:ink",
-    "paper:unichain",
-    "research:imx",
-    "paper:katana"
-   ],
-   "live_ms": {
-    "optimism": {
-     "avg_ms": 25.6,
-     "over_500ms": 0.0005,
-     "over_2s": 0.0
-    },
-    "base": {
-     "avg_ms": 29.1,
-     "over_500ms": 0.0002,
-     "over_2s": 0.0
-    },
-    "avalanche": {
-     "avg_ms": 32.0,
-     "over_500ms": 0.0042,
-     "over_2s": 0.0
-    },
-    "ink": {
-     "avg_ms": 62.7,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "bsc": {
-     "avg_ms": 26.0,
-     "over_500ms": 0.0003,
-     "over_2s": 0.0
-    },
-    "ethereum": {
-     "avg_ms": 34.3,
-     "over_500ms": 0.0021,
-     "over_2s": 0.0003
-    },
-    "arbitrum": {
-     "avg_ms": 79.3,
-     "over_500ms": 0.0153,
-     "over_2s": 0.0014
-    },
-    "scroll": {
-     "avg_ms": 24.3,
-     "over_500ms": 0.0006,
-     "over_2s": 0.0
-    },
-    "polygon": {
-     "avg_ms": 62.1,
-     "over_500ms": 0.0077,
-     "over_2s": 0.0014
-    },
-    "sei": {
-     "avg_ms": 104.8,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "plume-mainnet": {
-     "avg_ms": 87.2,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "zksync": {
-     "avg_ms": 194.1,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "okb": {
-     "avg_ms": 189.5,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    }
-   },
-   "unit_slow": {
-    "polygon": 0.2674,
-    "avalanche": 0.2484,
-    "berachain": 0.1164
-   }
-  },
   {
    "t": 1798094269,
    "calls": 208992,
@@ -18375,6 +18269,24 @@
     "base": {
      "avg_ms": 20.9,
      "over_500ms": 0.001,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
+  },
+  {
+   "t": 1798269524,
+   "calls": 38269,
+   "waits": 3535,
+   "denied": 0,
+   "over_2s": 77,
+   "clogged": [
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 19.8,
+     "over_500ms": 0.0015,
      "over_2s": 0.0
     }
    },
