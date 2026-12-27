@@ -16,6 +16,7 @@
 """
 import json
 import os
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,6 +60,12 @@ GAS_LIMIT_MAX = 1_500_000
 SAFETY_USD = 0.01
 L1_FEE_USD = 0.0
 POOLS_REFRESH_SEC = 3600
+TRY_ROUTES = 3              # 1 ブロックで、利益の大きい順に確かめ直す道の数（1 本目が通らなければ次の道）
+# 12-24 オーナー決定（案 C）：同じアドレスから送るプログラムは、最後に出した番号と時刻をチェーンごとのファイル（live/nonce/polygon.json）で見せ合う。
+# 形は live/bots/liq_flash_l2/bot.py と同じ（bot は自己完結なので写し）
+NONCE_KEEP_SEC, NONCE_CHAIN = 10, "polygon"
+# 断りの文でも、取引はもう届いている・届いたか分からない（no_answer は中継が「どの提供元からも返事が無い」と返す印）
+SENT_ANYWAY = ("already known", "known transaction", "alreadyknown", "no_answer")
 
 
 def kec(b):
@@ -100,16 +107,70 @@ def load_limits(path=LIVE / "limits.yaml"):
 
 
 # ---------- 損失の帳簿（日ごと、UTC） ----------
+# 12-27（レビューの直し）：帳簿は live/bots/liq_morpho_base/bot.py と同じ形にした（bot は自己完結なので写し）。前は、あるのに読めない帳簿を
+# 空とみなして今日の損を 0 に戻し、書く途中で止まると帳簿が壊れ、結果を待つ間の最悪の額を 1 日の上限に数えていなかった。
 class Ledger:
     def __init__(self, path):
         self.path = Path(path)
         try:
             self.d = json.loads(self.path.read_text())
-        except Exception:  # noqa: BLE001
-            self.d = {}
+        except FileNotFoundError:
+            self.d = {}          # あるのに読めないときは例外（12-23 meta、P150：前は空とみなし、今日の損を 0 に戻していた）
+        self.held, self.lock = 0.0, threading.RLock()
+        self.held_path = None    # recover() を呼んだ本番だけ、押さえた額をファイルにも残す
+
+    @staticmethod
+    def _write(path, d):
+        """別のファイルに書いて入れ替える（途中で止まっても、前の中身か新しい中身のどちらかが残る）。"""
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps(d, indent=1))
+        os.replace(tmp, path)
+
+    def recover(self):
+        """本番の起動時に 1 度：前の回が結果を待つ間に止まっていたら、押さえていた最悪の額をその日の損に数える（P150）。
+        以後は、押さえた額を送る前にファイルへ残す。戻り値は数えた額。"""
+        with self.lock:
+            p = self.path.with_name("ledger_held.json")
+            try:
+                h = json.loads(p.read_text())
+            except FileNotFoundError:
+                h = {}
+            usd = float(h.get("usd") or 0.0)
+            if usd > 0:
+                day = self.d.setdefault(h["day"], {"loss_usd": 0.0, "profit_usd": 0.0, "sent": 0})
+                day["loss_usd"] = round(day["loss_usd"] + usd, 6)
+                day["held_lost_usd"] = round(day.get("held_lost_usd", 0.0) + usd, 6)
+                self._write(self.path, self.d)
+                self._write(p, {"day": h["day"], "usd": 0.0})      # 損に数えた後で消す（間で止まれば 2 重に数える＝安全な側）
+            self.held_path = p
+            return usd
 
     def today(self):
         return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    def hold(self, usd, day_cap):
+        """送る直前に最悪の額を押さえる。1 日の上限を超えるなら押さえず False（確かめと押さえを同時にして、並んだ送信が一緒に超えないように）。"""
+        with self.lock:
+            if self.loss_today() + usd > day_cap:
+                return False
+            if self.held_path:        # 送る前に残す。書けなければ例外（送らない）
+                self._write(self.held_path, {"day": self.today(), "usd": self.held + usd})
+            self.held += usd
+            if self.held_path and self.loss_today() > day_cap:      # 12-27：書いた後でもう一度。別のプログラムと同時に押さえても、必ずどちらかが相手の分を見て引く
+                self.release(usd)
+                return False
+            return True
+
+    def release(self, usd):
+        with self.lock:
+            self.held = max(0.0, self.held - usd)
+            if self.held < 1e-9:
+                self.held = 0.0
+            if self.held_path:
+                try:
+                    self._write(self.held_path, {"day": self.today(), "usd": self.held})
+                except OSError as e:      # 消せなければ、次の起動で損に数える（多めに数える側）。後始末は続ける
+                    print("ledger_held", str(e)[:120], flush=True)
 
     others = ()          # ほかの本番 bot の帳簿。1 日の上限は全部の bot の合計で数える（12-23 オーナー指示「1 日の上限 20 ドル」。前は bot ごとに別々だった）
 
@@ -117,14 +178,12 @@ class Ledger:
         return self.d.get(self.today(), {}).get("loss_usd", 0.0)
 
     def loss_today(self):
-        n = self.own_today()
+        """今日の損＋結果を待っている取引の最悪の額（12-23：結果を待たずに次を送るので、待っている分も上限に数える）＋ほかの bot の損。"""
+        n = self.own_today() + self.held
         for p in self.others:
             for _ in range(3):
                 try:
-                    d = json.loads(Path(p).read_text(encoding="utf-8")).get(self.today()) or {}
-                    n += max(0.0, d.get("loss_usd", 0.0) - d.get("deploy_usd", 0.0))      # デプロイ費は 1 日の上限に数えない（今までどおり）
-                    break
-                except FileNotFoundError:
+                    n += self._other_held(p) + self._other_loss(p)      # 結果待ちを先に読む（逆だと、帳簿に移る途中の額を両方で見落とす）
                     break
                 except Exception:  # noqa: BLE001
                     time.sleep(0.02)          # 書いている途中。読み直す
@@ -132,12 +191,32 @@ class Ledger:
                 return float("inf")           # あるのに読めない：数えられないので送らない
         return n
 
+    def _other_loss(self, p):
+        """ほかの bot が今日失った額。帳簿がまだ無ければ 0。"""
+        try:
+            d = json.loads(Path(p).read_text(encoding="utf-8")).get(self.today()) or {}
+        except FileNotFoundError:
+            return 0.0
+        return max(0.0, d.get("loss_usd", 0.0) - d.get("deploy_usd", 0.0))      # デプロイ費は 1 日の上限に数えない（今までどおり）
+
+    def _other_held(self, p):
+        """ほかの bot が結果を待っている送信の、最悪の額（12-27。前は終わった分だけを数え、待っている間は互いに見えなかった）。"""
+        ai = Path(p).name == "ai_ledger.json"      # 送る係（live/ai_live.py）は取引ごとに残す
+        try:
+            h = json.loads(Path(p).with_name("ai_pending.json" if ai else "ledger_held.json").read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return 0.0
+        if ai:
+            return sum(float(j.get("cost") or 0.0) for j in (h.get("jobs") or {}).values())
+        return max(0.0, float(h.get("usd") or 0.0)) if h.get("day") == self.today() else 0.0
+
     def add(self, loss_usd=0.0, profit_usd=0.0):
-        day = self.d.setdefault(self.today(), {"loss_usd": 0.0, "profit_usd": 0.0, "sent": 0})
-        day["loss_usd"] = round(day["loss_usd"] + loss_usd, 6)
-        day["profit_usd"] = round(day["profit_usd"] + profit_usd, 6)
-        day["sent"] += 1
-        self.path.write_text(json.dumps(self.d, indent=1))
+        with self.lock:
+            day = self.d.setdefault(self.today(), {"loss_usd": 0.0, "profit_usd": 0.0, "sent": 0})
+            day["loss_usd"] = round(day["loss_usd"] + loss_usd, 6)
+            day["profit_usd"] = round(day["profit_usd"] + profit_usd, 6)
+            day["sent"] += 1
+            self._write(self.path, self.d)
 
 
 def preflight(cost_cap_usd, limits, ledger, chain, max_fee_wei, base_fee_wei):
@@ -300,6 +379,53 @@ def build_routes(pools_by_token):
     return routes
 
 
+def nonce_dir():
+    return Path(os.environ.get("QD_NONCE_DIR") or HERE.parents[1] / "nonce")
+
+
+def nonce_shared(now=None):
+    """ほかのプログラムも含めて、このアドレスが Polygon で最後に出した番号。無い・古い・読めない・別のアドレスのものは -1。"""
+    try:
+        j = json.loads((nonce_dir() / f"{NONCE_CHAIN}.json").read_text(encoding="utf-8"))
+        if str(j.get("owner", "")).lower() == OWNER.lower() and 0 <= (time.time() if now is None else now) - float(j["t"]) < NONCE_KEEP_SEC:
+            return int(j["nonce"])
+    except Exception:  # noqa: BLE001
+        pass
+    return -1
+
+
+def nonce_share(nonce):
+    """送った番号を書く。もっと先の番号がもう書いてあれば書かない。失敗しても何も起こさない。"""
+    try:
+        if nonce_shared() > nonce:
+            return False
+        d = nonce_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f".{NONCE_CHAIN}.{os.getpid()}.{threading.get_ident()}.tmp"
+        tmp.write_text(json.dumps({"nonce": int(nonce), "t": time.time(), "owner": OWNER.lower(), "by": NAME}), encoding="utf-8")
+        os.replace(tmp, d / f"{NONCE_CHAIN}.json")
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+
+def received(rec, token, who):
+    """受領書のログから、who が受け取った token の量（出た分を引く）。token の移動が 1 つも無ければ None（読めない）。"""
+    n, seen, who = 0, False, who.lower()
+    for lg in rec.get("logs") or []:
+        t = lg.get("topics") or []
+        if str(lg.get("address", "")).lower() != token.lower() or len(t) != 3 or t[0].lower() != T_TRANSFER:
+            continue
+        v = int(lg["data"][:66], 16)
+        for a, sign in ((t[1], -1), (t[2], 1)):
+            if "0x" + a[-40:].lower() == who:
+                n, seen = n + sign * v, True
+    return n if seen else None
+
+
 class Bot:
     def __init__(self, limits, ledger, signer):
         self.limits, self.ledger, self.signer = limits, ledger, signer
@@ -315,6 +441,8 @@ class Bot:
         self.pol_usd = None
         self.last_head = None
         self.outdated = False
+        self.checked = MODE != "send"      # send で、契約の版を確かめ終わったか。終わるまで試算も送信もしない（12-27）
+        self.last_nonce = -1
 
     def refresh(self):
         pools = {sym: find_pools(x) for sym, x in TOKENS.items()}
@@ -343,7 +471,7 @@ class Bot:
         calls = [(DRY_ADDR, exec_data(size * 10 ** USDC_DEC, r["hops"], 0)) for r, size in jobs]
         res = multicall(calls, override=sim_override(MULTICALL3))
         self.s["sims"] += len(calls)
-        best = None
+        wins = []
         for (r, size), (ok, ret) in zip(jobs, res):
             if not ok or len(ret) < 32:
                 # 12-16 Opus（P53）：失敗の理由（先頭 4 バイト）を数える。損の出る一周（利益不足）と壊れた試算を分ける
@@ -353,28 +481,41 @@ class Bot:
                 continue
             self.s["sim_ok"] += 1
             profit = decode(["uint256"], ret[:32])[0]
-            usd = profit / 10 ** USDC_DEC
-            if best is None or usd > best["profit_usd"]:
-                best = {"route": r, "size": size, "profit": profit, "profit_usd": usd}
-        if best is None:
+            wins.append({"route": r, "size": size, "profit": profit, "profit_usd": profit / 10 ** USDC_DEC})
+        if not wins:
             return
         base, max_fee, tip = self.gas_quote()
         cost = GAS_EST * max_fee / 1e18 * (self.pol_usd or 0.25) + L1_FEE_USD
-        net = best["profit_usd"] - cost
-        ev = {"block": head, "t": time.time(), "mode": MODE, "route": best["route"]["name"], "size_usdc": best["size"],
-              "profit_usd": round(best["profit_usd"], 6), "gas_cost_usd": round(cost, 6), "net_usd": round(net, 6)}
-        if net <= SAFETY_USD:
+        # 12-27：道ごとにいちばん良い額を 1 つずつ、利益の大きい順に。前は全体で 1 本だけを選び、それが確かめ直しやガス代で落ちると、次の道を試さなかった
+        best = {}
+        for w in sorted(wins, key=lambda w: -w["profit_usd"]):
+            if w["profit_usd"] - cost > SAFETY_USD:
+                best.setdefault(w["route"]["name"], w)
+        if not best:
             return
+        top = next(iter(best.values()))
+        net = top["profit_usd"] - cost
         self.s["sim_positive"] += 1
         self.s["sim_best_net_usd"] = max(self.s["sim_best_net_usd"] or net, net)
         pr = self.s["positive_by_route"]
-        pr[best["route"]["name"]] = pr.get(best["route"]["name"], 0) + 1
+        pr[top["route"]["name"]] = pr.get(top["route"]["name"], 0) + 1
+
+        def event(w):
+            return {"block": head, "t": time.time(), "mode": MODE, "route": w["route"]["name"], "size_usdc": w["size"],
+                    "profit_usd": round(w["profit_usd"], 6), "gas_cost_usd": round(cost, 6), "net_usd": round(w["profit_usd"] - cost, 6)}
         if MODE != "send" or self.outdated:
-            log_event({"event": "dryrun" if not self.outdated else "outdated_sim", **ev})
+            log_event({"event": "dryrun" if not self.outdated else "outdated_sim", **event(top)})
             return
-        self.send(best, ev, base, max_fee, tip)
+        if not self.pol_usd:      # 12-27：POL の値段を読めていないのに 0.25 ドルと仮定して送っていた。ガス代を数えられないので送らない
+            self.s["skipped"] += 1
+            log_event({"event": "skip_no_price", **event(top)})
+            return
+        for w in list(best.values())[:TRY_ROUTES]:
+            if self.send(w, event(w), base, max_fee, tip):
+                return
 
     def send(self, best, ev, base, max_fee, tip):
+        """確かめ直して送る。→ True：送った・上限などで止めた（次の道も試さない）、False：この道はだめ（次の道へ）。"""
         amount = best["size"] * 10 ** USDC_DEC
         data0 = exec_data(amount, best["route"]["hops"], 0)
         try:   # 本物の契約で、同じ取引をもう一度試算（ここでリバートすれば送らない）
@@ -384,61 +525,106 @@ class Bot:
         except RuntimeError as e:
             self.s["skipped"] += 1
             log_event({"event": "skip_recheck_revert", **ev, "err": str(e)[:120]})
-            return
+            return False
+        if est > GAS_LIMIT_MAX:      # 12-27：前は上限で切って送っていた。足りないガスで送れば必ず取り消しになり、ガス代だけを失う
+            self.s["skipped"] += 1
+            log_event({"event": "skip_gas_over", **ev, "est": est})
+            return False
         gas = min(int(est * 1.3), GAS_LIMIT_MAX)
-        pol = self.pol_usd or 0.25
+        pol = self.pol_usd
         cost = gas * max_fee / 1e18 * pol + L1_FEE_USD
         net = profit / 10 ** USDC_DEC - cost
         ev = {**ev, "gas": gas, "gas_cost_cap_usd": round(cost, 6), "net_usd": round(net, 6)}
         if net < SAFETY_USD:
             self.s["skipped"] += 1
             log_event({"event": "skip_unprofitable", **ev})
-            return
+            return False
         why = preflight(cost, self.limits, self.ledger, CHAIN, max_fee, base)
         if why:
             self.s["skipped"] += 1
             log_event({"event": "skip_" + why, **ev})
-            return
+            return True
         need = int((cost + SAFETY_USD) * 10 ** USDC_DEC) + 1
-        min_profit = max(profit * 8 // 10, need)
-        nonce = int(rpc("eth_getTransactionCount", [OWNER, "pending"]), 16)
+        min_profit = min(profit, max(profit * 8 // 10, need))      # 端数の切り上げで、試算の利益を 1 単位超えることがある（必ず取り消しになる）
+        nonce = max(int(rpc("eth_getTransactionCount", [OWNER, "pending"]), 16), nonce_shared() + 1, self.last_nonce + 1)
         tx = {"chainId": CHAIN_ID, "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee, "gas": gas,
               "to": CONTRACT, "value": 0, "data": "0x" + exec_data(amount, best["route"]["hops"], min_profit).hex()}
-        h = rpc("eth_sendRawTransaction", [sign_tx(tx, self.signer)])
+        raw = sign_tx(tx, self.signer)
+        if not self.ledger.hold(cost, self.limits.get("n_daily_loss_usd", 0)):      # 最悪の額を先に押さえる（途中で止まっても、次の起動で損に数える）
+            self.s["skipped"] += 1
+            log_event({"event": "skip_daily_loss_limit", **ev})
+            return True
+        try:
+            h = rpc("eth_sendRawTransaction", [raw])
+        except Exception as e:  # noqa: BLE001
+            if isinstance(e, RuntimeError) and not any(x in str(e).lower() for x in SENT_ANYWAY):
+                self.ledger.release(cost)        # 断られた：出ていない
+                raise
+            # 返事が来ない・「もう受け取っている」：届いたかもしれないので、損の枠を押さえたまま、ハッシュで結果を見る
+            self.s["send_unknown"] = self.s.get("send_unknown", 0) + 1
+            h = "0x" + kec(bytes.fromhex(raw.removeprefix("0x"))).hex()
+        self.last_nonce = nonce
+        nonce_share(nonce)
         self.s["sent"] += 1
-        log_event({"event": "sent", **ev, "tx": h, "min_profit": min_profit})
-        rec = None
-        for _ in range(60):
-            time.sleep(1)
-            try:
-                rec = rpc("eth_getTransactionReceipt", [h])
-            except RuntimeError:
-                rec = None
-            if rec:
-                break
-        if not rec:
-            self.ledger.add(loss_usd=cost)
-            log_event({"event": "no_receipt", "tx": h, "loss_assumed_usd": cost})
-            return
-        fee_usd = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", hex(max_fee)), 16) / 1e18 * pol
-        if rec["status"] == "0x1":
-            self.s["landed"] += 1
-            self.ledger.add(profit_usd=profit / 10 ** USDC_DEC - fee_usd)
-            log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": profit / 10 ** USDC_DEC})
-        else:
-            self.s["reverted"] += 1
-            self.ledger.add(loss_usd=fee_usd)
-            log_event({"event": "reverted", "tx": h, "fee_usd": fee_usd})
+        self._finish(h, ev, profit / 10 ** USDC_DEC, cost, max_fee, pol, min_profit)
+        return True
+
+    def _finish(self, h, ev, est_usd, cost, max_fee, pol, min_profit):
+        """受領書を待ち、損益を帳簿に書き、押さえた枠を返す。何が起きても枠は戻す（12-27：前は、記録や読み取りの失敗で損を書かずに終わることがあった）。"""
+        booked = False
+        try:
+            log_event({"event": "sent", **ev, "tx": h, "min_profit": min_profit})
+            rec = None
+            for _ in range(60):
+                time.sleep(1)
+                try:
+                    rec = rpc("eth_getTransactionReceipt", [h])
+                except Exception:  # noqa: BLE001
+                    rec = None
+                if rec:
+                    break
+            if not rec:
+                booked = True
+                self.ledger.add(loss_usd=cost)      # 届いたか分からない：最悪の額を損に数える
+                log_event({"event": "no_receipt", "tx": h, "loss_assumed_usd": cost})
+                return
+            fee_usd = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice") or hex(max_fee), 16) / 1e18 * pol
+            if rec["status"] == "0x1":
+                got = received(rec, USDC, OWNER)      # 12-27：受領書の実際の受け取り（前は送る前の試算の額）
+                usd = None if got is None else got / 10 ** USDC_DEC
+                booked = True
+                self.s["landed"] += 1
+                if usd is None:      # 受け取った額が読めない：見込みを利益に足さない（件数と見込みを別に残す）
+                    self.s["unpriced"] = self.s.get("unpriced", 0) + 1
+                    self.s["profit_est_usd"] = round(self.s.get("profit_est_usd", 0.0) + est_usd - fee_usd, 6)
+                net = (usd or 0.0) - fee_usd
+                self.ledger.add(loss_usd=max(-net, 0.0), profit_usd=max(net, 0.0))
+                log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": est_usd, "received_usd": usd})
+            else:
+                booked = True
+                self.s["reverted"] += 1
+                self.ledger.add(loss_usd=fee_usd)
+                log_event({"event": "reverted", "tx": h, "fee_usd": fee_usd})
+        except Exception as e:  # noqa: BLE001
+            self.s["errors"] += 1
+            self.s["last_error"], self.s["last_error_at"] = "finish: " + str(e)[:180], int(time.time())
+            if not booked:
+                self.ledger.add(loss_usd=cost)
+        finally:
+            self.ledger.release(cost)
 
     def check_contract(self):
         if MODE != "send":
             return
         try:
             code = rpc("eth_getCode", [CONTRACT, "latest"]).lower()
+            if len(code) <= 2:      # 遅れている提供元は空を返すことがある：読めるまで確かめ直す
+                raise RuntimeError("empty code")
             self.outdated = code != "0x" + RUNTIME.lower().removeprefix("0x")
-            self.s["contract_outdated"] = self.outdated
+            self.s["contract_outdated"], self.checked = self.outdated, True
+            self.s.pop("contract_check_error", None)
         except Exception as e:  # noqa: BLE001
-            self.s["contract_check_error"] = str(e)[:120]
+            self.s["contract_check_error"] = str(e)[:120] or type(e).__name__
 
     def save(self):
         self.s["updated"] = int(time.time())
@@ -453,6 +639,10 @@ class Bot:
         while True:
             now = time.time()
             try:
+                if not self.checked:      # 12-27：前は、起動のときに契約を読めないと、確かめないまま動き続けた
+                    self.check_contract()
+                    if not self.checked:
+                        raise RuntimeError("contract not checked: " + self.s["contract_check_error"])
                 if now - self.routes_t > POOLS_REFRESH_SEC or not self.routes:
                     self.refresh()
                 head = int(rpc("eth_blockNumber", []), 16)
@@ -482,6 +672,9 @@ def main():
     ledger.others = [HERE.parents[1] / "ai_ledger.json", HERE.parent / "liq_flash_l2" / "ledger.json", HERE.parent / "liq_morpho_base" / "ledger.json", HERE.parent / "morpho_hold_base" / "ledger.json"]
     signer = None
     if MODE == "send":
+        lost = ledger.recover()       # 前の回が結果を待つ間に止まっていたら、押さえていた額を損に数える
+        if lost:
+            log_event({"event": "held_lost", "usd": lost})
         if not CONTRACT:
             raise SystemExit("CONTRACT_POLYGON が無い（オーナーがデプロイして環境ファイルに書く）")
         signer = KmsSigner(os.environ["KMS_KEY_ID"], OWNER)

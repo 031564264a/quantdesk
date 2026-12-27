@@ -550,7 +550,8 @@ class Follow(threading.Thread):
         a, ch = self.api, self.ch
         gas, cost = self.gas_cost(best, price)
         ev.update({"user": best["user"], "collateral": best["collateral"], "debt": best["debt"], "amount": best["amount"], "fee": best["fee"],
-                   "profit_usd": round(best["profit_usd"], 6), "gas": gas, "gas_cost_usd": round(cost, 6)})
+                   "profit_usd": round(best["profit_usd"], 6), "gas": gas, "gas_cost_usd": round(cost, 6),
+                   "debt_price": best["debt_price"], "debt_dec": best["debt_dec"]})
         why = None
         if best["debt"].lower() not in a.CASH_TOKENS.get(self.n.split("@")[0], set()):
             why = "not_cash"
@@ -596,7 +597,7 @@ class Follow(threading.Thread):
         try:
             return self.send_more(best, gas, cost, price) if more else self.send(best, gas, cost, price, nonce)
         except Exception as e:  # noqa: BLE001
-            if not isinstance(e, RuntimeError):      # 返事が来ない：届いたかもしれないので最悪の額を損として数える
+            if self.api.maybe_sent(e):      # 返事が来ない：届いたかもしれないので最悪の額を損として数える（12-27：中継の「どこからも返事が無い」も含める）
                 led.add(loss_usd=cost)
             led.release(cost)
             raise
@@ -605,7 +606,7 @@ class Follow(threading.Thread):
         """2 本：自分あての 0 円（21,000 ガス・更新と同じ価格）→ 清算（1 wei だけ高い）。番号が続くので清算は必ず 1 本目の後ろ。"""
         a, ch = self.api, self.ch
         need = int((cost + a.SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
-        data = a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], max(best["profit"] * 8 // 10, need))
+        data = a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], min(best["profit"], max(best["profit"] * 8 // 10, need)))
         with self.box.lock:       # 更新が続けて来ると別のスレッドが同時に送る。同じ番号を使わない
             return self._send2(data, gas, cost, price, nonce)
 
@@ -660,7 +661,7 @@ class Follow(threading.Thread):
     def more_data(self, best, cost):
         a = self.api
         need = int((cost + a.SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
-        return a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], max(best["profit"] * 8 // 10, need))
+        return a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], min(best["profit"], max(best["profit"] * 8 // 10, need)))
 
     def presign_more(self, others, price, early):
         """2 人目からの清算を、1 人目を署名して出している間に署名しておく。ここでは送らない：送るのは send_more で、decide の守り
@@ -813,10 +814,16 @@ class Follow(threading.Thread):
             return
         fee = (int(r["gasUsed"], 16) + (0 if ev.get("follows") else 21000)) * int(r["effectiveGasPrice"], 16) / 1e18 * self.native
         ok = r["status"] == "0x1"
-        ev.update({"result": "landed" if ok else "reverted", "fee_usd": fee, "index": int(r["transactionIndex"], 16)})
+        got = a.received(r, ev["debt"], a.OWNER) if ok else None      # 12-27：受領書の実際の受け取り（前は送る前の試算の額）
+        usd = None if got is None else got * ev["debt_price"] / 10 ** ev["debt_dec"] / 1e8
+        ev.update({"result": "landed" if ok else "reverted", "fee_usd": fee, "index": int(r["transactionIndex"], 16), "received_usd": usd})
         self.s["landed" if ok else "reverted"] += 1
         self.ch.s["landed" if ok else "reverted"] += 1
-        self.ch.ledger.add(loss_usd=0.0 if ok else fee, profit_usd=ev["profit_usd"] - fee if ok else 0.0)
+        if ok and usd is None:      # 受け取った額が読めない：見込みを利益に足さない
+            self.ch.s["unpriced"] = self.ch.s.get("unpriced", 0) + 1
+            self.ch.s["profit_est_usd"] = round(self.ch.s.get("profit_est_usd", 0.0) + ev["profit_usd"] - fee, 6)
+        net = (usd or 0.0) - fee
+        self.ch.ledger.add(loss_usd=max(-net, 0.0), profit_usd=max(net, 0.0))
 
     def _err(self, e):
         self.s["errors"] += 1

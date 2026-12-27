@@ -254,6 +254,9 @@ class Ledger:
             if self.held_path:        # 送る前に残す。書けなければ例外（送らない）
                 self._write(self.held_path, {"day": self.today(), "usd": self.held + usd})
             self.held += usd
+            if self.held_path and self.loss_today() > day_cap:      # 12-27：書いた後でもう一度。別のプログラムと同時に押さえても、必ずどちらかが相手の分を見て引く
+                self.release(usd)
+                return False
             return True
 
     def release(self, usd):
@@ -278,16 +281,32 @@ class Ledger:
         for p in self.others:
             for _ in range(3):
                 try:
-                    d = json.loads(Path(p).read_text(encoding="utf-8")).get(self.today()) or {}
-                    n += max(0.0, d.get("loss_usd", 0.0) - d.get("deploy_usd", 0.0))      # デプロイ費は 1 日の上限に数えない（今までどおり）
-                    break
-                except FileNotFoundError:
+                    n += self._other_held(p) + self._other_loss(p)      # 結果待ちを先に読む（逆だと、帳簿に移る途中の額を両方で見落とす）
                     break
                 except Exception:  # noqa: BLE001
                     time.sleep(0.02)          # 書いている途中。読み直す
             else:
                 return float("inf")           # あるのに読めない：数えられないので送らない
         return n
+
+    def _other_loss(self, p):
+        """ほかの bot が今日失った額。帳簿がまだ無ければ 0。"""
+        try:
+            d = json.loads(Path(p).read_text(encoding="utf-8")).get(self.today()) or {}
+        except FileNotFoundError:
+            return 0.0
+        return max(0.0, d.get("loss_usd", 0.0) - d.get("deploy_usd", 0.0))      # デプロイ費は 1 日の上限に数えない（今までどおり）
+
+    def _other_held(self, p):
+        """ほかの bot が結果を待っている送信の、最悪の額（12-27。前は終わった分だけを数え、待っている間は互いに見えなかった）。"""
+        ai = Path(p).name == "ai_ledger.json"      # 送る係（live/ai_live.py）は取引ごとに残す
+        try:
+            h = json.loads(Path(p).with_name("ai_pending.json" if ai else "ledger_held.json").read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return 0.0
+        if ai:
+            return sum(float(j.get("cost") or 0.0) for j in (h.get("jobs") or {}).values())
+        return max(0.0, float(h.get("usd") or 0.0)) if h.get("day") == self.today() else 0.0
 
     def add(self, loss_usd=0.0, profit_usd=0.0):
         with self.lock:
@@ -531,7 +550,7 @@ LOCK = threading.Lock()
 # live/nonce/base.json（QD_NONCE_DIR で変えられる）、{"nonce": 番号, "t": UNIX 秒, "owner": 送り元（小文字）, "by": 書いたプログラム}
 NONCE_KEEP_SEC, NONCE_CHAIN = 10, "base"
 MAX_INFLIGHT = 4          # 結果を待ちながら出しておく取引の数（liq_flash_l2 と同じ）
-SENT_ANYWAY = ("already known", "known transaction", "alreadyknown")     # 断りの文でも、取引はもう届いている
+SENT_ANYWAY = ("already known", "known transaction", "alreadyknown", "no_answer")     # 断りの文でも、取引はもう届いている・届いたか分からない（no_answer は中継が「どの提供元からも返事が無い」と返す印。12-27 に足した）
 
 
 def nonce_dir():
@@ -562,6 +581,29 @@ def nonce_share(nonce):
         return True
     except Exception:  # noqa: BLE001
         return False
+
+
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+
+def received(rec, token, who):
+    """受領書のログから、who が受け取った token の量（出た分を引く）。token の移動が 1 つも無ければ None（読めない）。"""
+    n, seen, who = 0, False, who.lower()
+    for lg in rec.get("logs") or []:
+        t = lg.get("topics") or []
+        if str(lg.get("address", "")).lower() != token.lower() or len(t) != 3 or t[0].lower() != T_TRANSFER:
+            continue
+        v = int(lg["data"][:66], 16)
+        for a, sign in ((t[1], -1), (t[2], 1)):
+            if "0x" + a[-40:].lower() == who:
+                n, seen = n + sign * v, True
+    return n if seen else None
+
+
+def fee_usd_of(rec, max_fee, eth):
+    """受領書から、実際に払ったガス代（USD）。L1 に書き込む分は、受領書にあればその値、無ければ決めておいた額。"""
+    l1 = rec.get("l1Fee")
+    return int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice") or hex(max_fee), 16) / 1e18 * eth + (int(l1, 16) / 1e18 * eth if l1 else L1_FEE_USD)
 
 
 def log_event(ev):
@@ -677,8 +719,10 @@ class Bot:
         self.good = {}        # market -> (時刻, 良かったルート)
         self.open_since = None  # 借り手 -> 清算できるようになったのを最初に見た時刻（None は起動して最初の回）
         self.batch_off, self.batch_bad = 0.0, 0     # まとめ読みを使わない期限、続けて断られた回数
+        self._cut = False
         self.best_route = {}  # market -> 前回プラスだったルート（先に試す）
         self.outdated = False # send で、デプロイ済みの契約が v2 でない（オーナーの再デプロイ待ち）
+        self.checked = MODE != "send"      # send で、契約の版を確かめ終わったか。終わるまで見張りを始めない（12-27）
         self.eth_usd = None
         self.last_watch = self.last_snap = self.last_logs = 0
         self.log_from = None
@@ -691,17 +735,18 @@ class Bot:
 
     def fetch_watch(self, hot_markets):
         """見張りの一覧と ETH の価格を取るだけ（裏のスレッドで動く。self は書き換えない）。→ (items, stats に足す値, 消す鍵, ETH の価格)"""
-        st, drop, eth = {}, [], None
+        st, drop, eth = {"watch_partial": False}, [], None      # watch_partial：途中で読めなくなった（apply_watch が前の一覧を残す）
         # 12-15 21:20 Opus：1 ページ（1,000 件）で上限に当たり（watching 1000）、他人の清算 2/2 が見張り外だった。
         # 2 ページ目から skip で続きを読む（最大 WATCH_PAGES ページ）。1 ページ目は従来の問い合わせのまま（skip 非対応でも壊れない）。
         items = []
         for page in range(WATCH_PAGES):
             q = Q if page == 0 else Q.replace("marketPositions(first:1000,", f"marketPositions(first:1000, skip:{page * 1000},")
             r = requests.post(API, json={"query": q, "variables": {"c": [CHAIN_ID]}}, timeout=30).json()
-            if r.get("errors"):
-                st["api_error"] = json.dumps(r["errors"])[:200]
+            mp = (r.get("data") or {}).get("marketPositions")
+            if r.get("errors") or mp is None:
+                st["api_error"], st["watch_partial"] = json.dumps(r.get("errors") or "no data")[:200], True
                 break
-            got = ((r.get("data") or {}).get("marketPositions") or {}).get("items", [])
+            got = mp.get("items") or []
             items += got
             if page == 0:
                 drop.append("api_error")   # 12-15 23:20 Opus：古い api_error（priceUsd）が残り続けていた
@@ -719,12 +764,13 @@ class Bot:
                 try:
                     r = requests.post(API, json={"query": qh, "variables": {"c": [CHAIN_ID], "m": [m]}}, timeout=30).json()
                 except Exception as e:  # noqa: BLE001
-                    st["hot_error"] = str(e)[:200]
+                    st["hot_error"], st["watch_partial"] = str(e)[:200], True
                     break
-                if r.get("errors"):
-                    st["hot_error"] = json.dumps(r["errors"])[:200]
+                mp = (r.get("data") or {}).get("marketPositions")
+                if r.get("errors") or mp is None:
+                    st["hot_error"], st["watch_partial"] = json.dumps(r.get("errors") or "no data")[:200], True
                     break
-                g = ((r.get("data") or {}).get("marketPositions") or {}).get("items", [])
+                g = mp.get("items") or []
                 got_hot += len(g)
                 items += g
             else:
@@ -763,6 +809,8 @@ class Bot:
             w[key] = {"market": m["marketId"].lower(), "user": it["user"]["address"].lower(), "lltv": int(m["lltv"]),
                       "loan": la["address"], "coll": ca["address"], "ldec": ldec,
                       "lpx": lpx, "debt_usd": float(stt.get("borrowAssetsUsd") or 0), "coll_usd_api": coll_usd_api}
+        if st.get("watch_partial"):      # 12-27：読めなかった分は前の一覧のまま（前は、API がエラーを返すと見張りが空になった）。借金は毎回チェーンから読むので、古くても害は無い
+            w = {**{k: v for k, v in self.watch.items() if self.snap.get(k, (1,))[0]}, **w}      # 返し終わった人は残さない
         self.watch = w
         now = time.time()
         self.seen = {k: v for k, v in self.seen.items() if now - v[1] < 600}
@@ -890,7 +938,9 @@ class Bot:
                     continue
                 self.tried[k] = now
                 try:
-                    self.fails[k] = 0 if self.handle(w, bs, coll, head, now + BLOCK_BUDGET_SEC) else self.fails.get(k, 0) + 1
+                    r = self.handle(w, bs, coll, head, now + BLOCK_BUDGET_SEC)
+                    if r is not None:      # None は時間切れ（12-27：前は失敗に数え、次に試すまでの間が倍になっていた）
+                        self.fails[k] = 0 if r else self.fails.get(k, 0) + 1
                 except Exception as e:  # noqa: BLE001
                     self.s["errors"] += 1
                     self.s["last_error"] = str(e)[:200]
@@ -967,17 +1017,25 @@ class Bot:
             return None
         at, good = self.good.get(m, (0, []))
         reused = bool(good) and t0 - at < GOOD_SEC
-        if not reused:
-            # 借金より担保が少ない人は、借金の 1/10 でも担保を超えることがあるので、担保の 1/10 も試す
-            ask_all([x for r in routes for x in [(r, 0, bs // n) for n in PROBE] + [(r, coll // 10, 0)]])
-            top = {}
-            for (r, _, _), v in got.items():
-                top[r] = max(top.get(r, 0), v)
-            good = [list(r) for r in sorted(top, key=lambda r: -top[r])[:TOP_ROUTES]]
-            self.good[m] = (t0, good)
-        if good and (deadline is None or time.time() < deadline + 4):
-            ask_all([x for r in good for x in [(r, 0, bs // n) for n in (1, 2, 4, 20, 50)] + [(r, 0, bs // 100)] * reused
-                     + [(r, 0, bs // 10)] * reused + [(r, coll, 0), (r, coll * 9 // 10, 0), (r, coll // 2, 0), (r, coll // 10, 0)]])
+        while True:
+            if not reused:
+                # 借金より担保が少ない人は、借金の 1/10 でも担保を超えることがあるので、担保の 1/10 も試す
+                ask_all([x for r in routes for x in [(r, 0, bs // n) for n in PROBE] + [(r, coll // 10, 0)]])
+                top = {}
+                for (r, _, _), v in got.items():
+                    top[r] = max(top.get(r, 0), v)
+                good = [list(r) for r in sorted(top, key=lambda r: -top[r])[:TOP_ROUTES]]
+                self.good[m] = (t0, good)
+            if good and (deadline is None or time.time() < deadline + 4):
+                ask_all([x for r in good for x in [(r, 0, bs // n) for n in (1, 2, 4, 20, 50)] + [(r, 0, bs // 100)] * reused
+                         + [(r, 0, bs // 10)] * reused + [(r, coll, 0), (r, coll * 9 // 10, 0), (r, coll // 2, 0), (r, coll // 10, 0)]])
+            if got or not reused:
+                break
+            if deadline is not None and time.time() > deadline:
+                self._cut = True      # 覚えていた道だけで時間が尽きた：この人が取れないと決まったわけではない
+                break
+            reused = False            # 12-27：同じ市場の別の人で覚えた道が全滅。前はここで失敗に数え、全部の道を探すのは次の回だった
+            self.s["good_refound"] = self.s.get("good_refound", 0) + 1
         self.s["batch_sims"] = self.s.get("batch_sims", 0) + 1
         self.s["batch_ms_last"] = round((time.time() - t0) * 1000)
         if not got:
@@ -996,9 +1054,11 @@ class Bot:
                 "profit_usd": round(profit / 10 ** w["ldec"] * w["lpx"], 6)}
 
     def simulate(self, w, bs, coll, deadline=None):
+        self._cut = False      # 時間切れで調べ終わらなかったか（on_block が、取れないと分かった人と分ける）
         if time.time() >= self.batch_off:
             if deadline is not None and time.time() > deadline:
                 self.s["sim_cut"] = self.s.get("sim_cut", 0) + 1
+                self._cut = True
                 return None
             try:
                 best = self.simulate_batch(w, bs, coll, deadline)
@@ -1072,6 +1132,7 @@ class Bot:
             list(SIM_POOL.map(lambda x, r=route: trial(r, *x), sizes))
         if cut:
             self.s["sim_cut"] = self.s.get("sim_cut", 0) + 1
+            self._cut = best is None
         if best is not None:
             self.best_route[w["market"]] = best["route"]
             kinds = self.s.setdefault("sim_ok_by_kind", {})
@@ -1097,6 +1158,8 @@ class Bot:
         best = self.simulate(w, bs, coll, deadline)
         ev = {"block": head, "user": w["user"], "market": w["market"], "t": time.time(), "mode": MODE}
         if best is None:
+            if self._cut:      # 時間切れ：失敗の数は増やさない（待ちを倍にしない）
+                return None
             log_event({"event": "sim_revert", **ev})
             return False
         self.s["sim_ok"] += 1
@@ -1129,6 +1192,11 @@ class Bot:
         data0 = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["route"], 0)
         bal_job = SIM_POOL.submit(rpc, "eth_getBalance", [OWNER, "latest"])      # ガスの見積もりと同時に読む（送るのを遅らせない）
         est = int(rpc("eth_estimateGas", [{"from": OWNER, "to": CONTRACT, "data": "0x" + data0.hex()}]), 16)
+        if est > GAS_LIMIT_MAX:      # 12-27：前は上限で切って送る形だった。足りないガスで送れば必ず取り消しになり、ガス代だけを失う
+            self.s["skipped"] += 1
+            self.s["skip_gas_over"] = self.s.get("skip_gas_over", 0) + 1
+            log_event({"event": "skip_gas_over", **ev, "est": est})
+            return
         gas = min(int(est * 1.3), GAS_LIMIT_MAX)
         tip_std = tip
         try:
@@ -1151,7 +1219,7 @@ class Bot:
             log_event({"event": "skip_" + why, **ev})
             return
         need = int((cost + SAFETY_USD) / max(w["lpx"], 1e-12) * 10 ** w["ldec"]) + 1
-        min_profit = max(best["profit"] * 8 // 10, need)
+        min_profit = min(best["profit"], max(best["profit"] * 8 // 10, need))      # 端数の切り上げで、試算の利益を 1 単位超えることがある（必ず取り消しになる）
         data = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["route"], min_profit)
         key = w["user"] + ":" + w["market"]
         if key in self.inflight or len(self.inflight) >= MAX_INFLIGHT:      # 同じ人の結果を待っている・待ちが多い：重ねて送らない
@@ -1180,14 +1248,14 @@ class Bot:
         nonce_share(nonce)
         self.s["sent"] += 1
         self.inflight[key] = h
-        t = threading.Thread(target=self._finish, args=(key, h, best["profit_usd"], cost, max_fee, eth), daemon=True)
+        t = threading.Thread(target=self._finish, args=(key, h, best["profit_usd"], cost, max_fee, eth, (str(best["mp"][0]), w["ldec"], w["lpx"])), daemon=True)
         try:
             log_event({"event": "sent", **ev, "tx": h, "min_profit": min_profit})
         finally:
             t.start()
         return t
 
-    def _finish(self, key, h, profit_usd, cost, max_fee, eth):
+    def _finish(self, key, h, profit_usd, cost, max_fee, eth, pay=None):
         """裏で受領書を待ち、損益を帳簿に書き、押さえた枠を返す（前は見張りを最長 60 秒止めて待っていた）。何が起きても枠と借り手は戻す。"""
         booked = False
         try:
@@ -1205,13 +1273,20 @@ class Bot:
                 self.ledger.add(loss_usd=cost)      # 届いたか分からない：最悪の額を損に数える
                 log_event({"event": "no_receipt", "tx": h, "loss_assumed_usd": cost})
                 return
-            fee_usd = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", hex(max_fee)), 16) / 1e18 * eth + L1_FEE_USD
-            booked = True
+            fee_usd = fee_usd_of(rec, max_fee, eth)
             if rec["status"] == "0x1":
+                got = received(rec, pay[0], OWNER) if pay else None
+                usd = None if got is None else got / 10 ** pay[1] * pay[2]
+                booked = True
                 self.s["landed"] += 1
-                self.ledger.add(profit_usd=profit_usd - fee_usd)
-                log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": profit_usd})
+                if usd is None:      # 受け取った額が読めない：見込みを利益に足さない（件数と見込みを別に残す）
+                    self.s["unpriced"] = self.s.get("unpriced", 0) + 1
+                    self.s["profit_est_usd"] = round(self.s.get("profit_est_usd", 0.0) + profit_usd - fee_usd, 6)
+                net = -fee_usd if usd is None else usd - fee_usd
+                self.ledger.add(loss_usd=max(-net, 0.0), profit_usd=max(net, 0.0))      # 12-27：受領書の実際の受け取り（前は送る前の試算の額）
+                log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": profit_usd, "received_usd": usd})
             else:
+                booked = True
                 self.s["reverted"] += 1
                 self.ledger.add(loss_usd=fee_usd)
                 log_event({"event": "reverted", "tx": h, "fee_usd": fee_usd})
@@ -1316,11 +1391,13 @@ class Bot:
             return
         try:
             code = rpc("eth_getCode", [CONTRACT, "latest"]).lower()
+            if len(code) <= 2:      # 遅れている提供元は空を返すことがある：読めるまで確かめ直す（前は「古い契約」と決めて、起動し直すまで送らなかった）
+                raise RuntimeError("empty code")
             self.outdated = code != "0x" + RUNTIME.lower().removeprefix("0x")
-            self.s["contract_outdated"] = self.outdated
+            self.s["contract_outdated"], self.checked = self.outdated, True
             self.s.pop("contract_check_error", None)
         except Exception as e:  # noqa: BLE001
-            self.s["contract_check_error"] = str(e)[:120]
+            self.s["contract_check_error"] = str(e)[:120] or type(e).__name__
 
     def run(self):
         self.check_contract()
@@ -1329,6 +1406,10 @@ class Bot:
         while True:
             now = time.time()
             try:
+                if not self.checked:      # 12-27：前は、起動のときに契約を読めなくても見張りを始め、読み直すのは 30 秒後だった
+                    self.check_contract()
+                    if not self.checked:
+                        raise RuntimeError("contract not checked: " + self.s["contract_check_error"])
                 if watch_job is None and now - self.last_watch > WATCH_SEC:
                     watch_job = pool.submit(self.fetch_watch, list(self.s.get("hot_markets") or []))
                     self.last_watch = now
@@ -1361,8 +1442,6 @@ class Bot:
                         self.last_px = px
                         self.on_block(head, px)
                 if now - self.last_logs > 30:
-                    if self.s.get("contract_check_error"):      # 12-23：起動が中継の入れ替えと重なると契約を確かめないまま動いていた。読めるまで 30 秒ごとに読み直す
-                        self.check_contract()
                     self.check_logs(head)
                     self.last_logs = now
             except Exception as e:  # noqa: BLE001

@@ -162,8 +162,8 @@ def test_the_morpho_bot_checks_its_contract_again_after_a_failed_start(monkeypat
     m_check(b)
     assert "contract_check_error" not in b.s and b.outdated is True
     src = (ROOT / "live/bots/liq_morpho_base/bot.py").read_text(encoding="utf-8")
-    loop = src[src.index("if now - self.last_logs > 30:"):]
-    assert loop.index("self.check_contract()") < loop.index("self.check_logs(head)")
+    loop = src[src.index("        while True:\n            now = time.time()", src.index("    def run(self):")):]      # 12-27：前は 30 秒後の記録の確認のついでに読み直していた
+    assert loop.index("if not self.checked:") < loop.index("self.check_contract()") < loop.index("self.fetch_watch") < loop.index("self.on_block(")
 
 
 def test_polygon_units_leave_room_for_the_live_bot(monkeypatch):

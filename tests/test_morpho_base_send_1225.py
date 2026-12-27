@@ -34,6 +34,12 @@ def m(tmp_path, monkeypatch):
     return mod
 
 
+def paid(m, token, amount):
+    """受領書のログ：契約から owner へ token が amount だけ届いた。"""
+    word = lambda a: "0x" + a[2:].lower().rjust(64, "0")  # noqa: E731
+    return {"address": token, "topics": [m.T_TRANSFER, word(m.CONTRACT), word(m.OWNER)], "data": "0x" + format(amount, "064x")}
+
+
 def make(m, tmp_path, calls, receipt, send=None, cap=20.0):
     cash = sorted(m.CASH_TOKENS[m.CHAIN])[0]
 
@@ -48,7 +54,8 @@ def make(m, tmp_path, calls, receipt, send=None, cap=20.0):
         if method == "eth_sendRawTransaction":
             return send(params[0]) if send else "0xabc" + params[0][-4:]
         if method == "eth_getTransactionReceipt":
-            return receipt()
+            r = receipt()
+            return r and {"logs": [paid(m, cash, 2 * 10 ** 6)] if r["status"] == "0x1" else [], **r}      # 12-27：受け取りは受領書のログから数える
         raise AssertionError(method)
 
     m.rpc = rpc

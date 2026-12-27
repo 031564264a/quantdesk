@@ -390,15 +390,15 @@ def test_fork_market_collects_repay_and_liquidation_users_and_resumes(monkeypatc
     c.graph_backfill = lambda: None
     c.collect_borrowers(1_000_000)          # 1 回 20 チャンク × 1 万 = 20 万ブロックさかのぼる
     assert {u_b, u_r, u_l} <= c.users and c.s["borrowers"] == 3
-    assert c.back == 800_000
+    assert c.back == 800_001 and max(hi for _, _, hi in calls) == 1_000_000      # 12-27：起点のブロックも読む（前は抜けていた）
     assert {t for t, _, _ in calls} == {b.T_BORROW, b.T_REPAY, b.T_LIQCALL}
     # 再起動：ファイルから借り手と位置を読み、続き（80 万より前）から
     c2 = b.Chain("base@x", cfg, {}, {}, None, None)
     c2.graph_backfill = lambda: None
     calls.clear()
     c2.collect_borrowers(1_000_000)
-    assert {u_b, u_r, u_l} <= c2.users and c2.back == 600_000
-    assert min(lo for _, lo, _ in calls) == 600_000
+    assert {u_b, u_r, u_l} <= c2.users and c2.back == 600_001
+    assert min(lo for _, lo, _ in calls) == 600_001
     # サブグラフのある市場（本体）は Borrow だけ（呼び出しを増やさない）
     c3 = b.Chain("base", {**cfg, "graph_id": "x"}, {}, {}, None, None)
     c3.graph_backfill = lambda: None
@@ -628,7 +628,11 @@ def _settled(c):
     raise AssertionError("結果の待ちが終わらない")
 
 
-OKAY = {"status": "0x1", "gasUsed": hex(900_000), "effectiveGasPrice": hex(130 * 10 ** 9)}
+# 12-27：受け取った額は受領書のログ（契約 → owner の USDC 20 ドル分）から数える
+OKAY = {"status": "0x1", "gasUsed": hex(900_000), "effectiveGasPrice": hex(130 * 10 ** 9),
+        "logs": [{"address": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359", "data": "0x" + format(20_000_000, "064x"),
+                  "topics": ["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", "0x" + "cc" * 20,
+                             "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"]}]}
 
 
 def test_next_borrower_is_sent_while_the_first_receipt_is_pending(monkeypatch, tmp_path):
@@ -750,11 +754,12 @@ def test_borrowers_between_scans_are_promoted_to_the_watch_list(monkeypatch, tmp
         hf[u] *= 0.96
     c.read_warm()
     assert c.watch == [us[1], us[5], us[0]] and c.warm == [us[2]] and c.warm_gap == b.WARM_FAST_SEC and c.s["warm_promoted"] == 2
-    # 見張りの上限は超えない
+    # 見張りの上限は超えない。12-27：入らなかった人は予備に残る（前は消えて、次の全体の見直しまで誰も見ていなかった）
     monkeypatch.setattr(b, "WATCH_MAX", 2)
     hf[us[2]] = 1.0
+    c.hf = {u: hf[u] for u in us}
     c.read_warm()
-    assert c.watch == [us[2], us[1]] and c.warm == []
+    assert c.watch == [us[2], us[0]] and c.warm == [us[1], us[5]] and c.s["warm_promoted"] == 3
     # tick：間隔が来たときだけ裏で読む。本番が見ている市場の試し打ちは読まない
     ran = []
     b.TAG.v, c.warm, c.watch, c.last_full, c.warm_at = "latest", [us[3]], [], 1e12, 0.0

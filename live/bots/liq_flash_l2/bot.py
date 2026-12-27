@@ -241,6 +241,9 @@ class Ledger:
             if self.held_path:        # 送る前に残す。書けなければ例外（送らない）
                 self._write(self.held_path, {"day": self.today(), "usd": self.held + usd})
             self.held += usd
+            if self.held_path and self.loss_today() > day_cap:      # 12-27：書いた後でもう一度。別のプログラムと同時に押さえても、必ずどちらかが相手の分を見て引く
+                self.release(usd)
+                return False
             return True
 
     def release(self, usd):
@@ -265,16 +268,32 @@ class Ledger:
         for p in self.others:
             for _ in range(3):
                 try:
-                    d = json.loads(Path(p).read_text(encoding="utf-8")).get(self.today()) or {}
-                    n += max(0.0, d.get("loss_usd", 0.0) - d.get("deploy_usd", 0.0))      # デプロイ費は 1 日の上限に数えない（今までどおり）
-                    break
-                except FileNotFoundError:
+                    n += self._other_held(p) + self._other_loss(p)      # 結果待ちを先に読む（逆だと、帳簿に移る途中の額を両方で見落とす）
                     break
                 except Exception:  # noqa: BLE001
                     time.sleep(0.02)          # 書いている途中。読み直す
             else:
                 return float("inf")           # あるのに読めない：数えられないので送らない
         return n
+
+    def _other_loss(self, p):
+        """ほかの bot が今日失った額。帳簿がまだ無ければ 0。"""
+        try:
+            d = json.loads(Path(p).read_text(encoding="utf-8")).get(self.today()) or {}
+        except FileNotFoundError:
+            return 0.0
+        return max(0.0, d.get("loss_usd", 0.0) - d.get("deploy_usd", 0.0))      # デプロイ費は 1 日の上限に数えない（今までどおり）
+
+    def _other_held(self, p):
+        """ほかの bot が結果を待っている送信の、最悪の額（12-27。前は終わった分だけを数え、待っている間は互いに見えなかった）。"""
+        ai = Path(p).name == "ai_ledger.json"      # 送る係（live/ai_live.py）は取引ごとに残す
+        try:
+            h = json.loads(Path(p).with_name("ai_pending.json" if ai else "ledger_held.json").read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return 0.0
+        if ai:
+            return sum(float(j.get("cost") or 0.0) for j in (h.get("jobs") or {}).values())
+        return max(0.0, float(h.get("usd") or 0.0)) if h.get("day") == self.today() else 0.0
 
     def add(self, loss_usd=0.0, profit_usd=0.0):
         with self.lock:
@@ -597,6 +616,39 @@ def get_logs(chain, addr, topic, frm, to, depth=0):
 
 LOCK = threading.Lock()
 
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+
+def received(rec, token, who):
+    """受領書のログから、who が受け取った token の量（出た分を引く）。token の移動が 1 つも無ければ None（読めない）。"""
+    n, seen, who = 0, False, who.lower()
+    for lg in rec.get("logs") or []:
+        t = lg.get("topics") or []
+        if str(lg.get("address", "")).lower() != token.lower() or len(t) != 3 or t[0].lower() != T_TRANSFER:
+            continue
+        v = int(lg["data"][:66], 16)
+        for a, sign in ((t[1], -1), (t[2], 1)):
+            if "0x" + a[-40:].lower() == who:
+                n, seen = n + sign * v, True
+    return n if seen else None
+
+
+# ガス代のほかに、受領書の l1Fee が別に引かれるチェーン（OP Stack と Scroll。live/ai_live.py の L1FEE と同じ）
+L1FEE = frozenset({"base", "optimism", "ink", "unichain", "soneium", "worldchain", "mode", "zora", "lisk", "bob", "swellchain", "blast", "scroll"})
+# 断りの文でも、取引はもう届いている・届いたか分からない（no_answer は中継が「どの提供元からも返事が無い」と返す印）。12-27：前はどれも「出ていない」として枠を返していた
+SENT_ANYWAY = ("already known", "known transaction", "alreadyknown", "no_answer")
+
+
+def maybe_sent(e):
+    """送信の失敗が、取引が届いたかもしれない失敗か。はっきり断られた（RuntimeError で、上の文を含まない）ときだけ False。"""
+    return not isinstance(e, RuntimeError) or any(x in str(e).lower() for x in SENT_ANYWAY)
+
+
+def fee_usd_of(chain, rec, max_fee, native, l1_fixed):
+    """受領書から、実際に払ったガス代（USD）。L1 に書き込む分は、受領書にあればその値、無ければ決めておいた額。"""
+    l1 = rec.get("l1Fee") if chain.split("@")[0] in L1FEE else None
+    return int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice") or hex(max_fee), 16) / 1e18 * native + (int(l1, 16) / 1e18 * native if l1 else l1_fixed)
+
 
 def log_event(ev):
     with LOCK, open(HERE / f"{MODE}.jsonl", "a") as f:
@@ -656,6 +708,7 @@ PARTIAL_MIN_USD = 5000.0
 # 30,000・100,000 は Arbitrum の 10 件の再現で合計 8,172 → 15,351 ドル、300,000・1,000,000 は Ethereum の 10 件で 4,536 → 10,358 ドルになったので足した（12-23）
 PROBE_USD, PARTIAL_USD = 1000.0, (3000.0, 10000.0, 30000.0, 100000.0, 300000.0, 1000000.0)
 PROBE_KEEP = 3            # 小さい額で通った道のうち、大きい額も試す数
+WORTH_GAS = 900_000       # 2 段の道も試すかを決めるときのガスの見込み（1 回の清算の実測が 約 90 万）
 # 一部だけ返す借り手を次に試すまで。12-05 は同じ借り手への次の清算が、Polygon で 1,142 回中 968 回・Optimism で 243 回中 165 回、30 秒以内だった
 PARTIAL_WAIT = 2
 PARTIAL_WAIT_MAX = 120    # 大きい借金は、売り場の値段が戻ればまた黒字になる。待ちを 1 時間まで延ばさない
@@ -751,6 +804,7 @@ class Chain(threading.Thread):
         self.last_full = 0
         self._scan = None     # 全体の見直しのスレッド
         self.warm, self.warm_mid, self.warm_gap, self.warm_at, self._warm = [], None, WARM_SEC, 0.0, None
+        self.hf = {}          # 見張りの借り手 → 最後に読んだ HF（予備と入れ替える時に比べる）
         self.reserves = None  # asset -> (id, aToken, vDebt, decimals)
         self.old_pool = False  # v3.3 より古い Pool か（load_reserves が読む）
         self.oracle = None
@@ -788,11 +842,11 @@ class Chain(threading.Thread):
                     if len(tp) > idx:
                         self.users.add("0x" + tp[idx][-40:].lower())
         if self.fwd is None:
-            self.fwd = self.back = head
+            self.fwd, self.back = head, head + 1      # back は読み終わったいちばん古いブロック。12-27：前は起点のブロックそのものをどちらからも読んでいなかった
         if head > self.fwd:
-            add(self.fwd + 1, head)
-            if MODE == "dryrun":
+            if MODE == "dryrun":      # 12-27：借り手を足す前に数える（前は、サブグラフの無い市場で、今知ったばかりの人まで「前から知っていた」と数えていた）
                 self.count_lost(self.fwd + 1, head)
+            add(self.fwd + 1, head)
             self.fwd = head
         floor = head - int(BACKFILL_SEC / self.c["block_sec"])
         for _ in range(20):
@@ -927,7 +981,7 @@ class Chain(threading.Thread):
         res = self.read_all([(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users], strict=not dry)
         if dry:
             res = self.carry_over(users, res)
-        w, warm, small = [], [], set()
+        w, warm, small, mid = [], [], set(), set()
         keep = set(self.watch)
         for u, r in zip(users, res):
             if r is None and u in keep:      # 今回読めなかった人：前の見張りに居たなら残す（読めないうちに外さない）
@@ -948,6 +1002,8 @@ class Chain(threading.Thread):
                 w.append((u, hf / 1e18))
                 if debt / 1e8 < SMALL_USD and hf / 1e18 > SMALL_HF:
                     small.add(u)
+                if debt / 1e8 >= WARM_MIN_USD:
+                    mid.add(u)
             elif WATCH_HF < hf / 1e18 <= WARM_HF and debt / 1e8 >= WARM_MIN_USD:
                 warm.append((u, hf / 1e18))
         self.s["zombies_skipped"] = zombies
@@ -957,7 +1013,9 @@ class Chain(threading.Thread):
         if len(order) > WATCH_MAX:      # 枠が足りない（Arbitrum・Base は 200 人で頭打ち）：小さくて遠い人を後ろへ回す
             order = [u for u in order if u not in small] + [u for u in order if u in small]
         self.watch = order[:WATCH_MAX]
-        self.warm = [u for u, _ in sorted(warm, key=lambda x: x[1])[:WARM_MAX]]
+        over = [u for u in order[WATCH_MAX:] if u in mid][:WARM_MAX // 2]      # 12-27：枠からこぼれた人のうち、借金が予備の下限以上の人は予備で見る（前はどちらにも入らなかった）
+        self.warm = (over + [u for u, _ in sorted(warm, key=lambda x: x[1])])[:WARM_MAX]
+        self.hf = dict(w)
         self.s["warm"] = len(self.warm)
         if MODE == "dryrun":   # 12-17 01:25：本番（send）は live レーンで借り手を集められないので、試し打ちの見張りを渡す
             try:
@@ -1009,16 +1067,21 @@ class Chain(threading.Thread):
                         near.append((u, hf / 1e18))
             mid = sorted(hfs)[len(hfs) // 2] if hfs else None
             moved = mid is not None and self.warm_mid is not None and abs(mid / self.warm_mid - 1) > WARM_MOVE
-            self.warm_mid, self.warm_gap = mid, WARM_FAST_SEC if moved or near else WARM_SEC
+            came = 0
             if near:
                 have = set(self.watch)
-                add = [u for u, _ in sorted(near, key=lambda x: x[1]) if u not in have]
-                self.watch = add + self.watch[:max(0, WATCH_MAX - len(add))]      # 見張りは 1 に近い順なので、遠い側を外す
-                self.watch = self.watch[:WATCH_MAX]
-                gone = {u for u, _ in near}
-                self.warm = [u for u in self.warm if u not in gone]
-                self.s["warm_promoted"] = self.s.get("warm_promoted", 0) + len(add)
+                pool = [u for u, _ in sorted(near, key=lambda x: x[1]) if u not in have] + self.watch
+                if len(pool) > WATCH_MAX:      # 入りきらない：いま HF が 1 に近い順に選ぶ（見張りの中でまだ読めていない人は残す側）
+                    hf_now = {**self.hf, **dict(near)}
+                    pool = [u for u, _ in watch_order([(u, hf_now.get(u, 1.0)) for u in pool])]
+                self.watch, over = pool[:WATCH_MAX], pool[WATCH_MAX:]
+                # 12-27：入らなかった人は予備に残す。前は条件に合った全員を予備から消し、見張りから押し出された人も戻さなかったので、次の全体の見直し（10 分後）まで誰も見ていなかった
+                skip = {*self.watch, *over}
+                self.warm = (over + [u for u in self.warm if u not in skip])[:WARM_MAX]
+                came = sum(1 for u in self.watch if u not in have)
+                self.s["warm_promoted"] = self.s.get("warm_promoted", 0) + came
                 self.s["watching"] = len(self.watch)
+            self.warm_mid, self.warm_gap = mid, WARM_FAST_SEC if moved or came else WARM_SEC
             self.s["warm_sec"] = round(time.time() - t0, 2)
         except Exception as e:  # noqa: BLE001
             self._error(e)
@@ -1077,6 +1140,10 @@ class Chain(threading.Thread):
         debts, cols = self.positions(user)
         if not debts or not cols:
             return None
+        # 12-27：換金できる借入のうち最大のものを先頭に。前は、いちばん大きい借入が換金できない資産だと、試算が通っても送る所で必ず見送りになり、次に大きい借入を試さなかった
+        cash = CASH_TOKENS.get(self.n.split("@")[0], set())
+        i = next((i for i, d in enumerate(debts) if d[0].lower() in cash and d[4] > 0), 0)
+        debts = [debts[i]] + debts[:i] + debts[i + 1:]
         if debts[0][4] >= PARTIAL_MIN_USD:
             self.big.add(user)
             return self.simulate_partial(user, debts, cols)
@@ -1124,8 +1191,8 @@ class Chain(threading.Thread):
                         if best is None or usd > best["profit_usd"]:
                             best = {"collateral": c_asset, "debt": d_asset, "amount": amount, "fee": fee, "path": path.hex(), "profit": profit,
                                     "profit_usd": round(usd, 6), "debt_price": d_px, "debt_dec": d_dec}
-                    if hit:
-                        break      # 直のプールで通っていれば 2 段は試さない
+                    if hit and self.worth(best["profit_usd"]):
+                        break      # 直のプールで通っていれば 2 段は試さない。12-27：通っても利益がガス代に届かないときは、2 段の道も試す（前はそこでやめて見送っていた）
                 if best is not None and MODE == "send":
                     return best
             if best is not None:
@@ -1135,6 +1202,15 @@ class Chain(threading.Thread):
             self.big.add(user)
             return self.simulate_partial(user, debts, cols)
         return best
+
+    def worth(self, usd):
+        """試算の利益が、送る時に数えるガス代の見込みを超えているか。ガス代がまだ読めないときは True（道を増やさない）。"""
+        q = self._quotes
+        try:
+            base, tip = int(q["blk"].result()["baseFeePerGas"], 16), q["tip"].result()
+            return usd > WORTH_GAS * (base * 2 + tip) / 1e18 * q["native"].result() + self.c["l1_fee_usd"] + SAFETY_USD
+        except Exception:  # noqa: BLE001
+            return True
 
     def lend_cash(self, asset):
         """Pool に残っている在庫（フラッシュローンで借りられる量）。読めなければ上限なし（今までの動き）とみなす。"""
@@ -1180,10 +1256,15 @@ class Chain(threading.Thread):
                 p = follow.dodo_path(c_asset, d_asset)
                 rs += [("dodo", p)] if p else []
             ok = run(c_asset, [("part", part(PROBE_USD), fee, path) for fee, path in rs])
+            cash_left = cash_job.result() * 99 // 100      # 在庫が半分より少ないとき、在庫いっぱいの額も試す
+            if not ok and part(DEBT_MIN) <= cash_left < part(PROBE_USD):      # 12-27：在庫が最初の試し（1,000 ドル）より少ないと、借りられずに全部落ちる。在庫の範囲で試し直す
+                ok = run(c_asset, [("part", cash_left, fee, path) for fee, path in rs])
+                if ok:
+                    self.s["partial_ok"] = self.s.get("partial_ok", 0) + 1
+                    return ok[0]
             if not ok:
                 continue
             sizes = [("part", part(u)) for u in PARTIAL_USD if u <= d_usd / 2 and c_usd >= u * 1.2]
-            cash_left = cash_job.result() * 99 // 100      # 在庫が半分より少ないとき、在庫いっぱいの額も試す
             if part(PROBE_USD) < cash_left < d_bal // 2 and c_usd >= cash_left / d_bal * d_usd * 1.2:
                 sizes.append(("part", cash_left))
             if c_usd >= d_usd * 0.5 * 1.05:
@@ -1353,6 +1434,11 @@ class Chain(threading.Thread):
         else:
             data0 = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), 0)
             est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data0.hex()}]), 16)
+            if est > GAS_LIMIT_MAX:      # 12-27：足りないガスで送れば必ず取り消しになり、ガス代だけを失う
+                self.s["skipped"] += 1
+                self.s["skip_gas_over"] = self.s.get("skip_gas_over", 0) + 1
+                log_event({"event": "skip_gas_over", **ev, "est": est})
+                return
             gas = min(int(est * 1.3), GAS_LIMIT_MAX)
             room = min((limits or self.limits).get("x_per_tx_usd", 0), self.limits.get("n_daily_loss_usd", 0) - self.ledger.loss_today()) * 0.999 - self.c["l1_fee_usd"]
             if limits is None and ev.get("base_gwei") and (short or ev.get("need_estimate")):      # チップも実際のガスで決め直す（枠で決めた値だと 1 回の上限に当たる）
@@ -1368,7 +1454,7 @@ class Chain(threading.Thread):
         self.s["sim_positive_send"] = self.s.get("sim_positive_send", 0) + 1
         # 最低利益は「試算の 8 割」と「実際のガスの上限＋余裕」の大きい方（滑りやガスの急変でも赤字にしない）
         need = int((cost + SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
-        min_profit = max(best["profit"] * 8 // 10, need)
+        min_profit = min(best["profit"], max(best["profit"] * 8 // 10, need))      # 端数の切り上げで、試算の利益を 1 単位超えることがある（必ず取り消しになる）
         data = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), min_profit)
         why = preflight(cost, limits or self.limits, self.ledger, self.n, max_fee, 0)      # limits：利息の清算だけのガス価格の上限
         if why:
@@ -1388,11 +1474,12 @@ class Chain(threading.Thread):
                 return
             try:
                 h = rpc(self.n, "qd_sendPrivate" if private else "eth_sendRawTransaction", [raw])      # private：取り消しになる取引はブロックに入らない口
-            except RuntimeError:             # 断られた：出ていない
-                self.ledger.release(cost)
-                raise
             except Exception as e:  # noqa: BLE001
-                # 返事が来ない：届いたかもしれないので、番号と損の枠を押さえたまま、ハッシュで結果を見る
+                if not maybe_sent(e):        # 断られた：出ていない
+                    self.ledger.release(cost)
+                    raise
+                # 返事が来ない・もう受け取っている：届いたかもしれないので、番号と損の枠を押さえたまま、ハッシュで結果を見る
+                self.s["send_unknown"] = self.s.get("send_unknown", 0) + 1
                 self._error(e)
                 h = "0x" + kec(bytes.fromhex(raw.removeprefix("0x"))).hex()
             if not private:                  # 非公開の口では入らないことがある：番号を使ったことにしない（次の送信が同じ番号で置き換える）
@@ -1416,16 +1503,18 @@ class Chain(threading.Thread):
         TAG.v = tag
         user, landed, booked = ev["user"], False, False
         try:
-            rec = None
+            rec, null_at = None, 0.0
             for gap in [0.2] * 15 + [1] * 57 + ([5] * 54 if private else []):      # 非公開の口は 25 ブロック（約 5 分）試して捨てる
                 time.sleep(gap)
                 try:
                     rec = rpc(self.n, "eth_getTransactionReceipt", [h])
+                    null_at = time.time()
                 except Exception:  # noqa: BLE001
                     rec = None
                 if rec:
                     break
-            if not rec and private:          # 入らなかった：ガス代はかからない
+            # 12-27：非公開の口で「入らなかった」と言えるのは、終わりの 1 分に「受領書は無い」と答えがあったときだけ。読めなかっただけなら、下で最悪の額を損に数える
+            if not rec and private and time.time() - null_at < 60:      # 入らなかった：ガス代はかからない
                 booked = True
                 self.s["private_dropped"] = self.s.get("private_dropped", 0) + 1
                 log_event({"event": "private_dropped", "tx": h, "loss_usd": 0.0})
@@ -1436,15 +1525,23 @@ class Chain(threading.Thread):
                 self.ledger.add(loss_usd=cost)
                 log_event({"event": "no_receipt", "tx": h, "loss_assumed_usd": cost})
                 return
-            fee_usd = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", hex(max_fee)), 16) / 1e18 * native
-            landed, booked = rec["status"] == "0x1", True
+            fee_usd = fee_usd_of(self.n, rec, max_fee, native, self.c["l1_fee_usd"])
+            landed = rec["status"] == "0x1"
             if landed:
+                got = received(rec, ev["debt"], OWNER)
+                usd = None if got is None else got * ev["debt_price"] / 10 ** ev["debt_dec"] / 1e8
+                booked = True
                 self.s["landed"] += 1
-                self.ledger.add(loss_usd=0.0, profit_usd=ev["profit_usd"] - fee_usd)
-                log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": ev["profit_usd"]})
+                if usd is None:      # 受け取った額が読めない：見込みを利益に足さない（件数と見込みを別に残す）
+                    self.s["unpriced"] = self.s.get("unpriced", 0) + 1
+                    self.s["profit_est_usd"] = round(self.s.get("profit_est_usd", 0.0) + ev["profit_usd"] - fee_usd, 6)
+                net = -fee_usd if usd is None else usd - fee_usd
+                self.ledger.add(loss_usd=max(-net, 0.0), profit_usd=max(net, 0.0))      # 12-27：受領書の実際の受け取り（前は送る前の試算の額）
+                log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": ev["profit_usd"], "received_usd": usd})
             else:
+                booked = True
                 self.s["reverted"] += 1
-                self.ledger.add(loss_usd=fee_usd + self.c["l1_fee_usd"])
+                self.ledger.add(loss_usd=fee_usd)
                 log_event({"event": "reverted", "tx": h, "fee_usd": fee_usd})
         except Exception as e:  # noqa: BLE001
             self._error(e)
@@ -1555,6 +1652,7 @@ class Chain(threading.Thread):
             if not ok:
                 continue
             hf = decode(["uint256"] * 6, b[:192])[5]
+            self.hf[u] = hf / 1e18
             if u in self.inflight or len(self.inflight) >= MAX_INFLIGHT:
                 continue
             if hf < 10 ** 18 and now - self.tried.get(u, 0) > self.wait_of(u):

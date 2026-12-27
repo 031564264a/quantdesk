@@ -67,8 +67,9 @@ def test_holding_bot_keeps_its_own_small_limit():
     m = _bot("morpho_hold_base")
 
     class L:
-        held, day_loss = 8.0, 0.0
+        held, day_loss, others = 8.0, 0.0, 0.0
         def day(self): return {"loss_usd": self.day_loss}
+        def loss_today(self): return self.day_loss + self.others      # ほかの bot の損と結果待ちも入る（12-27）
         def loss_total(self): return 0.0
         def held_cost(self): return self.held
     lim = {"X_total_at_risk_usd": 150, "x_per_tx_usd": 2, "n_daily_loss_usd": 20, "max_gas_gwei": {"base": 0.5}}
@@ -76,3 +77,7 @@ def test_holding_bot_keeps_its_own_small_limit():
     assert m.risk_check(lim, led, 3.0, 0.01, 10 ** 8, 10 ** 7) == "total_at_risk_limit"
     led.held, led.day_loss = 0.0, 2.0
     assert m.risk_check(lim, led, 1.0, 0.01, 10 ** 8, 10 ** 7) == "daily_loss_limit"
+    led.day_loss, led.others = 0.0, 19.995      # この bot の損は 0 でも、全部の bot の合計が 20 ドルに届くなら送らない
+    assert m.risk_check(lim, led, 1.0, 0.01, 10 ** 8, 10 ** 7) == "daily_loss_limit"
+    led.others = 19.0
+    assert m.risk_check(lim, led, 1.0, 0.01, 10 ** 8, 10 ** 7) is None
