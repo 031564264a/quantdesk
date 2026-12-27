@@ -18,7 +18,7 @@ import requests
 R = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/quantdesk")
 STATE = Path(os.environ.get("NOTIFY_STATE", "/var/tmp/qd-notify-state.json"))
 POLL_SEC = 15
-KEYS = ("profit_usd", "loss_usd", "deploy_usd", "sent", "deploys", "landed", "reverted")
+KEYS = ("profit_usd", "loss_usd", "deploy_usd", "sent", "deploys", "landed", "reverted", "unpriced", "profit_est_usd")
 
 
 def load(p, default):
@@ -52,8 +52,7 @@ def snapshot(root=None):
                             "sent": 0, "deploys": sum((v or {}).get("deploys") or 0 for v in ar.values()), "landed": 0, "reverted": 0}
     ai = load(root / "live" / "ai_ledger.json", {})
     days = [v for d, v in ai.items() if isinstance(v, dict) and len(d) == 10 and d[4] == "-"]
-    snap["ai_live"] = {**ledger_totals(ai), "landed": sum(v.get("landed") or 0 for v in days),
-                       "reverted": sum(v.get("reverted") or 0 for v in days)}
+    snap["ai_live"] = {**ledger_totals(ai), **{k: round(sum(v.get(k) or 0 for v in days), 6) for k in ("landed", "reverted", "unpriced", "profit_est_usd")}}
     return snap
 
 
@@ -79,6 +78,8 @@ def message(bot, d, cur):
         parts.append(f"成功 {d['landed']} 件")
     if d["reverted"]:
         parts.append(f"取り消し {d['reverted']} 件")
+    if d.get("unpriced"):      # 12-27：受け取った額が受領書から読めなかった成功。試算の見込みは利益に数えない
+        parts.append(f"受け取り額が未確認 {d['unpriced']:.0f} 件（試算の見込み ${d.get('profit_est_usd') or 0:.4f}）")
     if d["sent"] and not (d["landed"] or d["reverted"]):
         parts.append(f"送信 {d['sent']} 件")
     if d["deploys"]:

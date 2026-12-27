@@ -440,7 +440,8 @@ def settle(api, chain, row, gas, p, raw, log):
         getattr(api, "nonce_note", lambda c, n: None)(chain, p["nonce"])      # 12-24：番号は送る係の中の 1 か所（ai_live.nonce_pick）で数える
         rec = api.wait_receipt(chain, log["tx"], 30)
         if rec:
-            used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice") or "0x0", 16) / 1e18 * p["npx"]
+            l1 = int(rec.get("l1Fee") or "0x0", 16) if chain == "base" else 0      # Base は L1 に書き込む分が別に引かれる（12-27）
+            used = (int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice") or "0x0", 16) + l1) / 1e18 * p["npx"]
             ok = rec.get("status") == "0x1"
             log.update(status=rec.get("status"), block=int(rec["blockNumber"], 16), index=int(rec["transactionIndex"], 16), gas_used=int(rec["gasUsed"], 16))
             if ok:
@@ -459,7 +460,7 @@ def settle(api, chain, row, gas, p, raw, log):
         today["loss_usd"] = round(today["loss_usd"] + used, 6)
         today["profit_usd"] = round(today.get("profit_usd", 0.0) + won, 6)
         today["sent"] += 1
-        k = "landed" if ok else "reverted"
+        k = "landed" if ok else "reverted" if log.get("status") else "unknown"      # 受領書が無い＝結果不明は、取り消しに数えない（12-27）
         today[k] = today.get(k, 0) + 1
         api.save_ledger(led, before)
     api._retry(book, time.time() + 10)                    # 帳簿がほかの係の書き込みと重なっても、損の数え落としをしない

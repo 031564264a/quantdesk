@@ -140,14 +140,13 @@ def settle(api, unit, to, row, jobs, p):
                 used = 0.0                                    # 受け付けられていない
         t["gas_usd"] = round(used, 6)
         tot += used
-        out.append((used, won, t.get("status") == "0x1"))
+        out.append((used, won, "landed" if t.get("status") == "0x1" else "reverted" if t.get("status") else "unknown"))      # 受領書が無い＝結果不明（12-27。前は取り消しに数えていた）
     led, today = api.ledger()
     before = copy.deepcopy(led)
-    for used, won, ok in out:
+    for used, won, k in out:
         today["loss_usd"] = round(today["loss_usd"] + used, 6)
         today["profit_usd"] = round(today.get("profit_usd", 0.0) + won, 6)
         today["sent"] += 1
-        k = "landed" if ok else "reverted"
         today[k] = today.get(k, 0) + 1
     f = today.setdefault("feed_loss_usd", {})
     f[unit] = round(f.get(unit, 0.0) + tot, 6)      # ガス代だけを足す（取れた額で枠は増やさない）

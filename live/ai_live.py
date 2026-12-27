@@ -624,11 +624,20 @@ def send_tx(chain, signer, to, data, gas, max_fee, tip):
 
 
 def wait_receipt(chain, h, tries=60):
-    for i in range(tries):
-        time.sleep(0.5 if i < 6 else 2)      # 12-23：前は必ず 2 秒待った。待つ間は次の単位の依頼を送れない
-        rec = rpc(chain, "eth_getTransactionReceipt", [h])
+    """受領書を待つ。待つ長さは前と同じ（tries が 30 なら 51 秒、60 なら 111 秒）。時間内に読めなければ None＝結果不明。
+    12-27：①1 回読めなかっただけで待つのをやめない（前は例外で終わり、入った取引まで結果不明＝最悪の額の損に数えていた）。
+    ②最初の 3 秒は 0.1 秒おきに聞く。Base で入るのは送った 0.29〜0.37 秒後（実測 3 件）だが、前は必ず 0.5 秒待ち、その間は同じチェーンの次を送れなかった。"""
+    t0, total = time.time(), 3 + 2 * max(0, tries - 6)
+    for w in [0.25] + [0.1] * 20 + [0.25] * 3 + [2] * max(0, tries - 6):
+        time.sleep(w)
+        try:
+            rec = rpc(chain, "eth_getTransactionReceipt", [h])
+        except Exception:  # noqa: BLE001
+            rec = None
         if rec:
             return rec
+        if time.time() - t0 > total:      # 答えが遅い読み取りが続いても、待つ長さは伸ばさない
+            break
     return None
 
 
@@ -896,7 +905,10 @@ def others_loss():
     """ほかの本番 bot が今日失った額（USD）。1 日の上限は全部の bot の合計で数える（12-23 オーナー指示）。あるのに読めなければ例外（送らない）。"""
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     # 12-24：受領書を待っている自分の送信の最悪の額（held_usd）も足す。1 日の上限を見る所（execute・非公開・時刻に合わせる道）は全部ここを通る
-    return sum(max(0.0, (jload_strict(p).get(day) or {}).get("loss_usd", 0.0)) for p in sorted((ROOT / "live" / "bots").glob("*/ledger.json"))) + held_usd()
+    # 12-27：ほかの本番 bot が結果を待っている送信の最悪の額（ledger_held.json）も足す。前は終わった分（ledger.json）だけで、待っている間は互いに見えなかった
+    bots = ROOT / "live" / "bots"
+    held = sum(max(0.0, float(h.get("usd") or 0.0)) for h in map(jload_strict, sorted(bots.glob("*/ledger_held.json"))) if h.get("day") == day)
+    return sum(max(0.0, (jload_strict(p).get(day) or {}).get("loss_usd", 0.0)) for p in sorted(bots.glob("*/ledger.json"))) + held + held_usd()
 
 
 # ---- 12-24：受領書を待つ間、ほかの依頼を止めない（notes/2026-12-24-0500-send-path.md）----
@@ -1000,10 +1012,49 @@ def landing(chain, rec, last_ok, t_sent):
         return {}
 
 
+_HIST_LOCK = threading.Lock()      # 送信の履歴（ai_live_sent.json）を書くのは execute と note_landing の 2 つのスレッド
+
+
+def note_landing(job, rec):
+    """着地の時刻（計測だけ）を、結果を渡してチェーンを空けた後で読み、送信の履歴の同じ取引の行に書き足す。失敗しても何も止めない。
+    12-27：前は結果を渡す前に 6 回続けて読んでいて、その間は同じチェーンの次の依頼が待っていた。
+    land_after_send_ms は送信の返事が来てから。land_after_post_ms は送り始めてから（返事を待った時間を含む）。"""
+    try:
+        d = landing(job["chain"], rec, job["last_ok"], job["t_sent"])
+        if not d:
+            return
+        if job["stage"].get("send_ms") is not None:
+            d["land_after_post_ms"] = d["land_after_send_ms"] + job["stage"]["send_ms"]
+        hp = OUT.with_name("ai_live_sent.json")
+        for _ in range(30):      # 行は次の回の頭で書かれる
+            with _HIST_LOCK:
+                hist = json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}
+                row = next((x for x in reversed(hist.get("sent") or []) if x.get("tx") == job["h"]), None)
+                if row is not None:
+                    row["stage_ms"] = {**(row.get("stage_ms") or {}), **d}
+                    jsave_atomic(hp, hist)
+                    return
+            time.sleep(1)
+    except Exception as e:  # noqa: BLE001
+        print("note_landing", str(e)[:160])
+
+
+# ガス代のほかに、受領書の l1Fee が別に引かれるチェーン（OP Stack と Scroll）
+L1FEE = frozenset({"base", "optimism", "ink", "unichain", "soneium", "worldchain", "mode", "zora", "lisk", "bob", "swellchain", "blast", "scroll"})
+
+
+def fee_paid_usd(chain, rec, npx):
+    """受領書から、実際に払ったガス代（USD）。12-27：L1 に書き込む分（l1Fee）も足す。前は L2 の分だけだった（Base で 1 件 0.00002 ドルほど）。"""
+    wei = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice") or "0x0", 16)
+    if chain in L1FEE:
+        wei += int(rec.get("l1Fee") or "0x0", 16)
+    return wei / 1e18 * npx
+
+
 def settle_result(job, rec):
     """受領書（無ければ None）から、帳簿に足す数と記録の 1 行を作る。帳簿には触れない（足すのは apply_result）。"""
     chain, to, cost, npx = job["chain"], job["to"], job["cost"], job["npx"]
-    used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx if rec else cost
+    used = fee_paid_usd(chain, rec, npx) if rec else cost
     ok_tx = bool(rec) and rec.get("status") == "0x1"
     # 12-22：利益は受領書のログから数える（前は送る前の試算。Moonwell の 5 件は実際の受け取り 0.033 ドルを 0.012 と書いていた）
     got = None
@@ -1021,6 +1072,8 @@ def settle_result(job, rec):
            "age_at_send_ms": round((job["t_sent"] - job["last_ok"]) * 1000),
            "check_ms": round((job["t_sent"] - job["t_seen"]) * 1000), "sent_at": round(job["t_sent"], 3), "block": rec and int(rec.get("blockNumber") or "0x0", 16),
            "intent_head": job["intent_head"], "pre_open": job["pre"], "stage_ms": job["stage"]}
+    if rec and row["block"] and job["intent_head"]:
+        row["blocks_to_land"] = row["block"] - job["intent_head"]      # 見つけたブロックから入ったブロックまで（時刻の推計を使わない数え方）
     return {"job": job, "used": used, "ok": ok_tx, "got": got, "row": row}
 
 
@@ -1044,25 +1097,26 @@ def apply_result(res, today, state, led=None):
     if got is not None:
         today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got, 0.0), 6)
         today["loss_usd"] = round(today["loss_usd"] + max(-got, 0.0), 6)
-    elif ok_tx and pm:
-        today["profit_usd"] = round(today.get("profit_usd", 0.0) + float(pm.group(1)) + used, 6)   # why の純益はガス代を引いた後
+    elif ok_tx:      # 12-27：受け取った額が受領書から読めない成功は、見込みの額を利益に足さない（前は試算の純益が実際の利益に混ざった）。件数と見込みを別に残す
+        today["unpriced"] = today.get("unpriced", 0) + 1
+        if pm:
+            today["profit_est_usd"] = round(today.get("profit_est_usd", 0.0) + float(pm.group(1)) + used, 6)   # why の純益はガス代を引いた後
 
 
 def _settle_bg(job):
     """別のスレッドで受領書を待つ。帳簿には触れず、結果を _DONE に置いて送る係を起こす。何が起きても、チェーンの「結果待ち」は必ず外す
     （押さえた額は、帳簿に入るまで外さない）。受領書が読めない・計算できないときは、最悪の額を損として数える側に倒す。"""
-    res = None
+    res = rec = None
     try:
         try:
             rec = wait_receipt(job["chain"], job["h"], 30)
         except Exception:  # noqa: BLE001
             rec = None
-        job["stage"]["receipt_ms"] = _ms(job["t_sent"], time.time())      # 受領書が読めるまで（0.5 秒おきに聞くので、その刻みを含む）
+        job["stage"]["receipt_ms"] = _ms(job["t_sent"], time.time())      # 受領書が読めるまで（聞く間隔の刻みを含む）
         try:
             job["done"]()
         except Exception:  # noqa: BLE001
             pass
-        job["stage"].update(landing(job["chain"], rec, job["last_ok"], job["t_sent"]))
         try:
             res = settle_result(job, rec)
         except Exception as e:  # noqa: BLE001
@@ -1078,6 +1132,7 @@ def _settle_bg(job):
             if _INFLIGHT.get(job["chain"]) == job["hold"]:
                 del _INFLIGHT[job["chain"]]
         _wake()
+    note_landing(job, rec)
 
 
 def take_done():
@@ -1155,9 +1210,10 @@ def write_history(report, now):
         return
     try:
         hp = OUT.with_name("ai_live_sent.json")
-        hist = (json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}).get("sent") or []
-        hist += [{**x, "at": jst(now)} for x in report["sent"]]
-        jsave(hp, {"updated": jst(now), "sent": hist[-300:]})
+        with _HIST_LOCK:
+            hist = (json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}).get("sent") or []
+            hist += [{**x, "at": jst(now)} for x in report["sent"]]
+            jsave_atomic(hp, {"updated": jst(now), "sent": hist[-300:]})
     except Exception:  # noqa: BLE001
         pass
 
@@ -2188,8 +2244,11 @@ def private_settle(today, report, now):
         today[k] = today.get(k, 0) + 1
         today["sent"] += 1
         today["loss_usd"] = round(today["loss_usd"] + used + max(-(got or 0.0), 0.0), 6)
-        if ok_tx:
-            today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got if got is not None else x["recv_usd"], 0.0), 6)
+        if ok_tx and got is not None:
+            today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got, 0.0), 6)
+        elif ok_tx:                                      # 受け取りが読めない成功は、見込みを利益に足さない（apply_result と同じ）
+            today["unpriced"] = today.get("unpriced", 0) + 1
+            today["profit_est_usd"] = round(today.get("profit_est_usd", 0.0) + max(x["recv_usd"], 0.0), 6)
         report["sent"].append({"unit": x["unit"], "chain": x["chain"], "tx": x["tx"], "status": rec.get("status"), "gas_usd": round(used, 4), "received_usd": got,
                                "profit_is": "estimate_before_send" if got is None else "receipt", "why": x["why"], "private": True,
                                "age_at_send_ms": x.get("age_ms"), "check_ms": x["check_ms"], "block": int(rec.get("blockNumber") or "0x0", 16), "intent_head": x["head"]})
@@ -2369,7 +2428,7 @@ def burst(unit, to, data, opens_at, signer, limits):
             t["gas_usd"] = round(used, 6)
             today["loss_usd"] = round(today["loss_usd"] + used, 6)
             today["sent"] += 1
-            k = "landed" if t.get("status") == "0x1" else "reverted"
+            k = "landed" if t.get("status") == "0x1" else "reverted" if t.get("status") else "unknown"      # 受領書が無い＝結果不明は、取り消しに数えない
             today[k] = today.get(k, 0) + 1
         save_ledger(led, before)
     except Exception as e:  # noqa: BLE001
@@ -2856,7 +2915,13 @@ def execute(signer_cls=KmsSigner, now=None):
                 if ASYNC_RECEIPT:
                     try:
                         hold_add(job)              # 送る前に、最悪の額を 1 日の上限から押さえてファイルに残す。書けなければ送らない
+                        if others_loss() + today["loss_usd"] - today.get("deploy_usd", 0.0) > limits.get("n_daily_loss_usd", 0):      # 押さえた後にもう一度（自分の分を含む）：同時に押さえたほかの bot と一緒に超えないように
+                            hold_drop(job)
+                            done()
+                            report["skipped"][f"{unit}@{chain}"] = "1 日の損失の上限（ほかの bot の結果待ちを含む）"
+                            continue
                     except Exception:
+                        hold_drop(job)
                         done()
                         raise
                 _SEND_MS.clear()
@@ -2890,7 +2955,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     report.setdefault("pending", []).append({"unit": unit, "chain": chain, "tx": h, "worst_usd": round(cost, 4)})
                 else:
                     rec = wait_receipt(chain, h, 30)
-                    stage["receipt_ms"] = _ms(t_sent, time.time())      # 受領書が読めるまで（0.5 秒おきに聞くので、その刻みを含む）
+                    stage["receipt_ms"] = _ms(t_sent, time.time())      # 受領書が読めるまで（聞く間隔の刻みを含む）
                     done()
                     res = settle_result(job, rec)
                     apply_result(res, today, state, led)

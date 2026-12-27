@@ -217,7 +217,8 @@ CAND_BUDGET_SEC = 30      # 読み終わってから試算に必ず残す秒数
 STEP_BUDGET_SEC = 50      # 12-19 22:45：150 → 50。成績表で 1 回 152.66 秒（間隔 60 秒・依頼の寿命 90 秒）。古い試算の依頼を出さないよう 1 回を間隔の中に収める
 SKIP_DUST_SEC = 1800      # 塵の借り手を次に見るまで（分配口に手数料がたまれば取れる額が増えるので短め）
 SKIP_AWAY_SEC = 60        # 担保の市場がこの回だけ対象から外れている借り手を次に見るまで
-SKIP_FAIL_SEC = 1800      # 試算が全部リバート・ガス後マイナスだった借り手を次に見るまで
+SKIP_FAIL_SEC = 1800      # 試算が全部リバートだった借り手を次に見るまで
+SKIP_NEG_SEC = 600        # 試算は通ったがガス後マイナスだった借り手を次に見るまで。値段・ガス代・現金は動くので、道が無い人より早く見直す（12-27：前は同じ 30 分）
 GAS_FALLBACK = 900_000    # eth_estimateGas が使えないときの見積もり
 L1_FEE_USD = 0.001        # L1 に載せる分。12-22：0.02 → 0.001（自分の受領書 6 件の最大は約 0.000015 ドル）。送る下限は INTENT_MARGIN が決める
 # 12-19 22:45 本番の依頼（intents）。送る係（live/ai_live.py）は「ガス上限 1.2 倍 × 手数料の上限（base の 2 倍＋tip）」のガス代を
@@ -580,6 +581,10 @@ def fast_intents(state, res, t0):
     except Exception:
         state["pending"] = pend      # 12-26：値段が読めなかっただけ。候補は次の回に確かめる（前は消えていた）
         raise
+    if eth_usd <= 0:                 # 12-27：例外ではなく 0 が返った時も同じ（前はここで候補が全部消えていた）
+        state["pending"] = pend
+        fail(res, "price_unreliable", "ETH の価格が取れない（確かめ直しの候補は次の回へ）")
+        return False
     ld, held, cands = res.setdefault("live_dry", {}), res.setdefault("intent_held", {}), []
     sent = state.setdefault("intent_sent", {})
     for p in pend[:PENDING_MAX]:
@@ -588,8 +593,8 @@ def fast_intents(state, res, t0):
         splitter = SPLITTERS.get(p["m_coll"])
         c = {"borrower": p["borrower"], "m_debt": p["m_debt"], "m_coll": p["m_coll"], "result": "fast_recheck", "found_block": p.get("block")}
         cands.append(c)
-        if not splitter or str(state["markets"].get(p["m_debt"], "")).lower() not in LIVE_CASH or eth_usd <= 0:
-            why = "debt_not_cash" if eth_usd > 0 else "price"
+        if not splitter or str(state["markets"].get(p["m_debt"], "")).lower() not in LIVE_CASH:
+            why = "debt_not_cash"
         else:
             ok, out = live_dry(las_data(splitter, p["src"], p["m_debt"], p["m_coll"], p["borrower"], p["repay"], route, 1))
             name = "ok" if ok else str(out)
@@ -597,6 +602,8 @@ def fast_intents(state, res, t0):
             c["live_dry"] = name
             if not ok:
                 why = "live_dry"
+                if name == "rpc":            # 12-27：聞けなかっただけで、取り消しではない。期限（PENDING_MAX_SEC）までは次の回に聞き直す
+                    state.setdefault("pending", []).append(p)
             else:
                 p_usd, cost, net = net_usd(out, p["debt_price"], p["gas"], gas_price, eth_usd)
                 c.update({"live_profit_usd": round(p_usd, 6), "gas_usd": round(cost, 6), "net_usd": round(net, 6)})
@@ -703,8 +710,19 @@ def note_ready(state, borrower, positions, now):
         return
     d = max(debts, key=lambda p: usd(p["borrow"], p["price"]))
     ready[borrower] = {"t": int(now), "m_debt": d["m"], "cap": d["borrow"] * state["cf"] // 10 ** 18, "price": d["price"], "colls": colls}
-    for b in sorted(ready, key=lambda b: ready[b]["t"])[:max(0, len(ready) - READY_MAX)]:
+    for b in sorted(ready, key=lambda b: (not ready[b].get("away"), ready[b]["t"]))[:max(0, len(ready) - READY_MAX)]:
         ready.pop(b)
+
+
+def mark_away(state, short):
+    """用意した人のうち、いまは割れていない人に印（away）を付ける。消さないのは、すぐまた割れることがあるから。big_find は印の無い人を先に試す。
+    12-27：前は、健全に戻った大きい人が最長 READY_TTL の間いちばん前に残り、現金が入った時の枠（BIG_TRY 本）を先に使っていた。"""
+    now_short = {b for b, _ in short}
+    for b, e in state.get("ready", {}).items():
+        if b in now_short or e.get("opens"):
+            e.pop("away", None)
+        else:
+            e["away"] = 1
 
 
 def ready_repay(state, e, m_coll, cash):
@@ -717,10 +735,10 @@ def ready_repay(state, e, m_coll, cash):
     return min(e["cap"], int(cap * 1e36 / e["price"])) * 9995 // 10000
 
 
-def live_now(data, over=None, tag="latest"):
+def live_now(data, over=None, tag="latest", sec=6):
     """live_dry と同じ取引を、固定したブロックではなく最新で確かめる。同時に何本も呼べる（PIN に触らない）。→ 利益、取り消しなら -1、読めなければ None"""
     try:
-        out = rpc_now("eth_call", [{"from": LIVE_OWNER, "to": LIVE_CONTRACT, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, tag, *([over] if over else [])], 6)
+        out = rpc_now("eth_call", [{"from": LIVE_OWNER, "to": LIVE_CONTRACT, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, tag, *([over] if over else [])], sec)
         return int(out[2:66], 16) if len(out) >= 66 else None
     except RpcError as e:
         return -1 if "revert" in str(e).lower() else None
@@ -828,7 +846,7 @@ def plan_some(state, now):
     for b, e in state.get("ready", {}).items():
         for m in e["colls"]:
             old = PLAN.get((b, m))
-            if m in CASH_KEY and not e.get("opens") and (not old or now - old["t"] > PLAN_TTL * 2 // 3):
+            if m in CASH_KEY and not e.get("opens") and not e.get("away") and (not old or now - old["t"] > PLAN_TTL * 2 // 3):
                 amt = ready_repay(state, e, m, e["colls"][m][0])
                 if usd(amt, e["price"]) >= BIG_CASH_USD / 2:
                     todo.append((bool(old), -usd(amt, e["price"]), b, m, amt))
@@ -882,6 +900,8 @@ def spread(lists, n):
     take = [min(len(x), k) for x, k in zip(lists, TRY_SHARE)]
     for i, x in enumerate(lists[:len(take)]):
         take[i] += min(len(x) - take[i], n - sum(take))
+    for x in lists[len(take):]:      # 12-27：5 人の形が少なくて枠が余れば、6 人目からも試す（前は枠を空けたまま出していた）
+        take.append(min(len(x), n - sum(take)))
     return [y for x, k in zip(lists, take) for y in x[:k]]
 
 
@@ -906,9 +926,12 @@ def big_find(state, t0):
         # さっき取り消しだった形（借り手|番号）だけ休む（0.1 秒ごとに試し直さない）。まだ試していない形と人は続けて試す。
         # 12-26：前は借り手ごとに休ませ、12 本の枠から漏れて 1 度も試していない人まで 30 秒休ませていた
         es = []
-        for v, b in sorted(((usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"]), reverse=True):
-            if len(es) >= len(TRY_SHARE) or v < BIG_CASH_USD / 2:
+        # 12-27：いま割れている人（near=1）を先に、大きい順。健全に戻った人（away）は後ろ。5 人で BIG_TRY 本に足りなければ 6 人目からも足す
+        for near, v, b in sorted(((0 if e.get("away") else 1, usd(ready_repay(state, e, m, cash), e["price"]), b) for b, e in ready.items() if m in e["colls"]), reverse=True):
+            if len(es) >= len(TRY_SHARE) and sum(len(x[2]) for x in es) >= BIG_TRY:
                 break
+            if v < BIG_CASH_USD / 2:
+                continue
             e = ready[b]
             routes = state.get("routes", {}).get((state["markets"][m] + "|" + state["markets"][e["m_debt"]]).lower(), {}).get("r") or []
             repay = ready_repay(state, e, m, cash)
@@ -916,20 +939,20 @@ def big_find(state, t0):
             names = [f"{b}|{route_tag(r)}|{max(0, n - len(routes) + 1)}" for n, (r, _) in enumerate(shapes)]      # 12-26：前は並びの番号。道の順が変わると、試していない形を休ませた
             left = [(v, m, b, amt, [tuple(h) for h in route], k) for k, (route, amt) in zip(names, shapes) if k not in tried]
             if left:
-                es.append((v, left))
-        if not es or es[0][0] * max(state["inc"], 10 ** 18) / 1e18 < BIG_CASH_USD * 0.99:
+                es.append((near, v, left))
+        if not es or max(x[1] for x in es) * max(state["inc"], 10 ** 18) / 1e18 < BIG_CASH_USD * 0.99:
             continue
         cashes[m] = [cash, dead[1] if tried else t0, list(tried)]
         found += es
     if not found:
         return None
-    picked = spread([x for _, x in sorted(found, key=lambda y: -y[0])], BIG_TRY)
+    picked = spread([x for _, _, x in sorted(found, key=lambda y: (-y[0], -y[1]))], BIG_TRY)
     tries = [x[:5] for x in picked]
     fast = planned(state, tries, t0)
     if fast:
         return fast
     t1 = time.time()
-    got = quick_best(lambda x: live_now(las_data(SPLITTERS[x[1]], 0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1), tag=EYE_TAG), tries,
+    got = quick_best(lambda x: live_now(las_data(SPLITTERS[x[1]], 0, ready[x[2]]["m_debt"], x[1], x[2], x[3], x[4], 1), tag=EYE_TAG, sec=QUICK_MAX), tries,      # 待つのは QUICK_MAX まで。それより遅い答えは捨てるので、聞き続けない
                      lambda g, x: usd(g, ready[x[2]]["price"]) >= x[0] * max(state["inc"] - 10 ** 18, 0) / 1e18 * 0.5)
     best = max(((usd(g, ready[x[2]]["price"]), g, x) for g, x in zip(got, tries) if g and g > 0), default=None, key=lambda y: y[0])
     lat("sim", (time.time() - t1) * 1000)
@@ -1567,6 +1590,7 @@ def _step(state, res):
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, known_before, res)
     short = shortfalls_cached(state, t0)
+    mark_away(state, short)
     if big_step(state, res, t0):      # ログ読みの間に現金が入っていないか、もう 1 度だけ見る
         return
     eps = state.setdefault("episodes", {})
@@ -1637,7 +1661,7 @@ def _step(state, res):
             note_verdict(state, borrower, "eth_price", head, pair)
             continue
         res["opportunities"] += 1
-        reverts, sim_t = [], time.time()
+        reverts, swap, sim_t = [], None, time.time()
         try:
             best = simulate(state, borrower, pair, t0, deadline, reverts)
             if best is None and any(n.startswith("RedeemFailed") for _, n in reverts):
@@ -1645,16 +1669,17 @@ def _step(state, res):
                 state["redeem_block"][pair["m_coll"]] = t0 + REDEEM_BLOCK_SEC
                 alt = pick_pair(positions, state["cf"], state["inc"], exclude=blocked | {pair["m_coll"]}, only=split_ms)
                 if alt and alt["repay_usd"] >= MIN_REPAY_USD:
+                    swap = (pair["m_coll"], len(reverts))
                     pair = alt
                     best = simulate(state, borrower, pair, t0, deadline, reverts)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
             note_verdict(state, borrower, "simulate:" + rpc_kind(e), head, pair)
             continue
-        for _k, name in reverts:
+        for i, (_k, name) in enumerate(reverts):
             revert_detail[name] = revert_detail.get(name, 0) + 1
             # 12-18 05:00：担保の市場ごとの失敗の累計（どの市場で・なぜ取り消されるかを数字で見る）
-            rk = pair["m_coll"][:10] + ":" + name
+            rk = (swap[0] if swap and i < swap[1] else pair["m_coll"])[:10] + ":" + name      # 12-27：別の担保に切り替える前の失敗は、前の担保の市場に数える
             rt = state.setdefault("revert_totals", {})
             rt[rk] = rt.get(rk, 0) + 1
         c = {"borrower": borrower, "shortfall_usd": round(sf / 1e18, 4), "m_debt": pair["m_debt"], "m_coll": pair["m_coll"],
@@ -1679,7 +1704,12 @@ def _step(state, res):
         if net <= 0:
             fail(res, "sim_negative")
             note_verdict(state, borrower, "sim_negative", head, pair)
-            skip[borrower] = t0 + SKIP_FAIL_SEC
+            skip[borrower] = t0 + SKIP_NEG_SEC
+            if pair.get("cash_capped"):
+                # 12-27：取れる額は現金で決まる。下限に届く見込みの現金になったら、休みの途中でも見直す（前は「下限に少し足りない」人だけがこの待ちに入り、
+                # ガス後マイナスの人は、分配口に手数料がたまっても 30 分見なかった。先に取られた 72 件のうち 5 件）
+                thin = state["thin"][pair["m_coll"] + pair["m_debt"]] = thin_entry(pair["cash"], p_usd, cost, gas_price)
+                state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], thin[0], pair["coll_price"], *thin[1:]]
             continue
         positive_now += 1
         # プラスを見つけるまでの秒数（12-25 17:55）：回の始めから試算の前まで・試算だけ・ガスの見積もりまで
@@ -1704,6 +1734,8 @@ def _step(state, res):
                 state.get("intent_sent", {}).pop(borrower, None)
                 if name == "RedeemFailed:14":
                     split_ms = split_ms - {pair["m_coll"]}      # 現金はもう取られた。同じ現金を当てにした残りの借り手は、この回では試さない
+        if it and state.get("pending"):      # 同じ人の、前の回から残した候補は要らない（この回で調べ直した）
+            state["pending"] = [x for x in state["pending"] if x["borrower"] != borrower]
         if it and time.time() - t0 > FRESH_SEC:
             # 遅い回の依頼は送る係に届く前に古くなる → 次の回の頭で確かめ直して出す（fast_intents）
             pend = state.setdefault("pending", [])

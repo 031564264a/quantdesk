@@ -489,10 +489,10 @@ def usd(amount, price):
     return amount * price / 1e36
 
 
-def live_now(data, tag="latest"):
+def live_now(data, tag="latest", sec=6):
     """本番の契約と同じ中身を最新の状態で確かめる。→ (利益, None) か (None, エラー)"""
     try:
-        out = rpc_now("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, tag, dry_override()], 6)
+        out = rpc_now("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, tag, dry_override()], sec)
         return int(out[2:66], 16), None
     except Exception as e:  # noqa: BLE001
         return None, e
@@ -680,7 +680,9 @@ def read_positions(st, bs):
             out.pop(b, None)                          # 1 つでも読めない人は、前の値のまま
             continue
         err, bal, borrow, rate = decode(["uint256"] * 4, r[:128])
-        if err == 0 and b in out and (bal or borrow):
+        if err:
+            out.pop(b, None)                          # 12-27：市場がエラーの番号を返した＝読めていない。前は、その市場の借金が無いことにして少額扱いにしていた
+        elif b in out and (bal or borrow):
             out[b][m] = [bal * rate // E18, borrow]
     return out
 
@@ -702,7 +704,11 @@ def due(st, now):
     for b in st.get("borrowers", {}):
         s = seen.get(b)
         if s is None:
-            late.append((-1e12, b))
+            at = st.get("tried", {}).get(b)
+            if at is None:
+                late.append((-1e12, b))
+            elif now - at >= NEAR_SEC:                # 読めなかった人は順番に聞き直す（毎回いちばん前に置くと、ほかの人の枠が無くなる）
+                late.append((at, b))
         elif now - s[0] >= (DUST_SEC if s[2] < MIN_REPAY_USD else NEAR_SEC if near(s) else FAR_SEC):
             late.append((s[0] - (1e6 if near(s) else 0), b))
     return [b for _, b in sorted(late)[:READ_MAX]]
@@ -718,6 +724,7 @@ def chores(st):
         bs = due(st, now)
         out["pos"] = got = read_positions(st, bs)
         out["seen"] = {b: [now, *(round(x, 2) for x in weigh(st["markets"], got[b], px))] for b in got}
+        out["tried"] = {b: now for b in bs if b not in got}
         pairs, fresh = [], {**st.get("pos", {}), **got}
         weight = {**st.get("seen", {}), **out["seen"]}
         for b in sorted(fresh, key=lambda b: -weight.get(b, [0, 0, 0])[2]):
@@ -743,7 +750,7 @@ def merge(state, res, out):
     for k in ("gas_price", "gas_t"):
         if k in out:
             state[k] = out[k]
-    for k in ("pos", "seen", "routes"):
+    for k in ("pos", "seen", "routes", "tried"):
         state.setdefault(k, {}).update(out.get(k, {}))
     s = out.get("scan")
     if s:
@@ -756,7 +763,7 @@ def merge(state, res, out):
         state.update(s)
         if len(known) > MAX_BORROWERS:
             state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
-        for k in ("pos", "seen"):
+        for k in ("pos", "seen", "tried"):
             state[k] = {b: v for b, v in state[k].items() if b in state["borrowers"]}
 
 
@@ -852,8 +859,8 @@ def pair_key(st, m_coll, m_debt):
 def asked_now(st, b, rid):
     """この回に、この借り手の依頼を出したばかりか（RESEND_SEC 以内、または RESEND_MAX 回出した）。
     12-26：前は依頼を作った時点で「送信済み」とし、送る係が断っても同じ回には出し直さなかった。本当に送っていれば、送る係が結果を待つ間は 2 本目を断る。"""
-    s = st.get("sent", {}).get(b)
-    return isinstance(s, list) and s[0] == rid and (time.time() - s[1] < RESEND_SEC or s[2] >= RESEND_MAX)
+    s = st.get("sent", {}).get(b + "|" + rid)      # 12-27：枠は（人, 値段の口, 回）ごと。前は人ごとに 1 つで、2 つの口が同時に開くと互いの記録を消し合い、間隔も回数の上限も効かなかった
+    return isinstance(s, list) and (time.time() - s[0] < RESEND_SEC or s[1] >= RESEND_MAX)
 
 
 def broken(st, now):
@@ -861,6 +868,7 @@ def broken(st, now):
     out, mk, inc = [], st["markets"], max(st["inc"], E18)
     for m in open_rounds(st, now):
         px, x = early_px(st, now, m), now["in"][m]
+        rid = mk[m]["feed"] + ":" + str(x["rid"])
         for b, pos in st.get("pos", {}).items():
             if not (pos.get(m) or [0])[0]:
                 continue
@@ -871,12 +879,12 @@ def broken(st, now):
             if room0 < debt0:                          # ふつうの入口で取れる人は、ほかの 2 単位の仕事
                 continue
             d = debt_market(st, pos, px)
-            if not d or asked_now(st, b, str(x["rid"])):
+            if not d or asked_now(st, b, rid):
                 continue
             share = 1 + (inc / E18 - 1) * mk[m]["bps"] / 10_000      # 呼び手が受け取る担保（返済 1 に対して）。引き出せるのは市場の現金まで
             cap = min(usd(pos[d][1], px[d]) * st["cf"] / E18, usd(pos[m][0], px[m]) * E18 / inc * 0.999, usd(x["cash"], px[m]) / share * 0.999)
             if cap >= MIN_REPAY_USD:
-                out.append((cap, b, m, d, int(cap * 1e36 / px[d]) * 9995 // 10000, str(x["rid"])))
+                out.append((cap, b, m, d, int(cap * 1e36 / px[d]) * 9995 // 10000, rid))
     return sorted(out, reverse=True)
 
 
@@ -904,17 +912,22 @@ def spread(lists, n):
     take = [min(len(x), k) for x, k in zip(lists, TRY_SHARE)]
     for i, x in enumerate(lists[:len(take)]):
         take[i] += min(len(x) - take[i], n - sum(take))
+    for x in lists[len(take):]:      # 12-27：5 人の形が少なくて枠が余れば、6 人目からも試す（前は枠を空けたまま出していた）
+        take.append(min(len(x), n - sum(take)))
     return [y for x, k in zip(lists, take) for y in x[:k]]
 
 
 def attempt(st, now, cands, dead=None):
     """割れる人の、道と大きさの組を同時に試算する。→ (記録, いちばん期待純利益の大きい形 か None)"""
     lists, judged, dead = [], set(), {} if dead is None else dead
-    for cap, b, m, d, repay, rid in cands[:len(TRY_SHARE)]:
+    for cap, b, m, d, repay, rid in cands:
+        if len(lists) >= len(TRY_SHARE) and sum(map(len, lists)) >= TRY_MAX:
+            break
         routes = [[]] if st["markets"][m]["u"] == st["markets"][d]["u"] else (st.get("routes", {}).get(pair_key(st, m, d)) or {}).get("r") or []
         shapes = [(r, repay) for r in routes] + [(r, repay // k) for r in routes[:2] for k in (2, 5)]
         k = 2 * dead.get((b, rid), 0) % max(len(shapes), 1)      # 前に通らなかった人は、まだ試していない形から
-        lists.append([(cap * a / max(repay, 1), b, m, d, a, r, rid) for r, a in shapes[k:] + shapes[:k] if a > 0])
+        if shapes:      # 12-27：道がまだ無い人は枠に数えない（前は、道の無い人が上に 5 人いると、道のある 6 人目を 1 度も試さなかった）
+            lists.append([(cap * a / max(repay, 1), b, m, d, a, r, rid) for r, a in shapes[k:] + shapes[:k] if a > 0])
     tries = spread(lists, TRY_MAX)
     if not tries:
         return {"why": "no_route"}, None
@@ -924,12 +937,14 @@ def attempt(st, now, cands, dead=None):
     px = {m: early_px(st, now, m) for m in {x[2] for x in tries}}
 
     def one(x):
-        g, e = live_now(liq_data(0, x[3], x[2], x[1], x[4], x[5]), tag=EYE_TAG)
+        g, e = live_now(liq_data(0, x[3], x[2], x[1], x[4], x[5]), tag=EYE_TAG, sec=QUICK_MAX)      # 12-27：待つのをやめた後も最長 6 秒残って、次の試算の席をふさいでいた
         if e is not None:
             errs.append(classify_revert(e))
         if e is None or "revert" in str(e).lower():
             judged.add((x[1], x[6]))
         return g
+    if not eth:
+        errs.append(("price_unreliable", "ETH の価格が取れない"))
     value = lambda g, x: usd(g, px[x[2]][x[3]])  # noqa: E731
     got = quick_best(one, tries, lambda g, x: value(g, x) * WIN_PRIOR > cost)
     best = max(((value(g, x), g, x) for g, x in zip(got, tries) if g), default=None, key=lambda y: y[0])
@@ -1023,9 +1038,9 @@ def take(state, res, hit):
     """通った形を依頼にする。"""
     cap, b, m, d, amt, route, rid = hit["x"]
     net = hit["usd"] - hit["cost"]
-    old = state.setdefault("sent", {}).pop(b, None)
-    n = old[2] + 1 if isinstance(old, list) and old[0] == rid else 1
-    state["sent"][b] = [rid, round(time.time(), 2), n]
+    old = state.setdefault("sent", {}).pop(b + "|" + rid, None)
+    n = old[1] + 1 if isinstance(old, list) else 1
+    state["sent"][b + "|" + rid] = [round(time.time(), 2), n]
     state["sent"] = dict(list(state["sent"].items())[-300:])
     res["intents"] = [{"chain": CHAIN, "why": f"{b[:10]} 早い入口 純益 {net:.4f} ドル",
                        "data": "0x" + liq_data(0, d, m, b, amt, route, min_profit_floor(hit["g"], hit["usd"], hit["cost"])).hex(),

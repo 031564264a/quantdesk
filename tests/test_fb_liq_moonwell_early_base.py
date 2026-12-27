@@ -259,13 +259,13 @@ def test_refused_intent_is_made_again_in_the_same_round(chain):
     """12-26：依頼を出しただけでは送信済みにしない。入口が開いたままなら 2 秒後に出し直す（同じ回に 3 回まで）。機会は 1 回だけ数える。"""
     st = ready(chain)
     r = u.step(st)
-    b = chain.bob
+    b = chain.bob + "|" + chain.fw + ":11"      # 12-27：枠は（人, 値段の口, 回）ごと
     assert len(r["intents"]) == 1 and r["opportunities"] == 1 and "intents" not in u.step(st)
     for n in (2, 3):
-        st["sent"][b][1] -= u.RESEND_SEC + 0.1
+        st["sent"][b][0] -= u.RESEND_SEC + 0.1
         r = u.step(st)
-        assert len(r["intents"]) == 1 and r["opportunities"] == 0 and st["sent"][b][2] == n
-    st["sent"][b][1] -= u.RESEND_SEC + 0.1
+        assert len(r["intents"]) == 1 and r["opportunities"] == 0 and st["sent"][b][1] == n
+    st["sent"][b][0] -= u.RESEND_SEC + 0.1
     assert "intents" not in u.step(st)
 
 
