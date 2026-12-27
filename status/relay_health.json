@@ -1,49 +1,50 @@
 {
- "updated": "2026-12-27 15:03 JST",
+ "updated": "2026-12-27 15:18 JST",
  "ok": false,
- "t": 1798351424,
- "calls": 35466,
- "waits": 284,
+ "t": 1798352322,
+ "calls": 36632,
+ "waits": 312,
  "denied": 0,
- "over_2s": 93,
+ "over_2s": 52,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 128,
-   "waits": 84,
+   "calls": 124,
+   "waits": 64,
    "denied": 0,
-   "wait_rate": 0.656,
-   "in_a_row": 93,
+   "wait_rate": 0.516,
+   "in_a_row": 94,
    "why": null,
    "delay": {
-    "avg_ms": 252.8,
-    "over_500ms": 0.1641,
-    "over_2s": 0.0156
+    "avg_ms": 174.3,
+    "over_500ms": 0.0887,
+    "over_2s": 0.0081
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 22.5,
-   "over_500ms": 0.002,
+   "avg_ms": 21.6,
+   "over_500ms": 0.0025,
    "over_2s": 0.0
   }
  },
  "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 92.3,
-   "over_500ms": 0.0165,
-   "over_2s": 0.0027
+   "avg_ms": 83.6,
+   "over_500ms": 0.0105,
+   "over_2s": 0.0015
   }
  },
  "actions": [
-  "鍵が止められている提供元 1（オーナーの確認が要る）",
+  "鍵が止められている提供元 2（オーナーの確認が要る）",
   "無料枠の使い切り・支払い待ちの提供元 12（drpc）"
  ],
  "key_dead": [
-  "ankr_base"
+  "ankr_base",
+  "ankr_gnosis"
  ],
  "quota_out": [
   "drpc_arbitrum",
@@ -65,7 +66,6 @@
   "alchemy_base",
   "alchemy_eth",
   "drpc_bsc",
-  "infura_base",
   "pub_arbitrum_6",
   "pub_arbitrum_9",
   "pub_avalanche_6",
@@ -79,153 +79,6 @@
   "pub_scroll_5"
  ],
  "history": [
-  {
-   "t": 1798176581,
-   "calls": 221285,
-   "waits": 109900,
-   "denied": 338,
-   "over_2s": 2860,
-   "clogged": [
-    "live:polygon",
-    "live:arbitrum",
-    "research:base",
-    "paper:arbitrum",
-    "paper:polygon",
-    "paper:base",
-    "research:arbitrum",
-    "paper:avalanche",
-    "research:polygon",
-    "paper:optimism",
-    "research:avalanche",
-    "paper:ethereum",
-    "research:robinhood",
-    "paper:robinhood",
-    "research:hyperevm",
-    "research:gnosis",
-    "paper:bsc",
-    "research:ethereum",
-    "research:fraxtal",
-    "research:story",
-    "research:opbnb",
-    "research:taiko",
-    "paper:kaia-mainnet",
-    "research:berachain",
-    "research:arbitrum-nova",
-    "paper:katana",
-    "paper:ink",
-    "research:dymension",
-    "paper:arc",
-    "research:etn-mainnet",
-    "paper:btt"
-   ],
-   "live_ms": {
-    "base": {
-     "avg_ms": 29.3,
-     "over_500ms": 0.0011,
-     "over_2s": 0.0
-    },
-    "ethereum": {
-     "avg_ms": 35.6,
-     "over_500ms": 0.0033,
-     "over_2s": 0.0005
-    },
-    "ink": {
-     "avg_ms": 66.4,
-     "over_500ms": 0.0008,
-     "over_2s": 0.0
-    },
-    "bsc": {
-     "avg_ms": 33.0,
-     "over_500ms": 0.0037,
-     "over_2s": 0.0005
-    },
-    "avalanche": {
-     "avg_ms": 32.6,
-     "over_500ms": 0.0022,
-     "over_2s": 0.0
-    },
-    "arbitrum": {
-     "avg_ms": 102.7,
-     "over_500ms": 0.0191,
-     "over_2s": 0.0022
-    },
-    "polygon": {
-     "avg_ms": 176.3,
-     "over_500ms": 0.0938,
-     "over_2s": 0.0087
-    },
-    "optimism": {
-     "avg_ms": 27.4,
-     "over_500ms": 0.0031,
-     "over_2s": 0.0005
-    },
-    "scroll": {
-     "avg_ms": 25.0,
-     "over_500ms": 0.0012,
-     "over_2s": 0.0
-    },
-    "robinhood": {
-     "avg_ms": 487.4,
-     "over_500ms": 0.375,
-     "over_2s": 0.0
-    },
-    "monad": {
-     "avg_ms": 106.1,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "sei": {
-     "avg_ms": 79.4,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "plume-mainnet": {
-     "avg_ms": 103.7,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "sonic": {
-     "avg_ms": 191.8,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "megaeth": {
-     "avg_ms": 88.4,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "zksync": {
-     "avg_ms": 497.6,
-     "over_500ms": 0.25,
-     "over_2s": 0.125
-    },
-    "pls": {
-     "avg_ms": 395.6,
-     "over_500ms": 0.125,
-     "over_2s": 0.125
-    },
-    "soneium": {
-     "avg_ms": 292.6,
-     "over_500ms": 0.25,
-     "over_2s": 0.0
-    },
-    "okb": {
-     "avg_ms": 197.4,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    },
-    "xdc": {
-     "avg_ms": 135.5,
-     "over_500ms": 0.0,
-     "over_2s": 0.0
-    }
-   },
-   "unit_slow": {
-    "polygon": 0.2578,
-    "avalanche": 0.1796,
-    "arbitrum": 0.1716
-   }
-  },
   {
    "t": 1798177474,
    "calls": 221420,
@@ -9263,6 +9116,24 @@
     "base": {
      "avg_ms": 22.5,
      "over_500ms": 0.002,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
+  },
+  {
+   "t": 1798352322,
+   "calls": 36632,
+   "waits": 312,
+   "denied": 0,
+   "over_2s": 52,
+   "clogged": [
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 21.6,
+     "over_500ms": 0.0025,
      "over_2s": 0.0
     }
    },
