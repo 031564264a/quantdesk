@@ -231,6 +231,17 @@ def calibration(b):
                "paper が緩すぎる（推定プラスの単位のうち、同じ取引の試算でもプラスは " + f"{len(verified)}/{len(est_pos)}）"
                if est_pos and len(verified) / len(est_pos) < 0.2 else
                "本番の着地が少ない（試算プラスに対して着地 " + f"{landed}/{sp}）" if sp and landed / sp < 0.3 else "目立つずれなし")
+    # 12-30（notes/2026-12-30-0300-structural-diagnosis.md）：前の判断は、清算をやめた常駐 bot の古い数字（試算プラス 45・着地 1）で
+    # 「本番の着地が少ない」と毎回出していた。実績に近かった paper の数字は「後のブロックでも残ったプラス」だけなので、それと手取りを先に見る。
+    kept_units = [k for k, v in b.items() if (v.get("totals", {}).get("kept_verified") or 0) > 0]
+    kept_usd = round(sum(float(v.get("totals", {}).get("est_net_kept_usd") or 0) for v in b.values()), 2)
+    pnl = (load(ST / "pnl.json", {}) or {}).get("sum") or {}
+    net = pnl.get("net_cash_usd")
+    funnel.update({"paper_kept_units": len(kept_units), "paper_kept_usd": kept_usd, "net_cash_usd": net,
+                   "all_sent": pnl.get("sent"), "all_deploys": pnl.get("deploys")})
+    if net is not None and float(net) <= 0 and kept_usd < 10:
+        verdict = (f"取れる額そのものが小さい：本番の手取り {float(net):+.2f} ドル、paper で後のブロックでも残ったプラスは合計 {kept_usd:.2f} ドル"
+                   f"（{len(kept_units)} 本）。数を増やす・速くする前に、見込みの票（agents/process.md 2）で取れる額を測る")
     return {"updated": int(NOW), "funnel": funnel, "verdict": verdict, "live": live, "groups": groups}
 
 
@@ -288,6 +299,7 @@ def status_md(mrows, cds, cal):
              "## 決まり（全文は CLAUDE.md）",
              "- 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。",
              "- 0→1 禁止（稼いでいる相手をまねる）。bot は自己完結。良くなったかは前後の数字で決める。",
+             "- 進め方は agents/process.md（12-30）：目的の数字は手取りと「取れたはずの額」。新しい単位は見込みの票（tools/prospect.py）が通ってから。",
              "- 新しい bot は 0 から書かない：機会カード（cards.json）を型（agents/templates/code/registry.json）に当てはめる。",
              "- 狙うチェーン：" + ("・".join(sorted(FOCUS_CHAINS)) + "。カードと新しい bot はここだけ。" if FOCUS_CHAINS else "すべて（12-22 オーナー指示。絞り込み・優先なし）。"), "",
              "## 本番（実資金）", "- サービス：" + (", ".join(live) or "なし")]
@@ -306,8 +318,10 @@ def status_md(mrows, cds, cal):
     except ImportError:
         pass
     f = cal["funnel"]
-    lines += ["", "## 歩留まり（calibration.json。本番の側は常駐の bot だけで、単位の送信は入っていない）",
-              f"- paper 推定プラスの単位 {f['paper_est_positive_units']} → 同じ取引の試算プラス {f['paper_verified_units']} → 本番 試算プラス {f['live_sim_positive']}・着地 {f['live_landed']}",
+    lines += ["", "## 歩留まり（calibration.json。paper の合計 est_net_usd は判断に使わない：agents/process.md 8）",
+              f"- paper：推定プラスの単位 {f['paper_est_positive_units']} → 同じ取引の試算プラス {f['paper_verified_units']} → "
+              f"後のブロックでも残った {f.get('paper_kept_units', 0)} 本（合計 {f.get('paper_kept_usd', 0)} ドル）",
+              f"- 常駐の本番 bot（止めた bot の古い数字を含む。単位の送信は上の「これまでの全部の本番」）：試算プラス {f['live_sim_positive']}・着地 {f['live_landed']}",
               f"- 判断：{cal['verdict']}"]
     stop = [k for k, g in cal["groups"].items() if g["stop_candidate"]]
     if stop:

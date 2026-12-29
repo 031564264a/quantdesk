@@ -39,9 +39,13 @@ def pnl_lines(st, now):
         ev = [e for e in d["events"] if float(e["t"]) > now - 86400]
         add = lambda k: sum(float(e.get(k) or 0) for e in ev)  # noqa: E731
         p, lo = add("profit_usd"), add("loss_usd")
+        # 12-30：受け取り（profit_usd）はガス代を引く前の数字。見出しは手取り（notes/2026-12-30-0300-structural-diagnosis.md）
+        pr, ls, un = float(s.get("profit_usd") or 0), float(s.get("loss_usd") or 0), float(s.get("unsold_cost_usd") or 0)
+        net = float(s["net_cash_usd"]) if s.get("net_cash_usd") is not None else pr - ls - un
         old = "" if now - t < 3600 else f"。**pnl.json が {(now - t) / 3600:.0f} 時間前から更新されていない**"
         return [f"- 24 時間：{p - lo:+.2f} ドル（利益 {p:.2f}・損失 {lo:.2f}・送信 {add('sent'):.0f} 回・デプロイ {add('deploys'):.0f} 回。損失はデプロイ代を含む。pnl.json の events の合計）{old}",
-                f"- これまでの全部の本番（単位の送る係も含む）：送信 {int(s['sent'])} 回・デプロイ {int(s['deploys'])} 回"]
+                f"- これまでの全部の本番（単位の送る係も含む）：**手取り {net:+.2f} ドル**（受け取り {pr:.2f}・ガス代とデプロイ代 {ls:.2f}・"
+                f"売れずに持っている分 {un:.2f}）・送信 {int(s['sent'])} 回・デプロイ {int(s['deploys'])} 回"]
     except (OSError, ValueError, KeyError, TypeError):
         return []
 
