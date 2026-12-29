@@ -63,6 +63,7 @@ ZERO = "0x" + "0" * 40
 E18 = 10 ** 18
 
 MARKETS_TTL, ROUTES_TTL = 6 * 3600, 6 * 3600
+MARKETS_V = 2             # 市場の表に項目を足したら上げる（前の版が残した表を 6 時間使い続けない。12-29：agg が無いまま、さかのぼりが空で終わった）
 MC_CHUNK = 150
 MAX_ROUTES, DIRECT_KEEP = 8, 5
 SIM_GAS = 4_000_000        # 試算 1 回のガス上限（実例 8 件の見積もりは最大 219 万）
@@ -594,7 +595,7 @@ def find_routes(coll, debt):
 
 def load_markets(state, now):
     """市場の一覧と、担保の通貨ごとの値段の入口（liquidatorFeeBps() を持つ値段の口）を鎖から読む。番地は書き込まない。"""
-    if state.get("markets") and now - state.get("markets_t", 0) < MARKETS_TTL:
+    if state.get("markets") and state.get("markets_v") == MARKETS_V and now - state.get("markets_t", 0) < MARKETS_TTL:
         return
     ms = [m.lower() for m in decode(["address[]"], call(COMPTROLLER, S_ALL))[0]]
     head = multicall([(COMPTROLLER, S_CF), (COMPTROLLER, S_INC), (COMPTROLLER, S_ORACLE)])
@@ -627,7 +628,7 @@ def load_markets(state, now):
     for m, x in zip(es, multicall([(mk[m]["pf"], S_AGG) for m in es])):
         if num(x):
             mk[m]["agg"] = word_addr(x[1])      # 更新のログを出す番地（刻みの予想に使う）
-    state.update(markets=mk, markets_t=now, oracle=oracle, cf=num(head[0]), inc=num(head[1]))
+    state.update(markets=mk, markets_v=MARKETS_V, markets_t=now, oracle=oracle, cf=num(head[0]), inc=num(head[1]))
 
 
 def _text(raw):
@@ -673,6 +674,10 @@ def tick_logs(aggs, frm, to):
 def scan_ticks(st, head):
     """更新のブロックを新しい側と、始めだけ古い側へ読む。→ 足す分"""
     aggs = sorted({x["agg"] for x in st["markets"].values() if x.get("agg") and x["sym"] in SPOT})
+    if not aggs:
+        return {}
+    if st.get("tick_aggs") != aggs:      # 始めてか、番地が変わった：さかのぼり直す（空のまま読み終えたことにしない）
+        st = {}
     fwd, got = st.get("tick_fwd") or head, {}
     back, floor = st.get("tick_back") or fwd, st.get("tick_floor") or max(0, head - TICK_BACK)
     spans = []
@@ -685,7 +690,7 @@ def scan_ticks(st, head):
     for a, b in spans:
         for k, v in tick_logs(aggs, a, b).items():
             got.setdefault(k, []).extend(v)
-    return {"tick_fwd": fwd, "tick_back": back, "tick_floor": floor, "ticks": got}
+    return {"tick_fwd": fwd, "tick_back": back, "tick_floor": floor, "tick_aggs": aggs, "ticks": got}
 
 
 def next_tick(blocks, head):
@@ -824,7 +829,7 @@ def merge(state, res, out):
         state.setdefault(k, {}).update(out.get(k, {}))
     t = out.get("tick")
     if t:
-        for a, bs in t.pop("ticks").items():
+        for a, bs in t.pop("ticks", {}).items():
             keep = state.setdefault("ticks", {})
             keep[a] = sorted({*keep.get(a, []), *bs})[-TICK_KEEP:]
         state.update(t)

@@ -401,9 +401,25 @@ def test_early_intent_needs_positive_expected_profit_and_survives_errors(chain, 
 def test_update_logs_are_kept_for_the_prediction(chain):
     st = ready(chain)
     chain.logs += [{"address": chain.agg, "blockNumber": hex(b), "topics": [u.T_ANSWER], "data": "0x"} for b in (4100, 4250, 4400)]
-    st.update(tick_t=0, tick_fwd=4990, tick_back=4990, tick_floor=0, ticks={})
+    st.update(tick_t=0, tick_aggs=[chain.agg], tick_fwd=4990, tick_back=4990, tick_floor=0, ticks={})
     u.step(st)
     assert st["ticks"][chain.agg] == [4100, 4250, 4400] and st["tick_fwd"] == 5001
+
+
+def test_state_left_by_the_old_version_is_read_again(chain):
+    """12-29 の本番：前の版の表には agg が無く、さかのぼりが空のまま終わっていた。表を読み直し、さかのぼり直す。"""
+    st = ready(chain)
+    chain.logs += [{"address": chain.agg, "blockNumber": hex(b), "topics": [u.T_ANSWER], "data": "0x"} for b in (4100, 4250, 4400)]
+    for m in st["markets"].values():
+        m.pop("agg", None)
+    st.pop("markets_v")
+    st.update(tick_t=0, tick_fwd=5001, tick_back=0, tick_floor=0, ticks={})
+    st.pop("tick_aggs", None)
+    assert u.scan_ticks(st, 5000) == {}                                     # 番地が無い間は、読み終えたことにしない
+    for _ in range(4):
+        st["tick_t"] = 0
+        u.step(st)
+    assert st["ticks"][chain.agg] == [4100, 4250, 4400] and st["tick_aggs"] == [chain.agg]
 
 
 def test_table_matches_the_sender():
