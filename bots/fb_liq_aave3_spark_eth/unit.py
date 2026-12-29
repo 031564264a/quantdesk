@@ -585,9 +585,14 @@ def parse_logs(logs):
     return borrowers, liqs
 
 
+def seed_id():
+    """名簿の中身の印。12-30：文字数で見分けると、同じ長さのまま中身だけ直した時に、動いている状態へ入らない。"""
+    return kec(f"{SEED_FROM}|{SEED_TO}|{SEED_HEX}".encode()).hex()[:16]
+
+
 def apply_seed(state, known):
     """一覧を 1 回だけ入れ、読み終わっている範囲（SEED_TO まで）はさかのぼらない。"""
-    n = len(SEED_HEX)
+    n = seed_id()
     if state.get("seed_n") == n:
         return
     for u in SEED_HEX.split():

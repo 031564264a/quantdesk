@@ -270,8 +270,13 @@ def ladder(p):
 
 # ---------- 読む ----------
 
+def seed_id():
+    """名簿の中身の印。12-30：文字数で見分けると、同じ長さのまま中身だけ直した時に、動いている状態へ入らない。"""
+    return kec(json.dumps({m: sorted(xs) for m, xs in sorted(SEEDS.items())}).encode()).hex()[:16]
+
+
 def known(state):
-    n = sum(map(len, SEEDS.values()))
+    n = seed_id()
     if state.get("seed_n") != n:                            # 種を足した版が動き始めたら、前から覚えている人に足す
         us = state.setdefault("users", {})
         for m, xs in SEEDS.items():

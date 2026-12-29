@@ -28,13 +28,14 @@ def split():
 
 def test_base_seed_list(base):
     rows = base.SEED_DEBTS.split()
-    assert len(rows) == 828 and all(len(x) == 46 for x in rows) and len({x[:40] for x in rows}) == 828
+    n = len(rows)                                    # 12-30：抜けていた人を足したので、人数は決め打ちにしない（12-23 は 828 人）
+    assert n >= 995 and all(len(x) == 46 for x in rows) and len({x[:40] for x in rows}) == n
     known, st = {}, {"markets": {str(i): 1 for i in range(21)}}
     base.apply_seed(st, known)
-    assert len(known) == len(st["debt"]) == 828 and sum(st["debt"].values()) > 13e6
+    assert len(known) == len(st["debt"]) == n and sum(st["debt"].values()) > 13e6
     known.popitem()
     base.apply_seed(st, known)                       # 2 回目は足さない
-    assert len(known) == 827
+    assert len(known) == n - 1
     small, st2 = {}, {"markets": {"a": 1}}
     base.apply_seed(st2, small)
     assert small == {} and "seed_n" not in st2
@@ -68,8 +69,8 @@ def test_split_release_uses_cash_after_split(split):
 
 
 def test_split_seed_list(split):
-    h = "".join(split.SEED_HEX.split())
-    assert len(h) % 40 == 0 and len(h) // 40 == 431 and int(h, 16) > 0
+    rows = split.SEED_HEX.split()                    # 12-30：抜けていた人を足したので、人数は決め打ちにしない（12-23 は 431 人）
+    assert len(rows) == len(set(rows)) >= 572 and all(len(x) == 40 and int(x, 16) > 0 for x in rows)
 
 
 def test_bera_debt_without_exit_is_no_route_not_an_rpc_failure(monkeypatch):

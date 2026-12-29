@@ -18,7 +18,7 @@ def _res():
 
 
 def _state(m, **kw):
-    return dict({"fwd": 103_000_000, "back": 102_000_000, "back_floor": 89_000_000, "seed_n": len(m.SEED_HEX)}, **kw)
+    return dict({"fwd": 103_000_000, "back": 102_000_000, "back_floor": 89_000_000, "seed_n": m.seed_id() if hasattr(m, "seed_id") else len(m.SEED_HEX)}, **kw)
 
 
 def test_back_rests_after_a_refusal_and_front_keeps_reading(monkeypatch):

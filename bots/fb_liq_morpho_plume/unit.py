@@ -527,9 +527,14 @@ def min_profit_for(profit, cost_units):
 
 # ---------- 読む ----------
 
+def seed_id():
+    """名簿の中身の印。12-30：文字数で見分けると、同じ長さのまま中身だけ直した時に、動いている状態へ入らない。"""
+    return kec(json.dumps({m: sorted(xs) for m, xs in sorted(SEEDS.items())}).encode()).hex()[:16]
+
+
 def known(state):
     """借り手の一覧。12-24：前は種を最初の 1 回しか入れず、後から足した市場が動いている単位に届かなかった。種の版が変わったら足す（前からの人は残す）。"""
-    users, n = state.setdefault("users", {}), sum(len(us) for us in SEEDS.values())
+    users, n = state.setdefault("users", {}), seed_id()
     if state.get("seed_n") != n:
         for m, us in SEEDS.items():
             users[m] = sorted(set(users.get(m, [])) | set(us))

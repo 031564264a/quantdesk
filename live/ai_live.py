@@ -1890,6 +1890,24 @@ def _token_usd(chain, token, kind):
     return _llama_usd(f"{LLAMA_CHAIN.get(chain, chain)}:{token}")
 
 
+L1_ORACLE = {"scroll": "0x5300000000000000000000000000000000000002"}      # getL1Fee(bytes) を答える固定の番地。ガスの見積もりに L1 の費用が入らず、混んだ日は無視できないチェーンだけ
+L1_HEAD, L1_ROOM = 110, 1.2      # 署名などの分のバイト数と、読んだ値に足す余裕（読んだ値は受領書の 0.83〜2.4 倍・中央値 1.09 倍、bots/fb_liq_aave3_scroll の 40 件）
+
+
+def l1_cost_usd(chain, data, npx):
+    """L1 に書き込む分の費用（USD、いまの値の 1.2 倍）。12-30：Scroll は混んだ日に 1 件 0.2 ドルほどかかるのに、送る直前の計算に入っていなかった。
+    要らないチェーンは 0。読めなければ例外（送らない）。"""
+    if chain not in L1_ORACLE:
+        return 0.0
+    raw = bytes.fromhex(data[2:] if isinstance(data, str) else data.hex())
+    size = L1_HEAD + len(re.sub(rb"\0+", b"\1\1\1", raw))      # 縮めた後の長さで決まるので、0 の続きは 3 バイトと数える
+    r = rpc(chain, "eth_call", [{"to": L1_ORACLE[chain], "data": "0x49948e0e" + encode(["bytes"], [b"\1" * size]).hex()}, "latest"], timeout=3)
+    fee = int(r, 16) if r and r != "0x" else 0
+    if fee <= 0:
+        raise RuntimeError("L1 の費用が読めない")
+    return fee / 1e18 * npx * L1_ROOM
+
+
 def no_trap_check(chain, to, data, gas_usd, fee=None, logs=None):
     """(送ってよいか, 理由, 純益 USD)。自分に残るのが換金できるお金だけで、その価値がガス代を超えるときだけ True。"""
     cash = CASH.get(chain)
@@ -2932,7 +2950,8 @@ def execute(signer_cls=KmsSigner, now=None):
                     floor = min(cap, (max_fee - tip) * 9 // 16 + tip)      # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）
                     if max_fee < cap:                  # 上限で切られていないときだけ、max_fee = 基本料金 × 2 + チップ と分かる
                         max_fee = fit_fee(max_fee, (max_fee - tip) * 9 // 16 + tip, gas, npx, room_of(), bal)
-                cost = gas * max_fee / 1e18 * npx
+                l1 = l1_cost_usd(chain, data, npx) if npx else 0.0      # Scroll だけ。ほかは 0
+                cost = gas * max_fee / 1e18 * npx + l1
                 if KILL.exists() or not cap or not npx:
                     why = "kill・ガスの上限・価格"
                 elif cost > limits.get("x_per_tx_usd", 0):
@@ -2950,13 +2969,13 @@ def execute(signer_cls=KmsSigner, now=None):
                         stage["presign_err"] = str(e)[:100]
                     safe, why_t, net_usd = no_trap_check(chain, to, data, cost, (gas, floor), f_logs)   # 12-18 16:55：閉じ込めの守りと dry run の純益
                     stage["trap_ms"] = _ms(t_trap, time.time())
-                    got_usd = None if net_usd is None else net_usd + cost      # ガス代の前の受け取り
+                    got_usd = None if net_usd is None else net_usd + cost - l1      # ガス代の前の受け取り（L1 の費用は引いておく）
                     why, max_fee, tip, big = fee_plan(unit, chain, limits, data, f_call.result(), got_usd, safe, why_t, room_of(), gas, max_fee, tip, cap, fee0, floor, npx, bal, win_rate(unit, led), est)
                     if big:
                         stage["big_bid_gwei"] = round(max_fee / 1e9, 3)
                     if not why and adopt_fee(pre_sig, gas, max_fee, tip, floor):      # 先に署名した値段（決まった値段以下）をそのまま使う
                         max_fee, tip = pre_sig["max_fee"], pre_sig["tip"]
-                    cost = gas * max_fee / 1e18 * npx
+                    cost = gas * max_fee / 1e18 * npx + l1
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
                     _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}

@@ -51,7 +51,7 @@ def test_savax_narrows_old_reads_after_refusals(monkeypatch):
         spans.append(to - frm + 1)
         raise m.RpcError({"code": -32005, "message": "no capacity for lane paper"})
     monkeypatch.setattr(m, "get_logs", logs)
-    st = {"fwd": 103_000_000, "back": 102_000_000, "back_floor": 90_300_000, "seed_n": len(m.SEED_HEX), "chunk": 2500}
+    st = {"fwd": 103_000_000, "back": 102_000_000, "back_floor": 90_300_000, "seed_n": m.seed_id() if hasattr(m, "seed_id") else len(m.SEED_HEX), "chunk": 2500}
     for _ in range(5):
         m.scan(st, 103_000_100, {"errors": 0, "fail_kind": {}, "error_detail": [], "fail_by_kind": {}})
         clock[0] += m.BACK_REST_SEC + 1

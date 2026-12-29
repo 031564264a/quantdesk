@@ -503,18 +503,23 @@ def absorb(state, moves, liqs, now, newer):
     return kept
 
 
+def seed_id():
+    """名簿の中身の印。12-30：文字数で見分けると、同じ長さのまま中身だけ直した時に、動いている状態へ入らない。"""
+    return kec(json.dumps(SEED_ACCOUNTS, sort_keys=True).encode()).hex()[:16]
+
+
 def scan(state, head, res, now):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手と、清算の起きた vault を増やす）。→ 新しい側の清算の一覧"""
     accounts = state.setdefault("accounts", {})
     state.setdefault("active", {}).setdefault(VAULT.lower(), 0)
     for u in SEED_USERS:
         accounts.setdefault(u.lower(), [VAULT.lower(), 0])
-    if state.get("seed_n") != len(SEED_ACCOUNTS):      # 1 回だけ。ログで見た新しい動きは上書きしない（返し終わった人は後で借金 0 と読めるだけ）
+    if state.get("seed_n") != seed_id():      # 1 回だけ。ログで見た新しい動きは上書きしない（返し終わった人は後で借金 0 と読めるだけ）
         for v, who in SEED_ACCOUNTS.items():
             state["active"].setdefault(v, 0)
             for a in who.split():
                 accounts.setdefault("0x" + a, [v, 0])
-        state["seed_n"] = len(SEED_ACCOUNTS)
+        state["seed_n"] = seed_id()
     tip = max(0, head - LOG_LAG)
     if "fwd" not in state:
         state["fwd"] = max(0, tip - FWD_START)

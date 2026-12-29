@@ -197,7 +197,7 @@ def test_seed_to_bump_ends_the_back_scan_on_a_running_state(monkeypatch):
     asked = []
     monkeypatch.setattr(u, "get_logs", lambda a, b, timeout=30: asked.append((a, b, timeout)) or [])
     head = u.SEED_TO + 30_000
-    st = {"borrowers": {}, "fwd": head - 10, "back": u.SEED_TO - 5_000, "back_floor": 103871269, "seed_n": len(u.SEED_HEX), "chunk": 125,
+    st = {"borrowers": {}, "fwd": head - 10, "back": u.SEED_TO - 5_000, "back_floor": 103871269, "seed_n": u.seed_id(), "chunk": 125,
           "back_pause_until": 0}
     res = {"fail_kind": {}, "errors": 0}
     u.scan(st, head, res)

@@ -31,4 +31,6 @@ fb_liq_qidao_op
 fb_liq_qidao_poly
 fb_liq_rmm_gnosis
 fb_liq_silo3_xdc
-paper:fb_liq_aave3_scroll   # 送る直前の計算に L1 の費用が入っていないので、直すまで試算だけ
+fb_liq_aave3_scroll         # 12-30：送る直前の計算に L1 の費用を足したので本番に
+fb_liq_morphopre_base       # Base の 2 本。送るときは Moonwell の依頼が先（live/ai_live.py の execute の順番）
+fb_liq_qidao_base

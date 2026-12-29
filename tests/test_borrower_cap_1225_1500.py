@@ -29,7 +29,7 @@ def test_real_debt_stays_when_the_table_overflows(u, monkeypatch):
     big = u.HOT_MIN_USD
     # A1：古いが借金が大きい。A2：新しいが借金 0。A3：まだ読んでいない。A4：小口で新しい。A5：古くて借金あり
     state = {"borrowers": {A(1): 10, A(2): 900, A(3): 500, A(4): 800, A(5): 20}, "acct": {A(1): (big * 9, 1.2), A(2): None, A(4): (big / 10, 1.5), A(5): (big, 1.1)},
-             "fwd": 1000, "back": 5, "back_floor": 5, "cut_undone": 1, "seed_n": len(getattr(u, "SEED_HEX", ""))}
+             "fwd": 1000, "back": 5, "back_floor": 5, "cut_undone": 1, "seed_n": u.seed_id() if hasattr(u, "seed_id") else len(getattr(u, "SEED_HEX", ""))}
     u.scan(state, 1000, {"fail_kind": {}, "errors": 0})
     assert set(state["borrowers"]) == {A(1), A(5), A(3)}
 

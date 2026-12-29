@@ -51,7 +51,7 @@ def test_live_units_are_reviewed_and_run_apart_from_moonwell():
     live = a.only_units()
     assert "fb_auction_folio_base" in live and all(u in reviewed for u in live - a.EV_UNITS)      # Moonwell の 1 本は、審査の一覧でなく試算のプラスで通っている
     assert live - a.EV_UNITS <= set(cfg["units2"]) and not a.EV_UNITS & set(cfg["units2"])
-    assert "fb_liq_aave3_scroll" not in live | a.PLACE_AHEAD      # 送る直前の計算に L1 の費用が入るまで
+    assert "scroll" in a.L1_ORACLE and {"fb_liq_aave3_scroll", "fb_liq_morphopre_base", "fb_liq_qidao_base"} <= live      # Scroll は、送る直前の計算に L1 の費用が入ったので本番に
 
 
 def test_kept_unit_still_has_everything_it_needs():
