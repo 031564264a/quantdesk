@@ -93,7 +93,8 @@ STALL_SEC = float(os.environ.get("RUNNER_STALL_SEC", "300"))      # 主ループ
 
 
 def read_split(path=None):
-    """組分け。ファイルが無い＝"gone"、読めない・形が違う＝None（呼ぶ側は前に読んだものを使う）、読めた＝組 2 のチェーンの集合（groups が 1 なら空）。"""
+    """組分け。ファイルが無い＝"gone"、読めない・形が違う＝None（呼ぶ側は前に読んだものを使う）、読めた＝組 2 のチェーンの集合（groups が 1 なら空）。
+    units2（無くてもよい）に名前を書いた単位は、チェーンに関係なく組 2（12-29：Base でも Moonwell の清算と同じプロセスで動かさないため）。集合の中では "unit:名前"。"""
     try:
         d = json.loads((path or SPLIT).read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -103,12 +104,15 @@ def read_split(path=None):
     if not isinstance(d, dict) or d.get("groups") not in (1, 2) or not isinstance(d.get("chains2"), list) \
             or not all(isinstance(c, str) for c in d["chains2"]):
         return None
-    return frozenset(d["chains2"]) if d["groups"] == 2 else frozenset()
+    units = d.get("units2", [])
+    if not isinstance(units, list) or not all(isinstance(u, str) for u in units):
+        return None
+    return frozenset(d["chains2"]) | {"unit:" + u for u in units} if d["groups"] == 2 else frozenset()
 
 
-def in_group2(chains, split):
-    """使うチェーンが全部 chains2 に入っている単位だけが組 2。1 つでも外れれば（複数チェーン・新しいチェーン・分からない）組 1。"""
-    return isinstance(split, frozenset) and bool(chains) and all(c in split for c in chains)
+def in_group2(chains, split, name=""):
+    """使うチェーンが全部 chains2 に入っている単位と、units2 に名前のある単位だけが組 2。1 つでも外れれば（複数チェーン・新しいチェーン・分からない）組 1。"""
+    return isinstance(split, frozenset) and bool(chains) and ("unit:" + name in split or all(c in split for c in chains))
 
 
 def _lock_fd(fd):
@@ -821,7 +825,7 @@ def main():
     def mine(name):
         """この本番の単位を、このプロセスが受け持つか。"""
         if FAST_GROUP == 2:
-            return not old_peers and in_group2(fast.get(name), split)
+            return not old_peers and in_group2(fast.get(name), split, name)
         return name not in away
 
     def give_back():

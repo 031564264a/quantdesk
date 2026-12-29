@@ -237,17 +237,18 @@ def test_every_unit_has_exactly_one_group():
     assert isinstance(sp, frozenset) and sp
     for chains, two in ((["avalanche"], True), (["base"], False), (["avalanche", "base"], False), (["avalanche", "optimism"], True), ([], False), (None, False), (["new"], False)):
         assert m.in_group2(chains, sp) is two
-    assert not m.in_group2(["avalanche"], None) and not m.in_group2(["avalanche"], "gone")
+    assert m.in_group2(["base"], sp, "fb_auction_folio_base") and not m.in_group2(["base"], sp, "fb_liq_moonwell_early_base")      # 名前で組 2 に移した単位
+    assert not m.in_group2([], sp, "fb_auction_folio_base") and not m.in_group2(["avalanche"], None) and not m.in_group2(["avalanche"], "gone")
     assert "polygon" not in sp                                    # 本番 bot の follow は組 1 の成績表（scoreboard_fast.json）から Polygon の見張りを読む
 
 
 def test_split_file_that_cannot_be_read(tmp_path):
     m, f = _mod(), tmp_path / "s.json"
     assert m.read_split(f) == "gone"
-    for bad in ("{", "[]", '{"groups": 3, "chains2": []}', '{"groups": 2}', '{"groups": 2, "chains2": [1]}'):
+    for bad in ("{", "[]", '{"groups": 3, "chains2": []}', '{"groups": 2}', '{"groups": 2, "chains2": [1]}', '{"groups": 2, "chains2": [], "units2": "a"}'):
         f.write_text(bad)
         assert m.read_split(f) is None
-    f.write_text('{"groups": 1, "chains2": ["avalanche"]}')
+    f.write_text('{"groups": 1, "chains2": ["avalanche"], "units2": ["a"]}')
     assert m.read_split(f) == frozenset()
 
 

@@ -1,5 +1,6 @@
 """12-26：1 本だけ残して止める仕組み（live/only_units.txt と deploy/stopped.txt）。"""
 import importlib.util
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,8 @@ def test_kept_unit_still_has_everything_it_needs():
     names = {ln.split()[0] for ln in (ROOT / "deploy/stopped.txt").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
     # 残す単位に要るもの：動かす係・成績を写す係・送る係・中継・同期・通知
     assert not names & {"qd-runner-fast.service", "qd-runner-ds.service", "qd-ai-exec.service", "qd-relay.service", "qd-sync.timer", "qd-notify.service"}
+    if set(json.loads((ROOT / "runner/fast_split.json").read_text(encoding="utf-8")).get("units2", [])) & {ln.split("#")[0].strip() for ln in f.read_text(encoding="utf-8").splitlines()}:
+        assert "qd-runner-fast2.service" not in names      # 12-29：別のプロセスで動かす単位があるなら、そのプロセスも止めない
 
 
 def test_runner_restarts_when_the_file_is_newer_than_the_process():

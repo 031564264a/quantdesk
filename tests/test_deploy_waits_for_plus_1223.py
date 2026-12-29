@@ -73,7 +73,7 @@ def test_place_ahead_is_only_reviewed_units_and_keeps_the_rest_waiting():
     reviewed = json.loads((Path(al.__file__).parent / "ai_reviewed.json").read_text(encoding="utf-8"))
     assert al.PLACE_AHEAD == {"fb_liq_revert_base", "fb_liq_revert_arb", "fb_liq_aave3_zksync", "fb_liq_venus_zksync", "fb_liq_aave3_xlayer",
                               "fb_liq_morpho_plume", "fb_liq_aave3_sei",
-                              "fb_liq_moonwell_early_base", "fb_liq_moonwell_timed_base"} and all(u in reviewed for u in al.PLACE_AHEAD)
+                              "fb_liq_moonwell_early_base", "fb_liq_moonwell_timed_base", "fb_auction_folio_base"} and all(u in reviewed for u in al.PLACE_AHEAD)
     assert al.plus_seen("fb_liq_revert_base", "base", none) and al.plus_seen("fb_liq_revert_arb", "arbitrum", none)
     assert not al.plus_seen("fb_liq_rmm_gnosis", "gnosis", none) and not al.plus_seen("fb_keeper_mento_cdp_celo", "celo", none)
 

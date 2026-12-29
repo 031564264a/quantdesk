@@ -58,6 +58,7 @@ MIN_NET_USD, MIN_NET_SHARE = 0.02, 0.001                  # 依頼を出す純�
 MIN_POOL_WETH = E18 // 50                                  # これより WETH の少ない v3 のプールは見ない
 POOLS_PER_TOKEN, FRACTIONS = 3, (1, 2, 4, 8, 16)
 PLAN_CHUNK, PLAN_GAS, SIM_GAS = 12, 25_000_000, 6_000_000      # 1 回の eth_call に 12 通りずつ（売り場を分けると 1 通り 約 150 万ガス）。往復を減らすため
+SIZE = {"n": PLAN_CHUNK}                                    # いま 1 回に詰めている数（開いている競売が無くなれば元に戻す）
 LOOP_SEC, LOOP_GAP = 20, 0.5
 POOL_TTL = 6 * 3600
 LOG_CHUNK, MAX_LOG_CHUNKS = 2000, 8
@@ -249,9 +250,19 @@ def split(legs, bps=10000):
 def try_plans(plans, block="latest"):
     """[(calldata の材料)] をまとめて試す。→ [WETH の増分（マイナスもある）か None]。最低利益を届かない大きさにして、必ず取り消させて額だけ読む。"""
     ov, out = dry_override(MULTICALL3, True), []
-    for i in range(0, len(plans), PLAN_CHUNK):
-        for ok, b in aggregate([(DRY_ADDR, take_data(*p, HUGE)) for p in plans[i:i + PLAN_CHUNK]], ov, PLAN_GAS, block):
-            out.append(int.from_bytes(b[4:36], "big", signed=True) if not ok and b[:4] == NOT_ENOUGH and len(b) >= 68 else None)
+    while len(out) < len(plans):
+        part = plans[len(out):len(out) + SIZE["n"]]
+        try:
+            got = aggregate([(DRY_ADDR, take_data(*p, HUGE)) for p in part], ov, PLAN_GAS, block)
+        except RpcError as e:
+            if "gas" not in str(e).lower() and why(e)[0] != "sim_revert_protocol":
+                raise
+            # 12-29：ガスが足りない（まとめて呼ぶ側は、中の失敗では取り消さない）。通る数まで半分ずつ減らす。12 通りのままだと、BGCI の競売で全部止まり 1 件も見えなかった
+            if len(part) > 1:
+                SIZE["n"] = len(part) // 2
+                continue
+            got = [(True, b"")]
+        out += [int.from_bytes(b[4:36], "big", signed=True) if not ok and b[:4] == NOT_ENOUGH and len(b) >= 68 else None for ok, b in got]
     return out
 
 
@@ -449,6 +460,7 @@ def _step(state, res):
             if au[n][0] > int(i) if n in au else (n not in fs or now > a.get("end", now)):
                 a.setdefault("ended", head)
         if not live:
+            SIZE["n"] = PLAN_CHUNK
             if not any(s > now for _, s, _ in au.values()):
                 fail(res, "no_opportunity")
             break

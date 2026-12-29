@@ -1459,7 +1459,9 @@ PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
                # 12-26 オーナー「専用の入り口は本番でいいです」「本番にデプロイさせといて」。約 0.02 ドル。機会は 0.4〜0.6 秒で終わるので、依頼が出てから置くと最初の 1 回を必ず逃す
                "fb_liq_moonwell_early_base",
                # 12-29 オーナー「はい」（値段の更新の直前から送る）。約 0.03 ドル。依頼から送るまで 2 秒しか無いので、先に置く
-               "fb_liq_moonwell_timed_base"}
+               "fb_liq_moonwell_timed_base",
+               # 12-29 オーナー（bot 案 02 を本番に）。約 0.015 ドル。競売は月に数回で、黒字になってから 3〜20 秒で取られるので、プラスを見てから置くと最初の 1 回を逃す
+               "fb_auction_folio_base"}
 
 
 def plus_seen(unit, chain, v):

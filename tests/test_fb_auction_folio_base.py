@@ -117,6 +117,34 @@ def test_screen_keeps_the_best_pairs(monkeypatch):
     assert u.screen("f", 1, todo[:4], legs) == (todo[:4], {})
 
 
+def test_plans_are_asked_in_smaller_groups_when_gas_runs_out(monkeypatch):
+    """12-03 の BGCI の競売：12 通りを 1 回に詰めるとガスが足りず、17 回の試算が全部止まって 1 件も見えなかった。"""
+    sizes, limit = [], [3]
+
+    def agg(calls, override=None, gas=None, block="latest"):
+        sizes.append(len(calls))
+        if len(calls) > limit[0]:
+            raise u.RpcError({"code": -32003, "message": "out of gas: gas required exceeds: 25000000"})
+        return [(False, u.NOT_ENOUGH + encode(["int256", "uint256"], [int(d.hex(), 16), 0])) for _, d in calls]
+    monkeypatch.setattr(u, "aggregate", agg)
+    monkeypatch.setattr(u, "take_data", lambda n, _huge: n.to_bytes(4, "big"))
+    monkeypatch.setitem(u.SIZE, "n", u.PLAN_CHUNK)
+    plans = [(i,) for i in range(1, 26)]
+    assert u.try_plans(plans) == list(range(1, 26))                      # 順番のまま、全部の答えが返る
+    assert sizes[:3] == [12, 6, 3] and u.SIZE["n"] == 3                  # 通る数を覚え、次は最初からその数で聞く
+    sizes.clear()
+    assert u.try_plans(plans) == list(range(1, 26)) and max(sizes) == 3
+    limit[0] = 0                                                         # 1 通りでも足りなければ、その分だけ None
+    assert u.try_plans(plans[:2]) == [None, None] and u.SIZE["n"] == 1
+    assert u.try_plans([]) == []
+
+    def down(*a, **k):
+        raise u.RpcError({"code": -32005, "message": "rate limit"})
+    monkeypatch.setattr(u, "aggregate", down)
+    with pytest.raises(u.RpcError):                                      # 読めないだけの時は、今までどおり読めない理由で終わる
+        u.try_plans(plans)
+
+
 def test_discover_only_known_implementations(monkeypatch):
     """名簿に無い Folio は、中身の契約が証拠と同じ版のときだけ足す。にせの印を出した契約は触らない。"""
     good, fake, asked = "0x" + "11" * 20, "0x" + "22" * 20, []
