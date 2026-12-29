@@ -1,0 +1,28 @@
+name: fb_lp_kitten_hyperevm
+author: builder              # サブエージェントの作り手（2026-12-29）
+type: lp_rewards             # 狭い幅の預け入れ ＋ 報酬（KITTEN）。元手を持ち続ける型
+template: none
+chain: hyperevm
+runner_unit: true
+interval_sec: 300
+enabled: true
+exploration_only: true       # 計測だけ。送信・鍵・依頼（intents）なし。live/ は付けない（1 回の最大損失を機械で保証できない型）
+balance_usd: 0               # 試算の元手は unit.py の中（300 ドルが主、100・700 を並べる）
+guarantor: none_paper_only
+labels: {type: 預け入れの報酬, continuity: ほぼ毎日（荒い時間は休む）, counterpart: passive, competition: 流動性の取り分, capital: 自己資金 300 ドル（試算）}
+earner_evidence: >
+  0x218c601cc1cd4edabbd25c7631fc2c294f7efccb（契約 0x09174e3ccab69b10d4a450d54857d995da5a7b94）。
+  Kittenswap WHYPE/USDC 0x12df9913e9e08453440e3c4b1ae73819160b513e で、12-01〜12-29（日本時間）の 28 日に資産 +1,429 ドル
+  （HYPE の値動きを除いて +1,102 ドル。平均の元手 約 1,830 ドル、17,601 回の入れ直し）。
+  報酬の契約 0xf3b57fe4d5d0927c3a5e549cb6af1866687e2d62 の FarmEnded・RewardClaimed で受け取りを確かめた（notes/earners/2026-12-25-hyperevm-kittenswap-lp-farm.md）。
+not_duplicate: 報酬つきの預け入れを前向きに測る単位はほかに無い
+simulates: 池の全部の出来事を 1 ブロックずつ読み直し、預け入れ・外し・交換・報酬・ガス（1 ブロックごとの基本料）を自前で計算（本番の取引の eth_call ではない）
+unverified: >
+  自分の番地で実際に預けられるか・自分の取引が何ブロックで入るか・自分が入った時のほかの人の動き。
+  KITTEN を売る時の値引き 2% と交換の費用 0.04% は見積もり。
+expectation:
+  expected: "28 日の再現で、main は HYPE の値動きを除いて +29 ドル（最大の 1 日を引いて +12、後半 2 週だけなら −4）。過去の 14 日窓 15 通りのうち、合否の線を越えたのは 5 通り。越えない見込みの方が大きい"
+  good_signs: ["judge.ex_minus_best_day が 14 日でプラス", "rival.ratio が 0.9〜1.1（報酬の計算が実際の受け取りと合う）", "compare の delay10・delay20 も同じ向き"]
+  bad_signs: ["stops に記録が付く", "gap が増える", "best28 だけプラスで main がマイナス（28 日への合わせすぎ）", "behind_blocks が 2,000 を超え続ける"]
+  waiting_for: "2026-12-30 から 14 日（日本時間の日付ごと）"
+  compare: ["judge.ex_minus_best_day（合否の線は 0 ドル）", "rival（同じ時間の 0x218c の受け取り）", "compare の元手・幅・遅れ"]
