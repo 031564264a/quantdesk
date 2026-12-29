@@ -12,6 +12,7 @@
   - 入口のスイッチ /etc/quantdesk/AUTO_RELEASE（オーナー）が無ければ何もしない。limits.yaml・入金・KILL はオーナーのまま。
 失っても上限は limits.yaml の範囲（合計 10 ドル）。契約は資金を持たない形（フラッシュローン、利益はその取引の中で owner へ）を関門で求める。
 """
+import contextlib
 import copy
 import functools
 import hashlib
@@ -32,6 +33,10 @@ import requests
 from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
+try:
+    import fcntl
+except ImportError:                          # 手元の Windows（テスト）には無い
+    fcntl = None
 try:
     from live import early, feed_burst, moon_timed
 except ImportError:                          # python live/ai_live.py として動くとき
@@ -206,8 +211,33 @@ def jsave_atomic(p, d):
 _LEDGER_LOCK = threading.Lock()               # execute と burst（別スレッド）が同時に書かない
 
 
+@contextlib.contextmanager
+def ledger_file_lock(wait=2.0):
+    """デプロイ（別のプログラム）と送る係が、同じ瞬間に帳簿を読んで書かないための鍵（12-29 の審査の指摘。前は、重なると片方の足し算が消えた）。
+    鍵のファイルが開けない・wait 秒待っても空かない時は、前と同じく鍵なしで書く（書かないと、損の記録が残らない方が危ない）。"""
+    f = None
+    try:
+        if fcntl:
+            f, end = open(LEDGER.with_name(LEDGER.name + ".lock"), "a"), time.monotonic() + wait
+            while True:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() > end:
+                        break
+                    time.sleep(0.005)
+    except OSError:
+        pass
+    try:
+        yield
+    finally:
+        if f:
+            f.close()      # 閉じると鍵も外れる（途中で落ちても残らない）
+
+
 def save_ledger(led, before):
-    with _LEDGER_LOCK:
+    with _LEDGER_LOCK, ledger_file_lock():
         _save_ledger(led, before)
 
 
@@ -509,7 +539,7 @@ class KmsSigner:
         from botocore.config import Config
         # 12-23：既定の待ちは 60 秒。1 本が固まると、時刻に合わせて送る単位がその日を逃す
         self.kms = boto3.client("kms", region_name=os.environ.get("AWS_REGION", "us-east-1"),
-                                config=Config(connect_timeout=2, read_timeout=3, retries={"max_attempts": 2}, tcp_keepalive=True))      # 12-24：つないだ口を保つ（使い回しは cached_signer）
+                                config=Config(connect_timeout=2, read_timeout=3, retries={"max_attempts": 2}, tcp_keepalive=True, max_pool_connections=32))      # 12-24：つないだ口を保つ（使い回しは cached_signer）
         self.key_id = key_id
 
     def warm(self):
@@ -1427,7 +1457,9 @@ DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_liq_abra_weth
 PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
                "fb_liq_aave3_zksync", "fb_liq_venus_zksync", "fb_liq_aave3_xlayer", "fb_liq_morpho_plume", "fb_liq_aave3_sei",
                # 12-26 オーナー「専用の入り口は本番でいいです」「本番にデプロイさせといて」。約 0.02 ドル。機会は 0.4〜0.6 秒で終わるので、依頼が出てから置くと最初の 1 回を必ず逃す
-               "fb_liq_moonwell_early_base"}
+               "fb_liq_moonwell_early_base",
+               # 12-29 オーナー「はい」（値段の更新の直前から送る）。約 0.03 ドル。依頼から送るまで 2 秒しか無いので、先に置く
+               "fb_liq_moonwell_timed_base"}
 
 
 def plus_seen(unit, chain, v):
@@ -1454,6 +1486,7 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
     b = board()
     signer = None
     pick = only_units()
+    pick |= {c["contract"] for u, c in moon_timed.MOON_TIMED.items() if u in pick}      # 直前から送る専用の契約は、依頼を出す単位と一緒に置く（試算のプログラムは無いので、一覧には書かない）
     for d in sorted((ROOT / "bots").glob("*/live/live.yaml")):
         unit = d.parent.parent.name
         if pick and unit not in pick:
@@ -2811,12 +2844,15 @@ def execute(signer_cls=KmsSigner, now=None):
                 report.setdefault("early", {})[unit] = f"受け取れない：{str(e)[:120]}"
         if unit in moon_timed.MOON_TIMED:          # 値段の更新の直前から送る（timed 付きの依頼）。12-29 オーナー許可、Moonwell の早い入口の単位だけ
             for it in [i for i in its if i.get("timed")]:
-                data = str(it.get("data", ""))
+                data, cu = str(it.get("data", "")), moon_timed.MOON_TIMED[unit]["contract"]      # 送る先は、直前から送る専用の契約（単位の契約とは別）
                 try:
-                    if not re.fullmatch(r"0x[0-9a-fA-F]+", data) or data[:10].lower() != selector_of(cfg["src"], cfg["entry"]):
+                    cok, cprobs, ccfg = gate(cu, b)
+                    if not cok or changed_after_review(cu, ccfg["src"]):
+                        why = "専用の契約が関門を通らない：" + "; ".join(cprobs[:2] or ["審査の後に変わった"])
+                    elif not re.fullmatch(r"0x[0-9a-fA-F]+", data) or data[:10].lower() != selector_of(ccfg["src"], ccfg["entry"]):
                         why = "関数が live.yaml の entry でない"
                     else:
-                        why = moon_timed.arm(sys.modules[__name__], unit, chains.get(str(it.get("chain", ""))), it, lambda: cached_signer(signer_cls, key), limits, time.time(), _reviewed())
+                        why = moon_timed.arm(sys.modules[__name__], unit, (reg.get(cu) or {}).get(str(it.get("chain", ""))), it, lambda: cached_signer(signer_cls, key), limits, time.time(), _reviewed())
                 except Exception as e:  # noqa: BLE001  ここの失敗で、いつもの送信を止めない
                     why = f"受け取れない：{str(e)[:120]}"
                 report.setdefault("moon", {})[unit] = why

@@ -368,10 +368,12 @@ def test_intent_is_made_before_the_update_and_not_counted(chain, monkeypatch):
     r = u.step(st)
     assert asked == ["WETH"] and len(r["intents"]) == 1, r
     it = r["intents"][0]
-    assert it["timed"] == {"kind": "tick", "proxy": chain.pw, "block": it["timed"]["block"], "answer": 1930 * 10 ** 8, "after_round": chain.rid[chain.pw], "who": chain.bob, "market": chain.mu}
+    assert it["timed"] == {"kind": "tick", "proxy": chain.pw, "block": it["timed"]["block"], "answer": 1930 * 10 ** 8, "after_round": chain.rid[chain.pw]}
     assert abs(it["timed"]["block"] - chain.head - 15) <= 1
-    a = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"], bytes.fromhex(it["data"][10:]))
-    assert a[:4] == (0, chain.mu, chain.mw, chain.bob) and a[4] == int(775 * 1e6) * 9995 // 10000 * 995 // 1000 and a[6] > 1
+    pf, after, jobs = decode(["address", "uint256", u.JOBS], bytes.fromhex(it["data"][10:]))
+    assert it["data"][:10] == "0x8e846e23" and (pf, after, len(jobs)) == (chain.pw, chain.rid[chain.pw], 1)
+    a = jobs[0]
+    assert a[:4] == (0, chain.mu, chain.mw, chain.bob) and a[4] == int(775 * 1e6) * 9995 // 10000 * 995 // 1000 and a[6] > 1 and a[7:] == (1550 * 10 ** 6 * 999 // 1000, u.JOB_GAS)
     assert {x["code"] for x in chain.stubs} == {u.feed_stub(chain.rid[chain.pw] + 1, 1930 * 10 ** 8, chain.t, 8)}      # 試算は「更新の後」の状態
     assert (r["opportunities"], r["positive"], r["est_net_usd"]) == (0, 0, 0.0) and not st.get("sent")                 # まだ起きていないので数えない
     assert "intents" not in u.step(st)                                       # 同じ刻みに 2 度出さない
@@ -426,7 +428,25 @@ def test_table_matches_the_sender():
     from live import moon_timed as mt
     assert u.p_move(1.05) == mt.p_move(1.05) and u.p_move(0.95) == mt.p_move(0.95) and u.p_move(2) == mt.p_move(2) and u.WIN_PRIOR == mt.WIN
     assert u.feed_stub(5, 7, 9, 8) == mt.feed_stub(5, 7, 9, 8) and sorted(x[1] for x in u.SPOT.values()) == sorted(mt.FEEDS.values())
-    assert u.TIMED_N == mt.TICK["before"] + mt.TICK["after"] + 1 and u.TIMED_GAS == mt.MISS_GAS
+    assert u.TIMED_N == sum(mt.SHOTS[0].values()) and u.JOBS == mt.JOBS and "0x" + u.S_AFTER.hex() == mt.ENTRY and u.JOBS_MAX == mt.JOBS_MAX and u.JOB_GAS <= mt.JOB_GAS_MAX and u.TIMED_MORE == mt.GONE_GAS
+
+
+def test_several_people_go_into_one_intent_biggest_first(chain, monkeypatch):
+    """1 回の更新で割れる人が何人もいれば、1 本にまとめる（12-29 20:03 は同じブロックで 3 人）。自分のガス代も残らない人は入れない。"""
+    st, _ = _next(chain, monkeypatch, spot=1930.0)
+    who = {A(0x70 + i): usdc for i, usdc in enumerate((1546, 1548, 1549, 1551, 1547))}
+    for b, usdc in who.items():
+        chain.snap[b] = {chain.mw: chain.snap[chain.bob][chain.mw], chain.mu: (0, usdc * 10 ** 6)}
+        st["pos"][b] = {chain.mw: list(st["pos"][chain.bob][chain.mw]), chain.mu: [0, usdc * 10 ** 6]}
+    r = u.step(st)
+    jobs = decode(["address", "uint256", u.JOBS], bytes.fromhex(r["intents"][0]["data"][10:]))[2]
+    assert len(jobs) == u.JOBS_MAX and len({j[3] for j in jobs}) == 4 and "ほか 3 人" in r["intents"][0]["why"], r["intents"]
+    assert r["fore_log"][-1]["people"] == 4 and len(chain.sims) <= u.TRY_MAX
+    y = lambda v: (v, 9, (1.0, "0x" + "11" * 20, "m", "d", 5, [], "r"))  # noqa: E731
+    monkeypatch.setattr(u, "attempt", lambda *a: ({}, {"usd": 5.0, "g": 9, "x": y(5.0)[2], "cost": 0.05, "each": [y(5.0), y(0.07), y(0.08)]}))
+    monkeypatch.setattr(u, "timed_data", lambda st_, pf, rid, who_, cost: [w[0] for w in who_])
+    now = u.read_all(st, u.read_first)
+    assert u.foresee(st, now, chain.mw, 9)[1]["data"] == [5.0, 0.08]
 
 
 def test_collateral_priced_from_eth_moves_together(chain):

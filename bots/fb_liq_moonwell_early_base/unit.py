@@ -21,6 +21,7 @@
 入口は決められた使い方（1 回の清算の返済を入口に全部通す）だけ。
 12-29（オーナー「はい」：起きる直前から送る。1 回の場面で 1 ドル、1 日 3 ドルまで）：更新は値段ごとに約 30 秒の決まった刻みで入る。次の刻みの 2〜3 秒前に
   公開の取引所（Coinbase、鍵なし）の値段が更新の線を越えていて、その値段なら割れる人がいて、更新の後の状態の試算が通れば、timed 付きの依頼を出す。
+  1 本に JOBS_MAX 人まで入れ、送る先は専用の契約（bots/fb_liq_moonwell_timed_base。更新がまだなら何もせず安く終わる）。
   続けて送るのは live/moon_timed.py だけ（送る前にもう一度、自分で試算する）。まねた相手：0x86bb8786c438e1641725ed9cfff8d5da39a6fe7b（0x0d1c692760…、
   ブロック 76416918。刻みの前から 1 ブロックに 1 本）。notes/2026-12-29-1530-moonwell-two-moments.md
 自己完結（他の bot を import しない）。中継・まとめ読み・道探しは bots/fb_liq_moonwell_base から写した。
@@ -97,7 +98,9 @@ TICK_KEEP, TICK_MIN, TICK_OLD = 16, 6, 100_000      # 予想に使う更新の�
 TICK_FIT = 4               # 直前の更新が、予想の線からこれより離れていたら予想しない（刻みがずれた時）
 LEAD = (10, 20)            # 予想のブロックの何ブロック前に調べ始めるか（0.2 秒ごと。調べ・受け渡し・確認・署名に約 1 秒、送るのは 5 ブロック前から）
 TICK_BACK, TICK_CHUNKS = 200_000, 4      # 始めに、更新のログをさかのぼる幅と、1 回に読む本数
-TIMED_N, TIMED_GAS = 7, 750_000         # 送る本数と、空振り 1 本のガス
+TIMED_N, TIMED_GAS, TIMED_MORE = 26, 55_000, 17_000      # 送る本数と、空振り 1 本のガス（専用の契約）と、1 人ごとに増える分（4 人を全部先に取られた後は 13.1 万）
+JOBS_MAX, JOB_GAS = 4, 2_000_000        # 1 本に入れる人数と、1 人分のガスの上限（実例は 95 万〜147 万）
+JOB_SHARE, JOB_GRACE = (4, 3, 3, 2), 0.25      # 先回りの試算 12 本の、大きい順の 4 人への分け方と、良い答えが 1 つ出た後にほかの人の答えを待つ秒数（まだ 2 秒以上ある）
 
 # 古くから借りている人（番地 40 桁＋借金のドル 6 桁、どちらも 16 進）。bots/fb_liq_moonwell_base の写し（12-23 に借金が 20 ドル以上残っていた人）
 SEED_DEBTS = """
@@ -330,6 +333,8 @@ T_EARLY = "0x" + kec(b"PriceUpdatedEarlyAndLiquidated(address,uint256,address,ad
 T_ANSWER = "0x" + kec(b"AnswerUpdated(int256,uint256,uint256)").hex()
 HOP = "(address,uint8,address)[]"
 S_LIQUIDATE = sel("liquidateEarly(uint8,address,address,address,uint256," + HOP + ",uint256)")
+JOBS = "(uint8,address,address,address,uint256," + HOP + ",uint256,uint256,uint256)[]"      # 専用の契約の Job
+S_AFTER = sel("liquidateAfter(address,uint256," + JOBS + ")")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_TIME, S_BLOCK = sel("getCurrentBlockTimestamp()"), sel("getBlockNumber()")
 S_ALL, S_CF, S_INC, S_ORACLE = sel("getAllMarkets()"), sel("closeFactorMantissa()"), sel("liquidationIncentiveMantissa()"), sel("oracle()")
@@ -969,7 +974,7 @@ def broken(st, now):
     return sorted(out, reverse=True)
 
 
-def quick_best(fn, tries, good):
+def quick_best(fn, tries, good, grace=GRACE):
     """全部を同時に試し、良い答え（good）が 1 つ出たら GRACE 秒だけ待って進む。答えの無いものは None（読めなかった扱い）。
     12-26 03:28 の実例：相手は現金が入った次のブロック（0.2 秒後）に取った。うちは全部の答えを待って 0.64 秒かかった"""
     ex = ThreadPoolExecutor(TRY_MAX)
@@ -979,7 +984,7 @@ def quick_best(fn, tries, good):
         while left:
             done, left = wait(left, timeout=max(0, (stop if end is None else min(end, stop)) - time.time()), return_when=FIRST_COMPLETED)
             if end is None and any(not f.exception() and f.result() and f.result() > 0 and good(f.result(), x) for f, x in zip(fs, tries) if f in done):
-                end = time.time() + GRACE
+                end = time.time() + grace
             if not done:
                 break
         return [f.result() if f.done() and not f.exception() else None for f in fs]
@@ -987,10 +992,10 @@ def quick_best(fn, tries, good):
         ex.shutdown(wait=False, cancel_futures=True)
 
 
-def spread(lists, n):
+def spread(lists, n, share=TRY_SHARE):
     """同時に試す n 本の枠を、大きい順の借り手に分ける（TRY_SHARE）。余った枠は、先頭の人から順に残りの形で埋める。
     2 人までなら前と同じ配分。3 人以上のとき、いちばん大きい人だけで枠が埋まり、ほかの人を 1 度も試さないことが無いようにする。"""
-    take = [min(len(x), k) for x, k in zip(lists, TRY_SHARE)]
+    take = [min(len(x), k) for x, k in zip(lists, share)]
     for i, x in enumerate(lists[:len(take)]):
         take[i] += min(len(x) - take[i], n - sum(take))
     for x in lists[len(take):]:      # 12-27：5 人の形が少なくて枠が余れば、6 人目からも試す（前は枠を空けたまま出していた）
@@ -998,18 +1003,18 @@ def spread(lists, n):
     return [y for x, k in zip(lists, take) for y in x[:k]]
 
 
-def attempt(st, now, cands, dead=None, extra=None):
+def attempt(st, now, cands, dead=None, extra=None, share=TRY_SHARE, grace=GRACE):
     """割れる人の、道と大きさの組を同時に試算する。→ (記録, いちばん期待純利益の大きい形 か None)"""
     lists, judged, dead = [], set(), {} if dead is None else dead
     for cap, b, m, d, repay, rid in cands:
-        if len(lists) >= len(TRY_SHARE) and sum(map(len, lists)) >= TRY_MAX:
+        if len(lists) >= len(share) and sum(map(len, lists)) >= TRY_MAX:
             break
         routes = [[]] if st["markets"][m]["u"] == st["markets"][d]["u"] else (st.get("routes", {}).get(pair_key(st, m, d)) or {}).get("r") or []
         shapes = [(r, repay) for r in routes] + [(r, repay // k) for r in routes[:2] for k in (2, 5)]
         k = 2 * dead.get((b, rid), 0) % max(len(shapes), 1)      # 前に通らなかった人は、まだ試していない形から
         if shapes:      # 12-27：道がまだ無い人は枠に数えない（前は、道の無い人が上に 5 人いると、道のある 6 人目を 1 度も試さなかった）
             lists.append([(cap * a / max(repay, 1), b, m, d, a, r, rid) for r, a in shapes[k:] + shapes[:k] if a > 0])
-    tries = spread(lists, TRY_MAX)
+    tries = spread(lists, TRY_MAX, share)
     if not tries:
         return {"why": "no_route"}, None
     errs, t = [], time.time()
@@ -1027,15 +1032,16 @@ def attempt(st, now, cands, dead=None, extra=None):
     if not eth:
         errs.append(("price_unreliable", "ETH の価格が取れない"))
     value = lambda g, x: usd(g, px[x[2]][x[3]])  # noqa: E731
-    got = quick_best(one, tries, lambda g, x: value(g, x) * WIN_PRIOR > cost)
-    best = max(((value(g, x), g, x) for g, x in zip(got, tries) if g), default=None, key=lambda y: y[0])
+    got = quick_best(one, tries, lambda g, x: value(g, x) * WIN_PRIOR > cost, grace)
+    ok = sorted(((value(g, x), g, x) for g, x in zip(got, tries) if g), key=lambda y: -y[0])
+    best = ok[0] if ok else None
     log = {"block": now["block"], "tries": len(tries), "passed": sum(1 for g in got if g), "sim_ms": round((time.time() - t) * 1000),
            "repay_usd": round(tries[0][0], 2), "errs": errs[:4], "cost_usd": round(cost, 5), "profit_usd": best and round(best[0], 4)}
     if not best or not eth or best[0] * WIN_PRIOR <= cost:
         for key in judged if eth else ():                                   # 本当に試して答えが出た人だけ（前は、試していない 2・3 番目の人まで数えていた）
             dead[key] = dead.get(key, 0) + 1
         return log, None
-    return log, {"usd": best[0], "g": best[1], "x": best[2], "cost": cost}
+    return log, {"usd": best[0], "g": best[1], "x": best[2], "cost": cost, "each": list({y[2][1]: y for y in reversed(ok)}.values())}      # each：1 人ずつの、いちばん良い形
 
 
 # ---------- 次の更新を待たずに出す（12-29） ----------
@@ -1085,16 +1091,26 @@ def foresee(st, now, m, block):
     if not cands:
         return log, None
     rid = x["rid"] & (2 ** 64 - 1)
-    more, hit = attempt(st, then, cands, {}, {mk["agg"]: {"code": feed_stub(rid + 1, ans, now["t"], mk["fdec"])}})
+    more, hit = attempt(st, then, cands, {}, {mk["agg"]: {"code": feed_stub(rid + 1, ans, now["t"], mk["fdec"])}}, JOB_SHARE, JOB_GRACE)
     log.update({k: more.get(k) for k in ("tries", "passed", "sim_ms", "profit_usd", "errs", "why") if k in more})
     if not hit:
         return log, None
-    miss = hit["cost"] * TIMED_N * TIMED_GAS / GAS_EST
-    log["miss_usd"] = round(miss, 4)
-    if hit["usd"] * p * WIN_PRIOR <= miss:                 # 期待純利益がマイナスなら出さない
+    who = sorted((y for y in hit["each"] if y[0] > 1.5 * hit["cost"]), key=lambda y: -y[0])[:JOBS_MAX]      # 足す人は、取れた時に自分のガス代を引いて残る人だけ
+    total = sum(y[0] for y in who)
+    miss = hit["cost"] * TIMED_N * (TIMED_GAS + TIMED_MORE * len(who)) / GAS_EST
+    log.update(people=len(who), profit_usd=round(total, 4), miss_usd=round(miss, 4))
+    if not who or total * p * WIN_PRIOR <= miss:                 # 期待純利益がマイナスなら出さない
         return log, None
     log["asked"] = True
-    return log, {**hit, "timed": {"kind": "tick", "proxy": mk["pf"], "block": block, "answer": ans, "after_round": rid, "who": hit["x"][1], "market": hit["x"][3]}, "p": p, "sym": sym}
+    return log, {**hit, "usd": total, "data": timed_data(st, mk["pf"], x["rid"], who, hit["cost"]), "people": len(who),
+                 "timed": {"kind": "tick", "proxy": mk["pf"], "block": block, "answer": ans, "after_round": rid}, "p": p, "sym": sym}
+
+
+def timed_data(st, proxy, after, who, cost):
+    """専用の契約（bots/fb_liq_moonwell_timed_base）の liquidateAfter の中身。大きい順に 1 人ずつ。
+    minBorrow はいまの借金の 99.9%：だれかが先に清算していれば、その人は飛ばす。"""
+    jobs = [(0, d, m, b, amt, [tuple(h) for h in route], min_profit_floor(g, v, cost), st["pos"][b][d][1] * 999 // 1000, JOB_GAS) for v, g, (_c, b, m, d, amt, route, _r) in who]
+    return S_AFTER + encode(["address", "uint256", JOBS], [proxy, after, jobs])
 
 
 def ahead(st, now, box):
@@ -1211,8 +1227,8 @@ def take(state, res, hit):
     cap, b, m, d, amt, route, rid = hit["x"]
     net = hit["usd"] - hit["cost"]
     if hit.get("timed"):      # まだ起きていないので、機会・プラスには数えない
-        res["intents"] = [{"chain": CHAIN, "why": f"{b[:10]} {hit['sym']} の次の更新を待つ 取れた時 {net:.4f} ドル",
-                           "data": "0x" + liq_data(0, d, m, b, amt, route, min_profit_floor(hit["g"], hit["usd"], hit["cost"])).hex(), "timed": hit["timed"]}]
+        res["intents"] = [{"chain": CHAIN, "why": f"{b[:10]} ほか {hit['people'] - 1} 人 {hit['sym']} の次の更新を待つ 取れた時 {net:.4f} ドル",
+                           "data": "0x" + hit["data"].hex(), "timed": hit["timed"]}]
         return
     old = state.setdefault("sent", {}).pop(b + "|" + rid, None)
     n = old[1] + 1 if isinstance(old, list) else 1
@@ -1272,7 +1288,7 @@ def step(state: dict) -> dict:
         state["sim_log"] = (state.get("sim_log", []) + box["logs"][:5])[-10:]
         for x in box["fore"]:
             c = state.setdefault("fore_n", {})
-            for k in ("looked", *(["over"] if x.get("ratio", 0) >= 0.9 else []), *(["asked"] if x.get("asked") else []), *(["err"] if x.get("err") else [])):
+            for k in ("looked", "looked_" + str(x.get("sym")), *(["over"] if x.get("ratio", 0) >= 0.9 else []), *(["asked"] if x.get("asked") else []), *(["err"] if x.get("err") else [])):
                 c[k] = c.get(k, 0) + 1
         state["fore_log"] = (state.get("fore_log", []) + [x for x in box["fore"] if x.get("broken") or x.get("err")])[-20:]
         res.update({
