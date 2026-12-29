@@ -331,12 +331,15 @@ def edges(route):
 
 def pick_lender(state, debt, amount, used, block="latest"):
     """借金の通貨を貸す池：売り買いに使わない池のうち、いちばん深いもの。→ (池, 借金の通貨が token0 か) か None"""
-    ps = state.setdefault("lenders", {})
-    if debt not in ps:
+    ps, at = state.setdefault("lenders", {}), state.setdefault("lenders_at", {})
+    pools = ps.get(debt) or []
+    if not pools and time.time() - at.get(debt, 0) >= 600:      # 12-27：「池が無い」は 10 分だけ覚える（前はずっと）
         ks = [(i, t) for i in range(len(FACTORIES)) for t in dict.fromkeys((WPLS, DAI, USDC, HEX, PLSX)) if t != debt]
         got = multicall([(FACTORIES[i], S_PAIR + encode(["address", "address"], [debt, t])) for i, t in ks])
-        ps[debt] = [[i, t, word_addr(r[:32])] for (i, t), (ok, r) in zip(ks, got) if ok and len(r) >= 32 and word_addr(r[:32]) != ZERO]
-    free = [p for p in ps[debt] if (p[0], frozenset((debt, p[1]))) not in used]
+        pools = [[i, t, word_addr(r[:32])] for (i, t), (ok, r) in zip(ks, got) if ok and len(r) >= 32 and word_addr(r[:32]) != ZERO]
+        if all(ok and len(r) >= 32 for ok, r in got):            # 1 つでも読めなかった答えは、この 1 回だけ使って覚えない
+            ps[debt], at[debt] = pools, int(time.time())
+    free = [p for p in pools if (p[0], frozenset((debt, p[1]))) not in used]
     cash = [(word_int(r) if ok and len(r) >= 32 else 0, p) for p, (ok, r) in zip(free, multicall([(debt, S_BALANCE + addr_word(p[2])) for p in free], block))]
     cash = [c for c in cash if c[0] > amount * 102 // 100]
     if not cash:
@@ -585,9 +588,11 @@ def judge_races(state, fresh, before, res):
             fail(res, "race_lost")
         f = state.get("forecast", {}).get(lq["user"])
         fs = state.setdefault("forecast_cum", {"seen_before": 0, "not_seen": 0, "blocks_ahead": []})
-        if f and f["first"] < lq["block"]:
+        if f and f["first"] < lq["block"] <= f["last"] + AHEAD[-1]:
             fs["seen_before"] += 1
             fs["blocks_ahead"] = (fs["blocks_ahead"] + [lq["block"] - f["first"]])[-30:]
+        elif f and f["first"] < lq["block"]:
+            fs["late"] = fs.get("late", 0) + 1      # 12-27：見込んだ先（最大 12 ブロック）を過ぎてからの清算。前は 30 ブロック後でも「先に見えていた」に数えた
         else:
             fs["not_seen"] += 1
         state["race_last"] = (state.get("race_last", []) + [{**lq, "result": k, "our_block": (ep or {}).get("block"), "our_net_usd": (ep or {}).get("net_usd")}])[-10:]
@@ -612,6 +617,8 @@ def forecast(state, res, head, usd):
             return
         for u, (ok, r) in zip(near, got):
             if ok and len(r) >= 192 and word_int(r, 5) < E18 and word_int(r, 1) * usd / E18 >= MIN_DEBT_USD:
+                if u in fc and head > fc[u]["last"] + AHEAD[-1]:
+                    fc.pop(u)     # 間が空いた見込みは、別の見込みとして数え直す（12-27）
                 f = fc.setdefault(u, {"first": head, "ahead": n, "debt_usd": round(word_int(r, 1) * usd / E18, 2)})
                 f["last"] = head
     res["forecast"] = [{"user": u, **f} for u, f in list(fc.items())[:5]]
@@ -636,6 +643,9 @@ def look(state, res, head, prices, usd, gas_price, t0):
     bad = watch(state, usd, res)
     eps, skip = state.setdefault("episodes", {}), state.setdefault("skip", {})
     now, names = time.time(), {b[0] for b in bad}
+    for u, f in state.get("forecast", {}).items():
+        if u in names and head <= f["last"] + AHEAD[-1]:
+            f["last"] = head     # 見込みどおり割れた人は、割れている間は見込みの続き（judge_races の late と分ける）
     for u in [u for u in eps if u not in names and head - eps[u]["block"] > 40]:
         eps.pop(u)               # 取られた時の見比べに使うので、割れていない状態になっても約 7 分は残す
     for u in [u for u, t in skip.items() if t <= now]:
@@ -708,7 +718,11 @@ def _step(state, res):
         if usd <= 0:
             fail(res, "price_unreliable", "DAI のオラクルの値段がおかしい")
             break
-        look(state, res, head, prices, usd, int(rpc("eth_gasPrice", []), 16), t0)
+        gas_price = int(rpc("eth_gasPrice", []), 16)
+        if gas_price <= 0:                  # 12-29：ガス単価 0 を、ガス代 0 の黒字と数えない
+            fail(res, "price_unreliable", "ガス単価が 0")
+            break
+        look(state, res, head, prices, usd, gas_price, t0)
         if not res.get("intents"):          # 依頼が出た回は、測るより先に返す
             try:
                 forecast(state, res, head, usd)

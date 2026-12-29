@@ -16,7 +16,8 @@
 一度きり：いいえ（満期ごとに起きる）。
 純益は未確認：出る数字は get_dy と previewRedeemForIBT の読みで、本番と同じ取引の試算ではない（契約が無い）。だから positive は数えない（model_only）。
   元の通貨がお金の表（USDC・USDT・DAI）にあり、差が MIN_USD を超えた行だけを opportunities に数える。それ以外は gaps_other に観測として出す。
-  sdUSD のように IBT から元の通貨に戻せない例があるので、IBT の maxRedeem が差より小さい行は not_sellable。
+  sdUSD のように IBT から元の通貨に戻せない例があるので、IBT の maxRedeem が差より小さい行は not_sellable（機会に数えず gaps_other に出す。読めない行も同じ）。
+    12-27：前は答えを捨てていて、聞く相手も IBT を持たない Multicall だった。戻すときに IBT を渡してくる PT の契約（いまの持ち主）に聞く。
   この単位で 5 ドルを超える行が出たら、IBT を用意する道（借りる → 預ける → 買う → 戻す → 引き出す → 返す）を足して live/ を付ける。
 トークンの名前・記号は読まない（だれでも好きな文字列を付けられ、AI への命令文を入れたものが実際にある）。
 割り込みはしない。未確定の取引は見ない。自己完結。
@@ -139,8 +140,12 @@ def multi(chain, calls):
     return out
 
 
+def got(x):
+    return bool(x[0] and len(x[1]) >= 32)
+
+
 def w(x):
-    return int.from_bytes(x[1][:32], "big") if x[0] and len(x[1]) >= 32 else 0
+    return int.from_bytes(x[1][:32], "big") if got(x) else 0
 
 
 def addr(x):
@@ -152,7 +157,9 @@ def addr(x):
 def listing(chain):
     """名簿の PT 全部と、PT が入っている Curve のプール。{pts: {pt: [満期, IBT, 桁]}, pools: [[プール, PT, IBT の番号]]}"""
     reg, facs = CHAINS[chain]
-    n = w(multi(chain, [call(reg, "pTCount()")])[0])
+    n, *cnt = multi(chain, [call(reg, "pTCount()")] + [call(f, "pool_count()") for f in facs])
+    miss = sum(not got(x) for x in (n, *cnt))                    # 12-27：読めなかった件数。0 件とは混ぜない
+    n, cnt = w(n), [w(x) for x in cnt]
     pts = [a for a in map(addr, multi(chain, [call(reg, "getPTAt(uint256)", i) for i in range(n)])) if a]
     r = multi(chain, [call(p, f) for p in pts for f in ("maturity()", "getIBT()", "decimals()")])
     info = {}
@@ -160,7 +167,6 @@ def listing(chain):
         mat, ibt, dec = w(r[3 * i]), addr(r[3 * i + 1]), w(r[3 * i + 2])
         if mat and ibt and 0 < dec <= 36:
             info[p] = [mat, ibt, dec]
-    cnt = [w(x) for x in multi(chain, [call(f, "pool_count()") for f in facs])]
     pools = [a for a in map(addr, multi(chain, [call(f, "pool_list(uint256)", i) for f, c in zip(facs, cnt) for i in range(min(c, MAX_POOLS))])) if a]
     r = multi(chain, [call(p, "coins(uint256)", i) for p in pools for i in (0, 1)])
     rows = []
@@ -169,27 +175,29 @@ def listing(chain):
         for j in (0, 1):
             if c[j] in info and c[1 - j] == info[c[j]][1]:        # 相手側が IBT そのもののプールだけ（別の包みが入るプールは計算が合わない）
                 rows.append([p, c[j], 1 - j])
-    return {"pts": info, "pools": rows, "n_pt": n}
+    return {"pts": info, "pools": rows, "n_pt": n, "miss": miss}
 
 
 # ---------- 差の計算 ----------
 
 def gaps(chain, lst, now):
-    """満期を過ぎた PT のプールごとに、いちばん良い量での残りを元の通貨で出す。"""
-    info = lst["pts"]
+    """満期を過ぎた PT のプールごとに、いちばん良い量での残りを元の通貨で出す。→ (行, 読めなかったプール)"""
+    info, unread = lst["pts"], set()
     rows = [r for r in lst["pools"] if info[r[1]][0] < now]
     if not rows:
-        return []
+        return [], unread
     q = []
     for p, pt, k in rows:
         mat, ibt, dec = info[pt]
         q += [call(p, "balances(uint256)", k), call(ibt, "decimals()"), call(pt, "previewRedeemForIBT(uint256)", 10 ** dec),
-              call(ibt, "asset()"), call(ibt, "maxRedeem(address)", MULTICALL)]
+              call(ibt, "asset()"), call(ibt, "maxRedeem(address)", pt)]
     r = multi(chain, q)
     meta = []
     for i in range(len(rows)):
         b = r[5 * i:5 * i + 5]
-        meta.append((w(b[0]), w(b[1]), w(b[2]), addr(b[3])))
+        meta.append((w(b[0]), w(b[4]) if got(b[4]) else None, w(b[2]), addr(b[3])))
+        if not (got(b[0]) and got(b[2]) and got(b[3])):
+            unread.add(rows[i][0])
     q = []
     for (p, pt, k), m in zip(rows, meta):
         for f in SIZES:
@@ -197,9 +205,11 @@ def gaps(chain, lst, now):
             q += [call(p, "get_dy(uint256,uint256,uint256)", k, 1 - k, a), call(p, "get_dy(int128,int128,uint256)", k, 1 - k, a)]
     r = multi(chain, q)
     best = []
-    for i, ((p, pt, k), (bal, idec, red, und)) in enumerate(zip(rows, meta)):
+    for i, ((p, pt, k), (bal, can, red, und)) in enumerate(zip(rows, meta)):
         unit = 10 ** info[pt][2]
         top, size = 0, 0
+        if bal and not any(map(got, r[2 * i * len(SIZES):2 * (i + 1) * len(SIZES)])):
+            unread.add(p)
         for j, f in enumerate(SIZES):
             a = max(1, int(bal * f))
             b = 2 * (i * len(SIZES) + j)
@@ -209,20 +219,21 @@ def gaps(chain, lst, now):
         best.append((top, size))
     # 残りを元の通貨に直す（IBT の convertToAssets と、元の通貨の桁）
     q = []
-    for (p, pt, k), (bal, idec, red, und), (top, size) in zip(rows, meta, best):
+    for (p, pt, k), (bal, can, red, und), (top, size) in zip(rows, meta, best):
         ibt = info[pt][1]
         q += [call(ibt, "convertToAssets(uint256)", max(top, 1)), call(und or ibt, "decimals()"), call(ibt, "convertToAssets(uint256)", max(size, 1))]
     r = multi(chain, q)
     out = []
-    for i, ((p, pt, k), (bal, idec, red, und), (top, size)) in enumerate(zip(rows, meta, best)):
+    for i, ((p, pt, k), (bal, can, red, und), (top, size)) in enumerate(zip(rows, meta, best)):
         if top <= 0:
             continue
         udec = w(r[3 * i + 1])
-        if not und or not 0 < udec <= 36:
+        if not und or not 0 < udec <= 36 or not got(r[3 * i]):
+            unread.add(p)
             continue
         out.append({"pool": p, "pt": pt, "ibt": info[pt][1], "underlying": und, "maturity": info[pt][0],
-                    "gap": w(r[3 * i]) / 10 ** udec, "size": w(r[3 * i + 2]) / 10 ** udec, "gap_ibt": top, "size_ibt": size})
-    return sorted(out, key=lambda x: -x["gap"])
+                    "gap": w(r[3 * i]) / 10 ** udec, "size": w(r[3 * i + 2]) / 10 ** udec, "gap_ibt": top, "size_ibt": size, "can_redeem": can})
+    return sorted(out, key=lambda x: -x["gap"]), unread
 
 
 def fail(res, kind, detail=None):
@@ -248,10 +259,21 @@ def step(state):
     try:
         lst = lists.get(chain)
         if not lst or now - lst.get("t", 0) > LIST_TTL:
-            lst = listing(chain)
-            lst["t"] = now
-            lists[chain] = lst
-        rows = gaps(chain, lst, now)
+            # 12-27：読めなければ前の一覧で続け（無ければ読めた分だけ）、しまわずに次の回にまた読み直す。前は、読めなかった工場を 0 件として 1 日しまっていた
+            try:
+                new = listing(chain)
+            except Exception as e:  # noqa: BLE001
+                if not lst:
+                    raise
+                new = None
+                fail(res, classify(e), f"{chain}: 名簿の読み直し: {e}")
+            if new and new["miss"]:
+                fail(res, "rpc_denied", f"{chain}: 名簿か工場の件数が読めない")
+                lst = lst or new
+            elif new:
+                new["t"] = now
+                lst = lists[chain] = new
+        rows, unread = gaps(chain, lst, now)
     except Exception as e:  # noqa: BLE001
         fail(res, classify(e), f"{chain}: {e}")
         res["chains"] = summary
@@ -271,6 +293,11 @@ def step(state):
             fail(res, "dust_skipped")
             continue
         nxt[g["pool"]] = cur.get(g["pool"], now)
+        if g["can_redeem"] is None or g["can_redeem"] < g["gap_ibt"]:      # 元の通貨に戻せない・戻せるか分からない差は、機会にも利益にも数えない
+            row["why"] = "maxRedeem が読めない" if g["can_redeem"] is None else "maxRedeem が差より小さい"
+            other.append(row)
+            fail(res, "model_only" if g["can_redeem"] is None else "not_sellable")
+            continue
         row["net_usd"] = round(g["gap"] - gas, 4)
         row["open_hours"] = round((now - nxt[g["pool"]]) / 3600, 1)
         opp.append(row)
@@ -278,6 +305,8 @@ def step(state):
         res["est_net_usd"] += max(0.0, row["net_usd"])
         fail(res, "model_only")
     for p, t0 in cur.items():
+        if p in unread:                          # 12-27：今回は読めなかっただけ。閉じたとは記録しない
+            nxt.setdefault(p, t0)
         if p not in nxt:                         # 前は差があって今は無い＝取られたか、預けた人が抜けた
             closed.append({"chain": chain, "pool": p, "open_hours": round((now - t0) / 3600, 1), "at": time.strftime("%m-%d %H:%M", time.gmtime(now + 9 * 3600))})
     del closed[:-KEEP]

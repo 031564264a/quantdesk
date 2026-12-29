@@ -53,6 +53,7 @@ MAX_BATCH, BATCH_COST_USD = 8, 1.0                          # 1 取引に入れ�
 MAX_INTENTS = 3
 RESEND_SEC = 15                                            # 同じ依頼は、この秒数たつか、ガス価格が 2 割下がるまで出し直さない
 VALUE_GAP, VALUE_CHUNK, VALUE_SEC = 10, 25, 15             # 余裕の読み直し：10 秒おきに 25 口座ずつ（初めは 15 秒まで続けて）
+VALUE_RETRY = 3                                            # 余裕が読めない口座は、続けてこの回数まで先に読み直す。その後は普通の順番に戻す
 SCAN_CHUNK, SCAN_SEC, RESCAN = 400, 12, 43200              # 工場の口座の全部の読み：400 個ずつ・1 回 12 秒まで・半日ごと
 LOG_GAP, LOG_CHUNK, LOG_TRIES = 15, 2000, 3
 WATCH_BLOCKS = 200                                         # この幅の中に見た回があれば「見ていた」とする（40 秒）
@@ -214,18 +215,23 @@ def read_values(state, now, block="latest"):
     """余裕（清算の値 ÷ 使っている証拠金）の読み直し。古いものから少しずつ。まだ読んでいない口座があるうちは続けて読む。"""
     if not state["debt"] or (now - state.get("value_t", 0) < VALUE_GAP and all(v[3] for v in state["debt"].values())):
         return
-    t0 = time.time()
+    t0, miss = time.time(), state.setdefault("value_miss", {})
     while True:
         part = sorted(state["debt"], key=lambda a: state["debt"][a][3])[:VALUE_CHUNK]
         rows = multicall([c for a in part for c in ((a, S_VALUE), (a, S_USED), (POOLS[state["debt"][a][0]][1], S_DEBT + word(a)))], block)
         for i, a in enumerate(part):
             value, used, debt = (num(r) for r in rows[3 * i:3 * i + 3])
             if a in (state.get("auction") or []):               # 競売中は、持ち主が全部返しても終わりの報酬（始めの借金の 0.12%）が残る：借金は減らさない
-                debt = max(debt or 0, state["debt"][a][1])
-            if not debt or value is None or used is None:       # 返し終わった、または口座ではない
+                debt = max(debt or 0, state["debt"][a][1]) or debt
+            if debt == 0:                                       # 返し終わった
                 state["debt"].pop(a)
+                miss.pop(a, None)
+            elif None in (value, used, debt):                   # 12-27：読めなかっただけでは消さない。前の値のまま残し、次の回に先に読み直す（1 ＝ いちばん古い扱い。0 は「まだ読んでいない」）
+                miss[a] = miss.get(a, 0) + 1
+                state["debt"][a][3] = 1 if miss[a] <= VALUE_RETRY else now
             else:
                 state["debt"][a] = [state["debt"][a][0], debt, round(value / used, 4) if used else 99.0, now]
+                miss.pop(a, None)
         state["value_t"] = now
         if time.time() - t0 > VALUE_SEC or all(v[3] for v in state["debt"].values()):
             return
@@ -234,7 +240,8 @@ def read_values(state, now, block="latest"):
 def watch(state, block="latest"):
     """1 回の eth_call で、今のブロック・値段・始められる口座・終われる口座・競売中の口座を読む。→ (ブロック, [(種類, 口座)])"""
     big = [a for a in state["debt"] if debt_usd(state, a) >= MIN_DEBT_USD or not state["px"][0]]
-    hot = sorted((a for a in big if (state["debt"][a][2] or 0) < HOT_RATIO), key=lambda a: (state["debt"][a][2] or 0, a))[:MAX_HOT]
+    miss, was = state.get("value_miss") or {}, state.get("auction") or []      # 余裕がずっと読めない口座は後ろへ（50 人の枠を取らない）
+    hot = sorted((a for a in big if (state["debt"][a][2] or 0) < HOT_RATIO), key=lambda a: (miss.get(a, 0) > VALUE_RETRY, state["debt"][a][2] or 0, a))[:MAX_HOT]
     auc = [a for a in state.get("auction") or [] if a in state["debt"]][:MAX_AUCTIONS]
     rows = multicall([(MULTICALL3, S_BLOCK)] + [(f, S_PRICE) for f in FEEDS] + [(a, S_LIQABLE) for a in hot] + [(a, S_INAUC) for a in big]
                      + [(LIQUIDATOR, S_END + word(a)) for a in auc], block)
@@ -243,7 +250,7 @@ def watch(state, block="latest"):
         raise ValueError("market_config_bad")
     state["px"] = [px[0] if 50 < px[0] < 100_000 else 0.0, px[1] if 1000 < px[1] < 5_000_000 else 0.0]
     k = 3 + len(hot)
-    inauc = {a for a, r in zip(big, rows[k:]) if num(r)}
+    inauc = {a for a, r in zip(big, rows[k:]) if num(r) or (num(r) is None and a in was)}      # 12-27：読めなければ、前の回のまま
     found = [("start", a) for a, r in zip(hot, rows[3:k]) if num(r) and a not in inauc]
     found += [("end", a) for a, r in zip(auc, rows[k + len(big):]) if r[0]]
     state["auction"] = sorted(inauc, key=lambda a: -debt_usd(state, a))
@@ -413,9 +420,11 @@ def _step(state, res):
         for k in keys:
             state["open"].setdefault(k, {"block": head})["last"] = head
         if fresh:                                          # 同じ機会は 1 回だけ、新しい分の割合で数える
+            # 12-27：報酬は借金に比例するので借金の割合で、ガス代は件数で割る（全部を件数で割ると、小口が増えただけの回に、前に数えた大口の分まで入る）
+            part = sum(debt_usd(state, a) for k, a in items if f"{k}:{a}" in fresh) / (sum(debt_usd(state, a) for _, a in items) or 1)
             res["sim_positive_step"] += 1
             res["positive"] += 1
-            res["est_net_usd"] = round(res["est_net_usd"] + net * len(fresh) / len(keys), 6)
+            res["est_net_usd"] = round(res["est_net_usd"] + got / 10 ** dec * px * part - cost * len(fresh) / len(keys), 6)
     state["seen"] = (state.get("seen") or [])[-19:] + [r for r in rows if r.get("result") == "sim_ok"]
     if not found:
         fail(res, "no_opportunity")

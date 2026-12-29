@@ -139,6 +139,10 @@ def test_embedded_runtime_is_what_the_source_compiles_to(u, chain):
     assert len(now) == len(got) > 4000 and got.count(own) >= 1 and got.replace(own, "0" * 64)[:-106] == now[:-106]
 
 
+# ETH の値段の役（12-27：latestRoundData を読むようになったので、何を聞かれても (1, 2000e8, 今, 今, 1) を返すだけの契約にした）
+FEED = "6020600c60003960206000f36001600052642e90edd0006020524260405242606052600160805260a06000f3"
+
+
 class World:
     """1 つの市場の町。W＝ラップした native（2,000 ドル）、D＝USDC の役（1 ドル）、T＝USDT の役、P＝wARS の役（1 ドル。借り先も v3 の池も無く、router だけが売る）。"""
 
@@ -147,7 +151,8 @@ class World:
         self.me = _rpc(self.url, "eth_accounts", [])[0]
         d, t = self.deploy, self.tx
         self.W, self.D, self.T, self.P = d("Wrapped"), d("Token"), d("Token"), d("Token")
-        self.comp, fac, mc, self.lender, self.router, feed = (d(x) for x in ("Comptroller", "Factory", "Multi", "Lender", "Router", "Feed"))
+        self.comp, fac, mc, self.lender, self.router = (d(x) for x in ("Comptroller", "Factory", "Multi", "Lender", "Router"))
+        feed = d("", code=FEED)
         ct = ["address", "address"]
         self.cW, self.cD, self.cT, self.cP = (d("CToken", ct, [self.comp, a]) for a in (self.W, self.D, self.T, self.P))
         for m, p in ((self.cW, 2000), (self.cD, 1), (self.cT, 1), (self.cP, 1)):

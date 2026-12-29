@@ -10,7 +10,7 @@
   1. 前の回の続きから 1 ブロックずつ、契約の BTC の値段と 6 つのプールの値段を 1 回の読み取りで読み、手数料の後の差を式で出す。
   2. 差があるブロックだけ、contract/MocArb.sol をそのまま「契約の作成の eth_call」で動かして、残る rBTC とガスを測る（デプロイしない）。
      式だけで決めない：プールの片側が空だと、式は黒字でも通らない（12-05 05:49 JST から後）。
-  3. 速さ：こちらが最新のブロック b で見た機会が、b+1 の終わりにもまだ残っていれば won_race（b を見て出せば b+1 で取れた）、
+  3. 速さ：こちらが最新のブロック b で見た機会が、b+1 の終わりにもまだ残っていれば won_race（b を見て出せば b+1 で取れた。b で選んだ向き・道・量のまま b+1 で試す）、
      b+1 までにプールか DOC の発行量が動いて消えていれば lost_race、値段だけ動いて消えた・見ていない間に終わったものは unknown。
      est_net_usd・positive は won_race だけ（b と b+1 の小さいほう）。
   4. 時間が余った時だけ、過去 60 日を 3 ブロックおきにさかのぼり、ガスに勝つ窓が何回あったかを数える（back。自分の成績には入れない）。
@@ -195,8 +195,13 @@ def close_race(ep, s, b):
     return "lost_race" if s["sq"] != ep["sq"] or s["doc"] != ep["doc"] else "unknown"
 
 
-def track(state, res, b, s, best, is_head):
-    """1 ブロック分の機会の続き・始まり・終わりを数える。"""
+def replay(order, b, gas_price):
+    """前のブロックで選んだ注文（向き・道・量）のまま、ブロック b で通したときの純益（wei）。落ちた道はガス代だけ引く。"""
+    return sum((p if why == "ok" else 0) - int((g + GAS_PAD) * gas_price * GAS_BID) for p, g, why in probe([(bool(r), n, int(x)) for r, n, x in order], b))
+
+
+def track(state, res, b, s, best, is_head, again=None):
+    """1 ブロック分の機会の続き・始まり・終わりを数える。again は、前のブロックで選んだ注文のまま b で通した純益（試していなければ None）。"""
     ep, net = state.get("ep"), best["net"] if best else 0
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     if net > 0:
@@ -206,15 +211,16 @@ def track(state, res, b, s, best, is_head):
         ep["last"], ep["best_usd"] = b, max(ep["best_usd"], round(usd(net, s), 4))
         ep["way"] = ("redeem-" if best["way"][0] else "mint-") + best["way"][1]
         if ep["race"] is None and ep["seen"] is not None:
-            if b == ep["seen"] + 1:
-                ep["race"], ep["won_usd"] = "won_race", round(min(usd(net, s), ep["seen_usd"]), 4)
+            same = net if again is None else again
+            if b == ep["seen"] + 1 and same > 0:
+                ep["race"], ep["won_usd"] = "won_race", round(min(usd(same, s), ep["seen_usd"]), 4)
                 res["positive"] += 1
                 res["est_net_usd"] += ep["won_usd"]
-            else:
-                ep["race"] = "unknown"
+            else:                                       # 12-27：別の向き・道・量だけが黒字なら、前のブロックで出した注文は取れていない
+                ep["race"] = close_race(ep, s, b)
             cum[ep["race"]] += 1
         elif ep["race"] is None and is_head:
-            ep.update(seen=b, seen_usd=usd(net, s), sq=s["sq"], doc=s["doc"])
+            ep.update(seen=b, seen_usd=usd(net, s), sq=s["sq"], doc=s["doc"], order=[[*x["way"], x.get("amount")] for x in best.get("parts") or [best]])
     elif ep:
         if ep["race"] is None:
             ep["race"] = close_race(ep, s, b)
@@ -253,6 +259,7 @@ def look_back(state, res, head):
                         small = min(bk["wins"][:-1], key=lambda x: x["usd"])
                         bk["wins"].remove(small)
                         bk["dropped"] = bk.get("dropped", 0) + 1
+                        bk["dropped_usd"] = round(bk.get("dropped_usd", 0) + small["usd"], 4)      # 12-27：落とした分の額も残す（前は合計から消えていた）
         bk["next"], bk["read"] = b - BACK_STRIDE, bk["read"] + 1
 
 
@@ -261,7 +268,7 @@ def back_report(bk):
     w = bk["wins"]
     return {"days_read": round(bk["read"] * BACK_STRIDE / 2880, 2), "left_blocks": max(0, bk["next"] - bk["floor"]), "observed_windows": len(w) + bk.get("dropped", 0),
             "observed_windows_5usd": sum(x["usd"] >= 5 for x in w), "observed_windows_2plus": sum(x["n"] >= 2 for x in w), "observed_dropped": bk.get("dropped", 0), "fails": bk.get("fails", 0), "unread": bk.get("unread", 0),
-            "observed_sum_usd": round(sum(x["usd"] for x in w), 2), "top": sorted(w, key=lambda x: -x["usd"])[:5]}
+            "observed_sum_usd": round(sum(x["usd"] for x in w) + bk.get("dropped_usd", 0), 2), "top": sorted(w, key=lambda x: -x["usd"])[:5]}
 
 
 def step(state: dict) -> dict:
@@ -287,7 +294,11 @@ def step(state: dict) -> dict:
                     state["gap_blocks"] = state.get("gap_blocks", 0) + 1
                     gas_price = gas_price or int(rpc("eth_gasPrice", []), 16)
                     best = evaluate(b, s, gas_price, res)
-                track(state, res, b, s, best, b == head)
+                ep, again = state.get("ep") or {}, None
+                if best and best["net"] > 0 and ep.get("order") and ep["race"] is None and b == ep["seen"] + 1:
+                    res["probes"] += 1
+                    again = replay(ep["order"], b, gas_price)
+                track(state, res, b, s, best, b == head, again)
                 state["last"] = b
                 state["blocks_read"] = state.get("blocks_read", 0) + 1
                 res["latest"] = {"block": b, "btc_usd": round(s["price"] / 1e18, 1), "edge_pct": round(e * 100, 3)}

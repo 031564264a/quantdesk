@@ -989,8 +989,9 @@ def best_of(state, user, positions, prices, base_usd, now, deadline, reverts):
     second = pick_pair(positions, prices, state["unit"], base_usd, skip_debt=pair["debt"])
     if second and second["debt"] != pair["debt"] and second["debt_usd"] >= max(MIN_DEBT_USD, SECOND_DEBT_MIN_SHARE * pair["debt_usd"]):
         b3 = simulate(state, user, second, now, deadline, reverts)
-        usd = lambda pr, b: paid_usd(b["profit"], b, pr, prices, state["unit"], base_usd) if b else float("-inf")  # noqa: E731
-        if b3 and usd(second, b3) > usd(pair, best):
+        # 12-27：依頼を出せる案（利益を CASH_OUT に替える道がある）が先、その中でドルで比べる（前はドルだけで比べ、出せない 5 ドルの案が、出せる 3 ドルの案を隠した）
+        worth = lambda pr, b: (b["sendable"], paid_usd(b["profit"], b, pr, prices, state["unit"], base_usd)) if b else (False, float("-inf"))  # noqa: E731
+        if b3 and worth(second, b3) > worth(pair, best):
             return second, b3
     return pair, best
 
@@ -1082,7 +1083,9 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
     asked = state.get("asked", {})
-    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: asked.get(x[0], [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先
+    # まだ頼んでいない人・頼んでから長い人が先。12-27：試して駄目だった人も、最後に試した時刻で後ろへ回す（25 秒の休みは毎回切れ、同じ 4 人が枠を埋めていた）
+    tried = state["tried"] = {b: t for b, t in state.get("tried", {}).items() if b in bad_set}
+    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: (x[1] * x[2] / 1e18 < HOT_MIN_USD, max(asked.get(x[0], [0])[0], tried.get(x[0], 0))))[:MAX_CANDIDATES]
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
     # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
     deadline = max(deadline, time.time() + 14)
@@ -1090,8 +1093,8 @@ def _step(state, res):
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
-        if base_usd <= 0 or native_usd <= 0:
-            fail(res, "price_unreliable", "基準通貨かネイティブの価格が取れない")
+        if base_usd <= 0 or native_usd <= 0 or gas_price <= 0:      # 12-27：ガス単価 0 は「読めていない」。ただとは数えない
+            fail(res, "price_unreliable", "基準通貨・ネイティブの価格かガス単価が取れない")
             continue
         try:
             positions = positions_of(state, user)
@@ -1101,11 +1104,12 @@ def _step(state, res):
             continue
         if pair is None or pair["amount"] <= 0:
             fail(res, "price_unreliable")
-            skip[user] = t0 + SKIP_DUST_SEC
+            skip[user], tried[user] = t0 + SKIP_FAIL_SEC, int(t0)      # 12-27：値段が一度取れないだけで 6 時間休ませない（順番は後ろへ）
             continue
         if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
-            fail(res, "dust_skipped")
-            skip[user] = t0 + SKIP_DUST_SEC
+            blind = any(prices.get(p["asset"], 0) <= 0 for p in positions)      # 値段の無い資産がある → 小さく見えるだけかもしれない
+            fail(res, "price_unreliable" if blind else "dust_skipped")
+            skip[user], tried[user] = t0 + (SKIP_FAIL_SEC if blind else SKIP_DUST_SEC), int(t0)
             continue
         res["opportunities"] += 1
         reverts = []
@@ -1116,6 +1120,8 @@ def _step(state, res):
             continue
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
+        if best or any(not k.startswith("rpc_") for k, _ in reverts):      # 通信の失敗・時間切れだけなら「試した」に数えない
+            tried[user] = int(t0)
         c = {"user": user, "hf": round(hf / 1e18, 5), "coll": pair["coll"], "debt": pair["debt"],
              "debt_usd": pair["debt_usd"], "coll_usd": pair["coll_usd"], "block": head}
         if best is None:

@@ -147,6 +147,8 @@ def step(state: dict) -> dict:
             fee += int(l1,16)
         row = {'tx':h,'block':block,'index':int(receipt['transactionIndex'],16),'sender':sender,'known_sender':sender==SENDER,'liquidations':liqs,'flash_morpho':flash,'swaps':swaps[:8],'events':events[:40],'token_delta_raw':{a:str(n) for a,n in flows.items() if n},'external_transfers_raw':{a:str(n) for a,n in list(exits.items())[:12]},'gas_wei':str(fee),'l1_fee_known':l1 is not None,'native_delta_wei':None,'profit_verified':False,'sim_ok':False,'sim_net_usd':None,'calldata':{'selector':SELECTOR,'bytes':len(raw(tx['input']))},'race':'unknown'}
         row['same_route'] = flash and any(s['pool']==POOL for s in swaps) and any(x['market']==MARKET for x in liqs)
+        if row['same_route'] and len(liqs) != 1:
+            row['same_route'] = None   # 12-27 清算が複数だとどれの経路か決められない（保留）
         try:
             trace = rpc('debug_traceTransaction',[h,{'tracer':'callTracer','timeout':'2s'}])
             stack = [trace]
@@ -194,13 +196,17 @@ def step(state: dict) -> dict:
         if lo<=hi and len(pending)<12:
             try:
                 logs = rpc('eth_getLogs',[{'address':WETH,'fromBlock':hex(lo),'toBlock':hex(hi),'topics':[TRANSFER,[topic(LIQUIDATOR),topic(EXECUTOR)]]}])
+                done_to = hi
                 for log in logs:
                     h = log['transactionHash'].lower()
                     if h not in seen and h not in pending:
+                        if len(pending) >= 64:   # 12-27 入り切らないブロックから次の回に読み直す（捨てない）
+                            done_to = int(log['blockNumber'],16)-1
+                            break
                         pending.append(h)
-                state['cursor'] = hi+1
+                state['cursor'] = done_to+1
                 state['span'] = min(900,span+32)
-                latest['range'] = [lo,hi]
+                latest['range'] = [lo,done_to]
             except Exception as e:
                 state['span'] = max(16,span//2)
                 problem('logs',e)

@@ -20,7 +20,8 @@ def test_only_reads_before_confirmation_count():
            (P, 11, 2, .7, .8), (L, 11, 2, .8, .9),                         # 確定した後：数えない
            (P, 12, 5, 1.0, 1.1), (L, 12, 4, 1.5, 1.6), (P, 13, 4, 1.7, 1.8)]    # 外れ・確定をまだ見ていない
     r = u.score(seq)
-    assert (r["pairs"], r["ahead"], r["right"], r["moved"], r["moved_right"]) == (4, 2, 1, 2, 1) and r["lead"] == [0.3, 0.5]
+    assert (r["pairs"], r["ahead"], r["right"], r["moved"], r["moved_right"]) == (4, 2, 1, 2, 1)
+    assert r["lead"] == [[0.3, 0.0]]                                # 12-27：外れ（ブロック 12）は、先行の秒数に入れない
 
 
 def test_step_never_claims_profit_and_survives_errors(monkeypatch):

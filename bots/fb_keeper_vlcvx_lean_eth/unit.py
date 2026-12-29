@@ -1129,7 +1129,7 @@ def pre_intents(state, res, nxt):
     """開く前に、時刻を進めた試算が通った依頼を出す（12-23 オーナー許可。送る時刻と最後の確認は送る係 live/ai_live.py の pre_open）。成績の positive には数えない。"""
     usd, gas_price = eth_usd(), int(rpc("eth_gasPrice", []), 16)
     live = alive(locks_for(nxt), nxt + 11)
-    for n in PRE_N:
+    for n in sorted({min(n, len(live)) for n in PRE_N}, reverse=True):      # 12-27：残りが 3 人以下だと 5 人の案と 3 人の案が同じ中身になるので、1 件にまとめる
         who = [(a, b) for _, a, b in live[:n]]
         if not usd or not who:
             break
@@ -1177,8 +1177,14 @@ def _step(state, res):
     else:
         state["first_plus_block"] = None
         fail(res, "no_opportunity")
-    if t0 - state.get("rehearse_t", 0) >= REHEARSE_SEC:
+    # 12-27：依頼が出た回は、予行と相手の記録を後に回してすぐ返す（送る係へ渡るのは回の終わり）。依頼が続くときも 2 分に 1 回は読む
+    busy = bool(res.get("intents")) and t0 - state.setdefault("busy_t", t0) < 120
+    if not busy:
+        state.pop("busy_t", None)
+    if not busy and t0 - state.get("rehearse_t", 0) >= REHEARSE_SEC:
         state["rehearse_t"] = t0
+        if nxt - DELAY > max(LOCKS):
+            fail(res, "market_config_bad", "期限の表（LOCKS）に次の週が無い。人を読み直して足すまで、何も取れない")
         try:
             row = attempt(locks_for(nxt), nxt + 12, gas_price, usd, nxt)
             state["rehearsal"] = {"for": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(nxt)), "at_block": head, **slim(row)}
@@ -1186,8 +1192,9 @@ def _step(state, res):
             kind, name = classify_revert(e)
             fail(res, kind, "rehearsal:" + name)
             state["rehearsal"] = {"for": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(nxt)), "at_block": head, "result": name}
-    study(state, head, res)
-    if LIVE_SEC < after < 86400:                           # 週の途中で起動したときは、古いブロックを探しに行かない
+    if not busy:
+        study(state, head, res)
+    if not busy and LIVE_SEC < after < 86400:                           # 週の途中で起動したときは、古いブロックを探しに行かない
         rivals(state, opened, head, res)
     res.update({"head": head, "eth_usd": round(usd, 2), "gwei": round(gas_price / 1e9, 4), "opens_at": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(nxt)),
                 "opens_in_sec": int(nxt - time.time()), "rehearsal": state.get("rehearsal"), "pre": state.get("pre"), "live_log": (state.get("live_log") or [])[-5:],

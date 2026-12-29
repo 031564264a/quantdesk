@@ -291,6 +291,8 @@ class FakeChain:
                                       "data": "0x" + (u.sel("SwapShort(uint256,uint256)") + encode(["uint256", "uint256"], [1, 2])).hex()})
                 return "0x" + encode(["uint256"], [self.profit * args[4] // (90 * 10 ** 6)]).hex()
             return "0x" + self.one(to, data).hex()
+        if method == "eth_getTransactionByHash":      # 清算の取引の送信者（ほかの人）
+            return {"from": "0x" + "99" * 20}
         raise AssertionError(method)
 
 

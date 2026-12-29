@@ -299,6 +299,8 @@ def read(state, ps, pairs):
     px = {m: word(b) for m, b in zip(ms, r[1 + n:1 + 2 * n]) if b}
     live = [m for m in mk if mk[m][2] and ps[m][3] != ZERO]
     rate = {m: word(b) for m, b in zip(live, multicall([(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in live]) if live else []) if b}
+    kept = state.setdefault("rate", {})                      # 12-27：金利が読めない回は 0 でなく前に読めた値を使う（0 だと、利息で割れた人を見落とす）
+    kept.update(rate)
     grow = {m: price_growth(state, m, ts, px[m]) for m in ms if m in GROW_MARKETS and px.get(m)}
     out, hf = [], state.setdefault("hf", {})
     for (m, x), b in zip(pairs, r[1 + 2 * n:]):
@@ -309,7 +311,7 @@ def read(state, ps, pairs):
             hf[x + m] = 99.0                                  # 借金なし（次に全員を読むときまで外す）
             continue
         p = {"key": x + m, "market": m, "user": x, "mp": ps[m], "shares": shares, "coll": coll, "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4],
-             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow.get(m)}
+             "rate": kept.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow.get(m)}
         p["debt"] = debt_of(shares, with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
         p["raw_debt"] = debt_of(shares, p["tba"], p["tbs"])
         p["hf"] = p["limit"] / max(p["debt"], 1)
@@ -328,13 +330,18 @@ def routes(state, now, coll, loan):
     paths = [p for i, p in enumerate(paths) if len(set(p)) == len(p) and p not in paths[:i]]
     legs = sorted({(a, b) for p in paths for a, b in zip(p, p[1:])})
     q = [(a, b, f) for a, b in legs for f in FEES]
-    got = [("0x" + x[12:32].hex()) if x else ZERO for x in multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b, f in q])]
+    raw = multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b, f in q])
+    got = [("0x" + x[12:32].hex()) if x else ZERO for x in raw]
     real = [(a, b, p) for (a, b, _), p in zip(q, got) if p != ZERO]
-    bal = [word(b) if b else 0 for b in multicall([(b, S_BAL + pad(p)) for _, b, p in real])] if real else []
+    bals = multicall([(b, S_BAL + pad(p)) for _, b, p in real]) if real else []
+    bal = [word(b) if b else 0 for b in bals]
     best = {leg: [p for _, p in sorted(((v, p) for (a, b, p), v in zip(real, bal) if (a, b) == leg and v), reverse=True)] for leg in legs}
     rs = [[[best[leg][0], 0, leg[1]] for leg in zip(p, p[1:])] for p in paths if all(best[leg] for leg in zip(p, p[1:]))]
     rs += [[[x, 0, loan]] for x in best[(coll, loan)][1:2]]     # 直の道だけ 2 番目のプールも
-    memo[coll + loan] = {"t": now, "r": rs}
+    short = None in raw or None in bals                     # 12-27：読めなかったプールがある回の道は不完全。前の道があればそれを使い、6 時間でなく 1 分だけ覚える
+    if short and c and c["r"]:
+        rs = c["r"]
+    memo[coll + loan] = {"t": now - POOL_TTL + 60 if short else now, "r": rs}
     return rs
 
 
@@ -575,7 +582,7 @@ def _step(state, res):
         if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:
             break
         time.sleep(NEAR_GAP)
-    if looks > 1:
+    if looks > 1 or bad:                                     # 12-27：割れた人が居る回は試算の直前に読む（ログを読む間に進んだ分だけ、黒字を見つけた高さが早く記録されていた）
         head = res["head"] = int(rpc("eth_blockNumber", []), 16)
     for p in bad[:MAX_CANDIDATES]:
         try:

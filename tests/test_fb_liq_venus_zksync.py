@@ -164,7 +164,7 @@ def test_classify_revert_and_rpc_kind():
 
 def test_hot_users_skip_dust_and_put_shortfall_first():
     st = {"borrowers": {"a": {"liq": 100.0, "short": 0, "t": 1}, "b": {"liq": 0.0, "short": 5.0, "t": 1},
-                        "c": {"liq": 9000.0, "short": 0, "t": 1}, "d": {"liq": 1.0, "short": 0, "t": 1, "dust": 1},
+                        "c": {"liq": 9000.0, "short": 0, "t": 1}, "d": {"liq": 1.0, "short": 0, "t": 1, "dust": time.time() + 3600},
                         "e": {"liq": None, "short": 0, "t": 0}}}
     assert u.hot_users(st) == ["b", "a"]
     assert u.sweep_users(st)[0] == "e"
@@ -432,7 +432,7 @@ def test_poll_catches_account_that_breaks_within_the_step(env, monkeypatch):
                 monkeypatch.setattr(u, "POLL_UNTIL_SEC", 0)
         monkeypatch.setattr(u, "nap", nap)
         r = u.step(st)
-        assert r["errors"] == 0 and r["hot"] == 1 and r["polls"] == 4 and naps == [u.POLL_GAP_SEC] * 4, r
+        assert r["errors"] == 0 and r["hot"] == 1 and r["polls"] == 2 and naps == [u.POLL_GAP_SEC] * 2, r      # 12-27：依頼が出たら、残りを待たずに返す
         assert r["sim_positive_step"] == 1 and r["candidates"][0]["user"] == env["carol"] and r["candidates"][0]["repay"] == str(250 * 10 ** 6)
         assert len(r["intents"]) == 1
     finally:
@@ -447,7 +447,7 @@ def test_small_collateral_and_unsupported_debt_are_skipped(env, monkeypatch):
     st = {}
     r = u.step(st)
     assert r["opportunities"] == 0 and r["fail_kind"].get("dust_skipped") == 1 and r["sim_positive_step"] == 0
-    assert st["borrowers"][env["alice"]]["dust"] == 1 and env["alice"] not in u.hot_users(st)
+    assert st["borrowers"][env["alice"]]["dust"] > time.time() + 3600 and env["alice"] not in u.hot_users(st)
     monkeypatch.setattr(u, "MIN_COLL_USD", 100.0)
     monkeypatch.setattr(u, "FLASH_POOLS", {})
     st = {}
@@ -599,6 +599,6 @@ def test_nearest_accounts_skip_empty_dust_and_small():
     a, b, c, d, e = ("0x" + ch * 40 for ch in "abcde")
     now = 1_000_000.0
     known = {a: {"liq": 0.01, "short": 0, "small": now + 3600}, b: {"liq": 120.0, "short": 0}, c: {"liq": 0.0, "short": 0},
-             d: {"liq": 5.0, "short": 0, "dust": True}, e: {"liq": 0.02, "short": 0, "small": now - 1}}
+             d: {"liq": 5.0, "short": 0, "dust": now + 3600}, e: {"liq": 0.02, "short": 0, "small": now - 1}}
     assert u.nearest_accounts(known, now=now) == [(0.02, e), (120.0, b)]
 

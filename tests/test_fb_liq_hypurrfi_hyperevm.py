@@ -458,7 +458,7 @@ def test_best_of_compares_the_two_debts_in_usd(monkeypatch, first_profit, second
     def fake(state, user, pair, now, deadline, reverts, block="latest"):
         asked.append((pair["coll"], pair["debt"]))
         p = first_profit if pair["debt"] == u.WSTHYPE else second_profit
-        return None if p is None else {"profit": p, "paid": u.CASH_OUT, "data": b""}
+        return None if p is None else {"profit": p, "paid": u.CASH_OUT, "data": b"", "sendable": True}
 
     monkeypatch.setattr(u, "simulate", fake)
     pair, best = u.best_of({"unit": 10 ** 8}, A(7), positions, prices, 1.0, 0, 10 ** 12, [])

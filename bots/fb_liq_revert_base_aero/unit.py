@@ -59,6 +59,8 @@ INFO_CHUNK, INFO_GAS = 12, 8_000_000
 HOT_RATIO = 1.25                         # 担保 ÷ 借金がこれより低い人は毎回読む
 SWEEP_SEC, SWEEP_MOVE = 120, 0.01
 POOLS_TTL = 1800
+GAUGE_AGAIN_SEC = 6 * 3600               # gauge の無いプールを聞き直す間隔
+GONE_MAX = 300
 MIN_DEBT = 5 * 10 ** 6                   # 証拠の 2 件は 9.95・56.72 USDC。5 USDC より小さい借金は試算しない
 MAX_CANDIDATES = 4
 SIM_GAS = 8_000_000
@@ -169,6 +171,14 @@ def rpc_kind(e):
     return "rpc_range" if any(x in m for x in ("range", "block not found", "too many blocks", "limit exceeded")) else "rpc_denied"
 
 
+def close_loan(state, i):
+    """借金が 0 になった LP を一覧から外す。12-27：清算のログは LOG_LAG ブロック遅れて読むので、見張っていたこと・先に試算できていたブロックは、その高さを読み終えるまで gone に残す
+    （前は先に消えて、見張っていた人の清算も unknown になっていた）。"""
+    state["loans"].pop(i, None)
+    mine = (state.get("open") or {}).pop(i, None)
+    state.setdefault("gone", {})[i] = {"block": mine["block"] if mine else None, "end": None}      # end：清算があり得る最後のブロック（次の回の先頭）
+
+
 def read_loans(state, ids):
     """loanInfo を読んで loans を直す。→ [(番号, 払う額)]（清算できる人だけ）と、値段の係が止まっている人数。"""
     loans, open_, halted = state["loans"], [], 0
@@ -182,7 +192,7 @@ def read_loans(state, ids):
         x.pop("halted", None)
         debt, coll, cost = word(b, 0), word(b, 2), word(b, 3)
         if not debt:
-            loans.pop(i)
+            close_loan(state, i)
             continue
         x["debt"], x["ratio"] = debt / 1e6, round(coll / debt, 5)
         if cost and debt >= MIN_DEBT:
@@ -219,13 +229,20 @@ def takes_since(state, head, res):
 def races(state, takes):
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     for x in takes:
-        mine = (state.get("open") or {}).get(x["id"])
-        k = "won_race" if mine and mine["block"] < x["block"] else "lost_race" if x["id"] in state["loans"] else "unknown"
+        mine, gone = (state.get("open") or {}).get(x["id"]), (state.get("gone") or {}).get(x["id"])
+        if gone and gone["end"] and x["block"] > gone["end"]:
+            gone = None                              # 終わった後に借り直した人の、別の清算
+        seen = [o["block"] for o in (mine, gone) if o and o["block"]]
+        k = "won_race" if seen and min(seen) < x["block"] else "lost_race" if gone or x["id"] in state["loans"] else "unknown"
         cum[k] += 1
         state["takes"] = (state.get("takes") or [])[-19:] + [{**x, "race": k}]
         if x["by"]:
             state.setdefault("liquidators", {})[x["by"]] = state.get("liquidators", {}).get(x["by"], 0) + 1
         (state.get("open") or {}).pop(x["id"], None)
+        if gone:
+            state["gone"].pop(x["id"])
+    # その高さのログを読み終えた人は忘れる
+    state["gone"] = {i: g for i, g in list((state.get("gone") or {}).items())[-GONE_MAX:] if not g["end"] or state.get("fwd", 0) <= g["end"]}
 
 
 
@@ -249,11 +266,15 @@ def refresh_ids(state, res):
     for a, z in spans:
         ids |= {str(word(b)) for ok, b in multicall([(NFT, S_IDX + pad(VAULT) + num(i)) for i in range(a, z)], IDS_CHUNK) if ok and len(b) >= 32}
     state["cursor"], state["nfts"] = at, total
-    # gauge：プール → gauge() は 1 回だけ読む。預けてある番号は毎回読む
-    todo = [p for p, g in known.items() if g is None]
+    # gauge：プール → gauge() は 1 回だけ読む。預けてある番号は毎回読む。12-27：まだ無かった（ゼロ番地の）プールは、後から付くことがあるので間をおいて聞き直す
+    now = time.time()
+    again = now - state.get("gauge_t", 0) >= GAUGE_AGAIN_SEC
+    todo = [p for p, g in known.items() if g is None or (again and g == ZERO)]
     for p, (ok, b) in zip(todo, multicall([(p, S_GAUGE) for p in todo]) if todo else []):
         if ok and len(b) >= 32:
             known[p] = adr(b)
+    if again:
+        state["gauge_t"] = now
     gauges = sorted({g for g in known.values() if g and g != ZERO})
     staked = set()
     for ok, b in (multicall([(g, S_STAKED + pad(GAUGE_MANAGER)) for g in gauges]) if gauges else []):
@@ -267,8 +288,8 @@ def refresh_ids(state, res):
             if i not in loans:
                 with_debt.append(i)
             loans.setdefault(i, {"ratio": 0, "debt": 0})         # 0 ＝ まだ読んでいない → 次に毎回の側で読む
-        elif ok:
-            loans.pop(i, None)
+        elif ok and len(b) >= 32 and i in loans:                 # 12-27：成功でも中身の無い答えは「借金 0」ではない
+            close_loan(state, i)
     # 新しく見つけた人のプールを足す（そのプールの gauge に預けてある人が次の回から見える）
     pos = multicall([(NFT, S_POS + num(int(i))) for i in with_debt]) if with_debt else []
     keys = sorted({(adr(b, 2), adr(b, 3), word(b, 4)) for ok, b in pos if ok and len(b) >= 160})
@@ -385,6 +406,8 @@ def _step(state, res):
     now = time.time()
     head = int(rpc("eth_blockNumber", []), 16)
     loans = state.setdefault("loans", {})
+    for g in state.setdefault("gone", {}).values():
+        g["end"] = g["end"] or head
     (ok, feed), (ok2, vinfo) = multicall([(ETH_USD_FEED, sel("latestRoundData()")), (VAULT, S_VINFO)])
     if not ok or len(feed) < 64 or not word(feed, 1):
         return fail(res, "price_unreliable")
@@ -402,11 +425,14 @@ def _step(state, res):
     if not open_:
         fail(res, "no_opportunity")
     gas_price = int(rpc("eth_gasPrice", []), 16)
-    for i, cost in sorted(open_, key=lambda x: -x[1])[:MAX_CANDIDATES]:
+    # 12-27：試算が落ちた人・黒字にならない人は後ろへ回す（売れない大口が枠を埋めると、小さい人に順番が来なかった）
+    tried = state["tried"] = {i: t for i, t in (state.get("tried") or {}).items() if i in broken}
+    for i, cost in sorted(open_, key=lambda x: (tried.get(x[0], 0), -x[1]))[:MAX_CANDIDATES]:
         res["opportunities"] += 1
         row = {"id": i, "ratio": loans[i]["ratio"], "debt_usd": round(loans[i]["debt"], 2), "cost_usd": cost / 1e6, "block": head}
         res["candidates"].append(row)
         est, why = estimate(state, i, cost, now)
+        tried[i] = now
         if est is None:
             row["why"] = why
             fail(res, "no_route" if why == "no_route" else "sim_revert_protocol", f"{i}:{why}")
@@ -418,6 +444,7 @@ def _step(state, res):
         if net <= 0:
             fail(res, "sim_negative")
             continue
+        tried.pop(i)
         res["sim_positive_now"] += 1
         if i not in opened:                      # 同じ人の同じ機会は 1 回だけ数える。契約が無いので依頼は出さない
             opened[i] = {"block": head, "net": round(net, 4), "t": now}

@@ -116,6 +116,7 @@ MAX_USERS, MAX_TRY, MAX_ROUTES, STEP_BUDGET_SEC = 6, 24, 5, 100
 MARKETS_TTL, ROUTES_TTL, FULL_EVERY_SEC = 6 * 3600, 3 * 3600, 300
 SKIP_DUST_SEC, SKIP_FAIL_SEC, RESEND_SEC = 6 * 3600, 900, 30
 MAX_BORROWERS, MIN_CHUNK, ADDR_PER_CALL = 4000, 50, 10
+UNREAD_SEC, NEW_N, FEED_MAX_SEC = 60, 60, 7200                # 12-27：値段か建玉が読めなかっただけの人の休み（続くたびに倍）、ログで見つけたばかりの人を 1 回に読む人数、ETH の値段の古さの上限（Chainlink の更新は 1 時間ごと）
 ACC_CHUNK, CHUNK_UP_OK = 60, 20                               # 口座の健全度は 1 人が重いので少しずつ。ログの幅は、続けて読めた回数がこれに届いたら倍に戻す
 SQRT_MIN, SQRT_MAX = 4295128740, 1461446703485210103287273052203988822378723970341
 SESSION = requests.Session()
@@ -211,22 +212,23 @@ def over():
     return {DRY_ADDR: {"code": RUNTIME}}
 
 
-def multi(calls, size=0):
+def multi(calls, size=0, pre=()):
     """[(番地, bytes)] → [戻り値。取り消しは b""]。Multicall3 の無いチェーンでは、仮の置き場所に置いた実行契約の同じ関数で読む。
-    ノードの 1 回のガスの上限（BOB は 1,000 万）を超えたら、半分ずつに分けて読み直す。"""
-    out, size = [], size or CHUNK
+    ノードの 1 回のガスの上限（BOB は 1,000 万）を超えたら、半分ずつに分けて読み直す。
+    pre＝同じ eth_call の頭で先に呼ぶもの（利息を足すなど。答えには入れない）。12-27：分けた時も全部の片に付ける。"""
+    out, size, pre = [], size or CHUNK, list(pre)
     to = MULTICALL3 or DRY_ADDR
     for k in range(0, len(calls), size):
         part = calls[k:k + size]
-        data = enc("tryAggregate(bool,(address,bytes)[])", False, [(a, bytes(d)) for a, d in part])
+        data = enc("tryAggregate(bool,(address,bytes)[])", False, [(a, bytes(d)) for a, d in pre + part])
         try:
             raw = rpc("eth_call", [{"to": to, "data": "0x" + data.hex()}, "latest"] + ([] if MULTICALL3 else [over()]), 30)
         except RpcError as e:
             if "out of gas" not in str(e).lower() or len(part) < 2:
                 raise
-            out += multi(part, (len(part) + 1) // 2)
+            out += multi(part, (len(part) + 1) // 2, pre)
             continue
-        out += [bytes(b) if ok else b"" for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]]
+        out += [bytes(b) if ok else b"" for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0][len(pre):]]
     return out
 
 
@@ -438,20 +440,22 @@ def gas_of(state, args):
 
 
 def positions(state, comp, user, px):
-    """借り手の建玉 → (借金 [(ドル, 市場, 額)], 担保 [(ドル, 市場, 引き出せるドル)])。大きい順。担保に入れていない預けも清算では取れるので全部見る。"""
-    ms = [m for m in state["comps"][comp]["m"] if px.get(m)]
+    """借り手の建玉 → (借金 [(ドル, 市場, 額)], 担保 [(ドル, 市場, 引き出せるドル)], 建玉か値段の読めない市場の数)。大きい順。担保に入れていない預けも清算では取れるので全部見る。"""
+    ms = list(state["comps"][comp]["m"])
     r = multi([x for m in ms for x in ((m, enc("getAccountSnapshot(address)", user)), (m, sel("getCash()")))])
-    de, co = [], []
+    de, co, lack = [], [], 0
     for j, m in enumerate(ms):
         s, cash = r[2 * j], r[2 * j + 1]
-        if len(s) < 128 or num(s) or len(cash) < 32:
+        bad = len(s) < 128 or num(s) or len(cash) < 32
+        if bad or not px.get(m):         # 12-27：建玉があるのに値段の無い市場は「読めない」に数える（前は黙って外し、塵と同じ扱いになっていた）
+            lack += bool(bad or num(s, 1) or num(s, 2))
             continue
         p = px[m] / 1e36
         if num(s, 2):
             de.append((num(s, 2) * p, m, num(s, 2)))
         if num(s, 1):
             co.append((num(s, 1) * num(s, 3) / 1e18 * p, m, num(cash) * p))
-    return sorted(de, reverse=True), sorted(co, reverse=True)
+    return sorted(de, reverse=True), sorted(co, reverse=True), lack
 
 
 def pairs_of(state, comp, de, co, px):
@@ -560,7 +564,9 @@ def follow(state, res, head):
                 if rpc_kind(e) == "rpc_range" or "timed out" in str(e).lower():      # 時間切れも、幅が広すぎる印
                     state["chunk"] = max(MIN_CHUNK, w // 2)
                 break
-            known += sorted(us - set(known))
+            found = sorted(us - set(known))
+            known += found
+            state["new"] = (found + state.get("new", []) if side == "fwd" else state.get("new", []) + found)[:MAX_BORROWERS]      # 12-27：全員を読む回を待たずに、次の回で読む
             fresh += liqs if side == "fwd" else []
             state[side] = to + 1 if side == "fwd" else frm
             state["chunk_ok"] = state.get("chunk_ok", 0) + 1
@@ -571,7 +577,7 @@ def follow(state, res, head):
         del known[:-MAX_BORROWERS]
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     for q in fresh:              # 先にガスの後プラスの試算ができていた → won、できていない → lost、動き始める前 → unknown
-        ep = next((e for e in state["episodes"] if e["user"] == q["user"] and e["block"] < q["block"]), None)
+        ep = next((e for e in state["episodes"] if e["user"] == q["user"] and e["block"] < q["block"] <= e.get("gone", q["block"] if e["open"] else 0)), None)      # 12-27：治った後の別の清算を勝ちにしない
         q["race"] = "won_race" if ep else "lost_race" if state["first_block"] < q["block"] else "unknown"
         cum[q["race"]] += 1
         if q["race"] == "lost_race":
@@ -585,11 +591,7 @@ def accrued(state, ask):
     """健全度を、全市場の利息を今のブロックまで足した後の値で読む（同じ eth_call の中で accrueInterest() を先に呼ぶ）。
     契約の getAccountLiquidity は最後にだれかが触った時の借金で答えるので、そのままでは割れたことに気づくのが遅れる。"""
     pre = [(m, sel("accrueInterest()")) for c in state["comps"].values() for m in c["m"]]
-    out = []
-    for k in range(0, len(ask), ACC_CHUNK):
-        part = [(c, enc("getAccountLiquidity(address)", u)) for c, u in ask[k:k + ACC_CHUNK]]
-        out += multi(pre + part, len(pre) + len(part))[len(pre):]
-    return out
+    return multi([(c, enc("getAccountLiquidity(address)", u)) for c, u in ask], ACC_CHUNK, pre)
 
 
 # ---------- 1 回 ----------
@@ -602,44 +604,60 @@ def _step(state, res):
     users = state.setdefault("users", list(SEEDS))
     load_markets(state, t0)
     full = t0 - state.get("full_t", 0) > FULL_EVERY_SEC
-    watch = users if full else [u for u in users if u in set(state.get("hot", []))]
+    was, new = set(state.get("hot", [])), state.get("new", [])
+    near = was | set(new[:NEW_N])
+    watch = users if full else [u for u in users if u in near]
     ask = [(c, u) for c in state["comps"] for u in watch]
-    short, hot, stale = [], set(), []
+    short, hot, stale, well = [], set(), [], set()
     old = {u: b for (_, u), b in zip(ask, multi([(c, enc("getAccountLiquidity(address)", u)) for c, u in ask], ACC_CHUNK))}      # 利息を足す前の保存値
     for (c, u), b in zip(ask, accrued(state, ask)):
         if len(b) < 96 or num(b):
+            if u in was:                         # 12-27：読めなかった人を健全とみなさない（毎回見る方に残す）
+                hot.add(u)
             continue
         if num(b, 2):
             stale += [u] if len(old.get(u, b"")) >= 96 and not num(old[u], 2) else []
             short.append((num(b, 2), c, u))
             hot.add(u)
-        elif 0 < num(b, 1) / 1e18 < HOT_LIQ:      # 余りが小さい口座は、全員を読む回を待たずに毎回見る
+            continue
+        well.add(u)
+        if 0 < num(b, 1) / 1e18 < HOT_LIQ:      # 余りが小さい口座は、全員を読む回を待たずに毎回見る
             hot.add(u)
+    state["new"] = [] if full else new[NEW_N:]
+    state["hot"] = sorted(hot if full else was | hot)
     if full:
-        state.update({"hot": sorted(hot), "full_t": t0})
-    open_now = {u for _, _, u in short}
-    for e in eps:                # 割れでなくなった機会は閉じる。また割れたら新しい機会として数える（閉じた分は相手との見比べに残す）
-        if e["user"] not in open_now:
-            e["open"] = 0
+        state["full_t"] = t0
+    # 割れでなくなった機会は閉じる。また割れたら新しい機会として数える（閉じた分は相手との見比べに残す）。12-27：健全と読めた人だけ（読めなかった・読んでいない、は続き）
+    ends = [e for e in eps if e["open"] and e["user"] in well]
+    end = int(rpc("eth_blockNumber", []), 16) if ends else head      # 読んだ後の高さ（読む間に入った清算を「治った後」にしない）
+    for e in ends:
+        e.update({"open": 0, "gone": end})
     skip = state["skip"] = {u: t for u, t in state.get("skip", {}).items() if t > t0}
     todo = [x for x in sorted(short, reverse=True) if x[2] not in skip][:MAX_USERS]
+    now_short = {u for _, _, u in short}
+    lost = state["unread"] = {u: n for u, n in state.get("unread", {}).items() if u in now_short}
     cands, pos = [], 0
     if todo:
         px, gas_price = prices(state), int(rpc("eth_gasPrice", []), 16)
-        f = multi([(ETH_FEED, sel("latestAnswer()"))])[0]
-        if len(f) < 32 or not num(f):          # ETH の値段が読めなければガス代を数えられないので、この回は何も決めない
-            raise ValueError("eth_price_unreadable")
-        state["eth_usd"] = num(f) / 1e8
+        f = multi([(ETH_FEED, sel("latestRoundData()"))])[0]
+        state["eth_usd"] = num(f, 1) / 1e8 if len(f) >= 160 and num(f, 1) < 2 ** 255 and t0 - num(f, 3) <= FEED_MAX_SEC else 0      # 12-27：負・古い（2 時間より前）値は使わない
         res["gas_price_gwei"], res["native_usd"] = round(gas_price / 1e9, 6), round(native_usd(state, px), 6)
+        if gas_price <= 0 or not state["eth_usd"]:      # ガス代をドルで数えられないので、この回は何も決めない。人は休ませず、次の回に見直す
+            fail(res, "price_unreliable", "ETH の値段かガス単価が読めない")
+            todo = []
+    else:
+        fail(res, "no_opportunity")
     for _, comp, user in todo:
         if time.time() - t0 > STEP_BUDGET_SEC:
             res["budget_cut"] = 1
             break
-        de, co = positions(state, comp, user, px)
-        pairs = pairs_of(state, comp, de, co, px)
+        de, co, lack = positions(state, comp, user, px)
+        pairs, n = pairs_of(state, comp, de, co, px), lost.pop(user, 0)
         if not pairs:
-            fail(res, "dust_skipped" if de and co else "price_unreliable")
+            fail(res, "dust_skipped" if de and co and not lack else "price_unreliable")
             skip[user] = t0 + SKIP_DUST_SEC
+            if lack:                             # 12-27：値段か建玉が読めないだけの人は塵と分け、続くたびに 1・2・4… 分だけ休ませる
+                lost[user], skip[user] = n + 1, t0 + min(SKIP_DUST_SEC, UNREAD_SEC * 2 ** n)
             continue
         res["opportunities"] += 1
         WHY.clear()
@@ -654,20 +672,17 @@ def _step(state, res):
         pos += 1
         cands.append(row)
         ep = next((e for e in eps if e["user"] == user and e["open"]), None)
-        if LIVE and (ep is None or row["net_usd"] > 1.1 * ep["sent_net"] or t0 - ep["sent_ts"] >= RESEND_SEC):
-            me = executor()
-            if me:                             # 番地が分からない間（共有の契約がまだ無い）は、プラスを数えるだけで依頼は出さない
-                data = run_data(state, *args, min_profit_for(row, price_of(row["cash"], state, px)), me)
-                res.setdefault("intents", []).append({"chain": CHAIN, "why": f"清算 {user[:10]} 純益 {row['net_usd']:.2f} ドル", "data": "0x" + data.hex()})
+        me = LIVE and executor()               # 番地が分からない間（共有の契約がまだ無い）は、プラスを数えるだけで依頼は出さない（12-27：出した時刻も残さない。番地が来た回にすぐ出す）
+        if me and (ep is None or row["net_usd"] > 1.1 * ep["sent_net"] or t0 - ep["sent_ts"] >= RESEND_SEC):
+            data = run_data(state, *args, min_profit_for(row, price_of(row["cash"], state, px)), me)
+            res.setdefault("intents", []).append({"chain": CHAIN, "why": f"清算 {user[:10]} 純益 {row['net_usd']:.2f} ドル", "data": "0x" + data.hex()})
             if ep:
                 ep.update({"sent_net": row["net_usd"], "sent_ts": t0})
         if ep is None:                         # 続いている同じ機会は 1 回だけ数える
-            eps.append({"user": user, "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"], "sent_ts": t0, "open": 1})
+            eps.append({"user": user, "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"], "sent_ts": t0 if me else 0, "open": 1})
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + row["net_usd"], 4)
-    if not todo:
-        fail(res, "no_opportunity")
     if not res.get("intents"):
         follow(state, res, head)
     del eps[:-60]

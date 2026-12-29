@@ -79,6 +79,7 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_
 
 MARKET_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
+LEND_TTL = 120            # 貸し手の残高を読み直す間隔（12-27：前は道と同じ 6 時間で、残高が減った後も同じ貸し手を選んでいた）。読むのは試す人がいる回だけ
 VENUES_TTL = 24 * 3600
 MIN_CHUNK = 125
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（提供元の遅れで「範囲が先頭を超える」と断られるのを避ける）
@@ -574,9 +575,14 @@ def find_lenders(debt):
 
 def lenders_for(state, debt, now):
     c = state.setdefault("lenders", {}).get(debt.lower())
-    if c and now - c["t"] < ROUTES_TTL:
+    if c and now - c["t"] < LEND_TTL:
         return c["r"]
-    r = find_lenders(debt)
+    try:
+        r = find_lenders(debt)
+    except Exception:  # noqa: BLE001  読み直せなければ前の一覧のまま（次に試す時にまた読む）
+        if not c:
+            raise
+        return c["r"]
     state["lenders"][debt.lower()] = {"t": now, "r": r}
     return r
 
@@ -863,15 +869,17 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
         return None
     cap = max(x[2] for x in lenders) * 19 // 20      # 貸し手の残高より大きい借金は、借りられる分だけ返す
     override = dry_override()
+    used, refused, n0 = set(), set(), len(reverts)
 
     def attempt(route, num, den):
         amount = min(pair["amount"], cap) * num // den
         if amount <= 0 or time.time() > deadline:
             return None
-        lender = pick_lender(lenders, amount, route)
+        lender = pick_lender([x for x in lenders if x[0] not in refused], amount, route)
         if lender is None:
             reverts.append(("sim_revert_route", "no_lender"))
             return None
+        used.add(lender)
         data = liq_data(lender, pair["coll"], pair["debt"], user, amount, route)
         try:
             profit = decode(["uint256"], call(DRY_ADDR, data, frm=DRY_OWNER, override=override, block=block))[0]
@@ -880,10 +888,18 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
             return None
         return {"lender": lender, "route": route, "amount": amount, "profit": profit, "data": data}
 
+    def compare():             # 値下がりの底ではプールが浅い → 小さい額でもう一度だけ比べる
+        return [g for g in (attempt(rt, *PROBE) for rt in routes) if g] or [g for g in (attempt(rt, *PROBE2) for rt in routes) if g]
+
     # 先に同じ大きさで道を比べ、良い 2 本だけ大きさを変える（道 7 本 × 大きさ 4 通りを全部試すと時間が足りない）
-    got = [g for g in (attempt(rt, *PROBE) for rt in routes) if g]
-    if not got:                # 値下がりの底ではプールが浅い → 小さい額でもう一度だけ比べる
-        got = [g for g in (attempt(rt, *PROBE2) for rt in routes) if g]
+    got = compare()
+    # 12-27：換金で落ちたのでなければ、貸し手が貸せない（止まっている・残高が減った）ことがある。次に安い貸し手で小さい額を 2 本だけ試し、通れば比べ直す（前は残高だけで選んだ 1 者で終わっていた）
+    if not got and used < {x[0] for x in lenders} and not {n for _, n in reverts[n0:]} & {"SwapShort", "BadRoute"}:
+        refused |= used
+        if any(attempt(rt, *PROBE2) for rt in routes[:TOP_ROUTES]):
+            got = compare()
+        else:
+            refused.clear()    # 次もだめなら、いちばん安い貸し手で今までどおり大きい額を試す（端数を残せない規則で、全額だけ通ることがある）
     for rt in [g["route"] for g in sorted(got, key=lambda g: -g["profit"])[:TOP_ROUTES]] or routes[:1]:
         got += [g for g in (attempt(rt, *sz) for sz in SIZES if sz not in (PROBE, PROBE2)) if g]
     return max(got, key=lambda g: g["profit"]) if got else None
@@ -939,19 +955,21 @@ OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信�
 
 
 def ours(tx):
-    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ None（12-27：前は False で、ほかの人に負けたと数えていた）。"""
     try:
-        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+        return rpc("eth_getTransactionByHash", [tx])["from"].lower() == OUR_SENDER
     except Exception:  # noqa: BLE001
-        return False
+        return None
 
 
 def judge_races(state, fresh, known_before, res):
-    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人）。
-    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。"""
+    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人・送信者を読めなかった清算）。
+    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。
+    12-27：試算の記録が無くても、知っていた人なら送信者を調べる（自分の着地も、ログが届く前に「直った」と読めて記録が閉じている）。"""
     race = {"won_race": 0, "lost_race": 0, "unknown": 0, "sim_first": 0}
     eps = state.setdefault("episodes", {})
     by = state.setdefault("liquidators", {})
+    others = state.setdefault("others", [])      # うちの取引ではないと確かめた清算の契約（同じ相手は 1 回だけ調べる）
     cum = state.setdefault("race_cum", dict(race))
     if "sim_first" not in cum:
         old = cum.get("won_race", 0)
@@ -961,18 +979,20 @@ def judge_races(state, fresh, known_before, res):
         ep = eps.get(lq["user"])
         simmed = bool(ep and lq["block"] > ep["block"])
         race["sim_first"] += simmed
-        if simmed and ours(lq["tx"]):
-            out = "won_race"
-        elif simmed or lq["user"] in known_before:
-            out = "lost_race"
+        out = "unknown"
+        if simmed or lq["user"] in known_before:
+            mine = lq["liquidator"] not in others and ours(lq["tx"])
+            if mine is False and lq["liquidator"] not in others:
+                others.append(lq["liquidator"])
+            out = {True: "won_race", False: "lost_race"}.get(mine, "unknown")
+        if out == "lost_race":
             fail(res, "race_lost")
-        else:
-            out = "unknown"
         race[out] += 1
         if simmed:
             state["races"] = ((state.get("races") or []) + [{"user": lq["user"], "out": out, "our_block": ep["block"], "their_block": lq["block"],
                                                             "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]}])[-10:]
             eps.pop(lq["user"], None)
+    del others[:-200]
     state.pop("won", None)
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
@@ -1018,7 +1038,10 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
     asked = state.get("asked", {})
-    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: asked.get(x[0], [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先（同じなら借入の大きい順のまま）
+    for u in [u for u in asked if u not in eps]:
+        asked.pop(u)        # 12-27：終わった機会の回数はここでも消す（前は次に誰かの依頼を出す時まで残り、また割れた人が後ろに回された）
+    # まだ頼んでいない人・頼んでから長い人が先（同じなら借入の大きい順のまま）。12-27：ASK_MAX 回頼み終わった人は最後（前は、もう頼めない人が枠と時間を使い続けた）
+    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: (lambda v: (v[1] >= ASK_MAX, v[0]))(asked.get(x[0], (0, 0))))[:MAX_CANDIDATES]
     prices, base_usd, native_usd, gas_price = {}, 0.0, 0.0, 0
     # 12-24 meta（P179）：試す人がいない回（割れている人が全員 skip 中）は、値段とガス価格を PRICE_IDLE_SEC に 1 回だけ読む。試す人がいれば必ず今の値を読む
     if bad and (todo or t0 - state.get("price_t", 0) >= PRICE_IDLE_SEC):
@@ -1195,7 +1218,8 @@ def early(state, res):
         near = early_near(state)[:MC_CHUNK]
         state["early_due"] = dict(sorted(early_due(near, now).items(), key=lambda x: x[1])[:20]) if near else {}
     due = state.get("early_due", {})
-    for u in [u for u, p in plans.items() if not (u in due or 0 <= now - p["due_at"] < EARLY_LATE_SEC)]:
+    # 12-27：割れる時刻が 10 秒より動いた人の依頼も、作り直す前に消す（前は、15 分より先に延びた人と 1 回の人数からあふれた人に、古い時刻の依頼が残った）
+    for u in [u for u, p in plans.items() if (abs(p["due_at"] - due[u]) > 10 if u in due else not 0 <= now - p["due_at"] < EARLY_LATE_SEC)]:
         plans.pop(u)                 # 返した・値段が動いて遠のいた・もう過ぎた
     made = 0
     for u, at in due.items():

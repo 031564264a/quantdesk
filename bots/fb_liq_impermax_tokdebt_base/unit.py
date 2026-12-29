@@ -81,6 +81,8 @@ GAS_FALLBACK, SIM_GAS, L1_USD = 1_100_000, 8_000_000, 0.002  # 相手の受領�
 HOT, WATCH_HF, WATCH_SEC = 1.10, 1.0015, 18                  # HOT 未満は毎回読む。WATCH_HF 未満が居れば 1 回の中で新しいブロックを見続ける
 FULL_EVERY_SEC, REHEARSE_EVERY_SEC, REHEARSE_AHEAD = 300, 900, 3 * 86400
 RESEND_SEC, MAX_TRY = 30, 4
+MAX_SOURCES = 2                                              # 1 人につき試す、借りる先の口の数（12-27。2 つ目は 1 つ目の試算が全部取り消しのときだけ）
+GONE_SLACK = 10                                              # 「消えた」と書くブロックは、読む前に聞いた番号なので少し小さいことがある（12-27）
 LOG_CHUNK, MIN_CHUNK, LOG_ADDRS, LOG_LOOPS = 2000, 100, 10, 4
 CHUNK = 120
 SESSION = requests.Session()
@@ -259,23 +261,33 @@ def tok_side(i):
 
 
 def sources(tokens, block="latest"):
-    """{通貨: [(現金, 手数料の率（1e18）, 貸し出し口)]}（現金の多い順）。読めない口・手数料が高すぎる口は抜ける。"""
+    """{通貨: [(現金, 手数料の率（1e18）, 貸し出し口)]}（現金の多い順、同じなら手数料の低い順）。手数料が高すぎる口は現金 0 とし、読めない口だけが抜ける（12-27：lack が見分ける）。"""
     bs = [(t, b) for t in sorted(set(tokens)) for b in SOURCES.get(t, ())]
     r = multi([(b, sel(f)) for _, b in bs for f in ("totalBalance()", "BORROW_FEE()")], block) if bs else []
     out = {}
     for n, (t, b) in enumerate(bs):
-        if len(r[2 * n]) >= 32 and len(r[2 * n + 1]) >= 32 and num(r[2 * n + 1]) <= MAX_FEE:
-            out.setdefault(t, []).append((num(r[2 * n]), num(r[2 * n + 1]), b))
-    return {t: sorted(v, reverse=True) for t, v in out.items()}
+        if len(r[2 * n]) >= 32 and len(r[2 * n + 1]) >= 32:
+            fee = num(r[2 * n + 1])
+            out.setdefault(t, []).append((num(r[2 * n]) if fee <= MAX_FEE else 0, fee, b))
+    return {t: sorted(v, key=lambda x: (-x[0], x[1])) for t, v in out.items()}
+
+
+def usable(i, srcs):
+    """清算する池自身でない口のうち、現金があるもの → [(現金, 手数料の率, 番地)]（sources の順）。"""
+    m = MARKETS[i]
+    return [x for x in srcs.get(m[6 - m[10]], ()) if x[2] not in (m[1], m[2]) and x[0] > 0]
 
 
 def pick_source(i, srcs):
-    """清算する池自身でない口のうち、現金がいちばん多いもの → (現金, 手数料の率, 番地)。無ければ None。"""
+    """使える口のうち、現金がいちばん多いもの。無ければ None。"""
+    return next(iter(usable(i, srcs)), None)
+
+
+def lack(i, srcs):
+    """使える口が無い理由：読めなかった口が残っていれば rpc_denied、全部読めて現金が無ければ no_route（12-27：前はどちらも no_route で、資金不足か読めないだけか分からなかった）。"""
     m = MARKETS[i]
-    for cash, fee, b in srcs.get(m[6 - m[10]], ()):
-        if b not in (m[1], m[2]) and cash > 0:
-            return cash, fee, b
-    return None
+    t = m[6 - m[10]]
+    return "rpc_denied" if set(SOURCES.get(t, ())) - {m[1], m[2]} - {b for _, _, b in srcs.get(t, ())} else "no_route"
 
 
 def no_source():
@@ -396,6 +408,16 @@ def best_of(i, k, user, acc, t, eth, gas_price, src, block="latest", at=None):
     return best, why
 
 
+def try_sources(i, k, user, acc, t, eth, gas_price, srcs, at=None):
+    """現金の多い口から順に best_of を試す → (行, 理由)（12-27：いちばん多い口だけが断る状態だと、ほかの口に十分あっても諦めていた）。"""
+    row, why = None, "no_route"
+    for src in usable(i, srcs)[:MAX_SOURCES]:
+        row, why = best_of(i, k, user, acc, t, eth, gas_price, src, at=at)
+        if row or not why.startswith("sim_revert"):
+            break
+    return row, why
+
+
 def min_profit_for(i, row, eth):
     """契約に渡す最低利益：見込みの半分と、ガス代の 1.5 倍の大きい方（見込みは超えない）。"""
     c = MARKETS[i][5 + MARKETS[i][10]]
@@ -439,10 +461,12 @@ def follow(state, res, head):
             if i is None:
                 continue
             add(state, i, user)
+            if tok_side(i) == s and [i, user] not in state.setdefault("hot", []):      # 12-27：借りたばかりの人・一部だけ清算された人は、次の全員の読み直し（5 分後）を待たずに次の回から見る
+                state["hot"].append([i, user])
             if lg["topics"][0] != T_LIQ or tok_side(i) != s:      # 現金の側の清算は今の単位（fb_liq_impermax_base）が数える
                 continue
             blk, d = int(lg["blockNumber"], 16), bytes.fromhex(lg["data"][2:])
-            seen = [e for e in state.get("episodes", []) if e["i"] == i and e["user"] == user and e["block"] < blk]
+            seen = [e for e in state.get("episodes", []) if e["i"] == i and e["user"] == user and e["block"] < blk <= e.get("gone_block", blk) + GONE_SLACK]      # 12-27：終わった機会は、その後の別の清算の勝ちに数えない
             race = "won_race" if seen else "lost_race" if state.get("first_block", head) < blk else "unknown"
             row = {"block": blk, "tx": lg["transactionHash"], "pool": MARKETS[i][14], "user": user, "by": "0x" + lg["topics"][3][-40:],
                    "repay": round(num(d, 1) / 10 ** MARKETS[i][7 + s], 6), "race": race}
@@ -464,8 +488,10 @@ def add(state, i, user):
 def look(state, res, rows, head, full):
     """口座を読み、借金が現金でない側が割れていれば試算して依頼を出す。戻り値＝いちばん低い健全度。"""
     ks, ts, eth = markets(sorted({i for i, _ in rows}))
+    lost = {r for r in rows if r[0] not in ks}           # 12-27：今回読めなかった口座。返した・直ったとは限らないので、機会を終わりにせず、重点の一覧にも残す
     rows = [r for r in rows if r[0] in ks]
     accs = accounts(rows)
+    lost |= {r for r, acc in zip(rows, accs) if acc is None}
     table = []
     for (i, a), acc in zip(rows, accs):
         side = tok_side(i)
@@ -477,7 +503,7 @@ def look(state, res, rows, head, full):
             table.append((health(i, ks[i], acc, ts), i, a, acc, usd))
     table.sort(key=lambda x: x[0])
     if full:
-        state["hot"] = [[i, a] for h, i, a, _, _ in table if h < HOT]
+        state["hot"] = [[i, a] for h, i, a, _, _ in table if h < HOT] + [x for x in state.get("hot", []) if tuple(x) in lost]
         state["borrowers"], state["debt_usd"] = len(table), round(sum(x[4] for x in table))
         got = {}
         for (i, a), acc in zip(rows, accs):
@@ -498,17 +524,16 @@ def look(state, res, rows, head, full):
             if not c or h < 1:
                 continue
             srcs = sources(want) if srcs is None else srcs
-            src = pick_source(i, srcs)
-            if not src:
-                reh.append({"pool": MARKETS[i][14], "user": a, "due_at": c, "net_usd": None, "repay": None, "why": "no_route"})
+            if not pick_source(i, srcs):
+                reh.append({"pool": MARKETS[i][14], "user": a, "due_at": c, "net_usd": None, "repay": None, "why": lack(i, srcs)})
                 continue
             gas_price = gas_price or int(rpc("eth_gasPrice", []), 16)
-            row, why = best_of(i, ks[i], a, acc, ts, eth, gas_price, src, at=c + 2)
+            row, why = try_sources(i, ks[i], a, acc, ts, eth, gas_price, srcs, at=c + 2)
             reh.append({"pool": MARKETS[i][14], "user": a, "due_at": c, "net_usd": row and row["net_usd"], "repay": row and row["repay"], "why": None if row else why})
         state["rehearsal"] = reh
     eps = state.setdefault("episodes", [])
     open_now = [x for x in table if x[0] < 1]
-    now = {(i, a) for _, i, a, _, _ in open_now}
+    now = {(i, a) for _, i, a, _, _ in open_now} | lost
     for e in eps:
         if "gone_block" not in e and (e["i"], e["user"]) not in now:
             e["gone_block"] = head
@@ -517,12 +542,11 @@ def look(state, res, rows, head, full):
     for h, i, a, acc, usd in sorted(open_now, key=lambda x: -x[4])[:6]:
         res["opportunities"] += 1
         srcs = sources(want) if srcs is None else srcs
-        src = pick_source(i, srcs)
-        if not src:                            # 借りる先が無い通貨は試算しない（今の単位が現金から買う形で見ている）
-            fail(res, "no_route")
+        if not pick_source(i, srcs):           # 借りる先が無い通貨は試算しない（今の単位が現金から買う形で見ている）
+            fail(res, lack(i, srcs))
             continue
         gas_price = gas_price or int(rpc("eth_gasPrice", []), 16)
-        row, why = best_of(i, ks[i], a, acc, ts, eth, gas_price, src)
+        row, why = try_sources(i, ks[i], a, acc, ts, eth, gas_price, srcs)
         if row is None:
             fail(res, why)
             continue
@@ -574,10 +598,13 @@ def _step(state, res):
             break
         low = look(state, res, hot, head, False)
         looks += 1
-        if low > WATCH_HF or time.time() - t0 > WATCH_SEC:
+        new = head
+        while not res.get("intents") and low <= WATCH_HF and new == head and time.time() - t0 <= WATCH_SEC:
+            time.sleep(0.4)                    # 12-27：新しいブロックになるまで待つ（同じブロックの答えは同じ。前は 0.4 秒ごとに重い試算をやり直していた）
+            new = int(rpc("eth_blockNumber", []), 16)
+        if new == head:
             break
-        time.sleep(0.4)
-        head = int(rpc("eth_blockNumber", []), 16)
+        head = new
     if not res.get("intents"):
         follow(state, res, head)
     res.update({"head": head, "looks": looks, "accounts": len(everyone), "hot": len(state.get("hot", []))})

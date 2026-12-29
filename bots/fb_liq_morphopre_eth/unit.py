@@ -469,8 +469,12 @@ def try_rows(state, rows, head, native, res):
     for r in sorted(todo, key=lambda r: -r["usd"])[:MAX_CANDIDATES]:
         key, m = r["pre"] + ":" + r["user"], state["markets"][r["pre"]]["mp"]
         px = unit_usd(m[0], native)
-        if not px or r["usd"] < MIN_POTENTIAL_USD:
-            fail(res, "dust_skipped" if px else "price_unreliable")
+        if not px or not native:      # 12-27：ETH の値段が読めないとガス代を引けない。試算も依頼もせず、短い間隔で見直す
+            fail(res, "price_unreliable")
+            skip[key] = now + RETRY_SEC
+            continue
+        if r["usd"] < MIN_POTENTIAL_USD:
+            fail(res, "dust_skipped")
             skip[key] = now + 600
             continue
         c = {"user": r["user"], "pre": r["pre"][:10], "block": head, "debt_usd": round(r["debt"] * px, 2), "potential_usd": round(r["usd"], 3), "near": round(r["near"], 5)}
@@ -485,7 +489,9 @@ def try_rows(state, rows, head, native, res):
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
             continue
-        res["revert_detail"] = {k: res.get("revert_detail", {}).get(k, 0) + n for k, n in {**res.get("revert_detail", {}), **kinds}.items()} if kinds else res.get("revert_detail", {})
+        detail = res.setdefault("revert_detail", {})
+        for k, n in kinds.items():      # 12-27：今回出た理由だけを足す（前は、今回出なかった理由の数が倍になっていた）
+            detail[k] = detail.get(k, 0) + n
         if not best:
             top = max(kinds, key=kinds.get) if kinds else "sim_revert_protocol"
             fail(res, top)
@@ -495,8 +501,8 @@ def try_rows(state, rows, head, native, res):
             cost = best["gas"] * int(rpc("eth_gasPrice", []), 16) / 1e18 * native
             net = best["profit"] * px - cost
             c.update({"result": "sim_ok", "profit_usd": round(best["profit"] * px, 4), "gas": best["gas"], "gas_usd": round(cost, 4), "net_usd": round(net, 4), "hops": len(best["route"])})
-            if net <= 0:
-                fail(res, "sim_negative")
+            if net <= 0 or not cost:      # 12-27：ガス単価が 0 と返ったときも、費用 0 の黒字にしない
+                fail(res, "sim_negative" if cost else "price_unreliable")
                 skip[key] = now + RETRY_SEC
             else:
                 data = run_data(r["pre"], r["user"], best["shares"], best["route"], min_profit_for(best["profit"], cost / px))
@@ -538,6 +544,7 @@ def _step(state, res):
         time.sleep(LOOP_GAP)
         head = int(rpc("eth_blockNumber", []), 16)
         looks += 1
+        native = native or native_price(state, time.time())      # 12-27：最初に読めなかった ETH の値段は、ここで読み直す
         done = try_rows(state, read_rows(state, near), head, native, res)
     by = state.get("liquidators", {})
     res.update({"head": head, "asked": state.get("asked", 0), "watching": sum(map(len, state.get("users", {}).values())), "near_n": len(near), "looks": looks,

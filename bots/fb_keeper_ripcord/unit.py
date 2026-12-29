@@ -191,7 +191,6 @@ def attempt(state, res, chain, addr, x, head, usd):
         return fail(res, "price_unreliable")
     if net / 1e18 * usd < MIN_NET_USD:
         return fail(res, "sim_negative" if net <= 0 else "dust_skipped")
-    res["ready"] = [y for y in res["ready"] if y["to"] != addr]        # 1 回の中で何度も見るので、同じ契約は新しい試算に置き換える
     res["ready"].append({"chain": chain, "name": TARGETS[chain][addr], "net_eth": w["net_eth"], "to": addr, "data": data})
     if "first_ok" not in w:
         w["first_ok"] = head
@@ -210,17 +209,27 @@ def race_of(first_ok, block):
 
 
 def open_before(chain, addr, block):
-    """取られた時から数えて、続けて開いていたと確かめられた秒数（開いていない・読めない所で止める）。"""
-    sec = 0
+    """取られた時から数えて、開いていたと確かめられた秒数（開いていない・読めない所で止める）。見るのは LOOKBACK_SEC の飛び飛びの点だけで、間で閉じていたかは分からない。
+    12-27：秒数はブロックの時刻の差で出す（1 ブロックの秒数はチェーンの更新で変わる）。時刻が読めないときは目安（BLOCK_SEC）のまま。"""
+    sec, far, end = 0, None, "still_open"
     for s in LOOKBACK_SEC:
+        n = block - max(1, round(s / BLOCK_SEC[chain]))
         try:
-            out = rpc(chain, "eth_call", [{"to": addr, "data": "0x" + S_REWARD.hex()}, hex(block - max(1, round(s / BLOCK_SEC[chain])))])
+            out = rpc(chain, "eth_call", [{"to": addr, "data": "0x" + S_REWARD.hex()}, hex(n)])
         except Exception:  # noqa: BLE001
-            return sec, "unread"
+            end = "unread"
+            break
         if int(out, 16) == 0:
-            return sec, "closed"
-        sec = s
-    return sec, "still_open"
+            end = "closed"
+            break
+        sec, far = s, n
+    if far is not None:
+        try:
+            t0, t1 = (int(rpc(chain, "eth_getBlockByNumber", [hex(n), False])["timestamp"], 16) for n in (far, block))
+            sec = t1 - t0
+        except Exception:  # noqa: BLE001
+            pass
+    return sec, end
 
 
 def follow(state, res, chain, lo, hi):
@@ -329,6 +338,8 @@ def handle(state, res, got, usd, now, table):
             fail(res, "rpc_denied", f"{chain}:unread:{missing}")
         for a, x in rows.items():
             key = f"{chain}:{a}"
+            # 1 回の中で何度も見るので、同じ契約は新しい試算に置き換える。12-27：閉じた・通らなくなったときも前の成功を消す（ready ＝いま出せる取引）
+            res["ready"] = [y for y in res["ready"] if (y["chain"], y["to"]) != (chain, a)]
             if x["reward"]:
                 try:
                     attempt(state, res, chain, a, x, head, usd)

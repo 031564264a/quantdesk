@@ -101,6 +101,7 @@ GAS_FALLBACK = 1_000_000  # eth_estimateGas が使えないとき（相手の 1 
 MIN_REPAY_USD = 1.0
 STEP_BUDGET_SEC = 100
 SKIP_DUST_SEC = 6 * 3600
+SKIP_SOON_SEC = 300       # 12-27：値段が読めない・市場の現金が足りない、だけの人の休み（前は小口と同じ 6 時間で、戻っても見なかった）
 SKIP_FAIL_SEC = 900
 RACE_DETAIL = 2           # 1 回に詳しく見る他人の清算の数
 RACE_BACK = (1, 2, 5, 20)  # 相手の何ブロック前から取れたかを見る深さ
@@ -330,6 +331,12 @@ def pick_pair(positions, close_factor, incentive):
     repay = repay * 999 // 1000
     return {"t_debt": d["m"], "t_coll": c["m"], "repay": repay, "repay_usd": round(usd(repay, d["price"]), 6),
             "coll_usd": round(coll_usd, 6), "debt_price": d["price"]}
+
+
+def is_dust(positions, close_factor, incentive):
+    """12-27：小口しか取れない人（担保が無い人も）か。値段が読めない市場がある人・市場の現金だけが足りない人は違う（戻ればすぐ取れるので、長く休ませない）。"""
+    full = pick_pair([{**p, "cash": 1 << 255} for p in positions], close_factor, incentive)
+    return all(p["price"] > 0 for p in positions) and (full is None or full["repay_usd"] < MIN_REPAY_USD)
 
 
 # ---------- プール探し ----------
@@ -585,8 +592,9 @@ def shortfalls(state, now, res):
         state["hot"] = rank[:HOT_N]
         state["sweep_t"] = now
         res["swept"] = len(liq)
-    hot = list(dict.fromkeys([EVIDENCE_BORROWER] + list(state["active"])[-HOT_N:] + state.get("hot", [])))
+    hot = list(dict.fromkeys([EVIDENCE_BORROWER] + list(state["active"])[-HOT_N:] + state.get("hot", []) + list(state.get("episodes", {}))))      # 12-27：機会が開いている人は枠の外でも読む
     liq = accrued_liquidity(state, hot)
+    PIN["read"] = set(liq)
     ev = liq.get(EVIDENCE_BORROWER)
     res["hot"] = len(hot)
     res["evidence_borrower_margin_usd"] = round((ev[0] - ev[1]) / 1e18, 6) if ev else None
@@ -602,7 +610,8 @@ def note_debts(state, res, now):
         for b in [b for b in debt if b not in known]:
             debt.pop(b)
         n = max(1, MC_CHUNK // len(ms) - 1)
-        todo = [b for b in known if b not in debt][:n]
+        late = state["debt_late"] = {b: t for b, t in state.get("debt_late", {}).items() if t > now and b in known}      # 12-27：読めなかった人は後で（先頭に居続けて、ほかの人の番を塞がない）
+        todo = [b for b in known if b not in debt and b not in late][:n]
         if not todo and debt:
             ks, at = list(debt), state.get("debt_at", 0) % len(debt)
             todo = ks[at:at + n]
@@ -612,8 +621,10 @@ def note_debts(state, res, now):
             px = [int.from_bytes(r[:32], "big") if ok and len(r) >= 32 else 0 for ok, r in got[:len(ms)]]
             for i, b in enumerate(todo):
                 rows = got[(i + 1) * len(ms):(i + 2) * len(ms)]
-                if rows and all(ok and len(r) >= 32 for ok, r in rows):
+                if rows and all(ok and len(r) >= 32 and (p or not any(r[:32])) for (ok, r), p in zip(rows, px)):      # 12-27：借りている市場の値段が無い人を「0 ドル」と覚えない（全員の読みから外れていた）
                     debt[b] = round(sum(usd(int.from_bytes(r[:32], "big"), p) for (_ok, r), p in zip(rows, px)), 2)
+                elif b not in debt:
+                    late[b] = int(now) + SWEEP_SEC
         except Exception as e:  # noqa: BLE001
             res["debt_error"] = str(e)[:120]
     res["debts_known"], res["debt_total_usd"] = len(debt), round(sum(debt.values()), 2)
@@ -629,6 +640,7 @@ def positions_of(state, borrower):
     for i, m in enumerate(ms):
         (oks, rs), (okp, rp), (okc, rc) = res[i], res[k + i], res[2 * k + i]
         if not (oks and len(rs) >= 128 and okp and len(rp) >= 32 and okc and len(rc) >= 32):
+            out.append({"m": m, "bal": 0, "borrow": 0, "rate": 0, "price": 0, "cash": 0})      # 12-27：読めない市場がある印（値段 0 の行は pick_pair が使わない）
             continue
         err, bal, borrow, rate = decode(["uint256"] * 4, rs[:128])
         if err == 0:
@@ -652,6 +664,9 @@ def simulate(state, borrower, pair, now, deadline, reverts):
     if not routes or not lenders:
         reverts.append(("sim_revert_route", "no_pool" if not routes else "no_flash"))
         return None
+    # 12-27：貸せる残高は候補が出た時に読み直す（前は最長 1 時間前の値で、枯れたプールを選んで候補ごと落ちた）
+    lenders = [[p, f, int.from_bytes(r[:32], "big") if ok and len(r) >= 32 else n]
+               for (p, f, n), (ok, r) in zip(lenders, multicall([(debt_u, S_BALANCE + addr_word(p)) for p, _f, _n in lenders]))]
     override = dry_override()
 
     def attempt(route, num, den):
@@ -787,27 +802,31 @@ def _step(state, res):
     short = shortfalls(state, t0, res)
     eps = state["episodes"]
     short_set = {b for b, _ in short}
-    for b in [b for b in eps if b not in short_set]:
+    gone = PIN["read"] - short_set      # 12-27：健全と読めた人だけ。読めなかった・見なかった人の機会は閉じない（同じ機会を 2 回数え、依頼の回数も数え直していた）
+    for b in [b for b in eps if b in gone]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     cro_usd = cro_price(state) if short else 0.0
     gas_price = int(rpc("eth_gasPrice", []), 16) if short else 0
-    skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in short_set}
+    skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b not in gone}
     state["skip"] = skip
     asked = state.get("asked", {})
-    todo = sorted(((b, sf) for b, sf in short if b not in skip), key=lambda x: asked.get(x[0], [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先
+    # 12-29：通信の失敗だけで決まらない人は、休ませずに列の後ろへ回す（毎回失敗する人が枠を占めて、ほかの人に順番が来なかった）
+    tried = state["tried"] = {b: t for b, t in state.get("tried", {}).items() if 0 <= t0 - t < 1800}
+    todo = sorted(((b, sf) for b, sf in short if b not in skip), key=lambda x: max(asked.get(x[0], [0])[0], tried.get(x[0], 0)))[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先
     cands, revert_detail, positive_now = [], {}, 0
     for borrower, sf in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
         try:
-            pair = pick_pair(positions_of(state, borrower), state["cf"], state["inc"])
+            positions = positions_of(state, borrower)
+            pair = pick_pair(positions, state["cf"], state["inc"])
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
             continue
         if pair is None or pair["repay"] <= 0 or pair["repay_usd"] < MIN_REPAY_USD:
             fail(res, "price_unreliable" if pair is None else "dust_skipped")
-            skip[borrower] = t0 + SKIP_DUST_SEC
+            skip[borrower] = t0 + (SKIP_DUST_SEC if is_dust(positions, state["cf"], state["inc"]) else SKIP_SOON_SEC)
             continue
         if cro_usd <= 0 or gas_price <= 0:
             fail(res, "price_unreliable", "CRO の価格・ガス価格が取れない")
@@ -818,6 +837,7 @@ def _step(state, res):
             best = simulate(state, borrower, pair, t0, deadline, reverts)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
+            tried[borrower] = t0
             continue
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
@@ -828,7 +848,10 @@ def _step(state, res):
             kinds = [k for k, _ in reverts] or ["sim_revert_protocol"]
             c["result"] = max(set(kinds), key=kinds.count)
             fail(res, c["result"])
-            skip[borrower] = t0 + SKIP_FAIL_SEC
+            if reverts and not c["result"].startswith("rpc_"):      # 12-27：通信の失敗・時間切れだけの人は休ませない（まだ試せていない）
+                skip[borrower] = t0 + SKIP_FAIL_SEC
+            else:
+                tried[borrower] = t0
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd, cost, net = net_usd(best["profit"], pair["debt_price"], gas, gas_price, cro_usd)

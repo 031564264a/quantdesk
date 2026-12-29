@@ -147,7 +147,7 @@ def test_missing_old_state_is_skipped_not_treated_as_closed():
 def test_backfill_progress_dedupe_and_upgrade():
     ch = Chain({"0x" + "d1" * 32: (HEAD - 5000, WETH, 458_330_000_000_000, HEAD - 5600, u.BRIDGE)}, upgrades=[HEAD - 3000])
     state, res = run(ch)
-    assert state["scan"]["back"] == HEAD - u.CHUNK * u.CHUNKS_PER_STEP and res["observed_deliveries"] == 1
+    assert state["scan"]["back"] == HEAD + 1 - u.CHUNK * u.CHUNKS_PER_STEP and res["observed_deliveries"] == 1
     assert res["upgrades"][0]["block"] == HEAD - 3000 and res["upgrades"][0]["impl"] == "0x" + "5b" * 20
     for _ in range(40):
         res = u.step(state)
@@ -160,11 +160,11 @@ def test_backfill_progress_dedupe_and_upgrade():
 def test_log_range_refused_halves_chunk_and_keeps_place():
     ch = Chain({"0x" + "e1" * 32: (HEAD - 300, WETH, 458_330_000_000_000, HEAD - 900, u.BRIDGE)}, max_range=600)
     state, res = run(ch)
-    assert res["fail_kind"].get("rpc_range") == 1 and state["scan"]["chunk"] == 1000 and state["scan"]["back"] == HEAD
+    assert res["fail_kind"].get("rpc_range") == 1 and state["scan"]["chunk"] == 1000 and state["scan"]["back"] == HEAD + 1
     state, res = run(ch, state)
-    assert state["scan"]["chunk"] == 500 and state["scan"]["back"] == HEAD
+    assert state["scan"]["chunk"] == 500 and state["scan"]["back"] == HEAD + 1
     state, res = run(ch, state)
-    assert state["scan"]["back"] == HEAD - 1500 and res["observed_deliveries"] == 1 and res["last_takes"][0]["open_blocks"] == 600
+    assert state["scan"]["back"] == HEAD + 1 - 1500 and res["observed_deliveries"] == 1 and res["last_takes"][0]["open_blocks"] == 600
     assert state["scan"]["chunk"] == 1000                                # 全部読めた回は幅を戻す
 
 
@@ -176,7 +176,7 @@ def test_non_range_log_error_keeps_chunk():
     state = {}
     u.rpc = archive_refused
     res = u.step(state)
-    assert state["scan"]["chunk"] == u.CHUNK and state["scan"]["back"] == HEAD and res["fail_kind"].get("rpc_denied") == 1 and "rpc_range" not in res["fail_kind"]
+    assert state["scan"]["chunk"] == u.CHUNK and state["scan"]["back"] == HEAD + 1 and res["fail_kind"].get("rpc_denied") == 1 and "rpc_range" not in res["fail_kind"]
 
 
 def test_unreadable_receipt_does_not_block_the_rest():
@@ -216,4 +216,4 @@ def test_log_timeout_narrows_chunk():
     state = {}
     u.rpc = slow
     res = u.step(state)
-    assert state["scan"]["chunk"] == u.CHUNK // 2 and state["scan"]["back"] == HEAD and res["fail_kind"].get("rpc_range") == 1
+    assert state["scan"]["chunk"] == u.CHUNK // 2 and state["scan"]["back"] == HEAD + 1 and res["fail_kind"].get("rpc_range") == 1

@@ -170,17 +170,18 @@ def load_ids(state, now, block="latest"):
     if state.get("ids") and now - state.get("ids_t", 0) < IDS_TTL:
         return
     head = multicall([(m[1], S_COUNT) for m in MARKETS] + [(m[3], S_SLOT0) for m in MARKETS[1:]], block)
-    counts = [num(b) if ok and len(b) >= 32 else 0 for ok, b in head[:3]]
-    if not any(counts) or max(counts) > 5000:
+    counts = [num(b) if ok and len(b) >= 32 else None for ok, b in head[:3]]
+    if not any(counts) or max(n or 0 for n in counts) > 5000:
         raise ValueError("market_config_bad")
-    got = multicall([(m[1], S_ID_AT + u256(i)) for m, n in zip(MARKETS, counts) for i in range(n)], block)
+    got = multicall([(m[1], S_ID_AT + u256(i)) for m, n in zip(MARKETS, counts) for i in range(n or 0)], block)
     if not all(ok for ok, _ in got):
         raise ValueError("market_config_bad")
     ids, k = [], 0
-    for n in counts:
-        ids.append([str(num(b)) for _, b in got[k:k + n]])
-        k += n
-    state["ids"], state["ids_t"] = ids, now
+    for n, was in zip(counts, state.get("ids") or [[]] * 3):
+        ids.append(list(was) if n is None else [str(num(b)) for _, b in got[k:k + n]])
+        k += n or 0
+    # 12-27：件数が読めなかった市場は空とみなさず、前の一覧のまま見張って 60 秒後に読み直す（読めて 0 件なら 0 件）
+    state["ids"], state["ids_t"] = ids, now - (IDS_TTL - 60 if None in counts else 0)
     try:                                                   # 見るだけの目安。清算できるかの判定には使わない
         usd = eth_usd()
         icr = multicall([(m[1], S_ICR + u256(t, 10 ** 18)) for m, part in zip(MARKETS, ids) for t in part], block)
@@ -199,13 +200,14 @@ def find_broken(ids, block="latest"):
     """全部の id を各市場の batchLiquidateTroves に渡し、同じ eth_call の中で状態を読み直す。→ ([市場ごとの割れた id], [市場ごとの取り消しの名前])"""
     calls = []
     for m, part in zip(MARKETS, ids):
-        calls += [(m[1], S_BATCH + encode(["uint256[]"], [[int(t) for t in part]]))] + [(m[1], S_STATUS + u256(t)) for t in part]
+        now = [(m[1], S_STATUS + u256(t)) for t in part]   # 12-27：渡す前の状態も読む（先に取られて閉じた Trove が一覧に残っていても、割れたと数えない）
+        calls += now + [(m[1], S_BATCH + encode(["uint256[]"], [[int(t) for t in part]]))] + now
     ret, k, broken, why = multicall(calls, block), 0, [], []
     for part in ids:
-        ok, b = ret[k]
-        rows = ret[k + 1:k + 1 + len(part)]
-        k += 1 + len(part)
-        broken.append([t for t, (o, s) in zip(part, rows) if o and len(s) >= 32 and num(s) == LIQUIDATED] if ok else [])
+        n = len(part)
+        was, (ok, b), rows = ret[k:k + n], ret[k + n], ret[k + n + 1:k + 2 * n + 1]
+        k += 2 * n + 1
+        broken.append([t for t, (_, s0), (o, s) in zip(part, was, rows) if o and len(s) >= 32 and num(s) == LIQUIDATED != num(s0)] if ok else [])
         why.append("" if ok or not part or b[:4] == NOTHING else ("0x" + b[:4].hex() if len(b) >= 4 else "revert_no_data"))
     return broken, why
 
@@ -338,7 +340,7 @@ def _step(state, res):
     live = {f"{i}:{t}" for i, part in enumerate(broken) for t in part}
     # もう割れていないものは忘れる。ただし取られて消えたものは、相手の記録（study）が読むまで残す
     state["open"] = {k: v for k, v in (state.get("open") or {}).items() if k in live or head - v["last"] < 100}
-    rows = []
+    rows, ready = [], []
     if live:
         usd, gas_price = eth_usd(), int(rpc("eth_gasPrice", []), 16)
         res["gwei"], res["eth_usd"] = round(gas_price / 1e9, 4), round(usd, 2)
@@ -363,21 +365,24 @@ def _step(state, res):
                 cost = gas * gas_price
                 net = (got - cost) / 1e18 * usd
                 row.update({"weth": round(got / 1e18, 6), "gas": gas, "gas_guess": guess, "gas_usd": round(cost / 1e18 * usd, 4), "net_usd": round(net, 4), "result": "sim_ok"})
-                if net < MIN_NET_USD:
+                if net < MIN_NET_USD or min_out_for(got, cost) is None:      # 12-27：下限（ガス代の 1.5 倍）に届かず依頼を出せない分は、黒字の実績に入れない
                     fail(res, "sim_negative" if net <= 0 else "dust_skipped")
                     continue
                 res["sim_positive_now"] += 1
-                ask(state, res, i, ids, {**row, "got": got, "cost": cost}, t0, gas_price)
+                ready.append((net, i, ids, {**row, "got": got, "cost": cost}))
                 for t in ids:
                     state["open"].setdefault(f"{i}:{t}", {"block": head})["last"] = head
                 if fresh:                                  # 同じ Trove の機会は 1 回だけ、新しい分の割合で数える
                     res["sim_positive_step"] += 1
                     res["positive"] += 1
                     res["est_net_usd"] = round(res["est_net_usd"] + net * len(fresh) / len(ids), 6)
+        for _, i, ids, row in sorted(ready, key=lambda x: -x[0]):            # 12-27：依頼は MAX_INTENTS 件までなので、市場の並び順ではなく純益の大きい順に出す
+            ask(state, res, i, ids, row, t0, gas_price)
         state["seen"] = (state.get("seen") or [])[-19:] + rows
     else:
         fail(res, "no_opportunity")
-    if live or t0 - state.get("study_t", 0) >= STUDY_SEC:
+    # 12-27：依頼が出た回は、相手の記録を後に回して先に返す（送る係へ渡るのは回の終わり）。依頼が続くときも、間隔の 2 倍までには読む
+    if t0 - state.get("study_t", 0) >= (STUDY_SEC * 2 if res.get("intents") else 0 if live else STUDY_SEC):
         state["study_t"] = t0
         study(state, head, res)
     res.update({"head": head, "troves": {m[0]: len(p) for m, p in zip(MARKETS, state["ids"])}, "broken_now": len(live), "nearest": state.get("nearest"), "candidates": rows,

@@ -63,6 +63,7 @@ LIST_EVERY_SEC = 6 * 3600                                  # 金庫の一覧の�
 RESEND_BLOCKS = 67                                         # 約 30 秒（BSC は 1 ブロック 0.45 秒。12-23 に 100 万ブロックの時刻で確かめた）
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
 LOG_CHUNK, MIN_CHUNK = 1000, 100                          # 30 秒で約 67 ブロック進む
+LOG_RESUME, LOG_STUCK = 200, 3                             # 12-27：遅れた範囲をこの回数続けて断られたら、最新の近くへ跳ぶ（跳んだ数は log.skipped に残す）。「最新の 250 ブロックだけ」の提供元しか無いと、長く止まった後に戻れなかった
 MIN_GAS_WEI = 5 * 10 ** 7                                  # 再現のガス価格の下限（BSC の基本料金は 0。相手は 0.06〜0.1 gwei を払っている）
 POLL_SEC = 1.0                                             # 次のブロックを見に行く間隔（中継の枠を使いすぎないよう、約 2 ブロックに 1 回）
 SESSION = requests.Session()
@@ -189,10 +190,12 @@ def answer(b):
     return decode(["uint256", "uint256"], b[4:68]) if b[:4] == RESULT and len(b) >= 68 else None
 
 
-def look(vaults, block="latest"):
-    """全部の金庫で、いま取れる (金庫の行, 担保, 返す額)。"""
+def look(vaults, block="latest", unread=None):
+    """全部の金庫で、いま取れる (金庫の行, 担保, 返す額)。読めなかった金庫の番地は unread に足す（取れるものが無いときも理由が返るので、答えが空なら読めていない）。"""
     out = []
     for v, (_, b) in zip(vaults, multi([(v[0], ask(10 ** 30)) for v in vaults], block)):
+        if not b and unread is not None:
+            unread.add(v[0])
         got = answer(b)
         if got and got[1]:
             out.append((v, got[0], got[1]))
@@ -285,6 +288,23 @@ def quote_best(pools, a, b, amounts, block="latest"):
     return [best[x][0] if best.get(x) else None for x in amounts]
 
 
+def quote_buy(pools, fl, debt, wants, block="latest"):
+    """返す通貨を wants ずつ買う案 → [(渡す額, 届く額, 道) か None]。渡す額は逆向きの見積もりで決め、道と届く額は買う向きの見積もりで出す
+    （12-27：逆向きだけで選ぶと、買いたい通貨がほとんど無いプールに当たり、上位 3 案が全部取り消しになりうる。fb_liq_fluid_base と同じ直し）。"""
+    back = quote_best(pools, debt, fl, wants, block)
+    costs = [q[0] if q else 0 for q in back]
+    if not any(costs):
+        return [None] * len(wants)
+    out = []
+    for x, c, q in zip(wants, costs, quote_best(pools, fl, debt, [c or 1 for c in costs], block)):
+        if not c or not q or not q[0]:
+            out.append(None)
+            continue
+        part = min(1.0, x / q[0]) * 0.999      # 要る額より少しだけ少なく買う。余らせない
+        out.append((int(c * part), int(q[0] * part), q[1]))
+    return out
+
+
 def hops(a, path, pools):
     """売り道を契約の形に。"""
     out = []
@@ -316,25 +336,21 @@ def plan(state, v, avail, eth_usd, block="latest"):
     out = []
     for fl in ([debt] if debt in CASH else [USDT, WETH]):
         sell = ROUTE_POOL.submit(quote_best, pools, col, fl, [c for _, c in rows], block)
-        # 返す通貨を買う道は、逆向き（返す通貨 → 借りる通貨）の見積もりで選ぶ。手数料の分だけ少なく買うので、足りなくなることはない
-        buy = None if fl == debt else ROUTE_POOL.submit(quote_best, pools, debt, fl, [x for x, _ in rows], block)
+        buy = None if fl == debt else ROUTE_POOL.submit(quote_buy, pools, fl, debt, [x for x, _ in rows], block)
         out.append((fl, sell, buy))
     plans = []
     for fl, sell, buy in out:
         for k, ((x, _), b) in enumerate(zip(rows, sell.result())):
             if not b:
                 continue
-            cost, rin = x, []
+            cost, share, rin = x, 1.0, []
             if buy:
-                q = buy.result()[k]
-                if not q:
+                if not buy.result()[k]:
                     continue
-                rev = list(q[1])               # 返す通貨 → 借りる通貨 の道を逆にたどる
-                toks = [debt] + [t for _, _, t in rev]
-                back_path = [(rev[j][0], rev[j][1], toks[j]) for j in range(len(rev) - 1, -1, -1)]
-                cost, rin = q[0] * 9990 // 10000, hops(fl, back_path, pools)
+                cost, bought, path = buy.result()[k]
+                share, rin = min(1.0, bought / x), hops(fl, path, pools)      # 買えた分だけ返せて、担保もその割合で届く
             if cost > 0:
-                plans.append((usd(fl, b[0] - cost, eth_usd), fl, cost, rin, hops(col, b[1], pools)))
+                plans.append((usd(fl, int(b[0] * share) - cost, eth_usd), fl, cost, rin, hops(col, b[1], pools)))
     return sorted(plans, key=lambda o: -o[0])
 
 
@@ -385,7 +401,11 @@ def best_of(state, res, v, avail, eth_usd, gas_price, block="latest"):
 def study(state, res, head, eth_usd):
     """取られた清算を読む。1 つ前のブロックの状態で再現し、先に見えていたかを残す。"""
     tip = head - 1
-    state.setdefault("fwd", max(0, tip - 200))      # 12-24：900 だと「最新の 250 ブロックだけ」の提供元に当たり、起動のたびに 1 回エラーになった
+    state.setdefault("fwd", max(0, tip - LOG_RESUME))      # 12-24：900 だと「最新の 250 ブロックだけ」の提供元に当たり、起動のたびに 1 回エラーになった
+    if state.get("log_bad", 0) >= LOG_STUCK and tip - state["fwd"] > LOG_RESUME:
+        state["log_skipped"] = state.get("log_skipped", 0) + tip - LOG_RESUME - state["fwd"]
+        state["fwd"], state["log_bad"] = tip - LOG_RESUME, 0
+    res["log"] = {"lag": tip - state["fwd"], "skipped": state.get("log_skipped", 0)}
     frm, to = state["fwd"], min(tip, state["fwd"] + state.get("chunk", LOG_CHUNK) - 1)
     if frm > to:
         return
@@ -394,10 +414,12 @@ def study(state, res, head, eth_usd):
     except Exception as e:  # noqa: BLE001
         k = rpc_kind(e)
         fail(res, k, "logs:" + str(e)[:120])
-        if k == "rpc_range":
+        if k == "rpc_range" and state.get("chunk", LOG_CHUNK) > MIN_CHUNK:
             state["chunk"] = max(MIN_CHUNK, state.get("chunk", LOG_CHUNK) // 2)
+        elif isinstance(e, RpcError) and not any(x in str(e).lower() for x in ("rate limit", "too many requests", "no capacity")):      # 接続切れ・混雑は、待てば同じ範囲を読める
+            state["log_bad"] = state.get("log_bad", 0) + 1
         return
-    state["fwd"] = to + 1
+    state["fwd"], state["log_bad"] = to + 1, 0
     known = {v[0]: v for v in state["vaults"]}
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     rep = state.setdefault("replay_cum", {})
@@ -435,9 +457,10 @@ def study(state, res, head, eth_usd):
 def once(state, res, head):
     """1 ブロック分を見る。"""
     t0 = time.time()
-    opens = look(state["vaults"])
+    unread = set()
+    opens = look(state["vaults"], unread=unread)
     eps = state.setdefault("episodes", [])
-    now = {v[0] for v, _, _ in opens}
+    now = {v[0] for v, _, _ in opens} | unread             # 12-27：読めなかっただけの金庫は「終わった」にしない（次に読めたとき、同じ機会の依頼とプラスがもう 1 回出ていた）
     for e in eps:
         if "gone_block" not in e and e["vault"] not in now:
             e["gone_block"] = head

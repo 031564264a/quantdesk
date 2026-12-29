@@ -23,7 +23,7 @@ earner.md の優先順 0e：型 × チェーンの表の「SakeFinance｜Soneium
 **手順は 3 つ**（run_data）：
   (1) ふつう：Pool から借りる → liquidationCall → 担保を売る → 返す → 残りを WETH に替える。
   (2) SONE の借金：Pool から USDC.e を借りる → 窓口（GSM。12-25 に手数料 0・上限の空き 1.6 億 SONE・止まっていないと読んだ）で SONE に替える → 清算 → 担保を USDC.e に売って返す → 残りを WETH に替える。
-  (3) 窓口が断る時：USDC.e/SONE のプールから先に SONE を受け取り、その呼び返しの中で (2) と同じことをして USDC.e で払う。
+  (3) 窓口が断る時（12-27 からは、窓口の手順がどの額でも通らない時も）：USDC.e/SONE のプールから先に SONE を受け取り、その呼び返しの中で (2) と同じことをして USDC.e で払う。
 **本番は共有の実行契約**（live/shared/Executor.sol、審査済み）を使う。自分の契約は置かない。利益が minProfit に届かなければ全部取り消し。返しすぎて SONE が余ると送る係の閉じ込めの確認で断られるので、返す額を上限（半分・担保の分）に抑える。
 土台は bots/fb_liq_aave3_megaeth（借り手の読み・道探し・見比べは同じ）。割り込みはしない。未確定の取引は見ない。自己完結（他の bot を import しない）。
 未確認：サーバーの中継（paper/soneium）での動作・1 回の時間・ログの幅、送る口座の Soneium の ETH（共有の契約を置くのにも要る。入金はオーナーだけ）、相手より先に出せるか。測ったものは notes/fb/2026-12-25-0010-fb_liq_aavefork_sake_soneium.md。
@@ -883,9 +883,11 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
         (ok, r), = multicall([(pair["debt"], S_BALANCE + addr_word(MORPHO))], block)
         cash = word_int(r) if ok and len(r) >= 32 else 0
 
+    via = None                 # 12-27：借金の通貨の受け取り方を決めたとき（下の「窓口の道が全滅」）だけ入る
+
     def attempt(route, num, den, ex=None):
-        if not buy:
-            return attempt_from(None, route, num, den, ex)
+        if via or not buy:
+            return attempt_from(via, route, num, den, ex)
         k = len(reverts)
         g = attempt_from(buy[0], route, num, den, ex)      # 窓口が先。窓口の側の断り（止まっている・上限）らしいときだけ、プールから受け取る形も試す
         return g if g or not any(x == "sim_revert_protocol" for x, _ in reverts[k:]) else attempt_from(buy[1], route, num, den, ex)
@@ -919,6 +921,11 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
         got = [g for g in (attempt(rt, 1, 1) for rt in routes) if g]
     for rt in [g["route"] for g in sorted(got, key=lambda g: -g["profit"])[:TOP_ROUTES]] or routes[:1]:
         got += [g for g in (attempt(rt, *sz) for sz in SIZES if sz not in (PROBE, PROBE2)) if g]
+    if not got and buy:        # 12-27：窓口の道が全滅。断りの種類では決めない（貸し手に USDC.e が残っていないときも、上の分類では「売れない」になる）→ プールから先に受け取る道を、小さい額で比べ直す
+        via = buy[1]
+        got = [g for g in (attempt(rt, *PROBE2) for rt in routes) if g] or [g for g in (attempt(rt, 1, 1) for rt in routes[:TOP_ROUTES]) if g]
+        for rt in [g["route"] for g in sorted(got, key=lambda g: -g["profit"])[:TOP_ROUTES]]:
+            got += [g for g in (attempt(rt, *sz) for sz in SIZES if sz != PROBE2) if g]
     if not got:
         return None
     top = max(got, key=lambda g: g["profit"])
@@ -1016,7 +1023,12 @@ def _step(state, res):
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
-    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    tried = {b: t for b, t in state.get("tried", {}).items() if b in bad_set}
+    state["tried"] = tried
+    # 12-27：前に試したのが古い人から（通らない 4 人がずっと枠を占めない）。12-29：いちばん大きい人（借入 × 健全度＝担保のおよその額）は毎回試し、残りの枠は
+    # HOT_MIN_USD 以上の人を先にする（試した控えはその回に読まない人の分が消えるので、小口が「まだ試していない人」として毎回前に出て、大きい人が後回しになっていた）
+    ready = sorted((x for x in bad if x[0] not in skip), key=lambda x: -x[1] * x[2])
+    todo = ready[:1] + sorted(ready[1:], key=lambda x: (x[1] * x[2] / 1e18 < HOT_MIN_USD, tried.get(x[0], 0)))[:MAX_CANDIDATES - 1]
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
     # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
     deadline = max(deadline, time.time() + 14)
@@ -1024,8 +1036,8 @@ def _step(state, res):
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
-        if base_usd <= 0 or native_usd <= 0:
-            fail(res, "price_unreliable", "基準通貨かネイティブの価格が取れない")
+        if base_usd <= 0 or native_usd <= 0 or gas_price <= 0:      # 12-27：ガス単価 0（読み違い）を、ガス代 0 の黒字と数えない
+            fail(res, "price_unreliable", "基準通貨かネイティブの価格かガス単価が取れない")
             continue
         try:
             positions = positions_of(state, user)
@@ -1033,13 +1045,14 @@ def _step(state, res):
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
             continue
-        if pair is None or pair["amount"] <= 0:
+        if pair is None or pair["amount"] <= 0:      # 割れているのに担保か借入が見えない＝値段か残高が欠けた。12-27：6 時間休ませず、次の回に読み直す
             fail(res, "price_unreliable")
-            skip[user] = t0 + SKIP_DUST_SEC
+            skip[user], tried[user] = t0 + SKIP_FAIL_SEC, t0
             continue
         if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
-            fail(res, "dust_skipped")
-            skip[user] = t0 + SKIP_DUST_SEC
+            blind = any(prices.get(p["asset"], 0) <= 0 for p in positions)      # 大きい方の値段だけが欠けて、小さく見えているかもしれない
+            fail(res, "price_unreliable" if blind else "dust_skipped")
+            skip[user], tried[user] = t0 + (SKIP_FAIL_SEC if blind else SKIP_DUST_SEC), t0
             continue
         res["opportunities"] += 1
         reverts = []
@@ -1048,6 +1061,8 @@ def _step(state, res):
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
             continue
+        if best or any(not k.startswith("rpc_") for k, _ in reverts):      # 通信の失敗だけの回は「試した」に数えない
+            tried[user] = t0
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
         c = {"user": user, "hf": round(hf / 1e18, 5), "coll": pair["coll"], "debt": pair["debt"],

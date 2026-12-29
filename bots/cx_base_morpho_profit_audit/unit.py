@@ -171,6 +171,18 @@ def step(state: dict) -> dict:
         queue = state.setdefault('queue', [])
         seen = state.setdefault('seen', [])
         cache = state.setdefault('markets', {})
+        # 12-27 直前の健全度が読めなかった清算は、健全度だけ後の回で読み直す（1 周 1 件・3 回まで）
+        retries = state.setdefault('health_retry', [])
+        if retries:
+            item = retries.pop(0)
+            try:
+                value = health(r, item['market_id'], item['borrower'], item['market'], hex(item['block'] - 1))
+                latest['health_retried'] = {'tx': item['tx'], 'borrower': item['borrower'], 'previous_block_health': value}
+            except Exception as exc:
+                failure('health_retry', exc)
+                item['attempts'] = item.get('attempts', 0) + 1
+                if item['attempts'] < 3:
+                    retries.append(item)
         if len(queue) < 8:
             cursor = int(state.get('cursor', max(0, head - 1999)))
             if cursor > head + 8:
@@ -222,12 +234,16 @@ def step(state: dict) -> dict:
             except Exception as exc:
                 row['previous_block_health'] = None
                 failure('historical_health', exc)
+                state['health_retry'] = (state['health_retry'] + [{k: row[k] for k in ('tx', 'borrower', 'market_id', 'market', 'block')}])[-8:]
             if r.calls <= 17 and time.monotonic() < r.end - 8:
                 try:
                     row['current_health'] = health(r, row['market_id'], row['borrower'], row['market'], hex(head))
                 except Exception as exc:
                     failure('current_health', exc)
             summary = {k: row[k] for k in ('tx', 'peer', 'block', 'market_id', 'borrower', 'classification', 'cash_inflow_raw', 'noncash_inflow')}
+            # 12-27 受取は取引×peer の値。同じ取引の 2 件目には載せない（足すと倍になる）
+            if any(x['tx'] == summary['tx'] and x['peer'] == summary['peer'] for x in state.get('history', [])):
+                summary.update({'cash_inflow_raw': {}, 'noncash_inflow': [], 'flows_in_earlier_row': True})
             state.setdefault('history', []).append(summary)
             state['history'] = state['history'][-64:]
         if len(cache) > 64:

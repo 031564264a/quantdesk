@@ -106,6 +106,10 @@ def test_units_differ_only_in_config():
     stat = '"dropped_zero": state["dropped_zero"], '
     assert gnosis.count(stat) == 1
     gnosis = gnosis.replace(stat, "")
+    # 例外：gnosis（12-29）。eth_gasPrice が 0 に近い回が本当にあるので、0 なら 1 gwei とみなす（ほかのチェーンは 0 なら見送る）
+    zero = re.findall(r' or 10 \*\* 9      # 12-29：[^\n]*', gnosis)
+    assert len(zero) == 1 and all(zero[0] not in cut(n) for n in UNITS if n != "fb_liq_aave3_gnosis")
+    gnosis = gnosis.replace(zero[0], "")
     assert len({cut(n).replace(only, "") for n in UNITS if n not in ("fb_liq_aave3_sonic", "fb_liq_aave3_gnosis")} | {sonic, gnosis}) == 1
 
 

@@ -40,14 +40,17 @@ def call(chain, to, data):
 def check(chain, user):
     u = encode(["address"], [user])
     coll, debt, _, lt, ltv, hf = decode(["uint256"] * 6, call(chain, POOL, sel("getUserAccountData(address)") + u))
-    reserves = decode(["address[]"], call(chain, POOL, sel("getReservesList()")))[0]
     cfg = decode(["uint256"], call(chain, POOL, sel("getUserConfiguration(address)") + u))[0]
     prov = decode(["address"], call(chain, POOL, sel("ADDRESSES_PROVIDER()")))[0]
     oracle = decode(["address"], call(chain, prov, sel("getPriceOracle()")))[0]
     assets = []
-    for i, a in enumerate(reserves):
+    # 12-27：設定ビットは準備金の ID の順。getReservesList の並びは欠番があると ID とずれるので、ID から番地を引く
+    for i in range((cfg.bit_length() + 1) // 2):
         borrowing, as_coll = (cfg >> (2 * i)) & 1, (cfg >> (2 * i + 1)) & 1
         if not (borrowing or as_coll):
+            continue
+        a = decode(["address"], call(chain, POOL, sel("getReserveAddressById(uint16)") + encode(["uint16"], [i])))[0]
+        if int(a, 16) == 0:
             continue
         w = decode(["uint256"] * 15, call(chain, POOL, sel("getReserveData(address)") + encode(["address"], [a]))[:480])
         c = w[0]
@@ -59,10 +62,11 @@ def check(chain, user):
             sym = decode(["string"], call(chain, a, sel("symbol()")))[0]
         except Exception:  # noqa: BLE001
             sym = a[:10]
+        supplied, borrowed = bal(atoken), bal(vdebt)     # 12-27：残高は 1 回だけ読み、数量とドルの両方に使う
         assets.append({
             "symbol": sym, "asset": a, "collateral_enabled": bool(as_coll), "borrowing": bool(borrowing),
-            "supplied": round(bal(atoken), 6), "borrowed": round(bal(vdebt), 6), "price_usd": price,
-            "supplied_usd": round(bal(atoken) * price, 2), "borrowed_usd": round(bal(vdebt) * price, 2),
+            "supplied": round(supplied, 6), "borrowed": round(borrowed, 6), "price_usd": price,
+            "supplied_usd": round(supplied * price, 2), "borrowed_usd": round(borrowed * price, 2),
             "ltv": (c & 0xFFFF) / 1e4, "liq_threshold": ((c >> 16) & 0xFFFF) / 1e4,
             "liq_bonus": ((c >> 32) & 0xFFFF) / 1e4 - 1 if ((c >> 32) & 0xFFFF) else 0,
             "active": bool((c >> 56) & 1), "frozen": bool((c >> 57) & 1), "paused": bool((c >> 60) & 1),

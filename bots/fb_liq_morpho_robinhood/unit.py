@@ -311,6 +311,8 @@ def read(state, ps, pairs):
     px = {m: word(b) for m, b in zip(ms, r[1 + n:1 + 2 * n]) if b}
     live = [m for m in mk if mk[m][2] and ps[m][3] != ZERO]
     rate = {m: word(b) for m, b in zip(live, multicall([(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in live]) if live else []) if b}
+    kept = state.setdefault("rate", {})                      # 12-27：金利が読めない回は 0 でなく前に読めた値を使う（0 だと、利息で割れた人を見落とす）
+    kept.update(rate)
     grow = {m: price_growth(state, m, ts, px[m]) for m in ms if m in GROW_MARKETS and px.get(m)}
     out, hf = [], state.setdefault("hf", {})
     for (m, x), b in zip(pairs, r[1 + 2 * n:]):
@@ -321,7 +323,7 @@ def read(state, ps, pairs):
             hf[x + m] = 99.0                                  # 借金なし（次に全員を読むときまで外す）
             continue
         p = {"key": x + m, "market": m, "user": x, "mp": ps[m], "shares": shares, "coll": coll, "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4],
-             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow.get(m)}
+             "rate": kept.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow.get(m)}
         p["debt"] = debt_of(shares, with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
         p["raw_debt"] = debt_of(shares, p["tba"], p["tbs"])
         p["hf"] = p["limit"] / max(p["debt"], 1)
@@ -340,13 +342,18 @@ def routes(state, now, coll, loan):
     paths = [p for i, p in enumerate(paths) if len(set(p)) == len(p) and p not in paths[:i]]
     legs = sorted({(a, b) for p in paths for a, b in zip(p, p[1:])})
     q = [(a, b, f) for a, b in legs for f in FEES]
-    got = [("0x" + x[12:32].hex()) if x else ZERO for x in multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b, f in q])]
+    raw = multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b, f in q])
+    got = [("0x" + x[12:32].hex()) if x else ZERO for x in raw]
     real = [(a, b, p) for (a, b, _), p in zip(q, got) if p != ZERO]
-    bal = [word(b) if b else 0 for b in multicall([(b, S_BAL + pad(p)) for _, b, p in real])] if real else []
+    bals = multicall([(b, S_BAL + pad(p)) for _, b, p in real]) if real else []
+    bal = [word(b) if b else 0 for b in bals]
     best = {leg: [p for _, p in sorted(((v, p) for (a, b, p), v in zip(real, bal) if (a, b) == leg and v), reverse=True)] for leg in legs}
     rs = [[[best[leg][0], 0, leg[1]] for leg in zip(p, p[1:])] for p in paths if all(best[leg] for leg in zip(p, p[1:]))]
     rs += [[[x, 0, loan]] for x in best[(coll, loan)][1:2]]     # 直の道だけ 2 番目のプールも
-    memo[coll + loan] = {"t": now, "r": rs}
+    short = None in raw or None in bals                     # 12-27：読めなかったプールがある回の道は不完全。前の道があればそれを使い、6 時間でなく 1 分だけ覚える
+    if short and c and c["r"]:
+        rs = c["r"]
+    memo[coll + loan] = {"t": now - POOL_TTL + 60 if short else now, "r": rs}
     return rs
 
 
@@ -389,7 +396,9 @@ def refresh_roster(state, res, now):
     users, n, added = known(state), 0, 0
     try:
         for page in range(WATCH_PAGES):
-            items = (api_post(Q_WATCH % (page * 1000, WATCH_HF), {"c": [CHAIN_ID]}).get("marketPositions") or {}).get("items") or []
+            items = (api_post(Q_WATCH % (page * 1000, WATCH_HF), {"c": [CHAIN_ID]}).get("marketPositions") or {}).get("items")
+            if not isinstance(items, list):                 # 12-27：一覧の無い応答は「借り手 0 人」ではなく失敗
+                raise RuntimeError("no items")
             for it in items:
                 m, la = it.get("market") or {}, (it.get("market") or {}).get("loanAsset") or {}
                 who, mid = ((it.get("user") or {}).get("address") or "").lower(), (m.get("marketId") or "").lower()
@@ -403,6 +412,7 @@ def refresh_roster(state, res, now):
                 break
     except Exception as e:  # noqa: BLE001
         fail(res, "api_failed", "api:" + str(e)[:110])
+        state["api_t"] = now - API_EVERY_SEC + 60              # 12-27：失敗した回は 5 分でなく 1 分後に引き直す
     state["api_last"] = {"t": int(now), "seen": n, "added": added}
 
 
@@ -440,12 +450,14 @@ def try_sim(p, seized, shares, route, kinds):
 
 def best_size(p, rs, kinds):
     """返済を小さい方から刻んで試す。→ (利益, seized, shares, 道, 試した回数) か None。
-    いちばん小さい大きさで道を選び、その道で大きくしていく。利益が増えなくなるか取り消されたら止める（プールの深さで頭打ちになる）。最後にほかの道も同じ大きさで比べる。"""
-    sizes, best, n = ladder(p), None, 0
+    いちばん小さい大きさで道を選び、その道で大きくしていく。利益が増えなくなるか取り消されたら止める（プールの深さで頭打ちになる）。最後にほかの道も同じ大きさで比べる。
+    12-27：最小の大きさから増えなければ 2 番目の道で、比べて別の道が勝てばその道で、続きを大きくする（前は、浅い道が最小の大きさで首位だと、深い道を大きくせずに終わった）。"""
+    sizes, best, n, first = ladder(p), None, 0, []
     seized, shares = sizes[0]
     for r in rs:
         n += 1
         profit = try_sim(p, seized, shares, r, kinds)
+        first.append((profit, r))
         if profit is not None and (best is None or profit > best[0]):
             best = (profit, seized, shares, r)
     if best is None:
@@ -457,18 +469,30 @@ def best_size(p, rs, kinds):
                 best = (profit, p["coll"], 0, r)
         return best + (n,) if best else None
     route = best[3]
-    for seized, shares in sizes[1:-1]:
-        n += 1
-        profit = try_sim(p, seized, shares, route, kinds)
-        if profit is None or profit <= best[0]:
-            break
-        best = (profit, seized, shares, route)
+
+    def grow(r, last, rest):
+        nonlocal best, n
+        for seized, shares in rest:
+            n += 1
+            profit = try_sim(p, seized, shares, r, kinds)
+            if profit is None or profit <= last:
+                break
+            last = profit
+            if profit > best[0]:
+                best = (profit, seized, shares, r)
+    grow(route, best[0], sizes[1:-1])
+    if (best[1], best[2]) == sizes[0]:
+        for profit, r in sorted((x for x in first if x[0] is not None and x[1] is not route), key=lambda x: -x[0])[:1]:
+            grow(r, profit, sizes[1:-1])
+        return best + (n,)
     for r in rs:
-        if r is not route and (best[1], best[2]) != sizes[0]:
+        if r is not route:
             n += 1
             profit = try_sim(p, best[1], best[2], r, kinds)
             if profit is not None and profit > best[0]:
                 best = (profit, best[1], best[2], r)
+    if best[3] is not route:
+        grow(best[3], best[0], sizes[sizes.index((best[1], best[2])) + 1:-1])
     return best + (n,)
 
 
@@ -523,7 +547,10 @@ def scan(state, head, res):
     users, tip, liqs = known(state), head - LOG_LAG, []
     state.setdefault("fwd", SEEDED_TO)
     if tip - state["fwd"] > FWD_MAX_LAG:
-        state["fwd"] = tip - FWD_MAX_LAG
+        # 12-27：飛ばした区間を成績に出す（前は記録なし）。この間は止まっていて見張っていないので、清算を後から読んでも勝ち負けは決まらない（読み直しはしない）
+        old, new, sk = state["fwd"], tip - FWD_MAX_LAG, state.get("skipped") or {"times": 0, "blocks": 0}
+        state["skipped"] = {"times": sk["times"] + 1, "blocks": sk["blocks"] + new - old, "last": [old, new - 1]}
+        state["fwd"] = new
     for _ in range(FWD_CHUNKS):
         chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
         frm, to = state["fwd"], min(state["fwd"] + chunk - 1, tip)
@@ -628,7 +655,8 @@ def _step(state, res):
             scan_back(state, res)
             if state.get("back") == at or time.time() - now > BACK_SEC:      # 進まなかった（断られた・休み・終わり）か、時間切れ
                 break
-    refresh_roster(state, res, now)
+    if not any(known(state).values()):                       # 借り手を 1 人も知らない初回だけ、先に API を引く
+        refresh_roster(state, res, now)
     ps = load_markets(state, now)
     full = now - state.get("full_t", 0) >= FULL_EVERY_SEC
     looks, n_read = 0, 0
@@ -646,7 +674,7 @@ def _step(state, res):
         if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:
             break
         time.sleep(NEAR_GAP)
-    if looks > 1:
+    if looks > 1 or bad:                                     # 12-27：割れた人が居る回は試算の直前に読む（ログを読む間に進んだ分だけ、黒字を見つけた高さが早く記録されていた）
         head = res["head"] = int(rpc("eth_blockNumber", []), 16)
     for p in bad[:MAX_CANDIDATES]:
         try:
@@ -665,6 +693,7 @@ def _step(state, res):
             del eps[k]
     for k in [k for k, v in state.get("sent", {}).items() if now - v["t"] > 6 * RESEND_SEC]:
         del state["sent"][k]
+    refresh_roster(state, res, now)                          # 12-27：API（1 ページ 20 秒まで待つ）は試算の後に引く。前は先に引いていて、遅い回は割れた人の試算もその分遅れた
     close = sorted(rows, key=lambda p: p["hf"])[:5]
     res.update({"watching": len(state.get("watched", [])), "read": n_read, "full": int(full), "liquidatable": len(bad), "looks": looks,
                 "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:], "episodes": dict(list(eps.items())[-5:]),
@@ -672,7 +701,7 @@ def _step(state, res):
                 "nearest": [{"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 5), "debt_usd": round(usd(p["mp"][0], p["debt"]), 2),
                              "next_cross_sec": cross_in(p, ts), "cross_basis": "price_fixed" if p.get("grow") is None else "price_growth",
                              "coll_growth_apr": None if p.get("grow") is None else round(p["grow"] * 365 * 86400, 5)} for p in close],
-                "api": state.get("api_last"), "scan": {"fwd": state.get("fwd"), "chunk": state.get("chunk"), "back": state.get("back"), "back_chunk": state.get("back_chunk")}, "sec": round(time.time() - now, 2)})
+                "api": state.get("api_last"), "scan": {"fwd": state.get("fwd"), "skipped": state.get("skipped"), "chunk": state.get("chunk"), "back": state.get("back"), "back_chunk": state.get("back_chunk")}, "sec": round(time.time() - now, 2)})
 
 
 def step(state: dict) -> dict:

@@ -279,6 +279,8 @@ def read(state, ps, pairs):
     px = {m: word(b) for m, b in zip(ms, r[1 + n:1 + 2 * n]) if b}
     live = [m for m in mk if mk[m][2] and ps[m][3] != ZERO]
     rate = {m: word(b) for m, b in zip(live, multicall([(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in live]) if live else []) if b}
+    kept = state.setdefault("rate", {})                      # 12-27：金利が読めない回は 0 でなく前に読めた値を使う（0 だと、利息で割れた人を見落とす）
+    kept.update(rate)
     grow = {m: price_growth(state, m, ts, px[m]) for m in ms if m in GROW_MARKETS and px.get(m)}
     out, hf = [], state.setdefault("hf", {})
     for (m, x), b in zip(pairs, r[1 + 2 * n:]):
@@ -289,7 +291,7 @@ def read(state, ps, pairs):
             hf[x + m] = 99.0                                  # 借金なし（次に全員を読むときまで外す）
             continue
         p = {"key": x + m, "market": m, "user": x, "mp": ps[m], "shares": shares, "coll": coll, "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4],
-             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow.get(m)}
+             "rate": kept.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow.get(m)}
         p["debt"] = debt_of(shares, with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
         p["raw_debt"] = debt_of(shares, p["tba"], p["tbs"])
         p["hf"] = p["limit"] / max(p["debt"], 1)
@@ -308,13 +310,18 @@ def routes(state, now, coll, loan):
     paths = [p for i, p in enumerate(paths) if len(set(p)) == len(p) and p not in paths[:i]]
     legs = sorted({(a, b) for p in paths for a, b in zip(p, p[1:])})
     q = [(a, b, f) for a, b in legs for f in FEES]
-    got = [("0x" + x[12:32].hex()) if x else ZERO for x in multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b, f in q])]
+    raw = multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b, f in q])
+    got = [("0x" + x[12:32].hex()) if x else ZERO for x in raw]
     real = [(a, b, p) for (a, b, _), p in zip(q, got) if p != ZERO]
-    bal = [word(b) if b else 0 for b in multicall([(b, S_BAL + pad(p)) for _, b, p in real])] if real else []
+    bals = multicall([(b, S_BAL + pad(p)) for _, b, p in real]) if real else []
+    bal = [word(b) if b else 0 for b in bals]
     best = {leg: [p for _, p in sorted(((v, p) for (a, b, p), v in zip(real, bal) if (a, b) == leg and v), reverse=True)] for leg in legs}
     rs = [[[best[leg][0], 0, leg[1]] for leg in zip(p, p[1:])] for p in paths if all(best[leg] for leg in zip(p, p[1:]))]
     rs += [[[x, 0, loan]] for x in best[(coll, loan)][1:2]]     # 直の道だけ 2 番目のプールも
-    memo[coll + loan] = {"t": now, "r": rs}
+    short = None in raw or None in bals                     # 12-27：読めなかったプールがある回の道は不完全。前の道があればそれを使い、6 時間でなく 1 分だけ覚える
+    if short and c and c["r"]:
+        rs = c["r"]
+    memo[coll + loan] = {"t": now - POOL_TTL + 60 if short else now, "r": rs}
     return rs
 
 
@@ -369,12 +376,14 @@ def try_sim(p, seized, shares, route, kinds):
 
 def best_size(p, rs, kinds):
     """返済を小さい方から刻んで試す。→ (利益, seized, shares, 道, 試した回数) か None。
-    いちばん小さい大きさで道を選び、その道で大きくしていく。利益が増えなくなるか取り消されたら止める（プールの深さで頭打ちになる）。最後にほかの道も同じ大きさで比べる。"""
-    sizes, best, n = ladder(p), None, 0
+    いちばん小さい大きさで道を選び、その道で大きくしていく。利益が増えなくなるか取り消されたら止める（プールの深さで頭打ちになる）。最後にほかの道も同じ大きさで比べる。
+    12-27：最小の大きさから増えなければ 2 番目の道で、比べて別の道が勝てばその道で、続きを大きくする（前は、浅い道が最小の大きさで首位だと、深い道を大きくせずに終わった）。"""
+    sizes, best, n, first = ladder(p), None, 0, []
     seized, shares = sizes[0]
     for r in rs:
         n += 1
         profit = try_sim(p, seized, shares, r, kinds)
+        first.append((profit, r))
         if profit is not None and (best is None or profit > best[0]):
             best = (profit, seized, shares, r)
     if best is None:
@@ -386,18 +395,30 @@ def best_size(p, rs, kinds):
                 best = (profit, p["coll"], 0, r)
         return best + (n,) if best else None
     route = best[3]
-    for seized, shares in sizes[1:-1]:
-        n += 1
-        profit = try_sim(p, seized, shares, route, kinds)
-        if profit is None or profit <= best[0]:
-            break
-        best = (profit, seized, shares, route)
+
+    def grow(r, last, rest):
+        nonlocal best, n
+        for seized, shares in rest:
+            n += 1
+            profit = try_sim(p, seized, shares, r, kinds)
+            if profit is None or profit <= last:
+                break
+            last = profit
+            if profit > best[0]:
+                best = (profit, seized, shares, r)
+    grow(route, best[0], sizes[1:-1])
+    if (best[1], best[2]) == sizes[0]:
+        for profit, r in sorted((x for x in first if x[0] is not None and x[1] is not route), key=lambda x: -x[0])[:1]:
+            grow(r, profit, sizes[1:-1])
+        return best + (n,)
     for r in rs:
-        if r is not route and (best[1], best[2]) != sizes[0]:
+        if r is not route:
             n += 1
             profit = try_sim(p, best[1], best[2], r, kinds)
             if profit is not None and profit > best[0]:
                 best = (profit, best[1], best[2], r)
+    if best[3] is not route:
+        grow(best[3], best[0], sizes[sizes.index((best[1], best[2])) + 1:-1])
     return best + (n,)
 
 
@@ -572,7 +593,7 @@ def _step(state, res):
         if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:
             break
         time.sleep(NEAR_GAP)
-    if looks > 1:
+    if looks > 1 or bad:                                     # 12-27：割れた人が居る回は試算の直前に読む（ログを読む間に進んだ分だけ、黒字を見つけた高さが早く記録されていた）
         head = res["head"] = int(rpc("eth_blockNumber", []), 16)
     for p in bad[:MAX_CANDIDATES]:
         try:

@@ -108,6 +108,7 @@ MAX_CANDIDATES = 4
 SIZES = ((1, 1), (1, 2), (1, 4), (1, 10))   # 返せる上限（借金の半分・担保で受け取れる分）に対する割合
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
+UNREAD_SEC = 300          # 12-27：建玉か値段を読めなかった人の大きさ・工場に聞けなかった道を、見直すまでの間隔
 SIZE_N = 6                # 1 回に大きさ（借金・担保のドル）を見る人数（1 人 1 回の読み取り。小口は 6 時間、読み直しから外す）
 SKIP_FAIL_SEC = 25
 SKIP_NO_ROUTE_SEC = 1800  # 売る道が 1 本も無い借り手を次に見るまで（道の一覧は 6 時間に 1 回しか読み直さない）
@@ -343,6 +344,7 @@ def routes_for(state, coll, debt, now):
     qs = sorted({q for b in ends for q in [(coll, b)] + [e for x in MIDS if x not in (coll, b) for e in ((coll, x), (x, b))]})
     ret = multicall([(SYNC_FACTORY, S_SYNCPOOL + encode(["address", "address"], list(q))) for q in qs])
     pool = {q: word_addr(r[1]) for q, r in zip(qs, ret) if r[0] and len(r[1]) >= 32 and word_int(r[1]) != 0}
+    lost = any(not r[0] or len(r[1]) < 32 for r in ret)      # 12-27：工場に聞けなかった組がある（0 番地の答え＝プールが無い、とは別）
 
     def sync_routes(a, b):
         out = [[[pool[(a, b)], 4, b]]] if (a, b) in pool else []
@@ -352,7 +354,10 @@ def routes_for(state, coll, debt, now):
     for x, p in tails:
         routes += [[[p, 0, debt]]] if x == coll else [r + [[p, 0, debt]] for r in sync_routes(coll, x)]
     routes = routes[:MAX_ROUTES]
-    state["routes"][key] = {"t": now, "r": routes}
+    if lost:                  # 12-27：欠けた一覧を 6 時間覚えない。前の道があればそれを使い、少し後で聞き直す
+        routes = (c or {}).get("r") or routes
+        now -= ROUTES_TTL - UNREAD_SEC
+    state["routes"][key] = {"t": now, "r": routes, "lost": lost}
     return routes
 
 
@@ -413,6 +418,10 @@ def scan(state, head, res):
         if got is None:
             break
         add(got[0])
+        for a in got[0]:      # 12-27：また借りた人・清算された人は大きさが変わった → 小口の印と休みを外して見直す
+            state.get("skip", {}).pop(a, None)
+            for k in ("dust", "small", "sized"):
+                known.get(a, {}).pop(k, None)
         fresh += got[1]
         state["fwd"] = to
     for _ in range(BACK_CHUNKS):
@@ -434,7 +443,8 @@ def read_liquidity(state, users, block="latest"):
     ret = multicall([(COMPTROLLER, S_LIQUIDITY + addr_word(a)) for a in users], block)
     now, bad = int(time.time()), []
     for a, r in zip(users, ret):
-        if not r[0] or len(r[1]) < 96:
+        if not r[0] or len(r[1]) < 96 or word_int(r[1], 0) != 0:      # 12-27：番号つきの答え（値段が無いなど）は余裕も不足も 0 で返る。健全ではない
+            known[a] = {"liq": None, "short": 0, "t": 0, **known.get(a, {}), "late": now}
             continue
         liq, short = word_int(r[1], 1), word_int(r[1], 2)
         known[a] = {**known.get(a, {}), "liq": liq / 1e18, "short": short / 1e18, "t": now}
@@ -447,7 +457,7 @@ def nearest_accounts(known, now=None):
     """成績表の「近い人」3 人。空の口座・dust・小口（small。Venus の清算が断る大きさ）は出さない。
     12-25：小口を外す前は、3 人とも余裕 0.00〜0.28 ドルの小口で、借金の大きい近い人が見えなかった。"""
     now = time.time() if now is None else now
-    return sorted((b["liq"], a) for a, b in known.items() if b.get("liq") is not None and not b.get("dust")
+    return sorted((b["liq"], a) for a, b in known.items() if b.get("liq") is not None and b.get("dust", 0) <= now
                   and not is_empty(b) and b.get("small", 0) <= now)[:3]
 
 
@@ -461,7 +471,7 @@ def hot_users(state, n=HOT_N):
     """余裕の小さい人（毎回読む）。塵と分かった人・空の人は外す。"""
     known = state.get("borrowers", {})
     now = time.time()
-    hot = [(a, b) for a, b in known.items() if b.get("liq") is not None and not b.get("dust") and not is_empty(b)
+    hot = [(a, b) for a, b in known.items() if b.get("liq") is not None and b.get("dust", 0) <= now and not is_empty(b)
            and b.get("small", 0) <= now and (b.get("short", 0) > 0 or b["liq"] < HOT_LIQ_USD)]
     hot.sort(key=lambda kv: (0 if kv[1].get("short", 0) > 0 else 1, kv[1]["liq"]))
     return [a for a, _ in hot[:n]]
@@ -484,6 +494,9 @@ def size_hot(state, res, n=None):
             debt, coll = sum(q["debt_usd"] for q in pos), sum(q["coll_usd"] for q in pos if q["member"])
             known[a]["sized"] = int(now)
             if debt < MIN_DEBT_USD or coll < MIN_COLL_USD:
+                if any(q.get("unread") for q in pos):      # 12-27：建玉か値段が読めないだけの人は小口と決めず、少し後で見直す
+                    known[a]["sized"] -= SKIP_DUST_SEC - UNREAD_SEC
+                    continue
                 known[a]["small"] = int(now + SKIP_DUST_SEC)
                 marked += 1
     except Exception as e:  # noqa: BLE001
@@ -492,12 +505,13 @@ def size_hot(state, res, n=None):
 
 
 def sweep_users(state):
-    """まだ読んでいない人と、読んでから時間のたった人を順に。"""
+    """まだ読んでいない人と、読んでから時間のたった人を順に。聞いて読めなかった人は後ろへ（12-27：先頭に居続けて、ほかの人の番を塞がない）。"""
     known = state.get("borrowers", {})
-    return [a for a, _ in sorted(known.items(), key=lambda kv: kv[1].get("t", 0))[:SWEEP_N]]
+    return [a for a, _ in sorted(known.items(), key=lambda kv: max(kv[1].get("t", 0), kv[1].get("late", 0)))[:SWEEP_N]]
 
 
 def positions_of(state, user, prices, block="latest"):
+    """建玉の一覧。unread ＝ 建玉か、借金・使っている担保の値段が読めなかった市場（12-27：0 と読めたのとは別。小口・非対応と決めない）。"""
     m = state["market"]
     calls = []
     for v in m["v"]:
@@ -507,11 +521,13 @@ def positions_of(state, user, prices, block="latest"):
     for i, v in enumerate(m["v"]):
         s, mem = ret[2 * i], ret[2 * i + 1]
         if not s[0] or len(s[1]) < 128 or word_int(s[1], 0) != 0:
+            out.append({"v": v, "asset": m["und"][v], "debt": 0, "price": 0, "debt_usd": 0.0, "coll_usd": 0.0, "member": False, "unread": True})
             continue
         bal, borrow, rate = word_int(s[1], 1), word_int(s[1], 2), word_int(s[1], 3)
-        p = prices.get(v, 0)
-        out.append({"v": v, "asset": m["und"][v], "debt": borrow, "price": p, "debt_usd": usd(borrow, p),
-                    "coll_usd": usd(bal * rate // 10 ** 18, p), "member": bool(mem[0] and len(mem[1]) >= 32 and word_int(mem[1]))})
+        p, asked = prices.get(v, 0), mem[0] and len(mem[1]) >= 32
+        member = bool(asked and word_int(mem[1]))
+        out.append({"v": v, "asset": m["und"][v], "debt": borrow, "price": p, "debt_usd": usd(borrow, p), "coll_usd": usd(bal * rate // 10 ** 18, p),
+                    "member": member, "unread": bool((bal and not asked) or (p <= 0 and (borrow or (bal and member))))})
     return out
 
 
@@ -522,7 +538,9 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
         return None
     routes = routes_for(state, pair["coll"], pair["debt"], now)
     if not routes:
-        reverts.append(("no_route", "no_route"))
+        # 12-27：道が無いのではなく、工場に聞けなかっただけなら、30 分は休ませない
+        lost = state.get("routes", {}).get(pair["coll"] + "|" + pair["debt"], {}).get("lost")
+        reverts.append(("sim_revert_route", "pools_unread") if lost else ("no_route", "no_route"))
         return None
     best = None
     for num, den in SIZES:
@@ -572,15 +590,29 @@ OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信�
 
 
 def ours(tx):
-    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ None（12-27：前は False で、読めないだけの清算も負けに数えていた）。"""
     try:
-        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+        return rpc("eth_getTransactionByHash", [tx])["from"].lower() == OUR_SENDER
     except Exception:  # noqa: BLE001
-        return False
+        return None
+
+
+def sent_by_us(state, lq):
+    """ours() を清算者ごとに 1 回だけ聞く（うちの契約はうちの送信者しか動かせないので、清算者が分かれば足りる。値下がりの日は清算が何百件も並ぶ）。
+    読めなければ覚えずに None。12-27"""
+    seen, who = state.setdefault("senders", {}), lq["liquidator"]
+    if who not in seen:
+        mine = ours(lq["tx"])
+        if mine is None:
+            return None
+        seen[who] = mine
+        for old in list(seen)[:-200]:
+            seen.pop(old)
+    return seen[who]
 
 
 def judge_races(state, fresh, known_before, res):
-    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人）。
+    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人・送信者が読めない）。
     sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。"""
     race = {"won_race": 0, "lost_race": 0, "unknown": 0, "sim_first": 0}
     eps = state.setdefault("episodes", {})
@@ -594,13 +626,11 @@ def judge_races(state, fresh, known_before, res):
         ep = eps.get(lq["user"])
         simmed = bool(ep and lq["block"] > ep["block"])
         race["sim_first"] += simmed
-        if simmed and ours(lq["tx"]):
-            out = "won_race"
-        elif simmed or lq["user"] in known_before:
-            out = "lost_race"
+        # 12-27：試算の記録が無い清算も送信者を見る（前は、うちの取引でも記録が無ければ負けに数えていた）
+        mine = sent_by_us(state, lq) if simmed or lq["user"] in known_before else None
+        out = "unknown" if mine is None else "won_race" if mine else "lost_race"
+        if mine is False:
             fail(res, "race_lost")
-        else:
-            out = "unknown"
         race[out] += 1
         if simmed:
             state["races"] = ((state.get("races") or []) + [{"user": lq["user"], "out": out, "our_block": ep["block"], "their_block": lq["block"],
@@ -633,7 +663,9 @@ def try_users(state, res, bad, head, t0, deadline, cands, revert_detail):
     eps = state.setdefault("episodes", {})
     skip = state.setdefault("skip", {})
     asked = state.get("asked", {})
-    todo = sorted((a for a in bad if skip.get(a, 0) <= t0), key=lambda a: asked.get(a, [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先
+    # 12-29：前に試したのが古い人から（読めないまま・失敗し続ける人が枠を占めて、ほかの人に順番が来なかった）
+    tried = state["tried"] = {a: t for a, t in state.get("tried", {}).items() if 0 <= t0 - t < 1800}
+    todo = sorted((a for a in bad if skip.get(a, 0) <= t0), key=lambda a: max(asked.get(a, [0])[0], tried.get(a, 0)))[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先
     if not todo:
         return 0
     prices = read_prices(state)
@@ -647,14 +679,18 @@ def try_users(state, res, bad, head, t0, deadline, cands, revert_detail):
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
-        if native_usd < 10:
-            fail(res, "price_unreliable", "WETH の値段が取れない")
+        if native_usd < 10 or gas_price <= 0:      # 12-29：ガス単価 0 を、ガス代 0 の黒字と数えない
+            fail(res, "price_unreliable", "WETH の値段かガス単価が取れない")
             continue
+        tried[user] = t0            # 試した人は全員、列の後ろへ（試算に失敗し続ける人・読めない人が枠を占めない）
         try:
             pos = positions_of(state, user, prices)
             pair = pick_pair(pos, sellable=lambda c, d: bool(routes_for(state, c, d, t0)))
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
+            continue
+        if (pair is None or pair["debt_usd"] < MIN_DEBT_USD or pair["coll_total_usd"] < MIN_COLL_USD) and any(q.get("unread") for q in pos):
+            fail(res, "price_unreliable", "建玉か値段が読めない市場がある")      # 12-27：前は 1 度の欠測で 6 時間休ませ、毎回読む枠からはずっと外していた
             continue
         if pair is None:
             fail(res, "unsupported_debt", "flash で借りられる借金か、担保が無い")
@@ -665,12 +701,12 @@ def try_users(state, res, bad, head, t0, deadline, cands, revert_detail):
             keep = [x for x in state.get("unsupported", []) if x[0] != user] + [row]
             state["unsupported"] = sorted(keep, key=lambda x: -sum(d[1] for d in x[1]))[:5]
             skip[user] = t0 + SKIP_DUST_SEC
-            state["borrowers"][user]["dust"] = 1
+            state["borrowers"][user]["dust"] = int(t0 + SKIP_DUST_SEC)
             continue
         if pair["debt_usd"] < MIN_DEBT_USD or pair["coll_total_usd"] < MIN_COLL_USD:
             fail(res, "dust_skipped")          # 担保 100 ドル未満は liquidateBorrow が断る（liquidateAccount だけ。まねていない）
             skip[user] = t0 + SKIP_DUST_SEC
-            state["borrowers"][user]["dust"] = 1
+            state["borrowers"][user]["dust"] = int(t0 + SKIP_DUST_SEC)
             continue
         res["opportunities"] += 1
         reverts = []
@@ -734,14 +770,15 @@ def _step(state, res):
     bad = read_liquidity(state, users) if users else []
     res["sized_small"] = size_hot(state, res)
     eps = state.setdefault("episodes", {})
-    for b in [b for b in eps if b not in bad and b in users]:
+    # 12-27：この回に健全と読めた人だけ（前は聞いて読めなかった人も閉じ、同じ機会を 2 回数え、依頼の回数も数え直していた）
+    for b in [b for b in eps if b not in bad and state["borrowers"].get(b, {}).get("t", 0) >= int(t0)]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     state["skip"] = {b: u for b, u in state.get("skip", {}).items() if u > t0}
     cands, revert_detail, polls = [], {}, 0
     positive_now = try_users(state, res, bad, head, t0, max(deadline, time.time() + 14), cands, revert_detail)
     # 30 秒待たずに、余裕の小さい人だけを数秒おきに読み直す（値段の更新で割れた直後に試算する）
     poll, seen = hot_users(state, POLL_N), set(bad)
-    while poll and time.time() - t0 < POLL_UNTIL_SEC:
+    while poll and not res.get("intents") and time.time() - t0 < POLL_UNTIL_SEC:      # 12-27：依頼が出たら、待たずに送る係へ渡す
         nap(POLL_GAP_SEC)
         polls += 1
         try:

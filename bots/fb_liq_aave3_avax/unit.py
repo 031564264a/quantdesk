@@ -23,7 +23,7 @@ eth_call で試算する paper の単位（bots/fb_liq_aave2_avax の写し。�
   3. 全員は 600 人ずつ順に、HF 1.10 未満・借金 50 ドル以上の人は毎回、getUserAccountData で読む。
   4. AaveForkLiquidator.liquidate(...) を eth_call で試算する：Pool 自身の flashLoanSimple → liquidationCall → 売る → 返す。
      いちばん大きい担保で道が無ければ 2 番目の担保でも試す。
-  5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ。依頼 intents も初めの 1 回だけ）。
+  5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ。依頼 intents は割れたままで試算がプラスの間、30 秒おきに 10 回まで）。
   6. 他人の清算と見比べて won_race / lost_race / unknown を数える。
 他人の利益は est_net_usd に数えない。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
@@ -965,6 +965,7 @@ a25c739ab2053ea8def1fb5f000404246c3c11cc bc41695cfb12227a729c450b87265fea9f2c2d1
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 300        # 値下がりの間は状況がすぐ変わるので短い
+SKIP_MISS_SEC = 60         # 12-27：値段か試算を読めなかっただけの人（塵・通らないとは決めない）
 GAS_FALLBACK = 1_200_000
 
 SESSION = requests.Session()
@@ -1037,11 +1038,6 @@ PIN_GRACE_SEC = 24           # STEP_BUDGET_SEC を過ぎても待つのはここ
 
 
 def rpc(method, params, timeout=20):
-    if PIN["until"] is not None:
-        left = PIN["until"] - time.time()
-        if left <= 0.2:
-            raise requests.exceptions.ReadTimeout("timed out: この回の持ち時間が終わった")
-        timeout = min(timeout, left)
     if PIN["block"] and method in ("eth_call", "eth_estimateGas") and len(params) > 1 and params[1] == "latest":
         for again in (0, 1):
             try:
@@ -1055,13 +1051,23 @@ def rpc(method, params, timeout=20):
     return _rpc_send(method, params, timeout)
 
 
+def wait_left(timeout):
+    """この送信に待ってよい秒数（その回の残り時間まで）。12-27：読み直し・つなぎ直しのたびに測り直す（前は初めの残り秒数を使い回し、持ち時間を過ぎても待てた）。"""
+    if PIN["until"] is None:
+        return timeout
+    left = PIN["until"] - time.time()
+    if left <= 0.2:
+        raise requests.exceptions.ReadTimeout("timed out: この回の持ち時間が終わった")
+    return min(timeout, left)
+
+
 def _rpc_send(method, params, timeout=20):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
     try:
-        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=wait_left(timeout))
     except requests.exceptions.ConnectionError:
         time.sleep(0.2)          # 12-20：中継の接続切れは 1 回だけ新しい接続でやり直す（fb_liq_aave2_poly_3f4a と同じ）
-        r = requests.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+        r = requests.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=wait_left(timeout))
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
@@ -1400,6 +1406,7 @@ def parse_logs(logs):
 
 
 SCAN_SEC, RACE_SEC = 5, 15
+LATE_SEC = 60                # 12-27：依頼ができた回はログ読みを後に回す（依頼は step が返ってから送る係に渡る）。後回しはここまで
 
 
 def heavy_due(state):
@@ -1634,11 +1641,12 @@ OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信�
 
 
 def ours(tx):
-    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ None。"""
     try:
-        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+        who = (rpc("eth_getTransactionByHash", [tx]) or {}).get("from")
     except Exception:  # noqa: BLE001
-        return False
+        return None
+    return who.lower() == OUR_SENDER if who else None
 
 
 def judge_races(state, fresh, known_before, res):
@@ -1656,9 +1664,10 @@ def judge_races(state, fresh, known_before, res):
         ep = eps.get(lq["user"])
         simmed = bool(ep and lq["block"] > ep["block"])
         race["sim_first"] += simmed
-        if simmed and ours(lq["tx"]):
+        mine = ours(lq["tx"]) if simmed else False      # 12-27：None ＝ 送信者を読めなかった → 負けと決めず unknown
+        if mine:
             out = "won_race"
-        elif simmed or lq["user"] in known_before:
+        elif mine is not None and (simmed or lq["user"] in known_before):
             out = "lost_race"
             fail(res, "race_lost")
         else:
@@ -1730,8 +1739,8 @@ def _step(state, res):
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
-        if base_usd <= 0 or native_usd <= 0:
-            fail(res, "price_unreliable", "基準通貨かネイティブの価格が取れない")
+        if base_usd <= 0 or native_usd <= 0 or gas_price <= 0:      # 12-27：ガス単価 0 は「読めていない」。ただとは数えない
+            fail(res, "price_unreliable", "基準通貨・ネイティブの価格かガス単価が取れない")
             continue
         try:
             positions = positions_of(state, user)
@@ -1741,11 +1750,12 @@ def _step(state, res):
             continue
         if pair is None or pair["amount"] <= 0:
             fail(res, "price_unreliable")
-            skip[user] = t0 + SKIP_DUST_SEC
+            skip[user] = t0 + SKIP_MISS_SEC      # 12-27：値段が一度取れないだけで 6 時間休ませない
             continue
         if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
-            fail(res, "dust_skipped")
-            skip[user] = t0 + SKIP_DUST_SEC
+            blind = any(prices.get(p["asset"], 0) <= 0 for p in positions)      # 値段の無い資産がある → 小さく見えるだけかもしれない
+            fail(res, "price_unreliable" if blind else "dust_skipped")
+            skip[user] = t0 + (SKIP_MISS_SEC if blind else SKIP_DUST_SEC)
             continue
         res["opportunities"] += 1
         reverts = []
@@ -1764,7 +1774,7 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[user] = t0 + SKIP_FAIL_SEC
+            skip[user] = t0 + (SKIP_FAIL_SEC if any(name != "rpc" for _, name in reverts) else SKIP_MISS_SEC)      # 12-27：通信の失敗・時間切れだけなら短い休み
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd = value_usd(best["profit"], pair["debt_dec"], prices.get(pair["debt"], 0), state["unit"], base_usd)
@@ -1794,14 +1804,15 @@ def _step(state, res):
     if not todo:
         fail(res, "no_opportunity")
     waited = t0 - state.get("scan_t", 0)
-    if not first and waited >= (RACE_SEC if todo else SCAN_SEC):
+    if not first and waited >= (LATE_SEC if res.get("intents") else RACE_SEC if todo else SCAN_SEC):
         state["scan_t"], known_before = t0, set(state.get("borrowers", {}))
         fresh = scan(state, head, res)
         race = judge_races(state, fresh, known_before, res)
         if state.get("heavy"):
             unhealthy(state, res)          # 順ぐりの読み直し。ここで割れていた人は、次の回（次のブロック）に試す
         gone = PIN["read"] | (set(eps) - set(state.get("borrowers", {})))      # 読めて健全だった人だけ「終わった機会」とする（読めなかっただけの人を消すと、同じ利益を 2 回数える）
-    for b in [b for b in eps if b not in bad_set and b in gone]:
+        # 12-27：前はこのループが if の外にあり、ログを読まない回に gone が無くて例外になった。順ぐりの読み直しで割れていた人も残す（同じ利益を 2 回数えない）
+        for b in [b for b in eps if b not in bad_set and b in gone and (state["acct"].get(b) or (0, 9))[1] >= 1]:
             eps.pop(b)          # 見比べ（judge_races）が使うので、消すのはその後
     by = state.get("liquidators", {})
     found = {h[0].lower() for c in state.get("routes", {}).values() for r in c["r"] for h in r}

@@ -66,6 +66,8 @@ LOG_LAG = 2               # ログは最新から 2 ブロック手前まで
 # 借金のある 606 口座のうち 28 しか見ていなかった。近い側を読み終えたら、EVC だけに絞って最初（契約は 22,000,000 に無く 23,500,000 にある）まで読む
 OLD_FLOOR, OLD_CHUNK, OLD_CHUNK_MIN, OLD_CHUNKS = 22_000_000, 2_000, 250, 10     # Base の公開ノードは 1 回 2,000 ブロックまで
 OLD_EVERY_SEC, OLD_BUDGET_SEC, OLD_MIN_LIAB = 30, 5, 10 ** 16
+OLD_WAIT_SEC = 300                               # 12-27：依頼が続いても、さかのぼりはこの秒数より長く後回しにしない
+OLD_AGAIN_SEC, OLD_AGAIN_MAX = 600, 150          # 12-27：区間は読めたのに 1 人だけ借金を読めなかった口座を、聞き直す間隔と覚えておく人数
 FWD_CHUNKS = 8            # 幅 100 でも 60 秒ぶん（Base は約 300 ブロック）より多く読めるように
 BACK_CHUNKS = 3
 FWD_START = 20000
@@ -107,6 +109,7 @@ S_LIQUIDITY = sel("accountLiquidity(address,bool)")
 S_CHECK = sel("checkLiquidation(address,address,address)")
 S_COLLS = sel("getCollaterals(address)")
 S_COINS = sel("coins(uint256)")
+E_NO_DEBT = sel("E_NoLiability()")      # accountLiquidity の答え：この金庫に借金が無い（返した・別の金庫に移った）
 S_V3POOL = sel("getPool(address,address,uint24)")
 S_CLPOOL = sel("getPool(address,address,int24)")
 S_PAIR = sel("getPair(address,address)")
@@ -518,6 +521,29 @@ def scan_old(state, now):
     state["old_t"] = now
     o = state.setdefault("old", {"at": state["back_floor"], "chunk": OLD_CHUNK, "found": 0, "err": None})
     accounts, active, t0 = state["accounts"], state["active"], time.time()
+
+    def add(asked):
+        """借金のある口座を入れる。→ 読めなかった口座（借金が無いと答えた分は除く。別の金庫に移った人は、前の金庫では「有効でない」と断られるので入らない）"""
+        left = []
+        got = multicall([(c, S_LIQUIDITY + encode(["address", "bool"], [a, True])) for a, c, _b in asked]) if asked else []
+        for (a, c, blk), (ok, ret) in zip(asked, got):
+            if ok and len(ret) >= 64:
+                if word_int(ret, 1) >= OLD_MIN_LIAB:
+                    accounts[a] = [c, blk]
+                    active.setdefault(c, 0)
+                    o["found"] += 1
+            elif bytes(ret[:4]) != E_NO_DEBT:
+                left.append([a, c, blk])
+        return left
+
+    if state.get("old_again") and now - o.get("again_t", 0) >= OLD_AGAIN_SEC:
+        o["again_t"] = now
+        try:
+            state["old_again"] = add([x for x in state["old_again"] if x[0] not in accounts])
+            o["unread"] = len(state["old_again"])
+        except Exception as e:  # noqa: BLE001
+            o["err"] = str(e)[:120]
+            return
     for _ in range(OLD_CHUNKS):
         to = o["at"] - 1
         frm = max(OLD_FLOOR, to - o["chunk"] + 1)
@@ -526,16 +552,14 @@ def scan_old(state, now):
         try:
             logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": EVC, "topics": [[T_CONTROLLER]]}], 10) or []
             who = {a: (c, blk) for a, c, on, blk in parse_logs(logs)[0] if on and a not in accounts}
-            asked = list(who.items())
-            got = multicall([(c, S_LIQUIDITY + encode(["address", "bool"], [a, True])) for a, (c, _b) in asked]) if asked else []
+            left = add([(a, c, blk) for a, (c, blk) in who.items()])
         except Exception as e:  # noqa: BLE001
             o["err"], o["chunk"] = str(e)[:120], max(OLD_CHUNK_MIN, o["chunk"] // 2)
             return
-        for (a, (c, blk)), (ok, ret) in zip(asked, got):       # 別の金庫に移った人は、前の金庫では「有効でない」と断られるので入らない
-            if ok and len(ret) >= 64 and word_int(ret, 1) >= OLD_MIN_LIAB:
-                accounts[a] = [c, blk]
-                active.setdefault(c, 0)
-                o["found"] += 1
+        if left:
+            state["old_again"] = (state.get("old_again", []) + left)[-OLD_AGAIN_MAX:]
+            o["unread"] = len(state["old_again"])
+            o.setdefault("again_t", now)
         o["at"], o["err"], o["chunk"] = frm, None, min(OLD_CHUNK, o["chunk"] * 2)
 
 
@@ -547,6 +571,7 @@ def unhealthy(state):
     res = multicall([(v, S_LIQUIDITY + encode(["address", "bool"], [a, True])) for a, v in rows]) if rows else []
     for (a, v), (ok, ret) in zip(rows, res):
         if ok and len(ret) >= 64:
+            PIN["read"].add(a)
             coll, liab = word_int(ret, 0), word_int(ret, 1)
             if liab > 0 and coll < liab:
                 out.append((a, v, liab, coll / liab))
@@ -670,11 +695,10 @@ def _step(state, res):
     fresh = scan(state, head, res, t0)
     race = judge_races(state, fresh, known_before, res)
     bad, watched = unhealthy(state)
-    if not bad:                  # 割れた人が居る回は、試算を先に
-        scan_old(state, t0)
     eps = state.setdefault("episodes", {})
     bad_set = {b[0] for b in bad}
-    for b in [b for b in eps if b not in bad_set]:
+    gone = PIN["read"] | (set(eps) - set(state.get("accounts", {})))      # 12-27：読めて健全だった人だけ「終わった機会」とする（読めなかっただけの人を消すと、同じ利益を 2 回数える）
+    for b in [b for b in eps if b not in bad_set and b in gone]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     eth_usd, gas_price = 0.0, 0
     if bad:
@@ -704,7 +728,8 @@ def _step(state, res):
         px = token_usd(pick["debt"], eth_usd)
         if px <= 0 or eth_usd <= 0:
             fail(res, "price_unreliable", "借りる通貨が USDC・USDT・WETH でない、または ETH の価格が取れない：" + pick["debt"])
-            skip[account] = t0 + SKIP_FAIL_SEC
+            if eth_usd > 0:         # 12-27：ETH の値段が取れなかっただけの回は休ませない（次の回にやり直す）
+                skip[account] = t0 + SKIP_FAIL_SEC
             continue
         debt_usd = pick["repay"] / 10 ** pick["dec"] * px
         c.update({"coll_vault": pick["coll_vault"], "debt": pick["debt"], "coll": pick["coll"], "debt_usd": round(debt_usd, 6)})
@@ -727,7 +752,8 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[account] = t0 + SKIP_FAIL_SEC
+            if reverts and not any(k.startswith("rpc_") for k in kinds):      # 12-27：通信の失敗・時間切れは「試して駄目だった」に数えない
+                skip[account] = t0 + SKIP_FAIL_SEC
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd, cost, net = net_usd(best["profit"], pick["dec"], px, gas, gas_price, eth_usd)
@@ -752,6 +778,9 @@ def _step(state, res):
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
     if not todo:
         fail(res, "no_opportunity")
+    # 12-27：試算を先に、さかのぼりは後に（前は割れた人が 1 人でも居る回は飛ばし、塵や休み中の人が居続けると 1 度も進まなかった）
+    if time.time() < deadline and (not res.get("intents") or t0 - state.get("old_t", 0) >= OLD_WAIT_SEC):
+        scan_old(state, t0)
     by = state.get("liquidators", {})
     ctrl = {}
     for v in state.get("accounts", {}).values():

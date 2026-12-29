@@ -322,18 +322,30 @@ def slim(row):
 
 # ---------- 相手 ----------
 
-def who_took(row, head, last_head):
-    """貸し手 → 相手 の gOHM の Transfer（報酬は 0.1 gOHM × 件数まで）。→ (相手, ブロック, tx, gOHM) か None。"""
-    lo = max(last_head, head - LOG_CHUNK * LOG_MAX)
+def who_took(row, head, last_head, others=()):
+    """貸し手 → 相手 の gOHM の Transfer（報酬は 0.1 gOHM × 件数まで）。→ (相手, ブロック, tx, gOHM) か None。
+    12-27：同じ貸し手の別の貸付の送金を混ぜないよう、額（担保と経過時間で決まる）がこの貸付か、一緒に消えた貸付（others）との合計に合うものを選ぶ。合うものが無いときは、候補が 1 つだけならそれ、2 つ以上なら決めない（None）。"""
+    lo, when, maybe = max(last_head, head - LOG_CHUNK * LOG_MAX), {}, []
     topic = "0x" + LENDERS[row[2]][2:].rjust(64, "0")
     while lo <= head:
         hi = min(head, lo + LOG_CHUNK - 1)
         for lg in rpc("eth_getLogs", [{"address": GOHM, "fromBlock": hex(lo), "toBlock": hex(hi), "topics": [T_TRANSFER, topic]}], 30) or []:
             to, amt = "0x" + lg["topics"][2][-40:].lower(), int(lg["data"], 16)
             if int(to, 16) and 0 < amt <= MAX_REWARD * MAX_LOANS:
-                return to, int(lg["blockNumber"], 16), lg["transactionHash"], round(amt / 1e18, 6)
+                b = lg["blockNumber"]
+                if b not in when:
+                    when[b] = int(rpc("eth_getBlockByNumber", [b, False])["timestamp"], 16)
+                sums = {reward(int(row[0]), when[b] - row[1])}
+                if not 0 < min(sums) <= amt * 1.001:       # この貸付の報酬より少ない＝別の貸付の分
+                    continue
+                for r in others[:MAX_LOANS]:
+                    sums |= {x + reward(int(r[0]), when[b] - r[1]) for x in sums}
+                hit = (to, int(b, 16), lg["transactionHash"], round(amt / 1e18, 6))
+                if any(abs(amt - x) <= x * 0.001 for x in sums):
+                    return hit
+                maybe.append(hit)
         lo = hi + 1
-    return None
+    return maybe[0] if len(maybe) == 1 else None
 
 
 def study(state, res, gone, ts, head):
@@ -346,7 +358,7 @@ def study(state, res, gone, ts, head):
             continue
         rec = {"loan": k, "coll": round(int(row[0]) / 1e18, 4), "expiry": jst(row[1])}
         try:
-            hit = who_took(row, head, state.get("head") or head)
+            hit = who_took(row, head, state.get("head") or head, [r for j, r in gone if j != k and r[2] == row[2] and r[1] <= ts])
         except Exception as e:  # noqa: BLE001
             hit, rec["log"] = None, str(e)[:80]
         race = "unknown"
@@ -372,7 +384,7 @@ def due(state, res, table, blk, gas_price):
     if not usd or not unit_eth:
         fail(res, "price_unreliable")
         return
-    waiting, groups = [], {}
+    waiting, groups, small = [], {}, {}
     for k in sorted(late, key=lambda k: table[k][1]):
         coll, el = int(table[k][0]), ts - table[k][1]
         r = reward(coll, el)
@@ -380,6 +392,15 @@ def due(state, res, table, blk, gas_price):
             groups.setdefault(table[k][2], []).append(k)
         else:
             waiting.append({"loan": k, "coll": round(coll / 1e18, 4), "hours": round(el / 3600, 2), "gohm": round(r / 1e18, 6), "usd": round(r / 1e18 * unit_eth * usd, 3)})
+            if r >= int(max_reward(coll) * WAIT_SHARE) and r * unit_eth > GAS_LOAN * gas_price:
+                small.setdefault(table[k][2], []).append(k)
+    # 12-27：待つ時は終わったが 1 件では GAS_FIXED に届かない貸付は、同じ貸し手の分をまとめて黒字なら取る。取る時が来た組には混ぜない（1 件でも先に取られると全部取り消しになる）
+    for ln, keys in small.items():
+        keys = sorted(keys, key=lambda k: -reward(int(table[k][0]), ts - table[k][1]))[:MAX_LOANS]
+        got = sum(reward(int(table[k][0]), ts - table[k][1]) for k in keys) * unit_eth
+        if ln not in groups and (got - (GAS_FIXED + GAS_LOAN * len(keys)) * gas_price) / 1e18 * usd >= MIN_NET_USD:
+            groups[ln] = keys
+            waiting = [w for w in waiting if w["loan"] not in keys]
     res["waiting"] = waiting[:8]
     sent = state.setdefault("sent", {})
     for keys in groups.values():

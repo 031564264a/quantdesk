@@ -159,6 +159,7 @@ def step(state: dict) -> dict:
                 state['span'] = min(720, int(state.get('span', 720)) + 32)
                 latest['scan'] = [start, end]
         findings = []
+        paired = set()
         for _ in range(min(2, len(queue))):
             if calls > 19 or time.monotonic() > deadline - 12:
                 break
@@ -182,19 +183,22 @@ def step(state: dict) -> dict:
             seen.append(uid)
             latest['evidence'] = item
             latest['calldata'] = {'observed_to': item['to'], 'observed_selector': item['selector'], 'own_entry': None}
-            for sell in item['swaps']:
-                if sell['in'] != item['collateral'] or sell['out'] not in CASH:
+            # 12-27 今回の分は売り側にも買い側にもする（過去の売り×今回の買いも組む。順番で結果が変わらない）
+            for sold, bought in [(item, other) for other in history + [item]] + [(other, item) for other in history]:
+                if abs(sold['block'] - bought['block']) > 720 or not bought['route_complete'] or not sold['route_complete']:
                     continue
-                for other in history + [item]:
-                    if abs(item['block'] - other['block']) > 720 or not other['route_complete'] or not item['route_complete']:
+                for sell in sold['swaps']:
+                    if sell['in'] != sold['collateral'] or sell['out'] not in CASH:
                         continue
-                    for buy in other['swaps']:
+                    for buy in bought['swaps']:
                         if buy['pool'] == sell['pool'] or buy['in'] != sell['out'] or buy['out'] != sell['in']:
                             continue
+                        key = (sold['tx'], sell['index'], bought['tx'], buy['index'])
                         n = int(sell['out_raw']) * int(buy['out_raw'])
                         d = int(sell['in_raw']) * int(buy['in_raw'])
-                        if d and n > d:
-                            findings.append({'token': sell['in'], 'cash': sell['out'], 'buy_pool': buy['pool'], 'sell_pool': sell['pool'], 'buy_tx': other['tx'], 'sell_tx': item['tx'], 'gap_bps_observed': (n - d) * 10000 // d, 'block_distance': abs(item['block'] - other['block']), 'same_tx': item['tx'] == other['tx'], 'status': 'observed_only'})
+                        if key not in paired and d and n > d:
+                            paired.add(key)
+                            findings.append({'token': sell['in'], 'cash': sell['out'], 'buy_pool': buy['pool'], 'sell_pool': sell['pool'], 'buy_tx': bought['tx'], 'sell_tx': sold['tx'], 'gap_bps_observed': (n - d) * 10000 // d, 'block_distance': abs(sold['block'] - bought['block']), 'same_tx': sold['tx'] == bought['tx'], 'status': 'observed_only'})
             history.append(item)
         state['history'] = history[-32:]
         state['seen'] = seen[-128:]

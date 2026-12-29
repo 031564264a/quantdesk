@@ -194,7 +194,7 @@ def attempt_at(eth, gas_price, tag):
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": run_data(1), "gasPrice": hex(gas_price)}
     got = int(rpc("eth_call", [dict(tx, gas=hex(SIM_GAS)), tag, override(eth)], 30), 16)
     try:
-        gas, guess = int(rpc("eth_estimateGas", [{k: v for k, v in tx.items() if k != "gasPrice"}, tag, override(eth)], 30), 16), 0
+        gas, guess = int(rpc("eth_estimateGas", [tx, tag, override(eth)], 30), 16), 0      # 12-27：報酬がガス価格で変わるので、試算と同じガス価格で見積もる
     except Exception:  # noqa: BLE001
         gas, guess = GAS_FALLBACK, 1
     net = got - gas * gas_price
@@ -268,7 +268,7 @@ def _step(state, res):
             elif "first_ok" not in w:                          # 続いている同じ機会は 1 回だけ数える
                 w["first_ok"] = head
                 res["positive"] += 1
-                res["sim_positive_step"] += 1
+                fail(res, "model_only")                        # 12-27：Pyth の値段が身代わりなので、本番と同じ取引の試算ではない。sim_positive_step（昇格に使う数）には数えない
                 res["est_net_usd"] = round(row["net_usd"], 4)
     res.update(head=head, eth_usd=round(s["eth"], 2), wsteth_usd=round(s["wsteth"], 2), line_usd=round(s["line"], 2), drop_pct=round(drop, 3), nearest=state["nearest"],
                open=state["open"], race_cum=state["race_cum"], last_takes=state["takes"][-5:], skipped_blocks=state.get("skipped_blocks", 0),

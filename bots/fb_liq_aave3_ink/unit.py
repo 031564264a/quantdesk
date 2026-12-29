@@ -1012,7 +1012,10 @@ def _step(state, res):
     state["tried"] = tried
     sigs = {b: [round(usd_of(d), 6), round(hf / 1e18, 6)] for b, d, hf in bad}
     free = [x for x in bad if not held_back(state, x[0], sigs[x[0]], t0)]
-    todo = sorted(free, key=lambda x: (tried.get(x[0], 0), -x[1]))[:MAX_CANDIDATES]      # 前に試したのが古い人から：大きい 4 人がずっと枠を占めない
+    # 前に試したのが古い人から：大きい 4 人がずっと枠を占めない。12-29：いちばん大きい人（借入 × 健全度）は毎回試し、残りの枠は 20 ドル以上の人を先にする（小口が毎回前に出て大きい人が後回しになっていた）
+    free.sort(key=lambda x: -x[1] * x[2])
+    first = 0 if state.pop("cut_last", 0) else 1       # 前の回が時間切れなら特別扱いしない（1 人の試算が長いと、ほかの大きい人がずっと試されない）
+    todo = free[:first] + sorted(free[first:], key=lambda x: (usd_of(x[1]) * x[2] / 1e18 < 20, tried.get(x[0], 0)))[:MAX_CANDIDATES - first]
     if todo:
         state["gas_price"] = int(rpc("eth_gasPrice", []), 16)
     gas_price = state.get("gas_price", 0)
@@ -1022,25 +1025,27 @@ def _step(state, res):
     bonus = {a: r.get("bonus") for a, r in state["reserves"].items()}
     for user, _debt_base, hf in todo:
         if time.time() > deadline:
-            res["budget_cut"] = 1
+            res["budget_cut"] = state["cut_last"] = 1
             break
-        if base_usd <= 0 or native_usd <= 0:
-            fail(res, "price_unreliable", "基準通貨かネイティブの価格が取れない")
+        if base_usd <= 0 or native_usd <= 0 or gas_price <= 0:      # 12-27：ガス単価 0 は「読めていない」。ただとは数えない
+            fail(res, "price_unreliable", "基準通貨・ネイティブの価格かガス単価が取れない")
             continue
         try:
-            pairs = pick_pairs(positions_of(state, user), prices, state["unit"], base_usd, bonus)
+            positions = positions_of(state, user)
+            pairs = pick_pairs(positions, prices, state["unit"], base_usd, bonus)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
             continue
         tried[user] = t0
-        if not pairs:
+        if not pairs:            # 割れているのに組が無い＝値段か残高が欠けた。12-27：塵と同じ 6 時間は休ませない
             fail(res, "price_unreliable")
-            hold(state, user, "dust_skipped", sigs[user], t0)
+            hold(state, user, "price_unreliable", sigs[user], t0)
             continue
         pairs = [p for p in pairs if min(p["debt_usd"], p["coll_usd"]) >= MIN_DEBT_USD]
         if not pairs:
-            fail(res, "dust_skipped")
-            hold(state, user, "dust_skipped", sigs[user], t0)
+            why = "price_unreliable" if any(prices.get(p["asset"], 0) <= 0 for p in positions) else "dust_skipped"      # 値段の無い資産がある → 小さく見えるだけかもしれない
+            fail(res, why)
+            hold(state, user, why, sigs[user], t0)
             continue
         res["opportunities"] += 1
         count(state, "sim_tried")
@@ -1065,6 +1070,8 @@ def _step(state, res):
                 best = {**got, "pair": pair}
         cut = cut or time.time() > deadline
         res["budget_cut"] = max(res.get("budget_cut", 0), int(cut))
+        if res["budget_cut"]:
+            state["cut_last"] = 1
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
         x = best or blind

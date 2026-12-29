@@ -177,6 +177,9 @@ def sim_fee(chain, strat):
         c = res[0]["calls"]
         if c[1].get("status") not in ("0x1", 1, True):
             return None
+        for x in (c[0], c[2]):   # 12-27：前後の残高が読めていないと差が全残高や 0 になる → 未確認
+            if x.get("status", "0x1") not in ("0x1", 1, True) or len(x.get("returnData") or "") < 66:
+                return None
         return max(0, hexint(c[2].get("returnData")) - hexint(c[0].get("returnData")))
     except Exception:  # noqa: BLE001
         return None
@@ -209,6 +212,8 @@ def step(state, now=None):
         cs = stats.setdefault(bc, {"strategies": 0, "callreward_ok": 0, "cycles": 0, "shots": 0, "taken": 0,
                                    "taken_lag_sec": [], "still_open": 0, "harvests_seen": 0, "seen_reward_usd": 0.0,
                                    "best_net_usd": None, "harvesters": {}, "errors": 0})
+        if "best_net_usd_unverified" not in cs:   # 12-27：前の best_net_usd は未確認の callReward が混ざるので、そちらへ移す
+            cs["best_net_usd_unverified"], cs["best_net_usd"] = cs.get("best_net_usd"), None
         lst = strats.get(bc) or []
         cs["strategies"] = len(lst)
         nat = px.get(f"coingecko:{gid}")
@@ -269,7 +274,6 @@ def step(state, now=None):
                     cs["sim_ratio_last"] = round(sf / cur[s][1], 6)   # 試算の額 ÷ callReward()
                 reward, gas_usd, net = evaluate(sf if sf is not None else cur[s][1], nat, gas, gp, l1)
                 net = round(net, 4)
-                cs["best_net_usd"] = net if cs["best_net_usd"] is None else max(cs["best_net_usd"], net)
                 key = f"{bc}:{s}"
                 if reward > SUSPECT_USD and why is None:
                     cs["suspect"] = cs.get("suspect", 0) + 1
@@ -281,6 +285,9 @@ def step(state, now=None):
                     log_event({"t": int(now), "chain": bc, "event": "suspect", "strategy": s, "reward_usd": round(reward, 4),
                                "call_reward_raw": str(cur[s][1]), "native": native, "gas": gas, "est_net": net})
                     continue
+                # 12-27：最高純益は、実際に入る額とガスを試算できたものだけ。試算できないものは別の欄
+                k = "best_net_usd" if sf is not None and why is None else "best_net_usd_unverified"
+                cs[k] = net if cs[k] is None else max(cs[k], net)
                 if net > MIN_NET_USD and gas_usd <= MAX_GAS_USD and why is None and sf is not None and key not in shots:
                     shots[key] = {"t": now, "net": net}
                     cs["shots"] += 1
@@ -303,6 +310,7 @@ def step(state, now=None):
     (HERE / "stats.json").write_text(json.dumps(stats, indent=1))
     ch = {k: v for k, v in stats.items() if isinstance(v, dict)}
     out["best_net_usd"] = {k: v.get("best_net_usd") for k, v in ch.items()}
+    out["best_net_usd_unverified"] = {k: v.get("best_net_usd_unverified") for k, v in ch.items()}
     out["still_open"] = sum(v.get("still_open", 0) for v in ch.values())
     out["harvests_seen"] = sum(v.get("harvests_seen", 0) for v in ch.values())
     out["strategies"] = sum(v.get("strategies", 0) for v in ch.values())

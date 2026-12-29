@@ -4,6 +4,8 @@
 （結果は runner の成績表 → wiki status/runner.scoreboard.json の latest.gwei に出る）。自己完結。
 """
 import json
+import statistics
+import time
 from pathlib import Path
 
 import requests
@@ -24,15 +26,29 @@ def chains():
 
 def step(state):
     gwei, errors = {}, 0
-    for c in chains():
+    try:
+        names, config_error = chains(), None
+    except Exception as e:  # noqa: BLE001  12-27：設定の不備で固定の一覧の測定まで止めない
+        names, config_error, errors = list(CHAINS), str(e)[:160], 1
+    for c in names:
         try:
             j = requests.post(f"{RELAY}/paper/{c}", json={"jsonrpc": "2.0", "id": 1, "method": "eth_gasPrice",
                                                           "params": []}, timeout=20).json()
-            gwei[c] = round(int(j["result"], 16) / 1e9, 4)
+            gwei[c] = int(j["result"], 16) / 1e9
         except Exception:  # noqa: BLE001
             errors += 1
+    # 12-27：観測は時刻つきで持ち、24 時間より古いものは捨てる（時刻の無い前の版の値も捨てる）。丸めは出力だけ
+    now = int(time.time())
     hist = state.setdefault("hist", {})
     for c, g in gwei.items():
-        hist[c] = (hist.get(c, []) + [g])[-96:]
-    return {"errors": errors, "chains_ok": len(gwei), "gwei": gwei,
-            "gwei_median_24h": {c: sorted(v)[len(v) // 2] for c, v in hist.items() if v}}
+        hist.setdefault(c, []).append([now, g])
+    for c in list(hist):
+        hist[c] = [x for x in hist[c] if isinstance(x, list) and now - x[0] <= 86400][-200:]
+        if not hist[c]:
+            del hist[c]
+    out = {"errors": errors, "chains_ok": len(gwei), "gwei": {c: round(g, 4) for c, g in gwei.items()},
+           "gwei_median_24h": {c: round(statistics.median(x[1] for x in v), 4) for c, v in hist.items()},
+           "gwei_samples_24h": {c: len(v) for c, v in hist.items()}, "gwei_last_at": {c: v[-1][0] for c, v in hist.items()}}
+    if config_error:
+        out["config_error"] = config_error
+    return out

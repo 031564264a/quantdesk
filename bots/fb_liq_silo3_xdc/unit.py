@@ -66,6 +66,7 @@ SIM_GAS, GAS_FALLBACK, GAS_MIN = 4_000_000, 900_000, 300_000      # 相手の清
 SCALE = (1.0, 0.75, 0.5, 0.25, 0.1, 1.25)       # 計算で出した大きさに掛けて比べる
 LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 4_000, 100, 3, 8
 SCAN_EVERY_SEC, POOL_TTL = 60, 6 * 3600
+SCAN_MAX_SEC = 120             # 依頼が続いても、ログの読み取りはこの秒数より長く後回しにしない
 MAX_CANDIDATES = 3
 ASK_GAP, ASK_MAX = 30, 10      # 割れたままで試算がプラスの間だけ、同じ人の依頼を出し直す間隔（秒）と回数
 
@@ -342,6 +343,9 @@ def evaluate(state, res, p, head, price, now):
     if gas < GAS_MIN:                                        # XDC のノードは override を見ずに 75,864 と答えた（12-25。中身の無い番地への送金の値）
         gas, row["gas_guess"] = GAS_FALLBACK, 1
     gas_wei = gas * int(rpc("eth_gasPrice", []), 16)
+    if gas_wei <= 0:                                         # 12-29：ガス単価 0 を、ガス代 0 の黒字と数えない
+        row["result"] = "price_unreliable"
+        return fail(res, "price_unreliable", "ガス単価が 0")
     usd = price / E36 * E18 / 1e6                            # WXDC 1 枚のドル（値段の係）
     net = (best["profit"] - gas_wei) / E18 * usd
     row.update({"result": "sim_ok", "profit_wxdc": round(best["profit"] / E18, 3), "repay_usd": round(best["repay"] / 1e6, 2), "cap_usd": round(p["cap"] / 1e6, 2), "gas": gas, "net_usd": round(net, 4)})
@@ -405,16 +409,19 @@ def judge(state, liqs, res):
         else:
             r = "unknown"
         cum[r] += 1
-        eps.pop(who, None)
-        state.get("asked", {}).pop(who, None)
+        if not e or e["block"] < b:                          # 12-27：一部だけ取られた後の残りを、もう試算できている（その記録と依頼の回数は消さない）
+            eps.pop(who, None)
+            state.get("asked", {}).pop(who, None)
         state["takes"] = (state.get("takes") or [])[-14:] + [{"block": b, "tx": tx, "by": by, "user": who, "race": r, "ours": e}]
 
 
 def note_price(state, head, price):
-    """値段の係が変わったブロックを残す（割れた瞬間から取られるまでの長さを、後で測るため）。"""
+    """値段の係が変わったのを見たブロックを残す（割れた瞬間から取られるまでの長さを、後で測るため）。
+    [新しい値段を初めて見た高さ, 値段, 前の値段を最後に見た高さ]。12-27：初めて見た高さは更新の高さではない。本当に変わったのは、この 2 つの間。"""
     h = state.setdefault("prices", [])
     if not h or h[-1][1] != str(price):
-        state["prices"] = h[-11:] + [[head, str(price)]]
+        state["prices"] = h[-11:] + [[head, str(price), state.get("price_head")]]
+    state["price_head"] = head
 
 
 def _step(state, res):
@@ -435,16 +442,23 @@ def _step(state, res):
             break
         time.sleep(NEAR_GAP)
     state.setdefault("first_block", head)
+    # 12-27：試算が落ちた人・黒字にならない人は後ろへ回す（取り消される大口が枠を埋めると、小さい人に順番が来なかった）
+    tried = state["tried"] = {u: t for u, t in (state.get("tried") or {}).items() if u in {p["user"] for p in bad}}
+    bad.sort(key=lambda p: tried.get(p["user"], 0))
     for p in bad[:MAX_CANDIDATES]:
+        n = res["sim_positive_now"]
         try:
             evaluate(state, res, p, head, price, now)
+            tried[p["user"]] = now if res["sim_positive_now"] == n else 0
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:110])
     if not bad:
         fail(res, "no_opportunity")
-        if now - state.get("scan_t", 0) >= SCAN_EVERY_SEC:   # 割れた人が居る回は、ログより依頼を先に渡す
-            state["scan_t"] = now
-            judge(state, scan(state, head, res), res)
+    # 依頼が出た回は、ログより依頼を先に渡す。12-27：試算が落ちた回は読む（前は、清算できないままの人が居る間ずっと新しい借り手と他人の清算を読まなかった）
+    late = now - state.setdefault("scan_t", now - SCAN_EVERY_SEC)
+    if late >= SCAN_EVERY_SEC and (not res.get("intents") or late >= SCAN_MAX_SEC):
+        state["scan_t"] = now
+        judge(state, scan(state, head, res), res)
     eps, keys = state.setdefault("episodes", {}), {p["user"] for p in bad}
     for k in list(eps):
         if k in keys:

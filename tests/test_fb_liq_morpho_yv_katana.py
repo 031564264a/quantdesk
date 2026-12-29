@@ -382,9 +382,10 @@ def test_vault_cash_caps_the_size_and_short_cash_reverts(world, monkeypatch):
     r = u.step(st)                                                                    # 現金 5 万の中で：持分が変わったので依頼を出し直す
     c2 = r["candidates"][0]
     assert c2["result"] == "sim_ok" and c2["cash_usd"] == pytest.approx(50_000, rel=1e-3) and c2["profit"] / 1e6 == pytest.approx(50_000 * u.CASH_KEEP / LIF_A * (LIF_A - 1), rel=1e-3) and len(r["intents"]) == 1
-    monkeypatch.setattr(u, "vault_cash", lambda state, ps: {})                        # 現金が読めない・0：試算しない
-    r = u.step({})
-    assert r["candidates"][0]["result"] == "vault_no_cash" and r["fail_kind"] == {"vault_no_cash": 1} and "intents" not in r and r["positive"] == 0
+    for cash, result, kind in ((lambda ps: {x: 0 for x in ps}, "vault_no_cash", "vault_no_cash"), (lambda ps: {}, "cash_unread", "rpc_denied")):      # 現金が 0・読めない：試算しない（12-27：理由を分けた）
+        monkeypatch.setattr(u, "vault_cash", lambda state, ps, cash=cash: cash(ps))
+        r = u.step({})
+        assert r["candidates"][0]["result"] == result and r["fail_kind"] == {kind: 1} and "intents" not in r and r["positive"] == 0
 
 
 @need_evm

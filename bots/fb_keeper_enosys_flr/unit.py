@@ -175,21 +175,21 @@ def flr_usd():
 
 
 def load_ids(state, now, block="latest"):
-    """全部の Trove の id（文字列）を市場ごとに読み、いちばん割れに近い Trove の担保の割合も残す。"""
+    """全部の Trove の id（文字列）を市場ごとに読み、いちばん割れに近い Trove の担保の割合も残す。→ 件数が読めなかった市場の名前"""
     if state.get("ids") and now - state.get("ids_t", 0) < IDS_TTL:
         return
     head = multicall([(m[1], S_COUNT) for m in MARKETS] + [(m[2], S_FEED) for m in MARKETS], block)
-    counts = [num(b) if ok and len(b) >= 32 else 0 for ok, b in head[:len(MARKETS)]]
-    if not any(counts) or max(counts) > 5000:
+    counts = [num(b) if ok and len(b) >= 32 else None for ok, b in head[:len(MARKETS)]]
+    if not any(counts) or max(n or 0 for n in counts) > 5000:
         raise ValueError("market_config_bad")
-    got = multicall([(m[1], S_ID_AT + u256(i)) for m, n in zip(MARKETS, counts) for i in range(n)], block)
+    got = multicall([(m[1], S_ID_AT + u256(i)) for m, n in zip(MARKETS, counts) for i in range(n or 0)], block)
     if not all(ok for ok, _ in got):
         raise ValueError("market_config_bad")
-    ids, k = [], 0
-    for n in counts:
-        ids.append([str(num(b)) for _, b in got[k:k + n]])
-        k += n
-    state["ids"], state["ids_t"] = ids, now
+    old, ids, k = state.get("ids") or [[] for _ in MARKETS], [], 0
+    for i, n in enumerate(counts):                         # 12-27：件数が読めない市場は 0 件とみなさず、前の一覧のまま見続け、1 分後に読み直す
+        ids.append([str(num(b)) for _, b in got[k:k + n]] if n is not None else old[i])
+        k += n or 0
+    state["ids"], state["ids_t"] = ids, now if None not in counts else now - IDS_TTL + 60
     try:                                                   # 見るだけの目安。清算できるかの判定には使わない
         price = [num(b) if ok else 0 for ok, b in head[len(MARKETS):]]
         icr = multicall([(m[1], S_ICR + u256(t, p)) for m, p, part in zip(MARKETS, price, ids) for t in part], block)
@@ -201,11 +201,12 @@ def load_ids(state, now, block="latest"):
         state["nearest"] = near
     except Exception:  # noqa: BLE001
         state["nearest"] = None
+    return [m[0] for m, n in zip(MARKETS, counts) if n is None]
 
 
 def find_broken(ids, block="latest"):
     """全部の id を各市場の batchLiquidateTroves に渡し、同じ eth_call の中で状態を読み直す。→ ([市場ごとの割れた id], [市場ごとの取り消しの名前])"""
-    calls = []
+    calls, dead = [], lambda r: r[0] and len(r[1]) >= 32 and num(r[1]) == LIQUIDATED
     for m, part in zip(MARKETS, ids):
         calls += [(m[1], S_BATCH + encode(["uint256[]"], [[int(t) for t in part]]))] + [(m[1], S_STATUS + u256(t)) for t in part]
     ret, k, broken, why = multicall(calls, block), 0, [], []
@@ -213,8 +214,11 @@ def find_broken(ids, block="latest"):
         ok, b = ret[k]
         rows = ret[k + 1:k + 1 + len(part)]
         k += 1 + len(part)
-        broken.append([t for t, (o, s) in zip(part, rows) if o and len(s) >= 32 and num(s) == LIQUIDATED] if ok else [])
+        broken.append([t for t, r in zip(part, rows) if dead(r)] if ok else [])
         why.append("" if ok or not part or b[:4] == NOTHING else ("0x" + b[:4].hex() if len(b) >= 4 else "revert_no_data"))
+    if any(broken):                                        # 12-27：一覧が古いと、前から清算済みの Trove が混ざる。いまの状態も読み、いま割れたものだけ残す
+        was = iter(multicall([(m[1], S_STATUS + u256(t)) for m, part in zip(MARKETS, broken) for t in part], block))
+        broken = [[t for t, r in zip(part, was) if not dead(r)] for part in broken]
     return broken, why
 
 
@@ -301,12 +305,12 @@ def study(state, head, res):
         if fwd[i] > to:
             continue
         try:
-            logs = rpc("eth_getLogs", [{"address": m[1], "fromBlock": hex(fwd[i]), "toBlock": hex(to)}], 30) or []
-        except Exception as e:  # noqa: BLE001
+            taken = liquidations(rpc("eth_getLogs", [{"address": m[1], "fromBlock": hex(fwd[i]), "toBlock": hex(to)}], 30) or [])
+        except Exception as e:  # noqa: BLE001             # 12-27：中身まで読めてから先へ進める（壊れたログのときは、次の回に同じ所を読み直す）
             fail(res, rpc_kind(e), "logs:" + str(e)[:120])
             continue
         fwd[i] = to + 1
-        for blk, idx, tx, ids in liquidations(logs):
+        for blk, idx, tx, ids in taken:
             state["ids_t"] = 0                             # 一覧が変わった
             row = {"market": m[0], "block": blk, "index": idx, "tx": tx, "n": len(ids), "won_race": 0, "lost_race": 0, "unknown": 0, "blocks_open": []}
             watched = any(blk - WATCH_BLOCKS <= h < blk for h in state.get("heads") or [])
@@ -345,10 +349,13 @@ def _step(state, res):
     res["sim_positive_now"] = 0
     head = int(rpc("eth_blockNumber", []), 16)
     try:
-        load_ids(state, t0)
+        for name in load_ids(state, t0) or []:
+            fail(res, "rpc_denied", name + " の Trove の数が読めない（前の一覧で見る）")
     except ValueError as e:
         res["errors"] += 1
-        return fail(res, str(e), "Trove の一覧が読めない")
+        fail(res, str(e), "Trove の一覧が読めない")
+        if not state.get("ids"):                           # 12-27：前の一覧があれば、それで見続ける
+            return
     broken, why = find_broken(state["ids"])
     state["heads"] = (state.get("heads") or [])[-59:] + [head]
     for m, w in zip(MARKETS, why):

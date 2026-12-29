@@ -61,7 +61,7 @@ MIN_NET = 1800 * E18      # 一部だけの償還のあとに残す最小の負�
 REDEEM_FEE_BPS = 75       # 償還の手数料（14 日の 40 件とも払い出しの 0.75%）
 EDGE = 10 ** 15           # 端から内側に寄せる量（利息で負債が少し増えるため）
 LADDER = (25, 50, 100, 250, 500, 1000, 2000, 4000)        # 試す量（MUSD）。プールの MUSD は 約 4,400
-MAX_SIMS = 5
+MAX_SIMS = 8              # 12-27：前は大きい 5 つだけで、25・50・100 は大きい量が全部通らなくても試されなかった。大きい順に試し、ガスより十分大きい利益が減り始めたら止める
 WALK = 6                  # 償還の順に読む Trove の数
 MIN_LOT = E18
 LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 2_000, 100, 2, 3    # Mezo は約 3.9 秒に 1 ブロック
@@ -271,6 +271,7 @@ def read_tail(s):
         a = encode(["address"], [cur])
         r = read_many([(SORTED, S_GETPREV + a), (TROVE_MANAGER, S_ICR + encode(["address", "uint256"], [cur, s["price"]])), (TROVE_MANAGER, S_DEBTCOLL + a)])
         if any(x is None for x in r):
+            s["cut"] = True         # 12-27：ここから先が読めなかっただけ（余地が無いのとは違う）
             break
         out.append({"addr": cur, "icr": word_int(r[1]), "debt": word_int(r[2], 1)})     # getEntireDebtAndColl：(担保, 元本, 利息, …)。下で利息を足す
         out[-1]["debt"] += word_int(r[2], 2)
@@ -346,7 +347,7 @@ def _step(state, res):
     else:
         live = attempt(state, res, s, head, t0)
     eps = state.setdefault("episodes", [])
-    if eps and not live:
+    if eps and live is False:                # 12-27：None（読めなかった）では、消えたと決めない
         eps[-1].setdefault("gone_block", head)
     state["episodes"] = eps[-20:]
     res["open_episodes"] = [e for e in state["episodes"] if "gone_block" not in e]
@@ -355,16 +356,23 @@ def _step(state, res):
 
 
 def attempt(state, res, s, head, t0):
-    """差が開いているとき：通る量をいくつか選び、本番と同じ取引を試算する。ガス後プラスなら True。"""
+    """差が開いているとき：通る量をいくつか選び、本番と同じ取引を試算する。ガス後プラスなら True、違えば False、読めなくて分からないときは None。"""
     tail = read_tail(s)
     res["tail"] = [{"trove": t["addr"], "icr_pct": round(t["icr"] / 1e16, 1), "debt": round(t["debt"] / E18, 2),
                     "room": round(max(0, t["debt"] - GAS_COMP - MIN_NET) / E18, 2)} for t in tail]
     cands = sizes(s, tail)
     if not cands:
+        if s.get("cut"):
+            fail(res, "rpc_denied", "Trove の並びが途中から読めない")
+            return None
         fail(res, "no_opportunity", "償還が通る量が無い（末尾の Trove に余地が無い）")
         return False
     res["opportunities"] += 1
-    best, rows = None, []
+    gp = int(rpc("eth_gasPrice", []), 16)
+    if gp <= 0:                              # 12-27：0 は読めなかった値。ガス代 0 の黒字として数えない・依頼を出さない
+        fail(res, "price_unreliable", "ガス単価が 0")
+        return None
+    good, rows = [], []                      # good：試算が通った（利益, 量, 取引, 行）。大きい順
     for amount in cands:
         tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + redeem_data(amount, max_pay_for(amount, s)).hex()}
         row = {"amount": round(amount / E18, 4)}
@@ -375,23 +383,33 @@ def attempt(state, res, s, head, t0):
             kind, name = classify_revert(e)
             row["result"] = name
             row["kind"] = kind
+            if sum(x.get("kind", "").startswith("rpc_") for x in rows) > 1:
+                break                        # 通信の失敗が続く：次の回に
             continue
         row.update({"result": "sim_ok", "profit_btc": round(profit / E18, 10)})
-        if best is None or profit > best[1]:
-            best = (amount, profit, tx, row)
+        good.append((profit, amount, tx, row))
+        if len(good) > 1 and SIM_GAS * gp < good[-2][0] > profit:
+            break                            # 量を減らして利益も減った：山は過ぎた（買うほど高くなり、償還は量に比例するので、山は 1 つ）。ガスで赤字になり得る小さい利益のときは、全部試す
     res["candidates"] = rows
-    if best is None:
-        fail(res, rows[0].get("kind", "sim_revert_protocol"), rows[0].get("result"))
-        return False
-    amount, profit, tx, row = best
-    try:
-        gas = int(rpc("eth_estimateGas", [dict(tx, gas=hex(SIM_GAS)), "latest", dry_override()]), 16)
-    except Exception:  # noqa: BLE001
-        gas = GAS_FALLBACK
-    cost = gas * int(rpc("eth_gasPrice", []), 16)
-    usd = s["price"] / E18 / E18
-    net = (profit - cost) * usd
-    row.update({"gas": gas, "gas_usd": round(cost * usd, 6), "net_usd": round(net, 6)})
+    if not good:
+        bad = next((x for x in rows if x["kind"].startswith("rpc_")), rows[0])
+        fail(res, bad["kind"], bad["result"])
+        return None if bad["kind"].startswith("rpc_") else False
+    usd, best = s["price"] / E18 / E18, None
+    # 12-27：ガス代を引いた後で選ぶ（前は引く前の 1 位だけを見て、Trove を多く閉じてガスで赤字になると、小さい黒字があっても終わっていた）。見積もりは上位 2 つ、だめなら次
+    for n, (profit, amount, tx, row) in enumerate(sorted(good, key=lambda x: -x[0])):
+        if n >= 2 and best[0] > 0:
+            break
+        try:
+            gas = int(rpc("eth_estimateGas", [dict(tx, gas=hex(SIM_GAS)), "latest", dry_override()]), 16)
+        except Exception:  # noqa: BLE001
+            gas = GAS_FALLBACK
+        cost = gas * gp
+        row.update({"gas": gas, "gas_usd": round(cost * usd, 6), "net_usd": round((profit - cost) * usd, 6)})
+        if best is None or profit - cost > best[0]:
+            best = (profit - cost, profit, cost, amount, row)
+    net, profit, cost, amount, row = best
+    net *= usd
     res["candidate"] = row
     if net <= 0:
         fail(res, "sim_negative")
@@ -404,13 +422,15 @@ def attempt(state, res, s, head, t0):
         res.setdefault("intents", []).append({"chain": CHAIN, "why": f"償還 {row['amount']:.2f} MUSD 純益 {net:.4f} ドル",
                                               "data": "0x" + redeem_data(amount, max_pay_for(amount, s), min_profit_for(profit, cost)).hex()})
     eps = state.setdefault("episodes", [])
-    if eps and "gone_block" in eps[-1] and t0 - eps[-1]["t"] <= EPISODE_GAP_SEC:
+    # 12-27：間は、最後にプラスを見た時から測る（前は始まりから測り、10 分より長く続いた機会が 1 回欠けただけで、新しい機会として二重に数えた）
+    if eps and "gone_block" in eps[-1] and t0 - eps[-1].get("last", eps[-1]["t"]) <= EPISODE_GAP_SEC:
         eps[-1].pop("gone_block")            # 少し消えて戻っただけ：同じ機会
     if not eps or "gone_block" in eps[-1]:   # 同じ機会は 1 回だけ数える
         eps.append({"block": head, "t": int(t0), "net_usd": round(net, 6)})
         res["sim_positive_step"] += 1
         res["positive"] += 1
         res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+    eps[-1]["last"] = int(t0)
     return True
 
 

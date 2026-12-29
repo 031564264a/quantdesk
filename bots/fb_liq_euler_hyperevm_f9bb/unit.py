@@ -457,20 +457,21 @@ def vault_info(state, vaults, now):
     if not todo:
         return info
     res = multicall([c for v in todo for c in ((v, S_EVC), (v, S_ASSET))])
-    assets = []
+    got, assets = {}, []      # 12-27：桁まで読めてから info に入れる（前は桁の読み取りで通信が切れると、桁 0 のまま 6 時間使い、利益を 100 万倍に数え得た）
     for i, v in enumerate(todo):
         (ok1, r1), (ok2, r2) = res[2 * i], res[2 * i + 1]
         good = ok1 and ok2 and len(r1) >= 32 and len(r2) >= 32 and word_addr(r1[:32]) == EVC.lower() and word_addr(r2[:32]) != ZERO
-        info[v] = {"ok": bool(good), "asset": word_addr(r2[:32]) if good else ZERO, "dec": 0, "t": now}
+        got[v] = {"ok": bool(good), "asset": word_addr(r2[:32]) if good else ZERO, "dec": 0, "t": now}
         if good:
             assets.append(v)
     if assets:
-        dec = multicall([(info[v]["asset"], S_DECIMALS) for v in assets])
+        dec = multicall([(got[v]["asset"], S_DECIMALS) for v in assets])
         for v, (ok, r) in zip(assets, dec):
             if ok and len(r) >= 32 and word_int(r) <= 36:
-                info[v]["dec"] = word_int(r)
+                got[v]["dec"] = word_int(r)
             else:
-                info[v]["ok"] = False
+                got[v]["ok"] = False
+    info.update(got)
     return info
 
 
@@ -654,7 +655,7 @@ def nearest(state, vaults):
     return sorted(out, key=lambda x: x["days"] if x["days"] is not None else 1e9)
 
 
-def unhealthy(state):
+def unhealthy(state, vaults=None):
     """清算の起きた vault の借り手のうち、担保の値打ち < 借金の値打ち のもの [(account, vault, 借金の値打ち, 担保 ÷ 借金)]（借金が大きい順）。"""
     active = state.get("active", {})
     rows = [(a, v[0]) for a, v in state.get("accounts", {}).items() if v[0] in active]
@@ -667,7 +668,10 @@ def unhealthy(state):
                 out.append((a, v, liab, coll / liab))
             elif liab > 10 ** 18:
                 near.append((a, v, liab, coll / liab))
-    state["near"] = sorted(near, key=lambda x: x[3])[:12]
+    def days(x):      # 12-27：割れるまでの日数が近い 12 人を残す（前は健全度だけで絞り、利率の高い 13 人目が落ちていた）。利率が分からない人は後ろ
+        rate = ((vaults or {}).get(x[1]) or {}).get("rate") or 0
+        return (math.log(x[3]) / rate if rate > 0 else 1e18, x[3])
+    state["near"] = sorted(near, key=days)[:12]
     state["debt_seen_usd"] = round(sum(x[2] for x in near + out) / 1e18, 2)
     return sorted(out, key=lambda x: -x[2]), len(rows)
 
@@ -790,7 +794,7 @@ def _step(state, res):
     race = judge_races(state, fresh, known_before, res)
     vaults = debt_vaults(state, res, t0)
     deep_scan(state, head, vaults, res, t0)
-    bad, watched = unhealthy(state)
+    bad, watched = unhealthy(state, vaults)
     eps = state.setdefault("episodes", {})
     bad_set = {b[0] for b in bad}
     for b in [b for b in eps if b not in bad_set]:
@@ -802,7 +806,11 @@ def _step(state, res):
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
-    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    # 12-27：試して依頼に届かなかった人は後ろへ回す（late：最後に試した時刻。割れている人の分だけ）。前は、依頼を出せない USDT0 や毎回断られる大口が
+    # 4 つの枠を埋めると、5 人目をいつまでも試せなかった。通信の失敗は「試した」に数えない。同じ時刻なら借金の大きい順のまま
+    late = {b: t for b, t in state.get("late", {}).items() if b in bad_set}
+    state["late"] = late
+    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: late.get(x[0], 0))[:MAX_CANDIDATES]
     for account, vault, liab, ratio in todo:
         rest = 0 if liab >= RETRY_DEBT_USD * 10 ** 18 and ratio >= RETRY_RATIO else SKIP_FAIL_SEC
         if time.time() > deadline:
@@ -820,11 +828,13 @@ def _step(state, res):
             c["result"] = why
             cands.append(c)
             skip[account] = t0 + rest      # 12-24：借金 100 ドル以上は次の回にまた聞く（割れた直後の 1 回の断りで 30 分休むと、開いた窓を逃す）
+            late[account] = t0
             continue
         px = token_usd(pick["debt"], eth_usd)
         if px <= 0 or eth_usd <= 0:
             fail(res, "price_unreliable", "借りる通貨が USDC・WHYPE でない、または HYPE の価格が取れない：" + pick["debt"])
-            skip[account] = t0 + SKIP_FAIL_SEC
+            if eth_usd > 0:             # 12-27：HYPE の価格が読めないだけの回は休ませない（次の回に見直す）
+                skip[account] = t0 + SKIP_FAIL_SEC
             continue
         debt_usd = pick["repay"] / 10 ** pick["dec"] * px
         c.update({"coll_vault": pick["coll_vault"], "debt": pick["debt"], "coll": pick["coll"], "debt_usd": round(debt_usd, 6)})
@@ -847,7 +857,8 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[account] = t0 + rest
+            if any(not k.startswith("rpc_") for k, _ in reverts):      # 12-27：1 本も答えが出ていない（通信の失敗・時間切れ）なら休ませない
+                skip[account], late[account] = t0 + rest, t0
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd, cost, net = net_usd(best["profit"], pick["dec"], px, gas, gas_price, eth_usd)
@@ -857,11 +868,13 @@ def _step(state, res):
         cands.append(c)
         if net <= 0:
             fail(res, "sim_negative")
-            skip[account] = t0 + rest
+            skip[account], late[account] = t0 + rest, t0
             continue
         if pick["debt"].lower() == USDT0:      # 黒字でも、利益が換金できるお金の一覧に無い通貨で残る（USDT0）→ 数えない・依頼しない
             fail(res, "not_cash", pick["debt"])
+            late[account] = t0
             continue
+        late.pop(account, None)
         positive_now += 1
         # 本番の依頼。送り先は送る係（固定のプログラム）がデプロイした契約に決まる。minProfit に届かなければ契約が取り消す
         res.setdefault("intents", []).append({

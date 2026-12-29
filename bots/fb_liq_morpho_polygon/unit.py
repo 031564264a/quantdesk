@@ -319,9 +319,10 @@ def read(state, ps, every=True):
     ora = {m: word(b) for m, b in zip(ms, r[1 + n:1 + 2 * n]) if b}
     live = [m for m in mk if mk[m][2] and ps[m][3] != ZERO]
     rate = {m: word(b) for m, b in zip(live, multicall([(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in live]) if live else []) if b}
-    out = []
+    out, lost = [], set()
     for (m, x), b in zip(pairs, r[1 + 2 * n:]):
         if not b or len(b) < 96 or m not in mk or not ora.get(m):
+            lost.add((m, x))
             continue
         shares, coll = word(b, 1), word(b, 2)
         if not shares or not coll:
@@ -333,10 +334,15 @@ def read(state, ps, every=True):
         p["hf"] = p["limit"] / max(p["debt"], 1)
         out.append(p)
     if every:
-        hot = state["hot"] = {}
+        hot = {}
+        for m, us in state.get("hot", {}).items():                # 読めなかった人は健全とみなさず、前の一覧に居たなら残す（最大 10 分見落としていた、12-27）
+            for x in us:
+                if (m, x) in lost:
+                    hot.setdefault(m, []).append(x)
         for p in out:
             if p["hf"] < WATCH_HF:
                 hot.setdefault(p["market"], []).append(p["user"])
+        state["hot"] = hot
     return ts, out
 
 
@@ -353,13 +359,17 @@ def routes(state, now, coll, loan):
     mids = [m for m in MIDS if m not in (coll, loan)]
     legs = [(coll, loan)] + [(coll, m) for m in mids] + [(m, loan) for m in mids]
     q = [(a, b, x, kind, v) for a, b in legs for x, (kind, vs) in FACTORIES.items() for v in vs]
-    got = [("0x" + x[12:32].hex()) if x else ZERO for x in multicall([pool_call(x, kind, a, b, v) for a, b, x, kind, v in q])]
+    raw = multicall([pool_call(x, kind, a, b, v) for a, b, x, kind, v in q])
+    got = [("0x" + x[12:32].hex()) if x else ZERO for x in raw]
     real = [(a, b, p) for (a, b, *_), p in zip(q, got) if p != ZERO]
-    bal = [word(b) if b else 0 for b in multicall([(b, S_BAL + pad(p)) for _, b, p in real])] if real else []
+    held = multicall([(b, S_BAL + pad(p)) for _, b, p in real]) if real else []
+    bal = [word(b) if b else 0 for b in held]
     best = {leg: [p for _, p in sorted(((v, p) for (a, b, p), v in zip(real, bal) if (a, b) == leg and v), reverse=True)] for leg in legs}
     rs = [[[p, 0, loan]] for p in best[legs[0]][:MAX_DIRECT]]
     for m in mids:
         rs += [[[p, 0, m], [x, 0, loan]] for p in best[(coll, m)][:MAX_MID_LEG] for x in best[(m, loan)][:MAX_LAST_LEG]]
+    if None in raw + held:                                       # 応答が欠けた：空や途中までの一覧を 6 時間使わない。前の一覧があればそれ、無ければ読めた分を今回だけ（12-27）
+        return (c or {}).get("r") or rs
     if rs:
         memo[coll + loan] = {"t": now, "r": rs}
     return rs
@@ -414,8 +424,9 @@ def probe(p, asks, kinds):
     return out
 
 
-def best_size(p, rs, kinds):
-    """道と大きさを選ぶ。売り場が浅いと全部は売れないので、利益がいちばん大きい割合を探す。→ (利益, 担保の量, 持分, 道, 割合) か None。"""
+def best_size(p, rs, kinds, spare=None):
+    """道と大きさを選ぶ。売り場が浅いと全部は売れないので、利益がいちばん大きい割合を探す。→ (利益, 担保の量, 持分, 道, 割合) か None。
+    spare には、選んだ案だけが落ちたときに試す案（別の道のいちばんと、同じ道の半分以下の大きさ）を足す。"""
     memo = {}
 
     def look(pairs):
@@ -435,13 +446,22 @@ def best_size(p, rs, kinds):
     good = look([(i, f * 2 ** (h + FINE) // 2 ** FINE) for i, f in list(tops.items())[:TOP_ROUTES] for h in range(-FINE, FINE + 1) if f * 2 ** (h + FINE) // 2 ** FINE <= ONE])
     i, f = good[0]
     good = look([(i, f * a // b) for a, b in LAST if f * a // b < ONE])
+    if spare is not None:
+        i, f = good[0]
+        spare += [memo[k] for k in (next((k for k in good if k[0] != i), None), next((k for k in good if k[0] == i and k[1] * 2 <= f), None)) if k]
     return memo[good[0]]
 
 
 def wake(state, res, p, now):
-    """売れなかった人を、いちばん使われる道（直と、WETH・USDC.e を挟む道）で小さく 1 回の eth_call で試す。どれかで利益が出れば True。"""
+    """売れなかった人を、いちばん使われる道（直と、WETH・USDC.e を挟む道）で小さく 1 回の eth_call で試す。どれかで利益が出れば True。
+    利益がガス代に届かなかった人は、小さい利益では起こさない。前に選んだ形の 1〜8 倍と、ほかの道の同じ大きさのどれかが、要る額に届いたら True（12-27）。"""
     try:
         rs = routes(state, now, p["mp"][1], p["mp"][0])[:BATCH]
+        red = state.get("red", {}).get(p["key"])
+        if red:
+            s, sh, way, need = red
+            asks = [(min(s * k, p["coll"]), min(sh * k, p["shares"]), way) for k in (1, 2, 4, 8)] + [(s, sh, x) for x in rs if x != way]
+            return any(v and v >= need for v in probe(p, asks[:BATCH], {}))
         return any(v for v in probe(p, [(*sizes_of(p, ONE // WAKE_DIV)[0], x) for x in rs], {}))
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "wake:" + str(e)[:110])
@@ -469,24 +489,37 @@ def evaluate(state, res, p, head, now, px):
     if not rs:
         row["result"] = "no_route"
         return fail(res, "no_route")
-    kinds = {}
-    best = best_size(p, rs, kinds)
+    kinds, spare = {}, []
+    best = best_size(p, rs, kinds, spare)
     if not best:
         # 大きすぎる形は Morpho の計算で落ちる。1 つでも売値の不足で落ちていれば、理由は売り場
         k = next((x for x in ("sim_negative", "sim_revert_swap") if x in kinds), "sim_revert_protocol")
         row["result"] = k
         return fail(res, k)
-    _, seized, shares, r, part = best
-    profit = simulate(p, seized, shares, r)                      # 選んだ 1 つを、本番と同じ取引の形でもう一度
+    for _, seized, shares, r, part in [best] + spare:            # 選んだ 1 つを、本番と同じ取引の形でもう一度。取り消しなら次の案（通信の失敗はそのまま外へ、12-27）
+        try:
+            profit = simulate(p, seized, shares, r)
+            break
+        except RpcError as e:
+            if not (e.data or "revert" in str(e).lower()):
+                raise
+            k = REVERTS.get(e.data[:10], "sim_revert_protocol")
+    else:
+        row["result"] = k
+        return fail(res, k)
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + liq_data(p, seized, shares, r, 1).hex()}
     try:
         gas = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16)
     except Exception:  # noqa: BLE001
         gas, row["gas_guess"] = GAS_FALLBACK, 1
-    cost = gas * int(rpc("eth_gasPrice", []), 16) / E18 * px[WPOL]
+    gp = int(rpc("eth_gasPrice", []), 16)
+    if not gp:                                                   # ガス単価が分からないのに費用 0 の黒字にしない（12-27）
+        return fail(res, "price_unreliable")
+    cost = gas * gp / E18 * px[WPOL]
     net = usd(loan, profit, px) - cost
     row.update({"result": "sim_ok", "profit": profit, "in": loan[:8], "sells": COLLS[coll], "route": [h[0][:10] for h in r], "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 5), "part": round(part, 5)})
-    if net < MIN_NET_USD:
+    if net < MIN_NET_USD:                                        # 次からは、同じ形で要る額（ガス代 + 最低の純益）に届いたときに起こす（12-27）
+        state.setdefault("red", {})[p["key"]] = [seized, shares, r, int((cost + MIN_NET_USD) / usd(loan, 10 ** DECIMALS[loan], px) * 10 ** DECIMALS[loan])]
         return fail(res, "sim_negative" if net <= 0 else "dust_skipped")
     res["sim_positive_now"] += 1
     row["sent_like"] = ask(state, p, profit, head)
@@ -511,16 +544,21 @@ def fetch(state, frm, to, res, back=False):
     except Exception as e:  # noqa: BLE001
         if back and (to - frm < 1000 or any(w in str(e).lower() for w in ("histor", "archive", "recent blocks"))):   # 狭くしても断られるのは、昔のログを持たない提供元。新しい側の幅は変えずに、しばらく休む
             fail(res, "back_logs_denied", "back:" + str(e)[:110])
-            state["back_wait"] = time.time() + BACK_WAIT_SEC
+            if not (isinstance(e, requests.RequestException) or any(w in str(e).lower() for w in ("no capacity", "rate limit", "timed out"))):   # 通信の失敗・中継の混雑なら休まず、次の回に続ける（12-27）
+                state["back_wait"] = time.time() + BACK_WAIT_SEC
             return None
         fail(res, rpc_kind(e), "logs:" + str(e)[:110])
         state["chunk"] = max(MIN_CHUNK, (to - frm + 1) // 4)
         return None
     state["chunk"] = min(LOG_CHUNK, max(state.get("chunk", LOG_CHUNK), to - frm + 1) * 2)
     seen = {m: set(us) for m, us in state.setdefault("seen", {m: list(us) for m, us in SEED.items()}).items()}
+    hot = state.setdefault("hot", {})
     for lg in logs:
         if lg["topics"][0] == T_BORROW:                          # Borrow(id, onBehalf, receiver が indexed)
-            seen.setdefault(lg["topics"][1].lower(), set()).add("0x" + lg["topics"][2][-40:].lower())
+            m, x = lg["topics"][1].lower(), "0x" + lg["topics"][2][-40:].lower()
+            seen.setdefault(m, set()).add(x)
+            if not back and x not in hot.setdefault(m, []):      # 借りたばかりの人は、全員の読み直し（最大 10 分後）を待たずに次から見る（12-27）
+                hot[m].append(x)
     state["seen"] = {m: sorted(us) for m, us in seen.items()}
     return [lg for lg in logs if lg["topics"][0] == T_LIQ]
 
@@ -582,7 +620,7 @@ def _step(state, res):
     px = prices(state, now)
     if not px:
         return fail(res, "price_unreliable")
-    looks, stuck = 0, set(state.get("stuck") or [])
+    looks, stuck = 0, list(state.get("stuck") or [])            # 試して利益が出なかった人（古く試した順）
     while True:
         every = now - state.get("full_t", 0) >= FULL_EVERY_SEC and not looks
         ts, rows = read(state, ps, every)
@@ -599,21 +637,26 @@ def _step(state, res):
             break
         woke = {p["key"] for p in waiting if wake(state, res, p, now)}
         if woke:
-            stuck -= woke
+            stuck = [k for k in stuck if k not in woke]
             res["woke"] = len(woke)
             break
         time.sleep(NEAR_GAP)
     if looks > 1:
         head = res["head"] = int(rpc("eth_blockNumber", []), 16)
     state["watched"] = sorted({p["key"] for p in rows})
-    state["stuck"] = []
-    for p in sorted(bad, key=lambda p: p["key"] in stuck)[:MAX_CANDIDATES]:
+    # 新しく割れた人が先、次に前に試したのが古い人（9 人目からは一度も試されなかった）。売れない人・赤字の人は割れている間ずっと覚え、寸前の見張りを止めさせない（12-27）
+    turn = {k: i for i, k in enumerate(stuck)}
+    picks = sorted(bad, key=lambda p: turn.get(p["key"], -1))[:MAX_CANDIDATES]
+    state["stuck"] = [k for k in stuck if k in {p["key"] for p in bad} - {p["key"] for p in picks}]
+    for p in picks:
         try:
             evaluate(state, res, p, head, now, px)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:110])
-        if res["candidates"] and res["candidates"][-1].get("result") != "sim_ok":
+        row = (res["candidates"] or [{}])[-1]
+        if row.get("result") and "sent_like" not in row:         # 通信の失敗は、試したことにしない
             state["stuck"].append(p["key"])
+    state["red"] = {k: v for k, v in state.get("red", {}).items() if k in state["stuck"]}
     if not bad:
         fail(res, "no_opportunity")
     eps, keys = state.setdefault("episodes", {}), {p["key"] for p in bad}

@@ -40,7 +40,7 @@ PAUSED_SEC = 60
 LIST_SEC = 600
 EARLY_SEC = 3600                  # 期限の何秒前から延ばせるか
 WAIT_SEC = 25                     # 窓がこの秒数以内に開くなら、この回の中で待つ
-LIST_N = 400
+LIST_N, LIST_PAGES = 400, 5       # 一覧の 1 回分の件数と、続けて読む回数の上限
 MAX_SIMS, SIM_WORKERS, SIM_DEADLINE = 24, 6, 20
 MAX_TRACK = 40
 SIM_GAS = 3_000_000               # 実際は 約 122〜126 万（ブロックの上限は 1,000 万）
@@ -143,9 +143,15 @@ def status():
 
 
 def loans(tag="latest"):
-    out = rpc("eth_call", [{"to": PROTOCOL, "data": "0x" + (S_LIST + encode(["uint256", "uint256", "bool"], [0, LIST_N, False])).hex()}, tag], 30)
-    rows = decode([LOAN + "[]"], bytes.fromhex(out[2:]))[0]
-    return {x[I_ID].hex(): {"end": x[I_END], "token": x[I_COLL_TOKEN].lower(), "coll": str(x[I_COLL])} for x in rows}
+    """(借りの一覧, 最後まで読めたか)。12-27：LIST_N 件を越えた分も同じブロックで続きを読む（先頭の分だけだと、越えた借りを閉じたと取り違える）。"""
+    book = {}
+    for n in range(LIST_PAGES):
+        out = rpc("eth_call", [{"to": PROTOCOL, "data": "0x" + (S_LIST + encode(["uint256", "uint256", "bool"], [n * LIST_N, LIST_N, False])).hex()}, tag], 30)
+        rows = decode([LOAN + "[]"], bytes.fromhex(out[2:]))[0]
+        book.update({x[I_ID].hex(): {"end": x[I_END], "token": x[I_COLL_TOKEN].lower(), "coll": str(x[I_COLL])} for x in rows})
+        if len(rows) < LIST_N:
+            return book, True
+    return book, False
 
 
 def ends(ids, tag="latest"):
@@ -264,9 +270,9 @@ def follow(state, res, new_ends, hi):
 
 def refresh(state, res, hi, now):
     """借りの一覧を読み直す。"""
-    new = loans(hex(hi))
+    new, whole = loans(hex(hi))
     book = state.setdefault("book", {})
-    follow(state, res, {i: new[i]["end"] if i in new else 0 for i in list(book)}, hi)
+    follow(state, res, {i: new[i]["end"] if i in new else 0 for i in list(book) if whole or i in new}, hi)      # 閉じたとみなすのは、一覧を最後まで読めたときだけ
     for i, x in new.items():
         if i in book:
             book[i].update(token=x["token"], coll=x["coll"])
@@ -318,7 +324,7 @@ def try_all(state, res, st, now):
             res["positive"] += 1
             res["sim_positive_step"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + usd, 6)
-    res["ready_n"], res["ready"] = len(ready), sorted(ready, key=lambda r: -r["net_usd"])[:3]
+    res["ready_n"], res["ready"] = res.get("ready_n", 0) + len(ready), sorted(res.get("ready", []) + ready, key=lambda r: -r["net_usd"])[:3]
 
 
 def _step(state, res):
@@ -327,12 +333,6 @@ def _step(state, res):
         fail(res, "no_opportunity")
         return res.update(paused=1, note="止まっている", paused_checks=state.get("paused_checks", 0))
     st = status()
-    if not st["paused"] and state.get("book"):
-        opens = [x["end"] - EARLY_SEC - time.time() for x in state["book"].values() if eligible(x)]
-        soon = min((s for s in opens if 0 < s <= WAIT_SEC), default=None)
-        if soon is not None:
-            time.sleep(soon + 1)
-            st = status()
     state["check_t"] = now
     res.update(next_block=st["next_block"], rbtc_usd=round(st["usd"], 1), reward_rbtc=st["reward"] / 1e18)
     if st["paused"]:
@@ -351,7 +351,19 @@ def _step(state, res):
         track = [i for i, x in book.items() if x["end"] - EARLY_SEC <= st["ts"] and (x.get("why") == "ok" or st["ts"] - x["end"] < EARLY_SEC)][:MAX_TRACK]
         if track:
             follow(state, res, ends(track, hex(hi)), hi)
-    try_all(state, res, st, now)
+    # 12-27：もう開いている借りを先に試し、まもなく開く借りはその後で待つ（先に待つと、開いている分まで最大 26 秒遅れる）
+    t1, first = time.time(), due(state["book"], st["ts"], now)
+    opens = [x["end"] - EARLY_SEC - t1 for x in state["book"].values() if eligible(x)]
+    soon = min((s for s in opens if 0 < s <= WAIT_SEC), default=None)
+    if first or soon is None:
+        try_all(state, res, st, now)
+    if soon is not None:
+        time.sleep(max(0, t1 + soon + 1 - time.time()))
+        late = status()
+        if not late["paused"] and (not first or due(state["book"], late["ts"], now)):
+            st = late
+            res["next_block"] = st["next_block"]
+            try_all(state, res, st, now)
     book = state["book"]
     whys = {}
     for x in book.values():

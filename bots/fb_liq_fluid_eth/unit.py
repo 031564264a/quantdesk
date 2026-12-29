@@ -106,7 +106,7 @@ S_AGG = sel("aggregate3((address,bool,bytes)[])")
 S_QUOTE = sel("quoteExactInput(bytes,uint256)")
 RESULT = sel("FluidLiquidateResult(uint256,uint256)")
 PANIC = bytes.fromhex("4e487b71")
-LIMIT = sel("FluidLiquidityError(uint256)")    # 11003 ＝ 一度に引き出せる担保の上限
+LIMIT, LIMIT_CODE = sel("FluidLiquidityError(uint256)"), 11003      # 11003 ＝ 一度に引き出せる担保の上限
 T_LIQ = "0x" + kec(b"LogLiquidate(address,uint256,uint256,address)").hex()
 
 
@@ -160,7 +160,8 @@ def why_of(e):
         where.append(str(i))
     # 外の段（貸し手）まで清算と売却が通り、最後の返済だけで断られた ＝ 売った額が借りた額に足りない
     kind = "sim_revert_swap" if len(where) == 1 else "sim_revert_protocol"
-    return kind, ".".join(where) + ":" + d[:4].hex()
+    code = int.from_bytes(d[4:36], "big") if d[:4] == LIMIT else LIMIT_CODE
+    return kind, ".".join(where) + ":" + d[:4].hex() + ("" if code == LIMIT_CODE else f"({code})")      # 12-27：上限（11003）以外の番号は別の理由。小さい額を試しても通らない
 
 
 def fail(res, kind, detail=None):
@@ -507,6 +508,9 @@ def study(state, res, head, eth_usd):
     for lg in logs:
         a, blk = lg["address"].lower(), int(lg["blockNumber"], 16)
         d = lg["data"][2:]
+        if len(d) < 256:                       # 12-27：出来事の名前だけで集めるので、知らない契約の短いログも混ざる（前はここで落ち、この範囲の残りの清算が記録から消えた）
+            rep["bad_log"] = rep.get("bad_log", 0) + 1
+            continue
         row = {"block": blk, "tx": lg["transactionHash"], "vault": a[:10], "by": "0x" + d[24:32], "debt_raw": int(d[128:192], 16)}
         if a not in known:
             row["result"] = "other_type"       # 配合の持ち分を扱う型。この契約では取れない
@@ -579,10 +583,10 @@ def once(state, res, head):
             if me:                             # 共有の契約がまだ無い間は、プラスを数えるだけで依頼は出さない
                 res.setdefault("intents", []).append({"chain": CHAIN, "why": f"Fluid の清算 {v[0][:10]} 純益 {row['net_usd']:.2f} ドル",
                                                       "data": "0x" + run_data(v, p, min_profit_for(row), me).hex()})
-            if ep:
+            if ep and me:
                 ep.update({"sent_net": row["net_usd"], "sent_block": head})
-        if ep is None:                         # 続いている同じ機会は 1 回だけ数える
-            eps.append({"vault": v[0], "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"], "sent_block": head})
+        if ep is None:                         # 続いている同じ機会は 1 回だけ数える。依頼を出せなかった間は「送った」と書かない（12-27：番地が届いたらすぐ 1 回目を出す）
+            eps.append({"vault": v[0], "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"] if me else 0.0, "sent_block": head if me else 0})
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + row["net_usd"], 4)

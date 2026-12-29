@@ -383,6 +383,7 @@ NEAR_SEC, NEAR_GAP = 24, 1.0
 SIM_GAS, GAS_FALLBACK = 5_000_000, 2_000_000     # 1 通り分の上限・見積もれないとき（12-23 の再現は 120 万〜176 万ガス）
 PX_MIN, PX_MAX = 0.0005, 0.2  # PLUME の値段（12-23 は約 0.008 ドル）がこの外なら読み違いとして数えない
 REPLAY_MAX = 3                 # 1 回に再現する他人の清算の数
+RESEND_SEC = 300               # 12-27：同じ借り手・同じ状況の依頼は、この秒数は出し直さない（前は同じ依頼を 30 秒ごとに毎回出していた）
 SIM_BATCH = 6                  # 1 回の eth_call でまとめて試す数
 BLOCK = ["latest"]             # 読むブロック。replay の間だけ過去にする
 LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 10_000, 100, 3, 8
@@ -575,6 +576,8 @@ def read(state, ps, only=None):
     px = {m: word(b) for m, b in zip(ms, r[1 + n:1 + 2 * n]) if b}
     live = [m for m in mk if mk[m][2] and ps[m][3] != ZERO]
     rate = {m: word(b) for m, b in zip(live, multicall([(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in live]) if live else []) if b}
+    kept = state.setdefault("rate", {})                      # 12-27：金利が読めない回は 0 でなく前に読めた値を使う（0 だと、利息で割れた人を見落とす）
+    kept.update(rate)
     out = []
     for (m, x), b in zip(pairs, r[1 + 2 * n:]):
         if not b or len(b) < 96 or m not in mk or not px.get(m):
@@ -583,7 +586,7 @@ def read(state, ps, only=None):
         if not shares or not coll:
             continue
         p = {"key": x + m, "market": m, "user": x, "mp": ps[m], "shares": shares, "coll": coll, "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4],
-             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4])}
+             "rate": kept.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4])}
         p["debt"] = debt_of(shares, with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
         p["raw_debt"] = debt_of(shares, p["tba"], p["tbs"])
         p["hf"] = p["limit"] / max(p["debt"], 1)
@@ -660,6 +663,9 @@ def evaluate(state, res, p, head, now, plume):
     row = {"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 6), "debt_usd": round(usd(p["mp"][0], p["debt"]), 2), "by_interest": int(p["raw_debt"] <= p["limit"])}
     res["candidates"].append(row)
     res["opportunities"] += 1
+    if not plume:                                           # 12-27：ドルに直せない回は、黒字の判定を止める
+        row["result"] = "price_unreliable"
+        return fail(res, "price_unreliable")
     best, kinds = best_plan(p)
     if not best:
         k = max(kinds, key=kinds.get)
@@ -682,8 +688,12 @@ def evaluate(state, res, p, head, now, plume):
     if net < MIN_NET_USD:
         return fail(res, "sim_negative" if net <= 0 else "dust_skipped")
     res["sim_positive_now"] += 1
-    res.setdefault("intents", []).append({"chain": CHAIN, "why": f"Plume の Morpho の清算 {p['user'][:10]} 純益 {net:.3f} ドル",
-                                          "data": "0x" + liq_data(p, seized, shares, min_profit_for(profit, gas_wei)).hex()})
+    sent, last = state.setdefault("sent", {}), state.setdefault("sent", {}).get(p["key"])
+    same = last and last["shares"] == p["shares"] and last["coll"] == p["coll"] and abs(profit - last["profit"]) * 5 <= last["profit"] and now - last["t"] < RESEND_SEC
+    if not same:
+        sent[p["key"]] = {"shares": p["shares"], "coll": p["coll"], "profit": profit, "t": now}
+        res.setdefault("intents", []).append({"chain": CHAIN, "why": f"Plume の Morpho の清算 {p['user'][:10]} 純益 {net:.3f} ドル",
+                                              "data": "0x" + liq_data(p, seized, shares, min_profit_for(profit, gas_wei)).hex()})
     eps = state.setdefault("episodes", {})
     if p["key"] not in eps:                                 # 同じ機会は 1 回だけ数える
         eps[p["key"]] = {"block": head, "net_usd": round(net, 5)}
@@ -692,9 +702,19 @@ def evaluate(state, res, p, head, now, plume):
         res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
 
 
+def fee_at(block):
+    """再現するブロックのガス単価（baseFee）。読めなければ今の単価。"""
+    try:
+        fee = int((rpc("eth_getBlockByNumber", [block, False]) or {}).get("baseFeePerGas") or "0x0", 16)
+    except Exception:  # noqa: BLE001
+        fee = 0
+    return fee or int(rpc("eth_gasPrice", []), 16)
+
+
 def replay(state, liqs, ps, plume, res):
     """他人の清算を、その 1 つ前のブロックの状態で自分の契約でも試算する。自分の利益（est_net_usd）には入れない。
-    healthy_before ＝ 1 つ前ではまだ割れていない（見えてから動く形では届かない）。positive ＝ 1 つ前で割れていて、残りがプラス。"""
+    healthy_before ＝ 1 つ前ではまだ割れていない（見えてから動く形では届かない）。positive ＝ 1 つ前で割れていて、純益が MIN_NET_USD 以上。
+    12-27：前はガス代を引かず、今の値段でドルにして positive と数えていた。そのブロックの値段とガス単価で純益（net_usd）を出し、通常の道と同じ線で分ける。"""
     cum, last = state.setdefault("replay_cum", {}), state.setdefault("replay", [])
     for b, tx, by, key in liqs[-REPLAY_MAX:]:
         who, m = key[:42], key[42:]
@@ -710,7 +730,16 @@ def replay(state, liqs, ps, plume, res):
                 e["result"] = "healthy_before" if p else "unread"
             else:
                 best, kinds = best_plan(p)
-                e.update({"debt_usd": round(p["debt"] / 1e6, 2), "profit_usd": round(best[0] / E18 * plume, 4) if best else None, "result": "positive" if best else max(kinds, key=kinds.get)})
+                px = (plume_usd({}, 0) or plume) if best else 0.0
+                e.update({"debt_usd": round(p["debt"] / 1e6, 2), "profit_usd": round(best[0] / E18 * px, 4) if px else None, "result": "price_unreliable" if best else max(kinds, key=kinds.get)})
+                if px:
+                    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + liq_data(p, best[1], best[2], 1).hex()}
+                    try:
+                        gas = int(rpc("eth_estimateGas", [tx, BLOCK[0], dry_override()]), 16)
+                    except Exception:  # noqa: BLE001
+                        gas = GAS_FALLBACK
+                    net = (best[0] - gas * fee_at(BLOCK[0])) / E18 * px
+                    e.update({"net_usd": round(net, 4), "result": "positive" if net >= MIN_NET_USD else "sim_negative" if net <= 0 else "dust_skipped"})
         except Exception as ex:  # noqa: BLE001
             e["result"], e["error"] = rpc_kind(ex), str(ex)[:120]
         finally:
@@ -767,6 +796,7 @@ def judge(state, liqs, res):
             r = "unknown"
         cum[r] += 1
         eps.pop(key, None)
+        state.get("sent", {}).pop(key, None)                # 状況が変わった：次に黒字なら依頼を出し直してよい
         state["takes"] = (state.get("takes") or [])[-14:] + [{"block": b, "tx": tx, "by": by, "user": key[:42], "race": r, "ours": e}]
 
 
@@ -787,9 +817,7 @@ def _step(state, res):
         liqs = scan(state, head, res)
         judge(state, liqs, res)
     ps = load_markets(state, now)
-    plume = plume_usd(state, now)
-    if not plume:
-        return fail(res, "price_unreliable")
+    plume = plume_usd(state, now)                            # 12-27：読めない（0）回も健全度の見張りは続け、黒字の判定だけ止める（evaluate）。前はここで回ごと終わっていた
     looks = 0
     while True:
         ts, rows = read(state, ps)
@@ -801,7 +829,7 @@ def _step(state, res):
         if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:
             break
         time.sleep(NEAR_GAP)
-    if looks > 1:
+    if looks > 1 or bad:                                     # 12-27：割れた人が居る回は試算の直前に読む（ログを読む間に進んだ分だけ、黒字を見つけた高さが早く記録されていた）
         head = res["head"] = int(rpc("eth_blockNumber", []), 16)
     state["watched"] = [p["key"] for p in rows]
     for p in bad[:MAX_CANDIDATES]:
@@ -819,6 +847,8 @@ def _step(state, res):
             eps[k]["gone_block"] = head                     # 健全に戻った・取られた（取られた分は次のログ読みで数える）
         elif head - eps[k]["gone_block"] > 5000:
             del eps[k]
+    for k in [k for k, v in state.get("sent", {}).items() if now - v["t"] > 6 * RESEND_SEC]:
+        del state["sent"][k]
     replay(state, liqs, ps, plume, res)
     close = sorted(rows, key=lambda p: p["hf"])[:5]
     res.update({"watching": len(rows), "liquidatable": len(bad), "looks": looks, "plume_usd": round(plume, 6), "race_cum": state.get("race_cum"),

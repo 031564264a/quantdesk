@@ -314,13 +314,17 @@ def routes(state, now, coll, loan):
         return c["r"]
     legs = [(coll, loan)] + ([(coll, WKAIA), (WKAIA, loan)] if WKAIA not in (coll, loan) else [])
     q = [(a, b, f) for a, b in legs for f in FEES]
-    got = [("0x" + x[12:32].hex()) if x else ZERO for x in multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b, f in q])]
+    raw = multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b, f in q])
+    got = [("0x" + x[12:32].hex()) if x else ZERO for x in raw]
     real = [(a, b, p) for (a, b, _), p in zip(q, got) if p != ZERO]
-    bal = [word(b) if b else 0 for b in multicall([(b, S_BAL + pad(p)) for _, b, p in real])] if real else []
+    held = multicall([(b, S_BAL + pad(p)) for _, b, p in real]) if real else []
+    bal = [word(b) if b else 0 for b in held]
     best = {leg: [p for _, p in sorted(((v, p) for (a, b, p), v in zip(real, bal) if (a, b) == leg and v), reverse=True)] for leg in legs}
     rs = [[[p, 0, loan]] for p in best[legs[0]][:3]]
     if len(legs) == 3 and best[legs[1]] and best[legs[2]]:
         rs.append([[best[legs[1]][0], 0, WKAIA], [best[legs[2]][0], 0, loan]])
+    if None in raw + held:                                       # 応答が欠けた：空や途中までの一覧を 6 時間使わない。前の一覧があればそれ、無ければ読めた分を今回だけ（12-27）
+        return (c or {}).get("r") or rs
     memo[coll + loan] = {"t": now, "r": rs}
     return rs
 
@@ -383,7 +387,10 @@ def evaluate(state, res, p, head, now, kaia):
         gas = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16)
     except Exception:  # noqa: BLE001
         gas, row["gas_guess"] = GAS_FALLBACK, 1
-    cost = gas * int(rpc("eth_gasPrice", []), 16) / E18 * kaia
+    gp = int(rpc("eth_gasPrice", []), 16)
+    if not gp:                                                   # ガス単価が分からないのに費用 0 の黒字にしない（12-27）
+        return fail(res, "price_unreliable")
+    cost = gas * gp / E18 * kaia
     net = usd(loan, profit, kaia) - cost
     row.update({"result": "sim_ok", "profit": profit, "in": loan[:8], "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 5), "part": round(shares / p["shares"], 3) if shares else 0})
     if net < MIN_NET_USD:
@@ -459,25 +466,32 @@ def _step(state, res):
     kaia = kaia_usd(state, now)
     if not kaia:
         return fail(res, "price_unreliable")
-    looks = 0
+    looks, stuck = 0, list(state.get("stuck") or [])            # 試して利益が出なかった人（古く試した順）
     while True:
         ts, rows = read(state, ps)
         looks += 1
         rows = [p for p in rows if usd(p["mp"][0], p["debt"], kaia) >= MIN_DEBT_USD]
         bad = sorted((p for p in rows if p["debt"] > p["limit"]), key=lambda p: -usd(p["mp"][0], p["debt"], kaia))
-        near = min((p["hf"] for p in rows), default=9.0)
-        # 割れる寸前の人が居る間は、次の回を待たずに 1 秒ごとに読み直す
-        if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:
+        near = min((p["hf"] for p in rows if p["debt"] <= p["limit"]), default=9.0)
+        # 割れる寸前の人が居る間は、次の回を待たずに 1 秒ごとに読み直す。前の回に試して売れなかった人（焦げ付きなど）が残っていても、見張りは続ける（12-27）
+        if any(p["key"] not in stuck for p in bad) or near >= NEAR_HF or time.time() - now > NEAR_SEC:
             break
         time.sleep(NEAR_GAP)
     if looks > 1:
         head = res["head"] = int(rpc("eth_blockNumber", []), 16)
     state["watched"] = [p["key"] for p in rows]
-    for p in bad[:MAX_CANDIDATES]:
+    # 新しく割れた人が先、次に前に試したのが古い人（借金の多い 4 人が売れないままだと、5 人目からは一度も試されなかった、12-27）
+    turn = {k: i for i, k in enumerate(stuck)}
+    picks = sorted(bad, key=lambda p: turn.get(p["key"], -1))[:MAX_CANDIDATES]
+    state["stuck"] = [k for k in stuck if k in {p["key"] for p in bad} - {p["key"] for p in picks}]
+    for p in picks:
+        n = res["sim_positive_now"]
         try:
             evaluate(state, res, p, head, now, kaia)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:110])
+        if (res["candidates"] or [{}])[-1].get("result") and res["sim_positive_now"] == n:      # 通信の失敗は、試したことにしない
+            state["stuck"].append(p["key"])
     if not bad:
         fail(res, "no_opportunity")
     eps, keys = state.setdefault("episodes", {}), {p["key"] for p in bad}

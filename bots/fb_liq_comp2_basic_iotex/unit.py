@@ -67,6 +67,7 @@ E18 = 10 ** 18
 MIN_NET_USD, MIN_REPAY_USD = 0.02, 0.3    # 古い小口を拾う単位なので下限は低い（ガス代は別に引く）
 GAS_FALLBACK, SIM_GAS = 1_500_000, 8_000_000
 MARKETS_TTL, POOLS_TTL, FULL_EVERY_SEC, RESEND_SEC, SKIP_SEC = 6 * 3600, 3600, 600, 30, 900
+UNREAD_SEC, MARKETS_RETRY_SEC = 60, 600                      # 12-27：読めなかっただけの人・部屋を読み直すまで（人の方は続くたびに倍）
 HOT_N, TURN_N = 40, 40                                       # 利息を足して毎回読む人数（余裕の少ない順）と、順番に回す人数
 MAX_TRY, MAX_TODO, STEP_BUDGET_SEC = 14, 5, 60
 LOG_ADDRS, MIN_CHUNK = 10, 100
@@ -155,13 +156,16 @@ def addr(b):
     return None if a == ZERO else a
 
 
-def multicall(calls, chunk=CHUNK):
-    """[(宛先, data)] → [答え か None]。"""
+def multicall(calls, chunk=CHUNK, oks=None):
+    """[(宛先, data)] → [答え か None]。oks に一覧を渡すと、呼び出しが通ったか（答えが空でも）を足す。"""
     out = []
     for i in range(0, len(calls), chunk):
         data = S_AGG + encode(["(address,bool,bytes)[]"], [[(t, True, d) for t, d in calls[i:i + chunk]]])
         raw = bytes.fromhex(rpc("eth_call", [{"to": MULTICALL3, "data": "0x" + data.hex()}, "latest"], 30)[2:])
-        out += [r if ok and r else None for ok, r in decode(["(bool,bytes)[]"], raw)[0]]
+        rows = decode(["(bool,bytes)[]"], raw)[0]
+        out += [r if ok and r else None for ok, r in rows]
+        if oks is not None:
+            oks += [ok for ok, _ in rows]
     return out
 
 
@@ -170,24 +174,28 @@ def multicall(calls, chunk=CHUNK):
 def load_markets(state, now):
     if state.get("mk") and now - state["mk_t"] < MARKETS_TTL:
         return state["mk"]
-    out = []
+    out, lost, old = [], [], {m["name"]: m for m in state.get("mk") or []}
     for name, comp, usd_ref, pull in COMPS:
         allm, cf, inc, orc = multicall([(comp, cd(s)) for s in ("getAllMarkets()", "closeFactorMantissa()", "liquidationIncentiveMantissa()", "oracle()")])
         cf, inc = num(cf) or SUMER_CF, num(inc) or SUMER_INC      # Sumer 型は読む関数が無い（控えめな定数で上限を決め、儲けは試算で見る）
-        if allm is None or not addr(orc):
-            raise ValueError("市場が読めない：" + name)
+        if allm is None or not addr(orc):      # 12-27：読めない部屋だけを休ませる（前の一覧、無ければ市場なし。番号がずれないよう場所は残す）
+            lost.append(name)
+            out.append(old.get(name) or {"name": name, "comp": comp, "ref": usd_ref, "pull": pull, "cf": SUMER_CF, "inc": SUMER_INC, "oracle": ZERO, "ct": []})
+            continue
         cts = [a.lower() for a in decode(["address[]"], allm)[0]]
         und = multicall([(c, cd("underlying()")) for c in cts if c not in NATIVE_C])
         it = iter(und)
         out.append({"name": name, "comp": comp, "ref": usd_ref, "pull": pull, "cf": cf, "inc": inc, "oracle": addr(orc),
                     "ct": [(c, None if c in NATIVE_C else addr(next(it))) for c in cts]})
-    state["mk"], state["mk_t"] = out, now
+    if not any(m["ct"] for m in out):
+        raise ValueError("市場が読めない：" + "・".join(lost))
+    state["mk"], state["mk_t"], state["mk_lost"] = out, now - MARKETS_TTL + MARKETS_RETRY_SEC if lost else now, lost
     return out
 
 
-def pulls(m):
-    """値段を更新する呼び出し（だれでも呼べて、呼ぶ人は値を選べない。Bastion の値段の契約だけ）。清算の前に同じ取引で呼ぶ。"""
-    return [(m["oracle"], S_PULL + encode(["address"], [c])) for c, _ in m["ct"]] if m["pull"] else []
+def pulls(m, skip=()):
+    """値段を更新する呼び出し（だれでも呼べて、呼ぶ人は値を選べない。Bastion の値段の契約だけ）。清算の前に同じ取引で呼ぶ。skip の市場は除く。"""
+    return [(m["oracle"], S_PULL + encode(["address"], [c])) for c, _ in m["ct"] if c not in skip] if m["pull"] else []
 
 
 def before(m):
@@ -210,17 +218,19 @@ def told(g):
 
 
 def load_prices(mk):
-    """{cToken: 最小単位あたりのドル}。オラクルの値は 1e36 ÷ 10^桁 の目盛り。ドルでない目盛りの市場（IOTX 建てなど）は usd_ref の値で割る。"""
+    """{cToken: 最小単位あたりのドル}。オラクルの値は 1e36 ÷ 10^桁 の目盛り。ドルでない目盛りの市場（IOTX 建てなど）は usd_ref の値で割る。
+    12-27：値段の更新を断った市場は m["no_pull"] に残す（1 つでも手順に入れると、清算の取引が丸ごと取り消しになる）。割った値は m["unit"] に残し、余裕の額の換算にも同じ値を使う。"""
     q = [x for m in mk for x in [*pulls(m), *((m["oracle"], cd("getUnderlyingPrice(address)", c)) for c, _ in m["ct"])]]
-    it, px = iter(multicall(q)), {}
+    oks, px = [], {}
+    it = iter(zip(multicall(q, oks=oks), oks))
     for m in mk:
-        for _ in pulls(m):
-            next(it)
-        raw = {c: num(next(it)) or 0 for c, _ in m["ct"]}
+        m["no_pull"] = [c for (c, _), _p in zip(m["ct"], pulls(m)) if not next(it)[1]]
+        raw = {c: num(next(it)[0]) or 0 for c, _ in m["ct"]}
         unit = 1.0
         if m["ref"]:
             ct, dec = m["ref"]
             unit = raw.get(ct, 0) * 10 ** dec / 1e36
+        m["unit"] = unit or m.get("unit")                    # 読めない回は前の値（まだ 1 度も読めていなければ None＝換算できない）
         for c, v in raw.items():
             px[c] = v / 1e36 / unit if unit > 0 else 0.0
     return px
@@ -233,10 +243,11 @@ def cash_usd(px, token, raw):
 
 def pools_of(state, a, b):
     """a と b の直の池 [(種類, 池, 手数料 bps, ルーター)]。残高の多い順に 3 つまで。種類 3＝集中流動性、2＝Uniswap v2 型。"""
-    key = "|".join(sorted((a, b)))
+    lo, hi = sorted((a, b))
+    key = lo + "|" + hi
     c = state.setdefault("pools", {}).get(key)
-    if c and time.time() - c["t"] < POOLS_TTL:
-        return c["r"]
+    if c and "rows" in c and time.time() - c["t"] < POOLS_TTL:
+        return best_pools(c["rows"], b == hi)
     q, tag = [], []
     for fac, style, keys in V3_FACTORIES:
         for k in keys:
@@ -246,11 +257,15 @@ def pools_of(state, a, b):
         q.append((fac, cd("getPair(address,address)", a, b)))
         tag.append((2 if flash else 1, bps, router))
     found = [(t[0], addr(r), t[1], t[2]) for t, r in zip(tag, multicall(q)) if addr(r)]
-    bal = multicall([(x, cd("balanceOf(address)", p[1])) for p in found for x in (a, b)]) if found else []
-    ranked = sorted(((min(num(bal[2 * i]) or 0, 1), num(bal[2 * i + 1]) or 0, p) for i, p in enumerate(found)), key=lambda x: (-x[0], -x[1]))
-    r = [p for ok, n, p in ranked if ok and n > 0][:3]
-    state["pools"][key] = {"t": time.time(), "r": r}
-    return r
+    bal = multicall([(x, cd("balanceOf(address)", p[1])) for p in found for x in (lo, hi)]) if found else []
+    rows = [[p, num(bal[2 * i]) or 0, num(bal[2 * i + 1]) or 0] for i, p in enumerate(found)]
+    state["pools"][key] = {"t": time.time(), "rows": rows}
+    return best_pools(rows, b == hi)
+
+
+def best_pools(rows, to_hi):
+    """12-27：覚えるのは両側の残高。上位 3 つは、呼ぶ向きの出る側の残高で選ぶ（前は最初に呼んだ向きの順を、逆向きでも 1 時間使っていた）。"""
+    return [r[0] for r in sorted(rows, key=lambda r: -r[1 + to_hi]) if r[1] and r[2]][:3]
 
 
 # ---------- 手順（共有の実行契約 live/shared/Executor.sol の Step） ----------
@@ -355,8 +370,8 @@ def liquidity(m, users, acc=True):
         except RpcError:
             if len(part) == 1:
                 raise
-            got = [None]
-        if acc and any(g is None for g in got) and len(part) > 1:      # 途中でガスが尽きると後ろが読めない → 半分に割る
+            got = None                                       # 12-27：まとめて断られたら、利息の有無によらず半分に割る（前は先頭の人を余裕 0、後ろの人を古いままにしていた）
+        if got is None or acc and any(g is None for g in got) and len(part) > 1:      # 途中でガスが尽きると後ろが読めない → 半分に割る
             todo += [part[:len(part) // 2], part[len(part) // 2:]]
             continue
         for a, g in zip(part, got):
@@ -398,7 +413,7 @@ def choices(state, m, pos, px, user, res):
             if d["und"] is None or c["und"] is None:           # 共有の契約はガスの通貨を受け取れない・払えない
                 res["native_usd"] = round(max(res.get("native_usd", 0), cap), 2)
                 continue
-            out.append({"cd": d["ct"], "cc": c["ct"], "d": d["und"], "c": c["und"], "user": user, "pull": pulls(m), "cap": cap, "repay": int(cap / px[d["ct"]] * 0.999)})
+            out.append({"cd": d["ct"], "cc": c["ct"], "d": d["und"], "c": c["und"], "user": user, "pull": pulls(m, m.get("no_pull", ())), "cap": cap, "repay": int(cap / px[d["ct"]] * 0.999)})
     out.sort(key=lambda x: -x["cap"])
     full = []
     for x in out[:4]:
@@ -471,6 +486,8 @@ def simulate(x, repay, px, gas_price):
         kind, got = why_of(e)
         if kind != "profit":
             return None, kind
+    if not px.get(NATIVE_REF) or not px.get(CASH[tok][1] or NATIVE_REF):      # 12-27：利益の通貨の値段が分からない回は、0 ドルとみなさない
+        return None, "price_unreliable"
     usd = cash_usd(px, tok, got)
     gas = GAS_FALLBACK
     if usd > 0:
@@ -480,9 +497,7 @@ def simulate(x, repay, px, gas_price):
             gas = int(rpc("eth_estimateGas", [t2, "latest"] + over, 30), 16)
         except Exception:  # noqa: BLE001
             pass
-    cost = gas * gas_price * px.get(NATIVE_REF, 0.0) + L1_USD
-    if not px.get(NATIVE_REF):
-        return None, "price_unreliable"
+    cost = gas * gas_price * px[NATIVE_REF] + L1_USD
     return {"x": x, "rs": rs, "repay": repay, "token": tok, "profit_raw": got, "profit_usd": round(usd, 4), "gas": gas, "gas_usd": round(cost, 5),
             "net_usd": round(usd - cost, 4)}, None
 
@@ -551,7 +566,7 @@ def follow(state, res, head):
                 continue
             user, blk = addr(d[32:]), int(lg["blockNumber"], 16)
             add(state, i, user)
-            seen = [e for e in state.get("episodes", []) if e["i"] == i and e["user"] == user and e["block"] < blk]
+            seen = [e for e in state.get("episodes", []) if e["i"] == i and e["user"] == user and e["block"] < blk <= e.get("gone_block", blk)]      # 12-27：治った後の別の清算は含めない
             race = "won_race" if seen else "lost_race" if state.get("first_block", head) < blk else "unknown"
             cum[race] += 1
             if race == "lost_race":
@@ -584,10 +599,12 @@ def add(state, i, user):
 
 def check(state, res, full):
     """余裕を読み直す。全員は保存された値で（10 分ごと）、余裕の少ない人・新しい人・順番に回す人は利息を足した後の値で。
-    戻り値＝割れている [(市場の番号, 人, 不足ドル)]（利息を足した後の値だけ）。"""
-    short, near = [], []
+    戻り値＝割れている [(市場の番号, 人, 不足ドル)]（利息を足した後の値だけ）と、割れていないと読めた {(市場の番号, 人)}。"""
+    short, near, well = [], [], set()
     for i, m in enumerate(state["mk"]):
-        d, unit = state.setdefault("users", {}).setdefault(str(i), {}), state["unit"][i]
+        d, unit = state.setdefault("users", {}).setdefault(str(i), {}), m.get("unit")
+        if not m["ct"] or not unit:                          # 12-27：一覧か換算の値が読めない部屋は、この回は見ない（前の余裕を残す）
+            continue
 
         def put(got):
             for a, v in got.items():
@@ -599,12 +616,14 @@ def check(state, res, full):
         cur = state.setdefault("cursor", {}).get(str(i), 0)
         turn = live[cur:cur + TURN_N]
         state["cursor"][str(i)] = cur + TURN_N if cur + TURN_N < len(live) else 0
-        got = liquidity(m, list(dict.fromkeys(live[:HOT_N] + turn)))
+        still = [e["user"] for e in state.get("episodes", []) if e["i"] == i and "gone_block" not in e and e["user"] in d]      # 12-27：開いている機会の人は必ず読み直す
+        got = liquidity(m, list(dict.fromkeys(still + live[:HOT_N] + turn)))
         put(got)
-        short += [(i, a, d[a][1]) for a in got if d[a][1] > 0]
-        near += [{"market": m["name"], "user": a, "margin_usd": d[a][0]} for a in got if not d[a][1]]
+        short += [(i, a, v[1] / E18 / unit) for a, v in got.items() if v[1]]      # 丸める前の値で決める（割れた直後の小さい不足を健全にしない）
+        well |= {(i, a) for a, v in got.items() if not v[1]}
+        near += [{"market": m["name"], "user": a, "margin_usd": d[a][0]} for a, v in got.items() if not v[1]]
     state["nearest"] = sorted(near, key=lambda x: x["margin_usd"])[:5]
-    return short
+    return short, well
 
 
 def _step(state, res):
@@ -620,32 +639,42 @@ def _step(state, res):
     for i, m in enumerate(mk):
         for a in SEEDS.get(m["name"], ()):
             add(state, i, a)
-    px = load_prices(mk)
-    state["unit"] = [1.0] * len(mk)
-    for i, m in enumerate(mk):                               # 余裕の額もオラクルと同じ目盛り。ドルでない市場は換算する
-        if m["ref"]:
-            raw = num(multicall([(m["oracle"], cd("getUnderlyingPrice(address)", m["ref"][0]))])[0]) or 0
-            state["unit"][i] = raw * 10 ** m["ref"][1] / 1e36 or 1.0
+    if state.get("mk_lost"):
+        fail(res, "market_config_bad", "市場が読めない：" + "・".join(state["mk_lost"]))
+    px = load_prices(mk)                                     # 余裕の額もオラクルと同じ目盛り。ドルでない市場は、この時に読んだ m["unit"] で換算する
     full = t0 - state.get("full_t", 0) > FULL_EVERY_SEC
-    short = check(state, res, full)
+    short, well = check(state, res, full)
     if full:
         state["full_t"] = t0
     skip = {k: v for k, v in state.get("skip", {}).items() if v > t0}
     eps = state.setdefault("episodes", [])
-    now_short = {(i, a) for i, a, _ in short}
-    for e in eps:
-        if "gone_block" not in e and (e["i"], e["user"]) not in now_short:
-            e["gone_block"] = head
+    ends = [e for e in eps if "gone_block" not in e and (e["i"], e["user"]) in well]      # 12-27：割れていないと読めた人だけを終わりにする（読めなかった・見る枠の外、は続き）
+    end = int(rpc("eth_blockNumber", []), 16) if ends else head      # 読んだ後の高さ（head は回の始め。その間に入った清算を「治った後」にしない）
+    for e in ends:
+        e["gone_block"] = end
     todo = [x for x in sorted(short, key=lambda x: -x[2]) if f"{x[0]}|{x[1]}" not in skip]
     gas_price, pos, done = int(rpc("eth_gasPrice", []), 16) if todo else 0, 0, 0
+    now_short = {f"{i}|{a}" for i, a, _ in short}
+    lost = state["unread"] = {k: n for k, n in state.get("unread", {}).items() if k in now_short}
+
+    def later(key, n):                                       # 12-27：値段・借金・試算が読めなかっただけの人。塵や「だめだった」とは分け、続くたびに 1・2・4… 分だけ休ませる
+        lost[key], skip[key] = n + 1, t0 + min(6 * 3600, UNREAD_SEC * 2 ** n)
     for i, a, sf in todo:
         if done >= MAX_TODO or time.time() - t0 > STEP_BUDGET_SEC:
             break
         m, key = mk[i], f"{i}|{a}"
-        xs = choices(state, m, positions(m, a), px, a, res)
+        if gas_price <= 0 or not px.get(NATIVE_REF) or not any(px.get(c) for c, _ in m["ct"]):      # 12-27：ガス代が数えられないか、部屋の値段が丸ごと読めない回。休ませず、次の回に見直す
+            fail(res, "price_unreliable")
+            continue
+        ps, tries = positions(m, a), lost.pop(key, 0)
+        xs = choices(state, m, ps, px, a, res)
         if not xs:
-            skip[key] = t0 + 6 * 3600                        # 担保が無い・塵・ガスの通貨・売る道なし
-            fail(res, "dust_skipped")
+            if not any(p["debt"] for p in ps) or any(not px.get(p["ct"]) for p in ps):
+                later(key, tries)
+                fail(res, "price_unreliable")
+            else:
+                skip[key] = t0 + 6 * 3600                    # 担保が無い・塵・ガスの通貨・売る道なし
+                fail(res, "dust_skipped")
             continue
         done += 1
         res["opportunities"] += 1
@@ -654,7 +683,10 @@ def _step(state, res):
             kind = why if row is None else "sim_negative" if row["net_usd"] <= 0 else "dust_skipped"
             fail(res, kind)
             state["misses"] = (state.get("misses") or [])[-7:] + [{"market": m["name"], "user": a, "why": kind, "net_usd": row and row["net_usd"], "cap_usd": round(xs[0]["cap"], 2)}]
-            skip[key] = t0 + SKIP_SEC
+            if kind == "price_unreliable" or kind.startswith("rpc_"):
+                later(key, tries)
+            else:
+                skip[key] = t0 + SKIP_SEC
             continue
         pos += 1
         seen = {"market": m["name"], "user": a, "d": row["x"]["cd"], "c": row["x"]["cc"], "repay_usd": round(row["repay"] * px[row["x"]["cd"]], 2),
@@ -667,10 +699,10 @@ def _step(state, res):
             if me:                                           # 番地が分からない間（共有の契約がまだ無い）は、プラスを数えるだけで依頼は出さない
                 data, _ = run_data(row["x"], row["repay"], min_profit_for(row, px), me, row["rs"])
                 res.setdefault("intents", []).append({"chain": CHAIN, "why": f"{m['name']} の清算 {a[:10]} 純益 {row['net_usd']:.3f} ドル", "data": "0x" + data.hex()})
-            if ep:
-                ep.update({"sent_net": row["net_usd"], "sent_ts": t0})
-        if ep is None:                                       # 続いている同じ機会は 1 回だけ数える
-            eps.append({"i": i, "user": a, "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"], "sent_ts": t0})
+                if ep:
+                    ep.update({"sent_net": row["net_usd"], "sent_ts": t0})
+        if ep is None:                                       # 続いている同じ機会は 1 回だけ数える。sent_ts は依頼を出した時だけ（12-27。契約の番地が来た回にすぐ出す）
+            eps.append({"i": i, "user": a, "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"], "sent_ts": t0 if me else 0})
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + row["net_usd"], 4)

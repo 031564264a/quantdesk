@@ -194,14 +194,16 @@ def list_debts():
     return out, len(ids), bad
 
 
-def near_rows(rows, block="latest"):
-    """担保率が下限に近い番号だけ → [(行, いまの率)]。率の低い順。"""
+def near_rows(rows, block="latest", before=()):
+    """担保率が下限に近い番号だけ → [(行, いまの率)]。率の低い順。before（前の回の答え）にある番号は、読めなくても前の率のまま残す（12-27）。"""
+    old = {(r[0], r[1]): p for r, p in before}
     r = [num(x) for x in multi([(v, S_PCT + u256(i)) for v, i, _, _ in rows], block)] if rows else []
+    r = [old.get((row[0], row[1])) if p is None else p for row, p in zip(rows, r)]
     return sorted(((row, p) for row, p in zip(rows, r) if p is not None and p <= row[2] + NEAR_PCT), key=lambda x: x[1] - x[0][2])
 
 
-def look(rows, block="latest"):
-    """いま清算できる番号 → [(行, 返す MAI, 受け取る担保)]。"""
+def look(rows, block="latest", unread=None):
+    """いま清算できる番号 → [(行, 返す MAI, 受け取る担保)]。unread（集合）を渡すと、答えが無かった番号を入れる。"""
     if not rows:
         return []
     r = multi([(v, s + u256(i)) for v, i, _, _ in rows for s in (S_OPEN, S_COST, S_EXTRACT)], block)
@@ -210,6 +212,8 @@ def look(rows, block="latest"):
         a, c, x = (num(y) for y in r[3 * k:3 * k + 3])
         if a and c and x:
             out.append((row, c, x))
+        elif unread is not None and (a is None or a and None in (c, x)):
+            unread.add(f"{row[0]}:{row[1]}")
     return out
 
 
@@ -346,6 +350,8 @@ def simulate(row, p, eth_usd, gas_price, block="latest"):
 
 def best_of(state, row, cost, extract, eth_usd, gas_price, block="latest"):
     """案を全部動かし、純益がいちばん大きいもの → (行, 案)。全部だめなら (None, 最後の理由)。"""
+    if not (100 < eth_usd < 100_000 and gas_price > 0):      # 12-27：0 のまま通すとガス代が 0 になり、粗利益だけで依頼を出してしまう
+        return None, "price_unreliable"
     why, best = "no_route", None
     for p, f in [(p, POOL.submit(simulate, row, p, eth_usd, gas_price, block)) for p in plan(state, row, cost, extract, block)]:
         try:
@@ -360,7 +366,7 @@ def best_of(state, row, cost, extract, eth_usd, gas_price, block="latest"):
 
 # ---------- 相手と見比べる ----------
 
-def study(state, res, head, eth_usd):
+def study(state, res, head):
     """取られた清算を読む。1 つ前のブロックの状態で再現し、先に見えていたかを残す。"""
     tip = head - 1
     state.setdefault("fwd", max(0, tip - 900))
@@ -394,7 +400,7 @@ def study(state, res, head, eth_usd):
                 row["result"] = "same_block"        # 1 つ前のブロックではまだ取れなかった
             else:
                 base = int(rpc("eth_getBlockByNumber", [hex(blk), False])["baseFeePerGas"], 16)
-                r, why = best_of(state, *op[0], eth_usd, base, blk - 1)
+                r, why = best_of(state, *op[0], eth_price(blk - 1), base, blk - 1)      # 12-27：ガス代はそのときの ETH の値段で数える（前は今の値段）
                 row["result"] = ("positive" if r["net_usd"] > 0 else "negative") if r else why
                 if r:
                     row.update({"net_usd": r["net_usd"], "gas": r["gas"], "rounds": r["rounds"]})
@@ -409,9 +415,10 @@ def study(state, res, head, eth_usd):
 def once(state, res, head):
     """1 ブロック分を見る。"""
     t0 = time.time()
-    opens = look([r for r, _ in state["near"]])
+    unread = set()
+    opens = look([r for r, _ in state["near"]], unread=unread)
     eps = state.setdefault("episodes", [])
-    now = {f"{r[0]}:{r[1]}" for r, _, _ in opens}
+    now = {f"{r[0]}:{r[1]}" for r, _, _ in opens} | unread      # 12-27：読めなかった番号は終わりにしない（次に読めたとき、同じ機会を新しく数えて依頼も出し直していた）
     for e in eps:
         if "gone_block" not in e and e["key"] not in now:
             e["gone_block"] = head
@@ -458,7 +465,7 @@ def _step(state, res):
         state["pools"] = load_pools()
         state["list_t"] = t0
     price = POOL.submit(eth_price)
-    state["near"] = near_rows(state["rows"])
+    state["near"] = near_rows(state["rows"], before=state.get("near", ()))
     res["eth_usd"] = round(price.result(), 2)
     res.update({"debts": len(state["rows"]), "ids_all": state["n_all"], "ids_unread": state["n_bad"], "near": len(state["near"]),
                 "debt_mai": round(sum(r[3] for r in state["rows"]) / 1e18), "looks": 0,
@@ -481,7 +488,7 @@ def _step(state, res):
             break
         head = new
     if not res.get("intents"):
-        study(state, res, head, res["eth_usd"])
+        study(state, res, head)
     res.update({"race_cum": state.get("race_cum"), "replay_cum": state.get("replay_cum"), "last_takes": (state.get("takes") or [])[-5:],
                 "last_episodes": state.get("episodes", [])[-3:], "sec": round(time.time() - t0, 2)})
 

@@ -764,21 +764,24 @@ def best_plan(p, px):
     same = (best[4], best[1], best[2])
     b2 = run([(*same, [d if i < m else 0 for i, d in enumerate(depth)]) for m in range(1, n)]) if n > 1 else None
     best = b2 if b2 and b2[0] > best[0] else best
+    # 移動元を 1 本ずつ替えながら並べ、良くならなければ 2 回目は残りを試す（前は先頭 12 個が 1〜3 本目からの移動だけで、浅い 4・5 本目から減らす案を試さなかった、12-27）
+    moves = []
     for _ in range(2 if n > 1 else 0):
-        w, tot = best[3], sum(best[3])
-        moves = []
-        for a in range(n):
-            for b in range(n):
-                if a != b and w[a] > 0:
-                    m = list(w)
-                    step = min(w[a], tot * 0.1)
-                    m[a] -= step
-                    m[b] += step
-                    moves.append(m)
-        b2 = run([(*same, m) for m in moves[:MAX_MOVES]])
-        if not b2 or b2[0] <= best[0]:
+        if not moves:
+            w, tot = best[3], sum(best[3])
+            for k in range(1, n):
+                for a in range(n):
+                    if w[a] > 0:
+                        m = list(w)
+                        step = min(w[a], tot * 0.1)
+                        m[a] -= step
+                        m[(a + k) % n] += step
+                        moves.append(m)
+        b2, moves = run([(*same, m) for m in moves[:MAX_MOVES]]), moves[MAX_MOVES:]
+        if b2 and b2[0] > best[0]:
+            best, moves = b2, []
+        elif not moves:
             break
-        best = b2
     return ((best[0], best[1], best[2], legs_of(best[3], paths), best[4]) if best else None), kinds
 
 
@@ -803,7 +806,10 @@ def evaluate(state, res, p, head, now, px):
         gas = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16)
     except Exception:  # noqa: BLE001
         gas, row["gas_guess"] = GAS_FALLBACK, 1
-    gas_wei = gas * int(rpc("eth_gasPrice", []), 16)         # ガスも利益も FLR なので、そのまま比べられる
+    gp = int(rpc("eth_gasPrice", []), 16)
+    if not gp:                                                   # ガス単価が分からないのに費用 0 の黒字にしない（12-27）
+        return fail(res, "price_unreliable")
+    gas_wei = gas * gp                                       # ガスも利益も FLR なので、そのまま比べられる
     cost = gas_wei / E18 * flr
     net = profit / E18 * flr - cost
     row.update({"result": "sim_ok", "profit": profit, "loan_profit_usd": round(usd(loan, loan_profit, px), 4), "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 5), "part": part, "bps": [x for x, _ in legs]})
@@ -822,7 +828,8 @@ def evaluate(state, res, p, head, now, px):
 
 def replay(state, liqs, ps, px, res):
     """他人の清算を、その 1 つ前のブロックの状態で自分の契約でも試算する。自分の利益（est_net_usd）には入れない。
-    healthy_before ＝ 1 つ前ではまだ割れていない（見えてから動く形では届かない）。positive ＝ 1 つ前で割れていて、残りがプラス。"""
+    healthy_before ＝ 1 つ前ではまだ割れていない（見えてから動く形では届かない）。positive ＝ 1 つ前で割れていて、残りがプラス。
+    profit_usd は今の値段での換算（目安）。profit は借入の通貨（in）のままの額（12-27）。"""
     cum, last = state.setdefault("replay_cum", {}), state.setdefault("replay", [])
     for b, tx, by, key in liqs[-REPLAY_MAX:]:
         who, m = key[:42], key[42:]
@@ -838,7 +845,7 @@ def replay(state, liqs, ps, px, res):
                 e["result"] = "healthy_before" if p else "unread"
             else:
                 best, kinds = best_plan(p, px)
-                e.update({"debt_usd": round(usd(ps[m][0], p["debt"], px), 1), "profit_usd": round(usd(ps[m][0], best[0], px), 2) if best else None, "result": "positive" if best else max(kinds, key=kinds.get)})
+                e.update({"debt_usd": round(usd(ps[m][0], p["debt"], px), 1), "profit_usd": round(usd(ps[m][0], best[0], px), 2) if best else None, "profit": best[0] if best else None, "in": ps[m][0][:8], "result": "positive" if best else max(kinds, key=kinds.get)})
         except Exception as ex:  # noqa: BLE001
             e["result"], e["error"] = rpc_kind(ex), str(ex)[:120]
         finally:
@@ -912,25 +919,32 @@ def _step(state, res):
     px = prices(state, now)
     if not px:
         return fail(res, "price_unreliable")
-    looks = 0
+    looks, stuck = 0, list(state.get("stuck") or [])            # 試して利益が出なかった人（古く試した順）
     while True:
         ts, rows = read(state, ps)
         looks += 1
         rows = [p for p in rows if usd(p["mp"][0], p["debt"], px) >= MIN_DEBT_USD]
         bad = sorted((p for p in rows if p["debt"] > p["limit"]), key=lambda p: -usd(p["mp"][0], p["debt"], px))
-        near = min((p["hf"] for p in rows), default=9.0)
-        # 割れる寸前の人が居る間は、次の回を待たずに 1 秒ごとに読み直す
-        if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:
+        near = min((p["hf"] for p in rows if p["debt"] <= p["limit"]), default=9.0)
+        # 割れる寸前の人が居る間は、次の回を待たずに 1 秒ごとに読み直す。前の回に試して売れなかった人（焦げ付きなど）が残っていても、見張りは続ける（12-27）
+        if any(p["key"] not in stuck for p in bad) or near >= NEAR_HF or time.time() - now > NEAR_SEC:
             break
         time.sleep(NEAR_GAP)
     if looks > 1:
         head = res["head"] = int(rpc("eth_blockNumber", []), 16)
     state["watched"] = [p["key"] for p in rows]
-    for p in bad[:MAX_CANDIDATES]:
+    # 新しく割れた人が先、次に前に試したのが古い人（借金の多い 4 人が売れないままだと、5 人目からは一度も試されなかった、12-27）
+    turn = {k: i for i, k in enumerate(stuck)}
+    picks = sorted(bad, key=lambda p: turn.get(p["key"], -1))[:MAX_CANDIDATES]
+    state["stuck"] = [k for k in stuck if k in {p["key"] for p in bad} - {p["key"] for p in picks}]
+    for p in picks:
+        n = res["sim_positive_now"]
         try:
             evaluate(state, res, p, head, now, px)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:110])
+        if (res["candidates"] or [{}])[-1].get("result") and res["sim_positive_now"] == n:      # 通信の失敗は、試したことにしない
+            state["stuck"].append(p["key"])
     if not bad:
         fail(res, "no_opportunity")
     eps, keys = state.setdefault("episodes", {}), {p["key"] for p in bad}

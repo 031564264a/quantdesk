@@ -265,7 +265,7 @@ def quote_unit(chain, v):
 
 
 def read_stock(chain, m, block="latest"):
-    """→ (ブロック, native のドル, WETH のドル, {"comet|資産": 在庫}, {"comet|資産": 値段の答え})。1 回のまとめ読み。"""
+    """→ (ブロック, native のドル, WETH のドル, {"comet|資産": 在庫}, {"comet|資産": 値段の答え}, {在庫が読めなかった "comet|資産"})。1 回のまとめ読み。"""
     src, tok = CHAINS[chain]["native_src"]
     keys = [(c, a) for c, v in m["comets"].items() for a in v["assets"]]
     # WETH の値段：その資産を持つ Comet のうち、ドル建て（base が WETH でない）ものから読む
@@ -282,7 +282,8 @@ def read_stock(chain, m, block="latest"):
         head = int(rpc(chain, "eth_blockNumber", []), 16)
     return (head, word_int(r[1][1]) / 1e8, word_int(r[2][1]) / 1e8,
             {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3:]) if good(x) and word_int(x[1]) > 0},
-            {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3 + len(keys):]) if good(x)})
+            {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3 + len(keys):]) if good(x)},
+            {f"{c}|{a}" for (c, a), x in zip(keys, r[3:]) if not good(x)})
 
 
 def lots_of(chain, m, stock, weth_usd, quotes):
@@ -539,7 +540,7 @@ def gas_of(chain, data, block="latest"):
 # ---------- 1 回 ----------
 
 def judge_races(state, chain, gone, lo, hi, res):
-    """在庫が減った売り物を、買い取りのログと見比べる。先にガス後プラスの試算ができていた → won_race、できていなかった → lost_race。"""
+    """在庫が減った売り物（gone：{鍵: 数え始めるブロック}）を、買い取りのログと見比べる。先にガス後プラスの試算ができていた → won_race、できていなかった → lost_race。"""
     eps = state.setdefault("episodes", {})
     try:
         logs = rpc(chain, "eth_getLogs", [{"address": sorted({k.split("|")[0] for k in gone}), "topics": [T_BUY],
@@ -553,7 +554,7 @@ def judge_races(state, chain, gone, lo, hi, res):
         if len(t) < 3:
             continue
         who, key, blk = "0x" + t[1][-40:].lower(), f"{lg['address'].lower()}|0x{t[2][-40:].lower()}", int(lg["blockNumber"], 16)
-        if key not in gone:
+        if key not in gone or blk < gone[key]:
             continue
         by[who] = by.get(who, 0) + 1
         ep = eps.get(f"{chain}|{key}")
@@ -567,19 +568,22 @@ def judge_races(state, chain, gone, lo, hi, res):
 
 def one_chain(state, chain, t0, res):
     m = load_market(state, chain, t0)
-    head, native_usd, weth_usd, stock, quotes = read_stock(chain, m)
+    head, native_usd, weth_usd, stock, quotes, miss = read_stock(chain, m)
     last = state.setdefault("stock", {}).get(chain) or {}
-    gone = {k for k, v in (last.get("s") or {}).items() if int(v) > stock.get(k, 0)}
+    old, at = last.get("s") or {}, last.get("at") or {}      # 12-27：在庫が読めなかった売り物（miss）は 0 とみなさず、前の値と、最後に読めたブロック（at）を残す
+    gone = {k: at.get(k, last["b"]) + 1 for k, v in old.items() if k not in miss and int(v) > stock.get(k, 0)}
     if gone:
-        judge_races(state, chain, gone, last["b"] + 1, head, res)
+        judge_races(state, chain, gone, min(gone.values()), head, res)
     eps, asked, row = state.setdefault("episodes", {}), state.setdefault("asked", {}), {"head": head, "lots": 0, "stock_usd": 0.0}
-    state["stock"][chain] = {"b": head, "s": {k: str(v) for k, v in stock.items()}}
+    state["stock"][chain] = {"b": head, "s": {k: str(v) for k, v in {**{k: old[k] for k in miss if k in old}, **stock}.items()},
+                             "at": {k: at.get(k, last["b"]) for k in miss if k in old}}
     lots = lots_of(chain, m, stock, weth_usd, quotes)
     row["stock_usd"] = round(sum(x["usd"] for x in lots), 2)
     res["chains"][chain] = row
     todo = [x for x in lots if x["usd"] >= CHAINS[chain]["min_usd"]]
     row["lots"] = len(todo)
-    for k in [k for k in eps if k.startswith(chain + "|") and k.split("|", 1)[1] not in {x["key"] for x in todo}]:
+    unread = miss | {k for k in stock if k not in quotes}      # 在庫か値段が読めなかっただけのものは、機会を消さない（次に読めたときに、もう 1 回数えてしまう）
+    for k in [k for k in eps if k.startswith(chain + "|") and k.split("|", 1)[1] not in {x["key"] for x in todo} | unread]:
         eps.pop(k)
     if not todo:
         row["routes"] = "%d/%d" % warm(state, chain, m, t0)
@@ -607,7 +611,8 @@ def one_chain(state, chain, t0, res):
             kinds = [k for k, _ in reverts] or ["sim_negative"]
             c["result"] = max(set(kinds), key=kinds.count)
             fail(res, c["result"])
-            eps.pop(ek, None)
+            if not any(k.startswith("rpc_") or k == "budget_cut" for k in kinds):      # 12-27：通信の失敗・時間切れが混ざる回は、黒字でなくなったとは言えない
+                eps.pop(ek, None)
             continue
         gas, src = best["gas"]
         gas_price, fee = price.result()
@@ -623,9 +628,8 @@ def one_chain(state, chain, t0, res):
         res["sim_positive_now"] += 1
         res["over_limit_now"] += best["over"]           # 1 回の上限（TX_LIMIT_USD）に収まるものが無かった在庫の数。依頼は出すが、送る係が見送る見込み
         if t0 - asked.get(ek, 0) >= INTENT_REPEAT_SEC:
-            asked[ek] = int(t0)
-            res["offers"].append((net, {"chain": chain, "why": f"Comet {lot['comet'][:8]} の {lot['asset'][:8]} 純益 {net:.4f} ドル",
-                                        "data": "0x" + buy_data(lot, best["amount"], best["route"], min_profit_floor(best["profit"], p_usd, cost)).hex()}))
+            res["offers"].append((net, ek, {"chain": chain, "why": f"Comet {lot['comet'][:8]} の {lot['asset'][:8]} 純益 {net:.4f} ドル",
+                                            "data": "0x" + buy_data(lot, best["amount"], best["route"], min_profit_floor(best["profit"], p_usd, cost)).hex()}))
         if ek not in eps:             # 同じ在庫の同じ機会は 1 回だけ数える
             eps[ek] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
@@ -664,9 +668,10 @@ def step(state: dict) -> dict:
 
     with ThreadPoolExecutor(max_workers=len(CHAINS)) as ex:      # 遅い 1 つのチェーンが、ほかを待たせない
         list(ex.map(run, list(CHAINS)))
-    offers = [x for _, x in sorted(res.pop("offers"), key=lambda x: -x[0])[:MAX_INTENTS]]
-    if offers:
-        res["intents"] = offers
+    offers = sorted(res.pop("offers"), key=lambda x: -x[0])[:MAX_INTENTS]
+    if offers:                    # 12-27：出した時刻は選んだ分だけに付ける（全部に付けると、枠に入らなかった在庫が、依頼していないのに 45 秒出ない）
+        state["asked"].update({ek: int(t0) for _, ek, _ in offers})
+        res["intents"] = [x for _, _, x in offers]
     if not res["candidates"]:
         fail(res, "no_opportunity")
     by = state.get("buyers", {})

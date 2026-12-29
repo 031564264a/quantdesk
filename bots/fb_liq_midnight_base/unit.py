@@ -312,7 +312,9 @@ def scan(state, head, res, back=True):
             t = lg["topics"]
             user, coll = "0x" + t[3][-40:].lower(), "0x" + t[2][-40:].lower()
             if t[0] == T_SUPPLY:
-                who.setdefault(t[1].lower(), {})[user] = coll
+                had = who.setdefault(t[1].lower(), {})
+                if not has(had, user, coll):      # 12-27：入れた担保を全部残す（前は、さかのぼって見つけた古い担保が、新しい担保を上書きしていた）
+                    had[user] = had[user] + "," + coll if user in had else coll
             elif liqs:
                 d = bytes.fromhex(lg["data"][2:])
                 fresh.append({"block": int(lg["blockNumber"], 16), "tx": lg["transactionHash"], "by": word_addr(d[:32]),
@@ -356,9 +358,27 @@ def read_debts(mid, users):
     return {u: int.from_bytes(r[:32], "big") for u, (ok, r) in zip(users, res) if ok and len(r) >= 32}
 
 
+def has(users, u, coll):
+    """その担保を入れたことのある借り手か（2 種類以上入れた人は "," でつないである）。"""
+    return coll in (users.get(u) or "").split(",")
+
+
+def held(mid, m, users, who):
+    """担保を 2 種類以上入れたことのある人だけ、いま残っている担保に絞る（12-27）。読めない担保は残し、全部 0 と出た人は絞らない。"""
+    qs = [(u, k, c) for u in who if "," in users[u] for k, c in enumerate(m["colls"]) if has(users, u, c)]
+    left = {}
+    try:
+        for (u, _, c), (ok, r) in zip(qs, multicall([(MIDNIGHT, S_COLL + id_bytes(mid) + addr_word(u) + encode(["uint256"], [k])) for u, k, _ in qs])):
+            if not ok or len(r) < 32 or int.from_bytes(r[:32], "big"):
+                left.setdefault(u, []).append(c)
+    except Exception:  # noqa: BLE001  絞れなくても試算は続ける（担保の無い人は契約が飛ばす）
+        return {}
+    return {u: ",".join(cs) for u, cs in left.items()}
+
+
 def groups(debts, users, coll):
     """同じ担保の借り手を、借金の大きい順にまとめる組の候補。"""
-    order = sorted((u for u, d in debts.items() if d > 0 and users.get(u) == coll), key=lambda u: -debts[u])
+    order = sorted((u for u, d in debts.items() if d > 0 and has(users, u, coll)), key=lambda u: -debts[u])
     out = [order[:n] for n in BATCHES] + [order[a:b] for a, b in SMALL_BATCHES]
     return [g for i, g in enumerate(out) if g and g not in out[:i]]
 
@@ -377,7 +397,7 @@ def with_spares(best, debts, users, coll):
     契約は、もう取られた人を飛ばして次の人へ進み、借りた額を使い切ったら残りは見るだけで終わる。だから誰も取っていなければ利益は同じで、
     先に取られていても同じ取引が次の人で成り立つ（11-27 の再現：前は NothingLiquidated で全部取り消し → 後は +5.49・+17.76 USDC）。"""
     have = set(best["users"])
-    order = sorted((u for u, d in debts.items() if d > 0 and users.get(u) == coll and u not in have), key=lambda u: -debts[u])
+    order = sorted((u for u, d in debts.items() if d > 0 and has(users, u, coll) and u not in have), key=lambda u: -debts[u])
     return best["users"] + order[:SPARES]
 
 
@@ -427,7 +447,7 @@ def batches(jobs):
 def try_pools(mid, m, index, debts, users, coll):
     """全部の売り場・組・額をまとめて試す（12-23：1 つずつだと 1 回に 12〜27 回の読み取りで、1 秒の取り合いに遅れる）。
     まとめて試せないときは try_pools_slow（前からの 1 つずつ）に落とす。→ (試算が通ったもの, 失敗の一覧)"""
-    order = sorted((u for u, d in debts.items() if d > 0 and users.get(u) == coll), key=lambda u: -debts[u])
+    order = sorted((u for u, d in debts.items() if d > 0 and has(users, u, coll)), key=lambda u: -debts[u])
     total = sum(debts[u] for u in order[:MAX_USERS])
     if not order:
         return [], []
@@ -446,7 +466,7 @@ def try_pools(mid, m, index, debts, users, coll):
 
 def try_pools_slow(mid, m, index, debts, users, coll):
     """売り場ごとに、まず小さい額、通れば組の全部と、一部だけ返す額を試す。→ (試算が通ったもの, 失敗の一覧)"""
-    order = sorted((u for u, d in debts.items() if d > 0 and users.get(u) == coll), key=lambda u: -debts[u])
+    order = sorted((u for u, d in debts.items() if d > 0 and has(users, u, coll)), key=lambda u: -debts[u])
     total = sum(debts[u] for u in order[:MAX_USERS])
     good, why = [], []
     if not order:
@@ -492,10 +512,11 @@ def gas_usd(best, eth_usd, gas_price):
 def look(state, mid, m, now, res):
     """期限の後の 1 回分：残っている借金を読み、組ごとに試算し、いちばん良いものを数える。"""
     users = state["users"].get(mid, {})
-    with ThreadPoolExecutor(max_workers=3) as ex:      # ETH の値段とガス価格は借金と関係ないので、同時に聞いておく（使うのは案が見つかったときだけ）
-        f_debts = ex.submit(read_debts, mid, [u for u in users if state.get("alive", {}).get(u, 1)])
+    alive = [u for u in users if state.get("alive", {}).get(u, 1)]
+    with ThreadPoolExecutor(max_workers=4) as ex:      # ETH の値段とガス価格は借金と関係ないので、同時に聞いておく（使うのは案が見つかったときだけ）
+        f_debts, f_held = ex.submit(read_debts, mid, alive), ex.submit(held, mid, m, users, alive)
         f_eth, f_gas = ex.submit(call, ETH_FEED, S_ANSWER), ex.submit(rpc, "eth_gasPrice", [])
-    debts = f_debts.result()
+    debts, users = f_debts.result(), {**users, **f_held.result()}
     state["alive"] = {u: (1 if d > 0 else 0) for u, d in debts.items()}
     cands, whys = [], {}
     for index, coll in enumerate(m["colls"]):
@@ -508,22 +529,30 @@ def look(state, mid, m, now, res):
     row = {"after_sec": round(now - m["maturity"], 1), "left_users": sum(1 for d in debts.values() if d > 0),
            "left_usd": round(sum(debts.values()) / 1e6, 2), "best_usd": None, "why": whys}
     if cands:
-        best = max(cands, key=lambda b: b["profit"])
-        eth = int.from_bytes(f_eth.result()[:32], "big") / 1e8
-        if not 100 < eth < 100_000:
-            fail(res, "price_unreliable", "ETH の価格が読めない")
+        eth, price = int.from_bytes(f_eth.result()[:32], "big") / 1e8, int(f_gas.result(), 16)
+        if not 100 < eth < 100_000 or not price:
+            fail(res, "price_unreliable", "ETH の価格かガス単価が読めない")
             return row
-        line = with_spares(best, debts, users, m["colls"][best["index"]])
-        cost, gas, src = gas_usd({**best, "users": line, "n": len(best["users"])}, eth, int(f_gas.result(), 16))
-        p = best["profit"] / 1e6
-        net = p - cost
-        row.update({"best_usd": round(p, 4), "gas_usd": round(cost, 4), "gas": gas, "gas_src": src, "net_usd": round(net, 4), "n": len(best["users"]), "spares": len(line) - len(best["users"]), "borrow_usd": round(best["borrow"] / 1e6, 2)})
+        # 12-27：粗利の順ではなく、人数ぶんの見込みのガス代を引いた順に選ぶ。1 案目が見積もりで赤字なら、人数の違う次の案も見る（前は粗利が最大の組が赤字なら終わり）
+        order = sorted(cands, key=lambda b: (500_000 + 120_000 * len(b["users"])) * price / 1e18 * eth - b["profit"] / 1e6)
+        seen_net = None
+        for best in order[:1] + [b for b in order if len(b["users"]) != len(order[0]["users"])][:1]:
+            line = with_spares(best, debts, users, m["colls"][best["index"]])
+            cost, gas, src = gas_usd({**best, "users": line, "n": len(best["users"])}, eth, price)
+            p = best["profit"] / 1e6
+            net = p - cost
+            if seen_net is None or net > seen_net:
+                seen_net = net
+                row.update({"best_usd": round(p, 4), "gas_usd": round(cost, 4), "gas": gas, "gas_src": src, "net_usd": round(net, 4), "n": len(best["users"]), "spares": len(line) - len(best["users"]), "borrow_usd": round(best["borrow"] / 1e6, 2)})
+            if net > 0:
+                break
         res["opportunities"] += 1
         if net <= 0:
             fail(res, "sim_negative")
             return row
         # 12-23 19:20：残りの借金も目印に入れる。前は同じ人たちだと 20 秒待ったので、一部を返した（か他人が返した）後の残りをすぐ出せなかった
-        key = ",".join(best["users"])[:200] + ":" + str(sum(debts.get(u, 0) for u in best["users"]))
+        # 12-27：全員と担保の番号で見分ける（前は先頭の約 5 人だけで、後ろだけ違う同額の組も「依頼済み」にしていた）
+        key = kec((mid + str(best["index"]) + ",".join(best["users"])).encode()).hex()[:16] + ":" + str(sum(debts.get(u, 0) for u in best["users"]))
         sent = state.setdefault("sent", {})
         if now - sent.get(key, 0) >= RESEND_SEC:
             first = key not in sent

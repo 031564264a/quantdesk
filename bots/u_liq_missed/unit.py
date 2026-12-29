@@ -557,9 +557,17 @@ def builder_pay_usd(chain, tx, block, px):
     return round(wei / 1e18 * px, 4)
 
 
-def take_builder_pay(e, cache):
+def same_tx(e, events):
+    """同じ取引の別の清算（ログの番号が違う）。"""
+    return [x for x in events if x.get("tx") == e.get("tx") and x.get("chain") == e.get("chain") and x.get("log_index") != e.get("log_index")]
+
+
+def take_builder_pay(e, cache, events=()):
     """見込みの純益から作り手への支払いを引く（1 件 1 回）。読めないときは引かず、builder_pay_usd を None にして残す。"""
     if e.get("chain") not in BUILDER_PAY_CHAINS or "builder_pay_usd" in e or (e.get("net_usd") or 0) < 1:
+        return
+    if any(x.get("builder_pay_usd") is not None for x in same_tx(e, events)):
+        e["builder_pay_usd"] = 0.0      # 12-27：直接の支払いは 1 取引に 1 回だけ引く
         return
     e["builder_pay_usd"] = None
     try:
@@ -655,7 +663,7 @@ def summarize(events, now):
         # 12-16 06:30 Opus（市場の表）：清算者の数と「遅くても取れた割合」。狙う市場＝清算者が少ない・遅い市場（あいかわさん：競争なしの歩留まり 66%）
         s["n_liquidators"] = len(s["liquidators"])
         checked = sum(v for k, v in s["speed"].items() if k not in ("not_checked", "unknown"))
-        slow = sum(v for k, v in s["speed"].items() if k in (">300s", "60s+"))
+        slow = sum(v for k, v in s["speed"].items() if k in (">300s", "60s+", ">=60s"))
         s["slow_share"] = round(slow / checked, 2) if checked else None
         ev, txs = [], set()
         for e in events:   # 証拠は取引ごとに 1 つ（前は同じ取引の 2 つの清算が 2 件に並んでいた）
@@ -710,7 +718,11 @@ def process(src, logs, latest, t0, cache, events, cnt, seen):
                 if k in r:
                     ev[k] = r[k]
             if detail:
-                g, sender, rc = gas_usd(src["chain"], lg["transactionHash"], r["native_usd"] or native_usd(src["chain"], cache) or 0, True)
+                npx = r["native_usd"] or native_usd(src["chain"], cache) or 0
+                g, sender, rc = gas_usd(src["chain"], lg["transactionHash"], npx, True)
+                # 12-27：ガス代は 1 取引に 1 回だけ引く（同じ取引の 2 件目以降は 0）
+                if any("gas_usd" in x and x.get("net_usd") is not None for x in same_tx(ev, events)):
+                    g, ev["gas_shared"] = 0.0, True
                 ev["gas_usd"] = round(g, 4)
                 ev["sender"] = sender
                 try:
@@ -724,9 +736,12 @@ def process(src, logs, latest, t0, cache, events, cnt, seen):
                         ev["kept_usd"] = kept_usd(src["chain"], ev["route"], cache)
                     except Exception:  # noqa: BLE001
                         pass
-                if sane:
+                # 12-27：ガス通貨か借入の値段が無い回は、費用 0 や純益 0 として数えない
+                if not npx or r.get("priced") is False:
+                    ev["no_price"], ev["bonus_usd"] = True, ev["bonus_usd"] if r.get("priced") is not False else None
+                elif sane:
                     ev["net_usd"] = round(r["bonus_usd"] - g, 4)
-                    take_builder_pay(ev, cache)
+                    take_builder_pay(ev, cache, events)
                     if r.get("check"):
                         ev["bucket"], vis = visible_bucket(r["check"], b, src["block_sec"])
                     else:
@@ -865,7 +880,7 @@ def step(state):
     for e in [e for e in events if (e.get("net_usd") or 0) >= 1 and e.get("chain") in BUILDER_PAY_CHAINS and "builder_pay_usd" not in e][:20]:
         if time.time() - t0 > STEP_BUDGET_SEC:
             break
-        take_builder_pay(e, cache)
+        take_builder_pay(e, cache, events)
     now = int(time.time())
     state["events"] = [e for e in events if now - e["t"] <= WINDOW][-6000:]
     return {"opportunities": cnt["opps"], "est_net_usd": round(cnt["net"], 4), "positive": cnt["pos"], "errors": cnt["errors"],

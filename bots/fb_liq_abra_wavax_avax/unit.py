@@ -347,6 +347,7 @@ SIM_GAS, GAS_FALLBACK = 3_000_000, 600_000
 NEAR = 1.02                                                # 値段の係がこの倍率だけ動くと割れる人も、持分を読み直す
 LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 10_000, 100, 4, 4
 SCAN_EVERY_SEC, REFRESH_EVERY_SEC = 60, 600
+SCAN_MAX_SEC = 300                                         # 依頼が続いても、ログの読み取りはこの秒数より長く後回しにしない
 MC_CHUNK, MAX_CANDIDATES = 250, 4
 
 SESSION = requests.Session()
@@ -363,7 +364,7 @@ def sel(sig):
 
 
 S_LIQ, S_TRY = sel("liquidate(address,uint256,uint256)"), sel("tryAggregate(bool,(address,bytes)[])")
-S_PEEK, S_TOTAL, S_ACCRUE = sel("updateExchangeRate()"), sel("totalBorrow()"), sel("accrueInfo()")
+S_PEEK, S_TOTAL, S_ACCRUE, S_NOW = sel("updateExchangeRate()"), sel("totalBorrow()"), sel("accrueInfo()"), sel("getCurrentBlockTimestamp()")
 S_PART, S_COLL, S_TOTALS = sel("userBorrowPart(address)"), sel("userCollateralShare(address)"), sel("totals(address)")
 T_BORROW = "0x" + kec(b"LogBorrow(address,address,uint256,uint256)").hex()
 T_REPAY = "0x" + kec(b"LogRepay(address,address,uint256,uint256)").hex()
@@ -458,11 +459,12 @@ def word(b, i=0):
 def market():
     """updateExchangeRate() は、送ると値段を書き換える関数。ここでは eth_call なので読むだけ（清算の中でも最初に呼ばれる値と同じ）。
     → (値段の係の値, 借金の合計 elastic（いままでの利息を足したもの）, 持分の合計 base, WAVAX の箱の [量, 持分])。1 回の eth_call。"""
-    p, t, a, w = multicall([(CAULDRON, S_PEEK), (CAULDRON, S_TOTAL), (CAULDRON, S_ACCRUE), (BOX, S_TOTALS + pad(WAVAX))])
+    p, t, a, w, ts = multicall([(CAULDRON, S_PEEK), (CAULDRON, S_TOTAL), (CAULDRON, S_ACCRUE), (BOX, S_TOTALS + pad(WAVAX)), (MULTICALL3, S_NOW)])
     if not p or len(p) < 64 or not t or not a or not w or not word(p, 1) or not word(t, 1) or not word(w, 1):
         raise RpcError("値段の係か借金の合計が読めない")
     owed = word(t)
-    owed += owed * word(a, 2) * max(0, int(time.time()) - word(a)) // E18        # accrue() と同じ式：借金 × 1 秒の利率 × 秒
+    ts = word(ts) if ts else int(time.time())               # 12-27：読んだブロックの時刻まで数える（手元の時計だと、答えが遅れた分だけ借金を多く見る）
+    owed += owed * word(a, 2) * max(0, ts - word(a)) // E18        # accrue() と同じ式：借金 × 1 秒の利率 × 秒
     return word(p, 1), owed, word(t, 1), (word(w), word(w, 1))
 
 
@@ -541,8 +543,9 @@ def judge(state, liqs, res):
     """他人の清算：先に依頼を出せる試算をしていた → won、見張っていたのに出せていなかった → lost、知らない借り手 → unknown。"""
     cum, eps = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0}), state.setdefault("episodes", {})
     for b, tx, u in dict.fromkeys(liqs):
-        e = eps.pop(u, None)
+        e = eps.get(u)                                      # 12-27：清算より後に始まった記録（一部だけ取られた残り）は消さない
         if e and e["block"] < b:
+            eps.pop(u)
             r = "won_race"
         elif u in state["users"] and b > state.get("first_block", b):
             r = "lost_race"
@@ -599,6 +602,9 @@ def _step(state, res):
     m = market()
     line = {u: break_rate(p, c, m) for u, (p, c) in state["pos"].items()}
     bad = sorted((u for u in line if m[0] > line[u]), key=lambda u: -state["pos"][u][0])      # 借金の大きい順
+    # 12-27：試算が落ちた人は後ろへ回す（落ち続ける大口が枠を埋めると、小口に順番が来なかった）。同じなら借金の大きい順のまま
+    tried = state["tried"] = {u: t for u, t in (state.get("tried") or {}).items() if u in bad}
+    bad.sort(key=lambda u: tried.get(u, 0))
     if any(line[u] < m[0] * NEAR for u in line):            # 割れそうな人がいるときは、次の回に持分を読み直す（だれかが返していれば外れる）
         state["dirty"] = 1
     near = sorted(line, key=lambda u: line[u])[:5]
@@ -608,13 +614,19 @@ def _step(state, res):
     if bad:
         eth = E18 / m[0]                                # 担保＝ガスの通貨なので、同じ値段を使う
         for u in bad[:MAX_CANDIDATES]:
+            n, errs = len(res.get("intents", [])), res["errors"]
             evaluate(state, res, u, head, eth)
+            if len(res.get("intents", [])) > n:
+                tried.pop(u, None)
+            elif res["errors"] == errs:                     # 通信の失敗は、試したことにしない
+                tried[u] = now
     else:
         fail(res, "no_opportunity")
     eps = state.setdefault("episodes", {})
     for u in [u for u in eps if u not in bad and "gone_block" not in eps[u]]:
         eps[u]["gone_block"] = head                         # 健全に戻った（値段が戻った・返した・取られた）
-    if now - state.get("scan_t", 0) >= SCAN_EVERY_SEC and not res.get("intents"):
+    late = now - state.setdefault("scan_t", now - SCAN_EVERY_SEC)
+    if late >= SCAN_EVERY_SEC and (not res.get("intents") or late >= SCAN_MAX_SEC):      # 依頼が出た回はすぐ渡す（ログは次の回）。12-27：ただし SCAN_MAX_SEC まで
         state["scan_t"] = now
         judge(state, scan(state, head, res), res)
     for u in [u for u, e in eps.items() if head - e.get("gone_block", head) > 5000]:

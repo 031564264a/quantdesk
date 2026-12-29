@@ -109,6 +109,7 @@ LOG_LAG = 2
 FIRST_BLOCK = 11_404_174     # この時点で Pool はまだ無い（12-24 に eth_getCode で確認。作られたのはここから 14,255,218 の間）
 BACK_CHUNKS = 6              # 古い側へ 1 回に 3 万ブロック（約 10 時間で全部）
 AGAIN_LAG = 900              # 30 分遅れでもう 1 度読む
+NEAR_HF, HIST_MAX = 1.001, 20    # ここより下で取られたら「見ていて負けた」（利息だけで約 8 時間の近さ）／1 人ぶんの記録の上限
 MC_CHUNK = 100
 MAX_CANDIDATES = 4
 SIZES = ((1, 1), (1, 2), (1, 4), (1, 10), (1, 25), (1, 60), (1, 150))   # 借金に対する割合。取れる上限は Pool が決める
@@ -274,15 +275,33 @@ def read_logs(state, logs, again):
 
 
 def races(state, takes):
+    """勝ち負けは、取られる直前に見ていた様子（watch の記録）で決める。ログは LOG_LAG か AGAIN_LAG だけ遅れて届くので、今の値とは比べない（12-27）。"""
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     for x in takes:
-        mine = (state.get("open") or {}).get(x["user"])
-        seen = (state.get("seen_block") or {}).get(x["user"])
-        hf = (state.get("near") or {}).get(x["user"])        # 前の回の健全度。1.001 未満なら「割れる最初のブロックで取られた」＝見ていて負けた
-        k = "won_race" if mine and mine["block"] < x["block"] else "lost_race" if seen or (hf is not None and hf < 1.001) else "unknown"
+        h, opened = (state.get("hist") or {}).get(x["user"]) or [], state.get("open") or {}
+        e = next((v for v in reversed(h) if v[0] < x["block"]), [0, None, None])
+        k = "won_race" if e[2] else "lost_race" if e[1] is not None else "unknown"      # 健全度 1.001 未満なら「割れる最初のブロックで取られた」＝見ていて負けた
+        if e[2]:
+            h.insert(h.index(e) + 1, [x["block"], e[1], None])      # 取られた後は、また試算がプラスになるまで勝ちに数えない
         cum[k] += 1
-        state["takes"] = (state.get("takes") or [])[-19:] + [{**x, "race": k, "hf_before": hf}]
-        (state.get("open") or {}).pop(x["user"], None)
+        state["takes"] = (state.get("takes") or [])[-19:] + [{**x, "race": k, "hf_before": e[1]}]
+        if x["user"] in opened and opened[x["user"]]["block"] < x["block"]:      # 今の機会より前の清算では、今の記録を消さない
+            opened.pop(x["user"])
+
+
+def watch(state, low, at):
+    """線の近くの人の様子が変わるたびに [高さ, 健全度（近くに居なければ None）, 試算がプラスになった高さ] を残す。読み直しまで終わった高さの分は捨てる。"""
+    hist = state.setdefault("hist", {})
+    for u in {**low, **hist}:
+        h, sim = hist.setdefault(u, []), (state["open"].get(u) or {}).get("block")
+        if h and (h[-1][1] is None) == (u not in low) and h[-1][2] == sim:
+            h[-1][1] = low.get(u)
+        else:
+            h.append([at, low.get(u), sim])
+        while len(h) > HIST_MAX or len(h) > 1 and h[1][0] < state["again"]:
+            h.pop(0)
+        if len(h) == 1 and h[0][1] is None:
+            del hist[u]
 
 
 def accounts(users):
@@ -409,12 +428,17 @@ def _step(state, res):
     for d in (opened, seen):
         for u in [u for u in d if u not in alive]:
             d.pop(u)
+    low = {x[3]: round(x[0], 8) for x in rows if x[0] < NEAR_HF and x[1] >= MIN_DEBT / 1e6}
+    at = int(rpc("eth_blockNumber", []), 16) if low or state.get("hist") else head      # 読んだ後の高さ（回の始めの高さだと、ログを読む間の清算を取り違える）
+    watch(state, low, at)
     if not broken:
         fail(res, "no_opportunity")
-    for hf, debt, coll, u in sorted(broken, key=lambda x: -x[1])[:MAX_CANDIDATES]:
+    tried = state["tried"] = {u: t for u, t in (state.get("tried") or {}).items() if u in alive}      # 12-27：試した人は後ろへ回す（売れない大口が枠を埋めると、小口に順番が来なかった）
+    for hf, debt, coll, u in sorted(broken, key=lambda x: (tried.get(x[3], 0), -x[1]))[:MAX_CANDIDATES]:
         res["opportunities"] += 1
         seen.setdefault(u, head)
         best = best_for(u, tok, res)
+        tried[u] = time.time()
         row = {"user": u, "hf": round(hf, 4), "debt_usd": round(debt, 2), "since": seen[u]}
         if best:
             net = best[0] / 1e6 - gas_usd
@@ -422,7 +446,8 @@ def _step(state, res):
             if net > 0:
                 res["sim_positive_now"] += 1
                 if u not in opened:
-                    opened[u] = {"block": head, "net": round(net, 4)}
+                    opened[u] = {"block": at, "net": round(net, 4)}
+                    state["hist"][u].append([at, low[u], at])
                     # 本番の依頼（同じ機会は 1 回だけ）。送り先は送る係がデプロイした契約に決まる
                     res.setdefault("intents", []).append({"chain": CHAIN, "why": f"{u[:10]} 純益 {net:.4f} ドル",
                                                           "data": liq_data(best[1], u, best[2], min_profit_for(best[0], gas_usd), best[3])})
@@ -434,7 +459,6 @@ def _step(state, res):
         res["candidates"].append(row)
     sup = multicall([(tok["debt"], "0x18160ddd")])           # 市場全体の借金。上の合計との差が「まだ見えていない借り手」
     near = [x for x in rows if x[0] >= 1][:8]
-    state["near"] = {x[3]: round(x[0], 8) for x in near}
     res.update({"head": head, "borrowers": len(state["users"]), "with_debt": len(rows), "debt_usd_total": round(sum(x[1] for x in rows), 2), "debt_usd_market": round(word(sup[0], 0) / 1e6, 2) if sup[0] else None, "broken_now": len(broken),
                 "borrow_rate": round(rate, 4), "native_usd": native, "gas_gwei": gas_price / 1e9, "gas_usd": round(gas_usd, 5),
                 "due": [{"user": u, "hf": round(h, 4), "debt_usd": round(d, 2), "days": due_days(h, rate)} for h, d, _c, u in near],

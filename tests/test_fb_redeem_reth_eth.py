@@ -139,7 +139,7 @@ def test_open_window_makes_one_intent_with_a_floor_above_gas(u, monkeypatch):
     state = quiet(u, t)
     r = u.step(state)
     # この時刻には、前の日に開いた 3 個の窓（1 個ずつ）も開いている
-    assert r["open_pools"] == 72 and [n for n, _ in st["sims"]] == [1, 2, 4, 8, 12, 16, 20] and r["latest"]["n"] == 16
+    assert r["open_pools"] == 72 and [n for n, _ in st["sims"]] == [1, 2, 4, 8, 12, 16, 20, 16] and r["latest"]["n"] == 16      # 12-27：最後の 16 は、依頼と同じ条件での確かめ
     legs, pools, borrow, mp, bid = decode(u.TAKE_TYPES, bytes.fromhex(r["intents"][0]["data"][10:]))
     price = int(0.1e9 * 1.05) + 10 ** 7
     assert mp == (u.GAS_BASE + 16 * u.GAS_POOL) * price * 3 // 2 + 1 and bid == 9_000 and len(pools) == 16
@@ -187,7 +187,7 @@ def test_leftover_collateral_outside_a_window_is_used(u, monkeypatch):
     t = OPEN - 1_000_000
     st = node(u, monkeypatch, t, coll=30 * E18)
     r = u.step(quiet(u, t))
-    assert st["sims"] == [(0, None)] and r["open_pools"] == 0 and len(r["intents"]) == 1
+    assert st["sims"] == [(0, None)] * 2 and r["open_pools"] == 0 and len(r["intents"]) == 1
     node(u, monkeypatch, t, coll=30 * E18, price=1.1785)            # 市場が定価より高ければ試さない
     r = u.step(quiet(u, t))
     assert "intents" not in r and r["opportunities"] == 0 and r["errors"] == 0

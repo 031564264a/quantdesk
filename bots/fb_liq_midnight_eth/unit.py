@@ -593,8 +593,8 @@ def look(state, mid, m, now, res):
     debts = read_debts(state, mid)
     row = {"mid": mid[:10], "after_sec": round(now - m["maturity"], 1), "left_users": sum(1 for d in debts.values() if d > 0),
            "left_usd": round(sum(debts.values()) / 1e6, 2), "best_usd": None}
-    if not 100 < eth < 100_000:
-        fail(res, "price_unreliable", "ETH の価格が読めない")
+    if not 100 < eth < 100_000 or not gp:      # 12-27：ガス単価が 0 と返ったときも、費用 0 の黒字にしない
+        fail(res, "price_unreliable", "ETH の価格かガス単価が読めない")
         return row
     if not row["left_users"]:
         return row
@@ -615,7 +615,7 @@ def look(state, mid, m, now, res):
         fail(res, "sim_negative")
         return row
     res["sim_positive_now"] = 1
-    key = mid[:10] + ",".join(best["users"])[:200]
+    key = kec((mid + str(best["index"]) + ",".join(best["users"])).encode()).hex()[:16]      # 12-27：全員で見分ける（前は先頭の約 5 人だけで、後ろだけ違う組も「依頼済み」にしていた）
     sent = state.setdefault("sent", {})
     old = sent.get(key)
     owed = sum(debts[u] for u in best["users"])
@@ -630,9 +630,18 @@ def look(state, mid, m, now, res):
         res["sim_positive_step"] += 1
         res["positive"] += 1
         res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+    at = block_now(res) if any(mid + u not in seen for u in best["users"]) else None
     for u in best["users"]:
-        seen.setdefault(mid + u, {"block": res.get("head", 0), "net": round(net, 4), "race": "unknown"})
+        seen.setdefault(mid + u, {"block": at, "net": round(net, 4), "race": "unknown"})
     return row
+
+
+def block_now(res):
+    """試算が終わった時点のブロック（12-27。前は回の始めの番号で、12 秒待った後の試算まで、実際より早く見えたことにしていた）。読めなければ None＝勝敗を決めない。"""
+    try:
+        return max(res["head"], int(rpc("eth_blockNumber", []), 16))
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def judge_race(state, fresh):
@@ -641,7 +650,7 @@ def judge_race(state, fresh):
         if state["markets"].get(x["mid"], {}).get("maturity", 1 << 60) > time.time():
             continue                      # 期限の前の清算（値下がりによるもの）はこの単位の相手ではない
         s = state.get("seen", {}).get(x["mid"] + x["user"])
-        if s and s["race"] == "unknown":
+        if s and s["race"] == "unknown" and s["block"] is not None:
             s.update({"race": "won_race" if x["block"] > s["block"] + 1 else "lost_race", "taken": x["block"], "by": x["by"], "tx": x["tx"]})
         elif s is None and x["repaid"] > 0:
             state.setdefault("seen", {})[x["mid"] + x["user"]] = {"block": None, "race": "lost_race", "taken": x["block"], "by": x["by"], "tx": x["tx"]}

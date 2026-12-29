@@ -171,7 +171,7 @@ def min_profit_for(got, cost):
 
 
 def best_of(v, res):
-    """開いている金庫で、額と売り道を並べて試す。→ (残る USDC, 額, 道) か None"""
+    """開いている金庫で、額と売り道を並べて試す。→ [(残る USDC, 額, 道)]：売る段の数ごとに、いちばん残るもの（多くて 2 つ）"""
     def one(k):
         try:
             return simulate(v, *k), *k
@@ -180,11 +180,14 @@ def best_of(v, res):
     rows = list(POOL.map(one, [(s, r) for s in SIZES for r in range(len(VAULTS[v][3]))]))
     good = [x for x in rows if len(x) == 3 and x[0] > 0]
     if good:
-        return max(good, key=lambda x: (x[0], -x[1]))
+        best = {}                                               # 12-27：段の数が違えばガスも違うので、ここでは 1 つに絞らず、ガスを引いてから比べる
+        for x in sorted(good, key=lambda x: (-x[0], x[1])):
+            best.setdefault(len(VAULTS[v][3][x[2]]), x)
+        return list(best.values())[:2]
     kinds = [x for x in rows if len(x) == 2]
     if kinds:
         fail(res, *next((k for k in kinds if not k[0].startswith("rpc_")), kinds[0]))
-    return None
+    return []
 
 
 def study(state, head, res):
@@ -213,35 +216,40 @@ def _step(state, res):
     t0 = time.time()
     res["sim_positive_now"] = 0
     head = int(rpc("eth_blockNumber", []), 16)
-    opened, rows, state["open"] = [], [], state.get("open") or {}
+    opened, unsure, rows, state["open"] = [], [], [], state.get("open") or {}
     for v, r in enumerate(POOL.map(lambda v: _gate(v), range(len(VAULTS)))):
         kind, detail = r
         if kind == "no_opportunity":
             fail(res, kind)
         elif kind.startswith("rpc_"):
             fail(res, kind, f"{VAULTS[v][0]}:{detail}")
+        elif kind == "sim_revert_protocol":
+            unsure.append(v)                                    # 12-27：知らない断り方。額と道を変えて試すが、通るものが見つかるまで開いているとは数えない
         else:
             opened.append(v)                                    # 開いている（黒字か、売ると足りないか）
     state["heads"] = (state.get("heads") or [])[-59:] + [head]
-    if opened:
+    if opened or unsure:
         usd, gas_price = eth_usd(), int(rpc("eth_gasPrice", []), 16)
         res["gwei"], res["eth_usd"] = round(gas_price / 1e9, 4), round(usd, 2)
-        for v in opened:
-            name = VAULTS[v][0]
+        for v in opened + unsure:
+            name, best = VAULTS[v][0], best_of(v, res)
+            if v in unsure:
+                if not best:
+                    continue
+                opened.append(v)
             row = {"vault": name, "block": head}
             rows.append(row)
             new = name not in state["open"] or head - state["open"][name]["last"] > 5
             res["opportunities"] += int(new)
-            b = best_of(v, res)
-            if not b:
+            if not best:
                 row["result"] = "open_but_no_profit"
                 continue
             if not usd:
                 fail(res, "price_unreliable")
                 continue
-            got, amt, route = b
-            gas, guess = gas_of(v, amt, route)
-            cost = gas * gas_price / 1e18 * usd * 1e6           # USDC の 6 桁
+            cost_of = lambda gas: gas * gas_price / 1e18 * usd * 1e6      # noqa: E731  USDC の 6 桁
+            (got, amt, route), (gas, guess) = max(zip(best, POOL.map(lambda b: gas_of(v, *b[1:]), best)), key=lambda x: x[0][0] - cost_of(x[1][0]))
+            cost = cost_of(gas)
             net = (got - cost) / 1e6
             row.update({"usdc": round(got / 1e6, 2), "pay": amt, "route": route, "gas": gas, "gas_guess": guess, "gas_usd": round(cost / 1e6, 3), "net_usd": round(net, 3), "result": "sim_ok"})
             if net < MIN_NET_USD:

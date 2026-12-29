@@ -34,7 +34,7 @@
   1. 30 分に 1 回、工場の全市場の借り手（loans(i)）と借金を読み、借金 1 万 crvUSD 以上の人の health(user, true) を読む（名簿）。
   2. 毎回、health が 5% 未満の人（多くて 40 人）の health・借金・user_state・tokens_to_liquidate を 1 本で読む。
   3. health < 0 の人が出たら、受け取る担保の売り値を見積もり、「crvUSD に戻した額 ＋ AMM の中の crvUSD − 借金」を出す。liquidate が開いているか（"Not enough rekt" でないか）も 1 回読む。
-     開いていれば、契約の試算（売り道 × 借りる額の案）で払う前の利益を出し、ガス代の 1.5 倍を越えれば、下限と払いを入れた同じ取引をもう 1 回試してから依頼（intents）を出す。同じ人は 60 秒あけ、利益が 2 割増えた時だけ出し直す。
+     開いていれば、契約の試算（売り道 × 借りる額の案）で払う前の利益を出し、ガス代の 1.5 倍を越えれば、下限と払いを入れた同じ取引をもう 1 回試してから依頼（intents）を出す。同じ人は 60 秒あけて出し直す（60 秒以内は、利益が 2 割増えた時だけ）。
   4. 見ていた人の借金が消えたら、Liquidate の印から取った取引のブロック・順番・取り手を読み、そのブロックの最後の取引で作り手が提案者に払った額を読む。won_race / lost_race / unknown を付ける。
 割り込みはしない。未確定の取引は見ない。清算は公開の関数で、値段や他人の取引に触らない。自己完結（ほかの bot を import しない）。
 """
@@ -119,6 +119,7 @@ HOT_HEALTH = 5 * 10 ** 16      # health 5% 未満を毎回読む
 HOT_MAX = 40
 ROSTER_EVERY_SEC = 1800
 MARKETS_EVERY_SEC = 86_400
+REREAD_SEC = 300               # 12-27：名簿・市場に読めない所があった時、次に読み直すまで
 CHUNK = 40                     # health をまとめて読む人数（1 人 約 20〜30 万ガス）
 READ_GAS = 45_000_000
 SIM_GAS = 3_000_000
@@ -308,25 +309,28 @@ def judge_kind(w, log):
 
 # ---------- 読む ----------
 
-def read_markets():
-    """工場の全市場 → [{i, controller, amm, collateral}]。読めなければ None。"""
+def read_markets(old=()):
+    """工場の全市場 → ([{i, controller, amm, collateral}], 全部読めたか)。工場が読めなければ (None, False)。12-27：読めない市場は前の分（old）を残す。"""
     r = read_many([(FACTORY, S_NCOLL)])
     if not r or r[0] is None:
-        return None
+        return None, False
     n = min(word_int(r[0]), 40)
     q = read_many([(FACTORY, s + u256(i)) for i in range(n) for s in (S_CTRL, S_AMM, S_COLL)])
-    out = []
+    out, before = [], {m["i"]: m for m in old}
     for i in range(n):
         c, a, t = q[3 * i:3 * i + 3]
         if c is None or a is None or t is None:
+            out += [before[i]] if i in before else []
             continue
         out.append({"i": i, "controller": word_addr(c), "amm": word_addr(a), "collateral": word_addr(t)})
-    return out
+    return out, None not in q
 
 
-def read_roster(markets):
-    """全市場の借り手を読み、借金 MIN_DEBT 以上の人の health を読む。→ ({"市場:人": {h, d}}, 全員の数)。"""
+def read_roster(markets, old=()):
+    """全市場の借り手を読み、借金 MIN_DEBT 以上の人の health を読む。→ ({"市場:人": {h, d}}, 全員の数, 読めない所のあった市場)。
+    12-27：前は読めない件数を 0 人とみなし、その市場の借り手が次の名簿まで 30 分見えなくなった。読めない所のある市場は、前の名簿（old）の人を残す。"""
     r = read_many([(m["controller"], S_NLOANS) for m in markets])
+    miss = {m["i"] for m, x in zip(markets, r) if x is None}
     q, owner = [], []
     for m, x in zip(markets, r):
         for j in range(min(word_int(x) if x else 0, 400)):
@@ -335,11 +339,14 @@ def read_roster(markets):
     users = []
     for k in range(0, len(q), 400):
         for m, x in zip(owner[k:k + 400], read_many(q[k:k + 400])):
-            if x is not None and word_addr(x) != ZERO:
+            if x is None:
+                miss.add(m["i"])
+            elif word_addr(x) != ZERO:
                 users.append((m, word_addr(x)))
     debts = []
     for k in range(0, len(users), 400):
         debts += read_many([(m["controller"], S_DEBT + addr_arg(a)) for m, a in users[k:k + 400]])
+    miss |= {m["i"] for (m, _), d in zip(users, debts) if d is None}
     big = [(m, a, word_int(d)) for (m, a), d in zip(users, debts) if d is not None and word_int(d) >= MIN_DEBT]
     roster = {}
     for k in range(0, len(big), CHUNK):
@@ -348,7 +355,9 @@ def read_roster(markets):
         for (m, a, d), h in zip(part, hs):
             if h is not None:
                 roster[f"{m['i']}:{a}"] = {"h": word_sint(h), "d": d}
-    return roster, len(users)
+            else:
+                miss.add(m["i"])
+    return {**{k: old[k] for k in old if int(k.split(":")[0]) in miss}, **roster}, len(users), sorted(miss)
 
 
 def read_hot(markets, keys):
@@ -578,15 +587,16 @@ def _step(state, res):
     head = int(rpc("eth_blockNumber", []), 16)
     res.update({"head": head, "broken_now": 0, "quote_positive_now": 0})
     if not state.get("markets") or t0 - state.get("markets_t", 0) >= MARKETS_EVERY_SEC:
-        mk = read_markets()
-        if not mk:
+        mk, whole = read_markets(state.get("markets") or ())
+        if not mk and not state.get("markets"):
             fail(res, "no_opportunity", "工場が読めない")
             return
-        state["markets"], state["markets_t"] = mk, t0
+        state["markets"], state["markets_t"] = mk or state["markets"], t0 if whole else t0 - MARKETS_EVERY_SEC + REREAD_SEC
     markets = state["markets"]
     if "roster" not in state or t0 - state.get("roster_t", 0) >= ROSTER_EVERY_SEC:
-        state["roster"], state["n_borrowers"] = read_roster(markets)
-        state["roster_t"] = t0
+        state["roster"], state["n_borrowers"], miss = read_roster(markets, state.get("roster") or {})
+        state["roster_t"] = t0 - ROSTER_EVERY_SEC + REREAD_SEC if miss and not state.get("roster_miss") else t0      # 早い読み直しは 1 回だけ（ずっと読めない市場で呼び出しを増やさない）
+        state["roster_miss"] = miss
     roster = state["roster"]
     watch = state.setdefault("watch", {})
     hot_keys = sorted((k for k, e in roster.items() if e["h"] < HOT_HEALTH or k in watch), key=lambda k: roster[k]["h"])[:HOT_MAX]
@@ -636,12 +646,16 @@ def _step(state, res):
             continue
         if new:
             res["opportunities"] += 1
-        if gas_price is None:
+        if not gas_price:                            # 12-27：読めなかった 0 を覚えて、後の人までガス代 0 で数えていた。次の人で読み直す
             try:
                 gas_price = int(rpc("eth_gasPrice", []), 16)
             except Exception:  # noqa: BLE001
                 gas_price = 0
         net = quote_profit(q["crv"], cur["stable"], cur["d"])
+        if gas_price <= 0 or q["eth_usd"] <= 0:      # 12-27：ガス代が分からない回は、費用 0 の黒字にせず依頼も出さない（次の回に読み直す）
+            row.update({"result": "price_unreliable", "quote_net_crvusd": round(net / E18, 2)})
+            fail(res, "price_unreliable")
+            continue
         gas_usd = GAS_EST * gas_price / E18 * q["eth_usd"]
         row.update({"result": "quoted", "quote_net_crvusd": round(net / E18, 2), "gas_usd_assumed": round(gas_usd, 4), "open": liquidate_open(m, user)})
         w["quote_net_crvusd"] = row["quote_net_crvusd"]

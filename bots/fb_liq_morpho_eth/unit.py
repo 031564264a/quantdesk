@@ -8,7 +8,8 @@
 形：fb_liq_morpho_arb の写し（契約のコードは本番の liq_morpho_base の MorphoLiquidator に、12-24 に 1:1 の包みをほどく段 kind 4 を足したもの。まねた相手は 0x274ebb1d9a56d19570f1e8e92ced4dec6c427e4a の 0x107a53ef7f88941a7a88b981ef49bc480ad1016b4b5c22be1dd4fe48b8fc2cee）。違うのはチェーン・交換先（Uniswap v2 も）・下の「再現」。
 再現（replay）：他人の清算を見つけるたびに、その 1 つ前のブロックの状態で同じ借り手を試算する。
   healthy_before ＝ 1 つ前ではまだ清算できない（値段の更新と同じブロックで取られた。ブロックを見てから動く形では届かない）。
-  positive ＝ 1 つ前で清算でき、ガス代を引いてもプラス（先に送れていれば取れた）。
+  positive ＝ 1 つ前で清算でき、ガス代を引いてもプラス（先に送れていれば取れた）。12-27 から、通常の試算と同じく作り手への払いの後の額・そのブロックのガス単価で数える。
+  unread ＝ 1 つ前の残高か値段が読めず、清算できたかどうか分からない（12-27。前は healthy_before に混ざっていた）。
 限界：Curve・Pendle・償還でしか売れない担保は no_route か sim_revert_swap。純益は、利益の 85% を作り手に払った後の額（12-24 17:48 から。それより前の行は払う前）。相手がもっと払えば負けるので、まだ上限の見積もり。
 割り込み（サンドイッチ・フロントラン）はしない。自己完結。
 """
@@ -593,21 +594,26 @@ def read_positions(state, watch):
     ext = multicall([(MULTICALL3, S_MC_TS)] + [(params[m][3], S_RATE + encode([MP, MK], [tuple(params[m]), tuple(decode(["uint256"] * 6, mkt[m][:192]))])) for m in live])
     ts = word_int(ext[0][1]) if ext[0][0] and len(ext[0][1]) >= 32 else 0
     rate = {m: word_int(r) for m, (ok, r) in zip(live, ext[1:]) if ok and len(r) >= 32}
+    kept = state.setdefault("rate", {})                   # 12-27：金利が読めない回は 0 でなく前に読めた値を使う（0 だと、利息で割れた人を見落とす）
+    kept.update(rate)
     by_interest = 0
+    unread = len(watch) - len(keys)                       # 12-27：市場・残高・値段が読めなかった人の数。健全と混ぜない
     out = []
     for k, (ok, r) in zip(keys, res[len(mids) + len(oracles):]):
         w = watch[k]
         mp = params[w["market"]]
         if not ok or len(r) < 96 or w["market"] not in mkt or not px.get(mp[2]):
+            unread += 1
             continue
         shares, collateral = word_int(r, 1), word_int(r, 2)
         mk = mkt[w["market"]]
         stored = to_assets_up(shares, word_int(mk, 2), word_int(mk, 3))
-        borrowed = to_assets_up(shares, with_interest(word_int(mk, 2), rate.get(w["market"], 0), ts - word_int(mk, 4)), word_int(mk, 3))
+        borrowed = to_assets_up(shares, with_interest(word_int(mk, 2), kept.get(w["market"], 0), ts - word_int(mk, 4)), word_int(mk, 3))
         if shares > 0 and collateral > 0 and liquidatable(borrowed, collateral, px[mp[2]], mp[4]):
             by_interest += not liquidatable(stored, collateral, px[mp[2]], mp[4])
             out.append({"key": k, "user": w["user"], "market": w["market"], "mp": mp, "borrowed": borrowed, "shares": shares,
                         "collateral": collateral, "price": px[mp[2]], "lltv": mp[4], "ldec": w["ldec"], "lpx": w["lpx"]})
+    state["unread"] = unread
     state["interest"] = {"rates": len(rate), "markets": len(mids), "by_interest": by_interest}      # by_interest：利息を足さなければ見えなかった借り手の数
     return out
 
@@ -650,6 +656,15 @@ def judge_races(state, fresh, watched_before, res):
     return race
 
 
+def fee_at(block):
+    """再現するブロックのガス単価（baseFee）。読めなければ今の単価。"""
+    try:
+        fee = int((rpc("eth_getBlockByNumber", [block, False]) or {}).get("baseFeePerGas") or "0x0", 16)
+    except Exception:  # noqa: BLE001
+        fee = 0
+    return fee or int(rpc("eth_gasPrice", []), 16)
+
+
 def replay(state, fresh, res):
     """他人の清算を、1 つ前のブロックの状態で自分の契約でも試算する。"""
     cum = state.setdefault("replay_cum", {})
@@ -660,7 +675,7 @@ def replay(state, fresh, res):
         try:
             pos = read_positions(state, {"x": {"market": lq["market"], "user": lq["user"], "ldec": None, "lpx": 0.0}})
             if not pos:
-                e["result"] = "healthy_before"
+                e["result"] = "unread" if state.get("unread") else "healthy_before"
             else:
                 p = pos[0]
                 p["ldec"], p["lpx"] = (state.get("loan_px") or {}).get(p["mp"][0].lower(), (None, 0.0))   # 清算された人は見張りから消えるので、値段は貸付の資産ごとに覚える
@@ -670,16 +685,21 @@ def replay(state, fresh, res):
                     e["result"] = max(kinds, key=kinds.get)
                 else:
                     e["profit_loan"], e["loan"] = str(best["profit"]), p["mp"][0]
-                    if p["lpx"] and p["ldec"] is not None:
+                    eth = native_price(state, time.time())
+                    if p["lpx"] and p["ldec"] is not None and eth > 0:
+                        # 12-27：通常の試算（_step）と同じ条件。前は作り手への払いとその分のガスを引かず、今のガス単価で数えていた
                         gas, _ = gas_of(best["data"])
-                        price = int(rpc("eth_gasPrice", []), 16)
-                        _, net = net_usd(best["profit"] / 10 ** p["ldec"] * p["lpx"], gas, price, native_price(state, time.time()))
+                        cash, unit = p["mp"][0].lower() in CASH and p["mp"][0].lower() in BID_POOLS, p["lpx"] / 10 ** p["ldec"]
+                        cost, net = net_usd(best["profit"] * unit, gas + (BID_GAS if cash else 0), fee_at(BLOCK[0]), eth)
+                        if cash and net > 0:
+                            final = bid_data(p["mp"], p["user"], best["seized"], best["shares"], best["route"], keep_for(best["profit"], cost, p["lpx"], p["ldec"]))
+                            net = word_int(call(DRY_ADDR, final, frm=DRY_OWNER, override=sim_override(), gas=SIM_GAS)) * unit - cost
                         e["net_usd"] = round(net, 4)
-                        e["result"] = "positive" if net > 0 else "negative"
+                        e["result"] = "negative" if net <= 0 else "positive" if cash else "loan_not_cash"
                     else:
                         e["result"] = "sim_ok_unpriced"
         except Exception as ex:  # noqa: BLE001
-            e["result"] = rpc_kind(ex)
+            e["result"] = revert_kind(ex) if isinstance(ex, RpcError) and (ex.data or "revert" in str(ex).lower()) else rpc_kind(ex)     # 払う形だけ取り消されたときは、その理由
         finally:
             BLOCK[0] = "latest"
         cum[e["result"]] = cum.get(e["result"], 0) + 1
@@ -701,7 +721,7 @@ def _step(state, res):
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, watched_before, res)
     liq = read_positions(state, watch) if watch else []
-    interest = state.get("interest")
+    interest, unread = state.get("interest"), state.get("unread", 0)
     eps = state.setdefault("episodes", {})
     live_keys = {p["key"] for p in liq}
     for k in [k for k in eps if k not in live_keys]:
@@ -809,7 +829,7 @@ def _step(state, res):
     by = state.get("liquidators", {})
     res.update({
         "head": head, "log_chunk": state.get("log_chunk", LOG_CHUNK), "log_skipped": state.get("log_skipped", 0),
-        "interest": interest, "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
+        "interest": interest, "unread": unread, "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
         "mark": "callback_atomic（元手なし。live/Contract.sol のコードで、清算 → プールで売る → 返す の 1 取引を eth_call。利益は借入の資産の増分）",
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],

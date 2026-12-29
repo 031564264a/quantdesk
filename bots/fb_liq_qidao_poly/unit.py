@@ -220,15 +220,19 @@ def rounds_for(cost, debt, pct, floor):
     return n
 
 
-def look(ids, block="latest"):
-    """いま清算できる [(金庫, id, 要る MAI, 受け取る担保, 続けて取れる回数)]。多い順。"""
+def look(ids, block="latest", unread=None):
+    """いま清算できる [(金庫, id, 要る MAI, 受け取る担保, 続けて取れる回数)]。多い順。unread（集合）を渡すと、答えが無かった金庫を入れる。"""
+    unread = set() if unread is None else unread
     r = in_parts([(k, S_COST + word(i)) for k, i in ids], block)
+    unread.update((k, i) for (k, i), b in zip(ids, r) if len(b) < 32)
     hit = [(k, i, num(b)) for (k, i), b in zip(ids, r) if len(b) >= 32 and num(b)]
     more = in_parts([(k, d) for k, i, _ in hit for d in (S_EXT + word(i), S_DEBT + word(i), S_PCT + word(i), S_MIN)], block) if hit else []
     out = []
     for j, (k, i, cost) in enumerate(hit):
         part = more[4 * j:4 * j + 4]
-        if all(len(b) >= 32 for b in part) and num(part[0]):
+        if any(len(b) < 32 for b in part):
+            unread.add((k, i))
+        elif num(part[0]):
             ext, debt, pct, floor = (num(b) for b in part)
             out.append((k, i, cost, ext, rounds_for(cost, debt, pct, floor)))
     return sorted(out, key=lambda x: -x[2])
@@ -366,8 +370,12 @@ def simulate(k, i, plan, pol_usd, gas_price, block="latest"):
 
 def best_of(state, k, i, cost, extract, most, pol_usd, reserves, gas_price, block="latest"):
     """見込みの良い案から 2 つ試し、純益の大きいもの → (行, 案)。全部だめなら (None, 最後の理由)。"""
+    if not (0.005 < pol_usd < 50 and gas_price > 0):      # 12-27：0 のまま通すとガス代が 0 になり、粗利益だけで依頼を出してしまう
+        return None, "price_unreliable"
     why, best = "no_route", None
     for p in plans(state, k, cost, extract, most, reserves, block)[:2]:
+        if best and p[0] / 1e6 <= best[0]["net_usd"]:
+            break                              # 良い順なので、次の案の見込み（ガスを引く前）がもう出た純益に届かなければ試さない（呼び出しを減らす。12-27：前は 0.01 ドルの黒字でも打ち切っていた）
         try:
             row = simulate(k, i, p, pol_usd, gas_price, block)
         except RpcError as e:
@@ -375,8 +383,6 @@ def best_of(state, k, i, cost, extract, most, pol_usd, reserves, gas_price, bloc
             continue
         if best is None or row["net_usd"] > best[0]["net_usd"]:
             best = (row, p)
-        if row["net_usd"] > 0:
-            break                              # 良い順なので、黒字が出たら次は試さない（呼び出しを減らす）
     return best or (None, why)
 
 
@@ -440,9 +446,10 @@ def study(state, res, head):
 def once(state, res, head):
     """1 ブロック分を見る。"""
     t0 = time.time()
-    opens = look(state["ids"])
+    unread = set()
+    opens = look(state["ids"], unread=unread)
     eps = state.setdefault("episodes", [])
-    now = {(o[0], o[1]) for o in opens}
+    now = {(o[0], o[1]) for o in opens} | unread      # 12-27：読めなかった金庫は終わりにしない（次に読めたとき、同じ機会を新しく数えて依頼も出し直していた）
     for e in eps:
         if "gone_block" not in e and (e["vault"], e["id"]) not in now:
             e["gone_block"] = head

@@ -53,10 +53,11 @@ CASH = {WS, USDC, WETH}
 CASH_OUT = {STS: (P_SW, WS)}                    # 借金が換金の表に無い通貨の市場は、残りをこの池で替える
 NATIVE = WS
 # 番号と借金の通貨 → 番地の組（工場から読んだ。単位も毎回突き合わせる）。protected・own_protected は「貸し出さない担保」の持ち分、oc・od は担保・借金の値段の係（None = 基準の通貨）
+# 12-27：担保と借金が違う通貨の道が空だった市場（stS を借りる 3・28・36 番）に、同じ市場の逆向きと同じ池の道を入れた（前は値段の係が動き出して割れても、必ず no_route になる形だった）
 MARKETS = {
     "3:stS": {"silo": "0x396922ef30cf012973343f7174db850c7d265278", "coll_silo": "0x47d8490be37adc7af053322d6d779153689e13c1", "protected": "0xb2fca0e72df1b7f844e439668dc3a58646c7d65a", "own_protected": "0x01593f83b6fef5bd4bec73ba1de2536fd31f541a",
         "debt_tok": "0xf47be4aaa1a5dce379a801f712ac21a7bdf63d40", "hook": "0x1ca36d7a5806650b2daff7d365a61ac058107b14", "config": "0x78c246f67c8a6ce03a1d894d4cf68004bd55deea", "oc": None, "od": "0xbdc15b6aac4e7b4685a2d199bbfa8876730982f2",
-        "asset": STS, "dd": 18, "coll": WS, "cd": 18, "routes": []},
+        "asset": STS, "dd": 18, "coll": WS, "cd": 18, "routes": [[(P_SW, WS, STS)], [(P_SW2, WS, STS)]]},
     "3:wS": {"silo": "0x47d8490be37adc7af053322d6d779153689e13c1", "coll_silo": "0x396922ef30cf012973343f7174db850c7d265278", "protected": "0x01593f83b6fef5bd4bec73ba1de2536fd31f541a", "own_protected": "0xb2fca0e72df1b7f844e439668dc3a58646c7d65a",
         "debt_tok": "0xc5eb7e39637f1d894c0f710f6b9f35168e9fa331", "hook": "0x1ca36d7a5806650b2daff7d365a61ac058107b14", "config": "0x78c246f67c8a6ce03a1d894d4cf68004bd55deea", "oc": "0xbdc15b6aac4e7b4685a2d199bbfa8876730982f2", "od": None,
         "asset": WS, "dd": 18, "coll": STS, "cd": 18, "routes": [[(P_SW, STS, WS)], [(P_SW2, STS, WS)]]},
@@ -77,13 +78,13 @@ MARKETS = {
         "asset": USDC, "dd": 6, "coll": WS, "cd": 18, "routes": [[(P_WU, WS, USDC)], [(P_WU2, WS, USDC)]]},
     "28:stS": {"silo": "0xf03c5b0ccbc4840aa2a0c896dc56ca79e75d1879", "coll_silo": "0x6c49b18333a1135e9a376560c07e6d1fd0350eaf", "protected": "0xbe00a77373804213f12678f47e9565e541368136", "own_protected": "0x3acf410436f9faac700459b6bde2cc8bfd9ba699",
         "debt_tok": "0x933a1ac3d4ac09487ecae2ec0b3f301b39123b64", "hook": "0xbccd52769d542bc28f17ee3e1ea26aafc82542cf", "config": "0xa3bf8b1ee377bbe6152a6885eaee8747dcbea35d", "oc": None, "od": "0x2cdac4d76e84e61d5954c46a92587426941a13f3",
-        "asset": STS, "dd": 18, "coll": WS, "cd": 18, "routes": []},
+        "asset": STS, "dd": 18, "coll": WS, "cd": 18, "routes": [[(P_SW, WS, STS)], [(P_SW2, WS, STS)]]},
     "28:wS": {"silo": "0x6c49b18333a1135e9a376560c07e6d1fd0350eaf", "coll_silo": "0xf03c5b0ccbc4840aa2a0c896dc56ca79e75d1879", "protected": "0x3acf410436f9faac700459b6bde2cc8bfd9ba699", "own_protected": "0xbe00a77373804213f12678f47e9565e541368136",
         "debt_tok": "0xc908e972afd709218e83c3644e68b14851198165", "hook": "0xbccd52769d542bc28f17ee3e1ea26aafc82542cf", "config": "0xa3bf8b1ee377bbe6152a6885eaee8747dcbea35d", "oc": "0x2cdac4d76e84e61d5954c46a92587426941a13f3", "od": None,
         "asset": WS, "dd": 18, "coll": STS, "cd": 18, "routes": [[(P_SW, STS, WS)], [(P_SW2, STS, WS)]]},
     "36:stS": {"silo": "0xd90545b06e7a6f9d2194d8f26e72c9b0d4e00d60", "coll_silo": "0x11ba70c0ebab7946ac84f0e6d79162b0cbb2693f", "protected": "0xad3ecc9bdd88757f8bfe41ac96e9a33c28a40fe5", "own_protected": "0x360fd93023467c095c509ec365d278d1ac8410b1",
         "debt_tok": "0x274f83ccf8952e77e49d2c4ed2bb1f4b8e77aa60", "hook": "0x4dade90e393e00cacbe23e38d62126fe3defd7bb", "config": "0xdace786cef546c258c67b3ef68aed91b887be0f0", "oc": "0x688951ad1fafb55484fd4a3f867aaca88b0bfa4c", "od": "0x4d7262786976917f0d7a83d6ef3089273e117cf7",
-        "asset": STS, "dd": 18, "coll": USDC, "cd": 6, "routes": []},
+        "asset": STS, "dd": 18, "coll": USDC, "cd": 6, "routes": [[(P_WU, USDC, WS), (P_SW, WS, STS)]]},
     "36:USDC": {"silo": "0x11ba70c0ebab7946ac84f0e6d79162b0cbb2693f", "coll_silo": "0xd90545b06e7a6f9d2194d8f26e72c9b0d4e00d60", "protected": "0x360fd93023467c095c509ec365d278d1ac8410b1", "own_protected": "0xad3ecc9bdd88757f8bfe41ac96e9a33c28a40fe5",
         "debt_tok": "0x469aa25e89ca4378e5e99e775f34d3073628d047", "hook": "0x4dade90e393e00cacbe23e38d62126fe3defd7bb", "config": "0xdace786cef546c258c67b3ef68aed91b887be0f0", "oc": "0x4d7262786976917f0d7a83d6ef3089273e117cf7", "od": "0x688951ad1fafb55484fd4a3f867aaca88b0bfa4c",
         "asset": USDC, "dd": 6, "coll": STS, "cd": 18, "routes": [[(P_SW, STS, WS), (P_WU, WS, USDC)]]},
@@ -375,7 +376,7 @@ def prices():
 
 
 def accounts(state, info, usd):
-    """[(健全度か None, 借金ドル, 市場, 番地, 清算できる額, 担保と借金が同じ通貨か)]。健全度の低い順。1 = 清算の線。"""
+    """[(健全度か None, 借金ドル, 市場, 番地, 清算できる額（読めなければ None）, 担保と借金が同じ通貨か)]。健全度の低い順。1 = 清算の線。"""
     who = [(k, u) for k in MARKETS for u in state["users"][k]]
     ds = multicall([(MARKETS[k]["silo"], call("maxRepay(address)", u)) for k, u in who]) if who else []
     if any(b is None for b in ds):
@@ -395,7 +396,7 @@ def accounts(state, info, usd):
             hf = (word(oc) * f["o1"] + word(op) * f["o0"]) / 10 ** 24 * f["own_lt"] / d
         else:
             hf = (word(c) * f["s1"] + word(p) * f["s0"]) / 10 ** 24 * f["px"] * f["lt"] / d if f["px"] else None
-        rows.append((hf, d / 10 ** m["dd"] * usd[m["asset"]], k, u, word(liq, 1) if liq and len(liq) >= 64 else 0, same))
+        rows.append((hf, d / 10 ** m["dd"] * usd[m["asset"]], k, u, word(liq, 1) if liq and len(liq) >= 64 else None, same))
     return sorted(rows, key=lambda x: (x[0] is None, x[0] or 0, x[3]))
 
 
@@ -514,14 +515,19 @@ def _step(state, res):
     races(state, scan(state, head, res))
     info, usd = markets(now), prices()
     rows = accounts(state, info, usd)
-    broken = [x for x in rows if x[4] > 0]
+    broken = [x for x in rows if x[4]]
     opened = state.setdefault("open", {})
-    for key in [key for key in opened if key not in {f"{x[2]}:{x[3]}" for x in broken}]:
+    for key in [key for key in opened if key not in {f"{x[2]}:{x[3]}" for x in rows if x[4] != 0}]:      # 12-27：清算できる額が読めなかった回（None）は、終わったことにしない
         opened.pop(key)
     if not broken:
         fail(res, "no_opportunity")
     gas_price = int(rpc("eth_gasPrice", []), 16)
-    for hf, debt, k, u, amount, same in sorted(broken, key=lambda x: -x[1])[:MAX_CANDIDATES]:
+    # 12-27：試算が落ちた人・黒字にならない人は後ろへ回す（取り消される大口が枠を埋めると、小さい人に順番が来なかった）
+    tried = state["tried"] = {key: t for key, t in (state.get("tried") or {}).items() if key in {f"{x[2]}:{x[3]}" for x in broken}}
+    for hf, debt, k, u, amount, same in sorted(broken, key=lambda x: (tried.get(f"{x[2]}:{x[3]}", 0), -x[1]))[:MAX_CANDIDATES]:
+        if gas_price <= 0:                   # 12-29：ガス単価 0 を、ガス代 0 の黒字と数えない
+            fail(res, "price_unreliable", "ガス単価が 0")
+            break
         res["opportunities"] += 1
         m, key = MARKETS[k], f"{k}:{u}"
         unit, out = usd[m["asset"]] / 10 ** m["dd"], profit_token(k)
@@ -529,6 +535,7 @@ def _step(state, res):
         row = {"market": k, "user": u, "hf": hf and round(hf, 5), "debt_usd": round(debt, 2), "max_repay_usd": round(amount * unit, 2), "same": same}
         res["candidates"].append(row)
         best, why = best_for(k, u, amount, same)
+        tried[key] = now
         if best is None:
             row["why"] = why
             fail(res, "no_route" if why == "no_route" else "sim_revert_protocol", f"{k}:{u[:10]}:{why}")
@@ -540,6 +547,7 @@ def _step(state, res):
         if net < MIN_NET_USD:
             fail(res, "sim_negative" if net <= 0 else "dust_skipped")
             continue
+        tried.pop(key)
         res["sim_positive_now"] += 1
         ep = opened.get(key)
         if ep is None or (now - ep["sent_ts"] >= RESEND_SEC and ep["n"] < RESEND_MAX):
@@ -547,7 +555,8 @@ def _step(state, res):
             if me:                             # 番地が分からない間（共有の契約がまだ無い）は、プラスを数えるだけで依頼は出さない
                 low = max(1, min(best[0], max(best[0] // 2, int(1.5 * gas_usd / gain) + 1)))
                 res.setdefault("intents", []).append({"chain": CHAIN, "why": f"Silo v2 {k} 番 {u[:10]} 純益 {net:.3f} ドル", "data": "0x" + run_data(k, u, best[1], same, routes_of(k, same)[best[2]], low, me).hex()})
-            opened[key] = {"block": ep["block"] if ep else head, "sent_ts": now, "n": ep["n"] + 1 if ep else 1}
+            # 依頼の時刻と回数は、出した時だけ進める（12-27：前は番地が無い間も数えていて、10 回で尽きた）
+            opened[key] = {"block": ep["block"] if ep else head, "sent_ts": now if me else 0, "n": (ep["n"] if ep else 0) + bool(me)}
         if ep is None:                         # 続いている同じ機会は 1 回だけ数える
             res["positive"] += 1
             res["sim_positive_step"] += 1

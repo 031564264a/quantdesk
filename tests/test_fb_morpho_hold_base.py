@@ -236,8 +236,8 @@ def test_step_counts_capital_limited_hold_once(monkeypatch):
     assert r["watching"] == 1 and r["liquidatable"] == 1 and r["opportunities"] == 1
     assert r["sim_positive_step"] == 1 and r["positive"] == 1 and "intents" not in r
     lif = u.lif_of(ch.LLTV)
-    # 元手 10 ドルまで：担保を 10 ×（倍率 − 1）ドル分多く受け取る − ガス（200,000 × 0.01 gwei × 3000）− L1 の分
-    want = 10 * (lif - 1) - 0.006 - u.L1_FEE_USD
+    # 元手 10 ドルまで：担保を 10 ×（倍率 − 1）ドル分多く受け取る − ガス（200,000 × 0.01 gwei × 3000）− 12-27 売るガス（120,000 の分）− L1 の分
+    want = 10 * (lif - 1) - 0.006 - 0.0036 - u.L1_FEE_USD
     assert r["est_net_usd"] == pytest.approx(want, abs=2e-4) and r["native_usd"] == pytest.approx(3000, rel=1e-6)
     c = r["candidates"][0]
     assert c["result"] == "sim_ok" and c["repay_usd"] == pytest.approx(10, abs=1e-3) and c["gas_src"] == "estimate"

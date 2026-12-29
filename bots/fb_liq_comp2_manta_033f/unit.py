@@ -26,8 +26,8 @@ Comptroller 0x9f53cd350c3ac49ce6ce673abff647e5fe79a3cc）の清算を、本番�
      （flash → liquidateBorrow → redeem → 返す。次のブロックで割れる人は、時刻を 1 ブロック進めた試算。中継が時刻の上書きを通さなければ今の時刻だけ）。
      割れるまで 45 秒以内の人がいる回は、その人だけ 3 秒おきに試算し直す。
   5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ数える）。
-  6. 他人の清算のログと見比べる：こちらが見た 2 ブロック以上後に取られた = won_race、次のブロックで取られた = unknown（同じブロック。順番は入札しだい）、
-     見る前に取られた = lost_race。勝者のガスの値段（gwei）を last_winner に残す。塵（返済 1 ドル未満）は数えない。
+  6. 他人の清算のログと見比べる：こちらがガス後プラスと見た 2 ブロック以上後に取られた = won_race、次のブロックで取られた = unknown（同じブロック。順番は入札しだい）、
+     見る前に取られた・赤字の試算しか無かった = lost_race（12-27。前は赤字の試算だけでも won_race に数えた）。勝者のガスの値段（gwei）を last_winner に残す。塵（返済 1 ドル未満）は数えない。
 他人の利益は est_net_usd に数えない。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
 import json
@@ -416,7 +416,7 @@ def judge_races(state, liqs, m, res):
             state["dust_liq_seen"] = state.get("dust_liq_seen", 0) + 1
             continue
         o = op.pop(lq["user"], None)
-        v = race_verdict(o["block"] if o else None, lq["block"])
+        v = race_verdict(o.get("pos_block", o["block"]) if o and o["net"] > 0 else None, lq["block"])
         race[v] += 1
         last = {"tx": lq["tx"], "block": lq["block"], "user": lq["user"], "liquidator": lq["liquidator"], "repay": str(lq["repay"]),
                 "verdict": v, "earner": lq["liquidator"] in EARNERS}
@@ -441,12 +441,11 @@ def try_candidates(state, m, head, head_ts, res, now):
             continue
         eta = eta_sec(b["margin"], b.get("rate"))
         if b["margin"] < 0 or (eta is not None and eta <= POLL_ETA_SEC):
-            cands.append((b["margin"], u_, eta))
-    cands.sort()
+            amount = max_repay(b["borrow"], b["c_bal"], b["ex"], m["close"], m["incentive"])
+            cands.append((usd(amount, m["price"]) < MIN_REPAY_USD, b["margin"], u_, eta, amount))
+    cands.sort()                          # 塵は後ろ（12-27：割れたままの塵が 4 人いると枠が埋まり、次のブロックで割れる本物を試算しなかった）
     out = []
-    for margin, u_, eta in cands[:MAX_CANDIDATES]:
-        b = bs[u_]
-        amount = max_repay(b["borrow"], b["c_bal"], b["ex"], m["close"], m["incentive"])
+    for _dust, margin, u_, eta, amount in cands[:MAX_CANDIDATES]:
         c = {"user": u_, "margin_usd": round(margin, 6), "eta_sec": None if eta is None else round(eta, 1), "repay": str(amount), "block": head}
         out.append(c)
         if usd(amount, m["price"]) < MIN_REPAY_USD:
@@ -464,9 +463,18 @@ def try_candidates(state, m, head, head_ts, res, now):
             if c.get("revert") != NOT_YET:      # まだ健全は失敗に数えない
                 fail(res, c["result"])
             continue
-        if u_ in op:                      # 同じ借り手の同じ機会は、清算されるか消えるまで数え直さない
+        if u_ in op and op[u_]["net"] > 0:      # 黒字と数えた機会は、清算されるか消えるまで数え直さない
             op[u_].pop("gone_t", None)
             c["result"] = "already_counted"
+            continue
+        # 12-27：赤字だった機会は毎回計算し直す（前は 1 回目の赤字で打ち切り、ガス代が下がっても黒字に気づかなかった）。ガスの単価も、600 秒持つ市場の表でなく今の値で決める
+        try:
+            m["gas_price"] = int(rpc("eth_gasPrice", []), 16)
+        except Exception:  # noqa: BLE001
+            m["gas_price"] = 0
+        if m["gas_price"] <= 0:
+            c["result"] = "price_unreliable"
+            fail(res, "price_unreliable")
             continue
         gas, gas_src = gas_of(u_, amount) if not ahead else (GAS_FALLBACK, "fallback")
         p_usd = usd(profit, m["price"])
@@ -474,14 +482,17 @@ def try_candidates(state, m, head, head_ts, res, now):
         _c2, net_bid = net_usd(p_usd, gas, EARNER_BID_WEI, m["price"] / 1e18)
         c.update({"result": "sim_ok", "ahead": ahead, "profit": str(profit), "profit_usd": round(p_usd, 4), "gas": gas, "gas_src": gas_src,
                   "cost_usd": round(cost, 4), "net_usd": round(net, 4), "net_at_earner_bid_usd": round(net_bid, 4)})
-        res["opportunities"] += 1
-        op[u_] = {"block": head, "t": now, "net": net}
+        if u_ not in op:
+            res["opportunities"] += 1
+            op[u_] = {"block": head, "t": now, "net": net}
+            if net <= 0:
+                fail(res, "sim_negative")
+        op[u_].pop("gone_t", None)
         if net > 0:
+            op[u_].update({"pos_block": head, "net": net})
             res["positive"] += 1
             res["sim_positive_step"] += 1
             res["est_net_usd"] += net
-        else:
-            fail(res, "sim_negative")
     return out
 
 
@@ -499,7 +510,7 @@ def _step(state, res):
     cands = try_candidates(state, m, head, head_ts, res, t0)
     # 割れるまで少しの人がいれば、その人だけ数秒おきに読み直して試算する
     polls = 0
-    while cands and time.time() + POLL_GAP_SEC < deadline and not res["opportunities"]:
+    while cands and time.time() + POLL_GAP_SEC < deadline and not res["opportunities"] and not res["positive"]:
         nap(POLL_GAP_SEC)
         polls += 1
         blk = rpc("eth_getBlockByNumber", ["latest", False])

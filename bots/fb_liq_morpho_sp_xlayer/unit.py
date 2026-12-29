@@ -295,6 +295,8 @@ def read(state, ps, pairs):
     px = {m: word(b) for m, b in zip(ms, r[1 + n:1 + 2 * n]) if b}
     live = [m for m in mk if mk[m][2] and ps[m][3] != ZERO]
     rate = {m: word(b) for m, b in zip(live, multicall([(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in live]) if live else []) if b}
+    kept = state.setdefault("rate", {})                      # 12-27：金利が読めない回は 0 でなく前に読めた値を使う（0 だと、利息で割れた人を見落とす）
+    kept.update(rate)
     out, hf = [], state.setdefault("hf", {})
     grow = {m: price_growth(state, m, ts, px[m]) if px.get(m) else None for m in ms}
     for (m, x), b in zip(pairs, r[1 + 2 * n:]):
@@ -305,7 +307,7 @@ def read(state, ps, pairs):
             hf[x + m] = 99.0                                  # 借金なし（次に全員を読むときまで外す）
             continue
         p = {"key": x + m, "market": m, "user": x, "mp": ps[m], "asset": state["assets"][m], "shares": shares, "coll": coll, "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4],
-             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow[m]}
+             "rate": kept.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow[m]}
         p["debt"] = debt_of(shares, with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
         p["raw_debt"] = debt_of(shares, p["tba"], p["tbs"])
         p["hf"] = p["limit"] / max(p["debt"], 1)
@@ -322,12 +324,17 @@ def pool_for(state, now, asset, loan):
     c = memo.get(asset + loan)
     if c and now - c["t"] < POOL_TTL:
         return c["p"]
-    got = [("0x" + x[12:32].hex()) if x else ZERO for x in multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [asset, loan, f])) for f in FEES])]
+    raw = multicall([(FACTORY, S_POOL + encode(["address", "address", "uint24"], [asset, loan, f])) for f in FEES])
+    got = [("0x" + x[12:32].hex()) if x else ZERO for x in raw]
     real = [p for p in got if p != ZERO]
-    bal = [word(b) if b else 0 for b in multicall([(loan, S_BAL + pad(p)) for p in real])] if real else []
+    bals = multicall([(loan, S_BAL + pad(p)) for p in real]) if real else []
+    bal = [word(b) if b else 0 for b in bals]
     best = max(zip(bal, real), default=(0, None))
     pool = best[1] if best[0] else None
-    memo[asset + loan] = {"t": now, "p": pool}
+    short = None in raw or None in bals                     # 12-27：読めなかったプールがある回は、前のプールがあればそれを使い、6 時間でなく 1 分だけ覚える
+    if short and c and c["p"]:
+        pool = c["p"]
+    memo[asset + loan] = {"t": now - POOL_TTL + 60 if short else now, "p": pool}
     return pool
 
 
@@ -398,7 +405,12 @@ def evaluate(state, res, p, head, now, cash):
     row = {"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 6), "debt_usd": round(usd(loan, p["debt"]), 2), "by_interest": int(p["raw_debt"] <= p["limit"])}
     res["candidates"].append(row)
     res["opportunities"] += 1
-    have = cash.get(p["market"], 0)
+    have = cash.get(p["market"])
+    if have is None:                                        # 12-27：現金が読めなかった回を「手元の現金 0」とみなさない。1 度だけ読み直し、だめなら別の理由で数える
+        row["result"] = "cash_unread"
+        have = vault_cash(state, {p["market"]: p["mp"]}).get(p["market"])
+        if have is None:
+            return fail(res, "rpc_denied", "cash:" + p["market"][:10])
     row["cash_usd"] = round(have / 10 ** ASSET_DEC[p["asset"]], 2)
     r = pool_for(state, now, p["asset"], loan)
     if r is None:
@@ -569,7 +581,7 @@ def _step(state, res):
         if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:
             break
         time.sleep(NEAR_GAP)
-    if looks > 1:
+    if looks > 1 or bad:                                     # 12-27：割れた人が居る回は試算の直前に読む（ログを読む間に進んだ分だけ、黒字を見つけた高さが早く記録されていた）
         head = res["head"] = int(rpc("eth_blockNumber", []), 16)
     cash = {}
     try:

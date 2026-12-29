@@ -16,7 +16,11 @@ _spec = importlib.util.spec_from_file_location("keeper_paper_aura_bot", _HERE / 
 bot = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bot)
 _ctx = None
-_prev = {}
+
+
+def _totals(chains):
+    return {"opportunities": sum(c.get("shots", 0) for c in chains.values()),
+            "errors": sum(c.get("errors", 0) for c in chains.values())}
 
 
 def step(state):
@@ -26,12 +30,10 @@ def step(state):
     state.setdefault("claim", {})
     state.setdefault("shots", {})
     _ctx["state"] = state
+    before = _totals(_ctx["stats"].get("chains", {}))   # 12-27：再起動直後に stats.json の累計を今回の分に数えない
     stats = bot.tick(_ctx)
     ch = stats.get("chains", {})
-    cur = {"opportunities": sum(c.get("shots", 0) for c in ch.values()),
-           "errors": sum(c.get("errors", 0) for c in ch.values())}
-    out = {k: v - _prev.get(k, 0) for k, v in cur.items()}
-    _prev.update(cur)
+    out = {k: v - before[k] for k, v in _totals(ch).items()}
     out["best_net_usd"] = {k: c.get("best_net_usd") for k, c in ch.items()}
     out["still_open"] = sum(c.get("still_open", 0) for c in ch.values())
     out["earmarks_seen"] = sum(c.get("earmarks_seen", 0) for c in ch.values())

@@ -1121,6 +1121,8 @@ def unhealthy(state):
     for b, (ok, ret) in zip(read, res):
         if ok and len(ret) >= 192:
             hfm[b] = [word_int(ret, 1), min(word_int(ret, 5), HF_CAP)]
+    lost = {b for b, (ok, ret) in zip(read, res) if not (ok and len(ret) >= 192)}
+    state["unread"] = sorted(lost)      # 12-27：この回に読めなかった人。前の健全度のまま試さない（下）・直ったとも決めない（_step）
     ask = list(dict.fromkeys(unknown + [b for b in fresh + part if b in hfm and hfm[b][0] > 0]))
     if ask:
         try:
@@ -1143,7 +1145,7 @@ def unhealthy(state):
     unit = state.get("unit") or 1
     state["read_stats"]["debt_total_base"] = round(sum(hfm[b][0] for b in bs if b in hfm) / unit, 4)      # 基準通貨（v2 の Polygon は ETH）
     state["read_stats"]["debt_total_usd"] = round(state["read_stats"]["debt_total_base"] * bu, 2)
-    out = [(b, hfm[b][0], hfm[b][1]) for b in bs if b in hfm and hfm[b][0] > 0 and 0 < hfm[b][1] < 10 ** 18]
+    out = [(b, hfm[b][0], hfm[b][1]) for b in bs if b in hfm and b not in lost and hfm[b][0] > 0 and 0 < hfm[b][1] < 10 ** 18]
     return sorted(out, key=lambda x: -x[1])
 
 
@@ -1239,6 +1241,7 @@ def fast_intents(state, res, t0):
     pend = [p for p in state.pop("pending", []) if t0 - p.get("t", 0) <= PENDING_MAX_SEC]
     if not pend:
         return False
+    state["pending"] = pend          # 12-27：結論が出た候補だけ消す（前は先に全部消していて、値段・ガス・試算の通信が落ちるとなくなった）
     res["fast_path"] = len(pend)
     prices = read_prices(state)
     base_usd, native_usd = base_and_native(prices, state["unit"])
@@ -1246,18 +1249,19 @@ def fast_intents(state, res, t0):
     held, cands, override = {}, [], dry_override()
     eps = state.setdefault("episodes", {})
     for p in pend[:PENDING_MAX]:
-        why = None
+        why, over = None, True       # over：結論が出た（出した・もう通らない・赤字）。値段や通信の失敗・時間切れなら次の回にまた確かめる
         route = [tuple(h) for h in p["route"]]
         c = {"user": p["user"], "coll": p["coll"], "debt": p["debt"], "result": "fast_recheck", "found_block": p.get("block")}
         cands.append(c)
         if base_usd <= 0 or native_usd <= 0:
-            why = "price"
+            why, over = "price", False
         else:
             try:
                 profit = decode(["uint256"], call(DRY_ADDR, liq_data(p["src"], p["coll"], p["debt"], p["user"], p["amount"], route),
                                                   frm=DRY_OWNER, override=override, gas=SIM_GAS))[0]
             except Exception as e:  # noqa: BLE001
-                why = "recheck:" + classify_revert(e)[1]
+                kind, name = classify_revert(e)
+                why, over = "recheck:" + name, not kind.startswith("rpc_")
             else:
                 p_usd = value_usd(profit, p["debt_dec"], prices.get(p["debt"], 0), state["unit"], base_usd)
                 cost, net = net_usd(p_usd, p["gas"], gas_price, native_usd)
@@ -1265,7 +1269,7 @@ def fast_intents(state, res, t0):
                 if net <= 0:
                     why = "negative"
                 elif time.time() - t0 > FRESH_SEC:
-                    why = "slow_run"          # 確かめ直しが遅れた（中継が重い）。古い依頼は出さない
+                    why, over = "slow_run", False      # 確かめ直しが遅れた（中継が重い）。古い依頼は出さない
                 else:
                     res.setdefault("intents", []).append({
                         "chain": CHAIN, "why": f"{p['user'][:10]} 純益 {net:.4f} ドル",
@@ -1274,9 +1278,13 @@ def fast_intents(state, res, t0):
                     c["intent"] = 1
                     if p["user"] in eps:
                         eps[p["user"]]["sent"] = int(t0)
+        if over:
+            pend.remove(p)
         if why:
             c["intent_held"] = why
             held[why] = held.get(why, 0) + 1
+    if not pend:
+        state.pop("pending")
     if held:
         res["intent_held"] = held
     if not res.get("intents"):
@@ -1309,19 +1317,21 @@ OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信�
 
 
 def ours(tx):
-    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ None（12-27：前は False で、ほかの人に負けたと数えていた）。"""
     try:
-        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+        return rpc("eth_getTransactionByHash", [tx])["from"].lower() == OUR_SENDER
     except Exception:  # noqa: BLE001
-        return False
+        return None
 
 
 def judge_races(state, fresh, known_before, res):
-    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人）。
-    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。"""
+    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人・送信者を読めなかった清算）。
+    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。
+    12-27：試算の記録が無くても、知っていた人なら送信者を調べる（自分の着地も、ログが届く前に「直った」と読めて記録が閉じている）。"""
     race = {"won_race": 0, "lost_race": 0, "unknown": 0, "sim_first": 0}
     eps = state.setdefault("episodes", {})
     by = state.setdefault("liquidators", {})
+    others = state.setdefault("others", [])      # うちの取引ではないと確かめた清算の契約（同じ相手は 1 回だけ調べる）
     cum = state.setdefault("race_cum", dict(race))
     if "sim_first" not in cum:
         old = cum.get("won_race", 0)
@@ -1331,18 +1341,20 @@ def judge_races(state, fresh, known_before, res):
         ep = eps.get(lq["user"])
         simmed = bool(ep and lq["block"] > ep["block"])
         race["sim_first"] += simmed
-        if simmed and ours(lq["tx"]):
-            out = "won_race"
-        elif simmed or lq["user"] in known_before:
-            out = "lost_race"
+        out = "unknown"
+        if simmed or lq["user"] in known_before:
+            mine = lq["liquidator"] not in others and ours(lq["tx"])
+            if mine is False and lq["liquidator"] not in others:
+                others.append(lq["liquidator"])
+            out = {True: "won_race", False: "lost_race"}.get(mine, "unknown")
+        if out == "lost_race":
             fail(res, "race_lost")
-        else:
-            out = "unknown"
         race[out] += 1
         if simmed:
             state["races"] = ((state.get("races") or []) + [{"user": lq["user"], "out": out, "our_block": ep["block"], "their_block": lq["block"],
                                                             "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]}])[-10:]
             eps.pop(lq["user"], None)
+    del others[:-200]
     state.pop("won", None)
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
@@ -1371,7 +1383,7 @@ def _step(state, res):
     bad = unhealthy(state)
     res["sec_parts"] = {"scan": round(t_read - t0, 2), "accounts": round(time.time() - t_read, 2)}
     eps = state.setdefault("episodes", {})
-    bad_set = {b for b, _, _ in bad}
+    bad_set = {b for b, _, _ in bad} | set(state.get("unread", []))      # 読めなかった人の機会の記録と休みは残す（12-27）
     for b in [b for b in eps if b not in bad_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
@@ -1450,7 +1462,8 @@ def _step(state, res):
         due = ep is None or t0 - ep.get("sent", 0) >= INTENT_REPEAT_SEC
         if due and time.time() - t0 > FRESH_SEC:
             # 遅い回の依頼は送る係に届く前に古くなる → 次の回の頭で確かめ直して出す（fast_intents）
-            pend = state.setdefault("pending", [])
+            # 12-27：sent（出した時刻）は本当に出した時だけ付ける。前は枠に入らなかった人も「出した」ことにして INTENT_REPEAT_SEC 黙っていた
+            pend = state["pending"] = [p for p in state.get("pending", []) if p["user"] != user]
             if len(pend) < PENDING_MAX:
                 pend.append({"t": int(time.time()), "user": user, "coll": pair["coll"], "debt": pair["debt"], "debt_dec": pair["debt_dec"],
                              "amount": best["amount"], "src": best["src"], "route": [list(h) for h in best["route"]],
@@ -1458,18 +1471,19 @@ def _step(state, res):
             hk = res.setdefault("intent_held", {})
             hk["next_run"] = hk.get("next_run", 0) + 1
             c["intent_held"] = "next_run"
-            if ep is not None:
-                ep["sent"] = int(t0)
         elif due:
             deadline = 0     # 依頼は回が終わってから書き出される。ここで終える
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル",
                 "data": "0x" + liq_data(best["src"], pair["coll"], pair["debt"], user, best["amount"], best["route"],
                                         min_profit_floor(best["profit"], p_usd, cost)).hex()})
+            rest = [p for p in state.pop("pending", []) if p["user"] != user]      # 同じ人の置いた候補は消す（2 回出さない）
+            if rest:
+                state["pending"] = rest
             if ep is not None:
                 ep["sent"] = int(t0)
         if user not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
-            eps[user] = {"block": head, "t": int(t0), "sent": int(t0), "net_usd": round(net, 6)}
+            eps[user] = {"block": head, "t": int(t0), "sent": 0 if "intent_held" in c else int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
@@ -1575,7 +1589,8 @@ def early(state, res):
         near = early_near(state)[:MC_CHUNK]
         state["early_due"] = dict(sorted(early_due(near, now).items(), key=lambda x: x[1])[:20]) if near else {}
     due = state.get("early_due", {})
-    for u in [u for u, p in plans.items() if not (u in due or 0 <= now - p["due_at"] < EARLY_LATE_SEC)]:
+    # 12-27：割れる時刻が 10 秒より動いた人の依頼も、作り直す前に消す（前は、15 分より先に延びた人と 1 回の人数からあふれた人に、古い時刻の依頼が残った）
+    for u in [u for u, p in plans.items() if (abs(p["due_at"] - due[u]) > 10 if u in due else not 0 <= now - p["due_at"] < EARLY_LATE_SEC)]:
         plans.pop(u)                 # 返した・値段が動いて遠のいた・もう過ぎた
     made = 0
     for u, at in due.items():

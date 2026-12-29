@@ -303,7 +303,7 @@ class FakeChain:
                 return encode(["uint256"], [10 ** 8])
             if s == u.S_PRICE:
                 a = decode(["address"], arg)[0].lower()
-                return encode(["uint256"], [self.tok[a][3] if a in self.tok else 0])
+                return encode(["uint256"], [self.tok[a][3] if a in self.tok else self.tok[self.debt][3] if a == u.CASH_OUT else 0])
         if to in self.tok and s == u.S_DECIMALS:
             return encode(["uint256"], [self.tok[to][2]])
         if s == u.S_BALANCE:
@@ -318,6 +318,8 @@ class FakeChain:
             return hex(self.head)
         if method == "eth_gasPrice":
             return hex(10 ** 7)      # 0.01 gwei
+        if method == "eth_getTransactionByHash":
+            return {"from": A(0x51)}      # 清算したのはほかの人
         if method == "eth_getLogs":
             f = params[0]
             assert f["address"] == u.POOL and "topics" not in f      # topics では絞らない
@@ -804,7 +806,7 @@ def test_evm_simulate_and_gas(env, monkeypatch):
     # 1 本目の道（半値）で大きさを決め、最後に 2 本目（1:1）と比べて良い方を選ぶ。利益は USDC の量
     assert best["src"] == u.SRCS[0] == 2 and best["profit"] == 90 * 10 ** 6 - 450_000 and best["amount"] == 900 * 10 ** 6 and reverts == []
     assert best["exit"] == two and best["paid"] == env["usdc"] and best["sendable"] is True
-    assert u.paid_usd(best["profit"], best, pair, {}, 10 ** 8, 1.0) == pytest.approx(89.55)
+    assert u.paid_usd(best["profit"], best, pair, {}, 10 ** 8, 1.0) == 0      # 12-27：値段が読めない ＝ 1 ドルとは決めない
     assert u.paid_usd(best["profit"], best, pair, {env["usdc"]: 99 * 10 ** 6}, 10 ** 8, 1.0) == pytest.approx(89.55 * 0.99)
     gas, src = u.gas_of(best["data"])
     assert src == "estimate" and 100_000 < gas < 900_000

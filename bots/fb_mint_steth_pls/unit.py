@@ -191,6 +191,7 @@ def _step(state, res):
             state["fwd"], state["gross"] = b, gross
             if gross <= 0:
                 fail(res, "sim_negative")                  # 枠が無い（前のブロックで先まで取られることは無いはず）
+                rows.append([b, [["none", 0.0] for _ in BIDS]])      # 12-27：見送りの 0 も 1 日あたりの換算に入れる（前は枠のあるブロックだけの平均を 1 日分に伸ばしていた）
                 continue
             got = [[outcome(row, k), round(net_pls(row, k, gross), 1)] for k in BIDS]
             rows.append([b, got])

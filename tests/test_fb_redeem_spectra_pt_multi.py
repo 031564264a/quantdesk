@@ -23,6 +23,10 @@ def a(n):
     return "0x" + hex(n)[2:].rjust(40, "0")
 
 
+def to_addr(arg):
+    return "0x" + arg[12:32].hex()
+
+
 class Fake:
     """PT 4 個：0＝満期を過ぎて安い（USDC）、1＝満期を過ぎて差なし、2＝満期前、3＝満期を過ぎて安いが元の通貨がドルでない。"""
 
@@ -68,8 +72,8 @@ class Fake:
                 return adr(self.und[i])
             if s == u.S["convertToAssets(uint256)"]:
                 return word(n * 125 // 100 // 10 ** 12)                 # IBT 18 桁 → 元の通貨 6 桁
-            if s == u.S["maxRedeem(address)"]:
-                return word(0)
+            if s == u.S["maxRedeem(address)"]:                          # 持ち主が引き出せる量。IBT を持つのは PT の契約だけ
+                return word(10 ** 24 if to_addr(arg) == self.pts[i] else 0)
         if to in self.pools:
             i = self.pools.index(to)
             if s == u.S["coins(uint256)"]:

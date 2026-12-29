@@ -567,10 +567,11 @@ def unhealthy(state):
     part, fresh = rest[cur:cur + REST_PER_RUN], unread(state)[:FRESH_PER_RUN]
     state["rest_cur"] = cur + len(part)
     seeds = {u.lower() for u in SEED_USERS}
-    read = near + fresh + part
+    read, lost = near + fresh + part, []
     for b, (ok, ret) in zip(read, multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in read])):
         if not (ok and len(ret) >= 192):
             known[b] = known.pop(b, 0)      # 読めなかった人は列の後ろへ（同じ人で列を詰まらせない）
+            lost.append(b)
             continue
         debt, hf = word_int(ret, 1), min(word_int(ret, 5), HF_CAP)
         hfm[b] = [debt, hf]
@@ -582,7 +583,8 @@ def unhealthy(state):
     good = sum(v[0] for v in hfm.values() if v[1] >= 10 ** 18)
     state["read_stats"] = {"near": len(near), "fresh": len(fresh), "rest": len(part), "known": len(hfm), "unread": len(unread(state)),
                            "debt_total_usd": round(sum(v[0] for v in hfm.values()) / unit * bu, 2), "debt_healthy_usd": round(good / unit * bu, 2)}
-    out = [(b, v[0], v[1]) for b, v in hfm.items() if v[0] > 0 and 0 < v[1] < 10 ** 18]
+    state["unread"] = lost      # 12-27：この回に読めなかった人。前の健全度のまま試さない（下）・直ったとも決めない（_step）
+    out = [(b, v[0], v[1]) for b, v in hfm.items() if v[0] > 0 and 0 < v[1] < 10 ** 18 and b not in lost]
     return sorted(out, key=lambda x: -x[1])
 
 
@@ -677,40 +679,46 @@ OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信�
 
 
 def ours(tx):
-    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ None（12-27：前は False で、ほかの人に負けたと数えていた）。"""
     try:
-        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+        return rpc("eth_getTransactionByHash", [tx])["from"].lower() == OUR_SENDER
     except Exception:  # noqa: BLE001
-        return False
+        return None
 
 
 def judge_races(state, fresh, known_before, res):
-    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人）。
-    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。"""
+    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人・送信者を読めなかった清算）。
+    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。
+    12-27：試算の記録が無くても、知っていた人なら送信者を調べる（自分の着地も、ログが届く前に「直った」と読めて記録が閉じている）。"""
     race = {"won_race": 0, "lost_race": 0, "unknown": 0, "sim_first": 0}
-    eps = state.setdefault("episodes", {})
+    eps, ended = state.setdefault("episodes", {}), state.setdefault("ended", {})      # ended：閉じた機会。清算のログは遅れて届く（12-27）
     by = state.setdefault("liquidators", {})
+    others = state.setdefault("others", [])      # うちの取引ではないと確かめた清算の契約（同じ相手は 1 回だけ調べる）
     cum = state.setdefault("race_cum", dict(race))
     if "sim_first" not in cum:
         old = cum.get("won_race", 0)
         cum.update({"won_race": 0, "lost_race": cum.get("lost_race", 0) + old, "sim_first": old})
     for lq in fresh:
         by[lq["liquidator"]] = by.get(lq["liquidator"], 0) + 1
-        ep = eps.get(lq["user"])
-        simmed = bool(ep and lq["block"] > ep["block"])
+        ep = next((e for e in (eps.get(lq["user"]), ended.get(lq["user"])) if e and lq["block"] > e["block"]), None)
+        simmed = bool(ep)
         race["sim_first"] += simmed
-        if simmed and ours(lq["tx"]):
-            out = "won_race"
-        elif simmed or lq["user"] in known_before:
-            out = "lost_race"
+        out = "unknown"
+        if simmed or lq["user"] in known_before:
+            mine = lq["liquidator"] not in others and ours(lq["tx"])
+            if mine is False and lq["liquidator"] not in others:
+                others.append(lq["liquidator"])
+            out = {True: "won_race", False: "lost_race"}.get(mine, "unknown")
+        if out == "lost_race":
             fail(res, "race_lost")
-        else:
-            out = "unknown"
         race[out] += 1
         if simmed:
             state["races"] = ((state.get("races") or []) + [{"user": lq["user"], "out": out, "our_block": ep["block"], "their_block": lq["block"],
                                                             "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]}])[-10:]
-            eps.pop(lq["user"], None)
+            if ended.pop(lq["user"], None) is not ep:
+                eps.pop(lq["user"], None)
+    state["ended"] = dict([x for x in ended.items() if x[1]["gone"] >= state.get("fwd", 0)][-50:])      # 閉じた時のブロックまでログを読み終わったら捨てる
+    del others[:-200]
     state.pop("won", None)
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
@@ -735,9 +743,9 @@ def _step(state, res):
     race = judge_races(state, fresh, known_before, res)
     bad = unhealthy(state)
     eps = state.setdefault("episodes", {})
-    bad_set = {b for b, _, _ in bad}
+    bad_set = {b for b, _, _ in bad} | set(state.get("unread", []))      # 読めなかった人の機会の記録と休みは残す（12-27）
     for b in [b for b in eps if b not in bad_set]:
-        eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
+        state.setdefault("ended", {})[b] = {**eps.pop(b), "gone": head}      # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     prices, base_usd, native_usd, gas_price = {}, 0.0, 0.0, 0
     if bad or not state.get("base_usd"):
         prices = read_prices(state)

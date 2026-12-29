@@ -29,6 +29,7 @@ T_AAVE = "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
 SPAN_MAX = 6000             # 1 回に読む幅（Base は 0.2 秒に 1 ブロック＝20 分）。止まっていた間が長ければ飛ばして数える
 STEP_SEC = 60               # 1 回に試算へ使う時間
 QUEUE_MAX = 40
+TRIES = 3                   # 12-27：受領書・値段が一時的に読めない取引は、次の回にやり直す（この回数まで）
 DRY = "0x00000000000000000000000000000000000f1a55"
 OWNER = "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"
 NO_PROFIT = 2 ** 255
@@ -248,7 +249,7 @@ def replay(rc, ts, state):
     px = prices({j[2][0] for j in jobs} | {WETH}, ts)
     if WETH.lower() not in px or any(j[2][0].lower() not in px for j in jobs):
         return None
-    ours = 0.0
+    ours, best = 0.0, {}
     routes = state.setdefault("routes", {})
     for mid, user, mp in jobs:
         if mid not in routes:
@@ -258,11 +259,19 @@ def replay(rc, ts, state):
         if word(pos, 1) and routes[mid]:
             got = best_profit(mp, user, word(pos, 1), word(pos, 2), routes[mid], before, override_at(mp[2], price))
             p, dec = px[mp[0].lower()]
-            ours += got / 10 ** dec * p
+            v = got / 10 ** dec * p
+            ours += v
+            best[mp[1].lower()] = max(best.get(mp[1].lower(), 0.0), v)
     eth = px[WETH.lower()][0]
     gas = int(rc["gasUsed"], 16) * int(rc["effectiveGasPrice"], 16) / 1e18 * eth
     bid_usd = bid / 1e18 * eth
-    return {"bid_usd": round(bid_usd, 3), "gas_usd": round(gas, 3), "ours_usd": round(ours, 3), "margin_usd": round(ours - gas - bid_usd, 3), "n": len(liqs)}
+    # 12-27：同じ担保を売る清算は同じプールを使うのに、それぞれ清算前の流動性で試算している。足し算は上限なので、
+    #   勝ちの判定は担保ごとに最大の 1 件だけを足した額（下限）で出す。足し算は ours_upper_usd に残す。
+    low = sum(best.values())
+    r = {"bid_usd": round(bid_usd, 3), "gas_usd": round(gas, 3), "ours_usd": round(low, 3), "margin_usd": round(low - gas - bid_usd, 3), "n": len(liqs)}
+    if ours - low > 1e-9:
+        r["ours_upper_usd"] = round(ours, 3)
+    return r
 
 
 def _step(state, res):
@@ -283,14 +292,19 @@ def _step(state, res):
                 queue.append(lg["transactionHash"])
         cum["dropped"] += max(0, len(queue) - QUEUE_MAX)
         del queue[:-QUEUE_MAX]
+    tries = state.setdefault("tries", {})     # tx → [失敗した回数, 種類を数えたか]
+    again = []
     t0 = time.time()
     while queue and time.time() - t0 < STEP_SEC:
         tx = queue.pop(0)
+        n, counted = tries.pop(tx, [0, False])
         try:
             rc = rpc("eth_getTransactionReceipt", [tx])
             topics = {lg["topics"][0] for lg in rc["logs"] if lg["topics"]}
             kind = "morpho" if liquidations(rc) else "aave" if T_AAVE in topics else "other"
-            cum[kind] += 1
+            if not counted:
+                cum[kind] += 1
+                counted = True
             if kind != "morpho":
                 continue
             ts = int(rpc("eth_getBlockByNumber", [rc["blockNumber"], False])["timestamp"], 16)
@@ -298,9 +312,18 @@ def _step(state, res):
         except Exception as e:  # noqa: BLE001  1 件の失敗で残りを止めない
             res["errors"] += 1
             res["last_error"] = (type(e).__name__ + ": " + str(e))[:200]
+            if n + 1 < TRIES:
+                tries[tx] = [n + 1, counted]
+                again.append(tx)
+            else:
+                cum["gave_up"] = cum.get("gave_up", 0) + 1
             continue
         if r is None:
-            cum["no_price"] = cum.get("no_price", 0) + 1
+            if winning_bid(rc) is not None and n + 1 < TRIES:     # 値段が読めなかった（ETH 以外の入札はやり直さない）
+                tries[tx] = [n + 1, counted]
+                again.append(tx)
+            else:
+                cum["no_price"] = cum.get("no_price", 0) + 1
             continue
         win = r["margin_usd"] > 0
         res["opportunities"] += 1
@@ -311,6 +334,9 @@ def _step(state, res):
         for k, v in (("bid_usd", r["bid_usd"]), ("ours_usd", r["ours_usd"]), ("margin_usd", max(0.0, r["margin_usd"]))):
             cum[k] = round(cum[k] + v, 3)
         state["recent"] = (state.get("recent") or [])[-14:] + [{"tx": tx, "t": ts, "win": win, **r}]
+    queue.extend(again)
+    for k in [k for k in tries if k not in queue]:
+        del tries[k]
 
 
 def step(state: dict) -> dict:

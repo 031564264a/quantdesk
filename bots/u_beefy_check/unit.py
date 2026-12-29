@@ -200,12 +200,14 @@ def parse_receipt(rc, tx, strat):
 
 
 def aggregate(rows):
-    by = {}
+    by, paid = {}, set()
     for r in rows:
         a = by.setdefault(r["from"], {"n": 0, "call_fee_weth": 0.0, "gas_eth": 0.0, "via": {}})
         a["n"] += 1
         a["call_fee_weth"] += r["call_fee_weth"]
-        a["gas_eth"] += r["gas_eth"]
+        if not r.get("tx") or r["tx"] not in paid:      # 12-27：ガス代は取引ごとに 1 回（1 取引で複数の収穫がある）
+            a["gas_eth"] += r["gas_eth"]
+            paid.add(r.get("tx"))
         a["via"][r["to"]] = a["via"].get(r["to"], 0) + 1
     return dict(sorted(by.items(), key=lambda kv: -kv[1]["n"]))
 
@@ -238,7 +240,7 @@ def step(state):
             sims.append({"strategy": s, **i, "call_reward_usd": eth_usd and round(i["call_reward_weth"] * eth_usd, 2),
                          "hours_since_harvest": round((ts - i["last_harvest"]) / 3600, 1) if i["last_harvest"] else None,
                          "sim": sim, "sim_fee_usd": round(fee * eth_usd, 2) if fee is not None and eth_usd else None,
-                         "sim_vs_callreward": round(fee / i["call_reward_weth"], 3) if fee and i["call_reward_weth"] else None})
+                         "sim_vs_callreward": round(fee / i["call_reward_weth"], 3) if fee is not None and i["call_reward_weth"] else None})
         out["now_top"] = sims
     except Exception as e:  # noqa: BLE001
         errors += 1
@@ -248,15 +250,21 @@ def step(state):
         if head:
             watch = list(dict.fromkeys(SUSPECTS + top))[:10]
             logs = harvest_logs(watch, head)
-            rows = []
+            rows, seen, unread = [], set(), 0
             for lg in logs[-MAX_RECEIPTS:]:
                 h = lg["transactionHash"]
-                rc = rpc("eth_getTransactionReceipt", [h]) or {}
-                tx = rpc("eth_getTransactionByHash", [h]) or {}
+                if (h, lg["address"].lower()) in seen:       # 12-27：同じ取引の同じ strategy の 2 つ目のログは数えない
+                    continue
+                seen.add((h, lg["address"].lower()))
+                rc = rpc("eth_getTransactionReceipt", [h])
+                tx = rpc("eth_getTransactionByHash", [h])
+                if not rc or not tx:                          # 12-27：読めない取引を報酬 0・ガス 0 にしない
+                    unread += 1
+                    continue
                 r = parse_receipt(rc, tx, lg["address"].lower())
                 r["harvester_topic"] = topic_addr(lg["topics"][1]) if len(lg.get("topics", [])) > 1 else None
                 rows.append(r)
-            out["past_harvests"] = {"strategies": watch, "blocks": BACK_BLOCKS, "logs": len(logs), "read": len(rows),
+            out["past_harvests"] = {"strategies": watch, "blocks": BACK_BLOCKS, "logs": len(logs), "read": len(rows), "unread": unread,
                                     "by_sender": aggregate(rows), "rows": rows[-25:]}
     except Exception as e:  # noqa: BLE001
         errors += 1

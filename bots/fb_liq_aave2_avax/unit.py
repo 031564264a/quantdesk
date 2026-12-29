@@ -799,7 +799,9 @@ def unhealthy(state, res):
         often = HOT_OFTEN_USD * (state.get("unit") or 1)
         hot = [b for b in hot if seen[b][0] >= often or seen[b][1] < 10 ** 18]      # 重い回で割れていた小口は、次の回に試すので残す
     bs = list(dict.fromkeys(hot + todo))
-    seen.update(read_accounts(bs))
+    got = read_accounts(bs)
+    seen.update(got)
+    state["unread"] = [b for b in bs if b not in got]      # 12-27：この回に読めなかった人。前の健全度のまま試さない（下）・直ったとも決めない（_step）
     if len(known) > PRUNE_OVER:      # 人が増えたら、返し終わった人を外す（また借りれば新しい側のログで戻る）
         for b in [b for b, v in seen.items() if v is None and b not in SEEDS]:
             known.pop(b, None)
@@ -808,7 +810,7 @@ def unhealthy(state, res):
     unit = state.get("unit") or 1
     res.update({"hot": n_hot, "hot_read": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live) / unit),
                 "heavy": state.get("heavy", True)})
-    return sorted(((b, seen[b][0], seen[b][1]) for b in bs if seen.get(b) and 0 < seen[b][1] < 10 ** 18), key=lambda x: -x[1])
+    return sorted(((b, seen[b][0], seen[b][1]) for b in got if seen.get(b) and 0 < seen[b][1] < 10 ** 18), key=lambda x: -x[1])
 
 
 def v_debt_small(state, v):
@@ -930,7 +932,7 @@ def _step(state, res):
         state["heavy"] = False          # 全員の読み直しは、下のログ読みの後だけ
     bad = unhealthy(state, res)
     eps = state.setdefault("episodes", {})
-    bad_set = {b for b, _, _ in bad}
+    bad_set = {b for b, _, _ in bad} | set(state.get("unread", []))      # 読めなかった人の機会の記録と休みは残す（12-27）
     for b in [b for b in eps if first and b not in bad_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
@@ -1121,7 +1123,8 @@ def early(state, res):
         near = early_near(state)[:MC_CHUNK]
         state["early_due"] = dict(sorted(early_due(near, now).items(), key=lambda x: x[1])[:20]) if near else {}
     due = state.get("early_due", {})
-    for u in [u for u, p in plans.items() if not (u in due or 0 <= now - p["due_at"] < EARLY_LATE_SEC)]:
+    # 12-27：割れる時刻が 10 秒より動いた人の依頼も、作り直す前に消す（前は、15 分より先に延びた人と 1 回の人数からあふれた人に、古い時刻の依頼が残った）
+    for u in [u for u, p in plans.items() if (abs(p["due_at"] - due[u]) > 10 if u in due else not 0 <= now - p["due_at"] < EARLY_LATE_SEC)]:
         plans.pop(u)                 # 返した・値段が動いて遠のいた・もう過ぎた
     made = 0
     for u, at in due.items():

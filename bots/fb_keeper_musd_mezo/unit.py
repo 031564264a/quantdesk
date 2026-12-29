@@ -83,6 +83,7 @@ S_KEEP = sel("keep(address,address,address,address,uint256)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_FETCH, S_GETLAST, S_GETPREV = sel("fetchPrice()"), sel("getLast()"), sel("getPrev(address)")
 S_ICR, S_DEBTCOLL = sel("getCurrentICR(address,uint256)"), sel("getEntireDebtAndColl(address)")
+S_STATUS = sel("getTroveStatus(address)")     # 1 開いている・2 持ち主が閉じた・3 清算・4 償還
 REVERT_KIND = {
     "0x" + sel("SellShort(uint256)").hex(): ("sim_revert_swap", "SellShort"),
     "0x" + sel("BadPlan()").hex(): ("sim_revert_route", "BadPlan"),
@@ -218,10 +219,11 @@ def read_troves():
             break
         a = encode(["address"], [cur])
         q = read_many([(SORTED, S_GETPREV + a), (TROVE_MANAGER, S_ICR + encode(["address", "uint256"], [cur, price])), (TROVE_MANAGER, S_DEBTCOLL + a)])
-        if any(x is None for x in q):
+        # getEntireDebtAndColl：(担保, 元本, 利息, …)。12-27：この人だけ読めないときは飛ばして先へ進む（後ろの人まで消えた扱いにしない）
+        if q[1] is not None and q[2] is not None:
+            out.append({"addr": cur, "icr": word_int(q[1]), "coll": word_int(q[2], 0), "debt": word_int(q[2], 1) + word_int(q[2], 2)})
+        if q[0] is None:
             break
-        # getEntireDebtAndColl：(担保, 元本, 利息, …)
-        out.append({"addr": cur, "icr": word_int(q[1]), "coll": word_int(q[2], 0), "debt": word_int(q[2], 1) + word_int(q[2], 2)})
         cur = word_addr(q[0])
     return price, out
 
@@ -246,14 +248,42 @@ def rehearse(state, t, price, now):
     state["rehearse_t"] = now
 
 
-def judge_gone(state, troves, head, res):
-    """前の回に見ていた Trove が消えた：割れていて先にプラスを見ていた → won、割れていたのにプラスを見ていない → lost、割れる前に消えた → unknown（返済・償還）。"""
+def recheck(state, troves, price):
+    """見ていたのに今回の一覧に無い Trove だけを読み直す（12-27：1 回読めなかっただけ・順位が上がっただけのものを「消えた」と数えない）。
+    → {番地: "wait"（読めない・割れたまま開いている＝見張りを続ける）/ "open"（割れずに開いている＝順位が上がっただけ）/ "repaid"（返済・償還で閉じた）/ "closed"（閉じた）}"""
+    here, calls = {t["addr"] for t in troves}, []
+    miss = [a for a in state["watch"] if a not in here]
+    for a in miss:
+        calls += [(TROVE_MANAGER, S_ICR + encode(["address", "uint256"], [a, price])), (TROVE_MANAGER, S_STATUS + encode(["address"], [a]))]
+    try:
+        q = read_many(calls) if calls else []
+    except Exception:  # noqa: BLE001
+        q = [None] * len(calls)                # 読み直しが落ちても、この回の試算と依頼は止めない
+    out = {}
+    for i, a in enumerate(miss):
+        icr, status = (None if x is None else word_int(x) for x in q[2 * i:2 * i + 2])
+        if icr is None or icr < MCR:
+            out[a] = "wait"
+        elif icr < 2 ** 256 - 1:
+            out[a] = "open"
+        else:                                  # 負債 0 の健全度は 2^256 − 1 ＝閉じている
+            out[a] = "repaid" if status in (2, 4) else "closed"
+    return out
+
+
+def judge_gone(state, troves, head, res, how=None):
+    """前の回に見ていた Trove が消えた：割れていて先にプラスを見ていた → won、割れていたのにプラスを見ていない → lost、割れる前に消えた・返済か償還で閉じた → unknown。
+    how は recheck の答え（渡さなければ、一覧に無いものは全部閉じたとみなす）。"""
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     here = {t["addr"] for t in troves}
     for addr, w in list(state.get("watch", {}).items()):
-        if addr in here:
+        x = (how or {}).get(addr, "closed")
+        if addr in here or x == "wait":
             continue
-        k = "won_race" if w.get("positive_block") else ("lost_race" if w.get("broken_block") else "unknown")
+        if x == "open":
+            state["watch"].pop(addr)
+            continue
+        k = "unknown" if x == "repaid" else "won_race" if w.get("positive_block") else ("lost_race" if w.get("broken_block") else "unknown")
         cum[k] += 1
         if k == "lost_race":
             fail(res, "race_lost")
@@ -267,10 +297,10 @@ def _step(state, res):
     res.update({"head": head, "sim_positive_now": 0, "broken_now": 0})
     price, troves = read_troves()
     if price is None:
-        fail(res, "no_opportunity", "PriceFeed か SortedTroves が読めない")
+        fail(res, "rpc_denied", "PriceFeed か SortedTroves が読めない")      # 12-27：「機会なし」と数えると、見えていないことが分からない
         return
     if "watch" in state:
-        judge_gone(state, troves, head, res)
+        judge_gone(state, troves, head, res, recheck(state, troves, price))
     watch = state.setdefault("watch", {})
     for t in troves:
         watch.setdefault(t["addr"], {"first_block": head})

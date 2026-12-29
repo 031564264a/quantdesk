@@ -435,7 +435,11 @@ def health(state, markets):
             hfs[k] = [99.0, 0.0, 0]
             continue
         priced = 1 if markets[m]["loan"] in STABLE_DEC else 0
-        hfs[k] = [round(min(hf_of(word_int(r, 2), price, markets[m]["lltv"], debt), 99.0), 5), round(units, 2), priced]
+        coll, lltv = word_int(r, 2), markets[m]["lltv"]
+        hf = round(min(hf_of(coll, price, lltv, debt), 99.0), 5)
+        # 12-27：割れたかどうかは、丸めた hf でなく整数の上限と借金で決める（前は 0.999999 が 1.0 に丸まって漏れた）。表示の hf も 1 をまたがない値にそろえる
+        hf = min(hf, 0.99999) if debt > coll * price // ORACLE_SCALE * lltv // WAD else max(hf, 1.0)
+        hfs[k] = [hf, round(units, 2), priced]
     for k in [k for k in hfs if k not in state.get("positions", {})]:
         hfs.pop(k)
     have = [(k, v[1], v[0]) for k, v in hfs.items() if v[1] > 0 and v[2]]
@@ -520,9 +524,12 @@ def evaluate(state, res, row, k, mkt, head, now):
     mid, user = k.split("|")
     route = ROUTES.get(mkt["coll"]) if mkt["loan"] == USDC else None
     raw = RAW.get(k)
-    if not route or not raw:
+    if not route:
         row["result"] = "open_unpriced"     # 売る道の無い市場：数えるだけ（純益は未確認）
         return fail(res, "no_route")
+    if not raw:
+        row["result"] = "unread"            # 12-27：この回は市場・値段・残高が読めなかった人（hf は前の回の値）。道が無いのとは分けて数える
+        return fail(res, "price_unreliable")
     mp = (mkt["loan"], mkt["coll"], mkt["oracle"], mkt["irm"], mkt["lltv"])
     kinds = {}
     best = best_size(mp, user, raw[0], raw[1], route, kinds)
@@ -535,7 +542,11 @@ def evaluate(state, res, row, k, mkt, head, now):
         gas = int(rpc("eth_estimateGas", [tx, PIN["block"], dry_override()]), 16)
     except Exception:  # noqa: BLE001
         gas, row["gas_guess"] = GAS_FALLBACK, 1
-    cost = gas * int(rpc("eth_gasPrice", []), 16) / WAD * mon_usd()
+    gas_price, usd = int(rpc("eth_gasPrice", []), 16), mon_usd()
+    if gas_price <= 0 or usd <= 0:          # 12-27：ガス代が分からない回を、費用 0 の黒字にしない
+        row["result"] = "price_unreliable"
+        return fail(res, "price_unreliable")
+    cost = gas * gas_price / WAD * usd
     net = profit / 1e6 - cost
     row.update({"result": "sim_ok", "profit": profit, "gas": gas, "gas_usd": round(cost, 6), "net_usd": round(net, 5),
                 "part": round(shares / raw[0], 3) if shares else 0})
@@ -611,16 +622,20 @@ def _step(state, res):
     for k in [k for k in eps if k not in bad_set]:
         eps.pop(k)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
         state.get("sent", {}).pop(k, None)
-    cands = []
+    cands, slots = [], {True: 0, False: 0}
     for k, usd, hf in bad:
         if k not in eps:    # 同じ借り手の同じ機会は 1 回だけ数える
             eps[k] = {"block": head, "t": int(t0)}
             res["opportunities"] += 1
         row = {"user": k.split("|")[1], "market": k[:10], "hf": hf, "debt_usd": usd, "block": head, "result": "open_unpriced"}
         cands.append(row)
-        if len(cands) <= MAX_CANDIDATES and time.time() < deadline + 10 and "irm" in markets.get(k.split("|")[0], {}):
+        mkt = markets.get(k.split("|")[0], {})
+        # 12-27：試算の枠は、売る道があって今回の残高も読めた人だけで数える（前は道の無い大口 4 人で埋まり、その下の試せる人が試されなかった）
+        can = mkt.get("loan") == USDC and mkt.get("coll") in ROUTES and k in RAW
+        slots[can] += 1
+        if slots[can] <= MAX_CANDIDATES and time.time() < deadline + 10 and "irm" in mkt:
             try:
-                evaluate(state, res, row, k, markets[k.split("|")[0]], head, t0)
+                evaluate(state, res, row, k, mkt, head, t0)
             except Exception as e:  # noqa: BLE001
                 row["result"] = "sim_rpc_failed"
                 fail(res, rpc_kind(e), "sim:" + str(e)[:120])
@@ -638,7 +653,7 @@ def _step(state, res):
         "unpriced_borrowers": state.get("unpriced_borrowers", 0),
         "debt_usd_seen": state.get("debt_usd_seen", 0.0), "nearest": state.get("near", [])[:8],
         "near_count": state.get("near_count", 0), "near_debt_usd": state.get("near_debt_usd", 0.0),
-        "unhealthy": len(bad), "open_episodes": len(eps), "candidates": cands[:5],
+        "unhealthy": len(bad), "open_episodes": len(eps), "candidates": sorted(cands, key=lambda c: c["result"] == "open_unpriced")[:5],     # 試した人を先に出す
         "scan": {k: sc.get(k) for k in ("fwd", "back", "back_floor", "refused", "jumped", "old_liqs")},
         "fwd_lag": max(0, head - LOG_LAG - sc.get("fwd", head)), "back_done": sc.get("fwd", 0) - sc.get("back", 0),
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),

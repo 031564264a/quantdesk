@@ -87,7 +87,7 @@ GAS_FALLBACK = 1100000                                        # eth_estimateGas 
 DRY_ADDR = "0x00000000000000000000000000000000000fb2ae"          # 共有の実行契約がまだ無い間の仮の番地
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"         # 仮の owner（eth_call の from に使うだけ）
 
-MARKET_TTL, POOLS_TTL = 6 * 3600, 6 * 3600
+MARKET_TTL, POOLS_TTL, LACK_SEC = 6 * 3600, 6 * 3600, 300      # LACK_SEC：市場の一部が読めなかったときに聞き直すまで
 MIN_CHUNK, LOG_LAG, FWD_START, SCAN_BUDGET_SEC = 90, 2, 20000, 8
 MC_CHUNK = 100
 MAX_USERS, SWEEP_N = 12000, 400          # 全員は 1 回に 400 人ずつ順に読む
@@ -218,17 +218,21 @@ def load_market(m, pool, now):
     oracle = addr(multicall([(addr(head[1]), cd("getPriceOracle()"))])[0])
     res = multicall([(oracle, cd("BASE_CURRENCY_UNIT()")), (pool, cd("FLASHLOAN_PREMIUM_TOTAL()"))]
                     + [c for a in assets for c in ((pool, cd("getReserveData(address)", a)), (a, cd("decimals()")))])
-    rs = {}
+    rs, old, lack = {}, m.get("reserves") or {}, 0
     for i, a in enumerate(assets):
         d, dec = res[2 + 2 * i], res[3 + 2 * i]
         if not d or len(d) < 32 * 11 or not dec:
+            lack += 1                    # 12-27：この資産だけ読めなかった。前の設定があれば残し、6 時間待たずに聞き直す（下の t）
+            if a in old:
+                rs[a] = old[a]
             continue
         c = num(d)
         rs[a] = {"id": num(d, 7), "a": addr(d, 8), "s": addr(d, 9), "v": addr(d, 10), "dec": num(dec),
                  "bonus": (c >> 32) & 0xFFFF, "paused": c >> 60 & 1, "flash": c >> 63 & 1}
     if oracle == ZERO or not rs:
         raise ValueError("market_config_bad")
-    m.update({"reserves": rs, "oracle": oracle, "unit": num(res[0]) or 10 ** 8, "premium": num(res[1]), "t": now})
+    m.update({"reserves": rs, "oracle": oracle, "unit": num(res[0]) or 10 ** 8, "premium": num(res[1]), "lack": lack,
+              "t": now - (MARKET_TTL - LACK_SEC if lack else 0)})
 
 
 def read_prices(m, block="latest"):
@@ -306,12 +310,15 @@ def scan(state, head, res):
 
 
 def read_accounts(m, pool, us, res):
-    """getUserAccountData → {人: [借金（ドル）, 健全度]}。値段が読めない（取り消される）ときは acct_unreadable に数える。"""
+    """getUserAccountData → {人: [借金（ドル）, 健全度]}。値段が読めない（取り消される）ときは acct_unreadable に数える。→ この回に読めた人"""
+    ok = set()
     for u, r in zip(us, multicall([(pool, cd("getUserAccountData(address)", u)) for u in us])):
         if r and len(r) >= 192:
             m["acct"][u] = [num(r, 1) / m["unit"], min(num(r, 5) / 1e18, 1e6)] if num(r, 1) else None
+            ok.add(u)
         else:
             res["acct_unreadable"] = res.get("acct_unreadable", 0) + 1
+    return ok
 
 
 def unhealthy(m, pool, res):
@@ -325,12 +332,12 @@ def unhealthy(m, pool, res):
         m["at"] = at + len(more)
         todo += more
     look = list(dict.fromkeys(hot + todo))
-    read_accounts(m, pool, look, res)
-    return sorted(((u, seen[u][0], seen[u][1]) for u in look if seen.get(u) and seen[u][1] < 1 and seen[u][0] >= MIN_DEBT_USD), key=lambda x: -x[1])
+    ok = read_accounts(m, pool, look, res)      # 12-27：読めなかった人を、前の健全度で「割れている」としない
+    return sorted(((u, seen[u][0], seen[u][1]) for u in look if u in ok and seen.get(u) and seen[u][1] < 1 and seen[u][0] >= MIN_DEBT_USD), key=lambda x: -x[1])
 
 
 def positions(m, pool, user, block="latest"):
-    """→ ([(担保, 量)], [(借入, 量)])。担保として使われていない預け入れは除く。"""
+    """→ ([(担保, 量)], [(借入, 量)])。担保として使われていない預け入れは除く。残高が読めなかったものは量 0 で入れる（12-27：「持っていない」と区別する）。"""
     rs = m["reserves"]
     calls = [(pool, cd("getUserConfiguration(address)", user))]
     for r in rs.values():
@@ -339,11 +346,11 @@ def positions(m, pool, user, block="latest"):
     conf = num(got[0]) if got[0] else None
     coll, debt = [], []
     for i, (a, r) in enumerate(rs.items()):
-        c, v = num(got[1 + 2 * i]), num(got[2 + 2 * i])
-        if c and not r["paused"] and (conf is None or conf >> (2 * r["id"] + 1) & 1):
-            coll.append((a, c))
-        if v and not r["paused"]:
-            debt.append((a, v))
+        c, v = got[1 + 2 * i], got[2 + 2 * i]
+        if (c is None or num(c)) and not r["paused"] and (conf is None or conf >> (2 * r["id"] + 1) & 1):
+            coll.append((a, num(c)))
+        if (num(v) or v is None and (conf is None or conf >> (2 * r["id"]) & 1)) and not r["paused"]:
+            debt.append((a, num(v)))
     return coll, debt
 
 
@@ -366,6 +373,19 @@ def pools_between(state, a, b, now):
             c["bal"][p[0]] = {a: num(got[2 * i]), b: num(got[2 * i + 1])}
         state["pools"][key] = c
     return sorted((p for p in c["p"] if c["bal"][p[0]][a] and c["bal"][p[0]][b]), key=lambda p: -c["bal"][p[0]][b])
+
+
+def refresh_pools(state, res):
+    """12-27：プールの残高だけを読み直す（番地は POOLS_TTL のまま。6 時間前の残高で、借りられる上限と払い戻しの量を決めない）。読めなかった分は前の値。"""
+    want = [(c["bal"][p[0]], t, p[0]) for key, c in state.get("pools", {}).items() for p in c["p"] for t in key.split("|")]
+    try:
+        got = multicall([(t, cd("balanceOf(address)", p)) for _, t, p in want])
+    except Exception as e:  # noqa: BLE001
+        fail(res, rpc_kind(e), "pools:" + str(e)[:120])
+        return
+    for (bal, t, _), r in zip(want, got):
+        if r:
+            bal[t] = num(r)
 
 
 def paths(state, a, b, skip, now, n=2):
@@ -405,17 +425,14 @@ def plans(state, m, pool, coll, debt, now):
     for x in dict.fromkeys((coll,) + tuple(MIDS)):
         if x == debt:
             continue
-        for p in pools_between(state, x, debt, now)[:2]:
-            if not p[3]:
-                continue
+        for p in [p for p in pools_between(state, x, debt, now) if p[3]][:2]:      # 12-27：先に受け取れるプールに絞ってから 2 つ選ぶ
             for inner in paths(state, coll, x, (p[0],), now, 1)[:2]:
                 add("swap" if p[1] == "v3" else "v2", p[0], x, inner, (p[0],))
     if coll == debt:                           # 同じ通貨どうし（利息だけで割れた人）：v3 のプールの flash で借りて、受け取った分で返す
         for x in dict.fromkeys(tuple(MIDS) + tuple(CASH)):
-            for p in (pools_between(state, x, debt, now)[:1] if x != debt else []):
-                if p[1] == "v3":
-                    add("flash", p[0], debt, [], (p[0],))
-                    out[-1:] = [{**o, "other": x} for o in out[-1:]]
+            for p in [p for p in (pools_between(state, x, debt, now) if x != debt else []) if p[1] == "v3"][:1]:      # 12-27：v3 に絞ってから 1 つ選ぶ（残高の首位が v2 だと、借り先が無くなっていた）
+                add("flash", p[0], debt, [], (p[0],))
+                out[-1:] = [{**o, "other": x} for o in out[-1:]]
     lenders = [("morpho", MORPHO)] if MORPHO else []
     if m["reserves"][debt]["flash"]:
         lenders.append(("simple", pool))
@@ -608,25 +625,31 @@ def look(state, res, name, pool, head, t0, near):
                             "debt_usd": round(sum(v[0] for v in debts)), "under_1": len(bad)}
     names = {name + ":" + u for u, _, _ in bad}
     for k in [k for k in state["ep"] if k.startswith(name + ":") and k not in names]:
-        state["ep"].pop(k)          # 割れていない状態に戻った → 次は新しい機会
+        v = m["acct"].get(k[len(name) + 1:])
+        if not (v and v[1] < 1 and v[0] >= MIN_DEBT_USD):      # 12-27：この回に読めなかっただけの人の機会は閉じない（次に読めたときに、同じ機会を 2 回数えない）
+            state["ep"].pop(k)          # 割れていない状態に戻った → 次は新しい機会
     if not bad:
         return
     px = read_prices(m)
     native, gwei = px.get(WNATIVE, 0), int(rpc("eth_gasPrice", []), 16)
-    if native <= 0:
-        fail(res, "price_unreliable", "ガスの通貨の値段が読めない")
+    if native <= 0 or gwei <= 0:      # 12-27：ガス単価 0（読み違い）を、ガス代 0 の黒字と数えない
+        fail(res, "price_unreliable", "ガスの通貨の値段かガス単価が読めない")
         return
     me, live = executor() or DRY_ADDR, executor() is not None
     skip = state["skip"]
-    todo = sorted((x for x in bad if skip.get(name + ":" + x[0], 0) < t0), key=lambda x: state["ep"].get(name + ":" + x[0], {}).get("asked", 0))
+    todo = sorted((x for x in bad if skip.get(name + ":" + x[0], 0) < t0),      # 12-27：同じなら、試していない人・前に試したのが古い人から（25 秒の休みは毎回切れるので、通らない 4 人が枠を占めていた）
+                  key=lambda x: (state["ep"].get(name + ":" + x[0], {}).get("asked", 0), skip.get(name + ":" + x[0], 0)))
+    if todo:
+        refresh_pools(state, res)
     for user, _, hf in todo[:MAX_CANDIDATES]:
         key = name + ":" + user
         coll, debt = positions(m, pool, user)
+        blank = m.get("lack") or any(not q or px.get(a, 0) <= 0 for a, q in coll + debt)      # 12-27：値段・残高・市場の設定のどれかが読めていない
         coll = sorted(coll, key=lambda x: -usd(m, px, *x))[:2]
         debt = sorted(debt, key=lambda x: -usd(m, px, *x))[:2]
         if not coll or not debt or usd(m, px, *coll[0]) < MIN_DEBT_USD or usd(m, px, *debt[0]) < MIN_DEBT_USD:
-            fail(res, "dust_skipped")             # 担保が残っていない焦げつき・塵
-            skip[key] = t0 + SKIP_DUST_SEC
+            fail(res, "price_unreliable" if blank else "dust_skipped")             # 担保が残っていない焦げつき・塵。読めていないだけなら決めずに、次の回に見る
+            skip[key] = t0 + (SKIP_FAIL_SEC if blank else SKIP_DUST_SEC)
             continue
         res["opportunities"] += 1
         whys, best, pair = [], None, None
@@ -634,7 +657,8 @@ def look(state, res, name, pool, head, t0, near):
             b = simulate(state, m, pool, user, c, d, px, t0, time.time() + SIM_BUDGET_SEC, whys, me)
             if b and (best is None or b["usd"] > best["usd"]):
                 best, pair = b, (c[0], d[0])
-        row = {"m": name, "user": user, "hf": round(hf, 5), "coll": coll[0][0], "debt": debt[0][0], "debt_usd": round(usd(m, px, *debt[0]), 2)}
+        cc, dd = pair or (coll[0][0], debt[0][0])      # 12-27：記録するのは選んだ組（前はいつも先頭の担保・借金だった）
+        row = {"m": name, "user": user, "hf": round(hf, 5), "coll": cc, "debt": dd, "debt_usd": round(usd(m, px, dd, dict(debt)[dd]), 2)}
         for _, n in whys:
             res["revert_detail"][n] = res["revert_detail"].get(n, 0) + 1
         skip[key] = t0 + SKIP_FAIL_SEC
@@ -653,7 +677,7 @@ def look(state, res, name, pool, head, t0, near):
         if net <= 0:
             fail(res, "sim_negative")
             continue
-        skip.pop(key, None)
+        skip[key] = t0 - 1                    # 休ませない（次の回も試せる）。順番だけ、まだ試していない人の後にする
         ep = state["ep"].get(key)
         if ep is None:                         # 同じ機会は 1 回だけ数える
             state["ep"][key] = ep = {"block": head, "net_usd": round(net, 6), "sent": 0}
@@ -671,7 +695,7 @@ def _step(state, res):
     t0 = time.time()
     head = int(rpc("eth_blockNumber", []), 16)
     state.setdefault("ep", {})
-    state["skip"] = {k: v for k, v in (state.get("skip") or {}).items() if v > t0}
+    state["skip"] = {k: v for k, v in (state.get("skip") or {}).items() if v > t0 - 600}      # 休みが切れても 10 分は残す（look の順番に使う）
     ms = state.setdefault("m", {})
     for name, _ in POOLS:
         ms.setdefault(name, {"users": {}, "acct": {}})

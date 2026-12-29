@@ -124,6 +124,7 @@ MIN_NET_USD, MIN_DEBT_USD = 0.05, 20.0
 HOT = 1.03                                # これ未満の人が居る市場は毎回、ほかは FULL_EVERY_SEC ごとに読む
 FULL_EVERY_SEC, INFO_TTL, PRICE_TTL, LOG_EVERY_SEC = 300, 6 * 3600, 300, 120
 BACKOFF_SEC, DEAD_HF = 1800, 0.6          # 利益の出ない人は間をあける。DEAD_HF 未満は担保が借金に足りない（焦げ付き）ので見ない
+RETRY_SEC = 120                           # 12-27：中継の失敗・値段の欠測の後の間（前は不採算と同じ 30 分休んでいた）
 MAX_CAND, MAX_POOLS, MAX_ROUTES = 3, 3, 4
 SIZES = (1, 4, 16, 64, 256)               # 返す量＝借金の 1/これ。いちばん良い大きさのまわりを FINE でもう一度
 FINE = ((2, 1), (3, 2), (3, 4), (1, 2))
@@ -348,17 +349,20 @@ def read(chain, st, ts, px, ids):
     ids = [m for m in ids if m in mk and mk[m][2] and ora.get(m)]
     irm = [m for m in ids if ps[m][3] != ZERO]
     rate = {m: num(b) for m, b in zip(irm, multi(chain, [(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in irm]) if irm else []) if len(b) >= 32}
+    kept = st.setdefault("rate", {})                   # 12-27：金利が読めない回は 0 でなく前に読めた値を使う（0 だと、利息で割れた人を見落とす）
+    kept.update(rate)
     grow = {m: price_growth(st, m, ts, ora[m]) for m in ids if m in GROW_MARKETS}
     pairs = [(m, u) for m in ids for u in st["mk"][m]]
     out = []
     for (m, u), b in zip(pairs, multi(chain, [(mo, S_POS + bytes.fromhex(m[2:]) + pad(u)) for m, u in pairs]) if pairs else []):
         if len(b) < 96 or not num(b, 1):
             continue
-        p = {"user": u, "market": m, "mp": ps[m], "shares": num(b, 1), "coll": num(b, 2), "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4], "rate": rate.get(m, 0), "grow": grow.get(m)}
+        p = {"user": u, "market": m, "mp": ps[m], "shares": num(b, 1), "coll": num(b, 2), "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4], "rate": kept.get(m, 0), "grow": grow.get(m)}
         p["limit"] = limit_of(p["coll"], ora[m], ps[m][4])
         p["debt"] = debt_of(p["shares"], with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
         p["hf"] = p["limit"] / max(p["debt"], 1)
-        p["usd"] = usd(chain, ps[m][0], p["debt"], px) if ps[m][0] in CHAINS[chain]["cash"] else None
+        kind = CHAINS[chain]["cash"].get(ps[m][0], (0, None))[1]
+        p["usd"] = usd(chain, ps[m][0], p["debt"], px) if kind == "usd" or px.get(kind) else None      # 12-27：値段が無い回を 0 ドル（塵）とみなして外さない
         if p["usd"] is None or p["usd"] >= MIN_DEBT_USD:
             out.append(p)
     return out
@@ -386,12 +390,18 @@ def legs(chain, st, a, b, now):
     for kind, p, t0, t1 in CHAINS[chain]["venues"]:
         if {t0, t1} == {a, b}:
             out.append([kind, p, a, b, a == t0])
-    ps = list(dict.fromkeys(adr(x) for x in multi(chain, pool_calls(chain, a, b))))
+    raw = multi(chain, pool_calls(chain, a, b))
+    ps = list(dict.fromkeys(adr(x) for x in raw))
     ps = [p for p in ps if p != ZERO]
     bal = multi(chain, [(b, S_BAL + pad(p)) for p in ps]) if ps else []
     ranked = sorted(((num(x) if len(x) >= 32 else 0, p) for x, p in zip(bal, ps)), reverse=True)
     out += [["v3", p, a, b, int(a, 16) < int(b, 16)] for v, p in ranked if v][:MAX_POOLS]
-    memo[a + b] = [now, out]
+    short = any(len(x) < 32 for x in (*raw, *bal))      # 12-27：読めなかったプールがある回は、前の答えがあればそれを使い、6 時間でなく 1 分だけ覚える
+    if short and c and c[1]:
+        out = c[1]
+    memo[a + b] = [now - INFO_TTL + 60 if short else now, out]
+    if short:
+        st["leg_miss"] = now                              # この回の「売り場なし」は、聞けなかっただけ（best_form）
     return out
 
 
@@ -484,35 +494,38 @@ def simulate(chain, p, size, form, count=None):
 
 
 def best_form(chain, st, p, now):
-    """道と大きさを選ぶ → ((儲け, 道, a, b), 理由の数)。"""
-    best, kinds = None, {}
+    """道と大きさを選ぶ → (道ごとにいちばん儲かる (儲け, 道, a, b) の一覧。儲けの大きい順に 2 つまで, 理由の数)。
+    12-27：前は粗利 1 位の 1 つだけを返し、ガスが重い道だと 2 位の道が黒字でも赤字と数えた。ガスを引いて選ぶのは evaluate。"""
+    tops, kinds = {}, {}
     fs = forms(chain, st, p, now)
     if not fs:
-        return None, {"no_route": 1}
+        return [], {"rpc_denied" if st.get("leg_miss") == now else "no_route": 1}
 
-    def look(f, a, b):
-        nonlocal best
+    def look(i, a, b):
+        f, best = fs[i], tops.get(i)
         s = size_of(p, a, b)
         if not any(s) or a > b:
             return
         got, why = simulate(chain, p, s, f)
         if got and (best is None or got > best[0]):
-            left = [simulate(chain, p, s, f, t)[0] for t in dict.fromkeys([p["mp"][1], p["mp"][0], *(x[3] for x in f[0])]) if t not in CHAINS[chain]["cash"]]
-            if any(x != 0 for x in left):             # 売り場が尽きて、換金できない通貨が残る（閉じ込め）。この大きさは使わない
-                kinds["unsold"] = kinds.get("unsold", 0) + 1
+            left = [simulate(chain, p, s, f, t) for t in dict.fromkeys([p["mp"][1], p["mp"][0], *(x[3] for x in f[0])]) if t not in CHAINS[chain]["cash"]]
+            if any(x != 0 for x, _ in left):          # 売り場が尽きて、換金できない通貨が残る（閉じ込め）。この大きさは使わない
+                k = next((w for _, w in left if str(w).startswith("rpc_")), "unsold")      # 12-27：残りを聞けなかっただけの時は、中継の失敗に数える
+                kinds[k] = kinds.get(k, 0) + 1
                 return
-            best = (got, f, a, b)
+            tops[i] = (got, f, a, b)
         elif not got:
             kinds[why or "sim_negative"] = kinds.get(why or "sim_negative", 0) + 1
 
-    for f in fs:
+    for i in range(len(fs)):
         for n in SIZES:
-            look(f, 1, n)
-    if best:
-        _, f, a, b = best
+            look(i, 1, n)
+    if tops:
+        i = max(tops, key=lambda k: tops[k][0])
+        _, _, a, b = tops[i]
         for x, y in FINE:
-            look(f, a * x, b * y)
-    return best, kinds
+            look(i, a * x, b * y)
+    return sorted(tops.values(), key=lambda t: -t[0])[:2], kinds
 
 
 def min_profit_for(profit, cost_usd, unit_usd):
@@ -521,34 +534,41 @@ def min_profit_for(profit, cost_usd, unit_usd):
 
 
 def evaluate(chain, st, res, p, now, px):
+    """→ 次に試すまでの秒数（0＝毎回試す）。不採算・売り場なしは BACKOFF_SEC、中継の失敗・値段の欠測は RETRY_SEC。"""
     row = {"chain": chain, "user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 5), "debt_usd": p["usd"] and round(p["usd"], 2)}
     res["candidates"].append(row)
     res["opportunities"] += 1
-    best, kinds = best_form(chain, st, p, now)
-    if not best:
+    tops, kinds = best_form(chain, st, p, now)
+    rest = RETRY_SEC if st.get("leg_miss") == now or any(k.startswith("rpc_") for k in kinds) else BACKOFF_SEC      # 聞けなかった形・売り場がある回は、不採算とは言い切れない
+    if not tops:
         row["result"] = max(kinds, key=kinds.get)
         fail(res, row["result"])
-        return False
-    got, f, a, b = best
-    size, cash, me = size_of(p, a, b), f[1][-1][3] if f[1] else p["mp"][0], executor(chain)
-    try:
-        tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + run_data(chain, p, *size, f, 1).hex()}
-        gas = int(rpc(chain, "eth_estimateGas", [tx, "latest", {DRY_ADDR: {"code": RUNTIME}}], 30), 16)
-    except Exception:  # noqa: BLE001
-        gas, row["gas_guess"] = GAS_FALLBACK, 1
+        return rest
     nat = CHAINS[chain]["native"]
     nat = 1.0 if nat == "usd" else px.get(nat)
     if not nat:
         row["result"] = "price_unreliable"
         fail(res, "price_unreliable")
-        return False
-    cost = gas * int(rpc(chain, "eth_gasPrice", []), 16) / E18 * nat + L1_USD
-    val = usd(chain, cash, got, px)
-    net = val - cost
+        return RETRY_SEC
+    gas_price, me, done = int(rpc(chain, "eth_gasPrice", []), 16), executor(chain), []
+    for got, f, a, b in tops:
+        size, cash = size_of(p, a, b), f[1][-1][3] if f[1] else p["mp"][0]
+        val, guess = usd(chain, cash, got, px), {}
+        if done and val <= done[0][0]:                  # 2 位の粗利が 1 位の純益に届かない：ガスを聞くまでもない
+            break
+        try:
+            tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + run_data(chain, p, *size, f, 1).hex()}
+            gas = int(rpc(chain, "eth_estimateGas", [tx, "latest", {DRY_ADDR: {"code": RUNTIME}}], 30), 16)
+        except Exception:  # noqa: BLE001
+            gas, guess = GAS_FALLBACK, {"gas_guess": 1}
+        cost = gas * gas_price / E18 * nat + L1_USD
+        done.append((val - cost, cost, gas, guess, got, f, a, b, size, cash))
+    net, cost, gas, guess, got, f, a, b, size, cash = max(done, key=lambda d: d[0])
+    row.update(guess)
     row.update({"result": "sim_ok", "via": [x[1][:10] for x in f[0]], "part": round(a / b, 5), "profit": got, "cash": cash[:10], "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 4)})
     if net < MIN_NET_USD:
         fail(res, "sim_negative" if net <= 0 else "dust_skipped")
-        return False
+        return rest
     if p["market"] not in SEEDS[chain]:               # ログで初めて見た市場は中身を確かめていない（だれでも作れる）。数えるだけで、依頼は出さない
         row["unchecked_market"] = 1
     elif me and CHAINS[chain]["send"]:
@@ -560,7 +580,7 @@ def evaluate(chain, st, res, p, now, px):
         res["sim_positive_step"] += 1
         res["positive"] += 1
         res["est_net_usd"] = round(res["est_net_usd"] + net, 4)
-    return True
+    return 0
 
 
 # ---------- ログ：借り手を足す・他人の清算と見比べる ----------
@@ -637,12 +657,12 @@ def one_chain(chain, st, now, px):
         todo = [p for p in bad if now >= wait.get(p["user"] + p["market"], 0)]
         for p in sorted(todo, key=lambda p: -(p["usd"] or 0))[:MAX_CAND]:
             try:
-                good = evaluate(chain, st, res, p, now, px)
+                rest = evaluate(chain, st, res, p, now, px)
             except Exception as e:  # noqa: BLE001
-                good = False
+                rest = RETRY_SEC
                 fail(res, rpc_kind(e), f"{chain}:eval:" + str(e)[:110])
-            if not good:
-                wait[p["user"] + p["market"]] = now + BACKOFF_SEC
+            if rest:
+                wait[p["user"] + p["market"]] = now + rest
         st["bad"], st["err"] = len(bad), None
     except Exception as e:  # noqa: BLE001
         st["err"] = str(e)[:120]

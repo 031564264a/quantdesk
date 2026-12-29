@@ -66,6 +66,7 @@ SCALE = (1.0, 0.75, 0.5, 0.25, 0.1, 1.25)       # 計算で出した大きさに
 PAD_BPS = 5                    # 返す額より 0.05% 多く買う（試算から送信までの利息の分）。余った USDC は owner に戻る
 LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 4_000, 100, 3, 8
 SCAN_EVERY_SEC, POOL_TTL = 60, 6 * 3600
+SCAN_MAX_WAIT_SEC = 300        # 12-27：割れた人が居る間も、ログ読みを先延ばしにするのはここまで（前は、試算に落ち続ける人が 1 人居る限り、新しい借り手も他人の清算も読まなかった）
 MAX_CANDIDATES = 3
 ASK_GAP, ASK_MAX = 30, 10      # 割れたままで試算がプラスの間だけ、同じ人の依頼を出し直す間隔（秒）と回数
 
@@ -384,6 +385,9 @@ def evaluate(state, res, p, head, price, now):
     if gas < GAS_MIN:                                        # XDC のノードは override を見ずに 75,864 と答えた（12-25。中身の無い番地への送金の値）
         gas, row["gas_guess"] = GAS_FALLBACK, 1
     gas_wei = gas * int(rpc("eth_gasPrice", []), 16)
+    if gas_wei <= 0:                                         # 12-29：ガス単価 0 を、ガス代 0 の黒字と数えない
+        row["result"] = "price_unreliable"
+        return fail(res, "price_unreliable", "ガス単価が 0")
     usd = price / E36 * E18 / 1e6                            # WXDC 1 枚のドル（値段の係）
     net = (best["profit"] - gas_wei) / E18 * usd
     row.update({"result": "sim_ok", "profit_wxdc": round(best["profit"] / E18, 3), "repay_usd": round(best["repay"] / 1e6, 2), "gas": gas, "net_usd": round(net, 4)})
@@ -447,8 +451,9 @@ def judge(state, liqs, res):
         else:
             r = "unknown"
         cum[r] += 1
-        eps.pop(who, None)
-        state.get("asked", {}).pop(who, None)
+        if not e or e["block"] < b:                          # 12-29：後から読んだ古い清算のログで、まだ割れている人の記録を消さない（黒字と依頼の回数を数え直していた）
+            eps.pop(who, None)
+            state.get("asked", {}).pop(who, None)
         state["takes"] = (state.get("takes") or [])[-14:] + [{"block": b, "tx": tx, "by": by, "user": who, "race": r, "ours": e}]
 
 
@@ -484,9 +489,11 @@ def _step(state, res):
             fail(res, rpc_kind(e), "simulate:" + str(e)[:110])
     if not bad:
         fail(res, "no_opportunity")
-        if now - state.get("scan_t", 0) >= SCAN_EVERY_SEC:   # 割れた人が居る回は、ログより依頼を先に渡す
-            state["scan_t"] = now
-            judge(state, scan(state, head, res), res)
+    else:
+        state.setdefault("scan_t", now)                      # 割れた人が居る回は、ログより依頼を先に渡す
+    if now - state.get("scan_t", 0) >= (SCAN_MAX_WAIT_SEC if bad else SCAN_EVERY_SEC):
+        state["scan_t"] = now
+        judge(state, scan(state, head, res), res)
     eps, keys = state.setdefault("episodes", {}), {p["user"] for p in bad}
     for k in list(eps):
         if k in keys:

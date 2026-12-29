@@ -76,6 +76,7 @@ GAS_FALLBACK, SIM_GAS, L1_USD = 1_300_000, 8_000_000, 0.002  # 相手の受領�
 HOT, WATCH_HF, WATCH_SEC = 1.10, 1.0015, 18                  # HOT 未満は毎回読む。WATCH_HF 未満が居れば 1 回の中で新しいブロックを見続ける
 FULL_EVERY_SEC, REHEARSE_EVERY_SEC, REHEARSE_AHEAD = 300, 900, 3 * 86400
 RESEND_SEC, MAX_TRY = 30, 10
+GONE_SLACK = 10                                              # 「消えた」と書くブロックは、読む前に聞いた番号なので少し小さいことがある（12-27）
 VENUE_COST_BPS = 30
 SQRT_MIN, SQRT_MAX = 4295128740, 1461446703485210103287273052203988822378723970341
 LOG_CHUNK, MIN_CHUNK, LOG_ADDRS, LOG_LOOPS = 2000, 100, 10, 4
@@ -298,7 +299,10 @@ def choices(i, k, acc, t):
                 out.append(best)
                 # 担保の全部は、端数と値段のずれで受け取れないことがある。v3 の池は深さを式に入れていないので、半分と 4 分の 1 も試す
                 for f in (90, 50, 25) if v and best[0] > 0 else (90,) if best[2] == cap else ():
-                    out.append((best[0] * f // 100 if best[0] > 0 else best[0] - 1, side, best[2] * f // 100, best[3], v))
+                    rep = best[2] * f // 100
+                    g, pay = model(i, k, side, rep, v) if rep else (None, 0)      # 12-27：借りる額・買う額も、減らした額で数え直す（前は満額のまま買い、余りをもう一度売っていた）
+                    if g is not None:
+                        out.append((g, side, rep, pay, v))
     return sorted(out, key=lambda x: -x[0])
 
 
@@ -428,10 +432,12 @@ def follow(state, res, head):
             if i is None:
                 continue
             add(state, i, user)
+            if [i, user] not in state.setdefault("hot", []):      # 12-27：借りたばかりの人・一部だけ清算された人は、次の全員の読み直し（5 分後）を待たずに次の回から見る
+                state["hot"].append([i, user])
             if lg["topics"][0] != T_LIQ:
                 continue
             blk, d = int(lg["blockNumber"], 16), bytes.fromhex(lg["data"][2:])
-            seen = [e for e in state.get("episodes", []) if e["i"] == i and e["user"] == user and e["block"] < blk]
+            seen = [e for e in state.get("episodes", []) if e["i"] == i and e["user"] == user and e["block"] < blk <= e.get("gone_block", blk) + GONE_SLACK]      # 12-27：終わった機会は、その後の別の清算の勝ちに数えない
             race = "won_race" if seen else "lost_race" if state.get("first_block", head) < blk else "unknown"
             row = {"block": blk, "tx": lg["transactionHash"], "pool": MARKETS[i][14], "user": user, "by": "0x" + lg["topics"][3][-40:],
                    "repay": round(num(d, 1) / 10 ** MARKETS[i][7 + s], 6), "race": race}
@@ -453,8 +459,10 @@ def add(state, i, user):
 def look(state, res, rows, head, full):
     """口座を読み、割れていれば試算して依頼を出す。戻り値＝いちばん低い健全度。"""
     ks, ts, eth = markets(sorted({i for i, _ in rows}))
+    lost = {r for r in rows if r[0] not in ks}           # 12-27：今回読めなかった口座。返した・直ったとは限らないので、機会を終わりにせず、重点の一覧にも残す
     rows = [r for r in rows if r[0] in ks]
     accs = accounts(rows)
+    lost |= {r for r, acc in zip(rows, accs) if acc is None}
     table = []
     for (i, a), acc in zip(rows, accs):
         if acc is None or not (acc[1] or acc[2]) or not acc[0]:
@@ -464,7 +472,7 @@ def look(state, res, rows, head, full):
             table.append((health(i, ks[i], acc, ts), i, a, acc, usd))
     table.sort(key=lambda x: x[0])
     if full:
-        state["hot"] = [[i, a] for h, i, a, _, _ in table if h < HOT]
+        state["hot"] = [[i, a] for h, i, a, _, _ in table if h < HOT] + [x for x in state.get("hot", []) if tuple(x) in lost]
         state["borrowers"], state["debt_usd"] = len(table), round(sum(x[4] for x in table))
         got = {}
         for (i, a), acc in zip(rows, accs):
@@ -489,7 +497,7 @@ def look(state, res, rows, head, full):
         state["rehearsal"] = reh
     eps = state.setdefault("episodes", [])
     open_now = [x for x in table if x[0] < 1]
-    now = {(i, a) for _, i, a, _, _ in open_now}
+    now = {(i, a) for _, i, a, _, _ in open_now} | lost
     for e in eps:
         if "gone_block" not in e and (e["i"], e["user"]) not in now:
             e["gone_block"] = head
@@ -516,10 +524,10 @@ def look(state, res, rows, head, full):
             if me:                             # 番地が分からない間（共有の契約がまだ無い）は、プラスを数えるだけで依頼は出さない
                 data = run_data(i, a, row["side"], row["repay"], row["pay"], min_profit_for(i, row, eth), me, row["venue"])
                 res.setdefault("intents", []).append({"chain": CHAIN, "why": f"LP 担保の清算 {MARKETS[i][14]} {a[:10]} 純益 {row['net_usd']:.2f} ドル", "data": "0x" + data.hex()})
-            if ep:
+            if ep and me:
                 ep.update({"sent_net": row["net_usd"], "sent_ts": ts})
-        if ep is None:                         # 続いている同じ機会は 1 回だけ数える
-            eps.append({"i": i, "user": a, "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"], "sent_ts": ts})
+        if ep is None:                         # 続いている同じ機会は 1 回だけ数える。依頼を出せなかった間は「送った」と書かない（12-27）
+            eps.append({"i": i, "user": a, "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"] if me else 0.0, "sent_ts": ts if me else 0})
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + row["net_usd"], 4)
@@ -551,10 +559,13 @@ def _step(state, res):
             break
         low = look(state, res, hot, head, False)
         looks += 1
-        if low > WATCH_HF or time.time() - t0 > WATCH_SEC:
+        new = head
+        while not res.get("intents") and low <= WATCH_HF and new == head and time.time() - t0 <= WATCH_SEC:
+            time.sleep(0.4)                    # 12-27：新しいブロックになるまで待つ（同じブロックの答えは同じ。前は 0.4 秒ごとに重い試算をやり直していた）
+            new = int(rpc("eth_blockNumber", []), 16)
+        if new == head:
             break
-        time.sleep(0.4)
-        head = int(rpc("eth_blockNumber", []), 16)
+        head = new
     if not res.get("intents"):
         follow(state, res, head)
     res.update({"head": head, "looks": looks, "accounts": len(everyone), "hot": len(state.get("hot", []))})

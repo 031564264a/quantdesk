@@ -56,6 +56,7 @@ REVERT_KIND = {"0xb2f53681": ("no_opportunity", "NothingToBuy"),
                "0x30cd7471": ("sim_revert_route", "NotOwner")}
 
 LAST_IDS = 12                              # 市場ごとに新しい方から何件の競売を見るか（12-05 は 1 日で最大 4 件）
+OLD_IDS = 12                               # そこから外れても、前の回に担保が残っていた競売を何件まで見続けるか（市場ごと）
 BIDS = (100, 150, 200, 300, 450, 700, 1000, 1500, 2500, 5000)   # 払う HAI。競売の最低は 100
 SIM_GAS = 1_500_000                        # 相手の実際は 35〜37 万
 GAS_FALLBACK = 450_000
@@ -190,6 +191,9 @@ def read_open(state, tag):
     for _ in range(2):
         head = [(MARKETS[m][0], S_COUNT) for m in MARKETS] + [(ETH_FEED, S_ANSWER)]
         ids = [(m, i) for m in MARKETS for i in range(max(1, counts.get(m, 0) - LAST_IDS + 1), counts.get(m, 0) + 1)]
+        for m in MARKETS:                          # 12-27：新しい競売が増えて外れただけの競売を「終わった」にしない
+            old = sorted((int(k.split(":")[1]) for k in state.get("open", {}) if k.startswith(m + ":")), reverse=True)
+            ids += [(m, i) for i in old if i <= counts.get(m, 0) - LAST_IDS][:OLD_IDS]
         r = aggregate(head + [(MARKETS[m][0], S_AUCTION + encode(["uint256"], [i])) for m, i in ids], tag)
         if not all(ok and len(b) >= 32 for ok, b in r):
             raise RuntimeError("state_unread")
@@ -285,9 +289,9 @@ def _step(state, res):
     head = int(rpc("eth_blockNumber", []), 16)
     tag = hex(head)
     lo = state.setdefault("seen", head) + 1        # 最初の回は、ここから先を読むと決めるだけ
-    if head - lo > MAX_LOG_RANGE:                  # 長く止まっていた間は読まない（読まなかった数を残す）
-        state["skipped_blocks"] = state.get("skipped_blocks", 0) + head - MAX_LOG_RANGE - lo
-        lo = head - MAX_LOG_RANGE
+    if head - lo >= MAX_LOG_RANGE:                 # 長く止まっていた間は読まない（読まなかった数を残す）。12-27：両端を含めて 900 ブロックまで（901 だった）
+        state["skipped_blocks"] = state.get("skipped_blocks", 0) + head - MAX_LOG_RANGE + 1 - lo
+        lo = head - MAX_LOG_RANGE + 1
     if lo <= head:
         try:
             follow(state, res, lo, head)

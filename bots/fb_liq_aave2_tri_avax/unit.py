@@ -90,6 +90,7 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_
 
 MARKET_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
+LEND_TTL = 120            # 貸し手の残高を読み直す間隔（12-27：前は道と同じ 6 時間で、残高が減った後も同じ貸し手を選んでいた）。読むのは試す人がいる回だけ
 VENUES_TTL = 24 * 3600
 MIN_CHUNK = 125
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（提供元の遅れで「範囲が先頭を超える」と断られるのを避ける）
@@ -576,9 +577,14 @@ def find_lenders(debt):
 
 def lenders_for(state, debt, now):
     c = state.setdefault("lenders", {}).get(debt.lower())
-    if c and now - c["t"] < ROUTES_TTL:
+    if c and now - c["t"] < LEND_TTL:
         return c["r"]
-    r = find_lenders(debt)
+    try:
+        r = find_lenders(debt)
+    except Exception:  # noqa: BLE001  読み直せなければ前の一覧のまま（次に試す時にまた読む）
+        if not c:
+            raise
+        return c["r"]
     state["lenders"][debt.lower()] = {"t": now, "r": r}
     return r
 
@@ -837,11 +843,14 @@ def unhealthy(state, res):
         state["sweep_at"] = at + len(more)
         todo += more
     hot = sorted((b for b, v in seen.items() if v and v[0] >= HOT_MIN_USD and v[1] < HOT_HF), key=lambda b: seen[b][1])[:HOT_N]
+    bs = list(dict.fromkeys(hot + todo))
     try:
-        seen.update(read_accounts(state, list(dict.fromkeys(hot + todo))))
+        got = read_accounts(state, bs)
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "accounts:" + str(e)[:120])
-        seen.update(read_accounts(state, hot[:MC_CHUNK]))       # 重いときも、いちばん割れそうな人だけは読む
+        got = read_accounts(state, hot[:MC_CHUNK])       # 重いときも、いちばん割れそうな人だけは読む
+    seen.update(got)
+    state["unread"] = [b for b in bs if b not in got]      # 12-27：この回に読めなかった人。前の健全度のまま試さない（下）・直ったとも決めない（_step）
     if len(known) > PRUNE_OVER:
         for b in [b for b, v in seen.items() if v is None]:
             known.pop(b, None)
@@ -850,8 +859,7 @@ def unhealthy(state, res):
     near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
     res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
                 "heavy": state.get("heavy", True), "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
-    fresh = set(hot) | set(todo)
-    return sorted(((b, v[0], int(v[1] * 1e18)) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
+    return sorted(((b, v[0], int(v[1] * 1e18)) for b, v in live.items() if b in got and 0 < v[1] < 1), key=lambda x: -x[1])
 
 
 def positions_of(state, user, block="latest"):
@@ -888,15 +896,17 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
         return None
     cap = max(x[2] for x in lenders) * 19 // 20      # 貸し手の残高より大きい借金は、借りられる分だけ返す
     override = dry_override()
+    used, refused, n0 = set(), set(), len(reverts)
 
     def attempt(route, num, den):
         amount = min(pair["amount"], cap) * num // den
         if amount <= 0 or time.time() > deadline:
             return None
-        lender = pick_lender(lenders, amount, route)
+        lender = pick_lender([x for x in lenders if x[0] not in refused], amount, route)
         if lender is None:
             reverts.append(("sim_revert_route", "no_lender"))
             return None
+        used.add(lender)
         data = liq_data(lender, pair["coll"], pair["debt"], user, amount, route)
         try:
             profit = decode(["uint256"], call(DRY_ADDR, data, frm=DRY_OWNER, override=override, block=block))[0]
@@ -905,10 +915,18 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
             return None
         return {"lender": lender, "route": route, "amount": amount, "profit": profit, "data": data}
 
+    def compare():             # 値下がりの底ではプールが浅い → 小さい額でもう一度だけ比べる
+        return [g for g in (attempt(rt, *PROBE) for rt in routes) if g] or [g for g in (attempt(rt, *PROBE2) for rt in routes) if g]
+
     # 先に同じ大きさで道を比べ、良い 2 本だけ大きさを変える（道 7 本 × 大きさ 4 通りを全部試すと時間が足りない）
-    got = [g for g in (attempt(rt, *PROBE) for rt in routes) if g]
-    if not got:                # 値下がりの底ではプールが浅い → 小さい額でもう一度だけ比べる
-        got = [g for g in (attempt(rt, *PROBE2) for rt in routes) if g]
+    got = compare()
+    # 12-27：換金で落ちたのでなければ、貸し手が貸せない（止まっている・残高が減った）ことがある。次に安い貸し手で小さい額を 2 本だけ試し、通れば比べ直す（前は残高だけで選んだ 1 者で終わっていた）
+    if not got and used < {x[0] for x in lenders} and not {n for _, n in reverts[n0:]} & {"SwapShort", "BadRoute"}:
+        refused |= used
+        if any(attempt(rt, *PROBE2) for rt in routes[:TOP_ROUTES]):
+            got = compare()
+        else:
+            refused.clear()    # 次もだめなら、いちばん安い貸し手で今までどおり大きい額を試す（端数を残せない規則で、全額だけ通ることがある）
     for rt in [g["route"] for g in sorted(got, key=lambda g: -g["profit"])[:TOP_ROUTES]] or routes[:1]:
         got += [g for g in (attempt(rt, *sz) for sz in SIZES if sz not in (PROBE, PROBE2)) if g]
     return max(got, key=lambda g: g["profit"]) if got else None
@@ -1002,7 +1020,7 @@ def _step(state, res):
     race = judge_races(state, fresh, known_before, res)
     bad = unhealthy(state, res)
     eps = state.setdefault("episodes", {})
-    bad_set = {b for b, _, _ in bad}
+    bad_set = {b for b, _, _ in bad} | set(state.get("unread", []))      # 読めなかった人の機会の記録と休みは残す（12-27）
     for b in [b for b in eps if b not in bad_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
@@ -1183,7 +1201,8 @@ def early(state, res):
         near = early_near(state)[:MC_CHUNK]
         state["early_due"] = dict(sorted(early_due(near, now).items(), key=lambda x: x[1])[:20]) if near else {}
     due = state.get("early_due", {})
-    for u in [u for u, p in plans.items() if not (u in due or 0 <= now - p["due_at"] < EARLY_LATE_SEC)]:
+    # 12-27：割れる時刻が 10 秒より動いた人の依頼も、作り直す前に消す（前は、15 分より先に延びた人と 1 回の人数からあふれた人に、古い時刻の依頼が残った）
+    for u in [u for u, p in plans.items() if (abs(p["due_at"] - due[u]) > 10 if u in due else not 0 <= now - p["due_at"] < EARLY_LATE_SEC)]:
         plans.pop(u)                 # 返した・値段が動いて遠のいた・もう過ぎた
     made = 0
     for u, at in due.items():

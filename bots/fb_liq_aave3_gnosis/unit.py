@@ -148,6 +148,7 @@ S_ALGPOOL = sel("poolByPair(address,address)")
 S_PAIR = sel("getPair(address,address)")
 E_NOPROFIT = sel("NoProfit(uint256,uint256)")
 E_STEP = sel("StepFailed(uint256,bytes)")
+E_PAY = sel("TokenFailed(address)")
 E_ERROR = sel("Error(string)")
 
 
@@ -478,11 +479,12 @@ def v3_lenders(state, debt, now):
 
 
 def flashes_for(state, debt, amount, route, exit_, now):
-    """借り先の候補。売る道で使うプールからは借りられない（同じプールは 1 つの呼び返しの間、鍵が掛かる）。"""
-    used = {h[0] for h in route + exit_}
+    """借り先の候補。売る道で使うプールからは借りられない（同じプールは 1 つの呼び返しの間、鍵が掛かる）。
+    12-27：換金の道（exit_）は返し終わって鍵が外れてから通るので（run_data の外側の手順）、そのプールからは借りてよい。"""
+    used = {h[0] for h in route}
     out = [list(f) for f in FLASH if f[0] != "v3" and (f[0] != "3156" or f[1] == debt)]
     if any(f[0] == "v3" for f in FLASH):
-        out += [f for f in v3_lenders(state, debt, now) if f[1] not in used and f[3] > amount][:2]
+        out += [f for f in v3_lenders(state, debt, now) if f[1] not in used and f[3] > amount]      # 何本試すかは simulate が決める
     return out
 
 
@@ -568,12 +570,15 @@ def parse_logs(logs):
     # gnosis-only ここから
     # 12-25：Gnosis では「借りて同じ取引で返す」人が 1,000 ブロックに 1,925 組いて（公開 RPC で数えた。Borrow 1,925・Repay 1,925・全部が同じ取引・同じ人）、
     # 12,000 人の枠を埋めていた（サーバーの 4 回目：accounts_known 3,000・with_debt 0）。同じ取引で Borrow と Repay が同じ数の人は、借金が残らないので入れない。
+    # 12-27：件数だけでなく、通貨ごとの額も同じ（端数 2 まで）ときだけ外す（前は、100 借りて 10 だけ返した人・別の通貨の借金を返した人まで外していた）
     pair = {}
     for lg in logs:
         t = lg.get("topics") or [""]
         if t[0] in USER_TOPICS and len(t) >= 3:
-            c = pair.setdefault((lg.get("transactionHash"), t[2][-40:].lower()), [0, 0])
-            c[0 if t[0] in (T_BORROW_V3, T_BORROW_V2) else 1] += 1
+            d, lent = bytes.fromhex((lg.get("data") or "0x")[2:]), t[0] in (T_BORROW_V3, T_BORROW_V2)
+            c = pair.setdefault((lg.get("transactionHash"), t[2][-40:].lower()), [0, 0, {}])
+            c[0 if lent else 1] += 1
+            c[2][t[1]] = c[2].get(t[1], 0) + (word_int(d, 1) if lent else -word_int(d))      # この取引の後に残る借入
     # gnosis-only ここまで
     for lg in logs:
         t = lg.get("topics") or [""]
@@ -582,7 +587,7 @@ def parse_logs(logs):
         if t[0] in USER_TOPICS and len(t) >= 3:
             # gnosis-only ここから
             c = pair[(lg.get("transactionHash"), t[2][-40:].lower())]
-            if lg.get("transactionHash") and c[0] > 0 and c[0] == c[1]:
+            if lg.get("transactionHash") and c[0] > 0 and c[0] == c[1] and all(abs(x) <= 2 for x in c[2].values()):
                 continue
             # gnosis-only ここまで
             b = "0x" + t[2][-40:].lower()
@@ -596,14 +601,16 @@ def parse_logs(logs):
 
 
 def apply_seed(state, known):
-    """12-24 に数えた借り手（SEED）を 1 回だけ入れる。SEED_TO までは読み終わっているので、さかのぼらない。"""
-    if state.get("seed_n") == len(SEED):
+    """12-24 に数えた借り手（SEED）を 1 回だけ入れる。SEED_TO までは読み終わっているので、さかのぼらない。
+    12-27：入れ終わった印は中身の指紋で持つ（前は人数だけで、同じ人数のまま入れ替えた一覧が入らなかった）。"""
+    sig = kec((",".join(SEED) + "|" + str(SEED_TO)).encode()).hex()[:16]
+    if state.get("seed_sig") == sig:
         return
     for u in SEED:
         known.setdefault(u, 0)
     if SEED_TO > 0:
         state["back_floor"] = max(state["back_floor"], min(SEED_TO, state["back"]))
-    state["seed_n"] = len(SEED)
+    state["seed_sig"] = sig
 
 
 def scan(state, head, res):
@@ -742,6 +749,7 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest", extra=No
         return None
     override = {**dry_override(), **(extra or {})}
     exits = exits_for(state, debt, now)              # 利益の道。無ければ換えずに試算する（その機会の依頼は出さない）
+    refused, late = {}, []                           # 貸すのを断ったプール → 断られた額、換金の手順まで進んで落ちた道
 
     def attempt(route, num, den, ex=None):
         amount = pair["amount"] * num // den
@@ -750,10 +758,19 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest", extra=No
         flashes = flashes_for(state, debt, amount, route, ex, now) if amount > 0 else []
         if amount > 0 and not flashes:
             reverts.append(("sim_revert_route", "no_flash"))
+        lent = 0
         for fl in flashes:
-            if time.time() > deadline:
+            if time.time() > deadline or lent >= 2:      # v3 のプールは、貸してくれた 2 本まで。12-27：断られた分は数えず次に深いプールへ（前は上位 2 本が断ると、3 本目を試さなかった）
                 break
+            if amount >= refused.get(fl[1], amount + 1):
+                continue
             kind, got = try_run(run_data(fl, coll, debt, user, amount, route, ex, BIG), override, block)
+            if fl[0] == "v3" and kind != "profit" and got.startswith("0:") and got != "0:0x" + E_PAY.hex():      # 0: ＝貸し手の所で落ちた（E_PAY は返す額が足りない方）
+                refused[fl[1]] = amount
+            else:
+                lent += fl[0] == "v3"
+            if ex and (got == 0 if kind == "profit" else kind == "sim_revert_swap" and not got.startswith("0.")):
+                late.append(route)
             if kind != "profit":
                 reverts.append((kind, got))
             elif got == 0:
@@ -764,7 +781,11 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest", extra=No
         return best
 
     # 先に同じ大きさで道を比べ、良い 2 本だけ大きさを変える（全部の組を試すと時間が足りない）
-    got = [g for g in (attempt(rt, *PROBE) for rt in routes) if g] or [g for g in (attempt(rt, *PROBE2) for rt in routes) if g]
+    probe = lambda rs: [g for g in (attempt(rt, *PROBE) for rt in rs) if g] or [g for g in (attempt(rt, *PROBE2) for rt in rs) if g]  # noqa: E731
+    got = probe(routes)
+    if not got and late and len(exits) > 1:          # 12-27：換金の 1 本目の道だけが通らない → 担保は売れた道を、2 本目の換金の道で試し直す
+        exits, routes = exits[1:], [rt for rt in routes if rt in late]
+        got = probe(routes)
     for rt in [g["route"] for g in sorted(got, key=lambda g: -g["profit"])[:TOP_ROUTES]] or routes[:1]:
         got += [g for g in (attempt(rt, *sz) for sz in SIZES if sz != PROBE) if g]
     if not got:
@@ -777,13 +798,24 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest", extra=No
     for ex in exits[1:]:
         g = attempt(top["route"], top["amount"], pair["amount"], ex)
         got += [g] if g else []
-    top = max(got, key=lambda g: g["profit"])
-    if coll not in (top["paid"], debt):                  # プールの売り切れで担保が残る取引は送らない（換金できないトークンを手元に残さない）
+    short = []                                           # 担保が残った（道, 額）
+    for top in sorted(got, key=lambda g: -g["profit"]):  # 12-27：利益の大きい順に確かめ、残らない案を選ぶ（前は首位だけを見て、次の案も捨てていた）
+        if coll in (top["paid"], debt):
+            return top
+        if short and time.time() > deadline:
+            break
+        if any(rt == top["route"] and top["amount"] >= a for rt, a in short):      # もっと小さい額で残った道
+            continue
+        # プールの売り切れで担保が残る取引は送らない（換金できないトークンを手元に残さない）
         kind, left = try_run(run_data(top["flash"], coll, debt, user, top["amount"], top["route"], top["exit"], BIG, count=coll), override, block)
-        if kind != "profit" or left > 0:
-            reverts.append(("sim_revert_swap", "leftover_collateral"))
+        if kind != "profit":                             # 残りを読めなかった：売れ残りとは数えない。確かめられないので、この回は出さない
+            reverts.append((kind, left))
             return None
-    return top
+        if left == 0:
+            return top
+        reverts.append(("sim_revert_swap", "leftover_collateral"))
+        short.append((top["route"], top["amount"]))
+    return None
 
 
 def best_of(state, user, positions, prices, base_usd, now, deadline, reverts):
@@ -867,11 +899,16 @@ def _step(state, res):
         prices = read_prices(state)
         fix_unit(state, prices)
         base_usd, native_usd = base_and_native(prices, state["unit"])
-        gas_price = int(rpc("eth_gasPrice", []), 16)
+        gas_price = int(rpc("eth_gasPrice", []), 16) or 10 ** 9      # 12-29：Gnosis は 500 wei 未満の回がある。0 と返ったら 1 gwei とみなす（ただとは数えず、止まりもしない）
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
-    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    tried = {b: t for b, t in state.get("tried", {}).items() if b in bad_set}
+    state["tried"] = tried
+    # 12-27：前に試したのが古い人から（通らない 4 人がずっと枠を占めない）。12-29：いちばん大きい人（借入 × 健全度＝担保のおよその額）は毎回試し、残りの枠は
+    # HOT_MIN_USD 以上の人を先にする（試した控えはその回に読まない人の分が消えるので、小口が「まだ試していない人」として毎回前に出て、大きい人が後回しになっていた）
+    ready = sorted((x for x in bad if x[0] not in skip), key=lambda x: -x[1] * x[2])
+    todo = ready[:1] + sorted(ready[1:], key=lambda x: (x[1] * x[2] / 1e18 < HOT_MIN_USD, tried.get(x[0], 0)))[:MAX_CANDIDATES - 1]
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
     # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
     deadline = max(deadline, time.time() + 14)
@@ -879,8 +916,8 @@ def _step(state, res):
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
-        if base_usd <= 0 or native_usd <= 0:
-            fail(res, "price_unreliable", "基準通貨かネイティブの価格が取れない")
+        if base_usd <= 0 or native_usd <= 0 or gas_price <= 0:      # 12-27：ガス単価 0（読み違い）を、ガス代 0 の黒字と数えない
+            fail(res, "price_unreliable", "基準通貨かネイティブの価格かガス単価が取れない")
             continue
         try:
             positions = positions_of(state, user)
@@ -888,13 +925,14 @@ def _step(state, res):
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
             continue
-        if pair is None or pair["amount"] <= 0:
+        if pair is None or pair["amount"] <= 0:      # 割れているのに担保か借入が見えない＝値段か残高が欠けた。12-27：6 時間休ませず、次の回に読み直す
             fail(res, "price_unreliable")
-            skip[user] = t0 + SKIP_DUST_SEC
+            skip[user], tried[user] = t0 + SKIP_FAIL_SEC, t0
             continue
         if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
-            fail(res, "dust_skipped")
-            skip[user] = t0 + SKIP_DUST_SEC
+            blind = any(prices.get(p["asset"], 0) <= 0 for p in positions)      # 大きい方の値段だけが欠けて、小さく見えているかもしれない
+            fail(res, "price_unreliable" if blind else "dust_skipped")
+            skip[user], tried[user] = t0 + (SKIP_FAIL_SEC if blind else SKIP_DUST_SEC), t0
             continue
         res["opportunities"] += 1
         reverts = []
@@ -903,6 +941,8 @@ def _step(state, res):
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
             continue
+        if best or any(not k.startswith("rpc_") for k, _ in reverts):      # 通信の失敗だけの回は「試した」に数えない
+            tried[user] = t0
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
         c = {"user": user, "hf": round(hf / 1e18, 5), "coll": pair["coll"], "debt": pair["debt"],

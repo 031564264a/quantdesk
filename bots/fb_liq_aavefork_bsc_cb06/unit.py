@@ -182,11 +182,6 @@ PIN_GRACE_SEC = 24           # STEP_BUDGET_SEC を過ぎても待つのはここ
 
 
 def rpc(method, params, timeout=20):
-    if PIN["until"] is not None:
-        left = PIN["until"] - time.time()
-        if left <= 0.2:
-            raise requests.exceptions.ReadTimeout("timed out: この回の持ち時間が終わった")
-        timeout = min(timeout, left)
     if PIN["block"] and method in ("eth_call", "eth_estimateGas") and len(params) > 1 and params[1] == "latest":
         for again in (0, 1):
             try:
@@ -200,13 +195,23 @@ def rpc(method, params, timeout=20):
     return _rpc_send(method, params, timeout)
 
 
+def wait_left(timeout):
+    """この送信に待ってよい秒数（その回の残り時間まで）。12-27：読み直し・つなぎ直しのたびに測り直す（前は初めの残り秒数を使い回し、持ち時間を過ぎても待てた）。"""
+    if PIN["until"] is None:
+        return timeout
+    left = PIN["until"] - time.time()
+    if left <= 0.2:
+        raise requests.exceptions.ReadTimeout("timed out: この回の持ち時間が終わった")
+    return min(timeout, left)
+
+
 def _rpc_send(method, params, timeout=20):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
     try:
-        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=wait_left(timeout))
     except requests.exceptions.ConnectionError:
         time.sleep(0.2)          # 12-20：中継の接続切れは 1 回だけ新しい接続でやり直す（fb_liq_aave2_poly_3f4a と同じ）
-        r = requests.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+        r = requests.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=wait_left(timeout))
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
@@ -734,19 +739,22 @@ def fail(res, kind, detail=None):
 
 
 OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信者（公開の番地）。清算の取引の from がこれなら、本当に着地して勝った
+RACE_TRIES = 5               # 12-27：送信者を読めなかった清算を、聞き直す回数
 
 
 def ours(tx):
-    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ None。"""
     try:
-        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+        who = (rpc("eth_getTransactionByHash", [tx]) or {}).get("from")
     except Exception:  # noqa: BLE001
-        return False
+        return None
+    return who.lower() == OUR_SENDER if who else None
 
 
 def judge_races(state, fresh, known_before, res):
     """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人）。
-    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。"""
+    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。
+    12-27：先に試算できていた清算の送信者をまだ読めなければ、負けと決めずに race_wait に残し、次の回に聞き直す（RACE_TRIES 回読めなければ unknown）。"""
     race = {"won_race": 0, "lost_race": 0, "unknown": 0, "sim_first": 0}
     eps = state.setdefault("episodes", {})
     by = state.setdefault("liquidators", {})
@@ -754,23 +762,31 @@ def judge_races(state, fresh, known_before, res):
     if "sim_first" not in cum:
         old = cum.get("won_race", 0)
         cum.update({"won_race": 0, "lost_race": cum.get("lost_race", 0) + old, "sim_first": old})
+    wait, later = state.get("race_wait") or [], []
     for lq in fresh:
         by[lq["liquidator"]] = by.get(lq["liquidator"], 0) + 1
         ep = eps.get(lq["user"])
-        simmed = bool(ep and lq["block"] > ep["block"])
-        race["sim_first"] += simmed
-        if simmed and ours(lq["tx"]):
-            out = "won_race"
-        elif simmed or lq["user"] in known_before:
-            out = "lost_race"
+        if ep and lq["block"] > ep["block"]:
+            race["sim_first"] += 1
+            wait.append({"user": lq["user"], "our_block": ep["block"], "their_block": lq["block"], "their_tx": lq["tx"],
+                         "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]})
+            eps.pop(lq["user"], None)
+        elif lq["user"] in known_before:
+            race["lost_race"] += 1
             fail(res, "race_lost")
         else:
-            out = "unknown"
+            race["unknown"] += 1
+    for w in wait:
+        mine, n = ours(w["their_tx"]), w.pop("n", 0) + 1
+        if mine is None and n < RACE_TRIES and len(later) < 10:
+            later.append({**w, "n": n})
+            continue
+        out = "unknown" if mine is None else "won_race" if mine else "lost_race"
         race[out] += 1
-        if simmed:
-            state["races"] = ((state.get("races") or []) + [{"user": lq["user"], "out": out, "our_block": ep["block"], "their_block": lq["block"],
-                                                            "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]}])[-10:]
-            eps.pop(lq["user"], None)
+        if out == "lost_race":
+            fail(res, "race_lost")
+        state["races"] = ((state.get("races") or []) + [{**w, "out": out}])[-10:]
+    state["race_wait"] = later
     state.pop("won", None)
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
@@ -808,7 +824,9 @@ def _step(state, res):
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
-    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    # 12-27：建玉・値段・試算を「読めなかった」人は、長く休ませずに次の回の後ろへ回す（前は、建玉が読めない人が毎回先頭に戻って枠を埋め、値段が一度取れないと 6 時間、試算の通信が落ちると 30 分休んだ）
+    retry = state["retry"] = {b: t for b, t in state.get("retry", {}).items() if b in bad_set}
+    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: retry.get(x[0], 0))[:MAX_CANDIDATES]
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
     # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
     deadline = max(deadline, time.time() + 14)
@@ -816,28 +834,36 @@ def _step(state, res):
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
-        if base_usd <= 0 or native_usd <= 0:
-            fail(res, "price_unreliable", "基準通貨かネイティブの価格が取れない")
+        if base_usd <= 0 or native_usd <= 0 or gas_price <= 0:      # 12-27：ガス単価 0 は「読めていない」。ただとは数えない
+            fail(res, "price_unreliable", "基準通貨・ネイティブの価格かガス単価が取れない")
             continue
         try:
-            pair = pick_pair(positions_of(state, user), prices, state["unit"], base_usd)
+            positions = positions_of(state, user)
+            pair = pick_pair(positions, prices, state["unit"], base_usd)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
+            retry[user] = int(t0)
             continue
         if pair is None or pair["amount"] <= 0:
             fail(res, "price_unreliable")
-            skip[user] = t0 + SKIP_DUST_SEC
+            retry[user] = int(t0)
             continue
         if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
+            if any(prices.get(p["asset"], 0) <= 0 for p in positions):      # 値段の無い資産がある → 小さく見えるだけかもしれない
+                fail(res, "price_unreliable")
+                retry[user] = int(t0)
+                continue
             fail(res, "dust_skipped")
             skip[user] = t0 + SKIP_DUST_SEC
             continue
+        retry.pop(user, None)
         res["opportunities"] += 1
         reverts = []
         try:
             best = simulate(state, user, pair, t0, deadline, reverts)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
+            retry[user] = int(t0)
             continue
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
@@ -849,7 +875,10 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[user] = t0 + SKIP_FAIL_SEC
+            if any(name != "rpc" for _, name in reverts):
+                skip[user] = t0 + SKIP_FAIL_SEC
+            else:                # 通信の失敗・時間切れだけ：「通らない」とは決めない
+                retry[user] = int(t0)
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd = value_usd(best["profit"], pair["debt_dec"], prices.get(pair["debt"], 0), state["unit"], base_usd)

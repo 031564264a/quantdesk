@@ -99,6 +99,7 @@ BACK_FLOOR = 60_000_000                                    # Silo v1 が Arbitru
 SCAN_EVERY_SEC, REFRESH_EVERY_SEC, POOL_TTL = 60, 600, 6 * 3600
 MC_CHUNK = 250
 MAX_CANDIDATES = 4
+SCAN_MAX_SEC = 300                                         # 依頼が続いても、ログの読み取りはこの秒数より長く後回しにしない
 PARK_SEC = 1800                                            # 取れないと分かった口座を次に試算するまで。その間は機会に数えない
 UNDERWATER = 0.5                                           # 担保を全部売っても借金のこの割合に届かない口座は、取れない口座として覚える
 
@@ -220,17 +221,23 @@ def addr(b, i=0):
 
 
 def silo_info(state):
-    """silo ごとの資産と、担保・担保専用・借金の持分のトークン。変わらないので 1 回だけ読む。"""
-    if state.get("silos"):
-        return state["silos"]
-    got = multicall([(s, S_ASSETS) for s in SILOS])
-    pairs = [(s, a.lower()) for s, b in zip(SILOS, got) if b for a in decode(["address[]"], b)[0]]
-    out = {}
+    """silo ごとの資産と、担保・担保専用・借金の持分のトークン。変わらないので 1 回だけ読む。
+    12-27：読めなかった silo・通貨があれば silo_left に残し、SCAN_EVERY_SEC ごとにそこだけ読み直す（前は最初の回に読めた分だけで、ずっと固定していた）。"""
+    out, now = state.setdefault("silos", {}), time.time()
+    left = [s for s in SILOS if s not in out or s in state.get("silo_left", SILOS)]
+    if not left or (out and now - state.get("silo_t", 0) < SCAN_EVERY_SEC):
+        return out
+    state["silo_t"] = now
+    got = multicall([(s, S_ASSETS) for s in left])
+    pairs = [(s, a.lower()) for s, b in zip(left, got) if b for a in decode(["address[]"], b)[0]]
+    miss = {s for s, b in zip(left, got) if not b}
     for (s, a), b in zip(pairs, multicall([(s, S_STORAGE + pad(a)) for s, a in pairs])):
-        if b and len(b) >= 192 and addr(b, 2) != ZERO:
+        if not b or len(b) < 192:
+            miss.add(s)
+        elif addr(b, 2) != ZERO:
             out.setdefault(s, {})[a] = [addr(b, 0), addr(b, 1), addr(b, 2)]
-    if out:
-        state["silos"] = out
+            state["dirty"] = 1                              # 借り手の名簿を作り直す
+    state["silo_left"] = sorted(miss)
     return out
 
 
@@ -512,7 +519,11 @@ def evaluate(state, res, info, silo, user, head, now, eth):
         gas = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16)
     except Exception:  # noqa: BLE001
         gas, row["gas_guess"] = GAS_FALLBACK, 1
-    cost = gas * int(rpc("eth_gasPrice", []), 16) / E18 * eth
+    gas_price = int(rpc("eth_gasPrice", []), 16)
+    if not gas_price:                                       # 12-27：ガス価格が分からないのに、ガス代 0 で黒字にしない
+        row["result"] = "ガス価格が読めない"
+        return fail(res, "price_unreliable")
+    cost = gas * gas_price / E18 * eth
     gain = usd(p["profit"], profit, eth)
     net = gain - cost
     row.update({"result": "sim_ok", "profit": profit, "in": p["profit"][:8], "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 5)})
@@ -547,22 +558,34 @@ def _step(state, res):
     who = [(s, u) for s, m in state["active"].items() for u in m]
     flags = multicall([(s, S_SOLVENT + pad(u)) for s, u in who])
     bad = [k for k, b in zip(who, flags) if b and word(b) == 0]
+    hold = {k for k, b in zip(who, flags) if b is None} | set(bad)     # 12-27：読めなかった人を「健全に戻った」と扱わない（休みの解除・終わりの印を付けない）
     res.update({"watching": len(who), "unread": sum(b is None for b in flags), "insolvent": len(bad)})
     parked = state.setdefault("parked", {})
-    for k in [k for k, v in parked.items() if now - v["t"] >= PARK_SEC or (k[:42], k[42:]) not in bad]:
+    for k in [k for k, v in parked.items() if now - v["t"] >= PARK_SEC or (k[:42], k[42:]) not in hold]:
         del parked[k]                                       # 時間が来た・健全に戻った
     todo = [k for k in bad if k[0] + k[1] not in parked]    # 取れない口座が試算の枠（MAX_CANDIDATES）を埋めないように先に外す
+    # 12-27：試算が落ちた口座は後ろに回す（落ち続ける口座が枠を埋めると、5 番目からは順番が来なかった）
+    tried = state["tried"] = {k: t for k, t in (state.get("tried") or {}).items() if (k[:42], k[42:]) in hold}
+    todo.sort(key=lambda k: tried.get(k[0] + k[1], 0))
     if todo:
         eth = eth_usd()
-        for s, u in todo[:MAX_CANDIDATES]:
+        if not eth:                                         # 12-27：ETH の値段が無いとガス代が 0 ドルに見え、USDC などの利益がそのまま黒字になっていた
+            fail(res, "price_unreliable")
+        for s, u in todo[:MAX_CANDIDATES] if eth else []:
+            n, errs = len(res.get("intents", [])), res["errors"]
             evaluate(state, res, info, s, u, head, now, eth)
+            if len(res.get("intents", [])) > n:
+                tried.pop(s + u, None)
+            elif res["errors"] == errs:                     # 通信の失敗は、試したことにしない
+                tried[s + u] = now
     else:
         fail(res, "no_opportunity")
     res["parked"] = {k[42:52]: v["why"] for k, v in parked.items()}
     eps = state.setdefault("episodes", {})
-    for k in [k for k in eps if (k[:42], k[42:]) not in bad and "gone_block" not in eps[k]]:
+    for k in [k for k in eps if (k[:42], k[42:]) not in hold and "gone_block" not in eps[k]]:
         eps[k]["gone_block"] = head                         # 健全に戻った（値段が戻った・返した・取られた）
-    if now - state.get("scan_t", 0) >= SCAN_EVERY_SEC and not res.get("intents"):
+    late = now - state.setdefault("scan_t", now - SCAN_EVERY_SEC)
+    if late >= SCAN_EVERY_SEC and (not res.get("intents") or late >= SCAN_MAX_SEC):      # 依頼が出た回はすぐ渡す（ログは次の回）。12-27：ただし SCAN_MAX_SEC まで
         state["scan_t"] = now
         judge(state, scan(state, head, res), res)
     for k in [k for k, e in eps.items() if head - e.get("gone_block", head) > 5000]:

@@ -185,16 +185,17 @@ def state_calls():
 
 
 def read_state():
-    """1 回の eth_call で全部読む。時期・値段が読めなければ None。読めないプールは 0 とみなす（数を unread に残す）。"""
+    """1 回の eth_call で全部読む。時期・値段・（集める時期の）割合が読めなければ None。読めないプールは 0 とみなす（数を unread、番地を lost に残す）。"""
     data = S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(a, bytes(d)) for a, d in state_calls()]])
     raw = rpc("eth_call", [{"to": MULTICALL3, "data": "0x" + data.hex()}, "latest"])
     r = [int.from_bytes(bytes(b)[:32], "big") if ok and len(b) >= 32 else None for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]]
-    if r[0] is None or not r[2]:
+    if r[0] is None or not r[2] or (r[0] == EPOCH_COLLECT and r[1] is None):
         return None
     rest = iter(r[3 + len(COINS):])
     pools = {p: {c: next(rest) for c in idx} for p, idx in POOLS}
+    lost = [c for c, x in zip(COINS, r[3:]) if x is None] + [p for p, m in pools.items() if None in m.values()]
     return {"epoch": r[0], "fee": r[1] or 0, "eth_usd": 1e12 / (r[2] / 2 ** 96) ** 2, "held": dict(zip(COINS, [x or 0 for x in r[3:3 + len(COINS)]])),
-            "unread": sum(v is None for m in pools.values() for v in m.values()), "pools": {p: {c: v or 0 for c, v in m.items()} for p, m in pools.items()}}
+            "unread": sum(v is None for m in pools.values() for v in m.values()), "lost": lost, "pools": {p: {c: v or 0 for c, v in m.items()} for p, m in pools.items()}}
 
 
 def usd(coin, amount, eth_usd):
@@ -275,8 +276,14 @@ def scan(state, head, res):
     return got
 
 
+def moved_pools(tx):
+    """相手の取引で、手数料を FeeCollector へ移したプール（受領書の Transfer の出どころ）。先に移してあった分だけを集めた取引なら空。"""
+    return {"0x" + lg["topics"][1][-40:].lower() for lg in rpc("eth_getTransactionReceipt", [tx])["logs"]
+            if len(lg["topics"]) == 3 and lg["topics"][0] == T_TRANSFER and lg["topics"][2][-40:].lower() == COLLECTOR[2:]}
+
+
 def study(state, head, res, eth_usd):
-    """相手が報酬を取った取引ごとに：同じコインの依頼を先に出せていた → won、見張っていたのに出せていなかった → lost、見張る前 → unknown。
+    """相手が報酬を取った取引ごとに：同じプール（先に移してあった分だけなら同じコイン）の依頼を先に出せていた → won、見張っていたのに出せていなかった → lost、見張る前・受領書が読めない → unknown。
     小さい分（見込みの純益が MIN_NET_USD に届かない報酬）は数えない。"""
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     st = state.setdefault("taker_stats", {"n": 0, "reward_usd": 0.0, "small": 0})
@@ -287,8 +294,15 @@ def study(state, head, res, eth_usd):
         if reward < 0.1:
             st["small"] += 1
             continue
-        eps = [e for e in state.get("episodes", []) if e["block"] < blk <= e.get("gone_block", blk) and set(e["coins"]) & set(m)]
-        k = "won_race" if eps else "lost_race" if 0 < state.get("first_block", 0) < blk else "unknown"
+        eps, src = [e for e in state.get("episodes", []) if e["block"] < blk <= e.get("gone_block", blk)], ()
+        k = "lost_race" if 0 < state.get("first_block", 0) < blk else "unknown"
+        if any("asked" in e for e in eps):                 # 12-27：同じコインでも、頼んでいない別のプールの分は「先に出せていた」に数えない
+            try:
+                src = moved_pools(tx) or set(m)
+            except Exception:  # noqa: BLE001
+                k = "unknown"
+        eps = [e for e in eps if (any(e["asked"].get(x, blk) < blk for x in src) if "asked" in e else set(e["coins"]) & set(m))]
+        k = "won_race" if eps else k
         cum[k] += 1
         row = {"block": blk, "index": idx, "tx": tx, "reward_usd": round(reward, 4), "race": k}
         if eps:
@@ -307,7 +321,7 @@ def _step(state, res):
     state.setdefault("first_block", head)
     s = read_state()
     if s is None:
-        fail(res, "no_opportunity", "FeeCollector か値段が読めない")
+        fail(res, "rpc_denied", "FeeCollector か値段が読めない")      # 12-27：「機会なし」と数えると、見えていないことが分からない
         return
     waiting = {c: usd(c, s["held"][c] + sum(m.get(c, 0) for m in s["pools"].values()), s["eth_usd"]) for c in COINS}
     res.update({"epoch": s["epoch"], "fee_pct": round(s["fee"] / 1e16, 4), "eth_usd": round(s["eth_usd"], 2), "unread": s["unread"],
@@ -318,10 +332,13 @@ def _step(state, res):
     else:
         live = attempt(state, res, s, head)
     eps = state.setdefault("episodes", [])
-    if eps and not live:
+    if live is False and s["epoch"] == EPOCH_COLLECT and eps and set(s["lost"]) & {*eps[-1]["coins"], *eps[-1].get("asked", ())}:
+        live = None                                        # 12-27：続いている機会のプールか残高が読めていない。読めないだけでは終わりにしない（次の成功を新しい機会と数えてしまう）
+    if eps and live is False:
         eps[-1].setdefault("gone_block", head)
     state["episodes"] = eps[-30:]
-    if t0 - state.get("study_t", 0) >= STUDY_EVERY_SEC and (s["epoch"] in (EPOCH_COLLECT, EPOCH_COLLECT * 2) or "fwd" not in state):
+    # 12-27：依頼が出た回は、相手の記録を後に回して先に返す（送る係へ渡るのは回の終わり）。依頼が続くときも、間隔の 2 倍までには読む
+    if t0 - state.get("study_t", 0) >= STUDY_EVERY_SEC * (2 if res.get("intents") else 1) and (s["epoch"] in (EPOCH_COLLECT, EPOCH_COLLECT * 2) or "fwd" not in state):
         state["study_t"] = t0
         study(state, head, res, s["eth_usd"])
     if s["epoch"] not in (EPOCH_COLLECT, EPOCH_COLLECT * 2):
@@ -331,7 +348,7 @@ def _step(state, res):
 
 
 def attempt(state, res, s, head):
-    """集める時期：本番と同じ取引を試算する。ガス後の純益が MIN_NET_USD 以上なら True。"""
+    """集める時期：本番と同じ取引を試算する。ガス後の純益が MIN_NET_USD 以上なら True、届かないか取り消しなら False、通信の失敗で分からなければ None。"""
     gas_price = int(rpc("eth_gasPrice", []), 16)
     per_gas = gas_price / E18 * s["eth_usd"]
     pools, coins, est = choose(s, per_gas)
@@ -349,7 +366,7 @@ def attempt(state, res, s, head):
         kind, name = classify_revert(e)
         row["result"] = name
         fail(res, kind, name)
-        return False
+        return None if kind.startswith("rpc_") else False
     try:
         gas = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16)
     except Exception:  # noqa: BLE001
@@ -359,7 +376,7 @@ def attempt(state, res, s, head):
     row.update({"result": "sim_ok", "reward_usd": round(reward, 5), "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 5)})
     if net < MIN_NET_USD:
         fail(res, "sim_negative" if net <= 0 else "dust_skipped")
-        return False
+        return None if "gas_guess" in row else False       # 見積もりが読めず、目安のガスで届かないだけなら分からない
     res["sim_positive_now"] = 1
     # 本番の依頼。送り先は送る係（固定のプログラム）がデプロイした契約に決まる。先に誰かが集めていれば下限に届かず取り消し
     res.setdefault("intents", []).append({"chain": CHAIN, "why": f"Curve の手数料の回収 報酬 {reward:.3f} ドル 純益 {net:.3f} ドル",
@@ -370,6 +387,8 @@ def attempt(state, res, s, head):
         res["sim_positive_step"] += 1
         res["positive"] += 1
         res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+    for x in (*pools, *coins):                             # どのプール・コインの依頼を、いつから出していたか（study が相手の取引と見比べる）
+        eps[-1].setdefault("asked", {}).setdefault(x, head)
     return True
 
 

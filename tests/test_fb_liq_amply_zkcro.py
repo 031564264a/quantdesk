@@ -134,7 +134,7 @@ def test_positive_counted_once(u):
     c, st = start(u, bad_user(u))
     r = u.step(st)
     assert r["errors"] == 0, r
-    assert (r["opportunities"], r["positive"], r["sim_positive_step"]) == (1, 1, 1)
+    assert (r["opportunities"], r["positive"], r["sim_positive_step"]) == (1, 1, 0)      # 12-27：売る所は計算だけなので sim_positive_step には数えない
     assert r["est_net_usd"] == pytest.approx(70 * (1.09 * 0.997 ** 2 - 1.0005) - 0.0515, rel=0.02)
     assert r["candidates"][0]["liquidation_call"] is True and r["view"] == "ok" and "intents" not in r
     r = u.step(st)

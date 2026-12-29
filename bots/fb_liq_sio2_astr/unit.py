@@ -60,7 +60,7 @@ OWN_FLASH = "aave2"
 L1_USD = 0.0
 GAS_FALLBACK = 1200000
 LOG_CHUNK = 10000
-BACK_FLOOR = 1000000000000                                    # 古い Borrow をここまでさかのぼる（10 ** 12 ＝ さかのぼらない）
+BACK_FLOOR = 16_000_000                                       # 古い Borrow をここまでさかのぼる（12-27：種を読む前の 12-22 05:30 UTC。種から起動までに借りた人も拾う。前はさかのぼらなかった）
 # 借金のある口座（12-24 に読んだもの。0x を除いて続けて書く）。新しい借り手は Borrow のログで足す
 SEEDS = (
     "0096445529dcc5f4779b2d19cd3f9bd926afb0c206dd52564b68dde77b4e9d4e0e5d325f9a86746d0a5c77cb55caf447420e1808d857ab02af6e15a10aac6fe840d4da1261f275562ae33d67ba6869ee"
@@ -203,19 +203,24 @@ def multi(calls):
 
 
 def load_market(state, now):
-    """資産ごとの番号・清算の線・上乗せ・預かり証・借金のトークン・桁。6 時間に 1 回。"""
+    """資産ごとの番号・清算の線・上乗せ・預かり証・借金のトークン・桁。6 時間に 1 回。読めなかった資産は前の値のまま、10 分後に読み直す（12-27）。"""
     if state.get("reserves") and now - state.get("market_t", 0) < MARKET_SEC:
         return
     head = multi([(POOL, sel("getReservesList()")), (POOL, sel("getAddressesProvider()")), (POOL, sel("paused()")), (POOL, sel("FLASHLOAN_PREMIUM_TOTAL()"))])
     if len(head[0]) < 64 or len(head[1]) < 32:
         raise ValueError("プールの資産かアドレスの表が読めない")
     assets = [a.lower() for a in decode(["address[]"], head[0])[0]]
-    oracle = adr(multi([(adr(head[1]), sel("getPriceOracle()"))])[0])
+    o = multi([(adr(head[1]), sel("getPriceOracle()"))])[0]
+    if len(o) < 32:                                          # 12-27：空の番地を 6 時間持たない（次の回に読み直す）
+        raise ValueError("オラクルの番地が読めない")
     r = multi([(POOL, sel("getReserveData(address)") + pad(a)) for a in assets] + [(a, sel("decimals()")) for a in assets])
-    rs = {}
+    rs, old, at = {}, state.get("reserves") or {}, now
     for i, a in enumerate(assets):
         d, dec = r[i], r[len(assets) + i]
-        if len(d) < 384 or len(dec) < 32:
+        if len(d) < 384 or len(dec) < 32:                    # 12-27：1 回読めないだけで、6 時間その資産が無いことにしない
+            at = now - MARKET_SEC + 600
+            if a in old:
+                rs[a] = old[a]
             continue
         c = num(d)
         rs[a] = {"id": num(d, 11), "lt": c >> 16 & 0xFFFF, "bonus": c >> 32 & 0xFFFF, "active": c >> 56 & 1, "a": adr(d, 7), "s": adr(d, 8), "v": adr(d, 9), "dec": num(dec)}
@@ -239,15 +244,16 @@ def load_market(state, now):
                     s[3][a] = adr(d, 8)
         elif s[0] == "morpho":
             s[3] = {a: s[1] for a in rs}
-    state.update({"reserves": rs, "oracle": oracle, "paused": len(head[2]) >= 32 and num(head[2]) != 0, "lenders": srcs, "market_t": now})
+    state.update({"reserves": rs, "oracle": adr(o), "paused": len(head[2]) >= 32 and num(head[2]) != 0, "lenders": srcs, "market_t": at})
 
 
 def load_prices(state):
-    """→ {資産: 値段}・{資産: プールに残る現金}・1 ドルあたりの値段の単位・native のドル。"""
+    """→ {資産: 値段}・{資産: プールに残る現金}・1 ドルあたりの値段の単位・native のドル。読めなかった資産は holes に残す（本物の 0 と分ける。12-27）。"""
     rs = state["reserves"]
     q = [(state["oracle"], sel("getAssetPrice(address)") + pad(a)) for a in list(rs) + [WNATIVE]] + [(a, sel("balanceOf(address)") + pad(v["a"])) for a, v in rs.items()]
-    r = [num(b) if len(b) >= 32 else 0 for b in multi(q)]
-    n = len(rs)
+    got, n = multi(q), len(rs)
+    r = [num(b) if len(b) >= 32 else 0 for b in got]
+    state["holes"] = [a for i, a in enumerate(rs) if len(got[i]) < 32 or len(got[n + 1 + i]) < 32]
     px, cash = dict(zip(rs, r)), dict(zip(rs, r[n + 1:]))
     unit = px.get(USD_REF, 0) if USD_REF else USD_UNIT       # この値が 1 ドル
     nat = r[n] / unit if unit else 0
@@ -259,10 +265,10 @@ def usd(state, px, unit, a, raw):
 
 
 def accounts(users):
-    """[口座] → {口座: (健全度, 借金（オラクルの単位）)}。借金の無い口座は抜ける。"""
+    """[口座] → {口座: (健全度, 借金（オラクルの単位）)}。読めなかった口座だけ抜ける（12-27：前は借金の無い口座も抜けて、見分けられなかった）。"""
     out = {}
     for u, d in zip(users, multi([(POOL, sel("getUserAccountData(address)") + pad(u)) for u in users])):
-        if len(d) >= 192 and num(d, 1):
+        if len(d) >= 192:
             out[u] = (num(d, 5) / E18, num(d, 1))
     return out
 
@@ -273,14 +279,16 @@ def position(state, user):
     q = [(POOL, sel("getUserConfiguration(address)") + pad(user))]
     for v in rs.values():
         q += [(v[k], sel("balanceOf(address)") + pad(user)) for k in ("a", "v", "s")]
-    r = [num(b) if len(b) >= 32 else 0 for b in multi(q)]
-    col, debt = {}, {}
+    got, col, debt = multi(q), {}, {}
+    r = [num(b) if len(b) >= 32 else 0 for b in got]
     for i, (a, v) in enumerate(rs.items()):
         c, d = r[1 + 3 * i], r[2 + 3 * i] + r[3 + 3 * i]
         if c and v["lt"] and r[0] >> (2 * v["id"] + 1) & 1:
             col[a] = c
         if d:
             debt[a] = d
+    # 12-27：残高か、持っている資産の値段・現金に読めなかったものがあるか（案が無いときに、売れる担保が無い人と分ける）
+    state["unread"] = any(len(b) < 32 for b in got) or any(a in state.get("holes", ()) for a in (*col, *debt))
     return col, debt
 
 
@@ -294,8 +302,10 @@ def pools(state, a, b, now):
         ab = pad(a) + pad(b)
         q = [("v2", rt, fee, f, sel("getPair(address,address)") + ab) for f, rt, fee in V2]
         q += [("v3", ZERO, fee if arg == "uint24" else 500, f, sel(f"getPool(address,address,{arg})") + ab + fee.to_bytes(32, "big")) for f, arg, fees in V3 for fee in fees]
-        found = [(k, adr(r), rt, fee) for (k, rt, fee, _, _), r in zip(q, multi([(x[3], x[4]) for x in q])) if len(r) >= 32 and adr(r) != ZERO] if q else []
-        c = state["pools"][key] = [now, [list(x) for x in found], 0, a, []]
+        got = multi([(x[3], x[4]) for x in q])
+        found = [(k, adr(r), rt, fee) for (k, rt, fee, _, _), r in zip(q, got) if len(r) >= 32 and adr(r) != ZERO]
+        # 12-27：読めなかった池があれば、次の回に読み直す（3 時間「無い」とみなさない）
+        c = state["pools"][key] = [now if all(len(r) >= 32 for r in got) else now - POOLS_SEC - 1, [list(x) for x in found], 0, a, []]
     if c[2] == now and c[3] == a:                            # 残りは 1 回の中では読み直さない
         return c[4]
     r = [num(x) if len(x) >= 32 else 0 for x in multi([(t, sel("balanceOf(address)") + pad(p[1])) for p in c[1] for t in (a, b)])] if c[1] else []
@@ -436,6 +446,7 @@ def sources(state, debt, amount, used, cash, now):
         if debt in holders:
             q.append((kind, who, fee, holders[debt]))
     r = multi([(debt, sel("balanceOf(address)") + pad(x[3])) for x in q])
+    state["unread"] = state.get("unread") or any(len(b) < 32 for b in r)
     out += [[k, w, f, ZERO] for (k, w, f, _), b in zip(q, r) if len(b) >= 32 and num(b) >= amount]
     if not out:
         for m in MIDS:
@@ -490,9 +501,12 @@ def plans(state, px, cash, unit, user, now):
 
 
 def best_of(state, px, cash, unit, nat, gas_price, user, now, deadline):
-    """→ (いちばん残る案, 理由コード, 細かい理由)。"""
-    best, why, txt = None, "sim_negative", "no_combo"
-    for p in plans(state, px, cash, unit, user, now)[:MAX_SIM * 2]:
+    """→ (いちばん残る案, 理由コード, 細かい理由)。no_combo（売れる担保が無い）は、全部読めて案が 1 つも無いときだけ（12-27）。"""
+    ps = plans(state, px, cash, unit, user, now)
+    best, second, why, txt = None, None, "sim_negative", "no_time" if ps else "no_combo"
+    if not ps and state.get("unread"):
+        why, txt = "price_unreliable", "unread"
+    for p in ps[:MAX_SIM * 2]:
         if time.time() > deadline:
             break
         if p["route"] is None:
@@ -509,13 +523,19 @@ def best_of(state, px, cash, unit, nat, gas_price, user, now, deadline):
         c = p["exit"][-1][1] if p["exit"] else p["debt"]
         p.update({"profit_raw": got, "cash": c, "profit_usd": usd(state, px, unit, c, got)})
         if best is None or p["profit_usd"] > best["profit_usd"]:
-            best = p
-        elif best["profit_usd"] > 0 and p["profit_usd"] < best["profit_usd"] / 2:
+            best, second = p, best
+            continue
+        if second is None or p["profit_usd"] > second["profit_usd"]:
+            second = p
+        if best["profit_usd"] > 0 and p["profit_usd"] < best["profit_usd"] / 2:
             break                                            # 見込みの順に見ているので、半分まで落ちたら残りは試さない
-    if best:
-        gas, guess = gas_of(best) if best["profit_raw"] else (GAS_FALLBACK, 1)
+    for p in (best, second):                                 # 12-27：粗利の上位 2 つを、ガス代を引いた後で比べる（引く前でも負けている 2 番は見積もらない）
+        if p is None or p is second and p["profit_usd"] <= best["net_usd"]:
+            break
+        gas, guess = gas_of(p) if p["profit_raw"] else (GAS_FALLBACK, 1)
         cost = gas * gas_price / E18 * nat + L1_USD
-        best.update({"gas": gas, "gas_guess": guess, "gas_usd": cost, "net_usd": best["profit_usd"] - cost})
+        p.update({"gas": gas, "gas_guess": guess, "gas_usd": cost, "net_usd": p["profit_usd"] - cost})
+        best = p if p["net_usd"] > best["net_usd"] else best
     return best, why, txt
 
 
@@ -596,7 +616,7 @@ def follow(state, res, head):
                 break
             logs = read_logs(state, res, "back", frm, to, [T_BORROW])
             if logs is None:
-                if state["back_chunk"] <= MIN_CHUNK:
+                if state.get("back_chunk", LOG_CHUNK) <= MIN_CHUNK:      # 12-27：遅れた提供元に断られた 1 回目は、まだ幅の記録が無い
                     state["back_rest"] = time.time() + 3600    # 古いログを断られ続けたら 1 時間休む
                 break
             state["back"] = frm - 1
@@ -621,14 +641,14 @@ def look(state, res, head, t0):
     todo = dict.fromkeys(hot + (state.pop("fresh", None) or []) + names[at:at + SWEEP])
     state["sweep"] = at + SWEEP if at + SWEEP < len(names) else 0
     acc = accounts(list(todo))
-    for u in todo:
-        known[u] = round(min(acc[u][0], 9.0), 5) if u in acc and acc[u][1] / unit >= MIN_DEBT_USD else 9.0
+    for u in acc:                                            # 12-27：読めなかった人は前の値のまま（健全とも、終わったともみなさない）
+        known[u] = round(min(acc[u][0], 9.0), 5) if acc[u][1] / unit >= MIN_DEBT_USD else 9.0
     near = sorted((h, u) for u, (h, d) in acc.items() if h >= 1 and d / unit >= 5)[:8]
     if near:
         state["nearest"] = [{"user": u, "hf": round(h, 5), "debt_usd": round(acc[u][1] / unit, 2)} for h, u in near]
     bad = {u: x for u, x in acc.items() if x[0] < 1 and x[1] / unit >= MIN_DEBT_USD}
     eps, skip = state.setdefault("episodes", {}), state.setdefault("skip", {})
-    for u in [u for u in eps if u in todo and u not in bad and "gone" not in eps[u]]:
+    for u in [u for u in eps if u in acc and u not in bad and "gone" not in eps[u]]:
         eps[u]["gone"] = head
     for u in [u for u in eps if head - eps[u].get("gone", head) > 5000]:
         eps.pop(u)
@@ -640,6 +660,9 @@ def look(state, res, head, t0):
         fail(res, "no_opportunity")
         return
     gas_price, pos = int(rpc("eth_gasPrice", []), 16), 0
+    if gas_price <= 0:                                       # 12-27：ガス単価 0 は読めていないのと同じ。費用 0 のまま黒字にも依頼にもしない
+        fail(res, "price_unreliable", "ガス単価が 0")
+        return
     for u in order[:MAX_USERS]:
         if time.time() - t0 > STEP_SEC:
             res["budget_cut"] = 1
@@ -647,7 +670,10 @@ def look(state, res, head, t0):
         p, why, txt = best_of(state, px, cash, unit, nat, gas_price, u, t0, t0 + STEP_SEC + 8)
         if p is None or p["net_usd"] < MIN_NET_USD:
             skip[u] = t0 + SKIP_SEC
-            fail(res, "no_opportunity" if txt == "no_combo" and p is None else why if p is None else "sim_negative" if p["net_usd"] <= 0 else "dust_skipped")
+            if p is None and txt == "no_time":               # 12-27：案はあるのに試す前に時間切れ。「無い」とも「赤字」とも数えない
+                res["budget_cut"] = 1
+            else:
+                fail(res, "no_opportunity" if txt == "no_combo" and p is None else why if p is None else "sim_negative" if p["net_usd"] <= 0 else "dust_skipped")
             if p is None and txt != "no_combo":
                 res["revert_detail"] = (res.get("revert_detail") or [])[-4:] + [f"{u[:10]} {txt}"]
             if p and (not res.get("candidate") or p["net_usd"] > res["candidate"]["net_usd"]):

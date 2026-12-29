@@ -74,6 +74,7 @@ LOG_LAG = 2               # ログは最新から 2 ブロック手前まで
 FWD_CHUNKS = 4
 MAX_RECEIPTS = 4          # 1 回に読む受領書の数（新しい順）
 MAX_QUEUE = 200
+RECEIPT_TRIES = 5         # 受領書が空の取引を読み直す回数の上限
 MAX_POOLS = 40            # 覚えておくステーブルのプールの数
 MAX_ROUTES = 6            # 1 回に見積もるルートの数（相手が使ったプールを先に）
 WALK = 6                  # 償還の順に読む Trove の数（担保率の低い方から）
@@ -465,16 +466,19 @@ def process_queue(state, res, eth_usd):
     stats = state.setdefault("stats", {"txs": 0, "redemptions": 0, "arb": 0, "redeem_only": 0})
     events = []
     todo, state["queue"] = q[:MAX_RECEIPTS], q[MAX_RECEIPTS:]
-    for h, blk0 in todo:
+    for h, blk0, *n in todo:                          # n：受領書が空だった回数（まだ無ければ付かない）
         try:
             rc = rpc("eth_getTransactionReceipt", [h])
+            if not rc and sum(n) + 1 < RECEIPT_TRIES:      # 12-27：遅れた提供元は空を返す。捨てずに次の回にもう一度
+                state["queue"].append([h, blk0, sum(n) + 1])
+                continue
             if not rc:
                 stats["no_receipt"] = stats.get("no_receipt", 0) + 1
                 continue
             got, why = learn(rc, read_pool_tokens(state, swap_pools(rc.get("logs") or [])), eth_usd)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "receipt:" + str(e)[:120])
-            state["queue"].append([h, blk0])      # 次の回にもう一度
+            state["queue"].append([h, blk0, *n])  # 次の回にもう一度
             continue
         if got is None:
             stats[why] = stats.get(why, 0) + 1
@@ -518,14 +522,15 @@ def judge_races(state, events, res):
     race = {"won_race": 0, "lost_race": 0, "unknown": 0}
     ep = state.get("episode")
     for ev in sorted(events, key=lambda e: e["block"]):
-        if ep and ep["block"] < ev["block"] <= ep.get("gone_block", ev["block"]):
+        rival = ev["kind"] == "arb" and (ev["their_net_usd"] or 0) > 0      # 12-27：勝ちも、手取りがプラスの裁定とだけ見比べる（ほかは unknown。見ていたプラスは残す）
+        if rival and ep and ep["block"] < ev["block"] <= ep.get("gone_block", ev["block"]):
             race["won_race"] += 1
             state.setdefault("won", []).append({"our_block": ep["block"], "their_block": ev["block"], "their_index": ev["index"],
                                                "their_tx": ev["tx"], "our_net_usd": ep["net_usd"]})
             state["won"] = state["won"][-10:]
             state.pop("episode", None)
             ep = None
-        elif ev["kind"] == "arb" and (ev["their_net_usd"] or 0) > 0 and 0 < state.get("sim_block", 0) < ev["block"]:
+        elif rival and 0 < state.get("sim_block", 0) < ev["block"]:
             race["lost_race"] += 1
             fail(res, "race_lost")
         else:

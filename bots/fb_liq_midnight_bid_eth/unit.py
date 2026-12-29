@@ -553,7 +553,9 @@ def search(state, mid, m, debts, now, eth_usd, gas_price, at=None):
         if isinstance(p, str):
             whys[p] = whys.get(p, 0) + 1
             continue
-        net = p / 1e6 - (GAS_FIRST + GAS_NEXT * (len(us) - 1)) * gas_price / 1e18 * eth_usd
+        # 12-27：作り手に 7 割払った後に残る分（送る係がガス代に使えるのはその 95%。look の sender_ok と同じ）で比べる。前は払う前の粗利で、
+        # 増えた分の 7 割が出ていく、人数の多い案を選んでいた
+        net = 0.95 * (1 - BID_SHARE) * p / 1e6 - (GAS_FIRST + GAS_NEXT * (len(us) - 1)) * gas_price / 1e18 * eth_usd
         if best is None or net > best["rank"]:
             best = {"rank": net, "profit": p, "route": route, "users": us, "borrow": borrow, "index": index, "mid": mid}
     return best, whys
@@ -582,7 +584,7 @@ def search_slow(state, mid, m, debts, now, eth_usd, gas_price, at=None):
                         kind, name = classify_revert(e)
                         note(name if not kind.startswith("rpc_") else kind)
                         break
-                    net = p / 1e6 - (GAS_FIRST + GAS_NEXT * (len(us) - 1)) * gas_price / 1e18 * eth_usd
+                    net = 0.95 * (1 - BID_SHARE) * p / 1e6 - (GAS_FIRST + GAS_NEXT * (len(us) - 1)) * gas_price / 1e18 * eth_usd
                     if best is None or net > best["rank"]:
                         best = {"rank": net, "profit": p, "route": route, "users": us, "borrow": borrow, "index": index, "mid": mid}
                     if last is not None and p <= last:
@@ -617,8 +619,8 @@ def look(state, mid, m, now, res):
     debts = read_debts(state, mid)
     row = {"mid": mid[:10], "after_sec": round(now - m["maturity"], 1), "left_users": sum(1 for d in debts.values() if d > 0),
            "left_usd": round(sum(debts.values()) / 1e6, 2), "best_usd": None}
-    if not 100 < eth < 100_000:
-        fail(res, "price_unreliable", "ETH の価格が読めない")
+    if not 100 < eth < 100_000 or not gp:      # 12-27：ガス単価が 0 と返ったときも、費用 0 の黒字にしない
+        fail(res, "price_unreliable", "ETH の価格かガス単価が読めない")
         return row
     if not row["left_users"]:
         return row
@@ -642,25 +644,35 @@ def look(state, mid, m, now, res):
         fail(res, "sim_negative")
         return row
     res["sim_positive_now"] = 1
-    key = mid[:10] + ",".join(best["users"])[:200]
+    key = kec((mid + str(best["index"]) + ",".join(best["users"])).encode()).hex()[:16]      # 12-27：全員で見分ける（前は先頭の約 5 人だけで、後ろだけ違う組も「依頼済み」にしていた）
     sent = state.setdefault("sent", {})
     old = sent.get(key)
     owed = sum(debts[u] for u in best["users"])
     if old and (now - old[0] < RESEND_SEC or (owed == old[2] and gross_net < 1.2 * old[1])):
         return row
-    sent[key] = [now, gross_net, owed]
-    res.setdefault("intents", []).append({
-        "chain": CHAIN, "why": f"期限切れ {len(best['users'])} 人 {best['borrow'] / 1e6:.0f} USDC 払う前 {p:.4f} 作り手へ {pay:.4f} 純益 {net:.4f} ドル",
-        "data": "0x" + liq_data(mid, best["index"], line, best["borrow"], best["route"], min_profit_floor(best["profit"], p, cost)).hex()})
+    if row["sender_ok"]:      # 12-27：送る係が断る見込みのうちは、依頼も「依頼済み」の印も付けない（前は印が残り、採算に届いた次の回も 1.2 倍に増えるまで待っていた）
+        sent[key] = [now, gross_net, owed]
+        res.setdefault("intents", []).append({
+            "chain": CHAIN, "why": f"期限切れ {len(best['users'])} 人 {best['borrow'] / 1e6:.0f} USDC 払う前 {p:.4f} 作り手へ {pay:.4f} 純益 {net:.4f} ドル",
+            "data": "0x" + liq_data(mid, best["index"], line, best["borrow"], best["route"], min_profit_floor(best["profit"], p, cost)).hex()})
     seen = state.setdefault("seen", {})
     if not any(mid + u in seen for u in best["users"]):      # 同じ借り手は 1 回だけ数える
         res["sim_positive_step"] += 1
         res["positive"] += 1
         res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
         res["gross_usd"] = round(res.get("gross_usd", 0.0) + p, 6)
+    at = block_now(res) if any(mid + u not in seen for u in best["users"]) else None
     for u in best["users"]:
-        seen.setdefault(mid + u, {"block": res.get("head", 0), "net": round(net, 4), "race": "unknown"})
+        seen.setdefault(mid + u, {"block": at, "net": round(net, 4), "race": "unknown"})
     return row
+
+
+def block_now(res):
+    """試算が終わった時点のブロック（12-27。前は回の始めの番号で、12 秒待った後の試算まで、実際より早く見えたことにしていた）。読めなければ None＝勝敗を決めない。"""
+    try:
+        return max(res["head"], int(rpc("eth_blockNumber", []), 16))
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def judge_race(state, fresh):
@@ -669,7 +681,7 @@ def judge_race(state, fresh):
         if state["markets"].get(x["mid"], {}).get("maturity", 1 << 60) > time.time():
             continue                      # 期限の前の清算（値下がりによるもの）はこの単位の相手ではない
         s = state.get("seen", {}).get(x["mid"] + x["user"])
-        if s and s["race"] == "unknown":
+        if s and s["race"] == "unknown" and s["block"] is not None:
             s.update({"race": "won_race" if x["block"] > s["block"] + 1 else "lost_race", "taken": x["block"], "by": x["by"], "tx": x["tx"]})
         elif s is None and x["repaid"] > 0:
             state.setdefault("seen", {})[x["mid"] + x["user"]] = {"block": None, "race": "lost_race", "taken": x["block"], "by": x["by"], "tx": x["tx"]}

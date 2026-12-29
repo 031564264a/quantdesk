@@ -437,20 +437,21 @@ def vault_info(state, vaults, now):
     if not todo:
         return info
     res = multicall([c for v in todo for c in ((v, S_EVC), (v, S_ASSET))])
-    assets = []
+    got, assets = {}, []      # 12-27：桁まで読めてから info に入れる（前は桁の読み取りで通信が切れると、桁 0 のまま 6 時間使い、利益を 100 万倍に数え得た）
     for i, v in enumerate(todo):
         (ok1, r1), (ok2, r2) = res[2 * i], res[2 * i + 1]
         good = ok1 and ok2 and len(r1) >= 32 and len(r2) >= 32 and word_addr(r1[:32]) == EVC.lower() and word_addr(r2[:32]) != ZERO
-        info[v] = {"ok": bool(good), "asset": word_addr(r2[:32]) if good else ZERO, "dec": 0, "t": now}
+        got[v] = {"ok": bool(good), "asset": word_addr(r2[:32]) if good else ZERO, "dec": 0, "t": now}
         if good:
             assets.append(v)
     if assets:
-        dec = multicall([(info[v]["asset"], S_DECIMALS) for v in assets])
+        dec = multicall([(got[v]["asset"], S_DECIMALS) for v in assets])
         for v, (ok, r) in zip(assets, dec):
             if ok and len(r) >= 32 and word_int(r) <= 36:
-                info[v]["dec"] = word_int(r)
+                got[v]["dec"] = word_int(r)
             else:
-                info[v]["ok"] = False
+                got[v]["ok"] = False
+    info.update(got)
     return info
 
 
@@ -477,15 +478,17 @@ def parse_logs(logs):
 
 def absorb(state, moves, liqs, now, newer):
     """ログを状態に入れる。Liquidate は「この EVC の vault」が出したものだけ残す。→ 残した清算の一覧"""
-    accounts = state.setdefault("accounts", {})
+    accounts, off = state.setdefault("accounts", {}), state.setdefault("off", {})      # off：口座 → 無効にしたブロック（さかのぼりの間だけ持つ）
     for acct, ctrl, on, blk in moves:
         cur = accounts.get(acct)
-        if cur and cur[1] > blk and not newer:
-            continue                    # さかのぼりで見つけた古い動きで、新しい状態を上書きしない
+        if not newer and ((cur and cur[1] > blk) or off.get(acct, -1) > blk):
+            continue                    # さかのぼりで見つけた古い動きで、新しい状態を上書きしない（12-27：無効にした後の口座も、古い有効化で戻さない）
         if on:
             accounts[acct] = [ctrl, blk]
-        elif cur and cur[0] == ctrl:
-            accounts.pop(acct)
+        else:
+            off[acct] = max(blk, off.get(acct, -1))
+            if cur and cur[0] == ctrl:
+                accounts.pop(acct)
     kept = []
     if liqs:
         info = vault_info(state, [lq["vault"] for lq in liqs], now)
@@ -494,7 +497,8 @@ def absorb(state, moves, liqs, now, newer):
             if not info.get(lq["vault"], {}).get("ok"):
                 continue
             active[lq["vault"]] = active.get(lq["vault"], 0) + 1
-            accounts.setdefault(lq["user"], [lq["vault"], lq["block"]])
+            if off.get(lq["user"], -1) <= lq["block"]:
+                accounts.setdefault(lq["user"], [lq["vault"], lq["block"]])
             kept.append(lq)
     return kept
 
@@ -552,6 +556,8 @@ def scan(state, head, res, now):
         state["back"] = frm
     if len(accounts) > MAX_ACCOUNTS:
         state["accounts"] = dict(sorted(accounts.items(), key=lambda kv: -kv[1][1])[:MAX_ACCOUNTS])
+    off = state.get("off") or {}      # さかのぼりが終わったら要らない。途中は新しい方から MAX_ACCOUNTS 件まで
+    state["off"] = {} if state["back"] <= state["back_floor"] else dict(sorted(off.items(), key=lambda kv: -kv[1])[:MAX_ACCOUNTS])
     return fresh
 
 
@@ -718,7 +724,8 @@ def _step(state, res):
         px = token_usd(pick["debt"], eth_usd)
         if px <= 0 or eth_usd <= 0:
             fail(res, "price_unreliable", "借りる通貨が USDC・USDT・WETH でない、または ETH の価格が取れない：" + pick["debt"])
-            skip[account] = t0 + SKIP_FAIL_SEC
+            if eth_usd > 0:             # 12-27：ETH の価格が読めないだけの回は休ませない（次の回に見直す）
+                skip[account] = t0 + SKIP_FAIL_SEC
             continue
         debt_usd = pick["repay"] / 10 ** pick["dec"] * px
         c.update({"coll_vault": pick["coll_vault"], "debt": pick["debt"], "coll": pick["coll"], "debt_usd": round(debt_usd, 6)})
@@ -741,7 +748,8 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[account] = t0 + SKIP_FAIL_SEC
+            if any(not k.startswith("rpc_") for k, _ in reverts):      # 12-27：1 本も答えが出ていない（通信の失敗・時間切れ）なら休ませない
+                skip[account] = t0 + SKIP_FAIL_SEC
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd, cost, net = net_usd(best["profit"], pick["dec"], px, gas, gas_price, eth_usd)

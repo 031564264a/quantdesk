@@ -24,7 +24,7 @@
 """
 import json
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait as wait_any
 
 import requests
 from Crypto.Hash import keccak
@@ -304,11 +304,15 @@ MIN_NET_USD, MIN_DEBT_USD = 0.05, 20.0
 HOT = 1.03                                # これ未満の人は毎回、ほかは FULL_EVERY_SEC ごとに読む
 FULL_EVERY_SEC, INFO_TTL, PRICE_TTL, LOG_EVERY_SEC = 600, 6 * 3600, 300, 120
 BACKOFF_SEC, FRESH_HF = 1800, 0.97        # 割れたまま利益の出ない人は間をあける。割れたばかり（割引が広がる途中）の人は毎回試す
-MAX_CAND, MAX_POOLS, MAX_SIMS = 3, 3, 40
+MAX_CAND, MAX_POOLS, MAX_SIMS, RPC_GIVE_UP = 3, 3, 40, 3
 SIZES = (1, 2, 4, 8, 32)                  # 返す量＝上限の 1/これ（売り場が浅いと全部は売れない）
 SIM_GAS, GAS_FALLBACK, L1_USD = 8_000_000, 1_400_000, 0.002
 LOG_CHUNK, MIN_CHUNK, LOG_LOOPS, LOG_LAG = 5000, 100, 4, 5
 MC_CHUNK = 120
+# 12-27：依頼が出たら、ほかのチェーンは GRACE_SEC だけ待って返す（前は 7 つが全部終わるまで待ち、1 つの中継の時間切れが全部の依頼を遅らせた）。
+# 依頼が無い回に待つのも WAIT_SEC まで。間に合わないチェーンは裏で続け、次の回に受け取る（LATE_MAX_SEC より古い依頼は出さない）
+WAIT_SEC, GRACE_SEC, LATE_MAX_SEC = 20, 0.5, 90
+POOL, LATE = ThreadPoolExecutor(len(CHAINS)), {}      # LATE＝{チェーン: (始める前の run_t, 状態の写し, 動いている調べ)}
 SQRT_MIN, SQRT_MAX = 4295128740, 1461446703485210103287273052203988822378723970341
 SESSION = requests.Session()
 
@@ -458,14 +462,16 @@ def read(chain, st, now, px, every):
     rows = list(acc.items()) if every else [(a, acc[a]) for a in st.get("hot", []) if a in acc]
     info = vault_info(chain, st, [v for _, v in rows], now)
     rows = [(a, v) for a, v in rows if info[v][0] != ZERO]
-    out = []
+    out, dark = [], []
     for (a, v), b in zip(rows, multi(chain, [(v, S_LIQUIDITY + encode(["address", "bool"], [a, True])) for a, v in rows]) if rows else []):
         if len(b) < 64 or not num(b, 1):
+            dark += [a] if len(b) < 64 else []
             continue                                  # 借金が無い・controller が違う・値段が読めない
         d = value_usd(chain, info[v][1], num(b, 1), px)
         out.append({"user": a, "vault": v, "hf": num(b) / num(b, 1), "usd": d})
     if every:
-        st["hot"] = [p["user"] for p in out if 0 < p["hf"] < HOT and (p["usd"] is None or p["usd"] >= MIN_DEBT_USD)]
+        was = set(st.get("hot", []))                  # 12-27：読めなかった回（値段が古いなど）に、見張っていた人を 10 分外さない
+        st["hot"] = [p["user"] for p in out if 0 < p["hf"] < HOT and (p["usd"] is None or p["usd"] >= MIN_DEBT_USD)] + [a for a in dark if a in was]
     return [p for p in out if p["usd"] is None or p["usd"] >= MIN_DEBT_USD]
 
 
@@ -682,6 +688,8 @@ def best_form(chain, st, q, now, px):
                     break                             # 同じ道で小さくしても減るだけ
             else:
                 kinds[why or "sim_negative"] = kinds.get(why or "sim_negative", 0) + 1
+                if sum(n for k, n in kinds.items() if k.startswith("rpc_")) >= RPC_GIVE_UP:
+                    return best, kinds                # 12-27：通信が落ちている間は残りを試さず、次の回に回す（休ませなくなった分、呼ぶ回数を増やさない）
     return best, kinds
 
 
@@ -713,6 +721,7 @@ def quotes(chain, st, p, now):
 
 
 def evaluate(chain, st, res, p, now, px):
+    """→ True＝プラス、False＝取れない、None＝通信の失敗や値段なしでまだ分からない（12-27：前は False と同じに 30 分休ませていた）。"""
     row = {"chain": chain, "user": p["user"], "vault": p["vault"][:10], "hf": round(p["hf"], 5), "debt_usd": p["usd"] and round(p["usd"], 2)}
     res["candidates"].append(row)
     qs, why = quotes(chain, st, p, now)
@@ -732,18 +741,19 @@ def evaluate(chain, st, res, p, now, px):
         # 何を売れず・どこで取り消されたか（12-25 paper-judge）
         row["tried"] = [{"coll": x["casset"], "debt": x["debt"], "repay": x["repay"], "reverts": dict(sorted(x.get("reverts", {}).items(), key=lambda t: -t[1])[:3])} for x in qs[:2]]
         fail(res, row["result"])
-        return False
+        return None if any(k.startswith("rpc_") for k in kinds) else False
     me = executor(chain)
     try:
         tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + run_data(chain, q, best["repay"], best["form"], 1).hex()}
         gas = int(rpc(chain, "eth_estimateGas", [tx, "latest", {DRY_ADDR: {"code": RUNTIME}}], 30), 16)
     except Exception:  # noqa: BLE001
         gas, row["gas_guess"] = GAS_FALLBACK, 1
-    cost = gas * int(rpc(chain, "eth_gasPrice", []), 16) / E18 * px.get(CHAINS[chain]["native"], 0.0) + L1_USD
-    if not px.get(CHAINS[chain]["native"]):
+    gas_price = int(rpc(chain, "eth_gasPrice", []), 16)
+    cost = gas * gas_price / E18 * px.get(CHAINS[chain]["native"], 0.0) + L1_USD
+    if not (gas_price and px.get(CHAINS[chain]["native"]) and usd(chain, best["cash"], 1, px)):      # 12-27：ガス単価 0・利益の通貨の値段なしも決めない
         row["result"] = "price_unreliable"
         fail(res, "price_unreliable")
-        return False
+        return None
     net = best["usd"] - cost
     row.update({"result": "sim_ok", "how": best["form"]["how"], "via": [x[1][:10] for x in best["form"]["route"]], "repay": best["repay"], "of": q["repay"], "profit": best["profit"],
                 "cash": best["cash"][:10], "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 4)})
@@ -781,6 +791,12 @@ def scan(chain, st, res, head):
             return
         try:
             logs = rpc(chain, "eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": addrs, "topics": [[T_CTRL, T_LIQ]]}], 20) or []
+            # 12-27：この区間で初めて見た金庫は、同じ区間の清算だけもう一度読む（前は次の回まで一覧に入らず、その間の清算を見落とした）
+            new = sorted({"0x" + lg["topics"][2][-40:].lower() for lg in logs if lg["topics"][0] == T_CTRL and len(lg["topics"]) >= 3 and num(bytes.fromhex(lg["data"][2:]))} - set(addrs))
+            if new:
+                logs += rpc(chain, "eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": new, "topics": [[T_LIQ]]}], 20) or []
+                logs.sort(key=lambda lg: (int(lg["blockNumber"], 16), int(lg["logIndex"], 16)))
+                addrs += new
         except Exception as e:  # noqa: BLE001
             k = rpc_kind(e)
             fail(res, k, f"{chain}:logs:" + str(e)[:110])
@@ -811,7 +827,8 @@ def judge(chain, st, res, lg, by, user, repay):
     if r == "lost_race":
         fail(res, "race_lost")
     st["takes"] = (st.get("takes") or [])[-7:] + [{"block": b, "tx": lg["transactionHash"], "by": by, "user": user, "vault": lg["address"].lower()[:10], "repay": repay, "race": r}]
-    st.get("episodes", {}).pop(user, None)
+    if e and (e.get("block") or 0) < b:               # 12-27：ログは 2 分おきに遅れて読む。記録より前の清算では、まだ続いている機会を消さない
+        del st["episodes"][user]
 
 
 def one_chain(chain, st, now, px):
@@ -837,19 +854,41 @@ def one_chain(chain, st, now, px):
         for u in [u for u, e in st.get("episodes", {}).items() if now - e["t"] > 6 * 3600]:
             del st["episodes"][u]
         todo = [p for p in bad if now >= wait.get(p["user"], 0)]
-        for p in sorted(todo, key=lambda p: -(p["usd"] or 0))[:MAX_CAND]:
+        # 12-27：取れなかった人は列の後ろへ（割れたばかりの人は休まないので、取れない大口が枠の数だけ居ると、小さい人に順番が来なかった）
+        tried = st["tried"] = {p["user"]: st["tried"][p["user"]] for p in bad if p["user"] in st.get("tried", {})}
+        for p in sorted(todo, key=lambda p: (tried.get(p["user"], 0), -(p["usd"] or 0)))[:MAX_CAND]:
             try:
                 good = evaluate(chain, st, res, p, now, px)
             except Exception as e:  # noqa: BLE001
-                good = False
+                good = None if isinstance(e, (requests.exceptions.RequestException, RpcError)) else False
                 fail(res, rpc_kind(e), f"{chain}:eval:" + str(e)[:110])
-            if not good and p["hf"] < FRESH_HF:
-                wait[p["user"]] = now + BACKOFF_SEC
+            if good:
+                tried.pop(p["user"], None)
+            else:
+                tried[p["user"]] = now               # 12-29：通信の失敗でまだ分からない人（None）も列の後ろへ（休みは付けない。毎回失敗する 3 人が枠を占めていた）
+                if good is False and p["hf"] < FRESH_HF:
+                    wait[p["user"]] = now + BACKOFF_SEC
         st["bad"], st["err"] = len(bad), None
     except Exception as e:  # noqa: BLE001
         st["err"] = str(e)[:120]
         fail(res, rpc_kind(e), f"{chain}:" + str(e)[:120])
+    res["end"] = time.time()
     return res
+
+
+def collect(sts):
+    """終わったチェーンの状態と結果を受け取る → [結果]。待つ間に別の runner が先へ進めたチェーンは、古い状態で上書きしない（12-27）。"""
+    got = []
+    for c in [c for c, x in LATE.items() if x[2].done()]:
+        was, st, f = LATE.pop(c)
+        r = f.result()
+        if sts.get(c, {}).get("run_t") != was:
+            continue
+        sts[c] = st
+        if time.time() - r["end"] > LATE_MAX_SEC:
+            r.pop("intents", None)
+        got.append(r)
+    return got
 
 
 def step(state: dict) -> dict:
@@ -857,10 +896,23 @@ def step(state: dict) -> dict:
     out = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}, "candidates": [], "heads": {}}
     px = prices(now, state)
     sts = state.setdefault("chains", {})
+    slow, got = set(LATE), collect(sts)               # 前の回に間に合わなかったチェーンは、この回も待たない
+    had = {i["chain"] for r in got for i in r.get("intents", [])}      # 遅れて依頼が届いたチェーンは、同じ回に 2 つ目を出さない
     for c in CHAINS:
-        sts.setdefault(c, {})
-    with ThreadPoolExecutor(len(CHAINS)) as ex:       # 遅い 1 つのチェーンが、ほかを待たせない
-        got = list(ex.map(lambda c: one_chain(c, sts[c], now, px), CHAINS))
+        st = sts.setdefault(c, {})
+        if c not in LATE and c not in had:            # 写しの上で動かす（裏で続く間に runner が state を保存しても壊れない）
+            mine = {**json.loads(json.dumps(st)), "run_t": now}
+            LATE[c] = (st.get("run_t"), mine, POOL.submit(one_chain, c, mine, now, px))
+    new, end = [x[2] for c, x in LATE.items() if c not in slow], time.time() + WAIT_SEC
+    while True:                                       # 遅い 1 つのチェーンが、ほかを待たせない
+        got += collect(sts)
+        if any(r.get("intents") for r in got):
+            end = min(end, time.time() + GRACE_SEC)
+        rest = [f for f in new if not f.done()]
+        if not rest or time.time() >= end:
+            break
+        wait_any(rest, end - time.time(), FIRST_COMPLETED)
+    got += collect(sts)
     for r in got:
         for k in ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step"):
             out[k] = round(out[k] + r[k], 4)
@@ -875,6 +927,7 @@ def step(state: dict) -> dict:
     out["chains"] = {c: {"n": s.get("n"), "bad": s.get("bad"), "err": s.get("err"), "fwd": s.get("fwd"), "chunk": s.get("chunk"), "race": s.get("race")} for c, s in sts.items()}
     out["nearest"] = sorted((x for s in sts.values() for x in s.get("near", [])), key=lambda x: x["hf"])[:8]
     out["last_takes"] = [{"chain": c, **t} for c, s in sts.items() for t in (s.get("takes") or [])[-2:]]
+    out["late"] = sorted(LATE)                        # まだ終わっていないチェーン
     out["sec"] = round(time.time() - now, 2)
     return out
 

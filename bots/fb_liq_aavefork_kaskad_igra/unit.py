@@ -74,6 +74,7 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e4"   # 仮の owner（eth_
 
 MARKET_TTL = 6 * 3600
 PAIRS_TTL = 6 * 3600
+EMPTY_TTL = 600           # 売り場が無いという答えを覚えておく時間（12-27：前は 6 時間で、新しくできた組・読み違いに気づけなかった）
 MIN_CHUNK = 500
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで
 FWD_CHUNKS = 6
@@ -301,10 +302,10 @@ def venue_for(state, coll, debt, now):
     if key == "|".join(sorted((WNATIVE, USDC))):
         return EVIDENCE_PAIR
     c = state.setdefault("pairs", {}).get(key)
-    if c and now - c["t"] < PAIRS_TTL:
+    if c and now - c["t"] < (PAIRS_TTL if c["p"] else EMPTY_TTL):
         return c["p"]
     p = word_addr(call(V2_FACTORY, S_PAIR + encode(["address", "address"], [coll, debt]))[:32])
-    p = None if p == ZERO else p
+    p = None if p in (ZERO, "0x") else p      # "0x" ＝ 空の返事
     state["pairs"][key] = {"t": now, "p": p}
     return p
 
@@ -639,13 +640,15 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
 
 
 def best_of(state, user, positions, prices, base_usd, now, deadline, reverts):
-    """担保がいちばん大きい資産で試す。2 番目の担保でも試し、ドルで比べて良い方を選ぶ。→ (pair, best)"""
+    """担保がいちばん大きい資産で試す。2 番目の担保でも試し、ドルで比べて良い方を選ぶ。→ (pair, best)
+    12-27：残る担保が換金できない案（cbBTC）は、換金できる案があれば選ばない（前は利益の大きい cbBTC を選び、後で WiKAS の黒字ごと捨てていた）。"""
     pair = pick_pair(positions, prices, state["unit"], base_usd)
     best = simulate(state, user, pair, now, deadline, reverts)
     alt = pick_pair(positions, prices, state["unit"], base_usd, exclude=pair["coll"])
-    if alt and alt["coll_usd"] >= 0.1 * pair["coll_usd"]:
+    worth = lambda b, p: (b["sendable"], paid_usd(b["profit"], p, state, prices, base_usd))  # noqa: E731
+    if alt and alt["coll_usd"] >= (0.1 * pair["coll_usd"] if pair["coll"] in CASH_OK else MIN_DEBT_USD):
         b2 = simulate(state, user, alt, now, deadline, reverts)
-        if b2 and (best is None or paid_usd(b2["profit"], alt, state, prices, base_usd) > paid_usd(best["profit"], pair, state, prices, base_usd)):
+        if b2 and (best is None or worth(b2, alt) > worth(best, pair)):
             return alt, b2
     return pair, best
 
@@ -743,7 +746,12 @@ def _step(state, res):
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
-    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    tried = {b: t for b, t in state.get("tried", {}).items() if b in bad_set}
+    state["tried"] = tried
+    # 12-27：前に試したのが古い人から（通らない 4 人がずっと枠を占めない）。12-29：いちばん大きい人（借入 × 健全度＝担保のおよその額）は毎回試し、残りの枠は
+    # HOT_MIN_USD 以上の人を先にする（試した控えはその回に読まない人の分が消えるので、小口が「まだ試していない人」として毎回前に出て、大きい人が後回しになっていた）
+    ready = sorted((x for x in bad if x[0] not in skip), key=lambda x: -x[1] * x[2])
+    todo = ready[:1] + sorted(ready[1:], key=lambda x: (x[1] * x[2] / 1e18 < HOT_MIN_USD, tried.get(x[0], 0)))[:MAX_CANDIDATES - 1]
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
     # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
     deadline = max(deadline, time.time() + 14)
@@ -751,8 +759,8 @@ def _step(state, res):
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
-        if base_usd <= 0 or native_usd <= 0:
-            fail(res, "price_unreliable", "基準通貨かネイティブの価格が取れない")
+        if base_usd <= 0 or native_usd <= 0 or gas_price <= 0:      # 12-27：ガス単価 0（読み違い）を、ガス代 0 の黒字と数えない
+            fail(res, "price_unreliable", "基準通貨かネイティブの価格かガス単価が取れない")
             continue
         try:
             positions = positions_of(state, user)
@@ -760,13 +768,14 @@ def _step(state, res):
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
             continue
+        blind = any(prices.get(p["asset"], 0) <= 0 for p in positions)      # 12-27：持っている資産の値段が欠けた回は、担保なし・塵と決めて 6 時間休ませない（次の回に読み直す）
         if pair is None or pair["amount"] <= 0:
             fail(res, "price_unreliable")
-            skip[user] = t0 + SKIP_DUST_SEC
+            skip[user], tried[user] = t0 + (SKIP_FAIL_SEC if blind else SKIP_DUST_SEC), t0
             continue
         if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
-            fail(res, "dust_skipped")
-            skip[user] = t0 + SKIP_DUST_SEC
+            fail(res, "price_unreliable" if blind else "dust_skipped")
+            skip[user], tried[user] = t0 + (SKIP_FAIL_SEC if blind else SKIP_DUST_SEC), t0
             continue
         res["opportunities"] += 1
         reverts = []
@@ -775,6 +784,8 @@ def _step(state, res):
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
             continue
+        if best or any(not k.startswith("rpc_") for k, _ in reverts):      # 通信の失敗だけの回は「試した」に数えない
+            tried[user] = t0
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
         c = {"user": user, "hf": round(hf / 1e18, 5), "coll": pair["coll"], "debt": pair["debt"],

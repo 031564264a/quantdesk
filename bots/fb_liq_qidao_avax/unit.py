@@ -204,19 +204,21 @@ def nearest(state):
     state.update({"near": rows[:5], "near_t": time.time(), "dead": [[k, i] for k, i, x in pct if x < MIN_PCT]})
 
 
-def look(ids, block="latest"):
-    """いま清算できる [(金庫の番号, id, 要る MAI)]。多い順。"""
+def look(ids, block="latest", unread=None):
+    """いま清算できる [(金庫の番号, id, 要る MAI)]。多い順。unread（集合）を渡すと、答えが無かった金庫を入れる。"""
     r = in_parts([(VAULTS[k][0], S_COST + word(i)) for k, i in ids], block)
+    if unread is not None:
+        unread.update((VAULTS[k][0], i) for (k, i), b in zip(ids, r) if len(b) < 32)
     return sorted([(k, i, num(b)) for (k, i), b in zip(ids, r) if len(b) >= 32 and num(b)], key=lambda x: -x[2])
 
 
 def market(block="latest"):
-    """(AVAX のドル, [MAI のプールの (WAVAX の残り, MAI の残り)])。"""
+    """(AVAX のドル, [MAI のプールの (WAVAX の残り, MAI の残り)])。12-27：片方のプールだけ読めないときは (0, 0)（案に入らない）。前は両方の道が止まっていた。"""
     r = multi([(FEED, sel("latestAnswer()"))] + [(p, sel("getReserves()")) for p in MAI_POOLS], block)
     usd = num(r[0]) / 1e8 if len(r[0]) >= 32 else 0
-    if not 0.5 < usd < 5000 or any(len(x) < 64 for x in r[1:]):
+    if not 0.5 < usd < 5000 or all(len(x) < 64 for x in r[1:]):
         raise RuntimeError("値段かプールが読めない")
-    return usd, [(num(x, 1), num(x)) if MAI < WETH else (num(x), num(x, 1)) for x in r[1:]]
+    return usd, [(0, 0) if len(x) < 64 else (num(x, 1), num(x)) if MAI < WETH else (num(x), num(x, 1)) for x in r[1:]]
 
 
 # ---------- 案 ----------
@@ -337,9 +339,10 @@ def once(state, res, head):
     """1 ブロック分を見る。"""
     t0 = time.time()
     dead = {tuple(x) for x in state.get("dead", [])}
-    opens = look([x for x in state["ids"] if tuple(x) not in dead])
+    unread = set()
+    opens = look([x for x in state["ids"] if tuple(x) not in dead], unread=unread)
     eps = state.setdefault("episodes", [])
-    now = {(VAULTS[k][0], i) for k, i, _ in opens}
+    now = {(VAULTS[k][0], i) for k, i, _ in opens} | unread      # 12-27：読めなかった金庫は終わりにしない（次に読めたとき、同じ機会を新しく数えて依頼も出し直していた）
     for e in eps:
         if "gone_block" not in e and (e["vault"], e["id"]) not in now:
             e["gone_block"] = head

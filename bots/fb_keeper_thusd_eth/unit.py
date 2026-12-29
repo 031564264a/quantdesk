@@ -200,8 +200,8 @@ def view(t, price):
 
 
 def is_candidate(t, tcr):
-    """清算できそうか：110% 未満、または全体が回復の状態（150% 未満）で全体より低い。通るかは試算で決める。"""
-    return t["icr"] < MCR or (tcr < CCR and t["icr"] < tcr)
+    """清算できそうか：110% 未満、または全体が回復の状態（150% 未満）で全体より低い（tcr が None ＝ 読めない間は、110% 未満だけ）。通るかは試算で決める。"""
+    return t["icr"] < MCR or (tcr is not None and tcr < CCR and t["icr"] < tcr)
 
 
 def v3_sell(pool, tok, me):
@@ -255,30 +255,36 @@ def executor():
 # ---------- 読む ----------
 
 def read_troves(state, now):
-    """係の値段・全体の担保の割合・全部の Trove。→ (値段, 全体の割合, [Trove]) 。読めなければ (None, 0, [])"""
+    """係の値段・全体の担保の割合・全部の Trove。→ (値段, 全体の割合（読めなければ None）, [Trove], {読めなかった番地}) 。値段か名簿が読めなければ (None, 0, [], 空)"""
     r = read_many([(FEED, cd("fetchPrice()")), (TROVE_MANAGER, cd("getTroveOwnersCount()"))])
     if any(x is None for x in r) or word_int(r[0]) == 0:
-        return None, 0, []
+        return None, 0, [], set()
     price, n = word_int(r[0]), word_int(r[1])
     if n != state.get("owners_n") or now - state.get("owners_t", 0) >= OWNERS_TTL:
         got = read_many([(TROVE_MANAGER, cd("TroveOwners(uint256)", i)) for i in range(min(n, WALK))]) if n else []
         if any(x is None for x in got):
-            return None, 0, []
+            return None, 0, [], set()
         state.update({"owners": ["0x" + x[12:32].hex() for x in got], "owners_n": n, "owners_t": now})
     owners = state.get("owners") or []
     if not owners:
-        return price, 0, []
+        return price, 0, [], set()
     q = read_many([(TROVE_MANAGER, cd("getTCR(uint256)", price))] + [(TROVE_MANAGER, cd("getEntireDebtAndColl(address)", a)) for a in owners])
-    out = []
+    out, unread = [], set()
     for a, x in zip(owners, q[1:]):
         if x is None or len(x) < 64:
             state["owners_t"] = 0          # 名簿が古い。次の回に読み直す
+            unread.add(a)                  # 12-27：読めないだけの建玉を、消えたと数えない
             continue
         debt, coll = word_int(x, 0), word_int(x, 1)      # Liquity v1：(借金, 担保, 配られた借金, 配られた担保)。上の 2 つは配られた分を含む
         if debt:
             out.append({"addr": a, "debt": debt, "coll": coll, "icr": coll * price // debt})
-    tcr = word_int(q[0]) if q[0] else 0
-    return price, tcr, out
+    tcr = q[0]
+    if not tcr:                                                                      # 12-27：読めない時は 0 とせず、その場で 1 回だけ読み直す
+        try:
+            tcr = read_many([(TROVE_MANAGER, cd("getTCR(uint256)", price))])[0]
+        except Exception:  # noqa: BLE001
+            tcr = None                                                               # 12-29：読み直しが落ちても、110% 未満の試算と依頼は止めない
+    return price, word_int(tcr) if tcr else None, out, unread
 
 
 def simulate(borrower, feed_price=None):
@@ -323,10 +329,10 @@ def native_usd():
     return p if 1 < p < 1e6 else 0.0
 
 
-def judge_gone(state, troves, head, res):
-    """前の回に見ていた Trove が消えた：先にプラスを見ていた → won、割れていたのにプラスを見ていない → lost、割れる前に消えた → unknown（返済・償還）。"""
+def judge_gone(state, troves, head, res, unread=()):
+    """前の回に見ていた Trove が消えた：先にプラスを見ていた → won、割れていたのにプラスを見ていない → lost、割れる前に消えた → unknown（返済・償還）。読めなかった番地（unread）は決めずに残す。"""
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
-    here = {t["addr"] for t in troves}
+    here = {t["addr"] for t in troves} | set(unread)
     for addr, w in list(state.get("watch", {}).items()):
         if addr in here:
             continue
@@ -342,26 +348,32 @@ def _step(state, res):
     t0 = time.time()
     head = int(rpc("eth_blockNumber", []), 16)
     res.update({"head": head, "sim_positive_now": 0, "broken_now": 0, "executor": executor()})
-    price, tcr, troves = read_troves(state, t0)
+    price, tcr, troves, unread = read_troves(state, t0)
     if price is None:
-        fail(res, "no_opportunity", "PriceFeed か Trove の名簿が読めない")
+        fail(res, "rpc_denied", "PriceFeed か Trove の名簿が読めない")      # 12-27：「機会なし」と数えると、見えていないことが分からない
         return
     if "watch" in state:
-        judge_gone(state, troves, head, res)
+        judge_gone(state, troves, head, res, unread)
     watch = state.setdefault("watch", {})
     for t in troves:
         watch.setdefault(t["addr"], {"first_block": head})
-    res.update({"price": round(price / E18, 2), "tcr_pct": round(tcr / 1e16, 2), "troves": [view(t, price) for t in troves][:10], "n_troves": len(troves),
+    res.update({"price": round(price / E18, 2), "tcr_pct": None if tcr is None else round(tcr / 1e16, 2), "troves": [view(t, price) for t in troves][:10], "n_troves": len(troves),
                 "race_cum": state.get("race_cum"), "gone": (state.get("gone") or [])[-3:]})
+    if unread:
+        fail(res, "rpc_denied", f"Trove が {len(unread)} 個読めない（次の回に読み直す）")
+    elif tcr is None:
+        fail(res, "rpc_denied", "全体の担保の割合が読めない（110% 未満だけを候補にする）")
     if not troves:
-        fail(res, "no_opportunity", "Trove が無い（全部閉じた）")
+        if not unread:
+            fail(res, "no_opportunity", "Trove が無い（全部閉じた）")
         res["rehearsal"] = state.get("rehearsal")
         return
     res["nearest"] = min((view(t, price) for t in troves), key=lambda v: v["drop_pct"])
     broken = [t for t in troves if is_candidate(t, tcr)]
     res["broken_now"] = len(broken)
     if not broken:
-        fail(res, "no_opportunity")
+        if tcr is not None:
+            fail(res, "no_opportunity")
         if t0 - state.get("rehearse_t", 0) >= REHEARSE_EVERY_SEC:
             rehearse(state, min(troves, key=lambda t: t["icr"]), t0)
         res["rehearsal"] = state.get("rehearsal")

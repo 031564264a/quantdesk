@@ -93,9 +93,10 @@ def test_best_size_stops_when_profit_stops_growing(monkeypatch):
     monkeypatch.setattr(u, "simulate", fake)
     kinds = {}
     best = u.best_size(p, [["a"], ["b"]], kinds)
-    assert best[0] == 70 and best[2] == 4 * 10 ** 14 and best[3] == ["b"] and best[4] == len(asked) == 6
-    assert asked == [("a", 50), ("b", 50), ("a", 150), ("a", 400), ("a", 1000), ("b", 400)]
+    assert best[0] == 70 and best[2] == 4 * 10 ** 14 and best[3] == ["b"] and best[4] == len(asked) == 7
+    assert asked == [("a", 50), ("b", 50), ("a", 150), ("a", 400), ("a", 1000), ("b", 400), ("b", 1000)]      # 12-27：比べて勝った b は、続きの大きさも試す
     asked.clear()
+    kinds.clear()
     assert u.best_size(p, [["c"]], kinds) is None and kinds["sim_revert_swap"] == 2   # 売れない：いちばん小さい刻みと、担保を全部取る形だけ試して止める
 
 

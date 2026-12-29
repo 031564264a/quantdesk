@@ -100,6 +100,8 @@ def inspect(tx, receipt, token0):
     received = [r for r in transfers if r[1] == WETH and r[2] == POOL and r[3] in group]
     paid = [r for r in transfers if r[1] == WETH and r[2] in group and r[3] == MARKET]
     external = [r for r in transfers if r[1] == WETH and r[2] in group and r[3] not in group | {MORPHO, MARKET, POOL}]
+    # 12-27 返済先・借入元・プール以外から来た WETH は清算の利益にしない（保留して別に記録する）
+    external_in = [r for r in transfers if r[1] == WETH and r[3] in group and r[2] not in group | {MORPHO, MARKET, POOL}]
     reasons = []
     if len(liqs) != 1 or len(swaps) != 1:
         reasons.append('multiple_or_missing_legs')
@@ -117,6 +119,8 @@ def inspect(tx, receipt, token0):
         reasons.append('native_flow_unresolved')
     if external:
         reasons.append('recipient_outside_group')
+    if external_in:
+        reasons.append('sender_outside_group')
     residual = {a: str(v) for a, v in balances.items() if a != WETH and v != 0}
     if residual:
         reasons.append('other_asset_delta')
@@ -125,9 +129,9 @@ def inspect(tx, receipt, token0):
     gas = None
     if 'gas_incomplete' not in reasons:
         gas = int(receipt['gasUsed'], 16) * int(receipt['effectiveGasPrice'], 16) + int(receipt['l1Fee'], 16)
-    gross = balances.get(WETH, 0)
+    gross = balances.get(WETH, 0) - sum(r[4] for r in external_in)
     delta = gross - gas if gas is not None else None
-    return {'tx': tx['hash'], 'block': int(receipt['blockNumber'], 16), 'index': int(receipt['transactionIndex'], 16), 'borrowers': [r[1][1] for r in liqs], 'reference_borrower': any(r[1][1] == BORROWER for r in liqs), 'debt_wei': str(sum(r[1][2] for r in liqs)), 'seized_ctoken_raw': str(sum(r[1][4] for r in liqs)), 'flash_wei': str(sum(r[4] for r in loans)), 'repaid_wei': str(sum(r[4] for r in repayments)), 'eurc_sold_raw': str(sum(r[1] for r in swaps)), 'weth_received_wei': str(sum(r[2] for r in swaps)), 'weth_delta_wei': str(gross), 'gas_wei': str(gas) if gas is not None else None, 'observed_net_wei': str(delta) if delta is not None else None, 'residual': residual, 'external_weth': [{'to': r[3], 'wei': str(r[4])} for r in external[:6]], 'unresolved': reasons, 'receipt_reconciled': not reasons, 'native_trace_checked': False, 'race': 'unknown', 'sim_ok': False, 'sim_net_usd': None, 'calldata': {'selector': tx['input'][:10], 'bytes': (len(tx['input']) - 2) // 2}}
+    return {'tx': tx['hash'], 'block': int(receipt['blockNumber'], 16), 'index': int(receipt['transactionIndex'], 16), 'borrowers': [r[1][1] for r in liqs], 'reference_borrower': any(r[1][1] == BORROWER for r in liqs), 'debt_wei': str(sum(r[1][2] for r in liqs)), 'seized_ctoken_raw': str(sum(r[1][4] for r in liqs)), 'flash_wei': str(sum(r[4] for r in loans)), 'repaid_wei': str(sum(r[4] for r in repayments)), 'eurc_sold_raw': str(sum(r[1] for r in swaps)), 'weth_received_wei': str(sum(r[2] for r in swaps)), 'weth_delta_wei': str(gross), 'gas_wei': str(gas) if gas is not None else None, 'observed_net_wei': str(delta) if delta is not None else None, 'residual': residual, 'external_weth': [{'to': r[3], 'wei': str(r[4])} for r in external[:6]], 'external_weth_in': [{'from': r[2], 'wei': str(r[4])} for r in external_in[:6]], 'unresolved': reasons, 'receipt_reconciled': not reasons, 'native_trace_checked': False, 'race': 'unknown', 'sim_ok': False, 'sim_net_usd': None, 'calldata': {'selector': tx['input'][:10], 'bytes': (len(tx['input']) - 2) // 2}}
 
 
 def step(state: dict) -> dict:
@@ -162,11 +166,14 @@ def step(state: dict) -> dict:
             state['venue_checked'] = True
         seen = state.setdefault('seen', [])
         pending = state.setdefault('pending', list(EXAMPLES))
-        if not pending:
+        # 12-27 保留がある回も読む（空の回だけだと 1 周ぶんずつ遅れが積もる）。遅れている回は 2 区切りまで
+        if len(pending) < 16:
             head = int(rpc('eth_blockNumber', []), 16) - 8
-            start = state.get('cursor', max(0, head - 899))
-            end = min(head, start + 899)
-            if start <= end:
+            for _ in range(2):
+                start = state.get('cursor', max(0, head - 899))
+                end = min(head, start + 899)
+                if start > end:
+                    break
                 logs = rpc('eth_getLogs', [{'address': MARKET, 'fromBlock': hex(start), 'toBlock': hex(end), 'topics': [LIQ]}])
                 for log in logs:
                     row = liquid(log)
@@ -175,6 +182,8 @@ def step(state: dict) -> dict:
                         pending.append(h)
                 state['cursor'] = end + 1
                 state['head_gap'] = head - end
+                if end >= head or len(pending) >= 16:
+                    break
         attempts = state.setdefault('attempts', {})
         for h in list(pending)[:2]:
             if calls > 10 or time.monotonic() + 10 >= deadline:
@@ -199,6 +208,7 @@ def step(state: dict) -> dict:
                 if attempts[h] >= 3:
                     pending.remove(h)
                     state['unread_count'] = state.get('unread_count', 0) + 1
+                    state['unread'] = (state.get('unread', []) + [h])[-32:]
                     attempts.pop(h, None)
         state['seen'] = seen[-128:]
         state['inspected'] = state.get('inspected', 0) + len(rows)

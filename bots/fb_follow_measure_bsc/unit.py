@@ -56,20 +56,22 @@ def _step(state, res):
     if head - start >= SPAN_MAX:
         cum["skipped_blocks"] += head - SPAN_MAX + 1 - start
         start = head - SPAN_MAX + 1
+    state["next"] = start
     if head < start:
         return
     logs = rpc("eth_getLogs", [{"address": POOLS, "topics": [T_LIQ], "fromBlock": hex(start), "toBlock": hex(head)}])
-    state["next"] = head + 1
-    done = set()
+    # 12-27：全部を数え終えてから次の区間へ進める（前はログを読んだ直後に進め、途中の 1 回の失敗で残りの清算を数え落とした）。数え終えた取引は、読み直しても二重に数えない
+    done = set(state.get("done") or []) & {lg["transactionHash"] for lg in logs}
     for lg in logs:
         tx = lg["transactionHash"]
         if tx in done:
             continue
-        done.add(tx)
         ups = rpc("eth_getLogs", [{"blockHash": lg["blockHash"], "topics": [T_ANSWER]}])
         updates = sorted({(int(u["transactionIndex"], 16), u["transactionHash"]) for u in ups})
         seen = rpc("qd_seenAt", [[tx] + [h for _, h in updates]])
         r = judge(int(lg["transactionIndex"], 16), updates, seen)
+        done.add(tx)
+        state["done"] = sorted(done)
         cum["liqs"] += 1
         cum[r["kind"]] += 1
         res["opportunities"] += 1
@@ -81,6 +83,7 @@ def _step(state, res):
                 cum["winner_public" if pub else "winner_private"] += 1
                 r["winner_after_ms"] = round((seen[tx] - seen[r["update"]]) * 1000) if pub else None
         state["recent"] = (state.get("recent") or [])[-14:] + [{"tx": tx, "block": int(lg["blockNumber"], 16), "pool": lg["address"][:10], **r}]
+    state["next"], state["done"] = head + 1, []
 
 
 def step(state: dict) -> dict:

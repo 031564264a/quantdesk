@@ -242,7 +242,8 @@ def step(state: dict) -> dict:
                 break
             item = pending[0]
             try:
-                sample = inspect(dict(item), head)
+                # 12-27 attempts は証拠の項目ではない（残すと受領書の照合が必ず不一致になる）
+                sample = inspect({k: v for k, v in item.items() if k != 'attempts'}, head)
             except (ValueError, requests.RequestException) as exc:
                 item['attempts'] = item.get('attempts', 0) + 1
                 latest['sample_error'] = str(exc)[:140]

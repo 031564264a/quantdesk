@@ -474,6 +474,8 @@ def best_mix(edges, most):
     best = [(0, [])] * (GRID + 1)
     for k in range(1, most + 1):
         for sub in itertools.combinations(edges, k):
+            if all(e[0][1:2] == ("v2",) for e in sub):      # 12-27：v2 だけでは最後の「残り全部」を売れず、spread が後で全部捨てる。ここで外して次に良い組を残す
+                continue
             tot, al = greedy([e[1] for e in sub]) if k > 1 else (sub[0][1], None)
             cost = sum(e[2] for e in sub)
             for i in range(1, GRID + 1):
@@ -675,13 +677,15 @@ def simulate(state, user, pair, deadline, reverts, block, gas_price, native_usd)
 def evaluate(state, user, debt_usd, hf, now, deadline, reverts, block, gas_price, native_usd):
     """（担保, 借入）の組 × 売り方 × 額から、ガス代を引いた純益がいちばん多いもの。→ (記録に残す中身, 最良)。試すものが無ければ (理由, None)。"""
     prices, t = state["prices"], state.get("terms") or {}
-    pairs, cands = pairs_of(positions_of(state, user, block), prices), []
+    pos = positions_of(state, user, block)
+    blank = any(prices.get(p["asset"], 0) <= 0 for p in pos)      # 12-27：持っている資産の値段が欠けた回は「売れない」「塵」と決めず、次の回に聞き直す
+    pairs, cands = pairs_of(pos, prices), []
     if not pairs:
-        return "not_sellable", None
+        return "price_unreliable" if blank else "not_sellable", None
     for n, pair in enumerate(pairs):
         if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
             if n == 0:
-                return "dust_skipped", None
+                return "price_unreliable" if blank else "dust_skipped", None
             break
         if n and time.time() > deadline:
             break
@@ -806,10 +810,11 @@ def note_prices(state, rows, now):
     """入口のオラクルの値段（生の値）を覚え、基準から PX_MOVE 以上動いたら全員の読み直しを始める。オラクルが答えない資産は 0（試算に使わない）。"""
     px = {i: word_int(r) if ok and len(r) >= 32 else 0 for i, (ok, r) in zip(state["reserves"], rows)}
     READ["px"], ref = px, state.get("px_ref") or {}
-    if set(ref) != set(px) or any(p and ref[i] and abs(p / ref[i] - 1) >= PX_MOVE for i, p in px.items()):
-        if ref:
-            state["px_move_t"], state["heavy_t"] = int(now), 0
-        state["px_ref"] = px
+    moved = set(ref) != set(px) or any(p and ref[i] and abs(p / ref[i] - 1) >= PX_MOVE for i, p in px.items())
+    if moved and ref:
+        state["px_move_t"], state["heavy_t"] = int(now), 0
+    # 12-27：欠けた資産の基準は前のまま残し、基準の無い資産は読めた値で埋める（前は 0 が基準に入り、戻った後の値動きに気づけなかった）
+    state["px_ref"] = {i: (p if moved or not ref.get(i) else ref[i]) or ref.get(i, 0) for i, p in px.items()}
 
 
 def unhealthy(state, res, block="latest"):
@@ -1050,7 +1055,7 @@ def judge_races(state, fresh, known_before, res):
             continue
         if w and lq["block"] > w["b"]:
             count(state, "first_seen")
-            if "sim_positive" in w["s"]:
+            if "sim_positive" in w["s"] and lq["block"] > w.get("sim_b", w["b"]):      # sim_b：最初に黒字と出たブロック。12-27：前は見つけたブロックだけを比べ、清算の後に通った試算も「先」に数えた
                 count(state, "first_sim")
         if ep and lq["block"] > ep["block"]:
             race["won_race"] += 1
@@ -1065,7 +1070,7 @@ def judge_races(state, fresh, known_before, res):
         else:
             race["unknown"] += 1
         if w:                            # 清算の後もまだ割れていれば、次からは別の機会として数える
-            w.update({"b": max(w["b"], lq["block"]), "s": []})
+            w.update({"b": max(w["b"], lq["block"]), "s": w["s"] if w.get("sim_b", 0) > lq["block"] else []})
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
@@ -1149,6 +1154,9 @@ def check_coverage(state, res, now, block="latest"):
             fail(res, rpc_kind(e), "coverage:" + str(e)[:120])
             rows = []
         if rows and all(ok and len(r) >= 32 for ok, r in rows):
+            if any(word_int(r) and not READ["px"][i] for i, (_, r) in zip(ids, rows)):      # 12-27：借金のある資産の値段が欠けた回は決めない（分母が小さくなり、足りているように見えた）。5 分後に聞き直す
+                state["coverage"] = {**c, "t": int(now) - COVER_SEC + 300}
+                return
             total = sum(word_int(r) / 10 ** state["reserves"][i]["dec"] * READ["px"][i] / 1e8 for i, (_, r) in zip(ids, rows))
             known = sum(v[0] for v in state.get("acct", {}).values() if v)
             c = state["coverage"] = {"t": int(now), "debt_onchain_usd": round(total), "known": round(known / total, 4) if total > 0 else 1.0}
@@ -1298,7 +1306,8 @@ def _step(state, res):
             note_stage(state, user, "negative", net, cost)
             rest("sim_negative")
             continue
-        note_stage(state, user, "sim_positive")
+        if note_stage(state, user, "sim_positive"):
+            state["watch"][user]["sim_b"] = head
         if best["gas_src"] == "unverified":      # 実行できるか未確認：プラスに数えない・依頼も出さない・すぐ試し直す
             c["result"] = "gas_unverified"
             fail(res, "gas_unverified")

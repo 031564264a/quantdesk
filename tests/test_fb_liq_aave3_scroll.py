@@ -235,6 +235,8 @@ class FakeChain:
             return hex(self.head)
         if method == "eth_gasPrice":
             return hex(10 ** 7)      # 0.01 gwei
+        if method == "eth_getTransactionByHash":
+            return {"from": A(0x51)}      # 清算したのはほかの人
         if method == "eth_getLogs":
             f = params[0]
             assert f["address"] == u.POOL and "topics" not in f      # topics では絞らない

@@ -188,38 +188,42 @@ def c_batch(m, ids):
 
 
 def load_ids(state, now):
-    """全部の建玉を市場ごとに読み、担保の割合の低い順に並べる（リカバリーモードは低い順に渡さないと途中で止まる）。"""
+    """全部の建玉を市場ごとに読み、担保の割合の低い順に並べる（リカバリーモードは低い順に渡さないと途中で止まる）。→ 読めなかった市場の名前（前の一覧のまま）"""
     if state.get("ids") and now - state.get("ids_t", 0) < IDS_TTL:
-        return
+        return []
     head = multicall([(m[1], c_count(m)) for m in MARKETS] + [(m[4], cd("fetchPrice()")) for m in MARKETS] + [(m[4], cd("lastGoodPrice()")) for m in MARKETS])
     k = len(MARKETS)
-    counts = [num(b) if ok and len(b) >= 32 else None for ok, b in head[:k]]
-    if any(c is None or c > 5000 for c in counts):
+    val = lambda r: num(r[1]) if r[0] and len(r[1]) >= 32 else None      # noqa: E731  12-27：失敗した呼び出しの中身（取り消しの理由の文）を、数として読まない
+    counts = [n if n is not None and n <= 5000 else None for n in map(val, head[:k])]
+    got = multicall([(m[1], c_at(m, i)) for m, n in zip(MARKETS, counts) for i in range(n or 0)]) if any(counts) else []
+    old, ids, near, bad, j = state.get("ids") or [[] for _ in MARKETS], [], {}, [], 0
+    price = [val(head[k + i]) or val(head[2 * k + i]) or 0 for i in range(k)]
+    for i, (m, n) in enumerate(zip(MARKETS, counts)):      # 12-27：読めない市場は、前の一覧のまま 1 分後に読み直す（1 つ読めないだけで、全部の市場の見張りを止めない）
+        part = got[j:j + (n or 0)]
+        j += n or 0
+        if n is None or None in map(val, part):
+            bad.append(m[0])
+        ids.append(old[i] if m[0] in bad else [str(num(b)) if m[2] == "v2" else "0x" + b[12:32].hex() for _, b in part])
+    if len(bad) == k:
         raise ValueError("market_config_bad")
-    got = multicall([(m[1], c_at(m, i)) for m, n in zip(MARKETS, counts) for i in range(n)]) if any(counts) else []
-    if not all(ok and len(b) >= 32 for ok, b in got):
-        raise ValueError("market_config_bad")
-    ids, near, j = [], {}, 0
-    price = [num(head[k + i][1]) or num(head[2 * k + i][1]) for i in range(k)]
-    for m, n in zip(MARKETS, counts):
-        ids.append([str(num(b)) if m[2] == "v2" else "0x" + b[12:32].hex() for _, b in got[j:j + n]])
-        j += n
     icr = multicall([(m[1], c_icr(m, t, p)) for m, part, p in zip(MARKETS, ids, price) for t in part]) if any(ids) else []
     j, out = 0, []
-    for m, part, p in zip(MARKETS, ids, price):
-        rows = sorted((num(b) if ok and len(b) >= 32 else 0, t) for t, (ok, b) in zip(part, icr[j:j + len(part)]))
+    for m, part, p, was in zip(MARKETS, ids, price, old):
+        at = {t: n for n, t in enumerate(was)}             # 12-27：割合が読めない建玉は 0（先頭）とみなさず、後ろへ。前の回の順のまま
+        rows = sorted((0, val(r), t) if p and val(r) is not None else (1, at.get(t, len(at)), t) for t, r in zip(part, icr[j:j + len(part)]))
         j += len(part)
-        out.append([t for _, t in rows][:MAX_TROVES])
-        low = rows[0][0] / 10 ** m[6] * 100 if rows else None
+        out.append([t for *_, t in rows][:MAX_TROVES])
+        low = rows[0][1] / 10 ** m[6] * 100 if rows and not rows[0][0] else None
         near[m[0]] = {"lowest_icr_pct": low and round(low, 2), "liquidated_below_pct": m[5], "price": p / 10 ** m[6], "troves": len(part)}
         if not p:
             near[m[0]]["price_unreadable"] = 1
-    state["ids"], state["ids_t"], state["nearest"] = out, now, near
+    state["ids"], state["ids_t"], state["nearest"] = out, now - IDS_TTL + 60 if bad else now, near
+    return bad
 
 
 def find_broken(ids):
     """全部の建玉を各市場の batchLiquidateTroves に渡し、同じ eth_call の中で状態を読み直す。→ ([市場ごとの割れた建玉], [市場ごとの取り消しの名前])"""
-    calls = []
+    calls, dead = [], lambda r: r[0] and len(r[1]) >= 32 and num(r[1]) == LIQUIDATED
     for m, part in zip(MARKETS, ids):
         if len(part) > 1:                                  # 最後の 1 個は仕組みの上で清算できない
             calls += [(m[1], c_batch(m, part))] + [(m[1], c_status(m, t)) for t in part]
@@ -232,14 +236,20 @@ def find_broken(ids):
         ok, b = ret[k]
         rows = ret[k + 1:k + 1 + len(part)]
         k += 1 + len(part)
-        broken.append([t for t, (o, s) in zip(part, rows) if o and len(s) >= 32 and num(s) == LIQUIDATED] if ok else [])
+        broken.append([t for t, r in zip(part, rows) if dead(r)] if ok else [])
         calm = ok or b[:4] == NOTHING or b"nothing to liquidate" in b
         why.append("" if calm else "0x" + b[:4].hex())
+    if any(broken):                                        # 12-27：一覧が古いと、前から清算済みのものが混ざる。いまの状態も読み、いま割れたものだけ残す
+        try:
+            was = iter(multicall([(m[1], c_status(m, t)) for m, part in zip(MARKETS, broken) for t in part]))
+            broken = [[t for t, r in zip(part, was) if not dead(r)] for part in broken]
+        except Exception:  # noqa: BLE001
+            pass                                           # 12-29：この読み直しが落ちても、割れたものの試算は止めない（取れるかは次の試算が決める）
     return broken, why
 
 
 def rewards(i, ids):
-    """清算を呼んだ人に届くもの（Multicall3 が受け取る額で測る）。→ {トークン: 増えた額}"""
+    """清算を呼んだ人に届くもの（Multicall3 が受け取る額で測る）。→ {トークン: 増えた額}。残高が読めなければ None"""
     m = MARKETS[i]
     toks = [PROFIT] + [t for t in m[7] if t != PROFIT]
     bal = [(t, cd("balanceOf(address)", MULTICALL3)) for t in toks]
@@ -247,6 +257,8 @@ def rewards(i, ids):
     n = len(toks)
     if not r[n][0]:
         return {}
+    if not all(ok and len(b) >= 32 for ok, b in r[:n] + r[n + 1:]):      # 12-27：読めない残高を 0 とみなすと、届いたトークンの換金が手順から抜ける
+        return None
     return {t: num(r[n + 1 + j][1]) - num(r[j][1]) for j, t in enumerate(toks)}
 
 
@@ -285,9 +297,20 @@ def run_data(i, ids, toks, min_profit, me=DRY_ADDR):
     return S_RUN + encode(["(address,address,address,uint256,bytes)[]", "address", "uint256", "address[]"], [steps, PROFIT, min_profit, sweep])
 
 
-def simulate(i, ids, usd, gas_price):
+def unit_usd(usd):
+    """利益の通貨（PROFIT）1 枚のドルの値段。ガスの通貨と同じ値段なら usd。ステーブルなら、担保の係の値段を読む（1 ドルより高くは見ない）。取れなければ 0。"""
+    if not PROFIT_IS_USD:
+        return usd
+    m = next(m for m in MARKETS if m[3] == PROFIT)         # 12-27：割れるのは値下がりの時だけ。1 ドルとみなすと純益が多く出て、最低利益がガス代の 1.5 倍に届かない
+    ok, b = multicall([(m[4], cd("fetchPrice()"))])[0]
+    return min(1.0, num(b) / 10 ** m[6]) if ok else 0.0
+
+
+def simulate(i, ids, usd, gas_price, unit):
     """本番と同じ手順を動かす → (行, 理由)。最低利益を大きくして呼び、NoProfit に出る額を儲けとして読む。"""
     got = rewards(i, ids)
+    if got is None:
+        return None, "rpc_denied"
     toks = [t for t in MARKETS[i][7] if t != PROFIT and got.get(t, 0) > 0]
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + run_data(i, ids, toks, 2 ** 200).hex(), "gas": hex(SIM_GAS)}
     over = {DRY_ADDR: {"code": RUNTIME}}
@@ -308,7 +331,6 @@ def simulate(i, ids, usd, gas_price):
             gas, guess = int(rpc("eth_estimateGas", [t2, "latest", over], 30), 16), 0
         except Exception:  # noqa: BLE001
             pass
-    unit = 1.0 if PROFIT_IS_USD else usd
     cost = gas * gas_price / E18 * usd + L1_USD
     got_usd = profit / 10 ** PROFIT_DEC * unit
     return {"profit_raw": profit, "profit_usd": round(got_usd, 4), "gas": gas, "gas_guess": guess, "gas_usd": round(cost, 5), "net_usd": round(got_usd - cost, 4), "toks": toks,
@@ -321,16 +343,30 @@ def executor():
     return a.lower() if a else None
 
 
-def min_profit_for(row, usd):
-    """契約に渡す最低利益：見込みの半分と、ガス代の 1.5 倍の大きい方。ガス代の 1.5 倍に届かないときは None（依頼を出さない）。"""
-    gas_raw = int(row["gas_usd"] * 1.5 / (1.0 if PROFIT_IS_USD else usd) * 10 ** PROFIT_DEC) + 1
+def min_profit_for(row, unit):
+    """契約に渡す最低利益：見込みの半分と、ガス代の 1.5 倍の大きい方。ガス代の 1.5 倍に届かないときは None（依頼を出さない）。unit＝利益の通貨 1 枚のドル。"""
+    gas_raw = int(row["gas_usd"] * 1.5 / unit * 10 ** PROFIT_DEC) + 1
     return None if row["profit_raw"] < gas_raw else max(1, row["profit_raw"] // 2, gas_raw)
 
 
 # ---------- 相手 ----------
 
+def taken(m, keys, tx):
+    """先に試算できていた建玉（keys）のうち、その取引で清算されたもの。TroveManager のログの印（v2 は番号、v1 は借り手）で、印の出ない作りなら送った中身で確かめる。分からなければ None。"""
+    word = {k: "%064x" % int(k.split(":")[1], 0) for k in keys}
+    try:
+        logs = (rpc("eth_getTransactionReceipt", [tx], 30) or {}).get("logs") or []
+        marks = {x["topics"][1][2:].lower() for x in logs if x["address"].lower() == m[1] and len(x.get("topics") or []) > 1}
+        if marks:
+            return [k for k in keys if word[k] in marks]
+        sent = (rpc("eth_getTransactionByHash", [tx]) or {}).get("input") or ""
+        return [k for k in keys if word[k] in sent.lower()] or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def study(state, head, now, res):
-    """だれがいつ取ったか。先に試算でプラスを出していた → won_race、見ていたのに先に取られた → lost_race、その間を見ていなかった → unknown。"""
+    """だれがいつ取ったか。その建玉を先に試算でプラスと出していた → won_race、見ていたのに先に取られた → lost_race、その間を見ていなかった・どの建玉か分からない → unknown。"""
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     fwd = max(state.get("fwd", head - LOG_CHUNK), head - 20 * LOG_CHUNK)       # 長く止まっていた時は読み飛ばす
     owner = {m[1].lower(): i for i, m in enumerate(MARKETS)}
@@ -351,7 +387,9 @@ def study(state, head, now, res):
             state["ids_t"] = 0                             # 一覧が変わった
             mine = [k for k, v in (state.get("open") or {}).items() if k.startswith(f"{i}:") and v["block"] < blk]
             watched = any(h < blk and now - t < WATCH_BLOCKS_SEC + STUDY_SEC for h, t in state.get("heads") or [])
-            race = "won_race" if mine else "lost_race" if watched else "unknown"
+            if mine:                                       # 12-27：同じ市場の別の建玉が取られたのを、勝ちと数えない
+                mine = taken(MARKETS[i], mine, lg["transactionHash"])
+            race = "unknown" if mine is None else "won_race" if mine else "lost_race" if watched else "unknown"
             cum[race] += 1
             if race == "lost_race":
                 fail(res, "race_lost")
@@ -368,9 +406,9 @@ def study(state, head, now, res):
 
 # ---------- 1 回 ----------
 
-def ask(state, res, i, ids, row, usd, now, gas_price):
+def ask(state, res, i, ids, row, unit, now, gas_price):
     """送る係への依頼。共有の契約がまだ無い間は、プラスを数えるだけで出さない。"""
-    me, mp = executor(), min_profit_for(row, usd)
+    me, mp = executor(), min_profit_for(row, unit)
     key = f"{i}:" + ",".join(sorted(ids))
     old = (state.get("asked") or {}).get(key)
     if not me or mp is None or len(res.get("intents") or []) >= MAX_INTENTS or (old and now - old["t"] < RESEND_SEC and gas_price > old["g"] * 0.8):
@@ -385,10 +423,13 @@ def _step(state, res):
     res["sim_positive_now"] = 0
     head = int(rpc("eth_blockNumber", []), 16)
     try:
-        load_ids(state, t0)
+        for name in load_ids(state, t0):
+            fail(res, "rpc_denied", name + " の建玉の一覧が読めない（前の一覧で見る）")
     except ValueError as e:
         res["errors"] += 1
-        return fail(res, str(e), "建玉の一覧が読めない")
+        fail(res, str(e), "建玉の一覧が読めない")
+        if not state.get("ids"):
+            return
     broken, why = find_broken(state["ids"])
     state["heads"] = (state.get("heads") or [])[-9:] + [[head, t0]]
     for m, w in zip(MARKETS, why):
@@ -400,7 +441,7 @@ def _step(state, res):
     rows = []
     if live:
         usd, gas_price = native_usd(), int(rpc("eth_gasPrice", []), 16)
-        res["native_usd"] = round(usd, 8)
+        res["native_usd"], unit = round(usd, 8), unit_usd(usd)
         for i, part in enumerate(broken):
             for j in range(0, len(part), MAX_BATCH):
                 ids = part[j:j + MAX_BATCH]
@@ -408,10 +449,10 @@ def _step(state, res):
                 res["opportunities"] += len(fresh)
                 row = {"market": MARKETS[i][0], "block": head, "n": len(ids), "ids": [t[:14] for t in ids]}
                 rows.append(row)
-                if not usd:
+                if not usd or not unit:
                     fail(res, "price_unreliable")
                     continue
-                sim, w = simulate(i, ids, usd, gas_price)
+                sim, w = simulate(i, ids, usd, gas_price, unit)
                 if sim is None:
                     fail(res, w, MARKETS[i][0])
                     row["result"] = w
@@ -421,7 +462,7 @@ def _step(state, res):
                     fail(res, "sim_negative" if sim["net_usd"] <= 0 else "dust_skipped")
                     continue
                 res["sim_positive_now"] += 1
-                ask(state, res, i, ids, sim, usd, t0, gas_price)
+                res.setdefault("offers", []).append((sim["net_usd"], i, ids, sim, unit, t0, gas_price))
                 for t in ids:
                     state["open"].setdefault(f"{i}:{t}", {"block": head})["seen"] = t0
                 if fresh:                                  # 同じ建玉の機会は 1 回だけ、新しい分の割合で数える
@@ -445,6 +486,8 @@ def step(state: dict) -> dict:
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e))
         res["last_error"] = (type(e).__name__ + ": " + str(e))[:200]
+    for _, *x in sorted(res.pop("offers", []), key=lambda x: -x[0]):      # 12-27：1 回 3 件までの枠を、市場の順ではなく純益の大きい順に使う。途中で通信が切れた回も、そこまでの分は出す
+        ask(state, res, *x)
     return res
 
 

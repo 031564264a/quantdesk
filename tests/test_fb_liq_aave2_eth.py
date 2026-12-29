@@ -182,6 +182,7 @@ class FakeChain:
         self.sim_calls, self.logs_extra, self.methods, self.log_ranges = [], [], [], []
         self.max_range = None
         self.bad_market = False
+        self.sender = A(0xE0A)   # 清算の取引を送った人（12-27：送信者を読めなければ unknown になったので、ここで答える）
 
     def one(self, to, data):
         s, arg = data[:4], data[4:]
@@ -258,6 +259,8 @@ class FakeChain:
                                       "data": "0x" + (u.sel("SwapShort(uint256,uint256)") + encode(["uint256", "uint256"], [1, 2])).hex()})
                 return "0x" + encode(["uint256"], [self.profit * args[4] // (90 * 10 ** 6)]).hex()
             return "0x" + self.one(to, data).hex()
+        if method == "eth_getTransactionByHash":
+            return {"from": self.sender}
         raise AssertionError(method)
 
 

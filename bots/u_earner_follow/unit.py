@@ -168,8 +168,17 @@ def analyze(chain, tx, wallet, pcache):
             continue
         usd += amt / 10 ** dec * p
     wei = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
-    gas = wei / 1e18 * (pcache.get(nat, (0, 0, 0))[0] or 0)
-    return {"tx": tx, "block": int(r.get("blockNumber", "0x0"), 16), "from": (t.get("from") or "").lower(),
+    npx = pcache.get(nat, (0, 0, 0))[0] or 0
+    unpriced += not npx     # 12-27：ガス代がドルにできない取引は、ガス 0 の黒字にせず純益の集計から外す
+    gas = wei / 1e18 * npx
+    # 12-27：動く時間帯は取引が成立した時刻で数える（集めた時刻 t とは別に bt）
+    bt = next((lg["blockTimestamp"] for lg in r.get("logs", []) if lg.get("blockTimestamp")), None)
+    if bt is None:
+        try:
+            bt = rpc(chain, "eth_getBlockByNumber", [r.get("blockNumber"), False])["timestamp"]
+        except Exception:  # noqa: BLE001  読めなければ時間帯にだけ入れない
+            bt = None
+    return {"tx": tx, "bt": int(bt, 16) if bt else None, "block": int(r.get("blockNumber", "0x0"), 16), "from": (t.get("from") or "").lower(),
             "to": (t.get("to") or "").lower(), "sel": (t.get("input") or "0x")[:10], "status": int(r.get("status", "0x1"), 16),
             "net_usd": round(usd - gas, 4), "gas_usd": round(gas, 4), "tokens": sorted(flows), "unpriced": unpriced,
             "peers": sorted(peers, key=lambda k: -peers[k])[:5]}
@@ -184,8 +193,9 @@ def summarize(rows):
         for x in r.get("peers", []):
             peer[x] = peer.get(x, 0) + 1
         sel[r.get("sel")] = sel.get(r.get("sel"), 0) + 1
-        h = time.gmtime(r.get("t", 0) + 9 * 3600).tm_hour
-        hours[h] = hours.get(h, 0) + 1
+        if r.get("bt"):
+            h = time.gmtime(r["bt"] + 9 * 3600).tm_hour
+            hours[h] = hours.get(h, 0) + 1
     top = lambda d: [k for k, _ in sorted(d.items(), key=lambda kv: -kv[1])[:5]]  # noqa: E731
     return {"txs": len(rows), "priced_txs": len(nets), "net_sum_usd": round(sum(nets), 2),
             "net_median_usd": round(statistics.median(nets), 4) if nets else None,
@@ -261,14 +271,20 @@ def step(state):
                 lo = max(int(d.get("last_head") or 0) + 1, head - BLOCKWALK_MAX + 1)
                 hi = head
                 hashes = []
-                for bn in range(hi, lo - 1, -1):
+                read_to = lo - 1     # 12-27：古い方から読み、実際に読んだ高さまでだけを数える（残りは次の回）
+                for bn in range(lo, hi + 1):
                     if time.time() - t0 > STEP_BUDGET_SEC * 0.3:   # 02:20 Opus：0.6→0.3（他の相手の時間を残す）
                         break
-                    blk = rpc(chain, "eth_getBlockByNumber", [hex(bn), True]) or {}
+                    blk = rpc(chain, "eth_getBlockByNumber", [hex(bn), True])
+                    if not blk:
+                        break
+                    read_to = bn
                     hashes += [t["hash"] for t in blk.get("transactions", [])
                                if isinstance(t, dict) and (t.get("from") or "").lower() == e["addr"]]
-                d["last_head"] = hi
-                d["walked"] = int(d.get("walked") or 0) + (hi - lo + 1)
+                d["last_head"] = read_to
+                d["walked"] = int(d.get("walked") or 0) + (read_to - lo + 1)
+                if read_to < lo:
+                    d.pop("empty_at", None)     # 1 ブロックも読めていないので「空振り」にしない
             else:
                 logs = flw(e["addr"])
                 if not logs and e["contract"]:

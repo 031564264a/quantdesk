@@ -313,6 +313,11 @@ def base_fees(head, n):
 
 # ---------- 過去の窓 ----------
 
+def sendable(w):
+    """窓の中で、今の上限（2 gwei・1 回 5 ドル）に収まるいちばん良い時点。無ければ None。"""
+    return w.get("send") or (w if w["gwei"] <= 2 and w["gas_usd"] <= 5 else None)
+
+
 def look_back(state, res, head, t_end):
     """過去の引き出しの 1 つ前のブロックを同じ計算に通す。黒字なら、さらに前へ何ブロック続いていたかも見る（5 まで）。"""
     bk = state.setdefault("back", {"log": BACK_FROM, "to": head, "todo": [], "read": 0, "wins": [], "skipped": 0, "fails": 0})
@@ -326,16 +331,19 @@ def look_back(state, res, head, t_end):
             continue
         b, quiet = bk["todo"][0], {"fail_kind": {}, "errors": 0}      # 過去の試算の失敗は、いまの成績に混ぜない
         try:
-            fee = base_fees(b, 1)[b + 1]
-            _, x = evaluate(b, fee, quiet)
+            fees = base_fees(b, 6)                                  # 12-27：前のブロックは、その時の基本料で見る（前は b の基本料を使い回し、続いた長さがずれた）
+            _, x = evaluate(b, fees[b + 1], quiet)
             if good(x):
                 n = 1
-                while n < 6 and good(evaluate(b - n, fee, quiet)[1]):
+                while n < 6 and good(evaluate(b - n, fees[b - n + 1], quiet)[1]):
                     n += 1
                 w = {"block": b, "blocks": n, "gross_eth": round(x["got"] / E18, 5), "kept_usd": x["net_usd"], "gwei": x["gwei"], "gas_usd": round(x["cost"] / E18 * x["usd"], 2), "size": x["size"]}
                 old = bk["wins"][-1] if bk["wins"] else None
                 if old and b - n <= old["block"]:                   # 前の窓の続き（取られた後の残り）。1 つの窓として、大きい方の額で数える
-                    w = {**(w if w["kept_usd"] > old["kept_usd"] else old), "block": b, "blocks": b - old["block"] + old["blocks"]}
+                    # 12-27：上限に収まる時点は別に残す（前は、上限を超える時点のほうが額が大きいと、送れた時点が消えていた）
+                    send = max((x for x in (sendable(old), sendable(w)) if x), key=lambda x: x["kept_usd"], default=None)
+                    w = {**(w if w["kept_usd"] > old["kept_usd"] else old), "block": b, "blocks": b - old["block"] + old["blocks"],
+                         "send": send and {k: v for k, v in send.items() if k != "send"}}
                     bk["wins"].pop()
                 bk["wins"].append(w)
         except (RpcError, requests.RequestException) as e:            # 古い状態を持たない提供元。3 回続けば 1 つ飛ばす
@@ -349,11 +357,11 @@ def look_back(state, res, head, t_end):
 
 def back_report(bk):
     w = bk["wins"]
-    sendable = [x for x in w if x["gwei"] <= 2 and x["gas_usd"] <= 5]
+    ok = [x for x in map(sendable, w) if x]
     return {"read": bk["read"], "left_blocks": max(0, bk["to"] - bk["log"]) + len(bk["todo"]), "skipped": bk["skipped"], "observed_windows": len(w),
             "observed_kept_usd": round(sum(x["kept_usd"] for x in w), 2), "observed_2plus": sum(x["blocks"] >= 2 for x in w),
-            "observed_sendable": len(sendable), "observed_sendable_kept_usd": round(sum(x["kept_usd"] for x in sendable), 2),
-            "top": sorted(w, key=lambda x: -x["kept_usd"])[:5], "top_sendable": sorted(sendable, key=lambda x: -x["kept_usd"])[:5]}
+            "observed_sendable": len(ok), "observed_sendable_kept_usd": round(sum(x["kept_usd"] for x in ok), 2),
+            "top": sorted(w, key=lambda x: -x["kept_usd"])[:5], "top_sendable": sorted(ok, key=lambda x: -x["kept_usd"])[:5]}
 
 
 def _step(state, res, t0):

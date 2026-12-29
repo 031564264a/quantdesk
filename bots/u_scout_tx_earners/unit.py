@@ -203,6 +203,9 @@ def tx_profits(chain, block, lname, native_key, pcache):
     prices(list(tokens) + [native_key], pcache)
     nat = pcache.get(native_key, (None, None, 0))[0] or 0
     out = []
+    if not nat:      # 12-27：ガス通貨の値段が無いと、ガス代 0 の黒字になる → この回は数えない
+        return out
+    bt = int(blk.get("timestamp") or "0x0", 16)
     for h, (t, flows, gas_wei) in flows_by_tx.items():
         usd, priced = 0.0, True
         eth_out = flows.pop("__eth_out__", 0)
@@ -218,7 +221,7 @@ def tx_profits(chain, block, lname, native_key, pcache):
         net = usd - gas_wei / 1e18 * nat
         if priced and MIN_PROFIT_USD <= net <= MAX_PROFIT_USD:
             out.append({"tx": h, "from": t["from"].lower(), "to": t["to"].lower(), "sel": (t.get("input") or "0x")[:10],
-                        "net_usd": round(net, 4), "gas_usd": round(gas_wei / 1e18 * nat, 4),
+                        "net_usd": round(net, 4), "gas_usd": round(gas_wei / 1e18 * nat, 4), **({"bt": bt} if bt else {}),
                         # 12-22（P130）：ほどいた WETH を出金に数えた下限。ETH で払ったか利益を抜いたかは受領書では分からないので、当たりは消さずに両方残す
                         **({"net_low_usd": round(net - unwrap, 4)} if unwrap > 0 else {})})
     return out
@@ -308,21 +311,25 @@ def step(state):
     now = int(time.time())
     # 12-20 meta（P111）：hits は下の [-20000:] で切るので len(hits) は 20,000 で張り付いていた。24 時間の本当の件数は 1 時間ごとの数で数える
     hh = state.setdefault("hit_hours", {})
-    hr = str(now // 3600)
-    hh[hr] = hh.get(hr, 0) + found
+    # 12-27：24 時間の数は、集めた時刻 t ではなく取引が成立した時刻（bt）で数える（過去にさかのぼって読んだ分が混ざっていた）
+    for h in new_hits:
+        if now - h.get("bt", h["t"]) <= WINDOW:
+            hr = str(h.get("bt", h["t"]) // 3600)
+            hh[hr] = hh.get(hr, 0) + 1
     for k in [k for k in hh if int(k) < now // 3600 - 24]:
         del hh[k]
     hits_24h_true = sum(v for k, v in hh.items() if int(k) > now // 3600 - 24)
-    hits[:] = [h for h in hits if now - h["t"] <= WINDOW][-20000:]   # 12-18：過去分も足すので 5,000 → 20,000
+    hits[:] = [h for h in hits if now - h.get("bt", h["t"]) <= WINDOW][-20000:]   # 12-18：過去分も足すので 5,000 → 20,000
     state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
     groups = {}
     for h in hits:
-        g = groups.setdefault((h["chain"], h["to"], h["sel"]), {"count": 0, "sum": 0.0, "senders": {}, "gas": 0.0, "txs": []})
+        g = groups.setdefault((h["chain"], h["to"], h["sel"]), {"count": 0, "sum": 0.0, "senders": {}, "gas": 0.0, "txs": [], "by": {}})
         g["count"] += 1
         g["sum"] += h.get("net_low_usd", h["net_usd"])      # 並べ替えと推定利益は下限で（P130）
         g["gas"] += h["gas_usd"]
         g["senders"][h["from"]] = g["senders"].get(h["from"], 0) + 1
         g["txs"].append(h["tx"])
+        g["by"][h["from"]] = g["by"].get(h["from"], 0.0) + h.get("net_low_usd", h["net_usd"])
     earners = []
     for (chain, to, s), g in sorted(groups.items(), key=lambda kv: -kv[1]["sum"]):
         # 12-16 14:10 オーナー指示「エッジは何度も現れない。すぐ真似をする」：2 回以上 → 1 回でも earners に出す
@@ -330,6 +337,8 @@ def step(state):
         earners.append({"chain": chain, "address": top_sender, "contract": to, "method": f"selector {s}（全取引の流し見で検出）",
                         "count_24h": g["count"], "est_profit_usd_24h": round(g["sum"], 2),
                         "gas_usd_avg": round(g["gas"] / g["count"], 4), "senders": len(g["senders"]),
+                        # 12-27：送信者ごとの内訳（count_24h・est_profit_usd_24h は呼び出し先の合計）
+                        "top_sender_count": g["senders"][top_sender], "top_sender_usd": round(g["by"][top_sender], 2),
                         "speed_race": "unknown", "evidence_tx": g["txs"][-5:]})
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
             "profitable_txs_found": found, "hits_24h": len(hits), "hits_24h_true": hits_24h_true, "hits_kept_cap": 20000, "earners": earners[:200], "errors_detail": errs,

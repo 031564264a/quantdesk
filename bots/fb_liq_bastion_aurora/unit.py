@@ -120,10 +120,10 @@ def pad(a):
     return a[2:].lower().rjust(64, "0")
 
 
-def agg3(calls):
+def agg3(calls, block="latest"):
     """Multicall3.aggregate3（失敗を許す）を 1 回の eth_call で。calls＝[(宛先, データ)]。返り値＝[(成否, bytes)]。Aurora は宛先の無い eth_call を正しく動かさないので、必ずこれを通す。"""
     data = S_AGG3 + encode(["(address,bool,bytes)[]"], [[(t, True, bytes.fromhex(d[2:])) for t, d in calls]]).hex()
-    out = rpc("eth_call", [{"from": DEAD, "to": MULTICALL3, "data": data, "gas": hex(SIM_GAS)}, "latest"])
+    out = rpc("eth_call", [{"from": DEAD, "to": MULTICALL3, "data": data, "gas": hex(SIM_GAS)}, block])
     return decode(["(bool,bytes)[]"], bytes.fromhex(out[2:]))[0]
 
 
@@ -137,7 +137,7 @@ def price_usd(mantissa, dec):
     return mantissa / 10 ** (36 - dec)
 
 
-def read_accounts(users, update):
+def read_accounts(users, update, block="latest"):
     """（更新した市場の数, 値段[5], 市場の借金[5], {借り手: (余り, 不足, [(cToken の残高, 借金, 換算率)×5])}）。update＝True なら先に 5 市場の値段を更新する（eth_call の中だけ）。"""
     calls = [(ORACLE, S_UPDATE + pad(c)) for c in CTOKENS] if update else []
     n0 = len(calls)
@@ -145,16 +145,17 @@ def read_accounts(users, update):
     for u in users:
         calls.append((COMPTROLLER, S_LIQUIDITY + pad(u)))
         calls += [(c, S_SNAPSHOT + pad(u)) for c in CTOKENS]
-    ret = agg3(calls)
+    ret = agg3(calls, block)
     upd = sum(1 for r in ret[:n0] if r[0])
     prices = [word(r) for r in ret[n0:n0 + 5]]
-    borrows = [word(r) or 0 for r in ret[n0 + 5:n0 + 10]]
+    borrows = [word(r) for r in ret[n0 + 5:n0 + 10]]
     acc, p = {}, n0 + 10
     for u in users:
         liq = ret[p]
         if liq[0] and len(liq[1]) >= 96 and word(liq, 0) == 0:
-            snaps = [(word(r, 1) or 0, word(r, 2) or 0, word(r, 3) or 0) if r[0] and len(r[1]) >= 128 and word(r, 0) == 0 else (0, 0, 0) for r in ret[p + 1:p + 6]]
-            acc[u] = (word(liq, 1) / E18, word(liq, 2) / E18, snaps)
+            snaps = [(word(r, 1), word(r, 2), word(r, 3)) for r in ret[p + 1:p + 6] if r[0] and len(r[1]) >= 128 and word(r, 0) == 0]
+            if len(snaps) == len(CTOKENS):              # 12-27：1 市場でも読めなければ、この回は前の記録を残す（前は残高 0・借金 0 と数えた）
+                acc[u] = (word(liq, 1) / E18, word(liq, 2) / E18, snaps)
         p += 6
     return upd, prices, borrows, acc
 
@@ -306,13 +307,22 @@ def _step(state, res):
     hot = (fresh + known)[:MAX_READ]
     rest = sorted((u for u, v in b.items() if "t" in v and u not in set(hot)), key=lambda u: b[u]["t"])      # 小口と、近い 60 人に入らなかった人を古い順に
     users = hot + rest[:ROTATE]
-    upd, prices, borrows, acc = read_accounts(users, True)
+    # 12-27：更新ありとなしを同じブロックで読む（前は別々の latest。間の返済や値動きまで hidden_open に入った）。そのブロックを持つノードに当たらない回は、前と同じく最新で読む
+    def read(update):
+        if not res.get("pin_lost"):
+            try:
+                return read_accounts(users, update, hex(head))
+            except RpcError:
+                res["pin_lost"] = 1
+        return read_accounts(users, update)
+
+    upd, prices, borrows, acc = read(True)
     if any(p is None for p in prices):
         fail(res, "rpc_denied", "値段が読めない")
         return
     if upd < len(CTOKENS):
         res["update_fail"] = len(CTOKENS) - upd
-    _, prices0, _, acc0 = read_accounts(users, False)
+    _, prices0, _, acc0 = read(False)
     gas_price = int(rpc("eth_gasPrice", []), 16)
     gas_usd = gas_price * GAS_UNITS / E18 * price_usd(prices[0], 18)
     opened = state.setdefault("open", {})
@@ -340,23 +350,28 @@ def _step(state, res):
         if "net_usd" not in p:
             fail(res, "no_route", p.get("why"))
             continue
+        if gas_usd <= 0:                                 # 12-27：ガス単価か ETH の値段が 0 の回は、費用 0 の黒字を作らない（次の回に見直す）
+            fail(res, "price_unreliable")
+            continue
         res["opportunities"] += 1
         o = opened.setdefault(u, {"since_block": head, "since_t": now, "best_net": p["net_usd"]})
         o["best_net"] = max(o["best_net"], p["net_usd"])
         if p["net_usd"] > 0:
-            res["positive"] += 1
-            res["est_net_usd"] += p["net_usd"]
-            res["sim_positive_step"] += 1
+            fail(res, "model_only")                      # 12-27：売り場の見積もりだけ（本番と同じ取引の試算ではない）。sim_positive_step には数えない
+            if not o.get("counted"):                     # 12-27：同じ機会は 1 回だけ数える（前は割れたままの間、30 秒ごとに足した）
+                o["counted"] = 1
+                res["positive"] += 1
+                res["est_net_usd"] += p["net_usd"]
         else:
             fail(res, "net_negative")
     if not res["opportunities"]:
         fail(res, "no_opportunity")
     with_debt = [v for v in b.values() if v.get("debt", 0) >= DUST_USD]
-    total = sum(borrows[i] * prices[i] / 1e36 for i in range(5))
+    total = None if None in borrows else sum(borrows[i] * prices[i] / 1e36 for i in range(5))      # 12-27：読めない市場がある回は、合計も率も出さない
     known_usd = sum(v.get("debt", 0) for v in b.values())
     res.update({
         "head": head, "markets": len(MARKETS), "borrowers": len(b), "with_debt": len(with_debt), "read_now": len(users),
-        "debt_total_usd": round(total, 2), "debt_known_usd": round(known_usd, 2), "covered_pct": round(100 * known_usd / total, 1) if total else None,
+        "debt_total_usd": None if total is None else round(total, 2), "debt_known_usd": round(known_usd, 2), "covered_pct": round(100 * known_usd / total, 1) if total else None,
         "unhealthy_accounts": unhealthy, "hidden_open": hidden, "open_episodes": len(opened),
         "open_longest_sec": int(max((now - o["since_t"] for o in opened.values()), default=0)),
         "price_gap_pct": {MARKETS[i][1]: round(100 * (prices[i] / prices0[i] - 1), 2) for i in range(5) if prices0[i]},

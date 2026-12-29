@@ -399,9 +399,16 @@ def scan(state, res, head):
     return takes
 
 
+class Unread(RuntimeError):
+    """1 つの市場だけが読めなかった。"""
+
+
 def sums(pair, block):
-    """そのブロックの借金の持ち分の合計。だれかが借りる・返すと変わる。契約ができる前は 0。"""
+    """そのブロックの借金の持ち分の合計。だれかが借りる・返すと変わる。契約ができる前は 0。
+    読めなかったときは Unread（12-27：これも 0 と答えていて、その市場は二度と探さなかった）。"""
     ok, b = multi([(pair, sel("totalBorrow()"))], block)[0]
+    if not ok and rpc("eth_getCode", [pair, tag(block)]) != "0x":
+        raise Unread("借金の合計が読めない " + pair)
     return num(b, 1) if ok and len(b) >= 64 else 0
 
 
@@ -416,11 +423,14 @@ def look_back(state, res):
         if state.get("cover", {}).get(pair, 0) >= COVER_OK:
             continue
         sk = state.setdefault("seek", {}).setdefault(pair, {"hi": SEED_BLOCK, "sig": None, "lo": None, "step": 50_000})
+        if sk["sig"] == 0 and not sk.get("zero"):               # 12-27：前の版が読めずに 0 と書いた市場かもしれないので、1 回だけ確かめ直す
+            sk["sig"] = None
         while n < BACK_CALLS and time.time() - t0 < BACK_SEC and sk["hi"] > 0 and sk["sig"] != 0:
             n += 1
             try:
                 if sk["sig"] is None:
                     sk["sig"] = sums(pair, sk["hi"])
+                    sk["zero"] = sk["sig"] == 0
                 elif sk["lo"] is None:                          # 変わっていない間は、幅を倍にして下る
                     b = max(0, sk["hi"] - sk["step"])
                     if sums(pair, b) == sk["sig"]:
@@ -434,6 +444,9 @@ def look_back(state, res):
                     read_logs(state, sk["lo"] + 1, sk["hi"], [pair])
                     state["found"] = state.get("found", 0) + 1
                     sk.update({"hi": sk["lo"], "sig": None, "lo": None, "step": 4 * SEEK_LOGS})
+            except Unread as e:                                 # この市場は次の回に読み直す。ほかの市場は続ける
+                fail(res, "rpc_denied", "seek:" + str(e)[:120])
+                break
             except Exception as e:  # noqa: BLE001
                 fail(res, rpc_kind(e), "seek:" + str(e)[:120])
                 return

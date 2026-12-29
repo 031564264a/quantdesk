@@ -215,10 +215,12 @@ def tx_net(chain, tx, addr, pcache):
     nat_key = NATIVE.get(chain, "coingecko:ethereum")
     px = prices(keys + [nat_key], pcache)
     usd, unpriced, in_usd, out_usd = 0.0, 0, 0.0, 0.0
+    unpriced_out = not px[nat_key][0]     # 12-27：払った分・ガス代がドルにできない取引は、黒字の裏付けにしない
     for tok, amt in flows.items():
         p, dec = px.get(f"{lc}:{tok}", (None, None))
         if p is None or dec is None:
             unpriced += 1
+            unpriced_out = unpriced_out or amt < 0
             continue
         v = amt / 10 ** dec * p
         usd += v
@@ -238,7 +240,7 @@ def tx_net(chain, tx, addr, pcache):
     # 裁定・清算なら入りと出が近い額になる。出が入りの半分未満で入りが 100 ドル超＝自分の資金の引き出し等（利益ではない）
     # 18:20 Opus：100 ドル未満の片側入金（ほこり・エアドロップ・受取だけ）も one_sided。値段の付かないトークンがあれば片側か分からないので付けない
     one_sided = in_usd > 0 and out_usd < 0.5 * in_usd and unpriced == 0
-    return {"tx": tx, "net_usd": round(usd - gas, 4), "gas_usd": round(gas, 4), "tokens": len(flows), "unpriced": unpriced,
+    return {"tx": tx, "net_usd": round(usd - gas, 4), "gas_usd": round(gas, 4), "tokens": len(flows), "unpriced": unpriced, "unpriced_out": bool(unpriced_out),
             "in_usd": round(in_usd, 2), "out_usd": round(out_usd, 2), "value_usd": round(sent, 2), "one_sided": one_sided,
             "unwrapped_usd": round(unwrapped, 4), "native_unseen": usd - gas > 0 and usd - gas - max(unwrapped, 0) <= 0,
             "status": int(r.get("status", "0x1"), 16), "to": (t.get("to") or "").lower(), "events": event_kinds(r)}
@@ -288,15 +290,17 @@ def step(state):
         ok = [c for c in checked if "net_usd" in c]
         per_tx = sum(c["net_usd"] for c in ok) / len(ok) if ok else None
         est = per_tx * e["count_24h"] if per_tx is not None and e["count_24h"] else None
-        pos = [c for c in ok if c["net_usd"] > 0 and not c.get("one_sided") and not c.get("native_unseen")]
+        pos = [c for c in ok if c["net_usd"] > 0 and not c.get("one_sided") and not c.get("native_unseen") and not c.get("unpriced_out")]
         kinds = sorted({k for c in ok for k in c.get("events", [])})
-        method = method_of(kinds)
+        method = method_of({k for c in (pos or ok) for k in c.get("events", [])})   # 12-27：黒字の取引があれば、そのイベントだけで手口を決める
         if own_funds(e["note"]):
             verdict = "own_funds"          # 自分の預け入れの報酬の受け取り（他人はまねられない）
         elif not ok:
             verdict = "unverified"         # 取引が読めなかった（中継の失敗など）。後でやり直す
         elif pos:
             verdict = "plausible"          # 14:05：1 件でもプラスなら稼いでいる（オーナー指示）
+        elif any(c["net_usd"] > 0 and c.get("unpriced_out") for c in ok):
+            verdict = "unverified"         # 12-27：値段の無い支払いがあるので保留（後でやり直す）
         elif any(c["net_usd"] > 0 and c.get("native_unseen") for c in ok):
             verdict = "native_unseen"      # ほどいた ETH で払ったか、ETH で利益を抜いたかが受領書では分からない。まねる前に取引の中身を見る
         elif any(c["net_usd"] > 0 and c.get("one_sided") for c in ok):

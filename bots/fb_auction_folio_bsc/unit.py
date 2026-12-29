@@ -377,8 +377,6 @@ def look(state, res, name, folio, auction, usd, head):
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
         seen[tag]["best_usd"] = round(max(net, seen[tag].get("best_usd", 0)), 4)
     res.setdefault("gaps_usd", {}).update(gaps)
-    if res.get("intents"):                  # 送る係は 1 分に 1 本なので、大きい順
-        res["intents"] = [{k: v for k, v in it.items() if k != "net"} for it in sorted(res["intents"], key=lambda i: -i["net"])[:3]]
 
 
 def study(state, res, head):
@@ -427,13 +425,15 @@ def _step(state, res):
         for n, (i, s, e) in au.items():
             key = f"{n}/{i}"
             if s <= now <= e:
-                op.setdefault(key, {"from": head, "late": now - s > (e - s) // 3})    # 途中から見た競売は、取れなかった分を unknown にする
+                op.setdefault(key, {"from": head, "late": now - s > (e - s) // 3})["end"] = e    # 途中から見た競売は、取れなかった分を unknown にする
                 live.append((n, i))
             elif key in op and now > e:
                 op[key].setdefault("ended", head)
-        for key in op:                                                                 # 次の競売が始まって番号が進んだとき
-            if key not in {f"{n}/{i}" for n, (i, _, _) in au.items()}:
-                op[key].setdefault("ended", head)
+        for key, a in op.items():                                                      # 次の競売が始まって番号が進んだとき
+            n, i = key.split("/")
+            # 12-27：一度読めなかっただけの Folio は終わりにしない（名簿から消えたか、終わりの時刻を過ぎたときだけ）
+            if au[n][0] > int(i) if n in au else (n not in fs or now > a.get("end", now)):
+                a.setdefault("ended", head)
         if not live:
             if not any(s > now for _, s, _ in au.values()):
                 fail(res, "no_opportunity")
@@ -455,6 +455,8 @@ def step(state: dict) -> dict:
         kind, name = why(e)
         fail(res, kind, name)
         res["last_error"] = (type(e).__name__ + ": " + str(e))[:200]
+    if res.get("intents"):                  # 送る係は 1 分に 1 本なので、大きい順。12-27：全部の競売を見た後に 1 回だけ（競売ごとに並べると、2 つ目で net が無くて止まる）
+        res["intents"] = [{k: v for k, v in it.items() if k != "net"} for it in sorted(res["intents"], key=lambda i: -i["net"])[:3]]
     return res
 
 

@@ -215,9 +215,11 @@ def nearest(state):
     state.update({"near": rows[:5], "near_t": time.time()})
 
 
-def look(ids, block="latest"):
-    """いま清算できる [(金庫の番号, id, 要る MAI)]。多い順。"""
+def look(ids, block="latest", unread=None):
+    """いま清算できる [(金庫の番号, id, 要る MAI)]。多い順。unread（集合）を渡すと、答えが無かった金庫を入れる。"""
     r = in_parts([(VAULTS[k][0], S_COST + word(i)) for k, i in ids], block)
+    if unread is not None:
+        unread.update((VAULTS[k][0], i) for (k, i), b in zip(ids, r) if len(b) < 32)
     return sorted([(k, i, num(b)) for (k, i), b in zip(ids, r) if len(b) >= 32 and num(b)], key=lambda x: -x[2])
 
 
@@ -261,9 +263,10 @@ def dry_override():
     return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {w(0): w(DRY_OWNER), w(1): w(MORPHO), w(2): w(WETH)}}}
 
 
-def l1_fee(data):
+def l1_fee(data, block="latest"):
+    """L1 の手数料。12-27：過去の再現では、そのブロックの値で聞く（前はいつも今の値だった）。"""
     try:
-        return int(rpc("eth_call", [{"to": L1_ORACLE, "data": "0x" + (sel("getL1Fee(bytes)") + encode(["bytes"], [data])).hex()}, "latest"]), 16)
+        return int(rpc("eth_call", [{"to": L1_ORACLE, "data": "0x" + (sel("getL1Fee(bytes)") + encode(["bytes"], [data])).hex()}, tag(block)]), 16)
     except Exception:  # noqa: BLE001
         return L1_FALLBACK
 
@@ -278,20 +281,25 @@ def simulate(k, i, plan, eth_usd, gas_price, block="latest"):
         gas = int(rpc("eth_estimateGas", [tx, tag(block), dry_override()], 30), 16)
     except Exception:  # noqa: BLE001
         gas, row["gas_guess"] = GAS_FALLBACK, 1
-    cost = gas * gas_price + l1_fee(data)
+    cost = gas * gas_price + l1_fee(data, block)
     row.update({"gas": gas, "cost_raw": cost, "gas_usd": round(cost / E18 * eth_usd, 5), "net_usd": round((profit - cost) / E18 * eth_usd, 4)})
     return row
 
 
 def best_of(state, k, i, cost, eth_usd, reserves, gas_price, block="latest"):
-    """MAI の安い売り場から順に試し、最初に通ったもの → (行, 案)。全部だめなら (None, 最後の理由)。"""
-    why = "no_route"
+    """MAI の安い売り場から順に試し、純益のいちばん大きいもの → (行, 案)。全部だめなら (None, 最後の理由)。"""
+    why, best = "no_route", None
     for p in plans(cost, eth_usd, reserves, state["fees"]):
+        if best and p[0] - best[1][0] >= best[0]["cost_raw"]:
+            break                              # 12-27：MAI の差がもう出た案のガス代より大きければ、ガスが 0 でも勝てない（前は最初に通った案で決め、ガスの差を見ていなかった）
         try:
-            return simulate(k, i, p, eth_usd, gas_price, block), p
+            row = simulate(k, i, p, eth_usd, gas_price, block)
         except RpcError as e:
             why = classify(e)
-    return None, why
+            continue
+        if best is None or row["net_usd"] > best[0]["net_usd"]:
+            best = (row, p)
+    return best or (None, why)
 
 
 def min_profit_for(row):
@@ -357,9 +365,10 @@ def study(state, res, head):
 def once(state, res, head):
     """1 ブロック分を見る。"""
     t0 = time.time()
-    opens = look(state["ids"])
+    unread = set()
+    opens = look(state["ids"], unread=unread)
     eps = state.setdefault("episodes", [])
-    now = {(VAULTS[k][0], i) for k, i, _ in opens}
+    now = {(VAULTS[k][0], i) for k, i, _ in opens} | unread      # 12-27：読めなかった金庫は終わりにしない（次に読めたとき、同じ機会を新しく数えて依頼も出し直していた）
     for e in eps:
         if "gone_block" not in e and (e["vault"], e["id"]) not in now:
             e["gone_block"] = head

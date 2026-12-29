@@ -212,14 +212,14 @@ def race_of(first_ok, block):
     return "won_race" if block > first_ok + 1 else "unknown"
 
 
-def follow(state, res, head):
-    """ほかの人の rebalance を順に読む。黒字の試算を先に出していたかと、安定プールの下限を越えていたかを残す。"""
+def follow(state, res, head, was):
+    """ほかの人の rebalance を順に読む。黒字の試算を先に出していたか（was：前の回までに黒字と見ていたプール）と、安定プールの下限を越えていたかを残す。"""
     names = {v[0]: k for k, v in POOLS.items()}
     for _ in range(LOG_CHUNKS):
         lo = state["seen"] + 1
         if lo > head:
             return
-        hi = min(head, lo + LOG_CHUNK - 1)
+        hi, rows = min(head, lo + LOG_CHUNK - 1), []
         for lg in rpc("eth_getLogs", [{"address": STRATEGY, "fromBlock": hex(lo), "toBlock": hex(hi)}]):
             t, name = lg["topics"], names.get("0x" + lg["topics"][1][-40:].lower()) if len(lg["topics"]) > 1 else None
             if not t[0].startswith(T_MOVED) or name is None:
@@ -235,14 +235,16 @@ def follow(state, res, head):
             row = {"tx": lg["transactionHash"], "block": b, "pool": name, "by": rc["to"], "moved": round(moved[1] / 1e18, 4), "kept_usd": round(kept_by(rc["from"], rc["logs"]), 4),
                    "gas_celo": round(int(rc["gasUsed"], 16) * int(rc["effectiveGasPrice"], 16) / 1e18, 4),
                    "bypass": None if sp is None else moved[1] > max(0, sp - GBP_FLOOR) + 10 ** 18, "sp_before": None if sp is None else round(sp / 1e18, 2)}
-            if (rc["to"] or "").lower() == EARNER:
+            rows.append(row)
+        for row in rows:                 # 12-27：区間の受領書が全部読めてから足す。途中で落ちると同じ区間を読み直すので、読みながら足すと前半を何度も数えていた
+            if (row["by"] or "").lower() == EARNER:
                 state["earner_seen"] += 1
-            if b > state["started"]:
-                row["race"] = race_of((state["open"].get(name) or {}).get("first_ok"), b)
+            if row["block"] > state["started"]:
+                row["race"] = race_of((was.get(row["pool"]) or {}).get("first_ok"), row["block"])
                 state["race_cum"][row["race"]] = state["race_cum"].get(row["race"], 0) + 1
                 if row["race"] == "lost_race" and row["kept_usd"] > MIN_NET_USD and row["bypass"] is False:
                     fail(res, "race_lost")
-            state["takes"] = [x for x in state["takes"] if x["tx"] != row["tx"]][-29:] + [row]
+            state["takes"] = [x for x in state["takes"] if (x["tx"], x["pool"]) != (row["tx"], row["pool"])][-29:] + [row]
         state["seen"] = hi
 
 
@@ -251,10 +253,8 @@ def _step(state, res):
     head = int(rpc("eth_blockNumber", []), 16)
     for k, v in (("open", {}), ("asked", {}), ("takes", []), ("race_cum", {}), ("earner_seen", 0), ("seen", min(LOG_FROM, head)), ("started", head)):
         state.setdefault(k, v)
-    try:
-        follow(state, res, head)
-    except Exception as e:  # noqa: BLE001
-        fail(res, "rpc_denied", f"logs:{e}")
+    late = state.get("was")
+    was = {**state["open"], **(late or {})}                 # 前の回までに黒字と見ていたプール（下の試算で消える前の写し）
     rows, celo = read(hex(head))
     gas_price = int(rpc("eth_gasPrice", []), 16) / 1e18 * (celo or CELO_USD_MAX)
     gas_usd = GAS_UNITS * gas_price
@@ -282,6 +282,8 @@ def _step(state, res):
                 net = None
                 table[name]["sim"] = str(e)[:120]
                 fail(res, "sim_revert_swap" if "revert" in str(e).lower() else "rpc_denied", f"{name}:sim:{e}")
+                if "revert" not in str(e).lower():          # 12-27：通信で断られただけでは、機会が終わったとみなさない（open を消すと次の成功を数え直す）
+                    continue
         if net is None or net < MIN_NET_USD:
             state["open"].pop(name, None)
             if b is not None and "sim" not in table[name]:
@@ -297,17 +299,27 @@ def _step(state, res):
             state["open"][name] = {"first_ok": head, "t": round(now), "net_usd": round(net, 4), "refill": table[name]["refill"]}
             res["opportunities"] += 1
             res["positive"] += 1
+            res["sim_positive_step"] += 1       # 12-27：契約を通しで試した黒字なので、昇格とデプロイの判断に使う数にも入れる（抜けていた）
             res["est_net_usd"] += net
         else:
             w["net_usd"] = max(w["net_usd"], round(net, 4))
     if not live:
         fail(res, "no_opportunity")
+    # 12-27：相手の記録は、今の試算の後に読む（先に読むと、溜まった区間を読む間に試算と依頼が遅れる）。依頼が出た回は 1 回だけ次へ回して、先に返す
+    if res.get("intents") and late is None:
+        state["was"] = was
+    else:
+        state.pop("was", None)
+        try:
+            follow(state, res, head, was)
+        except Exception as e:  # noqa: BLE001
+            fail(res, "rpc_denied", f"logs:{e}")
     res.update(head=head, table=table, sim_positive_now=live, open=state["open"], race_cum=state["race_cum"], last_takes=state["takes"][-6:], earner_seen=state["earner_seen"],
                scan_left=head - state["seen"], gas_usd=round(gas_usd, 4), celo_usd=round(celo, 4), est_net_usd=round(res["est_net_usd"], 4), sec=round(time.time() - now, 2))
 
 
 def step(state: dict) -> dict:
-    res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "fail_kind": {}}
+    res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
     try:
         _step(state, res)
     except Exception as e:  # noqa: BLE001

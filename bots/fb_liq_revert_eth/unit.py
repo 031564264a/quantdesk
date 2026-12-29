@@ -54,8 +54,11 @@ ROUTES_TTL = 1800
 MIN_DEBT = 20 * 10 ** 6                  # 20 USDC より小さい借金は試算しない（取り分は最低 2% ＝ 0.4 ドル）
 MAX_CANDIDATES = 4
 MAX_ROUTES = 3
+MORE_PAIRS = 4                           # 片側ずつの道が全部落ちたときに足して試す組の数
 RESEND_SEC = 10                          # まだ開いたままなら、この間隔で依頼を出し直す（残るのは数秒〜26 秒。取れた後なら送る係の直前の試算が止める）
 QUICK_SEC = 4                            # 依頼が 1 つでも出来て、始めからこの秒数を過ぎたら、残りの人は次の回に回して先に渡す
+SCAN_MAX_SEC = 120                       # 12-27：依頼が続いても、ログの照合と一覧の読み直しはこの秒数より長く後回しにしない（1 回 30 秒 > RESEND_SEC なので、同じ候補が残る間ずっと止まっていた）
+GONE_MAX = 300
 SIM_GAS = 8_000_000
 GAS_FALLBACK = 900_000                   # 証拠の取引は 667,095・699,980
 DRY_ADDR = "0x00000000000000000000000000000000000fb7e1"
@@ -171,6 +174,14 @@ def rpc_kind(e):
 
 # ---------- 借金のある LP の一覧 ----------
 
+def close_loan(state, i):
+    """借金が 0 になった LP を一覧から外す。12-27：清算のログは LOG_LAG ブロック遅れて読むので、見張っていたこと・先に試算できていたブロックは、その高さを読み終えるまで gone に残す
+    （前は先に消えて、見張っていた人の清算も unknown になっていた）。"""
+    state["loans"].pop(i, None)
+    mine = (state.get("open") or {}).pop(i, None)
+    state.setdefault("gone", {})[i] = {"block": mine["block"] if mine else None, "end": None}      # end：清算があり得る最後のブロック（次の回の先頭）
+
+
 def refresh_ids(state, res):
     """金庫が持つ NFT を番号順に少しずつ読み、借金のあるものを loans に入れる。毎回いちばん後ろの 1 区切り（新しく預けた人）も読む。"""
     loans = state.setdefault("loans", {})
@@ -193,8 +204,8 @@ def refresh_ids(state, res):
     for i, (ok, b) in zip(ids, multicall([(VAULT, S_LOANS + num(int(i))) for i in ids], IDS_CHUNK)):
         if ok and len(b) >= 32 and word(b):
             loans.setdefault(i, {"ratio": 0, "debt": 0})         # 0 ＝ まだ読んでいない → 次に毎回の側で読む
-        elif ok:
-            loans.pop(i, None)
+        elif ok and len(b) >= 32 and i in loans:                 # 12-27：成功でも中身の無い答えは「借金 0」ではない
+            close_loan(state, i)
 
 
 def read_loans(state, ids):
@@ -210,7 +221,7 @@ def read_loans(state, ids):
         x.pop("halted", None)
         debt, coll, cost = word(b, 0), word(b, 2), word(b, 3)
         if not debt:
-            loans.pop(i)
+            close_loan(state, i)
             continue
         x["debt"], x["ratio"] = debt / 1e6, round(coll / debt, 5)
         if cost and debt >= MIN_DEBT:
@@ -247,13 +258,20 @@ def takes_since(state, head, res):
 def races(state, takes):
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     for x in takes:
-        mine = (state.get("open") or {}).get(x["id"])
-        k = "won_race" if mine and mine["block"] < x["block"] else "lost_race" if x["id"] in state["loans"] else "unknown"
+        mine, gone = (state.get("open") or {}).get(x["id"]), (state.get("gone") or {}).get(x["id"])
+        if gone and gone["end"] and x["block"] > gone["end"]:
+            gone = None                              # 終わった後に借り直した人の、別の清算
+        seen = [o["block"] for o in (mine, gone) if o and o["block"]]
+        k = "won_race" if seen and min(seen) < x["block"] else "lost_race" if gone or x["id"] in state["loans"] else "unknown"
         cum[k] += 1
         state["takes"] = (state.get("takes") or [])[-19:] + [{**x, "race": k}]
         if x["by"]:
             state.setdefault("liquidators", {})[x["by"]] = state.get("liquidators", {}).get(x["by"], 0) + 1
         (state.get("open") or {}).pop(x["id"], None)
+        if gone:
+            state["gone"].pop(x["id"])
+    # その高さのログを読み終えた人は忘れる
+    state["gone"] = {i: g for i, g in list((state.get("gone") or {}).items())[-GONE_MAX:] if not g["end"] or state.get("fwd", 0) <= g["end"]}
 
 
 # ---------- 売り道 ----------
@@ -322,7 +340,7 @@ def executor():
 
 def simulate(i, t0, t1, repay, r0, r1):
     """本番と同じ形で動かす → (利益（USDC、1e6 単位）か None, 理由, 使った道0, 道1)。最低利益を届かない額にして呼び、NoProfit に出る額を利益として読む。
-    売りの 1 段目で理由なし・「AS」（売る量が 0）で止まった側は、売らない形で 1 度だけやり直す。"""
+    売りの 1 段目が「AS」（売る量が 0）で止まった側は、売らない形で 1 度だけやり直す。12-27：理由なしの取り消しは残高があっても起きるので、残高 0 とみなさない（売れなかった道として数え、次の道を試す）。"""
     for _ in range(3):
         try:
             rpc("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": liq_data(i, t0, t1, repay, r0, r1, 2 ** 200), "gas": hex(SIM_GAS)}, "latest", override()])
@@ -340,7 +358,7 @@ def simulate(i, t0, t1, repay, r0, r1):
         if k < 0:
             return None, error_name("0x" + d), r0, r1
         side = 0 if k < len(r0 or ()) else 1
-        empty = not d or bytes.fromhex(d[136:140]) == b"AS"
+        empty = bytes.fromhex(d[136:140]) == b"AS"
         if empty and k == (0 if side == 0 else len(r0 or ())):
             r0, r1 = (None, r1) if side == 0 else (r0, None)
             continue
@@ -370,7 +388,12 @@ def best_for(state, i, cost, now):
     if not a or not z:
         return None, "no_route"
     repay, best, why, tried = cost + cost // 1000 + 1, None, None, set()       # 0.1% 多く借りる（次の秒の利息と値動きの分。余りはそのまま返す）
-    for pair in [(0, 0)] + [(x, None) for x in range(1, len(a))] + [(None, y) for y in range(1, len(z))]:
+    one = [(0, 0)] + [(x, None) for x in range(1, len(a))] + [(None, y) for y in range(1, len(z))]
+    # 12-27：片側ずつ替えて全部落ちたときだけ、両側とも 2 番目より後の組を MORE_PAIRS 個まで試す（両側の 1 番目の道が同時に使えないと、通る組を見落としていた）
+    more = sorted(((x, y) for x in range(1, len(a)) for y in range(1, len(z))), key=sum)[:MORE_PAIRS]
+    for n, pair in enumerate(one + more):
+        if n >= len(one) and best:
+            break
         x = pair[0] if pair[0] is not None else (best[6] if best else 0)
         y = pair[1] if pair[1] is not None else (best[7] if best else 0)
         if (x, y) in tried:
@@ -406,6 +429,8 @@ def _step(state, res):
     now = time.time()
     head = int(rpc("eth_blockNumber", []), 16)
     loans = state.setdefault("loans", {})
+    for g in state.setdefault("gone", {}).values():
+        g["end"] = g["end"] or head
     (ok, feed), (ok2, vinfo) = multicall([(ETH_USD_FEED, sel("latestRoundData()")), (VAULT, S_VINFO)])
     if not ok or len(feed) < 64 or not word(feed, 1):
         return fail(res, "price_unreliable")
@@ -423,7 +448,12 @@ def _step(state, res):
     if not open_:
         fail(res, "no_opportunity")
     gas_price = int(rpc("eth_gasPrice", []), 16)
-    for i, cost in sorted(open_, key=lambda x: -x[1])[:MAX_CANDIDATES]:
+    # 12-27：試算が落ちた人・黒字にならない人は後ろへ回す（売れない大口が枠を埋めると、小さい人に順番が来なかった）
+    tried = state["tried"] = {i: t for i, t in (state.get("tried") or {}).items() if i in broken}
+    for i, cost in sorted(open_, key=lambda x: (tried.get(x[0], 0), -x[1]))[:MAX_CANDIDATES]:
+        if gas_price <= 0:                   # 12-29：ガス単価 0 を、ガス代 0 の黒字と数えない
+            fail(res, "price_unreliable", "ガス単価が 0")
+            break
         if res.get("intents") and time.time() - now > QUICK_SEC:
             res["budget_cut"] = 1
             break
@@ -431,6 +461,7 @@ def _step(state, res):
         row = {"id": i, "ratio": loans[i]["ratio"], "debt_usd": round(loans[i]["debt"], 2), "cost_usd": cost / 1e6, "block": head}
         res["candidates"].append(row)
         best, why = best_for(state, i, cost, now)
+        tried[i] = now
         if best is None:
             row["why"] = why
             fail(res, "no_route" if why == "no_route" else "sim_revert_swap" if why == "RepayShort" or why.startswith("sell") else "sim_revert_protocol", f"{i}:{why}")
@@ -441,11 +472,12 @@ def _step(state, res):
         if net <= 0:
             fail(res, "sim_negative")
             continue
+        tried.pop(i)
         res["sim_positive_now"] += 1
         new = i not in opened
         if new or now - opened[i]["t"] >= RESEND_SEC:
-            opened[i] = {"block": head if new else opened[i]["block"], "net": round(net, 4), "t": now}
             me = executor()                      # 番地が分からない間（共有の契約がまだ無い）は、プラスを数えるだけで依頼は出さない
+            opened[i] = {"block": head if new else opened[i]["block"], "net": round(net, 4), "t": now if me else 0}      # t＝依頼を出した時刻（12-27：番地が入ったらすぐ 1 件目を出す）
             if me:
                 res.setdefault("intents", []).append({"chain": CHAIN, "why": f"LP {i} 純益 {net:.4f} ドル",
                                                       "data": liq_data(i, best[4], best[5], best[1], best[2], best[3], min_profit_for(best[0], gas_usd), me)})
@@ -453,7 +485,9 @@ def _step(state, res):
             res["positive"] += 1
             res["sim_positive_step"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 4)
-    if not res.get("intents"):                   # 依頼が出来た回は、ほかの読み取りを待たせずにすぐ渡す（他人の清算の見比べと一覧は次の回）
+    # 依頼が出来た回は、ほかの読み取りを待たせずにすぐ渡す（他人の清算の見比べと一覧は次の回。ただし SCAN_MAX_SEC まで）
+    if not res.get("intents") or now - state.setdefault("scan_t", now) >= SCAN_MAX_SEC:
+        state["scan_t"] = now
         races(state, takes_since(state, head, res))
         if now - state.get("ids_t", 0) >= IDS_SEC:
             refresh_ids(state, res)

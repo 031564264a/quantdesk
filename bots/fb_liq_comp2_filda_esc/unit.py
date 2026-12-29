@@ -77,6 +77,7 @@ MAX_USERS, MAX_TRY, MAX_ROUTES, STEP_BUDGET_SEC = 6, 24, 5, 100
 MARKETS_TTL, ROUTES_TTL, FULL_EVERY_SEC = 6 * 3600, 3 * 3600, 600
 SKIP_DUST_SEC, SKIP_FAIL_SEC, RESEND_SEC = 6 * 3600, 900, 30
 MAX_BORROWERS, MIN_CHUNK, ADDR_PER_CALL = 4000, 50, 10
+UNREAD_SEC, NEW_N = 60, 25                                    # 12-27：値段か建玉が読めなかっただけの人の休み（続くたびに倍）と、ログで見つけたばかりの人を 1 回に読む人数
 SLOW_N, SLOW_MIN = 3, 5_000                                   # ログの時間切れがこの回数続いたら幅を半分に。時間切れでは SLOW_MIN より狭めない
 ACC_CHUNK, CHUNK_UP_OK = 25, 20                               # 口座の健全度は 1 人が重いので少しずつ。ログの幅は、続けて読めた回数がこれに届いたら倍に戻す
 SQRT_MIN, SQRT_MAX = 4295128740, 1461446703485210103287273052203988822378723970341
@@ -98,7 +99,7 @@ S_RUN = sel(f"run({STEP}[],address,uint256,address[])")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 T_BORROW = "0x" + kec(b"Borrow(address,uint256,uint256,uint256)").hex()
 T_LIQ = "0x" + kec(b"LiquidateBorrow(address,address,uint256,address,uint256)").hex()
-E_NOPROFIT, E_STEP = sel("NoProfit(uint256,uint256)"), sel("StepFailed(uint256,bytes)")
+E_NOPROFIT, E_STEP, E_TOKEN = sel("NoProfit(uint256,uint256)"), sel("StepFailed(uint256,bytes)"), sel("TokenFailed(address)")
 E_TEXT, WHY = sel("Error(string)"), {}
 
 
@@ -293,7 +294,7 @@ def lenders(state, token, amount, used, now):
     fixed = [x for x in fixed if x[1]]
     out = [x[0] for x, b in zip(fixed, multi([(token, enc("balanceOf(address)", h)) for _, h in fixed])) if len(b) >= 32 and num(b) > amount]
     if out:
-        return out
+        return out[:1]                   # 残高は見てある。返す額が足りない時の取り消しも「断られた」と同じ形なので、2 つ目は試さない
     rows = []
     for o in MIDS + tuple(CASH):
         if o != token:
@@ -351,28 +352,29 @@ def run_data(state, comp, debt, coll, user, repay, lender, route, last, cash, mi
 
 
 def why_of(e):
-    """試算の取り消し → (理由コード, 儲け。NoProfit なら額)。"""
+    """試算の取り消し → (理由コード, 儲け。NoProfit なら額, 借り先そのものが断ったか)。"""
     d = bytes.fromhex(e.data[2:]) if isinstance(e, RpcError) and e.data else b""
     if d[:4] == E_NOPROFIT:
-        return "profit", num(d[4:])
+        return "profit", num(d[4:]), False
     where = ""
     while d[:4] == E_STEP:       # どの手順で止まったか（外から順に）と、いちばん中の理由
         i, d = decode(["uint256", "bytes"], d[4:])
         where += f"{i}."
     if where:
         WHY[where + d[:4].hex() + (":" + d[68:100].split(b"\0")[0].decode("latin1") if d[:4] == E_TEXT else "")] = 1
-    return ("sim_revert_protocol" if d or where or "revert" in str(e).lower() else rpc_kind(e)), None
+    shut = where == "0." and d[:4] != E_TOKEN      # 12-27：清算の中ではなく、借りる所で止まった（流動性 0・鍵など。TokenFailed は返す額の不足）
+    return ("sim_revert_protocol" if d or where or "revert" in str(e).lower() else rpc_kind(e)), None, shut
 
 
 def simulate(state, args):
-    """本番と同じ形で動かす → (儲け, 理由)。最低利益を大きくして呼び、NoProfit に出る額を儲けとして読む。"""
+    """本番と同じ形で動かす → (儲け, 理由, 借り先そのものが断ったか)。最低利益を大きくして呼び、NoProfit に出る額を儲けとして読む。"""
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + run_data(state, *args, 2 ** 200).hex(), "gas": hex(SIM_GAS)}
     try:
         rpc("eth_call", [tx, "latest", over()], 30)
-        return None, "sim_revert_protocol"
+        return None, "sim_revert_protocol", False
     except RpcError as e:
-        kind, got = why_of(e)
-        return (got, None) if kind == "profit" else (None, kind)
+        kind, got, shut = why_of(e)
+        return (got, None, False) if kind == "profit" else (None, kind, shut)
 
 
 def gas_of(state, args):
@@ -384,20 +386,22 @@ def gas_of(state, args):
 
 
 def positions(state, comp, user, px):
-    """借り手の建玉 → (借金 [(ドル, 市場, 額)], 担保 [(ドル, 市場, 引き出せるドル)])。大きい順。担保に入れていない預けも清算では取れるので全部見る。"""
-    ms = [m for m in state["comps"][comp]["m"] if px.get(m)]
+    """借り手の建玉 → (借金 [(ドル, 市場, 額)], 担保 [(ドル, 市場, 引き出せるドル)], 建玉か値段の読めない市場の数)。大きい順。担保に入れていない預けも清算では取れるので全部見る。"""
+    ms = list(state["comps"][comp]["m"])
     r = multi([x for m in ms for x in ((m, enc("getAccountSnapshot(address)", user)), (m, sel("getCash()")))])
-    de, co = [], []
+    de, co, lack = [], [], 0
     for j, m in enumerate(ms):
         s, cash = r[2 * j], r[2 * j + 1]
-        if len(s) < 128 or num(s) or len(cash) < 32:
+        bad = len(s) < 128 or num(s) or len(cash) < 32
+        if bad or not px.get(m):         # 12-27：建玉があるのに値段の無い市場は「読めない」に数える（前は黙って外し、塵と同じ扱いになっていた）
+            lack += bool(bad or num(s, 1) or num(s, 2))
             continue
         p = px[m] / 1e36
         if num(s, 2):
             de.append((num(s, 2) * p, m, num(s, 2)))
         if num(s, 1):
             co.append((num(s, 1) * num(s, 3) / 1e18 * p, m, num(cash) * p))
-    return sorted(de, reverse=True), sorted(co, reverse=True)
+    return sorted(de, reverse=True), sorted(co, reverse=True), lack
 
 
 def pairs_of(state, comp, de, co, px):
@@ -423,11 +427,12 @@ def best_of(state, comp, user, pairs, px, gas_price, now, deadline):
                 repay = cap * pct // 100
                 if usd * pct / 100 < MIN_REPAY_USD or tries >= MAX_TRY or time.time() > deadline:
                     break
-                for lender in lenders(state, d, repay, {h[0] for h in route}, now)[:1]:
+                for lender in lenders(state, d, repay, {h[0] for h in route}, now):
+                    shut = False
                     for cash, last in ends:
                         tries += 1
                         args = (comp, dm, cm, user, repay, lender, route, last, cash)
-                        got, w = simulate(state, args)
+                        got, w, shut = simulate(state, args)
                         why = w or why
                         if got is None:
                             continue
@@ -436,6 +441,8 @@ def best_of(state, comp, user, pairs, px, gas_price, now, deadline):
                             best = {"user": user, "debt": dm, "coll": cm, "repay_usd": round(usd * pct / 100, 4), "lender": lender[:2],
                                     "hops": [h[0] for h in route], "cash": cash, "profit_raw": got, "profit_usd": p}
                             args_best = args
+                    if not shut:         # 12-27：次の借り先を試すのは、1 つ目が貸さなかった時だけ
+                        break
     if best:
         gas, guess = gas_of(state, args_best) if best["profit_raw"] else (GAS_FALLBACK, 1)
         cost = gas * gas_price / 1e18 * native_usd(state, px) + L1_USD
@@ -506,7 +513,12 @@ def follow(state, res, head):
                 elif state["slow"] >= SLOW_N:      # 時間切れは中継の混雑でも出る。続いた時だけ、幅を半分にする（底は SLOW_MIN）
                     state["chunk"], state["slow"] = min(w, max(SLOW_MIN, w // 2)), 0
                 break
-            known += sorted(us - set(known))
+            found = sorted(us - set(known))
+            if side == "fwd":                      # 12-27：名簿は動いた順（後ろほど最近）。上限を超えたら先頭＝いちばん古い人から外す
+                known[:] = [u for u in known if u not in us] + sorted(us)
+            else:
+                known[:0] = found
+            state["new"] = (found + state.get("new", []) if side == "fwd" else state.get("new", []) + found)[:MAX_BORROWERS]
             fresh += liqs if side == "fwd" else []
             state[side] = to + 1 if side == "fwd" else frm
             state["chunk_ok"], state["slow"] = state.get("chunk_ok", 0) + 1, 0
@@ -516,8 +528,10 @@ def follow(state, res, head):
         res["borrowers_cut"] = len(known) - MAX_BORROWERS
         del known[:-MAX_BORROWERS]
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
+    own = {m: c for c, v in state["comps"].items() for m in v["m"]}
     for q in fresh:              # 先にガスの後プラスの試算ができていた → won、できていない → lost、動き始める前 → unknown
-        ep = next((e for e in state["episodes"] if e["user"] == q["user"] and e["block"] < q["block"]), None)
+        c = own.get(q["m_debt"])               # 12-27：同じ Comptroller の、始まってから終わるまでの間の清算だけを見比べる（治った後の別の清算を勝ちにしない）
+        ep = next((e for e in state["episodes"] if e["user"] == q["user"] and e.get("comp", c) == c and e["block"] < q["block"] <= e.get("gone", q["block"] if e["open"] else 0)), None)
         q["race"] = "won_race" if ep else "lost_race" if state["first_block"] < q["block"] else "unknown"
         cum[q["race"]] += 1
         if q["race"] == "lost_race":
@@ -537,38 +551,57 @@ def _step(state, res):
     users = state.setdefault("users", list(SEEDS))
     load_markets(state, t0)
     full = t0 - state.get("full_t", 0) > FULL_EVERY_SEC
-    watch = users if full else [u for u in users if u in set(state.get("hot", []))]
+    was, new = set(state.get("hot", [])), state.get("new", [])
+    near = was | set(new[:NEW_N])                # 12-27：ログで見つけたばかりの人は、全員を読む回（10 分ごと）を待たずに次の回で読む
+    watch = users if full else [u for u in users if u in near]
     ask = [(c, u) for c in state["comps"] for u in watch]
-    short, hot = [], set()
+    short, hot, well = [], set(), set()
     for (c, u), b in zip(ask, multi([(c, enc("getAccountLiquidity(address)", u)) for c, u in ask], ACC_CHUNK)):
         if len(b) < 96 or num(b):
+            if u in was:                         # 12-27：読めなかった人を健全とみなさない（毎回見る方に残す）
+                hot.add(u)
             continue
         if num(b, 2):
             short.append((num(b, 2), c, u))
             hot.add(u)
-        elif 0 < num(b, 1) / 1e18 < HOT_LIQ:      # 余りが小さい口座は、全員を読む回を待たずに毎回見る
+            continue
+        well.add((c, u))
+        if 0 < num(b, 1) / 1e18 < HOT_LIQ:      # 余りが小さい口座は、全員を読む回を待たずに毎回見る
             hot.add(u)
+    state["new"] = [] if full else new[NEW_N:]
+    state["hot"] = sorted(hot if full else was | hot)
     if full:
-        state.update({"hot": sorted(hot), "full_t": t0})
-    open_now = {u for _, _, u in short}
-    for e in eps:                # 割れでなくなった機会は閉じる。また割れたら新しい機会として数える（閉じた分は相手との見比べに残す）
-        if e["user"] not in open_now:
-            e["open"] = 0
-    skip = state["skip"] = {u: t for u, t in state.get("skip", {}).items() if t > t0}
-    todo = [x for x in sorted(short, reverse=True) if x[2] not in skip][:MAX_USERS]
+        state["full_t"] = t0
+    # 割れでなくなった機会は閉じる。また割れたら新しい機会として数える（閉じた分は相手との見比べに残す）。12-27：健全と読めた人だけ（読めなかった・読んでいない、は続き）
+    ends = [e for e in eps if e["open"] and any((c, e["user"]) in well for c in state["comps"] if e.get("comp", c) == c)]
+    end = int(rpc("eth_blockNumber", []), 16) if ends else head      # 読んだ後の高さ（読む間に入った清算を「治った後」にしない）
+    for e in ends:
+        e.update({"open": 0, "gone": end})
+    skip = state["skip"] = {k: t for k, t in state.get("skip", {}).items() if t > t0}      # 12-27：鍵は「Comptroller|人」（前は人だけで、1 つの Comptroller の塵がほかの 2 つまで止めていた）
+    todo = [x for x in sorted(short, reverse=True) if x[1] + "|" + x[2] not in skip][:MAX_USERS]
+    now_short = {c + "|" + u for _, c, u in short}
+    lost = state["unread"] = {k: n for k, n in state.get("unread", {}).items() if k in now_short}
     cands, pos = [], 0
     if todo:
         px, gas_price = prices(state), int(rpc("eth_gasPrice", []), 16)
         res["gas_price_gwei"], res["native_usd"] = round(gas_price / 1e9, 6), round(native_usd(state, px), 6)
+        if gas_price <= 0 or native_usd(state, px) <= 0:      # 12-27：ガス代をドルで数えられない回は、黒字の記録も依頼も出さない。人は休ませず、次の回に見直す
+            fail(res, "price_unreliable", "ガスの通貨の値段かガス単価が読めない")
+            todo = []
+    else:
+        fail(res, "no_opportunity")
     for _, comp, user in todo:
         if time.time() - t0 > STEP_BUDGET_SEC:
             res["budget_cut"] = 1
             break
-        de, co = positions(state, comp, user, px)
-        pairs = pairs_of(state, comp, de, co, px)
+        key = comp + "|" + user
+        de, co, lack = positions(state, comp, user, px)
+        pairs, n = pairs_of(state, comp, de, co, px), lost.pop(key, 0)
         if not pairs:
-            fail(res, "dust_skipped" if de and co else "price_unreliable")
-            skip[user] = t0 + SKIP_DUST_SEC
+            fail(res, "dust_skipped" if de and co and not lack else "price_unreliable")
+            skip[key] = t0 + SKIP_DUST_SEC
+            if lack:                             # 12-27：値段か建玉が読めないだけの人は塵と分け、続くたびに 1・2・4… 分だけ休ませる
+                lost[key], skip[key] = n + 1, t0 + min(SKIP_DUST_SEC, UNREAD_SEC * 2 ** n)
             continue
         res["opportunities"] += 1
         WHY.clear()
@@ -578,25 +611,22 @@ def _step(state, res):
             fail(res, kind)
             cands.append({"user": user, "result": kind, "repay_usd": round(pairs[0][0], 3), "debt": pairs[0][1], "coll": pairs[0][2], "reverts": list(WHY)[:4], **(row or {})})
             if not kind.startswith("rpc_"):
-                skip[user] = t0 + SKIP_FAIL_SEC
+                skip[key] = t0 + SKIP_FAIL_SEC
             continue
         pos += 1
         cands.append(row)
-        ep = next((e for e in eps if e["user"] == user and e["open"]), None)
-        if LIVE and (ep is None or row["net_usd"] > 1.1 * ep["sent_net"] or t0 - ep["sent_ts"] >= RESEND_SEC):
-            me = executor()
-            if me:                             # 番地が分からない間（共有の契約がまだ無い）は、プラスを数えるだけで依頼は出さない
-                data = run_data(state, *args, min_profit_for(row, price_of(row["cash"], state, px)), me)
-                res.setdefault("intents", []).append({"chain": CHAIN, "why": f"清算 {user[:10]} 純益 {row['net_usd']:.2f} ドル", "data": "0x" + data.hex()})
+        ep = next((e for e in eps if e["user"] == user and e.get("comp", comp) == comp and e["open"]), None)
+        me = LIVE and executor()               # 番地が分からない間（共有の契約がまだ無い）は、プラスを数えるだけで依頼は出さない（12-27：出した時刻も残さない。番地が来た回にすぐ出す）
+        if me and (ep is None or row["net_usd"] > 1.1 * ep["sent_net"] or t0 - ep["sent_ts"] >= RESEND_SEC):
+            data = run_data(state, *args, min_profit_for(row, price_of(row["cash"], state, px)), me)
+            res.setdefault("intents", []).append({"chain": CHAIN, "why": f"清算 {user[:10]} 純益 {row['net_usd']:.2f} ドル", "data": "0x" + data.hex()})
             if ep:
                 ep.update({"sent_net": row["net_usd"], "sent_ts": t0})
         if ep is None:                         # 続いている同じ機会は 1 回だけ数える
-            eps.append({"user": user, "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"], "sent_ts": t0, "open": 1})
+            eps.append({"comp": comp, "user": user, "block": head, "net_usd": row["net_usd"], "sent_net": row["net_usd"], "sent_ts": t0 if me else 0, "open": 1})
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + row["net_usd"], 4)
-    if not todo:
-        fail(res, "no_opportunity")
     if not res.get("intents"):
         follow(state, res, head)
     del eps[:-60]

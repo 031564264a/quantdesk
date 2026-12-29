@@ -114,11 +114,15 @@ def step(state: dict) -> dict:
         pending = state.setdefault('pending', [])
         seen = state.setdefault('seen', [])
         if not pending:
-            start = max(1, int(state.get('cursor', head - 119)), head - 899)
+            want = max(1, int(state.get('cursor', head - 119)))
+            start = max(want, head - 899)
+            if start > want:   # 12-27 切り上げて飛ばした範囲を残す（後で補える形）
+                state['skipped'] = (state.get('skipped', []) + [[want, start - 1]])[-16:]
+                latest['skipped'] = state['skipped'][-1]
             if start > head:
                 latest['status'] = 'caught_up'
                 return out
-            stop = min(head, start + 119)
+            stop = min(head, start + 599)   # 12-27 1 周（900 秒＝約 450 ブロック）より広く読む
             logs = rpc('eth_getLogs', [{'address': POOL, 'fromBlock': hex(start), 'toBlock': hex(stop), 'topics': [SWAP3]}])
             latest['range'] = [start, stop]
             for log in logs:
@@ -130,47 +134,68 @@ def step(state: dict) -> dict:
             if time.monotonic() > end - 5 or latest['rpc_calls'] > 21:
                 break
             tx = pending[0]
-            receipt = rpc('eth_getTransactionReceipt', [tx])
-            latest['receipts'] += 1
-            logs = receipt['logs']
-            topics = {l['topics'][0].lower() for l in logs if l.get('topics')}
-            if topics.intersection({LIQ, AAVE, MORPHO}):
-                latest['excluded_liquidations'] += 1
-            elif int(receipt.get('status', '0x0'), 16) == 1:
-                candidates = [l for l in logs if l.get('topics') and l['topics'][0].lower() in (SWAP2, SWAP3)]
-                if 2 <= len(candidates) <= 6 and len({l['address'].lower() for l in candidates}) >= 2:
-                    swaps = [swap(l, receipt['blockNumber']) for l in candidates]
-                    if all(swaps) and any(s['pool'] == POOL for s in swaps) and len({s['pool'] for s in swaps}) >= 2 and any(s['eurc'] > 0 for s in swaps) and any(s['eurc'] < 0 for s in swaps):
-                        sender = receipt['from'].lower()
-                        target = (receipt.get('to') or ZERO).lower()
-                        accounts = {sender, target} - {ZERO}
-                        delta = {a: {} for a in accounts}
-                        for l in logs:
-                            ts = l.get('topics', [])
-                            if len(ts) != 3 or ts[0].lower() != TRANSFER or len(l['data']) != 66:
-                                continue
-                            src, dst = addr(ts[1]), addr(ts[2])
-                            token = l['address'].lower()
-                            amount = int(l['data'], 16)
-                            for a in accounts:
-                                d = amount * (int(dst == a) - int(src == a))
-                                if d:
-                                    delta[a][token] = delta[a].get(token, 0) + d
-                        gas = int(receipt['gasUsed'], 16) * int(receipt['effectiveGasPrice'], 16)
-                        l1 = receipt.get('l1Fee')
-                        fee = gas + int(l1, 16) if l1 is not None else None
-                        txdata = rpc('eth_getTransactionByHash', [tx])
-                        if int(txdata.get('value', '0x0'), 16) == 0:
-                            for a, changes in delta.items():
-                                gain = changes.get(WETH, 0)
-                                if gain <= 0 or any(v != 0 for k, v in changes.items() if k != WETH):
+            # 12-27 読めない先頭で止まらない：後ろへ回し、3 回で unresolved へ分ける
+            try:
+                receipt = rpc('eth_getTransactionReceipt', [tx])
+                latest['receipts'] += 1
+                logs = receipt['logs']
+                topics = {l['topics'][0].lower() for l in logs if l.get('topics')}
+                if topics.intersection({LIQ, AAVE, MORPHO}):
+                    latest['excluded_liquidations'] += 1
+                elif int(receipt.get('status', '0x0'), 16) == 1:
+                    candidates = [l for l in logs if l.get('topics') and l['topics'][0].lower() in (SWAP2, SWAP3)]
+                    if 2 <= len(candidates) <= 6 and len({l['address'].lower() for l in candidates}) >= 2:
+                        swaps = [swap(l, receipt['blockNumber']) for l in candidates]
+                        if all(swaps) and any(s['pool'] == POOL for s in swaps) and len({s['pool'] for s in swaps}) >= 2 and any(s['eurc'] > 0 for s in swaps) and any(s['eurc'] < 0 for s in swaps):
+                            sender = receipt['from'].lower()
+                            target = (receipt.get('to') or ZERO).lower()
+                            accounts = {sender, target} - {ZERO}
+                            delta = {a: {} for a in accounts}
+                            for l in logs:
+                                ts = l.get('topics', [])
+                                if len(ts) != 3 or ts[0].lower() != TRANSFER or len(l['data']) != 66:
                                     continue
-                                record = {'tx': tx, 'block': int(receipt['blockNumber'], 16), 'tx_index': int(receipt['transactionIndex'], 16), 'recipient': a, 'from': sender, 'to': target, 'selector': txdata.get('input', '0x')[:10], 'route': sorted(swaps, key=lambda s: s['index']), 'weth_gain_wei': str(gain), 'gas_wei': str(fee) if fee is not None else None, 'net_wei_before_unobserved_flows': str(gain - fee) if fee is not None else None, 'verified': False, 'race': 'unknown'}
-                                latest['cycles'].append(record)
-                                if fee is not None and gain > fee:
-                                    found = state.setdefault('candidates', [])
-                                    found.append(record)
-                                    state['candidates'] = found[-24:]
+                                src, dst = addr(ts[1]), addr(ts[2])
+                                token = l['address'].lower()
+                                amount = int(l['data'], 16)
+                                for a in accounts:
+                                    d = amount * (int(dst == a) - int(src == a))
+                                    if d:
+                                        delta[a][token] = delta[a].get(token, 0) + d
+                            gas = int(receipt['gasUsed'], 16) * int(receipt['effectiveGasPrice'], 16)
+                            l1 = receipt.get('l1Fee')
+                            fee = gas + int(l1, 16) if l1 is not None else None
+                            txdata = rpc('eth_getTransactionByHash', [tx])
+                            if int(txdata.get('value', '0x0'), 16) == 0:
+                                for a, changes in delta.items():
+                                    gain = changes.get(WETH, 0)
+                                    if gain <= 0 or any(v != 0 for k, v in changes.items() if k != WETH):
+                                        continue
+                                    record = {'tx': tx, 'block': int(receipt['blockNumber'], 16), 'tx_index': int(receipt['transactionIndex'], 16), 'recipient': a, 'from': sender, 'to': target, 'selector': txdata.get('input', '0x')[:10], 'route': sorted(swaps, key=lambda s: s['index']), 'weth_gain_wei': str(gain), 'gas_wei': str(fee) if fee is not None else None, 'net_wei_before_unobserved_flows': str(gain - fee) if fee is not None else None, 'verified': False, 'race': 'unknown'}
+                                    latest['cycles'].append(record)
+                                    if fee is not None and gain > fee:
+                                        found = state.setdefault('candidates', [])
+                                        found.append(record)
+                                        state['candidates'] = found[-24:]
+            except TimeoutError:
+                raise
+            except requests.RequestException:
+                pending.append(pending.pop(0))   # 通信の失敗は回数に数えない
+                raise
+            except Exception as exc:
+                out['errors'] += 1
+                latest['last_error'] = str(exc)[:100]
+                pending.append(pending.pop(0))
+                retry = state.setdefault('retry', {})
+                retry[tx] = retry.get(tx, 0) + 1
+                if retry[tx] >= 3:
+                    pending.remove(tx)
+                    retry.pop(tx)
+                    seen.append(tx)
+                    del seen[:-96]
+                    state['unresolved'] = (state.get('unresolved', []) + [tx])[-32:]
+                continue
+            state.get('retry', {}).pop(tx, None)
             pending.pop(0)
             seen.append(tx)
             del seen[:-96]

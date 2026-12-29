@@ -56,6 +56,7 @@ MAX_FEE = E18             # maxFeePercentage。損は契約の「WBNB が増え�
 MIN_LOT = E18 // 10       # 0.1 LAI 未満は見ない
 LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 500, 100, 3, 5      # 12-22：2,000 では中継が 30 秒で時間切れ（BSC は 10 分で約 1,340 ブロック）
 FWD_START = 2_000
+LOG_REGROW_SEC = 3600     # 12-27：縮めたログの幅を、倍に戻して試すまでの間（前は縮むだけだった）
 STUDY_EVERY_SEC = 600     # 相手の償還のログを読む間隔
 EPISODE_GAP_SEC = 600
 GAS_FALLBACK = 600_000
@@ -303,6 +304,7 @@ def read_tail(s):
             break
         r = read_many(trove_calls(cur, s["price"]))
         if any(x is None for x in r):
+            s["cut"] = True          # 12-27：ここから先が読めなかっただけ（余地が無いのとは違う）
             break
         out.append({"addr": cur, "icr": word_int(r[1]), "debt": word_int(r[2], 0), "coll": word_int(r[2], 1)})
         cur = word_addr(r[0])
@@ -314,7 +316,10 @@ def scan(state, head, res):
     tip = max(0, head - LOG_LAG)
     state.setdefault("fwd", max(0, tip - FWD_START))
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
-    got = {}
+    if chunk < LOG_CHUNK and time.time() - state.get("chunk_t", 0) >= LOG_REGROW_SEC:
+        chunk = min(LOG_CHUNK, chunk * 2)
+        state.update(chunk=chunk, chunk_t=time.time())
+    got, ok = {}, True
     for _ in range(FWD_CHUNKS):
         frm, to = state["fwd"], min(state["fwd"] + chunk - 1, tip)
         if frm > to:
@@ -325,11 +330,15 @@ def scan(state, head, res):
             k = rpc_kind(e)
             fail(res, k, "logs:" + str(e)[:120])
             if k == "rpc_range" or "timed out" in str(e).lower():
-                state["chunk"] = max(MIN_CHUNK, chunk // 2)
+                state.update(chunk=max(MIN_CHUNK, chunk // 2), chunk_t=time.time())
+            ok = False
             break
         for lg in logs:
             got[lg["transactionHash"]] = int(lg["blockNumber"], 16)
         state["fwd"] = to + 1
+    # 12-27：幅が 100 まで縮むと 10 分に 500 ブロックしか進めず、約 1,340 に追いつけない。遅れを残し、遅れている間は次の回も続きを読む（失敗した回は間隔を空ける）
+    state["log_behind"] = max(0, tip + 1 - state["fwd"])
+    state["log_more"] = ok and state["log_behind"] > 0
     state["seen_n"] = state.get("seen_n", 0) + len(got)
     return sorted((b, h) for h, b in got.items())
 
@@ -356,10 +365,10 @@ def _step(state, res):
     head = int(rpc("eth_blockNumber", []), 16)
     res.update({"head": head, "sim_positive_now": 0, "best_edge_bps": state.get("best_edge_bps")})
     state.setdefault("first_block", head)
-    if t0 - state.get("study_t", 0) >= STUDY_EVERY_SEC:
+    if t0 - state.get("study_t", 0) >= STUDY_EVERY_SEC or state.get("log_more"):
         state["study_t"] = t0
         judge_races(state, scan(state, head, res), res)
-    res.update({"redemptions_seen": state.get("seen_n", 0), "race_cum": state.get("race_cum"), "won_examples": (state.get("won") or [])[-3:]})
+    res.update({"redemptions_seen": state.get("seen_n", 0), "log_behind": state.get("log_behind", 0), "race_cum": state.get("race_cum"), "won_examples": (state.get("won") or [])[-3:]})
     s = parse_state(read_many(STATE_CALLS))
     if s is None:
         fail(res, "no_opportunity", "TroveManager かペアが読めない")
@@ -377,7 +386,7 @@ def _step(state, res):
     else:
         live = attempt(state, res, s, head, t0)
     eps = state.setdefault("episodes", [])
-    if eps and not live:
+    if eps and live is False:                # 12-27：None（読めなかった）では、消えたと決めない
         eps[-1].setdefault("gone_block", head)
     state["episodes"] = eps[-20:]
     res["open_episodes"] = [e for e in state["episodes"] if "gone_block" not in e]
@@ -386,12 +395,15 @@ def _step(state, res):
 
 
 def attempt(state, res, s, head, t0):
-    """差が開いているとき：量を選び、本番と同じ取引を試算する。ガス後プラスなら True。"""
+    """差が開いているとき：量を選び、本番と同じ取引を試算する。ガス後プラスなら True、違えば False、読めなくて分からないときは None。"""
     tail = read_tail(s)
     res["tail"] = [{"trove": t["addr"], "icr_pct": round(t["icr"] / 1e16, 1), "debt": round(t["debt"] / E18, 2)} for t in tail]
     amount, est = best_amount(s, cap_of(tail, s))
     hints = plan_hints(tail, s["price"], amount, s) if amount else None
     if not hints or not est or est <= 0:
+        if s.get("cut"):
+            fail(res, "rpc_denied", "Trove の並びが途中から読めない")
+            return None
         fail(res, "no_opportunity", "償還できる量が無い")
         return False
     res["opportunities"] += 1
@@ -404,12 +416,16 @@ def attempt(state, res, s, head, t0):
         kind, name = classify_revert(e)
         row["result"] = name
         fail(res, kind, name)
-        return False
+        return None if kind.startswith("rpc_") else False
     try:
         gas = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16)
     except Exception:  # noqa: BLE001
         gas = GAS_FALLBACK
-    cost = gas * int(rpc("eth_gasPrice", []), 16)
+    gp = int(rpc("eth_gasPrice", []), 16)
+    if gp <= 0:                              # 12-27：0 は読めなかった値。ガス代 0 の黒字として数えない・依頼を出さない
+        fail(res, "price_unreliable", "ガス単価が 0")
+        return None
+    cost = gas * gp
     usd = s["price"] / E18 / E18
     net = (profit - cost) * usd
     row.update({"result": "sim_ok", "profit_bnb": round(profit / E18, 8), "gas": gas, "gas_usd": round(cost * usd, 6), "net_usd": round(net, 6)})
@@ -421,13 +437,15 @@ def attempt(state, res, s, head, t0):
     res.setdefault("intents", []).append({"chain": CHAIN, "why": f"償還 {row['amount']:.2f} LAI 純益 {net:.4f} ドル",
                                           "data": "0x" + redeem_data(hints, min_profit_for(profit, cost)).hex()})
     eps = state.setdefault("episodes", [])
-    if eps and "gone_block" in eps[-1] and t0 - eps[-1]["t"] <= EPISODE_GAP_SEC:
+    # 12-27：間は、最後にプラスを見た時から測る（前は始まりから測り、10 分より長く続いた機会が 1 回欠けただけで、新しい機会として二重に数えた）
+    if eps and "gone_block" in eps[-1] and t0 - eps[-1].get("last", eps[-1]["t"]) <= EPISODE_GAP_SEC:
         eps[-1].pop("gone_block")            # 少し消えて戻っただけ：同じ機会
     if not eps or "gone_block" in eps[-1]:   # 同じ機会は 1 回だけ数える
         eps.append({"block": head, "t": int(t0), "net_usd": round(net, 6)})
         res["sim_positive_step"] += 1
         res["positive"] += 1
         res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+    eps[-1]["last"] = int(t0)
     return True
 
 

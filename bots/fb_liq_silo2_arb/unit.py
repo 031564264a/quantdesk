@@ -306,7 +306,7 @@ def markets(now):
 
 
 def accounts(state, info):
-    """[(健全度, 借金ドル, 市場, 番地, 清算できる額)]。健全度の低い順。1 = 清算の線。"""
+    """[(健全度, 借金ドル, 市場, 番地, 清算できる額（読めなければ None）)]。健全度の低い順。1 = 清算の線。"""
     who = [(k, u) for k in MARKETS if k in info for u in state["users"][k]]
     r = multicall([c for k, u in who for c in ((MARKETS[k]["silo"], S_MAXREPAY + pad(u)), (MARKETS[k]["coll_silo"], "0x70a08231" + pad(u)),
                                                (MARKETS[k]["protected"], "0x70a08231" + pad(u)), (MARKETS[k]["hook"], S_MAXLIQ + pad(u)))]) if who else []
@@ -318,7 +318,7 @@ def accounts(state, info):
         d, m = word(debt), info[k]
         if d >= MIN_DEBT:
             coll = (word(c) * m["s1"] + word(p) * m["s0"]) / 1e24 / 1e18
-            rows.append((coll * m["quote"] * m["lt"] / (d / 1e6), d / 1e6, k, u, word(liq, 1) if liq and len(liq) >= 64 else 0))
+            rows.append((coll * m["quote"] * m["lt"] / (d / 1e6), d / 1e6, k, u, word(liq, 1) if liq and len(liq) >= 64 else None))
     return sorted(rows)
 
 
@@ -331,14 +331,17 @@ def wait_open(state, rows, info, t0, res):
     """もうすぐ利息で割れる人だけを、割れるまで短い間隔で聞き続ける。割れたら、その人の清算できる額を入れた rows を返す（割れなければ元のまま）。
     なぜ：割れる時刻はだれでも計算できる。60 秒おきに見るだけだと、割れてから気づくまで平均 30 秒かかる。"""
     seen = state.setdefault("watched", {})
-    near = [x for x in rows if x[1] >= MIN_WATCH_DEBT and seen.get(f"{x[2]}:{x[3]}", 0) < WATCH_MAX and x[0] <= math.exp(info[x[2]]["rate"] * WATCH_DUE_SEC / 31_536_000)]
+    soon = {f"{x[2]}:{x[3]}": x for x in rows if x[1] >= MIN_WATCH_DEBT and x[0] <= math.exp(info[x[2]]["rate"] * WATCH_DUE_SEC / 31_536_000)}
+    for key in [key for key in seen if key.split(":")[0] in info and key not in soon]:
+        seen.pop(key)                          # 12-27：危ない範囲を出た人は数え直す（前は 1 人 40 回で、その後はずっと見張らなかった）
+    near = [x for key, x in soon.items() if seen.get(key, 0) < WATCH_MAX]
     for x in near:
         seen[f"{x[2]}:{x[3]}"] = seen.get(f"{x[2]}:{x[3]}", 0) + 1
     looks = 0
     while near and time.time() - t0 < WATCH_SEC:
         time.sleep(WATCH_GAP_SEC)
         looks += 1
-        got = [word(b, 1) if b and len(b) >= 64 else 0 for b in multicall([(MARKETS[x[2]]["hook"], S_MAXLIQ + pad(x[3])) for x in near])]
+        got = [word(b, 1) if b and len(b) >= 64 else None for b in multicall([(MARKETS[x[2]]["hook"], S_MAXLIQ + pad(x[3])) for x in near])]
         if any(got):
             new = {(x[2], x[3]): g for x, g in zip(near, got)}
             rows = [(*x[:4], new.get((x[2], x[3]), x[4])) for x in rows]
@@ -476,16 +479,27 @@ def _step(state, res):
     rows = accounts(state, info)
     if not any(x[4] for x in rows):
         rows = wait_open(state, rows, info, now, res)
-    broken = [x for x in rows if x[4] > 0]
+        if any(x[4] for x in rows):                # 12-27：待つ間に割れた。先に試算できていた高さは回の始めではなく今（待つ間の他人の清算を、先に出せていたと数えない）
+            try:
+                head = int(rpc("eth_blockNumber", []), 16)
+            except Exception as e:  # noqa: BLE001 - 12-29：高さの読み直しが落ちても、割れた人の試算と依頼は止めない
+                fail(res, rpc_kind(e), "head:" + str(e)[:110])
+    broken = [x for x in rows if x[4]]
     opened = state.setdefault("open", {})
-    for key in [key for key in opened if key.split(":")[0] in info and key not in {f"{x[2]}:{x[3]}" for x in broken}]:
+    for key in [key for key in opened if key.split(":")[0] in info and key not in {f"{x[2]}:{x[3]}" for x in rows if x[4] != 0}]:      # 12-27：清算できる額が読めなかった回（None）は、終わったことにしない
         opened.pop(key)
     if not broken:
         fail(res, "no_opportunity")
-    for hf, debt, k, u, amount in sorted(broken, key=lambda x: -x[4])[:MAX_CANDIDATES]:
+    # 12-27：試算が落ちた人・黒字にならない人は後ろへ回す（取り消される大口が枠を埋めると、小さい人に順番が来なかった）
+    tried = state["tried"] = {key: t for key, t in (state.get("tried") or {}).items() if key in {f"{x[2]}:{x[3]}" for x in broken}}
+    for hf, debt, k, u, amount in sorted(broken, key=lambda x: (tried.get(f"{x[2]}:{x[3]}", 0), -x[4]))[:MAX_CANDIDATES]:
+        if gas_price <= 0:                   # 12-29：ガス単価 0 を、ガス代 0 の黒字と数えない
+            fail(res, "price_unreliable", "ガス単価が 0")
+            break
         res["opportunities"] += 1
         row = {"market": k, "user": u, "hf": round(hf, 5), "debt_usd": round(debt, 2), "max_repay": amount / 1e6}
         best, why = best_for(k, u, amount, res)
+        tried[f"{k}:{u}"] = now
         if best is None:
             fail(res, "sim_revert_swap" if why == "RepayShort" or str(why).startswith("sell:") else "sim_revert_protocol", f"{k}:{u[:10]}:{why}")
             res["candidates"].append({**row, "why": why})
@@ -496,6 +510,7 @@ def _step(state, res):
         if net <= 0:
             fail(res, "sim_negative")
             continue
+        tried.pop(key)
         res["sim_positive_now"] += 1
         me = executor()                            # 番地が分からない間（共有の契約がまだ無い）は、プラスを数えるだけで依頼は出さない
         if me:

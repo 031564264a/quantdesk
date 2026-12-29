@@ -189,10 +189,10 @@ def test_step_counts_borrowers_debt_and_nearest(monkeypatch):
     r = u.step(st)
     assert r["errors"] == 0 and r["factory_vaults"] == 3 and r["debt_vault_count"] == 2
     assert r["accounts"] == 3 and r["watched_accounts"] == 2 and r["borrowers"] == 2
-    # eAUSD 型の金庫は値打ちの単位が 6 桁：100 ドルと読む（18 桁で割ると 0 になる）
-    assert r["debt_usd_seen"] == 200.0
-    assert [(n["user"], n["hf"], n["debt_usd"]) for n in r["nearest"]] == [(DAVE, 1.05, 100.0), (BOB, 1.5, 100.0)]
-    assert r["near_count"] == 1 and r["near_debt_usd"] == 100.0
+    # eAUSD 型の金庫は値打ちの単位が 6 桁：100 AUSD と読む（18 桁で割ると 0 になる）。12-27：ドルの合計には足さず、単位ごとに出す
+    assert r["debt_usd_seen"] == 100.0 and r["debt_other_seen"] == {AUSD: 100.0}
+    assert [(n["user"], n["hf"], n.get("debt") or n["debt_usd"]) for n in r["nearest"]] == [(DAVE, 1.05, 100.0), (BOB, 1.5, 100.0)]
+    assert r["near_count"] == 1 and r["near_debt_usd"] == 0.0
     assert r["positive"] == 0 and r["est_net_usd"] == 0.0 and r["sim_positive_step"] == 0 and "intents" not in r
     assert r["race_cum"] == {"won_race": 0, "lost_race": 0, "unknown": 0} and r["fail_kind"] == {"no_opportunity": 1}
     # 状態は「確かめた先頭の 1 つ前」で読む（latest では聞かない）

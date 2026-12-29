@@ -159,11 +159,13 @@ def simulate(v, usd, route, block="latest", min_profit=0, bid=0):
 
 
 def gas_of(v, usd, route):
+    """→ (ガス, 目安なら 1)。見積もりが取り消しになった案は (None, 理由)＝頼んでも通らない。通信の失敗は目安の値（12-27）。"""
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + take_data(v, usd, route, 1, BID_BPS).hex()}
     try:
         return int(rpc("eth_estimateGas", [tx, "latest", dry_override()], 30), 16), 0
-    except Exception:  # noqa: BLE001
-        return GAS_GUESS, 1
+    except Exception as e:  # noqa: BLE001
+        why = classify(e)
+        return (GAS_GUESS, 1) if why[0].startswith("rpc_") else (None, why)
 
 
 def eth_usd():
@@ -175,7 +177,8 @@ def eth_usd():
 def min_profit_for(got, cost):
     """本番の下限（USDC の 6 桁、作り手に払った後に owner に残る額）：ガス代の 1.5 倍。届かないときは None（依頼を出さない）。
     前は「試算の半分」も下限に入れていたが、下限を越えた分からしか作り手に払えないので外した。ガス代は必ず上回る。"""
-    return None if got < cost * 1.5 else max(1, int(cost * 1.5) + 1)
+    floor = max(1, int(cost * 1.5) + 1)
+    return None if got < floor else floor                       # 12-27：下限が受取を越える依頼は必ず取り消しになるので出さない
 
 
 def kept_after_bid(got, mp):
@@ -184,7 +187,7 @@ def kept_after_bid(got, mp):
 
 
 def best_of(v, res):
-    """開いている金庫で、額と売り道を並べて試す。→ (残る USDC, 額, 道) か None"""
+    """開いている金庫で、額と売り道を並べて試す。→ [(残る USDC, 額, 道)]（多く残る順に、道ごとに 1 つ・2 つの道まで。ガスは道で違うので、どちらにするかは呼ぶ側がガスを引いて決める。12-27）か None"""
     def one(k):
         try:
             return simulate(v, *k), *k
@@ -193,7 +196,8 @@ def best_of(v, res):
     rows = list(POOL.map(one, [(s, r) for s in SIZES for r in range(len(VAULTS[v][3]))]))
     good = [x for x in rows if len(x) == 3 and x[0] > 0]
     if good:
-        return max(good, key=lambda x: (x[0], -x[1]))
+        good.sort(key=lambda x: (-x[0], x[1]))
+        return [next(x for x in good if x[2] == r) for r in dict.fromkeys(x[2] for x in good)][:2]
     kinds = [x for x in rows if len(x) == 2]
     if kinds:
         fail(res, *next((k for k in kinds if not k[0].startswith("rpc_")), kinds[0]))
@@ -252,15 +256,27 @@ def _step(state, res):
             if not usd:
                 fail(res, "price_unreliable")
                 continue
-            got, amt, route = b
-            gas, guess = gas_of(v, amt, route)
-            cost = gas * gas_price / 1e18 * usd * 1e6           # USDC の 6 桁
-            mp = min_profit_for(got, cost)
+            best = bad = None
+            for got, amt, route in b:
+                gas, guess = gas_of(v, amt, route)
+                if gas is None:
+                    bad = guess
+                    continue
+                cost = gas * gas_price / 1e18 * usd * 1e6       # USDC の 6 桁
+                mp = min_profit_for(got, cost)
+                if best is None or (mp is not None, got - cost) > best[0]:
+                    best = (mp is not None, got - cost), got, amt, route, gas, guess, cost, mp
+            if best is None:
+                fail(res, *bad)
+                row["result"] = bad[1]
+                continue
+            _, got, amt, route, gas, guess, cost, mp = best
             kept = kept_after_bid(got, mp)
             net = (kept - cost) / 1e6                           # 作り手への払いとガスの後
             row.update({"usdc": round(got / 1e6, 2), "kept_usdc": round(kept / 1e6, 2), "bid_usdc": round((got - kept) / 1e6, 2), "pay": amt, "route": route, "gas": gas, "gas_guess": guess, "gas_usd": round(cost / 1e6, 3), "net_usd": round(net, 3), "result": "sim_ok"})
-            if net < MIN_NET_USD:
+            if mp is None or net < MIN_NET_USD:                 # 12-27：下限（ガス代の 1.5 倍）に届かず依頼を出せない分は、黒字の実績に入れない
                 fail(res, "sim_negative" if net <= 0 else "dust_skipped")
+                row["result"] = "under_floor" if mp is None else "sim_ok"
                 continue
             res["sim_positive_now"] += 1
             ep = state["open"][name] if not new else {"block": head}
@@ -270,12 +286,13 @@ def _step(state, res):
                 res["positive"] += 1
                 res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
             old = (state.get("asked") or {}).get(name)
-            if mp and not (old and t0 - old["t"] < RESEND_SEC and got < old["got"] * 1.2):
+            if not (old and t0 - old["t"] < RESEND_SEC and got < old["got"] * 1.2):
                 state["asked"] = {**(state.get("asked") or {}), name: {"t": t0, "got": got}}
                 res.setdefault("intents", []).append({"chain": CHAIN, "why": f"fxUSD の組み替え {name} 最大 {amt} USDC 純益 {net:.2f} ドル（作り手へ {(got - kept) / 1e6:.2f} 払った後）",
                                                       "data": "0x" + take_data(v, amt, route, mp, BID_BPS).hex()})
         state["seen"] = (state.get("seen") or [])[-19:] + rows
-    if opened or t0 - state.get("study_t", 0) >= STUDY_SEC:
+    # 12-27：依頼が出た回は、相手の記録を後に回して先に返す（送る係へ渡るのは回の終わり）。依頼が続くときも、間隔の 2 倍までには読む
+    if t0 - state.get("study_t", 0) >= (STUDY_SEC * 2 if res.get("intents") else 0 if opened else STUDY_SEC):
         state["study_t"] = t0
         try:
             study(state, head, res)

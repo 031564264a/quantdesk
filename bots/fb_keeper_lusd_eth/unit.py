@@ -86,6 +86,7 @@ S_KEEP = sel("keep(address,address,address,address,uint256,uint256)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_FETCH, S_GETLAST, S_GETPREV = sel("fetchPrice()"), sel("getLast()"), sel("getPrev(address)")
 S_ICR, S_DEBTCOLL = sel("getCurrentICR(address,uint256)"), sel("getEntireDebtAndColl(address)")
+S_STATUS = sel("getTroveStatus(address)")     # 1 開いている・2 持ち主が閉じた・3 清算・4 償還
 REVERT_KIND = {
     "0x" + sel("SellShort(uint256)").hex(): ("sim_revert_swap", "SellShort"),
     "0x" + sel("BadPlan()").hex(): ("sim_revert_route", "BadPlan"),
@@ -209,9 +210,10 @@ def min_profit_for(profit, cost_native):
     return max(1, min(profit, max(profit // 2, cost_native * 3 // 2)))
 
 
-def min_out_for(out):
-    """本番の minOut：試算で売れた額の 9 割（LUSD の値段が動いても、1 割より多く欠けたら取り消す）。"""
-    return max(1, out * 9 // 10)
+def min_out_for(out, short=0):
+    """本番の minOut：試算で売れた額の 9 割（LUSD の値段が動いても、1 割より多く欠けたら取り消す）。
+    12-27：minWeth は試算の WETH で頭打ちになるので、ガス代の 1.5 倍に足りない分（short）をこちらで補う。試算の額は超えない。"""
+    return max(1, min(out, max(out * 9 // 10, short)))
 
 
 def usd_of(weth, out, price):
@@ -288,14 +290,42 @@ def rehearse(state, t, price, now):
     state["rehearse_t"] = now
 
 
-def judge_gone(state, troves, head, res):
-    """前の回に見ていた Trove が消えた：割れていて先にプラスを見ていた → won、割れていたのにプラスを見ていない → lost、割れる前に消えた → unknown（返済・償還）。"""
+def recheck(state, troves, price):
+    """見ていたのに今回の一覧に無い Trove だけを読み直す（12-27：1 回読めなかっただけ・順位が上がっただけのものを「消えた」と数えない）。
+    → {番地: "wait"（読めない・割れたまま開いている＝見張りを続ける）/ "open"（割れずに開いている＝順位が上がっただけ）/ "repaid"（返済・償還で閉じた）/ "closed"（閉じた）}"""
+    here, calls = {t["addr"] for t in troves}, []
+    miss = [a for a in state["watch"] if a not in here]
+    for a in miss:
+        calls += [(TROVE_MANAGER, S_ICR + encode(["address", "uint256"], [a, price])), (TROVE_MANAGER, S_STATUS + encode(["address"], [a]))]
+    try:
+        q = read_many(calls) if calls else []
+    except Exception:  # noqa: BLE001
+        q = [None] * len(calls)                # 読み直しが落ちても、この回の試算と依頼は止めない
+    out = {}
+    for i, a in enumerate(miss):
+        icr, status = (None if x is None else word_int(x) for x in q[2 * i:2 * i + 2])
+        if icr is None or icr < MCR:
+            out[a] = "wait"
+        elif icr < 2 ** 256 - 1:
+            out[a] = "open"
+        else:                                  # 負債 0 の健全度は 2^256 − 1 ＝閉じている
+            out[a] = "repaid" if status in (2, 4) else "closed"
+    return out
+
+
+def judge_gone(state, troves, head, res, how=None):
+    """前の回に見ていた Trove が消えた：割れていて先にプラスを見ていた → won、割れていたのにプラスを見ていない → lost、割れる前に消えた・返済か償還で閉じた → unknown。
+    how は recheck の答え（渡さなければ、一覧に無いものは全部閉じたとみなす）。"""
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     here = {t["addr"] for t in troves}
     for addr, w in list(state.get("watch", {}).items()):
-        if addr in here:
+        x = (how or {}).get(addr, "closed")
+        if addr in here or x == "wait":
             continue
-        k = "won_race" if w.get("positive_block") else ("lost_race" if w.get("broken_block") else "unknown")
+        if x == "open":
+            state["watch"].pop(addr)
+            continue
+        k = "unknown" if x == "repaid" else "won_race" if w.get("positive_block") else ("lost_race" if w.get("broken_block") else "unknown")
         cum[k] += 1
         if k == "lost_race":
             fail(res, "race_lost")
@@ -309,10 +339,10 @@ def _step(state, res):
     res.update({"head": head, "sim_positive_now": 0, "broken_now": 0})
     price, troves = read_troves(state, t0)
     if price is None:
-        fail(res, "no_opportunity", "PriceFeed か SortedTroves が読めない")
+        fail(res, "rpc_denied", "PriceFeed か SortedTroves が読めない")      # 12-27：「機会なし」と数えると、見えていないことが分からない
         return
     if "watch" in state:
-        judge_gone(state, troves, head, res)
+        judge_gone(state, troves, head, res, recheck(state, troves, price))
     watch = state.setdefault("watch", {})
     for t in troves:
         watch.setdefault(t["addr"], {"first_block": head})
@@ -365,8 +395,10 @@ def _step(state, res):
         # 本番の依頼。送り先は送る係（固定のプログラム）がデプロイした契約に決まる。minProfit に届かなければ契約が取り消す
         if t0 - w.get("intent_t", 0) >= INTENT_AGAIN_SEC:
             w["intent_t"] = t0
+            mp = min_profit_for(weth, cost)
+            short = int((usd_of(cost * 3 // 2, 0, price) - usd_of(mp, 0, price)) * 10 ** OUT_DECIMALS)
             res.setdefault("intents", []).append({"chain": CHAIN, "why": f"清算の報酬 {t['addr'][:10]} 純益 {net:.2f} ドル",
-                                                  "data": "0x" + keep_data(t["addr"], min_profit_for(weth, cost), min_out_for(out)).hex()})
+                                                  "data": "0x" + keep_data(t["addr"], mp, min_out_for(out, short)).hex()})
         if not w.get("positive_block"):      # 同じ Trove は 1 回だけ数える
             w["positive_block"] = head
             res["sim_positive_step"] += 1

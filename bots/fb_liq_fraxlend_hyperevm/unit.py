@@ -56,7 +56,8 @@ WATCH_SEC = 22
 RESEND_BLOCKS = 30                                           # 約 30 秒（1 ブロック 約 1 秒）
 LOG_CHUNK, MIN_CHUNK = 5000, 500
 BACK_SEC, BACK_CALLS, COVER_OK = 8, 20, 0.995                # さかのぼりは 1 回にこれだけ。借金の持ち分の 99.5% の持ち主が分かったら止める
-SEEK_LOGS = 1000                                             # 変わり目をこの幅まで絞ったら記録を読む
+SEEK_LOGS, SEEK_MIN = 1000, 100                              # 変わり目をこの幅まで絞ったら記録を読む。続けて断られたら SEEK_MIN まで狭める（12-27）
+ZERO_WAIT = 600                                              # 残高が空だった所（契約ができる前か、読めなかっただけ）を聞き直すまでの秒数（12-27）
 SLICES, MAX_SELL = 60, 4_000 * 10 ** 6                       # 分け方を決める刻み。売り場の残りは合わせて約 2,700 ドルなので、4,000 WHLP より先は見ない
 SESSION = requests.Session()
 
@@ -431,9 +432,13 @@ def read_logs(state, res, frm, to):
 
 
 def book(block):
-    """そのブロックの（借金の持ち分の合計, 担保の合計）。だれかが借りる・返す・担保を動かすと変わる。契約ができる前は (0, 0)。"""
+    """そのブロックの（借金の持ち分の合計, 担保の合計）。だれかが借りる・返す・担保を動かすと変わる。契約ができる前（どちらも空）は (0, 0)。"""
     r = multi([(PAIR, sel("totalBorrow()")), (PAIR, sel("totalCollateral()"))], block)
-    return [num(r[0][1], 1), num(r[1][1])] if len(r[0][1]) >= 64 and len(r[1][1]) >= 32 else [0, 0]
+    if len(r[0][1]) >= 64 and len(r[1][1]) >= 32:
+        return [num(r[0][1], 1), num(r[1][1])]
+    if r[0][1] or r[1][1]:                                  # 12-27：片方だけ・途中までの答えは 0 とみなさない
+        raise RuntimeError("過去の残高が読めない")
+    return [0, 0]
 
 
 def look_back(state, res, tip):
@@ -443,11 +448,15 @@ def look_back(state, res, tip):
     t0 = time.time()
     sk = state.setdefault("seek", {"hi": tip, "sig": None, "lo": None, "step": 50_000})
     for _ in range(BACK_CALLS):
-        if state.get("cover", 0) >= COVER_OK or time.time() - t0 > BACK_SEC or sk["hi"] <= 0 or sk["sig"] == [0, 0]:
+        if state.get("cover", 0) >= COVER_OK or time.time() - t0 > BACK_SEC or sk["hi"] <= 0:
             return
+        if sk["sig"] == [0, 0]:                             # 契約ができる前まで来た。12-27：読めなかっただけのこともあるので、終わりと決めずに間をおいて同じ所を聞き直す
+            if t0 - sk.get("zero_t", 0) < ZERO_WAIT:
+                return
+            sk["sig"] = None
         try:
             if sk["sig"] is None:
-                sk["sig"] = book(sk["hi"])
+                sk["sig"], sk["zero_t"] = book(sk["hi"]), t0
             elif sk["lo"] is None:                          # 変わっていない間は、幅を倍にして下る
                 b = max(0, sk["hi"] - sk["step"])
                 s = book(b)
@@ -455,15 +464,18 @@ def look_back(state, res, tip):
                     sk.update({"hi": b, "step": min(sk["step"] * 2, 4_000_000)})
                 else:
                     sk["lo"] = b
-            elif sk["hi"] - sk["lo"] > SEEK_LOGS:           # 新しい方の変わり目へ寄せる
+            elif sk["hi"] - sk["lo"] > sk.get("span", SEEK_LOGS):      # 新しい方の変わり目へ寄せる
                 b = (sk["hi"] + sk["lo"]) // 2
                 s = book(b)
                 sk["hi" if s == sk["sig"] else "lo"] = b
             else:
                 if read_logs(state, res, sk["lo"] + 1, sk["hi"]) is None:
+                    if sk.get("refused"):                   # 12-27：同じ幅が続けて断られたら半分にして、もう一度寄せる（前は 1000 のまま同じ所を聞き続けた）
+                        sk["span"] = max(SEEK_MIN, (sk["hi"] - sk["lo"]) // 2)
+                    sk["refused"] = 1
                     return
                 state["found"] = state.get("found", 0) + 1
-                sk.update({"hi": sk["lo"], "sig": None, "lo": None, "step": 4 * SEEK_LOGS})
+                sk.update({"hi": sk["lo"], "sig": None, "lo": None, "step": 4 * SEEK_LOGS, "refused": 0})
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "seek:" + str(e)[:120])
             return

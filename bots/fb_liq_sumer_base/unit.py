@@ -78,7 +78,7 @@ BACK_MAX = 20_000_000         # さかのぼる上限（Base は 1 秒 5 ブロ�
 MAX_USERS = 3000
 CHECK_PER_STEP = 900
 MC_CHUNK = 150
-MAX_SIM_USERS = 32            # 1 回に liquidateBorrow を試す借り手の数（多いときは順番に回す。前の回に通った借り手は毎回）
+MAX_SIM_USERS = 32            # 1 回に liquidateBorrow を試す借り手の数（多いときは順番に回す。前に通った借り手は、休み中を除いて 24 人まで毎回）
 MAX_CANDIDATES = 6
 STEP_BUDGET_SEC = 40
 SKIP_FAIL_SEC = 1800
@@ -472,7 +472,8 @@ def scan(state, head, res):
 
 
 def debtors(state):
-    """ETH の借金（MIN_DEBT_WEI 以上）と sdrETH の担保が両方ある借り手 {借り手: 借金}。多いときは CHECK_PER_STEP 人ずつ順番に回す。→ (表, 読んだ数)"""
+    """ETH の借金（MIN_DEBT_WEI 以上）と sdrETH の担保が両方ある借り手 {借り手: 借金}。多いときは CHECK_PER_STEP 人ずつ順番に回す。
+    → (表, 読んだ数, 借金か担保が無いと読めた借り手)。読めなかった人はどちらにも入れない（12-27）"""
     keys = sorted(state.get("users", {}))
     if len(keys) > CHECK_PER_STEP:
         start = state.get("cursor", 0) % len(keys)
@@ -480,23 +481,30 @@ def debtors(state):
         state["cursor"] = (start + CHECK_PER_STEP) % len(keys)
         keys = list(dict.fromkeys([k for k in state.get("hot", []) if k in state["users"]] + window))
     res = multicall([c for usr in keys for c in ((MARKET, S_BORROW_BAL + addr_word(usr)), (MARKET, S_BALANCE + addr_word(usr)))]) if keys else []
-    out = {}
+    out, clear = {}, set()
     for i, usr in enumerate(keys):
         (ok1, a), (ok2, b) = res[2 * i], res[2 * i + 1]
-        if ok1 and ok2 and len(a) >= 32 and len(b) >= 32 and word_int(a) >= MIN_DEBT_WEI and word_int(b) > 0:
+        if not (ok1 and ok2 and len(a) >= 32 and len(b) >= 32):
+            continue
+        if word_int(a) >= MIN_DEBT_WEI and word_int(b) > 0:
             out[usr] = word_int(a)
-    return out, len(keys)
+        else:
+            clear.add(usr)
+    return out, len(keys), clear
 
 
-def liquidatable(state, debts, res):
-    """いま liquidateBorrow が通る借り手 {借り手: (返す額, 受け取る sdrETH, ETH の差)}。前の回に通った借り手を先に、残りは順番に回す。"""
-    hot = set(state.get("hot", []))
-    first = [usr for usr in debts if usr in hot]
-    rest = [usr for usr in debts if usr not in hot]
+def liquidatable(state, debts, res, now):
+    """いま liquidateBorrow が通る借り手 {借り手: (返す額, 受け取る sdrETH, ETH の差)}。前に通った借り手を先に、残りは順番に回す。
+    12-27：先に見るのは休み中でない人だけ、まだ機会に数えていない人から 24 人まで（前は通った人だけで 32 の枠が埋まり、新しい人の順番が来なかった）。
+    → (表, 試した数, 答えが出た借り手)"""
+    eps, skip = state.get("episodes", {}), state.get("skip", {})
+    hot = [usr for usr in state.get("hot", []) if usr in debts and skip.get(usr, 0) <= now]
+    first = sorted(hot, key=lambda usr: usr in eps)[:MAX_SIM_USERS - SIM_BATCH]
+    rest = [usr for usr in debts if usr not in first]
     start = state.get("sim_cursor", 0) % len(rest) if rest else 0
-    rest = (rest + rest)[start:start + min(len(rest), max(0, MAX_SIM_USERS - len(first)))]
+    rest = (rest + rest)[start:start + min(len(rest), MAX_SIM_USERS - len(first))]
     state["sim_cursor"] = start + len(rest)
-    todo, ok_map, reasons = first + rest, {}, {}
+    todo, ok_map, reasons, seen = first + rest, {}, {}, set()
     for i in range(0, len(todo), SIM_BATCH):
         part = [(usr, repay_for(debts[usr])) for usr in todo[i:i + SIM_BATCH]]
         try:
@@ -505,13 +513,13 @@ def liquidatable(state, debts, res):
             fail(res, rpc_kind(e), "sim_batch:" + str(e)[:120])
             continue
         for (usr, repay), (ok, seized, diff, why) in zip(part, outs):
+            seen.add(usr)
             if ok:
                 ok_map[usr] = (repay, seized, diff)
             else:
                 reasons[why] = reasons.get(why, 0) + 1
-    state["hot"] = list(ok_map)[:200]
     res["not_liquidatable"] = reasons
-    return ok_map, len(todo)
+    return ok_map, len(todo), seen
 
 
 def judge_races(state, fresh, known_before, res):
@@ -548,8 +556,8 @@ def judge_races(state, fresh, known_before, res):
 def evaluate(user, repay, seized, diff, eth_usd, gas_price, res):
     """清算できる借り手 1 人の損得。→ (候補の記録, 純益（ドル）か None, 次に読むまでの秒)"""
     c = {"user": user, "repay_wei": str(repay), "seized": str(seized), "funded_profit_wei": str(diff)}
-    if eth_usd <= 0:
-        fail(res, "price_unreliable", "ETH の価格が取れない")
+    if eth_usd <= 0 or gas_price <= 0:                       # 12-27：ガス単価 0 は読めていないのと同じ。費用が足りないまま黒字にしない
+        fail(res, "price_unreliable", "ETH の価格かガスの単価が取れない")
         return dict(c, result="price_unreliable"), None, SKIP_NEAR_SEC
     res["opportunities"] += 1
     if diff <= 0:
@@ -589,19 +597,21 @@ def _step(state, res):
     known_before = set(state.get("users", {}))
     fresh = scan(state, head, res)
     race, third = judge_races(state, fresh, known_before, res)
-    debts, watched = debtors(state)
+    debts, watched, gone = debtors(state)
     deadline = max(t0 + STEP_BUDGET_SEC, time.time() + 14)      # 試算の持ち時間は読み終わってから数える
-    ok_map, simmed = liquidatable(state, debts, res) if debts else ({}, 0)
+    ok_map, simmed, seen = liquidatable(state, debts, res, t0) if debts else ({}, 0, set())
+    gone |= seen - set(ok_map)      # 12-27：清算できないと確かめられた人だけ。読みや試算が失敗した人・順番が来なかった人は、機会も休みも前のまま
+    state["hot"] = [*ok_map, *(k for k in state.get("hot", []) if k not in ok_map and k not in gone)][:200]
     eps = state.setdefault("episodes", {})
-    for k in [k for k in eps if k not in ok_map]:
+    for k in [k for k in eps if k in gone or k not in state["users"]]:
         eps.pop(k)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     eth_usd, gas_price = 0.0, 0
     if ok_map:
         eth_usd = eth_price(state, t0)
         gas_price = int(rpc("eth_gasPrice", []), 16)
-    skip = {k: v for k, v in state.get("skip", {}).items() if v > t0 and k in ok_map}
+    skip = {k: v for k, v in state.get("skip", {}).items() if v > t0 and k not in gone}
     state["skip"] = skip
-    todo = [k for k in ok_map if k not in skip][:MAX_CANDIDATES]
+    todo = sorted((k for k in ok_map if k not in skip), key=lambda k: k in eps)[:MAX_CANDIDATES]      # 12-27：まだ数えていない人が先（続いている黒字 6 人で埋まった）
     cands, positive_now = [], 0
     for user in todo:
         if time.time() > deadline:

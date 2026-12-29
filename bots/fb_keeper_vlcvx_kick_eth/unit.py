@@ -884,6 +884,7 @@ NEAR_SEC = 45                                              # 開く時刻のこ�
 LIVE_SEC = 90                                              # 開いたあと、細かく見る長さ
 POLL_SEC = 3
 AFTER_SEC = 3 * 3600                                       # 開いたあと、取り残しと相手の記録を見る長さ
+SIDE_MAX_SEC = 300                                         # 依頼がある回は予行と相手の記録を後に回す。ただし、最後にやってからこの秒数まで
 LOG_CHUNK = 900
 
 SESSION = requests.Session()
@@ -1104,8 +1105,7 @@ def pre_intents(state, res, nxt):
     """開く前に、時刻を進めた試算が通った依頼を出す（12-23 オーナー許可。送る時刻と最後の確認は送る係 live/ai_live.py の pre_open）。成績の positive には数えない。"""
     usd, gas_price = eth_usd(), int(rpc("eth_gasPrice", []), 16)
     live = alive(locks_for(nxt), nxt + 11)
-    for n in PRE_N:
-        who = [a for _, a in live[:n]]
+    for who in dict.fromkeys(tuple(a for _, a in live[:n]) for n in PRE_N):      # 12-27：追い出せる人が少なくて同じ顔ぶれになる組は 1 回だけ
         if not usd or not who:
             break
         tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + kick_data(who, 1).hex(), "gas": hex(SIM_GAS)}
@@ -1152,7 +1152,10 @@ def _step(state, res):
     else:
         state["first_plus_block"] = None
         fail(res, "no_opportunity")
-    if t0 - state.get("rehearse_t", 0) >= REHEARSE_SEC:
+    busy = bool(res.get("intents")) and t0 - state.setdefault("side_t", t0) < SIDE_MAX_SEC      # 12-27：依頼ができた回は、先に返して送る係へ渡す
+    if not busy:
+        state["side_t"] = t0
+    if not busy and t0 - state.get("rehearse_t", 0) >= REHEARSE_SEC:
         state["rehearse_t"] = t0
         try:
             row = attempt(locks_for(nxt), nxt + 12, gas_price, usd)
@@ -1161,7 +1164,8 @@ def _step(state, res):
             kind, name = classify_revert(e)
             fail(res, kind, "rehearsal:" + name)
             state["rehearsal"] = {"for": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(nxt)), "at_block": head, "result": name}
-    study(state, head, res)
+    if not busy:
+        study(state, head, res)
     res.update({"head": head, "eth_usd": round(usd, 2), "gwei": round(gas_price / 1e9, 4), "opens_at": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(nxt)),
                 "opens_in_sec": int(nxt - time.time()), "rehearsal": state.get("rehearsal"), "pre": state.get("pre"), "live_log": (state.get("live_log") or [])[-5:],
                 "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:], "sec": round(time.time() - t0, 2)})

@@ -136,6 +136,7 @@ def db():
         c.commit()
         c.execute("VACUUM")
     c.execute("CREATE TABLE IF NOT EXISTS txs(chain TEXT, tx TEXT, frm TEXT, dst TEXT, PRIMARY KEY(chain, tx))")
+    c.execute("CREATE TABLE IF NOT EXISTS txfail(chain TEXT, tx TEXT, n INTEGER, at INTEGER, PRIMARY KEY(chain, tx))")   # 12-27：送り主が読めなかった取引
     return c
 
 
@@ -245,21 +246,27 @@ def enrich(con, deadline):
     """送り主をまだ調べていない取引を、標本の少ない契約から調べる。"""
     rows = con.execute(
         # 12-22：前は 1 件ごとに同じ契約の全件を数え直し、45 秒の予算が 241 秒になって送り主の確認が 0 件だった。先に 1 回だけ数える
-        "WITH d AS MATERIALIZED (SELECT e2.chain c, e2.addr a, e2.sig s, COUNT(*) n FROM ev e2 JOIN txs t2 ON t2.chain=e2.chain AND t2.tx=e2.tx "
+        "WITH d AS MATERIALIZED (SELECT e2.chain c, e2.addr a, e2.sig s, COUNT(*) n FROM ev e2 JOIN txs t2 ON t2.chain=e2.chain AND t2.tx=e2.tx WHERE t2.frm<>'' "
         " GROUP BY e2.chain, e2.addr, e2.sig) "
         "SELECT e.chain, e.tx FROM ev e LEFT JOIN txs t ON t.chain=e.chain AND t.tx=e.tx "
-        "LEFT JOIN d ON d.c=e.chain AND d.a=e.addr AND d.s=e.sig WHERE t.tx IS NULL AND COALESCE(d.n, 0) < ? GROUP BY e.chain, e.tx ORDER BY e.ts DESC LIMIT ?",
-        (ENRICH_PER_SOURCE, ENRICH_PER_STEP)).fetchall()
+        "LEFT JOIN d ON d.c=e.chain AND d.a=e.addr AND d.s=e.sig LEFT JOIN txfail f ON f.chain=e.chain AND f.tx=e.tx "
+        # 12-27：読めなかった取引（前の版の空の送り主を含む）は 1 時間×回数だけ間をおいて 5 回まで。標本の数には入れない
+        "WHERE (t.tx IS NULL OR t.frm='') AND COALESCE(d.n, 0) < ? AND (f.tx IS NULL OR (f.n < 5 AND f.at < ? - 3600 * f.n)) "
+        "GROUP BY e.chain, e.tx ORDER BY e.ts DESC LIMIT ?",
+        (ENRICH_PER_SOURCE, int(time.time()), ENRICH_PER_STEP)).fetchall()
     n = 0
     for chain, tx in rows:
         if time.time() > deadline:
             break
         try:
             t = rpc(chain, "eth_getTransactionByHash", [tx], timeout=10)
-            con.execute("INSERT OR IGNORE INTO txs VALUES(?,?,?,?)", (chain, tx, (t.get("from") or "").lower(), (t.get("to") or "").lower()))
+            if not t.get("from"):
+                raise ValueError("no sender")
+            con.execute("INSERT OR REPLACE INTO txs VALUES(?,?,?,?)", (chain, tx, t["from"].lower(), (t.get("to") or "").lower()))
+            con.execute("DELETE FROM txfail WHERE chain=? AND tx=?", (chain, tx))
             n += 1
         except Exception:  # noqa: BLE001
-            con.execute("INSERT OR IGNORE INTO txs VALUES(?,?,?,?)", (chain, tx, "", ""))
+            con.execute("INSERT INTO txfail VALUES(?,?,1,?) ON CONFLICT(chain, tx) DO UPDATE SET n = n + 1, at = excluded.at", (chain, tx, int(time.time())))
     con.commit()
     return n
 
@@ -300,7 +307,8 @@ def export(con, now):
         fl.append({"chain": chain, "borrower": who, "n": n, "n_7d": n7 or 0, "n_24h": n1 or 0, "active_days": days, "lenders": lenders,
                    "via": sigs, "tx": tx, "first": t0, "last": t1})
     n_fl = con.execute("SELECT COALESCE(SUM(n), 0), COUNT(DISTINCT chain || who) FROM flash").fetchone()
-    rep = {"flash_events": n_fl[0], "flash_borrowers_total": n_fl[1], "flash_borrowers": fl, "updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "events": total, "sources": len(out),
+    # 12-27：flash は日ごとのまとめなので、n_24h は直近 24 時間ではなく UTC の当日分
+    rep = {"flash_n_24h_means": "UTC の当日分（直近 24 時間ではない）", "flash_events": n_fl[0], "flash_borrowers_total": n_fl[1], "flash_borrowers": fl, "updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "events": total, "sources": len(out),
            "chains_with_events": len(by_chain), "by_sig": by_sig, "by_chain": dict(sorted(by_chain.items(), key=lambda x: -x[1])),
            "top": out[:EXPORT_TOP]}
     EXPORT.write_text(json.dumps(rep, ensure_ascii=False))

@@ -395,7 +395,8 @@ def attempt(a, owed, held, eth_usd, gas_price, block="latest"):
     two = POOL.submit(prices, [owed, held], block)
     spr = POOL.submit(multi, [(MARGIN, S_SPREAD + encode(["uint256", "uint256"], [held, owed]))], block)
     pos = {m: (t, v) for m, t, _, v in positions([a], block)[0]}
-    px, spread = two.result(), (words(spr.result()[0][1]) or [0])[0]
+    px, (ok, b) = two.result(), spr.result()[0]
+    spread = (words(b) or [0])[0] if ok else 0             # 12-27：取り消しの断り文句を数字として読まない
     if not spread:                                         # 0 とみなすと売る量を少なく見積もり、取れるものを赤字と数える
         raise RpcError({"message": "割引率が読めない"})
     if owed not in pos or held not in pos or not px.get(held):
@@ -576,7 +577,7 @@ def study(state, res, head, eth_usd):
     state["sfwd"] = to + 1
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     rep = state.setdefault("replay_cum", {})
-    for lg in logs[:6]:
+    for n, lg in enumerate(logs):                          # 12-27：勝ち負けは全部数える（前は 7 件目から記録ごと消えた）。重い再現だけ 6 件まで
         d, blk = lg["data"][2:], int(lg["blockNumber"], 16)
         a = ("0x" + lg["topics"][2][-40:].lower(), str(int(d[64:128], 16)))
         held, owed = int(d[128:192], 16), int(d[192:256], 16)
@@ -587,7 +588,7 @@ def study(state, res, head, eth_usd):
         if k == "lost_race":
             fail(res, "race_lost")
         row = {"block": blk, "tx": lg["transactionHash"], "account": a[0][:10], "by": "0x" + lg["topics"][1][-40:][:8], "race": k, "known": key in state["accts"]}
-        for back in (1, 20):
+        for back in (1, 20) if n < 6 else ():
             try:
                 base = int(rpc("eth_getBlockByNumber", [hex(blk), False])["baseFeePerGas"], 16)
                 r = attempt(a, owed, held, eth_usd, base, blk - back)

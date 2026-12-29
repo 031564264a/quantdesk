@@ -73,6 +73,7 @@ SHARES = (1.0, 0.5, 0.25, 0.1, 0.03, 0.01)                 # 取れる額のう�
 GAS_FALLBACK, SIM_GAS = 900_000, 12_000_000
 LIST_FORM = 1                                              # 一覧の形の版。変わったら 6 時間を待たずに読み直す
 LIST_EVERY_SEC = 6 * 3600                                  # 金庫の一覧の読み直し
+RELIST_SEC = 600                                           # 12-27：残高が読めないプールがあったときは、この秒数で読み直す
 RESEND_BLOCKS = 25                                         # 約 30 秒（Plasma は 1 ブロック 約 1.2 秒）
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
 LOG_CHUNK, MIN_CHUNK = 1000, 100                          # 30 秒で約 25 ブロック進む
@@ -222,10 +223,12 @@ def answer(b):
     return decode(["uint256", "uint256"], b[4:68]) if b[:4] == RESULT and len(b) >= 68 else None
 
 
-def look(vaults, block="latest"):
-    """全部の金庫で、いま取れる (金庫の行, 担保, 返す額)。"""
+def look(vaults, block="latest", unread=None):
+    """全部の金庫で、いま取れる (金庫の行, 担保, 返す額)。読めなかった金庫の番地は unread に足す（取れるものが無いときも理由が返るので、答えが空なら読めていない）。"""
     out = []
     for v, (_, b) in zip(vaults, multi([(v[0], ask(v, 10 ** 30)) for v in vaults], block)):
+        if not b and unread is not None:
+            unread.add(v[0])
         got = answer(b)
         if got and got[1]:
             out.append((v, got[0], got[1]))
@@ -253,21 +256,24 @@ def erc(t):
     return WETH if t == NATIVE else t
 
 
-def thick(pools, eth_usd):
-    """中身の薄いプールを外す。薄いプールに大きい額の見積もりを聞くと、まとめ読みの全部が out of gas で落ちて、分けて聞き直すうちに数秒かかる（12-24）。"""
+def thick(pools, eth_usd, unread=None):
+    """中身の薄いプールを外す（残高が読めなかったプールは残し、unread に足す）。薄いプールに大きい額の見積もりを聞くと、まとめ読みの全部が out of gas で落ちて、分けて聞き直すうちに数秒かかる（12-24）。"""
     ks = [k for k in pools if k.startswith("uni-")]
     asks = [(t, pools[k]) for k in ks for t in k.split("-")[2:]]
     bal = {}
     for i in range(0, len(asks), 200):
         part = asks[i:i + 200]
         for a, (ok, b) in zip(part, multi([(t, sel("balanceOf(address)") + pad(p)) for t, p in part])):
-            bal[a] = int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else 0
+            bal[a] = int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else None
+    lost = {p for (_, p), x in bal.items() if x is None}   # 12-27：読めなかっただけのプールを残高 0 と見て、6 時間外していた
+    if unread is not None:
+        unread += sorted(lost)
     unit = {USDT: 1e-6, USDE: 1 / E18, GHO: 1 / E18, WETH: eth_usd / E18, ETH: ETH_USD["v"] / E18}
     # 値段の分かる側の合計が MIN_POOL_USD 以上（Plasma の本物の売り場は片側に寄っていることがある：WETH/USDT0 は 0.68 WETH と 5,686 USDT0）
-    return {k: p for k, p in pools.items() if k not in ks or sum(bal[(t, p)] * unit[t] for t in k.split("-")[2:] if t in unit) >= MIN_POOL_USD}
+    return {k: p for k, p in pools.items() if k not in ks or p in lost or sum(bal[(t, p)] * unit[t] for t in k.split("-")[2:] if t in unit) >= MIN_POOL_USD}
 
 
-def load_pools(vaults, eth_usd):
+def load_pools(vaults, eth_usd, unread=None):
     """使いそうな組のプールを 1 回で全部聞く → {"売り場-手数料-小さい番地-大きい番地": プール}。"""
     toks = sorted({erc(t) for v in vaults for t in v[1:3]} | set(MIDS))
     keys = [("uni", f, a, b) for i, a in enumerate(toks) for b in toks[i + 1:] if {a, b} & set(MIDS) for f in FEES]
@@ -278,7 +284,7 @@ def load_pools(vaults, eth_usd):
         for (n, f, a, b), (ok, d) in zip(part, r):
             if ok and int.from_bytes(d[-20:], "big"):
                 out[f"{n}-{f}-{a}-{b}"] = "0x" + d[-20:].hex()
-    out = thick(out, eth_usd)
+    out = thick(out, eth_usd, unread)
     out.update(load_dexes(set(toks)))
     out.update({f"curve-0-{min(a, b)}-{max(a, b)}": p for p, a, b in CURVES if a in toks and b in toks})
     return out
@@ -351,6 +357,23 @@ def quote_best(pools, a, b, amounts, block="latest"):
     return [best.get(x) for x in amounts]
 
 
+def quote_buy(pools, fl, debt, wants, block="latest"):
+    """返す通貨を wants ずつ買う案 → [(渡す額, 届く額, 道) か None]。渡す額は逆向きの見積もりで決め、道と届く額は買う向きの見積もりで出す
+    （12-27：逆向きだけで選ぶと、買いたい通貨がほとんど無いプールに当たり、上位 3 案が全部取り消しになりうる。fb_liq_fluid_base と同じ直し）。"""
+    back = quote_best(pools, debt, fl, wants, block)
+    costs = [q[0] if q else 0 for q in back]
+    if not any(costs):
+        return [None] * len(wants)
+    out = []
+    for x, c, q in zip(wants, costs, quote_best(pools, fl, debt, [c or 1 for c in costs], block)):
+        if not c or not q or not q[0]:
+            out.append(None)
+            continue
+        part = min(1.0, x / q[0]) * 0.999      # 要る額より少しだけ少なく買う。余らせない
+        out.append((int(c * part), int(q[0] * part), q[1]))
+    return out
+
+
 def hops(a, path, pools):
     """売り道を契約の形に。"""
     out = []
@@ -388,25 +411,21 @@ def plan(state, v, avail, eth_usd, block="latest"):
     out = []
     for fl in ([debt] if debt in CASH else list(CASH)):
         sell = ROUTE_POOL.submit(quote_best, pools, col, fl, [c for _, c in rows], block)
-        # 返す通貨を買う道は、逆向き（返す通貨 → 借りる通貨）の見積もりで選ぶ。手数料の分だけ少なく買うので、足りなくなることはない
-        buy = None if fl == debt else ROUTE_POOL.submit(quote_best, pools, debt, fl, [x for x, _ in rows], block)
+        buy = None if fl == debt else ROUTE_POOL.submit(quote_buy, pools, fl, debt, [x for x, _ in rows], block)
         out.append((fl, sell, buy))
     plans = []
     for fl, sell, buy in out:
         for k, ((x, _), b) in enumerate(zip(rows, sell.result())):
             if not b:
                 continue
-            cost, rin = x, []                  # 借りる額
+            cost, share, rin = x, 1.0, []      # cost ＝ 借りる額
             if buy:
-                q = buy.result()[k]
-                if not q:
+                if not buy.result()[k]:
                     continue
-                rev = list(q[1])               # 返す通貨 → 借りる通貨 の道を逆にたどる
-                toks = [debt] + [t for _, _, t in rev]
-                back_path = [(rev[j][0], rev[j][1], toks[j]) for j in range(len(rev) - 1, -1, -1)]
-                cost, rin = q[0] * 9990 // 10000, hops(fl, back_path, pools)
+                cost, bought, path = buy.result()[k]
+                share, rin = min(1.0, bought / x), hops(fl, path, pools)      # 買えた分だけ返せて、担保もその割合で届く
             if cost > 0:
-                plans.append((usd(fl, b[0] - cost * (10000 + FLASH_BPS) // 10000, eth_usd), fl, cost, rin, hops(col, b[1], pools)))
+                plans.append((usd(fl, int(b[0] * share) - cost * (10000 + FLASH_BPS) // 10000, eth_usd), fl, cost, rin, hops(col, b[1], pools)))
     return sorted(plans, key=lambda o: -o[0])
 
 
@@ -524,14 +543,15 @@ def study(state, res, head, eth_usd):
 def once(state, res, head):
     """1 ブロック分を見る。"""
     t0 = time.time()
-    opens = look(state["vaults"])
+    unread = set()
+    opens = look(state["vaults"], unread=unread)
     eps = state.setdefault("episodes", [])
-    now = {v[0] for v, _, _ in opens}
+    now = {v[0] for v, _, _ in opens} | unread             # 12-27：読めなかっただけの金庫は「終わった」にしない（次に読めたとき、同じ機会の依頼とプラスがもう 1 回出ていた）
     for e in eps:
         if "gone_block" not in e and e["vault"] not in now:
             e["gone_block"] = head
     eth_usd = res.get("eth_usd") or eth_price()
-    res["eth_usd"] = round(eth_usd, 2)
+    res["eth_usd"] = eth_usd                   # 12-27：丸めるのは最後の表示だけ（0.014 ドルの XPL を 2 桁に丸めた値を、次のブロックと再現のガス代に使っていた）
     big = [(v, c, d) for v, c, d in opens if debt_usd(v, d, eth_usd) >= MIN_DEBT_USD]
     res.update({"head": head, "open_now": len(opens), "big_now": len(big)})
     blocked, positive = [], 0
@@ -582,8 +602,9 @@ def _step(state, res):
     if state.get("list_form") != LIST_FORM or t0 - state.get("list_t", 0) > LIST_EVERY_SEC:
         state["vaults"], state["n_all"] = list_vaults()
         res["eth_usd"] = eth_price()
-        state["pools"] = load_pools(state["vaults"], res["eth_usd"])
-        state["list_t"], state["list_form"] = t0, LIST_FORM
+        unread = []
+        state["pools"] = load_pools(state["vaults"], res["eth_usd"], unread)
+        state["list_t"], state["list_form"] = t0 - (LIST_EVERY_SEC - RELIST_SEC if unread else 0), LIST_FORM
     res.update({"vaults": len(state["vaults"]), "vaults_all": state["n_all"], "pools": len(state["pools"]), "looks": 0})
     while True:
         once(state, res, head)
@@ -599,7 +620,7 @@ def _step(state, res):
         head = new
     if not res.get("intents"):
         study(state, res, head, res["eth_usd"])
-    res.update({"race_cum": state.get("race_cum"), "replay_cum": state.get("replay_cum"), "last_takes": (state.get("takes") or [])[-5:],
+    res.update({"eth_usd": round(res["eth_usd"], 6), "race_cum": state.get("race_cum"), "replay_cum": state.get("replay_cum"), "last_takes": (state.get("takes") or [])[-5:],
                 "last_episodes": state.get("episodes", [])[-3:], "sec": round(time.time() - t0, 2)})
 
 

@@ -448,16 +448,22 @@ def forecast(state, res, now):
     """割れる時刻の見込みを、健全度の下がり方から見積もって残す（依頼は出さない）。この入口は担保も借金も AVAX に連動するので、全員が対象。
     下がり方＝借りる利息 − sAVAX の率の上がり。率は数時間おきにまとめて上がるので、1 日以上測ってから出す。"""
     rows, old, keep = [], state.get("drift", {}), {}
-    near = sorted(((v[1], b, v[0]) for b, v in state.get("acct", {}).items() if v and v[0] >= HOT_MIN_USD and 1 <= v[1] < DRIFT_HF))[:DRIFT_N]
-    for hf, b, debt in near:
+    ok, px = READ.get("ok", ()), next((p for i, p in READ.get("px", {}).items() if state.get("reserves", {}).get(i, {}).get("asset") == WNATIVE), 0)
+    near = sorted(((v[1], b, v[0], v[2] if len(v) > 2 else now, len(v) < 3 or (px > 0 and b in ok)) for b, v in state.get("acct", {}).items()
+                   if v and v[0] >= HOT_MIN_USD and 1 <= v[1] < DRIFT_HF))[:DRIFT_N]
+    for hf, b, debt, at, fresh in near:      # 12-27：at＝値を読んだ時刻。読めなかった回は前の観測のまま（前の値を今の観測として使うと、見込みが後ろへずれていた）
         d = old.get(b)
+        if not (d or fresh):
+            continue
         # 返した・足した（借金が 1% 以上動いた、健全度が率の上がりより大きく動いた）、または 8 日たったら測り直す
-        if not d or abs(hf - d["last"]) > 0.0005 or abs(debt - d["debt"]) > 0.01 * d["debt"] or now - d["t"] > DRIFT_RESET_SEC:
-            d = {"t": now, "hf": hf, "debt": debt}
+        # 12-27：借金はドルで届くので、AVAX の値動きの分を除いて比べる（値段が 1% 動くたびに測り直し、1 日分がたまらなかった）
+        k = px / d["px"] if d and px and d.get("px") else 1
+        if fresh and (not d or abs(hf - d["last"]) > 0.0005 or abs(debt - d["debt"] * k) > 0.01 * d["debt"] * k or at - d["t"] > DRIFT_RESET_SEC):
+            d = {"t": at, "hf": hf, "debt": debt, "px": px}
         keep[b] = {**d, "last": hf}
-        if now - d["t"] >= DRIFT_MIN_SEC and d["hf"] > hf:
-            eta = now + (hf - 1) * (now - d["t"]) / (d["hf"] - hf)
-            rows.append({"user": b, "debt_usd": round(debt, 2), "hf": round(hf, 9), "per_day": round((d["hf"] - hf) * 86400 / (now - d["t"]), 9), "eta": int(eta),
+        if at - d["t"] >= DRIFT_MIN_SEC and d["hf"] > hf:
+            eta = at + (hf - 1) * (at - d["t"]) / (d["hf"] - hf)
+            rows.append({"user": b, "debt_usd": round(debt, 2), "hf": round(hf, 9), "per_day": round((d["hf"] - hf) * 86400 / (at - d["t"]), 9), "eta": int(eta),
                          "eta_jst": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(eta + 9 * 3600))})
     state["drift"] = keep
     res["timed"], res["timed_watch"] = sorted(rows, key=lambda x: x["eta"])[:5], len(keep)
@@ -585,13 +591,15 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
 def evaluate(state, user, debt_usd, hf, now, deadline, reverts, block, gas_price, native_usd):
     """（担保, 借入）の組 × 道 × 額から、ガス代を引いた純益がいちばん多いもの。→ (記録に残す中身, 最良)。試すものが無ければ (理由, None)。"""
     prices, t = state["prices"], state.get("terms") or {}
-    pairs, cands = pairs_of(positions_of(state, user, block), prices), []
+    pos = positions_of(state, user, block)
+    blank = any(prices.get(p["asset"], 0) <= 0 for p in pos)      # 12-27：持っている資産の値段が欠けた回は「売れない」「塵」と決めず、次の回に聞き直す
+    pairs, cands = pairs_of(pos, prices), []
     if not pairs:
-        return "not_sellable", None
+        return "price_unreliable" if blank else "not_sellable", None
     for n, pair in enumerate(pairs):
         if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
             if n == 0:
-                return "dust_skipped", None
+                return "price_unreliable" if blank else "dust_skipped", None
             break
         if n and time.time() > deadline:
             break
@@ -719,10 +727,11 @@ def note_prices(state, rows, now):
     """入口のオラクルの値段（生の値）を覚え、基準から PX_MOVE 以上動いたら全員の読み直しを始める。オラクルが答えない資産は 0（試算に使わない）。"""
     px = {i: word_int(r) if ok and len(r) >= 32 else 0 for i, (ok, r) in zip(state["reserves"], rows)}
     READ["px"], ref = px, state.get("px_ref") or {}
-    if set(ref) != set(px) or any(p and ref[i] and abs(p / ref[i] - 1) >= PX_MOVE for i, p in px.items()):
-        if ref:
-            state["px_move_t"], state["heavy_t"] = int(now), 0
-        state["px_ref"] = px
+    moved = set(ref) != set(px) or any(p and ref[i] and abs(p / ref[i] - 1) >= PX_MOVE for i, p in px.items())
+    if moved and ref:
+        state["px_move_t"], state["heavy_t"] = int(now), 0
+    # 12-27：欠けた資産の基準は前のまま残し、基準の無い資産は読めた値で埋める（前は 0 が基準に入り、戻った後の値動きに気づけなかった）
+    state["px_ref"] = {i: (p if moved or not ref.get(i) else ref[i]) or ref.get(i, 0) for i, p in px.items()}
 
 
 def unhealthy(state, res, block="latest"):
@@ -963,7 +972,7 @@ def judge_races(state, fresh, known_before, res):
             continue
         if w and lq["block"] > w["b"]:
             count(state, "first_seen")
-            if "sim_positive" in w["s"]:
+            if "sim_positive" in w["s"] and lq["block"] > w.get("sim_b", w["b"]):      # sim_b：最初に黒字と出たブロック。12-27：前は見つけたブロックだけを比べ、清算の後に通った試算も「先」に数えた
                 count(state, "first_sim")
         if ep and lq["block"] > ep["block"]:
             race["won_race"] += 1
@@ -978,7 +987,7 @@ def judge_races(state, fresh, known_before, res):
         else:
             race["unknown"] += 1
         if w:                            # 清算の後もまだ割れていれば、次からは別の機会として数える
-            w.update({"b": max(w["b"], lq["block"]), "s": []})
+            w.update({"b": max(w["b"], lq["block"]), "s": w["s"] if w.get("sim_b", 0) > lq["block"] else []})
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
@@ -1062,6 +1071,9 @@ def check_coverage(state, res, now, block="latest"):
             fail(res, rpc_kind(e), "coverage:" + str(e)[:120])
             rows = []
         if rows and all(ok and len(r) >= 32 for ok, r in rows):
+            if any(word_int(r) and not READ["px"][i] for i, (_, r) in zip(ids, rows)):      # 12-27：借金のある資産の値段が欠けた回は決めない（分母が小さくなり、足りているように見えた）。5 分後に聞き直す
+                state["coverage"] = {**c, "t": int(now) - COVER_SEC + 300}
+                return
             total = sum(word_int(r) / 10 ** state["reserves"][i]["dec"] * READ["px"][i] / 1e8 for i, (_, r) in zip(ids, rows))
             known = sum(v[0] for v in state.get("acct", {}).values() if v)
             c = state["coverage"] = {"t": int(now), "debt_onchain_usd": round(total), "known": round(known / total, 4) if total > 0 else 1.0}
@@ -1211,7 +1223,8 @@ def _step(state, res):
             note_stage(state, user, "negative", net, cost)
             rest("sim_negative")
             continue
-        note_stage(state, user, "sim_positive")
+        if note_stage(state, user, "sim_positive"):
+            state["watch"][user]["sim_b"] = head
         if best["gas_src"] == "unverified":      # 実行できるか未確認：プラスに数えない・依頼も出さない・すぐ試し直す
             c["result"] = "gas_unverified"
             fail(res, "gas_unverified")

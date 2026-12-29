@@ -147,7 +147,8 @@ def test_refresh_keeps_unreadable_rows(monkeypatch):
 def test_study_tells_won_lost_and_repaid(monkeypatch):
     topic = lambda a: "0x" + a[2:].rjust(64, "0")  # noqa: E731
     log = lambda b, to, amt: {"blockNumber": hex(b), "transactionHash": "0x%x" % b, "topics": [u.T_TRANSFER, topic(u.LENDERS[1]), topic(to)], "data": hex(amt)}  # noqa: E731
-    monkeypatch.setattr(u, "rpc", lambda me, p, timeout=20: [log(950, "0x" + "00" * 20, 9 * E18), log(950, A, 10 ** 15)])     # 焼いた分（0 番地あて）は相手に数えない
+    # 焼いた分（0 番地あて）は相手に数えない。11048 秒＝期限 5000 の 6048 秒後で、担保 2 gOHM の報酬がちょうど 0.001 になる時刻（12-27：額で貸付を見分ける）
+    monkeypatch.setattr(u, "rpc", lambda me, p, timeout=20: {"timestamp": hex(11048)} if me == "eth_getBlockByNumber" else [log(950, "0x" + "00" * 20, 9 * E18), log(950, A, 10 ** 15)])
     row = [str(2 * E18), 5000, 1]
     st, res = {"head": 940, "sent": {A + ":1": {"t": 1, "block": 930}}}, {"fail_kind": {}, "errors": 0}
     u.study(st, res, [(A + ":0", row), (A + ":1", row), (A + ":2", [str(E18), 99999, 1])], 6000, 960)

@@ -122,7 +122,7 @@ def fee_of(receipt):
 def window(tx, block, res):
     """相手の取引を無関係の番地から前のブロックで流す。→ (通ったいちばん深い深さ, 断られた深さの理由)。深さ 0 は「1 つ前でも通らない」。"""
     call = {"from": PROBE_FROM, "to": tx["to"], "data": tx["input"], "value": tx.get("value") or "0x0", "gas": hex(SIM_GAS)}
-    ok, stop = 0, ""
+    ok, stop, unread = 0, "", False
     for d in DEPTHS:
         try:
             rpc("eth_call", [call, hex(block - d)])
@@ -132,6 +132,9 @@ def window(tx, block, res):
                 stop = (e.data[:10] or "revert_no_data") + "@" + str(d)
                 break
             fail(res, "rpc_denied", "window@%d:%s" % (d, str(e)[:60]))   # 古い状態を持たないノード。次の深さへ
+            unread = True
+    if ok == 0 and unread:
+        return None, "unread"          # 12-27：読めなかった深さがあって 1 度も通っていない届けは、0 秒と数えない（未確認）
     return ok, stop
 
 
@@ -167,8 +170,8 @@ def study(lg, px, res):
         row.update(sell_quote_usd=round(quote_usd, 4), net_if_sold_usd=round(quote_usd - gas_usd, 4))   # 同じ取引で売る形にした場合（売りのガスは入れていない）
     if tx.get("to", "").lower() == BRIDGE and int(rc.get("status", "0x1"), 16) == 1:
         ok, stop = window(tx, block, res)
-        row.update(open_blocks=ok, open_sec=ok * BLOCK_SEC, stop=stop)
-        if ok >= 5 and sym:
+        row.update(open_blocks=ok, open_sec=None if ok is None else ok * BLOCK_SEC, stop=stop)
+        if (ok or 0) >= 5 and sym:
             try:
                 mb = min_base_gwei(block, ok)
                 row.update(min_base_gwei=round(mb, 4), net_at_min_base_usd=round(fee_usd - gas * mb / 1e9 * px, 4))
@@ -183,7 +186,7 @@ def scan(state, res, head):
     """ログを前へ（新しい方）と後ろへ（最初の 1 回だけ古い方）読み、届けと入れ替えを state に積む。"""
     sc = state.setdefault("scan", {})
     if "fwd" not in sc:
-        sc.update(fwd=head, back=head, floor=max(0, head - FIRST_BACK), chunk=CHUNK)
+        sc.update(fwd=head, back=head + 1, floor=max(0, head - FIRST_BACK), chunk=CHUNK)   # 12-27：back は head+1（後ろ向きの読みに起動時の head を入れる。前は抜けていた）
     spans = []
     if sc["fwd"] < head:
         spans.append(("fwd", sc["fwd"] + 1, min(head, sc["fwd"] + sc["chunk"])))
@@ -258,9 +261,11 @@ def _step(state, res):
     scan(state, res, head)
     pend = sorted(state.get("pending") or [], key=lambda x: int(x["blockNumber"], 16))
     seen = set(state.get("seen") or [])
-    pend = [p for p in pend if p["transactionHash"] not in seen]
-    if pend:
-        px = eth_usd()
+    pend = list({p["transactionHash"]: p for p in pend if p["transactionHash"] not in seen}.values())   # 12-27：1 取引に印が複数あっても 1 回だけ
+    px = eth_usd() if pend else 0.0
+    if pend and not px:
+        fail(res, "price_unreliable")     # 12-27：ETH の値段が読めない回は数えず、次の回に残す
+    elif pend:
         cum = state.setdefault("cum", {"n": 0, "cash_n": 0, "net_usd": 0.0, "slow_n": 0, "slow_net_usd": 0.0, "by": {}})
         for lg in pend[:STUDY_PER_STEP]:
             try:

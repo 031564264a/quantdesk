@@ -404,6 +404,9 @@ def _step(state, res):
                     continue
                 net = plan["usd"] - gas_usd
                 row.update({**show(plan), "net_usd": round(net, 4)})
+                if gas_usd <= 0:                           # 12-27：ガス単価か wzkCRO の値段が 0 の回は、費用 0 の黒字を作らない（次の回に見直す）
+                    fail(res, "price_unreliable")
+                    continue
                 if net <= 0:
                     fail(res, "sim_negative")
                     continue
@@ -413,10 +416,10 @@ def _step(state, res):
                 fail(res, rpc_kind(e), "candidate:" + str(e))
                 continue
             row["liquidation_call"] = True
+            fail(res, "model_only")                        # 12-27：確かめたのは清算の 1 手だけ（借りる・売るは計算）。見積もりなので sim_positive_step には数えない
             if u not in eps:                               # 同じ機会は 1 回だけ数える
                 eps[u] = {"block": head, "net_usd": round(net, 4)}
                 res["positive"] += 1
-                res["sim_positive_step"] += 1
                 res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
     else:
         fail(res, "no_opportunity")
@@ -430,8 +433,8 @@ def _step(state, res):
         "underwater": len(under), "underwater_with_coll": len(take), "nearest_hf": round(min((v[2] for v in live), default=0), 4),
         "debt_hf_below_1_1_usd": round(sum(v[1] for v in live if v[2] < 1.1), 2),
         "oldest_read_sec": round(t0 - min((v[3] for v in owing), default=t0)),
-        # 「無い」と言えるのは、全員を読み終え、今回も読めていて、過去の実例も再現できたときだけ
-        "view": "ok" if not unread and reads and not bad_reads and state["replay"]["status"] == "ok" else "incomplete",
+        # 「無い」と言えるのは、全員を読み終え、今回も読めていて、ログも先端まで読めていて（12-27）、過去の実例も再現できたときだけ
+        "view": "ok" if not unread and reads and not bad_reads and state.get("fwd", 0) > head - LOG_LAG and state["replay"]["status"] == "ok" else "incomplete",
         "replay": state["replay"], "candidates": cands, "third_party_liqs": len(liqs), "race": race, "race_cum": state["race_cum"],
         "last_liqs": state.get("last_liqs", []), "open_episodes": len(eps), "sec": round(time.time() - t0, 2)})
 

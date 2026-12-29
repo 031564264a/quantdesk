@@ -209,12 +209,27 @@ def step(state: dict) -> dict:
         gas = number(receipt['gasUsed']) * number(receipt['effectiveGasPrice'])
         record = {'tx': txid, 'block': number(block), 'index': number(receipt['transactionIndex']), 'vault': vault, 'sender': sender, 'target': target, 'selector': tx['input'][:10], 'borrower': borrower, 'collateral_vault': collateral, 'debt': debt, 'collateral': coll, 'repay_raw': str(repay), 'seized_shares_raw': str(seized), 'liquidations_in_tx': len(matches), 'gas_wei': str(gas), 'routes': routes[:8], 'flows_raw': {k: str(v) for k, v in flows.items() if v}, 'external_transfers': exits[:8], 'timeline': timeline[:40], 'native_value_wei': str(number(tx.get('value', '0x0'))), 'profit_verified': False}
         latest['calldata'] = {'observed_target': target, 'observed_selector': tx['input'][:10], 'observed_bytes': (len(tx['input']) - 2) // 2, 'own_entry': None}
+        # 12-27 同じ取引の 2 件目以降も残す（gas_wei・flows_raw は取引全体の値）
+        others = []
+        for e in matches[1:5]:
+            r2, s2 = eth_abi.decode(['uint256', 'uint256'], bytes.fromhex(e['data'][2:]))
+            others.append({'vault': e['address'].lower(), 'borrower': addr(e['topics'][2]), 'collateral_vault': addr(e['topics'][3]), 'repay_raw': str(r2), 'seized_shares_raw': str(s2)})
+        record['other_liquidations'] = others
         if calls < 19:
             try:
                 maximum, yield_shares = read(vault, 'checkLiquidation(address,address,address)', ['address', 'address', 'address'], [PEER, borrower, collateral], ['uint256', 'uint256'], before)
                 record['previous_block_check'] = {'max_repay': str(maximum), 'max_yield': str(yield_shares), 'repay_possible': maximum >= repay and repay > 0}
             except Exception as exc:
                 record['previous_block_check_error'] = str(exc)[:120]
+                out['errors'] += 1
+        for other in others:
+            if calls >= 18 or time.monotonic() > deadline - 10:
+                break
+            try:
+                maximum, yield_shares = read(other['vault'], 'checkLiquidation(address,address,address)', ['address', 'address', 'address'], [PEER, other['borrower'], other['collateral_vault']], ['uint256', 'uint256'], before)
+                other['previous_block_check'] = {'max_repay': str(maximum), 'max_yield': str(yield_shares), 'repay_possible': maximum >= int(other['repay_raw']) > 0}
+            except Exception as exc:
+                other['previous_block_check_error'] = str(exc)[:120]
                 out['errors'] += 1
         if calls < 20 and time.monotonic() < deadline - 6:
             try:

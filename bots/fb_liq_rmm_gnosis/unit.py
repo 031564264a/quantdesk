@@ -53,12 +53,14 @@ V2_KEEP = 0.997
 MAX_LEGS = 18                                                # 相手は 20 種類で 1,269 万ガス。1 取引の上限 1,677 万より下に収める
 MAX_USERS = 25                                               # 持ち物を読む借り手の数（借金の多い順）
 TRY_USERS = 6                                                # 1 回に試算する案の数
+TRY_AGAIN_SEC = 300                                          # 12-27：だめだった案を列の後ろに置く長さ
 MIN_NET_USD, MIN_BOUND_USD = 0.05, 0.10
 SIM_GAS, GAS_FALLBACK = 16_000_000, 13_000_000
 READ_GAS, READ_GAS_MIN = 30_000_000, 16_000_000      # まとめ読みに付けるガス
 CHUNK, ACC_CHUNK = 350, 10                                   # getUserAccountData は 1 人 約 250 万ガス（持ち物の合計を数えるため）
 SETUP_SEC, ACC_SEC, BASKET_SEC, OFFER_SEC = 6 * 3600, 1800, 900, 1800
 RESEND_BLOCKS = 60                                           # 約 5 分
+GAP_TRIES = 5                                                # 12-27：読めなかった注文の番号を聞く回数（消えた注文と区別が付かないので、ここで終わり）
 LOG_CHUNK = 2000
 MAX_PRICE = 400_000                                          # 額面の 4 割より高い売り注文は見ない
 SESSION = requests.Session()
@@ -225,7 +227,8 @@ def offers_now(ids, block="latest"):
 def more_offers(state, res, head):
     """新しい売り注文の番号を足す（YAM の番号は 1 つずつ増える）。見つかるまで先を読む。"""
     top = state.setdefault("offer_top", OFFER_TOP)
-    ids = list(range(top + 1, top + 201))
+    gaps = state.get("offer_gaps") or {}                     # 12-27：{読めなかった番号: 回数}。前は最大の番号まで読んだことにして、二度と聞かなかった
+    ids = [int(i) for i in gaps] + list(range(top + 1, top + 201))
     r = multi([(YAM, S_SHOW + word(i)) for i in ids])
     live = [i for i, x in zip(ids, r) if len(x) >= 192 and num(x)]
     known = state.setdefault("offers", list(OFFERS))
@@ -233,7 +236,8 @@ def more_offers(state, res, head):
         if len(x) >= 192 and addr(x) in (A_XDAI, A_USDC) and addr(x, 1) == USDC and i not in known:
             known.append(i)
     if live:
-        state["offer_top"] = max(live)
+        state["offer_top"] = max(top, *live)
+    state["offer_gaps"] = {str(i): gaps.get(str(i), 0) + 1 for i, x in zip(ids, r) if len(x) < 192 and i < state["offer_top"] and gaps.get(str(i), 0) < GAP_TRIES - 1}
     res["offer_top"] = state["offer_top"]
 
 
@@ -392,7 +396,9 @@ def plans_for(state, res_, offers, prices, block="latest"):
 # ---------- 相手と見比べる ----------
 
 def study(state, res, head):
-    """係を通った清算を読み、先に見えていたか（race）を残す。"""
+    """係を通った清算を読み、先に見えていたか（race）を残す。
+    12-27：前は、昔の黒字の記録が 1 件でも残っていれば勝ちにしていた。続いている機会は RESEND_BLOCKS ごとに依頼を出し直すので、その 2 倍より古い記録は終わった機会。
+    勝ち＝同じ借り手・同じ借金の通貨の依頼を出していた時だけ。割り引きはどの借り手でも使えるので、別の借り手の依頼だけなら同じ機会か決められない（unknown）。"""
     tip = head - 1
     state.setdefault("fwd", max(0, tip - 700))
     frm, to = state["fwd"], min(tip, state["fwd"] + LOG_CHUNK - 1)
@@ -410,8 +416,9 @@ def study(state, res, head):
         debt = "0x" + lg["topics"][2][-40:]
         if addr(d, 2) != HELPER or debt not in DEBTS:
             continue
-        seen = [e for e in state.get("episodes", []) if e["block"] < blk]
-        race = "won_race" if seen else "lost_race" if state["first_block"] < blk else "unknown"
+        seen = [e for e in state.get("episodes", []) if e["block"] < blk <= e["block"] + 2 * RESEND_BLOCKS]
+        same = any(e["user"] == "0x" + lg["topics"][3][-40:].lower() and e.get("debt", debt) == debt for e in seen)
+        race = "won_race" if same else "lost_race" if state["first_block"] < blk and not seen else "unknown"
         cum[race] += 1
         if race == "lost_race":
             fail(res, "race_lost")
@@ -455,17 +462,23 @@ def _step(state, res):
         res.update({"opportunities": 1, "unhealthy": len(state["unhealthy"]), "plans": len(ps)})
         if not ps:
             fail(res, "no_route")
+        # 12-27：だめだった案は 5 分だけ列の後ろへ（上の TRY_USERS 件が取り消され続けると、次の案に順番が来なかった）
+        tried = state["tried"] = {k: t for k, t in state.get("tried", {}).items() if t0 - t < TRY_AGAIN_SEC}
+        ps.sort(key=lambda p: (tried.get(p[2] + p[1], 0), -p[0]))
         for gain, d, user, plan in ps[:TRY_USERS]:
             job = job_of(plan, d, user, pools, offers)
             try:
                 row = simulate(job, gas_price)
             except RpcError as e:
                 fail(res, classify(e), f"{user[:10]} {str(e)[:120]}")
+                if classify(e).startswith("sim_"):
+                    tried[user + d] = t0
                 continue
             row["plan_usd"] = round(gain, 3)
             res["candidate"] = row
             if row["net_usd"] < MIN_NET_USD:
                 fail(res, "sim_negative" if row["net_usd"] <= 0 else "dust_skipped")
+                tried[user + d] = t0
                 continue
             res["sim_positive_now"] = 1
             last = eps[-1] if eps else None
@@ -477,7 +490,8 @@ def _step(state, res):
                 # 開きっぱなしの同じ機会を何度も足さない：前より小さい・同じ額なら数えない
                 if last is None or moved or head - last["block"] > 5000 or row["net_usd"] > 1.1 * last["net_usd"]:
                     res.update({"sim_positive_step": 1, "positive": 1, "est_net_usd": row["net_usd"]})
-                eps.append({"block": head, "user": user, "net_usd": row["net_usd"], "bound": top})
+                eps.append({"block": head, "user": user, "debt": d, "net_usd": row["net_usd"], "bound": top})
+                del eps[:-40]                                # 12-27：開いたままの間も増え続けないように
             break
     study(state, res, head)
     res.update({"race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:], "last_episodes": eps[-3:], "sec": round(time.time() - t0, 2)})

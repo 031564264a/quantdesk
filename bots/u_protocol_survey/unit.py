@@ -74,17 +74,19 @@ def market_kinds():
     return out
 
 
-FAMILY_OF = {"aave": ("aave",), "spark": ("aave", "spark"), "aave2": ("aave",), "aave_auto": ("aave",), "hyperlend": ("aave", "hyperlend"),
-             "morpho": ("morpho",), "morpho_auto": ("morpho",), "comp2": ("compound", "venus", "moonwell"), "comet": ("compound v3", "comet"),
-             "euler": ("euler",)}
+# 12-27：清算の読み手の id の頭 → その市場のプロトコル名に入る語。aave_auto・comp2 は「同じ印を出す別の契約」で
+#   どのプロトコルかは分からないので、どれも調査済みにしない（前は同じ系統のフォークが全部 events_measured になった）
+NAMES_OF = (("aave_auto_", ()), ("comp2_", ()), ("morpho_", ("morpho",)), ("aave2_", ("aave v2",)), ("spark_", ("spark",)),
+            ("zerolend_", ("zerolend",)), ("hyperlend_", ("hyperlend",)), ("ethereum_", ("aave v3",)), ("aave_", ("aave v3",)),
+            ("euler_", ("euler",)), ("comet_", ("compound v3",)))
 
 
 def measured(mk, chain, p):
-    """市場の表（清算イベントで測っている）に同じ系統の市場があれば events_measured（誰が取っているかは u_liq_missed にある）。"""
-    names = " ".join([str(p.get("name", ""))] + [str(x) for x in (p.get("forkedFrom") or [])]).lower()
+    """市場の表（清算イベントで測っている）にこのプロトコルの市場があれば events_measured（誰が取っているかは u_liq_missed にある）。"""
+    name = str(p.get("name", "")).lower()       # 名前だけ。フォーク元（forkedFrom）では数えない
     for mid, _cnt, _n in mk.get(chain, []):
-        kind = mid.split("_")[0] if not mid.startswith(("aave_auto", "morpho_auto")) else "_".join(mid.split("_")[:2])
-        if any(w in names for w in FAMILY_OF.get(kind, ())):
+        words = next((w for head, w in NAMES_OF if mid.startswith(head)), ())
+        if any(w in name for w in words):
             return "events_measured"
     return None
 
@@ -111,7 +113,7 @@ def step(state):
             continue
         ctv = p.get("chainTvls") or {}
         for ch in p.get("chains") or []:
-            if ch in NON_EVM or "-" in ch:
+            if ch in NON_EVM or ch.rsplit("-", 1)[-1] in ("borrowed", "staking", "pool2", "vesting"):   # 12-27：TVL の内訳の鍵だけ外す
                 continue
             tvl = ctv.get(ch)
             tvl = tvl if isinstance(tvl, (int, float)) else 0

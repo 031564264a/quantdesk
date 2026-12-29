@@ -49,6 +49,7 @@ E18 = 10 ** 18
 LADDER = [E18 // 100, E18 // 20, E18 // 5, E18 // 2, 12 * E18 // 10, 25 * E18 // 10, 45 * E18 // 10, 8 * E18, 14 * E18]   # 借りる WETH の候補
 FINE = (70, 85, 118, 140)      # いちばん良かった大きさのまわり（%）
 SHARES = 8                     # 2 つの経路への分け方の刻み
+VIA_CRV = 20 * E18             # crvUSD 経由の値段を見る小さい量（12-27）
 PROBE_EVERY_SEC = 600          # 0 と答えているときに、本当に閉じているかを確かめる間隔
 STUDY_EVERY_SEC = 600          # 相手の償還のログを読む間隔
 RESEARCH_SEC = 300             # 状態が同じでも大きさを選び直す間隔
@@ -274,7 +275,11 @@ def judge_races(state, events, res):
 
 def _step(state, res):
     t0 = time.time()
-    head, cap, price, dy, usd = read_many([(MULTICALL3, S_BLOCK), (REGISTRY, S_CAP), (FEED, S_PRICE), dy_call(POOL_DIRECT, 0, 1, E18 // 100), (ETH_USD, S_USD)])
+    head, cap, price, direct, usd, *via = read_many([(MULTICALL3, S_BLOCK), (REGISTRY, S_CAP), (FEED, S_PRICE), dy_call(POOL_DIRECT, 0, 1, E18 // 100), (ETH_USD, S_USD),
+                                                     dy_call(POOL_CRV, 1, 0, E18 // 100), dy_call(POOL_JPY, 0, 1, VIA_CRV)])
+    # 12-27：crvUSD 経由の値段も同じ 1 本で読み、多く買えるほうで見る（前は直接のプールだけ。そこが高いと、経由でなら黒字の時も試算に進まなかった）
+    via = via[0] * via[1] // VIA_CRV if len(via) == 2 and all(via) else 0
+    dy = max(direct or 0, via)
     if not head or cap is None or not price or not dy or not usd:
         fail(res, "no_opportunity", f"読めない値がある：{[head, cap, price, dy, usd]}")
         return
@@ -283,24 +288,28 @@ def _step(state, res):
                 "eth_usd": round(usd / 1e8, 2), "sim_positive_now": 0})
     state.setdefault("first_block", head)
     state["low_jpy"] = res["low_jpy"] = min(state.get("low_jpy") or res["price_jpy"], res["price_jpy"])
-    live = False
+    live, opened = False, False
     if cap == 0 and t0 - state.get("probe_t", 0) >= PROBE_EVERY_SEC:
-        state["probe_t"] = t0
         try:
-            simulate((LADDER[0], 0))
-            state["cap_missed"] = state.get("cap_missed", 0) + 1       # 合図は 0 なのに償還が通った
+            simulate((0, LADDER[0]) if via > (direct or 0) else (LADDER[0], 0))
+            # 合図は 0 なのに償還が通った。12-27：前は数えるだけで「機会なし」にしていた。大きさを選ぶ所へ進み、開いている間は毎回確かめる（probe_t を進めない）
+            state["cap_missed"], opened = state.get("cap_missed", 0) + 1, True
         except RpcError as e:
             kind, name = classify_revert(e)
             state["probe"] = name
             if name != CLOSED:
                 fail(res, kind, "probe:" + name)
+            if kind.startswith("rpc_"):
+                live = None                  # 読めなかっただけ：閉じたとは決めず、次の回に確かめ直す
+            else:
+                state["probe_t"] = t0
     res.update({"probe": state.get("probe"), "cap_missed": state.get("cap_missed", 0)})
-    if cap == 0 or edge <= 0:
+    if not opened and (cap == 0 or edge <= 0):
         fail(res, "no_opportunity")
     else:
         live = attempt(state, res, (cap, price), head, usd, t0)
     eps = state.setdefault("episodes", [])
-    if eps and not live:
+    if eps and live is False:                # 12-27：None（読めなかった）では、消えたと決めない
         eps[-1].setdefault("gone_block", head)
     state["episodes"] = eps[-20:]
     if t0 - state.get("study_t", 0) >= STUDY_EVERY_SEC:
@@ -311,7 +320,7 @@ def _step(state, res):
 
 
 def attempt(state, res, key, head, usd, t0):
-    """開いているとき：大きさを選び、本番と同じ取引を試算する。ガス後プラスなら True。"""
+    """開いているとき：大きさを選び、本番と同じ取引を試算する。ガス後プラスなら True、違えば False、読めなくて分からないときは None。"""
     res["opportunities"] += 1
     old, key = state.get("pick") or {}, [str(x) for x in key]
     best = None
@@ -337,6 +346,9 @@ def attempt(state, res, key, head, usd, t0):
     except Exception:  # noqa: BLE001
         gas = GAS_FALLBACK
     gas_price = int(rpc("eth_gasPrice", []), 16)
+    if gas_price <= 0:                       # 12-27：0 は読めなかった値。ガス代 0 の黒字として数えない・依頼を出さない
+        fail(res, "price_unreliable", "ガス単価が 0")
+        return None
     cost = gas * gas_price
     net = got - cost
     net_usd = round(net / E18 * usd / 1e8, 4)
@@ -353,7 +365,8 @@ def attempt(state, res, key, head, usd, t0):
         state["intent"] = {"t": t0, "got": got}
         res.setdefault("intents", []).append({"chain": CHAIN, "why": f"Yamato の償還 {sum(plan) / E18:.3f} WETH 純益 {net / E18:.5f} ETH", "data": arb_data(*plan, mp)})
     eps = state.setdefault("episodes", [])
-    if eps and "gone_block" in eps[-1] and t0 - eps[-1]["t"] <= EPISODE_GAP_SEC:
+    # 12-27：間は、最後にプラスを見た時から測る（前は始まりから測り、10 分より長く続いた機会が 1 回欠けただけで、新しい機会として二重に数えた）
+    if eps and "gone_block" in eps[-1] and t0 - eps[-1].get("last", eps[-1]["t"]) <= EPISODE_GAP_SEC:
         eps[-1].pop("gone_block")            # 少し消えて戻っただけ：同じ機会
     row = {"net_eth": round(net / E18, 6), "net_usd": net_usd}
     if not eps or "gone_block" in eps[-1]:   # 同じ機会は 1 回だけ数える
@@ -363,6 +376,7 @@ def attempt(state, res, key, head, usd, t0):
         res["est_net_usd"] = round(res["est_net_usd"] + net_usd, 6)
     elif net_usd > eps[-1].get("best_usd", eps[-1]["net_usd"]):
         eps[-1]["best_usd"] = net_usd        # 開いた後に大きくなった分は、記録だけ（二重に数えない）
+    eps[-1]["last"] = int(t0)
     return True
 
 

@@ -21,7 +21,7 @@
   - 送るのは「開いた後のブロックを見てから」なので、開いた最初のブロックには入れない。最初に入るには、時刻に合わせて送る許可が別に要る。
 やること：
   1. 毎回、rETH の契約が払える ETH・率・売り場の値段を 1 回の束ねた読み取りで見る。払える ETH が残っていれば（だれかの分配の取り残し）、その分を試算する。
-  2. 窓の間は、分配できる minipool を選び、個数を変えて本番と同じ取引を試算し、黒字なら依頼を出す。次のブロックでも残っていたかで勝ち負けを数える。
+  2. 窓の間は、分配できる minipool を選び、個数を変えて本番と同じ取引を試算し、黒字なら依頼を出す。次のブロックでも残っていたかで勝ち負けを数える（12-27：同じ minipool・同じ取り残しの勝ちは 1 回だけ）。
   3. 6 時間に 1 回、81 個の残高を読み直し、次の窓の予行（rehearsal）をする。
 割り込みはしない。未確定の取引は見ない。自己完結。
 """
@@ -255,9 +255,9 @@ def dry_override():
     return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {word(hex(i)): word(a) for i, a in enumerate((DRY_OWNER, MORPHO, WETH, RETH))}}}
 
 
-def simulate(legs, pools, borrow, block, at=None):
-    """本番と同じ取引を試す。at があれば、時刻だけをそこへ進める（予行）。→ 払う前の利益（wei）"""
-    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + take_data(legs, pools, borrow, 0).hex(), "gas": hex(SIM_GAS)}
+def simulate(legs, pools, borrow, block, at=None, min_profit=0, bid=0):
+    """本番と同じ取引を試す。at があれば、時刻だけをそこへ進める（予行）。→ owner に残る利益（wei。bid が 0 なら払う前の利益）"""
+    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + take_data(legs, pools, borrow, min_profit, bid).hex(), "gas": hex(SIM_GAS)}
     r = rpc("eth_call", [tx, hex(block), dry_override()] + ([{"time": hex(at)}] if at else []), 30)
     if len(r) != 66:
         raise RpcError({"message": "override is not applied"})      # state override を知らない提供元は空を返す
@@ -329,6 +329,13 @@ def ready(pools, block):
     return sorted(((p, b) for p, b in zip(pools, v) if b >= MIN_POOL_ETH * E18), key=lambda x: -x[1])
 
 
+def fresh(state, pools):
+    """まだ勝ちに数えていない分の割合（12-27）。こちらは実際には取らないので、同じ minipool・同じ残りが次のブロックにもあるだけで、毎回勝ちと利益を足していた。
+    pools が空なら、窓の外の取り残し（"left"）。"""
+    won, src = state.get("won_src") or [], pools or ["left"]
+    return sum(x not in won for x in src) / len(src)
+
+
 def settle(state, res):
     """前の回に見えた黒字が、次のブロックの終わりにも残っていたか。残っていれば won_race、消えていれば lost_race、読めなければ unknown。"""
     old = state.pop("seen", None)
@@ -346,8 +353,9 @@ def settle(state, res):
         b, race = None, "unknown"
     cum[race] += 1
     if race == "won_race":
-        usd = min(old["usd"], b["net_usd"])
+        usd = min(old["usd"], round(b["net_usd"] * old.get("part", 1), 3))
         res["positive"], res["est_net_usd"] = 1, usd
+        state["won_src"] = list(dict.fromkeys((state.get("won_src") or []) + (old["pools"] or ["left"])))
     elif race == "lost_race":
         fail(res, "race_lost")
     state["episodes"] = (state.get("episodes") or [])[-(KEEP - 1):] + [{"block": old["block"], "usd": old["usd"], "pools": len(old["pools"]), "race": race}]
@@ -382,18 +390,28 @@ def _step(state, res, t0):
     pools = window_at(h["t"])
     use = ready(pools, h["n"])
     res["open_pools"] = len(use)
+    state["won_src"] = [x for x in state.get("won_src") or [] if x in pools or x == "left" and s["coll"] >= MIN_COLLATERAL]      # 閉じた窓・無くなった取り残しは忘れる
     if not use and s["coll"] < MIN_COLLATERAL:
         fail(res, "no_opportunity")
     else:
         b = evaluate(s, h["n"], h["fee"], use, res)
         if b:
             res["latest"].update(n=b["n"], sim_eth=round(b["got"] / E18, 6), kept_usd=b["net_usd"])
-        if good(b):
+        old, ok = state.get("asked"), good(b)
+        ask = ok and not (old and t0 - old["t"] < RESEND_SEC and b["got"] < old["got"] * 1.2)
+        if ask:
+            try:                                                    # 12-27：依頼と同じ条件（最低利益・作り手への払いつき）でもう 1 回。通らなければ依頼を出さず、黒字にも数えない
+                simulate(b["legs"], b["pools"], b["borrow"], h["n"], None, b["mp"], BID_BPS)
+            except Exception as e:  # noqa: BLE001
+                fail(res, *classify(e))
+                b = ok = None
+        if ok:
             res["opportunities"] = 1
             res["sim_positive_step"] = 1
-            state["seen"] = {"block": h["n"], "pools": b["pools"], "usd": b["net_usd"]}
-            old = state.get("asked")
-            if not (old and t0 - old["t"] < RESEND_SEC and b["got"] < old["got"] * 1.2):
+            part = fresh(state, b["pools"])
+            if part:
+                state["seen"] = {"block": h["n"], "pools": b["pools"], "usd": round(b["net_usd"] * part, 3), "part": part}
+            if ask:
                 state["asked"] = {"t": t0, "got": b["got"]}
                 res["sim_positive_now"] = 1
                 res["intents"] = [{"chain": CHAIN, "why": f"rETH の定価での払い戻し minipool {b['n']} 個 純益 {b['net_usd']:.2f} ドル（作り手への払いの後）",

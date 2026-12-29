@@ -119,7 +119,7 @@ def rpc(method, params, timeout=20):
     return j["result"]
 
 
-PIN = {"block": "latest"}  # _step が「新しい」と確かめた先頭のブロック。latest で聞くと、遅れたノードが 20 日前の状態を黙って返す
+PIN = {"block": "latest", "read": set()}      # read は、この回に健全度を読めた借り手。block は _step が「新しい」と確かめた先頭のブロック。latest で聞くと、遅れたノードが 20 日前の状態を黙って返す
 
 
 def call(to, data):
@@ -219,9 +219,10 @@ def fail(res, kind, detail=None):
 # ---------- 金庫 ----------
 
 def debt_vaults(state, res, now):
-    """工場の一覧から、いま借金のある金庫（30 分おき）。→ {vault: {borrows, asset, dec, rate（1 秒あたり）, uoa_dec}}"""
+    """工場の一覧から、いま借金のある金庫（30 分おき）。→ {vault: {borrows, asset, dec, rate（1 秒あたり）, uoa_dec}}
+    all は工場の全部の金庫（12-27。清算のログを拾うため：最後の借金が清算された金庫は、読み直すと「借金のある金庫」から外れる）。"""
     c = state.get("debt_vaults") or {"t": 0, "v": {}, "n": 0}
-    if now - c["t"] < VAULTS_TTL:
+    if now - c["t"] < VAULTS_TTL and "all" in c:
         return c["v"]
     try:
         (ok, r), = multicall([(FACTORY, S_LISTLEN)])
@@ -244,10 +245,10 @@ def debt_vaults(state, res, now):
             for v, (ok, r) in zip(odd, multicall([(found[v]["uoa"], S_DECIMALS) for v in odd])):
                 if ok and len(r) >= 32 and word_int(r) <= 36:
                     found[v]["uoa_dec"] = word_int(r)
-        c = {"t": now, "v": found, "n": len(vs)} if vs else {"t": now - VAULTS_TTL + 300, "v": c["v"], "n": c.get("n", 0)}
+        c = {"t": now, "v": found, "n": len(vs), "all": vs} if vs else {"t": now - VAULTS_TTL + 300, "v": c["v"], "n": c.get("n", 0), "all": c.get("all", [])}
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "debt_vaults:" + str(e)[:120])
-        c = {"t": now - VAULTS_TTL + 300, "v": c["v"], "n": c.get("n", 0)}
+        c = {"t": now - VAULTS_TTL + 300, "v": c["v"], "n": c.get("n", 0), "all": c.get("all", [])}
     state["debt_vaults"] = c
     return c["v"]
 
@@ -351,28 +352,38 @@ def scan(state, head, vaults, res, now, deadline):
 
 # ---------- 借り手 ----------
 
+def debt_of(vault, amount):
+    """借金の額の欄：単位がドルの金庫は debt_usd。ほかの単位は debt と unit（個数と、単位の通貨の番地）。"""
+    unit = vault.get("uoa", USD_UNIT)
+    return {"debt_usd": round(amount, 2)} if unit == USD_UNIT else {"debt_usd": None, "debt": round(amount, 2), "unit": unit}
+
+
 def health(state, vaults):
     """借金のある金庫の借り手の 担保の値打ち ÷ 借金の値打ち。→ (割れている人 [(account, vault, 借金ドル, hf)]、読んだ人数)。
-    借金のドルは金庫の窓口の評価（数えるためだけ）。"""
+    借金のドルは金庫の窓口の評価（数えるためだけ）。単位がドルでない金庫（AUSD など）の額はその単位の個数で、ドルの合計には足さず単位ごとに出す（12-27）。"""
     rows = [(a, v[0]) for a, v in state.get("accounts", {}).items() if v[0] in vaults]
-    bad, near, total, borrowers = [], [], 0.0, 0
+    bad, near, total, other, borrowers = [], [], 0.0, {}, 0
     res = multicall([(v, S_LIQUIDITY + encode(["address", "bool"], [a, True])) for a, v in rows]) if rows else []
     for (a, v), (ok, ret) in zip(rows, res):
         if not ok or len(ret) < 64:
             continue
+        PIN["read"].add(a)
         coll, liab = word_int(ret, 0), word_int(ret, 1)
-        usd = liab / 10 ** vaults[v].get("uoa_dec", 18)
+        usd, unit = liab / 10 ** vaults[v].get("uoa_dec", 18), vaults[v].get("uoa", USD_UNIT)
         if liab <= 0 or usd < MIN_DEBT_USD:
             continue
         borrowers += 1
-        total += usd
+        if unit == USD_UNIT:
+            total += usd
+        else:
+            other[unit] = round(other.get(unit, 0.0) + usd, 2)
         hf = coll / liab
         (bad if hf < 1 else near).append((a, v, usd, hf))
     near.sort(key=lambda x: x[3])
-    state["near"] = [{"user": a, "vault": v[:10], "hf": round(hf, 4), "debt_usd": round(usd, 2)} for a, v, usd, hf in near[:12]]
+    state["near"] = [{"user": a, "vault": v[:10], "hf": round(hf, 4), **debt_of(vaults[v], usd)} for a, v, usd, hf in near[:12]]
     state["near_count"] = sum(1 for x in near if x[3] <= NEAR_HF)
-    state["near_debt_usd"] = round(sum(x[2] for x in near if x[3] <= NEAR_HF), 2)
-    state["debt_usd_seen"] = round(total, 2)
+    state["near_debt_usd"] = round(sum(x[2] for x in near if x[3] <= NEAR_HF and vaults[x[1]].get("uoa", USD_UNIT) == USD_UNIT), 2)
+    state["debt_usd_seen"], state["debt_other_seen"] = round(total, 2), other
     state["borrowers"] = borrowers
     return sorted(bad, key=lambda x: -x[2]), len(rows)
 
@@ -434,20 +445,24 @@ def _step(state, res):
     if not vaults:
         fail(res, "market_config_bad", "工場の一覧から借金のある金庫が 1 つも読めない")
         return
-    known_before = {a for a, v in state.get("accounts", {}).items() if v[0] in vaults}
-    fresh = scan(state, head, vaults, res, t0, deadline)
+    every = set(vaults) | set(state["debt_vaults"]["all"])
+    known_before = {a for a, v in state.get("accounts", {}).items() if v[0] in every}
+    fresh = scan(state, head, every, res, t0, deadline)
     race = judge_races(state, fresh, known_before, res)
+    PIN["read"] = set()
     bad, watched = health(state, vaults)
     eps = state.setdefault("episodes", {})
     bad_set = {b[0] for b in bad}
-    for b in [b for b in eps if b not in bad_set]:
+    gone = PIN["read"] | {b for b in eps if state["accounts"].get(b, [""])[0] not in vaults}      # 12-27：読めて健全だった人だけ「終わった機会」とする（読めなかっただけの人を消すと 2 回数える）
+    for b in [b for b in eps if b not in bad_set and b in gone]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     cands, open_now = [], 0
-    for account, vault, usd, hf in bad[:MAX_CANDIDATES]:
+    tried = state["tried"] = {a: t for a, t in (state.get("tried") or {}).items() if a in bad_set}      # 12-27：清算できなかった人は後ろへ回す（焦げ付きの大口が枠を埋めると、小さい人に順番が来なかった）
+    for account, vault, usd, hf in sorted(bad, key=lambda x: tried.get(x[0], 0))[:MAX_CANDIDATES]:
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
-        c = {"user": account, "vault": vault, "hf": round(hf, 5), "debt_usd": round(usd, 2), "block": head}
+        c = {"user": account, "vault": vault, "hf": round(hf, 5), **debt_of(vaults[vault], usd), "block": head}
         try:
             best = check_open(account, vault)
         except Exception as e:  # noqa: BLE001
@@ -456,7 +471,9 @@ def _step(state, res):
         if best is None:
             c["result"] = "not_liquidatable"      # 割れているが checkLiquidation が 0（待ち時間の中・担保なし・焦げ付き）
             fail(res, "sim_revert_protocol")
+            tried[account] = t0
         else:
+            tried.pop(account, None)
             open_now += 1
             c.update({"result": "open_unpriced", "coll_vault": best[0], "max_repay": str(best[1]), "max_yield": str(best[2])})
             if account not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える。純益は試算していないので positive には数えない
@@ -472,7 +489,7 @@ def _step(state, res):
         "head": head, "factory_vaults": (state.get("debt_vaults") or {}).get("n", 0), "debt_vault_count": len(vaults),
         "debt_vaults": {v[:10]: [round(x["borrows"], 2), x["asset"][:10], round(x["rate"] * 86400 * 100, 4)] for v, x in top},
         "accounts": len(state.get("accounts", {})), "watched_accounts": watched, "borrowers": state.get("borrowers", 0),
-        "debt_usd_seen": state.get("debt_usd_seen", 0.0), "nearest": state.get("near", [])[:8],
+        "debt_usd_seen": state.get("debt_usd_seen", 0.0), "debt_other_seen": state.get("debt_other_seen", {}), "nearest": state.get("near", [])[:8],
         "near_count": state.get("near_count", 0), "near_debt_usd": state.get("near_debt_usd", 0.0),
         "unhealthy_accounts": len(bad), "open_now": open_now, "open_episodes": len(eps), "candidates": cands[:5],
         "scan": {k: sc.get(k) for k in ("fwd", "back", "back_floor", "refused", "jumped", "old_liqs")},

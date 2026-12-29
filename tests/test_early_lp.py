@@ -581,4 +581,4 @@ def test_execute_hands_the_board_to_arm(tmp_path, monkeypatch):
 
 def test_reviewed_unit_is_untouched():
     sha = hashlib.sha256((ROOT / "bots" / UNIT / "unit.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-    assert sha == "1210f102f36172cb3aac3f388bd0f13e1590e96bcb20d9995234e6a40108ad63" and "sha256:" + sha in REV[UNIT]
+    assert sha == "fbe0934c54e265a78e7ed1e2c6f51ab1e8c0ed0405720ae147116b1879015bce" and "sha256:" + sha in REV[UNIT]

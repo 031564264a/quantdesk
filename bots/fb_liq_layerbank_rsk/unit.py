@@ -110,12 +110,12 @@ def arg(a):
 
 
 def multi(calls, b):
-    """[(宛先, calldata)] をブロック b の終わりの状態で 1 回に読む → [答え か None]。"""
+    """[(宛先, calldata)] をブロック b の終わりの状態で 1 回に読む → [答え。失敗した呼び出しは None、その番地に契約が無ければ空]。"""
     data = S_AGG + encode(["bool", "(address,bytes)[]"], [False, calls])
     rows = decode(["(bool,bytes)[]"], bytes.fromhex(rpc("eth_call", [{"to": MULTICALL, "data": "0x" + data.hex()}, hex(b)])[2:]))[0]
     if len(rows) != len(calls):
         raise RpcError("答えの数が合わない")
-    return [v if ok and len(v) >= 32 else None for ok, v in rows]
+    return [None if not ok else v if len(v) >= 32 else b"" for ok, v in rows]
 
 
 def num(v, i=0):
@@ -123,8 +123,12 @@ def num(v, i=0):
 
 
 def debt_totals(b):
-    """借金の合計（利息を除いた量、ドル）。まだ市場が無いブロックは 0。"""
-    return [num(v) / 10 ** d[2] for v, d in zip(multi([(d[1], sel("scaledTotalSupply()")) for d in DEBTS.values()], b), DEBTS.values())]
+    """借金の合計（利息を除いた量、ドル）。まだ市場が無い（契約が無い）ブロックは 0。
+    12-27：1 つでも失敗したら例外（前は 0 と同じに扱い、全部失敗すると「市場ができる前」として探すのを終え、一部だけだと大きく動いたと見て無駄に絞っていた）。"""
+    rows = multi([(d[1], sel("scaledTotalSupply()")) for d in DEBTS.values()], b)
+    if None in rows:
+        raise RpcError("借金の合計が読めない通貨がある")
+    return [num(v) / 10 ** d[2] for v, d in zip(rows, DEBTS.values())]
 
 
 def read_users(users, b):
@@ -137,7 +141,7 @@ def read_users(users, b):
         rows, n = multi(calls, b), 2 + len(DEBTS)
         for k, u in enumerate(part):
             v = rows[k * n:k * n + n]
-            if v[0] is None:
+            if not all(v):          # 12-27：残高だけ読めない人も入れない（前は担保 0・借金 0 と見ていた）
                 continue
             out[u] = {"coll": num(v[0]) / 1e8, "debt": num(v[0], 1) / 1e8, "hf": min(num(v[0], 5) / 1e18, 99.0), "w": num(v[1]) / 1e18,
                       **{name: num(x) / 10 ** d[2] for x, (name, d) in zip(v[2:], DEBTS.items())}}
@@ -183,8 +187,8 @@ def evaluate(u, row, b, gas_price, res):
     return out
 
 
-def track(state, res, b, rows, found, px, is_head):
-    """機会（借り手 1 人）の始まり・続き・終わりを数える。found：{口座: いちばん良い取り方}。"""
+def track(state, res, b, rows, found, px, is_head, held=()):
+    """機会（借り手 1 人）の始まり・続き・終わりを数える。found：{口座: いちばん良い取り方}。held：この回は読めず、判断しない口座（12-27：終わりにすると、戻った時に同じ勝ちを 2 回数えた）。"""
     eps, cum = state.setdefault("eps", {}), state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     for u, f in found.items():
         v, owed = f["net"] / 1e18 * px, rows[u]["debt"]
@@ -203,7 +207,7 @@ def track(state, res, b, rows, found, px, is_head):
                 res["est_net_usd"] += ep["won_usd"]
         elif ep["race"] is None and is_head:
             ep.update(seen=b, seen_usd=v, owed=owed)
-    for u in [u for u in eps if u not in found]:
+    for u in [u for u in eps if u not in found and u not in held]:
         ep = eps.pop(u)
         if ep["race"] is None:
             gone = ep["seen"] is not None and b == ep["seen"] + 1 and u in rows and rows[u]["debt"] < ep["owed"] * 0.98
@@ -216,13 +220,11 @@ def track(state, res, b, rows, found, px, is_head):
 
 
 def users_in_block(b):
-    """ブロック b で LayerBank の借金を動かした口座。LayerBank を直接呼んだ取引から先に受領書を読む。"""
+    """ブロック b で LayerBank の借金を動かした口座。LayerBank を直接呼んだ取引から先に受領書を読む（12-27：直接の取引で 1 人見つけても、別の契約を通した借り手が残るので、LEAF_TX 件までは全部読む）。"""
     txs = [t for t in rpc("eth_getBlockByNumber", [hex(b), True]).get("transactions") or [] if t.get("to") and len(t.get("input") or "0x") > 10]
     txs.sort(key=lambda t: t["to"].lower() != LEND)
     out = set()
-    for n, t in enumerate(txs[:LEAF_TX]):
-        if out and t["to"].lower() != LEND:
-            break
+    for t in txs[:LEAF_TX]:
         for lg in rpc("eth_getTransactionReceipt", [t["hash"]]).get("logs") or []:
             tp = lg.get("topics") or []
             at = USER_AT.get(tp[0].lower()) if tp and lg["address"].lower() == LEND else None
@@ -265,6 +267,11 @@ def hunt(state, res, head):
                 h["next"], h["v"] = lo, v
                 if not any(v):
                     h["floor"] = lo                          # 市場ができる前まで来た
+            elif not h.get("checked"):                       # 12-27：前の版が読み取りの失敗を「市場ができる前」と取り違えて終えていないか、終わりの 1 点を 1 回だけ確かめる
+                h["checked"] = 1
+                v = debt_totals(h["floor"])
+                if any(v):
+                    h["v"], h["floor"] = v, min(h["floor"], max(1, head - HUNT_BLOCKS))
             else:
                 break
             h["reads"], h["fails"] = h["reads"] + 1, 0
@@ -290,7 +297,7 @@ def step(state: dict) -> dict:
             if full:
                 rows = read_users(state["users"], head)
                 state["read_n"] = len(state["users"])
-                state["near"] = sorted(u for u, r in rows.items() if r["debt"] >= MIN_USD and r["hf"] < NEAR_HF)
+                state["near"] = sorted({u for u, r in rows.items() if r["debt"] >= MIN_USD and r["hf"] < NEAR_HF} | (set(state.get("near") or []) - set(rows)))      # 12-27：今回読めなかった人は外さない
                 total = sum(num(v) / 10 ** d[2] for v, d in zip(multi([(d[1], sel("totalSupply()")) for d in DEBTS.values()], head), DEBTS.values()))
                 known = sum(r[n] for r in rows.values() for n in DEBTS)
                 other = sum(r[n] for r in rows.values() if r["w"] <= 0 for n in DEBTS)      # 担保が WRBTC でない人（USDT0 を預けて USDT0 を借りる大口など）。この単位では取れない
@@ -304,19 +311,23 @@ def step(state: dict) -> dict:
             for b in range(first, head + 1):
                 if time.time() - t0 > STEP_SEC:
                     break
-                found, px, rows = {}, 0.0, {}
+                found, px, rows, held = {}, 0.0, {}, set()
                 if state.get("near"):
                     rows = read_users(state["near"], b)
+                    held = set(state["near"]) - set(rows)
                     under = [u for u, r in rows.items() if r["hf"] < 1 and r["w"] > 0 and r["debt"] >= MIN_USD]
                     if under:
                         px = num(multi([(ORACLE, sel("getAssetPrice(address)") + arg(W))], b)[0]) / 1e8
                         gas_price = int(rpc("eth_gasPrice", []), 16)
+                        if px <= 0 or gas_price <= 0:        # 12-27：読めない値段・ガス単価で、0 ドルやガス代 0 の勝ちを数えない
+                            res["fail_kind"]["price_unreliable"] = res["fail_kind"].get("price_unreliable", 0) + 1
+                            held, under = held | set(under), []
                         for u in under:
                             fs = evaluate(u, rows[u], b, gas_price, res)
                             if fs:                       # 1 つ取ると健全度が戻るので、同じ人の借金を 2 つ数えない
                                 found[u] = max(fs, key=lambda f: f["net"])
                         res["sim_positive_step"] += len(found)
-                track(state, res, b, rows, found, px, b == head)
+                track(state, res, b, rows, found, px, b == head, held)
                 state["last"], state["blocks_read"] = b, state.get("blocks_read", 0) + 1
                 if found:
                     res["found"] = [[k, f["debt"], f["amount"], round(f["net"] / 1e18 * px, 4)] for k, f in found.items()][:8]

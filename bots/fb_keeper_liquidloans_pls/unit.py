@@ -286,7 +286,8 @@ def known_since(ids, blk):
     """相手の分（自分の成績には数えない）。1 つ前のブロックで開いていたか、時刻だけ進めると何ブロック前から候補に見えたか。"""
     out = {"open_1_before": None, "seen_ahead": 0}
     try:
-        out["open_1_before"] = sum(v in look(ids, hex(blk - 1))["cands"] for v in ids)
+        before = look(ids, hex(blk - 1))["cands"]          # 12-27：Vault の数だけ同じものを読み直していた
+        out["open_1_before"] = sum(v in before for v in ids)
         ts = int(rpc("eth_getBlockByNumber", [hex(blk), False])["timestamp"], 16)
         for n in (1, 3, 5, 6, 7, 10):
             if not look(ids, hex(blk - n), ts)["cands"]:
@@ -399,7 +400,8 @@ def take(state, res, now, head, t0):
            "bid_gwei": round(bid / 1e9), "gas_usd": round(cost / 1e18 * usd, 4), "net_usd": round(net, 4), "result": "sim_ok"}
     res["candidates"] = [row]
     state["seen"] = (state.get("seen") or [])[-19:] + [row]
-    if net < MIN_NET_USD:
+    mo = min_out_for(got, cost)
+    if net < MIN_NET_USD or mo is None:                    # 12-27：下限（ガス代の 1.5 倍）に届かず依頼を出せない分は、黒字の実績に入れない
         return fail(res, "sim_negative" if net <= 0 else "dust_skipped")
     res["sim_positive_now"] = 1
     for v in ids:
@@ -408,10 +410,10 @@ def take(state, res, now, head, t0):
         res["sim_positive_step"] += 1
         res["positive"] += 1
         res["est_net_usd"] = round(res["est_net_usd"] + net * len(fresh) / len(ids), 6)
-    mo, key, old = min_out_for(got, cost), ",".join(sorted(ids)), state.get("asked") or {}
-    if mo is None or (old.get("key") == key and t0 - old["t"] < RESEND_SEC and gas_price > old["g"] * 0.8):
-        return None
-    state["asked"] = {"key": key, "t": t0, "g": gas_price}
+    key, old = ",".join(ids), state.get("asked") or {}     # 12-27：順番で報酬が変わるので、順番の違う案は別の依頼（並べ直して比べない）
+    if old.get("key") == key and t0 - old["t"] < RESEND_SEC and gas_price > old["g"] * 0.8 and got < old.get("got", got) * 1.2:
+        return None                                        # 同じ中身は、時間がたつか、ガス価格が下がるか、報酬が 2 割増えるまで出し直さない
+    state["asked"] = {"key": key, "t": t0, "g": gas_price, "got": got}
     res["intents"] = [{"chain": CHAIN, "why": f"LiquidLoans の Vault {len(ids)} 個の清算 純益 {net:.2f} ドル", "data": "0x" + liq_data(ids, mo).hex()}]
 
 
@@ -436,7 +438,8 @@ def _step(state, res):
         take(state, res, now, head, t0)
     else:
         fail(res, "no_opportunity")
-    if now["cands"] or res.get("forecast") or t0 - state.get("study_t", 0) >= STUDY_SEC:
+    # 12-27：依頼が出た回は、相手の記録を後に回して先に返す（送る係へ渡るのは回の終わり）。依頼が続くときも、間隔の 2 倍までには読む
+    if t0 - state.get("study_t", 0) >= (STUDY_SEC * 2 if res.get("intents") else 0 if now["cands"] or res.get("forecast") else STUDY_SEC):
         state["study_t"] = t0
         study(state, head, res)
     drop = lambda line, x: round((1 - line / x) * 100, 1) if x else None  # noqa: E731

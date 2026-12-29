@@ -220,6 +220,12 @@ def step(state):
             results.append(res)
             continue
 
+        # 12-27 ガスが分からない回は費用 0 の黒字にしない（開いた・閉じたも決めず、次の回に判定する）
+        if gas_usd is None:
+            res['reason'] = 'no_gas_price'
+            results.append(res)
+            continue
+
         # 300 USD の実行試算（割れの有利な側から入る）
         fee = (fee_ppm or 3000) / 1e6
         if gap_bps > 0:
@@ -253,11 +259,11 @@ def step(state):
         out_value = out_human * out_price
         gross = out_value - NOTIONAL_USD
         exit_fee = out_value * fee
-        g = gas_usd if gas_usd is not None else 0.0
+        g = gas_usd
         net = gross - exit_fee - 2.0 * g
         res.update({'amount_in_usd': NOTIONAL_USD, 'out_usd': round(out_value, 6),
                     'gross_usd': round(gross, 6), 'exit_fee_usd': round(exit_fee, 6),
-                    'gas_usd': round(g, 6), 'gas_priced': gas_usd is not None,
+                    'gas_usd': round(g, 6), 'gas_priced': True,
                     'net_usd': round(net, 6), 'status': 'ok'})
 
         # net>0 のときだけ、同じプールの直近の Swap 送信者を記録（相手の証拠）
@@ -293,7 +299,9 @@ def step(state):
         else:
             open_gaps.pop(r['pool'], None)
     est = sum(r['net_usd'] for r in opps)
+    unpriced = sum(1 for r in results if r.get('reason') in ('no_price', 'no_gas_price'))
     return {
+        'fail_kind': {'price_unreliable': unpriced} if unpriced else {},
         'errors': errors,
         'opportunities': len(opps),
         'est_net_usd': round(est, 4),

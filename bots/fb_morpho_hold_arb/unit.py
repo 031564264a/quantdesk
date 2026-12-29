@@ -16,7 +16,8 @@
      戻り値（取った担保, 払った返済）から、担保を Morpho のオラクル価格で数えた差額 − ガス代 ＝ 純益。
   3. 2 通りを試算する：元手の上限（CAPITAL_USD）までの返済と、清算できる最大。est_net_usd・sim_positive_step に数えるのは元手の上限までの分だけ。
   4. 他人の清算（Liquidate）と見比べて、先に見つけていたか（won_race / lost_race / unknown）を記録する。
-正直な限界：純益は「担保をオラクル価格で持ち続けられる」前提の値（売値ではない）。持った後の値下がりは見ていない。
+正直な限界：hold_usd は「担保をオラクル価格で持ち続けられる」前提の値（売値ではない）。持った後の値下がりは見ていない。
+  12-18 から est_net_usd に数えるのは、担保を今 Uniswap v3 で借入の資産まで売った見積もり − 返済 − ガス代（12-27 から売るガスも）。清算と売る見積もりは別々の eth_call で、通しの試算ではない。
   本番にするには自己資金と、持った担保をどうするかの決めが要る（オーナーの判断）。この単位は依頼（intents）を出さない。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。自己完結。
 """
@@ -106,6 +107,8 @@ S_V3POOL, S_SLOT0 = sel("getPool(address,address,uint24)"), sel("slot0()")
 QUOTER_V2 = "0x61fFE014bA17989E743c5F6cB21bF9697530B21e"   # Uniswap v3 QuoterV2
 S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 SELL_MIN_RATIO = 0.90      # 今売っても返済額の 9 割以上になる担保だけ数える（本番と同じ）
+V3_OVERHEAD_GAS = 120_000  # 12-27：v3 で売るときの承認・受け渡し・コールバックの分（Quoter の gasEstimate に足す。前は v3 の売るガスを引いていなかった）
+FUNDED_RETRY_SEC = 86400   # 12-27：仮の残高を置けなかったトークンを確かめ直す間隔
 
 
 class RpcError(RuntimeError):
@@ -223,19 +226,39 @@ def hold_profit(seized, repaid, price):
     return seized * price // 10 ** 36 - repaid
 
 
-def sell_usd(token, amount, loan, lpx, ldec, native_usd):
-    """担保 amount を今 Uniswap v3 で借入の資産か WETH に売るといくら（ドル）か。売り先が無ければ 0。"""
-    best = 0.0
-    for out, px, dec in ((loan, lpx, ldec), (WNATIVE, native_usd, 18)):
-        if out.lower() == token.lower():
-            return amount / 10 ** dec * px
-        for fee in (100, 500, 3000, 10000):
-            try:
-                ret = call(QUOTER_V2, S_QUOTE + encode(["(address,address,uint256,uint24,uint160)"], [(token, out, amount, fee, 0)]))
-                best = max(best, word_int(ret) / 10 ** dec * px)
-            except Exception:  # noqa: BLE001
-                continue
+def reverted(e):
+    """チェーンの上で断られたか（False ＝ 通信の失敗。「できない」とは決められない）。"""
+    return isinstance(e, RpcError) and bool(e.data or any(x in str(e).lower() for x in ("revert", "out of gas", "invalid opcode")))
+
+
+def v3_quote(tin, tout, amount):
+    """Uniswap v3 の 4 つの手数料でいちばん多く受け取れる (量, ガスの見積もり)。プールが無ければ (0, 0)。1 つも読めず通信の失敗があれば、その失敗を上げる。"""
+    best, err = (0, 0), None
+    for fee in (100, 500, 3000, 10000):
+        try:
+            ret = call(QUOTER_V2, S_QUOTE + encode(["(address,address,uint256,uint24,uint160)"], [(tin, tout, amount, fee, 0)]))
+            best = max(best, (word_int(ret), word_int(ret, 3)))
+        except Exception as e:  # noqa: BLE001
+            err = err if reverted(e) else e
+    if not best[0] and err:
+        raise err
     return best
+
+
+def sell_usd(token, amount, loan, lpx, ldec, native_usd):
+    """担保 amount を今 Uniswap v3 で借入の資産まで売ると → (ドル, 売るガスの見積もり)。売り先が無ければ (0, 0)。
+    12-27：WETH で受ける道は、借入の資産に替え終わった量で数える（前は slot0 の値段で数え、替える手数料・値ずれを引いていなかった）。"""
+    weth = WNATIVE.lower()
+    if token.lower() == loan.lower():
+        return amount / 10 ** ldec * lpx, 0
+    got, gas = v3_quote(token, loan, amount)
+    if weth not in (token.lower(), loan.lower()):
+        mid, gas1 = v3_quote(token, weth, amount)
+        if mid / 1e18 * native_usd > got / 10 ** ldec * lpx:      # WETH のほうが高く見えるときだけ、その先も見積もる
+            out, gas2 = v3_quote(weth, loan, mid)
+            if out > got:
+                got, gas = out, gas1 + gas2
+    return got / 10 ** ldec * lpx, gas + V3_OVERHEAD_GAS if got else 0
 
 
 def net_usd(profit_usd, gas, gas_price_wei, native_usd):
@@ -261,16 +284,20 @@ def funds_override(token):
 
 
 def funded(state, token):
-    """override で残高と承認が本当に置けたか（置けないトークンは試算しない）。結果は覚えておく。"""
-    memo = state.setdefault("funded", {})
-    if token not in memo:
+    """override で残高と承認が本当に置けたか（置けないトークンは試算しない）。結果は覚えておく（置けなかったものは 1 日で確かめ直す）。"""
+    memo, no_at, now = state.setdefault("funded", {}), state.setdefault("funded_no_at", {}), time.time()
+    if token not in memo or (not memo[token] and now - no_at.get(token, 0) > FUNDED_RETRY_SEC):
         ov = funds_override(token)
         try:
             bal = word_int(call(token, S_BALANCE + addr_word(DRY_OWNER), override=ov))
             alw = word_int(call(token, S_ALLOWANCE + addr_word(DRY_OWNER) + addr_word(MORPHO), override=ov))
             memo[token] = bool(bal >= BIG and alw >= BIG)
-        except RpcError:
+        except RpcError as e:
+            if not reverted(e):
+                raise                # 12-27：通信の失敗は「置けない」ではない（前は 1 回の失敗で、そのトークンの市場をずっと外していた）
             memo[token] = False
+        if not memo[token]:
+            no_at[token] = int(now)
     return memo[token]
 
 
@@ -406,8 +433,9 @@ def scan(state, head, res):
     return fresh
 
 
-def read_positions(state, watch):
-    """見張りの借り手を multicall で読む。→ [{key, user, market, mp, borrowed, shares, collateral, price, lltv, ldec, lpx}]（清算できるものだけ）"""
+def read_positions(state, watch, unread):
+    """見張りの借り手を multicall で読む。→ [{key, user, market, mp, borrowed, shares, collateral, price, lltv, ldec, lpx}]（清算できるものだけ）。
+    読めなかった借り手の key は unread に入れる（健全になったのとは分ける）。"""
     params = state.setdefault("params", {})
     need = sorted({w["market"] for w in watch.values()} - set(params))
     if need:
@@ -416,6 +444,7 @@ def read_positions(state, watch):
                 loan, coll, oracle, irm, lltv = decode(["address", "address", "address", "address", "uint256"], b[:160])
                 params[m] = [loan.lower(), coll.lower(), oracle.lower(), irm.lower(), lltv]
     keys = [k for k, w in watch.items() if w["market"] in params]
+    unread |= set(watch) - set(keys)
     mids = sorted({watch[k]["market"] for k in keys})
     oracles = sorted({params[m][2] for m in mids})
     res = multicall([(MORPHO, S_MKT + bytes.fromhex(m[2:])) for m in mids] + [(o, S_PRICE) for o in oracles]
@@ -427,6 +456,7 @@ def read_positions(state, watch):
         w = watch[k]
         mp = params[w["market"]]
         if not ok or len(r) < 96 or w["market"] not in mkt or not px.get(mp[2]):
+            unread.add(k)
             continue
         shares, collateral = word_int(r, 1), word_int(r, 2)
         borrowed = to_assets_up(shares, word_int(mkt[w["market"]], 2), word_int(mkt[w["market"]], 3))
@@ -500,14 +530,15 @@ def _step(state, res):
         watch = state.get("watch", {})
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, watched_before, res)
-    liq = read_positions(state, watch) if watch else []
+    unread = set()
+    liq = read_positions(state, watch, unread) if watch else []
     eps = state.setdefault("episodes", {})
     live_keys = {p["key"] for p in liq}
-    for k in [k for k in eps if k not in live_keys]:
+    for k in [k for k in eps if k not in live_keys and k not in unread]:      # 12-27：読めなかっただけの借り手は「終わった」にしない（次の回に二重に数えていた）
         eps.pop(k)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     native_usd = native_price(state, t0) if liq else 0.0
     gas_price = int(rpc("eth_gasPrice", []), 16) if liq else 0
-    skip = {k: u for k, u in state.get("skip", {}).items() if u > t0 and k in live_keys}
+    skip = {k: u for k, u in state.get("skip", {}).items() if u > t0 and (k in live_keys or k in unread)}
     state["skip"] = skip
     liq.sort(key=lambda p: -p["borrowed"] / 10 ** p["ldec"] * p["lpx"])
     todo = [p for p in liq if p["key"] not in skip][:MAX_CANDIDATES]
@@ -520,7 +551,7 @@ def _step(state, res):
             res["budget_cut"] = 1
             break
         mp, user, lpx, ldec = p["mp"], p["user"], p["lpx"], p["ldec"]
-        if lpx <= 0 or native_usd <= 0:
+        if lpx <= 0 or native_usd <= 0 or gas_price <= 0:      # 12-27：ガス単価が 0 と返ったときも、費用 0 の黒字にしない
             fail(res, "price_unreliable")
             continue
         pl = plan(p["borrowed"], p["shares"], p["collateral"], p["price"], p["lltv"], int(CAPITAL_USD / lpx * 10 ** ldec))
@@ -529,7 +560,12 @@ def _step(state, res):
             fail(res, "dust_skipped")
             skip[p["key"]] = t0 + SKIP_LONG_SEC["dust_skipped"]
             continue
-        if not funded(state, mp[0]):
+        try:
+            can = funded(state, mp[0])
+        except Exception as e:  # noqa: BLE001
+            fail(res, rpc_kind(e), "funded:" + str(e)[:120])
+            continue
+        if not can:
             fail(res, "model_only", "残高を仮に置けない借入の資産 " + mp[0])     # 同じ取引を試算できない → 数えない
             skip[p["key"]] = t0 + SKIP_LONG_SEC["model_only"]
             continue
@@ -565,12 +601,19 @@ def _step(state, res):
             fail(res, "sim_negative")
             skip[p["key"]] = t0 + SKIP_FAIL_SEC
             continue
-        sold = sell_usd(mp[1], seized, mp[0], lpx, ldec, native_usd)
-        c["sell_usd"] = round(sold, 6)
+        try:
+            sold, sell_gas = sell_usd(mp[1], seized, mp[0], lpx, ldec, native_usd)
+        except Exception as e:  # noqa: BLE001
+            fail(res, rpc_kind(e), "quote:" + str(e)[:120])      # 12-27：見積もりが読めないだけ。「売り先なし」にして 6 時間休ませない
+            c["result"] = "quote_unread"
+            continue
+        sell_cost = sell_gas * gas_price / 1e18 * native_usd
+        c["sell_usd"], c["sell_gas_usd"] = round(sold, 6), round(sell_cost, 6)
         # 12-18 17:20 オーナー指示「1 つの取引の中で担保を全部売り、売れなければ取引ごと取り消される形に作り直して」：
         # 担保を持つ前提（オラクル価格の評価益）では数えない。同じ取引の中で全部売った額 − 返済 − ガス代 がプラスのときだけ数える
         # （sUSDX のような閉じ込めを起こさない形。売れない・足りない清算は取り消しになるので数えない）。
-        net_atomic = sold - repaid / 10 ** ldec * lpx - cost
+        # 12-27：売った額は借入の資産に替え終わった量、ガスは売る分も引く。清算の試算と売る見積もりは別々の eth_call（1 つの取引として通しては試していない）
+        net_atomic = sold - repaid / 10 ** ldec * lpx - cost - sell_cost
         c["net_atomic_usd"] = round(net_atomic, 6)
         if net_atomic <= 0:
             fail(res, "not_sellable" if sold <= 0 else "sell_short")
@@ -590,7 +633,7 @@ def _step(state, res):
     res.update({
         "head": head, "log_chunk": state.get("log_chunk", LOG_CHUNK), "log_skipped": state.get("log_skipped", 0),
         "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
-        "capital_usd": CAPITAL_USD, "mark": "atomic_sell（12-18 17:20 から：同じ取引の中で担保を全部売った額 − 返済 − ガス代。持つ前提の評価益は hold_usd に観測だけ）",
+        "capital_usd": CAPITAL_USD, "mark": "atomic_sell（12-18 17:20 から：同じ取引の中で担保を全部売った額 − 返済 − ガス代。持つ前提の評価益は hold_usd に観測だけ。清算の eth_call と v3 の見積もりを足した値で、通しの試算ではない）",
         "full_hold_usd_now": round(big_usd, 4), "full_capital_usd_now": round(big_capital, 2),
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],

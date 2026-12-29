@@ -262,7 +262,8 @@ def eth_price(block="latest"):
 
 # ---------- 売り方 ----------
 
-PAIRS = {}                                                 # (通貨, 通貨, 手数料) → プール（無ければ 0 番地）。変わらないので覚えておく
+PAIRS = {}                                                 # (通貨, 通貨, 手数料) → プール（無ければ 0 番地）。あるプールは変わらないので覚えておく
+ASKED, ZERO_TTL = {}, 3600                                 # 無かった組を最後に聞いた時刻。後から作られることがあるので 1 時間ごとに聞き直す（12-27。前は再起動まで候補に入らなかった）
 
 
 def pools_for(a, b):
@@ -271,12 +272,13 @@ def pools_for(a, b):
     hops = {(x, y) for x, y in [(a, b)] + [(a, m) for m in mids] + [(m, b) for m in mids] + [(m, n) for m in (WETH, WBERA, USDT0, USDCE) for n in (USDCE, HONEY) if m != n]
             if x != y}
     need = [(min(h), max(h), f) for h in hops for f in FEES]
-    need = [k for k in dict.fromkeys(need) if k not in PAIRS]
+    now = time.time()
+    need = [k for k in dict.fromkeys(need) if k not in PAIRS or (PAIRS[k] == ZERO and now - ASKED.get(k, 0) > ZERO_TTL)]
     if need:
         got = spread_calls([(FACTORY, S_POOL + encode(["address", "address", "uint24"], k)) for k in need], 80)
         for k, (ok, d) in zip(need, got):
             if ok and len(d) >= 32:
-                PAIRS[k] = "0x" + d[12:32].hex()
+                PAIRS[k], ASKED[k] = "0x" + d[12:32].hex(), now
     at = lambda x, y, f: PAIRS.get((min(x, y), max(x, y), f), ZERO)  # noqa: E731
     out = []
 
@@ -365,7 +367,8 @@ def attempt(a, owed, held, eth_usd, gas_price, block="latest"):
     two = POOL.submit(prices, [owed, held], block)
     spr = POOL.submit(multi, [(MARGIN, S_SPREAD + encode(["uint256", "uint256"], [held, owed]))], block)
     pos = {m: (t, v) for m, t, _, v in positions([a], block)[0]}
-    px, spread = two.result(), (words(spr.result()[0][1]) or [0])[0]
+    px, (ok, b) = two.result(), spr.result()[0]
+    spread = (words(b) or [0])[0] if ok else 0             # 12-27：取り消しの断り文句を数字として読まない
     if not spread:
         raise RpcError({"message": "割引率が読めない"})
     if owed not in pos or held not in pos or not px.get(held) or not px.get(owed):
@@ -378,16 +381,25 @@ def attempt(a, owed, held, eth_usd, gas_price, block="latest"):
         return dict(row, why="no_route")         # 借りた通貨の残り（利益）を、送る係が認める通貨へ替えるプールが無い
     exit_pool = ZERO if tow in CASH else EXIT[tow]
     out_usd = px[owed] / E36 if exit_pool == ZERO else 1e-6                                      # USDC.e は 6 桁
+    plans, worth = [], 0
     for _ in range(2):
         unit = max(1, int(cap / GRID))
-        worth = unit * px[held] / px[owed] / gain                                                # 1 目盛りで返す借金の量
-        plans = best_plans(thd, tow, unit, worth, block)
-        if not plans:
-            return dict(row, why="no_route")
+        each = unit * px[held] / px[owed] / gain                                                 # 1 目盛りで返す借金の量
+        try:
+            found = best_plans(thd, tow, unit, each, block)
+        except Exception:  # noqa: BLE001
+            if not plans:
+                raise
+            found = []
+        if not found:                                                                            # 12-27：細かい方の探し直しが空か失敗なら、1 回目の案で試す（前は捨てていた）
+            break
+        plans, worth = found, each
         best = plans[0][1]
         if best > FINE or cap * px[held] / E36 < 100:
             break
         cap = cap / SHRINK if best == 1 else unit * best * 2                                     # 売り場が浅い：最良の量のまわりを細かく
+    if not plans:
+        return dict(row, why="no_route")
     runs = []
     for _, n, plan in plans[:3]:
         repay = min(vow, int(worth * n))
@@ -529,7 +541,7 @@ def study(state, res, head, eth_usd):
     state["sfwd"] = to + 1
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     rep = state.setdefault("replay_cum", {})
-    for lg in logs[:6]:
+    for n, lg in enumerate(logs):                          # 12-27：勝ち負けは全部数える（前は 7 件目から記録ごと消えた）。重い再現だけ 6 件まで
         d, blk = lg["data"][2:], int(lg["blockNumber"], 16)
         a = ("0x" + lg["topics"][2][-40:].lower(), str(int(d[64:128], 16)))
         held, owed = int(d[128:192], 16), int(d[192:256], 16)
@@ -540,7 +552,7 @@ def study(state, res, head, eth_usd):
         if k == "lost_race":
             fail(res, "race_lost")
         row = {"block": blk, "tx": lg["transactionHash"], "account": a[0][:10], "by": "0x" + lg["topics"][1][-40:][:8], "race": k, "known": key in state["accts"]}
-        for back in (1, 20):
+        for back in (1, 20) if n < 6 else ():
             try:
                 base = int((rpc("eth_getBlockByNumber", [hex(blk), False]) or {}).get("baseFeePerGas") or "0x0", 16)
                 r = attempt(a, owed, held, eth_usd, base, blk - back)

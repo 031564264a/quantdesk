@@ -135,18 +135,21 @@ def replay(chain, txh, earner, pcache):
     lc = LLAMA_CHAIN.get(chain, chain)
     nat = NATIVE.get(chain, "coingecko:ethereum")
     prices([f"{lc}:{x}" for x in tokens] + [nat], pcache)
-    usd, unpriced = 0.0, 0
+    usd, unpriced, unpriced_out = 0.0, 0, 0
     for tok, dlt in zip(tokens, deltas):
         if dlt == 0:
             continue
         p, dec = pcache.get(f"{lc}:{tok}", (None, None))
         if p is None or dec is None:
             unpriced += 1
+            unpriced_out += dlt < 0
             continue
         usd += dlt / 10 ** dec * p
     npx = pcache.get(nat, (None, None))[0] or 0
     usd += eth_delta / 1e18 * npx   # 送った value（出金）と受け取った ETH の差
-    gas = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx
+    gas = (int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)) / 1e18 * npx
+    if unpriced_out or not npx:     # 12-27：払った分・ガス代がドルにできない回は判定を保留（6 時間後にやり直す）
+        return {**out, "verdict": "no_price", "why": "unpriced_out=%d native=%s" % (unpriced_out, npx or None), "unpriced": unpriced}
     net = usd - gas
     return {**out, "verdict": "copy_ok" if net > 0 else "copy_no_profit", "copy_net_usd": round(net, 4),
             "gas_usd": round(gas, 4), "unpriced": unpriced}
@@ -177,17 +180,18 @@ def step(state):
             except Exception as ex:  # noqa: BLE001
                 errors += 1
                 rows.append({"tx": tx, "verdict": "error", "why": str(ex)[:120]})
-        order = ["copy_ok", "copy_no_profit", "copy_revert", "orig_fail", "no_archive", "error"]
-        best = min(rows, key=lambda x: order.index(x["verdict"]) if x["verdict"] in order else 9)
+        order = ["copy_ok", "no_price", "copy_no_profit", "copy_revert", "orig_fail", "no_archive", "error"]
+        # 12-27：同じ判定なら純益の大きい取引を代表にする（前は先頭）
+        best = min(rows, key=lambda x: (order.index(x["verdict"]) if x["verdict"] in order else 9, -(x.get("copy_net_usd") or 0)))
         done[name] = {"verdict": best["verdict"], "t": int(t0), "chain": chain, "best": best,
                       "copy_ok_txs": [x["tx"] for x in rows if x["verdict"] == "copy_ok"]}
         results.append({"note": name, **done[name]})
         if best["verdict"] == "copy_ok":
             new_ok += 1
             new_net += best.get("copy_net_usd") or 0
-    # error・no_archive は 6 時間後にやり直す
+    # error・no_archive・no_price は 6 時間後にやり直す
     for k in list(done):
-        if done[k]["verdict"] in ("error", "no_archive") and t0 - done[k]["t"] > 6 * 3600:
+        if done[k]["verdict"] in ("error", "no_archive", "no_price") and t0 - done[k]["t"] > 6 * 3600:
             del done[k]
     tally = {}
     for d in done.values():

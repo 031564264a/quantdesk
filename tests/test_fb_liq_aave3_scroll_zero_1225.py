@@ -41,9 +41,11 @@ def test_overflow_keeps_accounts_with_debt_and_rescans_once(monkeypatch):
     monkeypatch.setattr(u, "get_logs", lambda frm, to, timeout=30: [])
     asked = []
     monkeypatch.setattr(u, "parse_logs", lambda logs: (asked.append(1) or {}, []))
+    done = {"back_floor": 0}
+    u.apply_seed(done, {})                      # 名簿はもう入れてある（12-27：印は文字数ではなく中身）
     # 古い（ブロック 1・2）が借金あり、新しい 4 人はまだ読んでいない
     state = {"borrowers": {A(1): 1, A(2): 2, A(3): 30, A(4): 40, A(5): 50, A(6): 60}, "acct": {A(1): (900.0, 1.5), A(2): (10.0, 1.1)},
-             "fwd": 1000, "back": 10, "back_floor": 0, "back_chunk": 125, "seed_n": len(u.SEED_HEX)}
+             "fwd": 1000, "back": 10, "back_floor": 0, "back_chunk": 125, "seed_n": done["seed_n"]}
     u.scan(state, 1000 + u.LOG_LAG, {})
     assert state["rescan_1225"] == 1 and state["back"] < 1000 and state["back"] > 10      # 古い側を頭から読み直し始めた
     assert set(state["borrowers"]) == {A(1), A(2), A(6), A(5)}                           # 借金のある 2 人は古くても残る

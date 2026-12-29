@@ -96,6 +96,8 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"       # 仮の owner（
 ZERO = "0x" + "0" * 40
 
 LENDERS_TTL, ROUTES_TTL = 86_400, 6 * 3600
+LENDERS_RETRY = 600           # 12-27：一覧に読めない所があった時、次に読み直すまで
+SENT_MAX = 200
 LOG_CHUNK, MIN_CHUNK = 5_000, 100
 FWD_CHUNKS, BACK_CHUNKS = 4, 6
 BACK_MAX = 1_200_000
@@ -286,17 +288,22 @@ def load_lenders(state, now):
     """工場の一覧から Lender を全部読む（1 日 1 回）。ステーブルの買い口が USDC か USDS のものだけが対象。"""
     if state.get("lenders") and now - state.get("lenders_t", 0) < LENDERS_TTL:
         return
-    ns = [word_int(r) if ok and len(r) >= 32 else 0 for ok, r in multicall([(f, S_LEN) for f in FACTORIES])]
-    got = multicall([(f, S_DEPLOYMENTS + encode(["uint256"], [i])) for f, n in zip(FACTORIES, ns) for i in range(min(n, 200))])
+    ns, old = multicall([(f, S_LEN) for f in FACTORIES]), state.get("lenders", {})
+    got = multicall([(f, S_DEPLOYMENTS + encode(["uint256"], [i])) for f, (ok, r) in zip(FACTORIES, ns) if ok and len(r) >= 32 for i in range(min(word_int(r), 200))])
     ids = [word_addr(r) for ok, r in got if ok and len(r) >= 32]
+    # 12-27：前は読めない工場の件数を 0 とみなし、その工場の貸し手が 1 日消えた。読めない所がある回は前の一覧の貸し手を残し、早めに読み直す
+    whole = all(ok and len(r) >= 32 for ok, r in ns + got)
+    if not whole:
+        ids += [x for x in old if x not in ids]
     if not ids:
         raise ValueError("market_config_bad")
     sels = (S_COIN, S_COLLATERAL, S_ASSET, S_CF, S_MINLIQ, S_FEED)
-    rows, old = multicall([(x, s) for x in ids for s in sels]), state.get("lenders", {})
+    rows = multicall([(x, s) for x in ids for s in sels])
     out = {}
     for k, x in enumerate(ids):
         part = rows[len(sels) * k:len(sels) * (k + 1)]
         if not all(ok and len(r) >= 32 for ok, r in part):
+            whole = False
             if x in old:
                 out[x] = old[x]
             continue
@@ -305,7 +312,7 @@ def load_lenders(state, now):
     new = [x for x in out if x not in old]
     if old and new:                # 新しい Lender の古いログを読む
         state["back"], state["holes"] = state.get("fwd", state.get("back")), []
-    state["lenders"], state["lenders_t"] = out, now
+    state["lenders"], state["lenders_t"] = out, now if whole else now - LENDERS_TTL + LENDERS_RETRY
 
 
 def usable(m):
@@ -625,12 +632,15 @@ def look(state, lender, rows, now, res):
         res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
     for k in keys:
         seen.setdefault(k, {"block": res.get("head", 0), "net": net, "race": "unknown"})
-    key = lender[:10] + ",".join(best["users"])[:200]
+    key = lender + ":" + ",".join(best["users"])      # 12-27：前は先頭 200 文字（約 4 人半）で、後ろの人だけ違う組を「出した」とみなした
     sent, owed = state.setdefault("sent", {}), sum(d for x, d in rows if x in best["users"])
     old = sent.get(key)
     if old and (now - old[0] < RESEND_SEC or (owed >= old[2] and p < 1.2 * old[1])):      # 借金が減ったか利益が 1.2 倍のときだけ出し直す
         return row
+    sent.pop(key, None)
     sent[key] = [now, p, owed]
+    while len(sent) > SENT_MAX:                       # 古い順に忘れる
+        sent.pop(next(iter(sent)))
     res.setdefault("intents", []).append({
         "chain": CHAIN, "why": f"Monolith {lender[:10]} {len(best['users'])} 件 {best['borrow'] / 1e6:.0f} USDC 利益 {usd(p):.2f} 作り手へ {usd(pay):.2f} 純益 {net:.2f} ドル（試算）",
         "data": "0x" + data.hex()})

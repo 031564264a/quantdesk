@@ -304,6 +304,6 @@ def test_taken_by_others_is_replayed(market, monkeypatch):
     e.tx(m["mai"], "approve(address,uint256)", m["v"]["eth"], 600 * E18)
     e.tx(m["v"]["eth"], "liquidateVault(uint256,uint256)", 3, 0)               # 相手が取る
     res = {"fail_kind": {}, "errors": 0}
-    u.study(st, res, int(_rpc(e.url, "eth_blockNumber", []), 16) + 1, 2000.0)
+    u.study(st, res, int(_rpc(e.url, "eth_blockNumber", []), 16) + 1)
     assert res["errors"] == 0 and st["race_cum"] == {"won_race": 0, "lost_race": 1, "unknown": 0} and st["replay_cum"] == {"positive": 1}, st["takes"]
     assert st["takes"][0]["id"] == 3 and st["takes"][0]["mai"] == 500 and st["takes"][0]["by"] == e.admin and st["takes"][0]["net_usd"] > 35

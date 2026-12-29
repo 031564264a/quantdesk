@@ -268,6 +268,7 @@ SIM_GAS, GAS_FALLBACK = 3_000_000, 600_000
 NEAR = 1.02                                                # 値段の係がこの倍率だけ動くと割れる人も、持分を読み直す
 LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 10_000, 100, 4, 4
 SCAN_EVERY_SEC, REFRESH_EVERY_SEC = 60, 600
+GONE_SLACK = 20                                            # 「健全に戻った」と書くブロックは、読む前に聞いた番号なので少し小さいことがある（12-27）
 MC_CHUNK, MAX_CANDIDATES = 250, 4
 
 SESSION = requests.Session()
@@ -462,8 +463,11 @@ def judge(state, liqs, res):
     """他人の清算：先に依頼を出せる試算をしていた → won、見張っていたのに出せていなかった → lost、知らない借り手 → unknown。"""
     cum, eps = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0}), state.setdefault("episodes", {})
     for b, tx, u in dict.fromkeys(liqs):
-        e = eps.pop(u, None)
+        e = eps.get(u)
+        spans = [*e.get("past", []), [e["block"], e.get("gone_block", b)]] if e else []      # 12-27：始まりから終わりまでの間の清算だけを勝ちにする
         if e and e["block"] < b:
+            del eps[u]
+        if any(s < b <= g + GONE_SLACK for s, g in spans):
             r = "won_race"
         elif u in state["users"] and b > state.get("first_block", b):
             r = "lost_race"
@@ -502,8 +506,9 @@ def evaluate(state, res, user, head, eth):
     res.setdefault("intents", []).append({"chain": CHAIN, "why": f"Abracadabra の清算 {user[:10]} 純益 {net:.3f} ドル",
                                           "data": "0x" + liq_data(user, min_profit_for(profit, cost)).hex()})
     eps = state.setdefault("episodes", {})
-    if user not in eps:                                     # 同じ機会は 1 回だけ数える
-        eps[user] = {"block": head, "net_usd": round(net, 5)}
+    e = eps.get(user)
+    if e is None or "gone_block" in e:                      # 同じ機会は 1 回だけ数える。12-27：健全に戻った後の再不足は新しい機会（前の分は past に残す）
+        eps[user] = {"block": head, "net_usd": round(net, 5), **({"past": [*e.get("past", []), [e["block"], e["gone_block"]]][-5:]} if e else {})}
         res["sim_positive_step"] += 1
         res["positive"] += 1
         res["est_net_usd"] = round(res["est_net_usd"] + net, 6)

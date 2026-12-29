@@ -20,7 +20,7 @@ earner.md 0e（まねた型を同じ仕組みのある全部のチェーンに�
   残るのは返済の 約 5.3%（WETH の担保。eMode の人は 約 0.9%）で、全部取れても 30 日で 約 60〜80 ドル（計算。勝率は入っていない。相手も同じ時刻を計算できる）。
   待っている出来事：12-26 の昼前〜12-27 の昼前に小口 3 人（8.5・27.7・4.8 ドル）、12-30 に 73・125・35 ドル、2027-01-01 ごろ 201 ドル（JST）。日は利率が今のままの時の計算で、だれかが返せば来ない。
 前の見立て（固定の前の数字）：ふだんの日は 0〜0.04 ドル（12-24 の 24 時間は 1 件・+0.04 ドル。wiki status/markets.json の aave_scroll）。値下がりの日に 1 件 15〜61 ドル × 1〜2 件（12-17 の 24 時間：市場全体 13 件・76.82 ドル・清算者 4。サーバーの測定）。借入の合計は約 17.5 万ドルの小さい市場。
-うまくいっている印：with_debt と debt_total_usd が増え（12-25 12:50 の直しの前は accounts_known 12,000・with_debt 575・45,482 ドル。市場の借入は 約 17.6 万ドル）、evidence_pools_found に 0x814a23b0 が出る。清算が出た日に sim_positive_step が 1 以上・race_cum.won_race が 1 以上。
+うまくいっている印：with_debt と debt_total_usd が増え（12-25 12:50 の直しの前は accounts_known 12,000・with_debt 575・45,482 ドル。市場の借入は 約 17.6 万ドル）、evidence_pools_found に 0x814a23b0 が出る。清算が出た日に sim_positive_step が 1 以上・race_cum.sim_first が 1 以上（won_race はうちの取引が着地した数で、本番に出すまでは 0）。
 だめな印：fail_kind に market_config_bad・rpc_range・rpc_denied が毎回。清算が出たのに opportunities が 0（借り手の一覧に居なかった）。
 待っている出来事：ETH・wstETH・weETH・SCR の値下がりで健全度 1 を割る借り手。最後に起きたのは 2026-12-24（ブロック 37138146、取引 0xef2b73a2cfb896f2f9595a253df8fc397d3143149c85346dd49e4eeabfbc58f9、
   清算者 0x87681f3b1b3258ea0a096781aae53498c2749d12、USDC 0.856 の小口）。大きいのは 12-17（ブロック 36802329）。次は値下がり次第（時刻は決まっていない）。一度きり：いいえ。
@@ -31,7 +31,7 @@ earner.md 0e（まねた型を同じ仕組みのある全部のチェーンに�
   2. Borrow・Repay・LiquidationCall のログで借り手を集める（新しい側へ進む＋古い側へさかのぼる）。
   3. 全員は 600 人ずつ順に、HF 1.10 未満・借金 50 ドル以上の人は毎回、getUserAccountData で読む。
   4. AaveForkLiquidator.liquidate(...) を eth_call で試算する：Pool 自身の flashLoanSimple → liquidationCall → 売る → 返す。
-  5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ。依頼 intents も初めの 1 回だけ）。
+  5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ。依頼 intents は割れたままで試算がプラスの間、30 秒おきに 10 回まで）。
   6. 他人の清算と見比べて won_race / lost_race / unknown を数える。
 他人の利益は est_net_usd に数えない。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 未確認：サーバーの中継（paper/scroll）での動作と 1 回の時間、相手の取引の 1 つ前のブロックでの再現、
@@ -784,7 +784,7 @@ def parse_logs(logs):
 
 def apply_seed(state, known):
     """一覧を 1 回だけ入れ、読み終わっている範囲（SEED_TO まで）はさかのぼらない。"""
-    n = len(SEED_HEX)
+    n = kec(f"{SEED_FROM}|{SEED_TO}|{SEED_HEX}".encode()).hex()[:16]      # 12-27：中身で見分ける（前は文字数で、同じ長さの入れ替えを見逃した）
     if state.get("seed_n") == n:
         return
     for u in SEED_HEX.split():
@@ -1004,19 +1004,21 @@ OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信�
 
 
 def ours(tx):
-    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ None（12-27：前は False で、ほかの人に負けたと数えていた）。"""
     try:
-        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+        return rpc("eth_getTransactionByHash", [tx])["from"].lower() == OUR_SENDER
     except Exception:  # noqa: BLE001
-        return False
+        return None
 
 
 def judge_races(state, fresh, known_before, res):
-    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人）。
-    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。"""
+    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人・送信者を読めなかった清算）。
+    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。
+    12-27：試算の記録が無くても、知っていた人なら送信者を調べる（自分の着地も、ログが届く前に「直った」と読めて記録が閉じている）。"""
     race = {"won_race": 0, "lost_race": 0, "unknown": 0, "sim_first": 0}
     eps = state.setdefault("episodes", {})
     by = state.setdefault("liquidators", {})
+    others = state.setdefault("others", [])      # うちの取引ではないと確かめた清算の契約（同じ相手は 1 回だけ調べる）
     cum = state.setdefault("race_cum", dict(race))
     if "sim_first" not in cum:
         old = cum.get("won_race", 0)
@@ -1026,18 +1028,20 @@ def judge_races(state, fresh, known_before, res):
         ep = eps.get(lq["user"])
         simmed = bool(ep and lq["block"] > ep["block"])
         race["sim_first"] += simmed
-        if simmed and ours(lq["tx"]):
-            out = "won_race"
-        elif simmed or lq["user"] in known_before:
-            out = "lost_race"
+        out = "unknown"
+        if simmed or lq["user"] in known_before:
+            mine = lq["liquidator"] not in others and ours(lq["tx"])
+            if mine is False and lq["liquidator"] not in others:
+                others.append(lq["liquidator"])
+            out = {True: "won_race", False: "lost_race"}.get(mine, "unknown")
+        if out == "lost_race":
             fail(res, "race_lost")
-        else:
-            out = "unknown"
         race[out] += 1
         if simmed:
             state["races"] = ((state.get("races") or []) + [{"user": lq["user"], "out": out, "our_block": ep["block"], "their_block": lq["block"],
                                                             "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]}])[-10:]
             eps.pop(lq["user"], None)
+    del others[:-200]
     state.pop("won", None)
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
@@ -1090,7 +1094,10 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
     asked = state.get("asked", {})
-    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: asked.get(x[0], [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先（同じなら借入の大きい順のまま）
+    tried = state["tried"] = {b: t for b, t in state.get("tried", {}).items() if b in bad_set}      # 12-27：最後に試算した時刻（割れていない人は忘れる）
+    # まだ頼んでも試してもいない人・それから長い人が先（同じなら借入の大きい順のまま）。12-27：前は頼んだ時刻だけで並べ、試算が通らない上位 4 人が毎回枠を埋めた。
+    # 借入 × 健全度（担保のおよその額）が HOT_MIN_USD に足りない小口と不良債権は後ろ
+    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: (x[1] * x[2] / 1e18 < HOT_MIN_USD, max(asked.get(x[0], [0])[0], tried.get(x[0], 0))))[:MAX_CANDIDATES]
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
     # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
     deadline = max(deadline, time.time() + 14)
@@ -1098,8 +1105,8 @@ def _step(state, res):
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
-        if base_usd <= 0 or native_usd <= 0:
-            fail(res, "price_unreliable", "基準通貨かネイティブの価格が取れない")
+        if base_usd <= 0 or native_usd <= 0 or gas_price <= 0:      # 12-27：ガス単価 0 は読み違い（費用 0 と数えない）
+            fail(res, "price_unreliable", "基準通貨・ネイティブの価格かガス単価が取れない")
             continue
         try:
             positions = positions_of(state, user)
@@ -1109,9 +1116,13 @@ def _step(state, res):
             continue
         if pair is None or pair["amount"] <= 0:
             fail(res, "price_unreliable")
-            skip[user] = t0 + SKIP_DUST_SEC
+            skip[user], tried[user] = t0 + SKIP_FAIL_SEC, int(t0)      # 12-27：割れているのに組が無い＝値段か残高の欠測。順番だけ後ろへ（前は 6 時間休んでいた）
             continue
         if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
+            if any(prices.get(p["asset"], 0) <= 0 for p in positions):      # 12-27：値段の読めない建玉があるうちは、塵と決めない
+                fail(res, "price_unreliable")
+                skip[user], tried[user] = t0 + SKIP_FAIL_SEC, int(t0)
+                continue
             fail(res, "dust_skipped")
             skip[user] = t0 + SKIP_DUST_SEC
             continue
@@ -1122,10 +1133,17 @@ def _step(state, res):
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
             continue
+        if best or any(not k.startswith("rpc_") for k, _ in reverts):      # 12-27：通信の失敗・時間切れだけなら「試した」に数えない
+            tried[user] = int(t0)
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
         c = {"user": user, "hf": round(hf / 1e18, 5), "coll": pair["coll"], "debt": pair["debt"],
              "debt_usd": pair["debt_usd"], "coll_usd": pair["coll_usd"], "block": head}
+        if best is None and not reverts:      # 12-27：1 つも試せないまま時間切れ → 取り消しと数えず、休ませない（次の回が先に見る）
+            res["budget_cut"] = 1
+            c["result"] = "budget_cut"
+            cands.append(c)
+            continue
         if best is None:
             kinds = [k for k, _ in reverts] or ["sim_revert_protocol"]
             top = max(set(kinds), key=kinds.count)

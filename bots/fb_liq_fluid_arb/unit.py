@@ -273,6 +273,23 @@ def quote_best(a, b, amounts, block="latest"):
     return list(POOL.map(one, amounts))
 
 
+def quote_buy(fl, debt, wants, block="latest"):
+    """返す通貨を wants ずつ買う案 → [(渡す額, 届く額, 道) か None]。渡す額は逆向きの見積もりで決め、道と届く額は買う向きの見積もりで出す
+    （12-27：逆向きだけで選ぶと、買いたい通貨がほとんど無いプールに当たり、上位 3 案が全部取り消しになりうる。fb_liq_fluid_eth の 12-25 の直しと同じ）。"""
+    back = quote_best(debt, fl, wants, block)
+    costs = [q[0] if q else 0 for q in back]
+    if not any(costs):
+        return [None] * len(wants)
+    out = []
+    for x, c, q in zip(wants, costs, quote_best(fl, debt, [c or 1 for c in costs], block)):
+        if not c or not q or not q[0]:
+            out.append(None)
+            continue
+        part = min(1.0, x / q[0]) * 0.999      # 要る額より少しだけ少なく買う。余らせない
+        out.append((int(c * part), int(q[0] * part), q[1]))
+    return out
+
+
 def hops(a, path, state):
     """売り道を契約の形に。プールの番地は 1 度だけ聞いて覚える。"""
     known = state.setdefault("pools", {})
@@ -314,24 +331,23 @@ def plan(state, v, avail, eth_usd, block="latest"):
             back = [(c, ()) for _, c in rows]
         else:
             back = quote_best(col, fl, [c for _, c in rows], block)
-        for (x, _), b in zip(rows, back):
+        buy = None if fl == debt or (fl, debt) in CURVE or not rows else quote_buy(fl, debt, [x for x, _ in rows], block)
+        for k, ((x, _), b) in enumerate(zip(rows, back)):
             if not b:
                 continue
+            share = 1.0
             if fl == debt:
                 cost, rin = x, []
             elif (fl, debt) in CURVE:          # 1:1 に近い安定通貨。余らないよう、返す額をぴったりにせず少し少なく買う
                 pool, i, j = CURVE[(fl, debt)]
                 cost, rin = x * 10 ** CASH[fl] // 10 ** v[4] * 9990 // 10000, [(pool, 1, i, j, debt)]
             else:
-                q = quote_best(debt, fl, [x], block)[0]
-                if not q:
+                if not buy[k]:
                     continue
-                rev = list(q[1])               # 返す通貨 → 借りる通貨 の道を逆にたどる
-                toks = [debt] + [t for _, t in rev]
-                back_path = [(rev[k][0], toks[k]) for k in range(len(rev) - 1, -1, -1)]
-                cost, rin = q[0] * 9990 // 10000, hops(fl, back_path, state)
+                cost, bought, path = buy[k]
+                share, rin = min(1.0, bought / x), hops(fl, path, state)      # 買えた分だけ返せて、担保もその割合で届く
             if cost > 0:
-                out.append((usd(fl, b[0] - cost, eth_usd), fl, cost, rin, hops(col, b[1], state)))
+                out.append((usd(fl, int(b[0] * share) - cost, eth_usd), fl, cost, rin, hops(col, b[1], state)))
     return sorted(out, key=lambda o: -o[0])
 
 
@@ -401,6 +417,9 @@ def study(state, res, head, eth_usd):
     for lg in logs:
         a, blk = lg["address"].lower(), int(lg["blockNumber"], 16)
         d = lg["data"][2:]
+        if len(d) < 256:                       # 12-27：出来事の名前だけで集めるので、知らない契約の短いログも混ざる（前はここで落ち、この範囲の残りの清算が記録から消えた）
+            rep["bad_log"] = rep.get("bad_log", 0) + 1
+            continue
         row = {"block": blk, "tx": lg["transactionHash"], "vault": a[:10], "by": "0x" + d[24:32], "debt_raw": int(d[128:192], 16)}
         if a not in known:
             row["result"] = "other_type"       # 配合の持ち分を扱う型。この契約では取れない

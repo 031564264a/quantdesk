@@ -166,11 +166,18 @@ def step(state: dict) -> dict:
                     amounts = dict(zip(tokens,(a,b)))
                     if amounts[EURC] > 0 and amounts[WETH] < 0:
                         selected.append((amounts[EURC], log['transactionHash'].lower()))
-                selected.sort(key=lambda item: item[0])
-                fresh = list(dict.fromkeys(h for _,h in selected if h not in seen and h not in pending))
+                # 12-27 小さい順だけだと高額が毎回落ちる：小さい方と大きい方を交互に取り、残りは次の回へ持ち越す
+                waiting = {h: n for n, h in state.get('backlog', [])}
+                for n, h in selected:
+                    if h not in seen and h not in pending:
+                        waiting[h] = max(n, waiting.get(h, 0))
+                ranked = sorted((h for h in waiting if h not in seen and h not in pending), key=waiting.get)
+                fresh = list(dict.fromkeys(h for pair in zip(ranked, reversed(ranked)) for h in pair))
                 room = max(0, 48-len(pending))
                 pending.extend(fresh[:room])
-                latest['unsampled'] = max(0,len(fresh)-room)
+                state['backlog'] = [[waiting[h], h] for h in fresh[room:room+96]]
+                latest['unsampled'] = max(0,len(fresh)-room-96)
+                latest['backlog'] = len(state['backlog'])
                 latest['range'] = [start,stop]
                 latest['swap_count'] = len(logs)
                 state['cursor'] = stop+1
