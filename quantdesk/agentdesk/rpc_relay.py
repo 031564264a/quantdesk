@@ -74,6 +74,16 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"unsupported block number|historical state \S+ is not available|height \d+ is not available, lowest height|"
                                # 12-24 paper-judge（P199）：同じく古い状態を持っていない提供元の「insufficient changesets to revert to block #N」（fraxtal、-32603）
                                r"insufficient changesets to revert|"
+                               # 12-30：本番の bot の失敗の文 14 種類が見分けられず、別の提供元なら答えられる読みが失敗として返っていた（notes/2026-12-30-0105-relay-refusals.md）。
+                               #  - Sei の「requested fromBlock N is before earliest available block M」「state at height N is unavailable: failed to load state」：
+                               #    fb_liq_aave3_sei の名簿が 12-25 の所で止まったまま、一歩も進まなかった（古いログを持つ提供元はほかにある）
+                               #  - 遅れた提供元の「upstream does not have the requested block yet」（base・xdc）・「header for number not found」（xdc）
+                               #  - 提供元の都合の「no available upstreams to process a request」（avalanche）・「service temporarily unavailable」（linea）・「Internal error」だけの答え（gnosis）
+                               #  - 範囲が広いときの「add 'address' or 'topics' to the log filter, or narrow the block range」（bsc。番地は入れてある）
+                               r"is before earliest available block|state at height \d+ is unavailable|failed to load state at height|"
+                               r"does not have the requested block yet|header for number not found|"
+                               r"no available upstreams to process|^\s*service temporarily unavailable\s*$|^\s*internal error\s*$|"
+                               r"to the log filter, or narrow the block range|"
                                r"archived blocks queried", re.I)      # 12-23 meta（P152）
 # 12-23 paper-judge（P143）：提供元の中での時間切れも、その要求だけ別の提供元へ回す。前は呼び出し元へそのまま返していた。
 #  - 「failsafe timeout policy exceeded on network-level after 351ms」（Ethereum の提供元。fb_liq_morpho_eth・fb_peg_frxusd_eth）
@@ -94,12 +104,14 @@ SLOW_LOGS_ERR = re.compile(r"execution aborted \(timeout", re.I)
 #  12-25 paper-judge：「eth_getLogs reaches back at most 100000 blocks, to N」（pls、-32602）も同じ。fb_liq_pai_pls の 77 回中 19 回・審査の依頼 4 件中 1 件がこれで落ちていた
 LOGS_MISSING_ERR = re.compile(r"reaches back at most \d+ blocks|^\s*block is out of range\s*$|^\s*block range is too large\s*$|only the latest \d+ blocks are served|"
                               r"block range too large; try a block range of at most \d blocks|eth_getlogs spans at most \d{1,2} blocks a call|^\s*unknown state\b|^\s*not found\s*$|^\s*unknown block\s*$|beyond (?:the )?(?:current head|latest) block|block not found for eth_getlogs|"
+                              r"^\s*invalid block range params\s*$|"      # 12-30：遅れた提供元（polygon）。読む範囲の終わりが、その提供元の先頭より先
                               r"^\s*query exceeds block range limit\s*$", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
 # 12-22 meta（P129）：混雑の断りを 429・-32005 以外の番号で返す公開ノード（zan の「cu limit exceeded; Request too fast per second」）。
 # 呼び出し元へそのまま返り、本番 liq_flash_l2 の Ethereum がブロックの 11〜28% でエラーになっていた。混雑として別の提供元へ回す。
 # 契約の取り消し（revert）の文面に似た語があっても回さない。
-RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many requests|rate limit(?:ed| exceeded| reached)|exceeded the rate limit", re.I)
+RATE_ERR = re.compile(r"rejected due to rate limit|"      # 12-30：Sei の「eth_call rejected due to rate limit: server busy」
+                      r"cu limit exceeded|request(?:s)? too fast|too many requests|rate limit(?:ed| exceeded| reached)|exceeded the rate limit", re.I)
 
 # 12-22 meta（P135）：同じ提供元が必ず断る形の eth_getLogs を覚えて、1 時間は先に別の提供元へ回す（断りは前と同じく別の提供元へ回る。むだな 1 回を送らないだけ）。
 # 前：bsc_public（毎秒 10 回の一番速い BSC の提供元）の 5,577 回中 2,809 回が「Archive requests require a personal token」、
@@ -107,6 +119,7 @@ RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many reques
 OLD_LOGS_ERR = re.compile(r"reaches back at most \d+ blocks|only the latest \d+ blocks are served|archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$|^\s*unknown state\b|"
                           r"unsupported block number|historical state \S+ is not available|height \d+ is not available, lowest height|"
                           r"insufficient changesets to revert|"
+                          r"is before earliest available block|state at height \d+ is unavailable|failed to load state at height|"      # 12-30（sei）
                           r"pruned|archived blocks queried", re.I)
 # 12-23 稼ぎ手：過去のブロックを指定しても、断らずに黙って「今」の状態で答える提供元。HyperEVM の公式ノードは、0x3294c49 を指定した
 # getBlockNumber() に今の 0x3414d7b を返した。過去の再現・「何ブロック前から清算できたか」が、エラーにならずに間違う（割れていない、に化ける）。
@@ -197,8 +210,21 @@ FAIL_DEMOTE = 0.12       # これを超えたら、ほかの提供元より後�
 RANGE_ERR = re.compile(r"(?=.*\b(?:ranges?|blocks?)\b)(?=.*\b(?:exceed\w*|max\w*|limit\w*|up to|over \d+ blocks)\b)", re.I | re.S)
 
 
+# 12-30：上限の数がはっきり書いてある文。前は上の RANGE_ERR に当たらず、呼び出し元へそのまま返っていた。
+#  「Free API key required for heavy anonymous eth_getLogs (>50 blocks) or large batches (>2 calls) … 10 req/s」（xrpc.cl。4 チェーンの本番の bot 14 本）
+#  「query spans 125000 blocks (A to B), but only 100000 are allowed for this request」（arbitrum）
+# 一番小さい数を取ると、関係のない「10 req/s」を上限と読むので、書いてある所の数だけを取る。登録や支払いの勧めには従わない。
+RANGE_EXACT = re.compile(r"\(>\s*(\d+) blocks\)|but only (\d+) are allowed", re.I)
+# 数の無い「Block range limit exceeded」（chainstack。base の本番の bot 3 本）。断られた幅の半分を上限として覚え、次からは狭い時だけ使う
+RANGE_NO_NUM = re.compile(r"^\s*block range limit exceeded", re.I)
+
+
 def range_limit(msg: str):
     """範囲の上限のエラーなら、その上限（ブロック数）を返す。文中の 10〜100,000 の数のうち一番小さいもの（ブロック番号は除く）。"""
+    m = RANGE_EXACT.search(msg)
+    if m:
+        n = int(m.group(1) or m.group(2))
+        return n if 10 <= n <= 100_000 else None
     if not RANGE_ERR.search(msg):
         return None
     nums = [int(x) for x in re.findall(r"\d+", msg.replace(",", "")) if 10 <= int(x) <= 100_000]
@@ -1033,6 +1059,8 @@ class Router:
                 last_plan_err = res
                 continue
             lim = range_limit_err(err) if err and method == "eth_getLogs" and span else None
+            if err and lim is None and method == "eth_getLogs" and span and RANGE_NO_NUM.search(str(err.get("message", ""))):
+                lim = max(10, span // 2)
             if lim:
                 with self.lock:
                     p.errors["log_range"] += 1
