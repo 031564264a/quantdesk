@@ -1,51 +1,51 @@
 {
- "updated": "2026-12-30 04:33 JST",
+ "updated": "2026-12-30 04:48 JST",
  "ok": false,
- "t": 1798572834,
- "calls": 87816,
- "waits": 5297,
+ "t": 1798573732,
+ "calls": 86672,
+ "waits": 5915,
  "denied": 0,
- "over_2s": 161,
+ "over_2s": 100,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 105,
-   "waits": 305,
+   "calls": 293,
+   "waits": 740,
    "denied": 0,
-   "wait_rate": 2.905,
-   "in_a_row": 337,
+   "wait_rate": 2.526,
+   "in_a_row": 338,
    "why": null,
    "delay": {
-    "avg_ms": 737.3,
-    "over_500ms": 0.3238,
-    "over_2s": 0.0952
+    "avg_ms": 591.3,
+    "over_500ms": 0.3686,
+    "over_2s": 0.058
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 34.9,
-   "over_500ms": 0.003,
-   "over_2s": 0.0005
+   "avg_ms": 32.6,
+   "over_500ms": 0.0031,
+   "over_2s": 0.0
   },
   "sei": {
-   "avg_ms": 23.8,
+   "avg_ms": 26.0,
    "over_500ms": 0.0,
    "over_2s": 0.0
   },
   "soneium": {
-   "avg_ms": 259.4,
-   "over_500ms": 0.25,
+   "avg_ms": 221.6,
+   "over_500ms": 0.0,
    "over_2s": 0.0
   },
   "xdc": {
-   "avg_ms": 97.2,
+   "avg_ms": 101.5,
    "over_500ms": 0.0,
    "over_2s": 0.0
   },
   "scroll": {
-   "avg_ms": 31.8,
+   "avg_ms": 42.9,
    "over_500ms": 0.0,
    "over_2s": 0.0
   }
@@ -53,49 +53,49 @@
  "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 109.9,
-   "over_500ms": 0.0145,
-   "over_2s": 0.0022
+   "avg_ms": 98.0,
+   "over_500ms": 0.0148,
+   "over_2s": 0.0
   },
   "optimism": {
-   "avg_ms": 74.9,
-   "over_500ms": 0.0045,
-   "over_2s": 0.0
+   "avg_ms": 103.7,
+   "over_500ms": 0.005,
+   "over_2s": 0.0002
   },
   "avalanche": {
-   "avg_ms": 77.9,
-   "over_500ms": 0.0247,
-   "over_2s": 0.0001
+   "avg_ms": 77.2,
+   "over_500ms": 0.0166,
+   "over_2s": 0.0003
   },
   "gnosis": {
-   "avg_ms": 107.0,
-   "over_500ms": 0.0515,
-   "over_2s": 0.0
+   "avg_ms": 109.4,
+   "over_500ms": 0.0543,
+   "over_2s": 0.0006
   },
   "bsc": {
-   "avg_ms": 57.7,
-   "over_500ms": 0.0198,
-   "over_2s": 0.0
+   "avg_ms": 61.4,
+   "over_500ms": 0.0284,
+   "over_2s": 0.0007
   },
   "polygon": {
-   "avg_ms": 76.7,
-   "over_500ms": 0.0086,
-   "over_2s": 0.0014
+   "avg_ms": 105.3,
+   "over_500ms": 0.0231,
+   "over_2s": 0.0054
   },
   "linea": {
-   "avg_ms": 75.4,
-   "over_500ms": 0.0125,
+   "avg_ms": 72.8,
+   "over_500ms": 0.0142,
    "over_2s": 0.0
   },
   "arbitrum": {
-   "avg_ms": 74.7,
-   "over_500ms": 0.0165,
+   "avg_ms": 87.4,
+   "over_500ms": 0.0147,
    "over_2s": 0.0003
   },
   "berachain": {
-   "avg_ms": 66.0,
-   "over_500ms": 0.0087,
-   "over_2s": 0.0
+   "avg_ms": 71.5,
+   "over_500ms": 0.0069,
+   "over_2s": 0.0005
   }
  },
  "actions": [
@@ -142,9 +142,11 @@
   "alchemy",
   "alchemy_base",
   "alchemy_eth",
+  "base_flashblocks",
   "chainstack_base",
   "drpc_bsc",
   "pub_arbitrum_1",
+  "pub_arbitrum_6",
   "pub_arbitrum_8",
   "pub_arbitrum_9",
   "pub_avalanche_0",
@@ -157,14 +159,17 @@
   "pub_base_6",
   "pub_base_8",
   "pub_base_9",
+  "pub_bsc_2",
   "pub_bsc_5",
+  "pub_gnosis_1",
+  "pub_optimism_1",
   "pub_optimism_2",
+  "pub_optimism_4",
   "pub_optimism_7",
   "pub_optimism_9",
   "pub_polygon_2",
   "pub_polygon_4",
   "pub_polygon_6",
-  "pub_polygon_8",
   "pub_scroll_5",
   "pub_scroll_6",
   "pub_soneium_2",
@@ -173,24 +178,6 @@
   "pub_xdc_7"
  ],
  "history": [
-  {
-   "t": 1798399128,
-   "calls": 37421,
-   "waits": 2623,
-   "denied": 0,
-   "over_2s": 4,
-   "clogged": [
-    "research:base"
-   ],
-   "live_ms": {
-    "base": {
-     "avg_ms": 30.5,
-     "over_500ms": 0.0035,
-     "over_2s": 0.0
-    }
-   },
-   "unit_slow": {}
-  },
   {
    "t": 1798400026,
    "calls": 37053,
@@ -3986,6 +3973,44 @@
     },
     "scroll": {
      "avg_ms": 31.8,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
+  },
+  {
+   "t": 1798573732,
+   "calls": 86672,
+   "waits": 5915,
+   "denied": 0,
+   "over_2s": 100,
+   "clogged": [
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 32.6,
+     "over_500ms": 0.0031,
+     "over_2s": 0.0
+    },
+    "sei": {
+     "avg_ms": 26.0,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    },
+    "soneium": {
+     "avg_ms": 221.6,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    },
+    "xdc": {
+     "avg_ms": 101.5,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    },
+    "scroll": {
+     "avg_ms": 42.9,
      "over_500ms": 0.0,
      "over_2s": 0.0
     }
