@@ -283,7 +283,7 @@ def test_step_counts_verified_profit_once_and_emits_intent(monkeypatch):
     r2 = u.step(st)
     assert r2["sim_positive_step"] == 0 and r2["est_net_usd"] == 0.0 and r2["sim_positive_now"] == 1 and r2["open_episodes"] == 1
     assert "intents" not in r2 and r2["hot"] == 1
-    st["asked"][ch.user] -= u.INTENT_REPEAT_SEC          # 60 秒たっても残っていれば、数え直さずに依頼だけ出し直す（前の依頼が送られなかったときのため）
+    st["asked"][ch.user][0] -= u.ASK_GAP                 # 30 秒たっても残っていれば、数え直さずに依頼だけ出し直す（前の依頼が送られなかったときのため）
     ch.head += 1
     r2 = u.step(st)
     assert len(r2["intents"]) == 1 and r2["sim_positive_step"] == 0

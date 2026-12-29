@@ -260,7 +260,8 @@ SKIP_DUST_SEC = 6 * 3600
 PRICE_IDLE_SEC = 60       # 試す人がいない回に、値段とガス価格を読む間隔（12-24 P179）
 SKIP_FAIL_SEC = 300        # 値下がりの間は状況がすぐ変わるので短い
 FRESH_DEBT_USD, FRESH_RETRY_SEC = 300.0, 8     # 大きめの借金は、失敗しても 8 秒後にまた試す（値下がりの最中は Curve の値段が数秒で変わる）
-INTENT_REPEAT_SEC = 60     # 同じ機会の依頼を出し直すまでの時間
+# 12-30：前は「同じ機会は 60 秒に 1 回」で、送る係が捨てた依頼（結果待ち・間隔・読み取りの失敗）が次に出るのは機会（急落の日は約 11 秒）が終わった後だった
+ASK_GAP, ASK_MAX = 30, 10  # 割れたままの人の依頼を出し直す間隔（秒）と、同じ機会の回数の上限（空振りのガス代を抑える）
 GAS_FALLBACK = 1_500_000
 
 SESSION = requests.Session()
@@ -1016,6 +1017,20 @@ def judge_races(state, fresh, known_before, res):
     return race
 
 
+def ask_ok(state, eps, user, now):
+    """この借り手の依頼を（もう一度）出すか。12-25：前は同じ機会に 1 回だけだった。送る係は 1 本送ると、同じチェーンの結果待ちと 60 秒の間隔で
+    残りの依頼を捨てるので、同時に割れた 2 人目からは二度と送られなかった（一時的な読み取りの失敗で捨てられた依頼も同じ）。
+    割れたままで試算がプラスの間だけ、ASK_GAP 秒ごとに ASK_MAX 回まで出し直す。送る直前の試算・閉じ込めの確認・間隔・金額の上限は送る係が今までどおり守る。"""
+    asked = state.setdefault("asked", {})
+    for u in [u for u in asked if u not in eps]:      # 終わった機会（と、初めて見る機会）は数え直す
+        asked.pop(u)
+    t, n = asked.get(user, (0, 0))
+    if n >= ASK_MAX or now - t < ASK_GAP:
+        return False
+    asked[user] = [int(now), n + 1]
+    return True
+
+
 def _step(state, res):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
@@ -1038,7 +1053,8 @@ def _step(state, res):
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
-    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    asked = state["asked"] = {u: x for u, x in (state.get("asked") or {}).items() if isinstance(x, list)}      # 12-30：前の版の形（時刻だけ）は捨てる
+    todo = sorted((x for x in bad if x[0] not in skip), key=lambda x: asked.get(x[0], [0])[0])[:MAX_CANDIDATES]      # まだ頼んでいない人・頼んでから長い人が先（同じなら借入の大きい順のまま）
     prices, base_usd, native_usd, gas_price = {}, 0.0, 0.0, 0
     # 12-24 meta（P179）：試す人がいない回（割れている人が全員 skip 中）は、値段とガス価格を PRICE_IDLE_SEC に 1 回だけ読む。試す人がいれば必ず今の値を読む
     if bad and (todo or t0 - state.get("price_t", 0) >= PRICE_IDLE_SEC):
@@ -1106,8 +1122,7 @@ def _step(state, res):
         positive_now += 1
         # 本番の依頼。送り先は送る係（live の固定のプログラム）がデプロイした契約に決まる。
         # minProfit は試算の利益の半分とガス代の 1.5 倍の大きい方（それ未満なら契約が取り消す。12-18 P69）
-        if t0 - state.setdefault("asked", {}).get(user, 0) >= INTENT_REPEAT_SEC:      # 同じ機会の依頼は 60 秒に 1 回まで
-            state["asked"] = {**{b: t for b, t in state["asked"].items() if t0 - t < 3600}, user: int(t0)}
+        if ask_ok(state, eps, user, t0):
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル",
                 "data": "0x" + liq_data(best["lender"], pair["coll"], pair["debt"], user, best["amount"], best["route"],
@@ -1117,6 +1132,8 @@ def _step(state, res):
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+        if res.get("intents"):      # 12-30：残りの人の試算を待たずに送る係へ渡す（残りは次の回が先に見る）
+            break
     if not todo:
         fail(res, "no_opportunity")
     by = state.get("liquidators", {})

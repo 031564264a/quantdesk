@@ -575,7 +575,7 @@ def test_claimed_by_the_normal_path(world):
 def test_execute_hands_the_board_to_arm(tmp_path, monkeypatch):
     """送る係の本物の execute が、成績表の nearest を渡す。止まっても他の単位は送れる。"""
     src = (ROOT / "live" / "ai_live.py").read_text(encoding="utf-8")
-    a, b, c = src.index("ok, probs, cfg = gate(unit, b)\n        if not ok:\n            report[\"skipped\"][unit] = \"gate"), src.index("if unit in early.LP_UNITS:"), src.index("gap = SEND_GAP_OK.get(unit, SEND_GAP)")
+    a, b, c = src.index("ok, probs, cfg = gate(unit, b)\n        if not ok:\n            report[\"skipped\"][unit] = \"gate"), src.index("if unit in early.LP_UNITS:"), src.index("gap = SEND_GAP_OK.get(unit, SEND_GAP_LIQ if")
     assert a < src.index("INTENT_MAX_AGE:", a) < b < c
 
 

@@ -63,3 +63,31 @@ def test_zero_runs_are_counted_short(tmp_path, monkeypatch):
     monkeypatch.setattr(m, "rpc", lambda c, me, p, timeout=15: size.update(n=int(p[0]["data"][10 + 64:10 + 128], 16)) or hex(1))
     m.l1_cost_usd("scroll", "0x" + "ab" * 4 + "00" * 100 + "cd", 1.0)
     assert size["n"] == m.L1_HEAD + 4 + 3 + 1
+
+
+def _deploy(tmp_path, monkeypatch, fee_wei, bal_wei):
+    """Scroll だけの審査済みの単位を置く回。残高と L1 の費用を決めて、出したか・何と記録したかを返す。"""
+    m = T.B._load(tmp_path, monkeypatch)
+    sent = []
+
+    def rpc(c, method, params, timeout=15):
+        if method == "eth_call" and params[0].get("to") == ORACLE:
+            if isinstance(fee_wei, Exception):
+                raise fee_wei
+            return hex(fee_wei)
+        return hex(1_800_000) if method == "eth_estimateGas" else hex(bal_wei)
+    for k, v in {"ready": lambda r: "k", "load_limits": lambda: {}, "board": lambda: {"cx_a": {"totals": {"positive_verified": 1}}}, "finish": lambda r: r,
+                 "native_usd": lambda c: 3000.0, "gate": lambda u, b: (True, [], {"chains": ["scroll"], "src": ""}), "fees": lambda c, lim: (10 ** 5, 0, 10 ** 9),
+                 "rpc": rpc, "send_tx": lambda c, *a: sent.append(c) or "0xh", "wait_receipt": lambda c, h: {"status": "0x1", "contractAddress": "0x" + "22" * 20}}.items():
+        monkeypatch.setattr(m, k, v)
+    return sent, m.deploy(compile_fn=lambda *a: ("60" * 8000, []), signer_cls=lambda k: "s")["units"]["cx_a"]["scroll"], m
+
+
+def test_scroll_deploy_counts_the_l1_fee(tmp_path, monkeypatch):
+    """12-30 の実際の値：費用 0.000121 ETH・残高 0.00004 ETH。前は「足りる」と見て出し、口に断られて「設置に失敗」とだけ残った。"""
+    for name, fee, bal, n, said in (("a", 121 * 10 ** 12, 4 * 10 ** 13, 0, "deposit_needed"), ("b", 121 * 10 ** 12, 2 * 10 ** 14, 1, "deployed"), ("c", RuntimeError("no"), 10 ** 18, 0, "error")):
+        d = tmp_path / name
+        d.mkdir()
+        sent, rep, m = _deploy(d, monkeypatch, fee, bal)
+        assert len(sent) == n and rep.startswith(said), (name, rep)
+        assert not (m.ledger()[1].get("deploy_failed") or [])      # 足りない・読めない回は「失敗した契約」に数えない（入金の後、その日のうちに置ける）

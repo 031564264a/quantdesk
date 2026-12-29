@@ -9,7 +9,7 @@ import pytest
 from live import ai_live
 
 ROOT = Path(__file__).resolve().parents[1]
-UNITS = ["fb_liq_aave2v3_avax"] + ["fb_liq_aave3_" + x for x in
+UNITS = ["fb_liq_aave2v3_avax", "fb_liq_aave2_curve_avax"] + ["fb_liq_aave3_" + x for x in
                                    ("avax", "celo", "linea", "main_eth", "monad", "plasma", "scroll", "sei", "spark_eth", "xlayer", "zksync")]
 WHO = ["0x" + c * 40 for c in "abcd"]
 
