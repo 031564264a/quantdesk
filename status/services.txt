@@ -1,4 +1,4 @@
-更新: 2026-12-30 00:03 JST
+更新: 2026-12-30 00:15 JST
 qd-ai-exec.service active
 qd-notify.service active
 qd-relay.service active
@@ -11,39 +11,39 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:           15827        2973        2204           2       11004       12854
-mem qd-ai-exec.service 73MB
+Mem:           15827        3489        1686           2       11006       12338
+mem qd-ai-exec.service 74MB
 mem qd-notify.service 17MB
-mem qd-relay.service 705MB
-mem qd-runner-ds.service 90MB
-mem qd-runner-fast.service 77MB
-mem qd-runner-fast2.service 1015MB
-loadavg 1.46 1.72 1.45 5/623 76460 nproc 4
+mem qd-relay.service 725MB
+mem qd-runner-ds.service 97MB
+mem qd-runner-fast.service 79MB
+mem qd-runner-fast2.service 1457MB
+loadavg 2.00 1.46 1.40 1/628 100772 nproc 4
 weight qd-ai-exec.service 1000
 weight qd-relay.service 1000
 weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner-fast2.service 500
-cpu qd-ai-exec.service 497s since Tue 2026-12-29 13:45:52 UTC
+cpu qd-ai-exec.service 575s since Tue 2026-12-29 13:45:52 UTC
 cpu qd-notify.service 3s since Tue 2026-12-29 10:57:40 UTC
-cpu qd-relay.service 20684s since Mon 2026-12-28 15:20:16 UTC
-cpu qd-runner-ds.service 36s since Tue 2026-12-29 14:54:53 UTC
-cpu qd-runner-fast.service 163s since Tue 2026-12-29 14:54:53 UTC
-cpu qd-runner-fast2.service 256s since Tue 2026-12-29 14:54:53 UTC
-cpu_pressure some avg10=9.32 avg60=7.58 avg300=6.32 total=127462812834
-proc_stat cpu  60948040 9292959 13945066 111420029 471961 0 2687379 3241374 0 0
-io_pressure some avg10=0.03 avg60=0.19 avg300=0.12 total=3191949828
+cpu qd-relay.service 20994s since Mon 2026-12-28 15:20:16 UTC
+cpu qd-runner-ds.service 83s since Tue 2026-12-29 14:54:53 UTC
+cpu qd-runner-fast.service 394s since Tue 2026-12-29 14:54:53 UTC
+cpu qd-runner-fast2.service 473s since Tue 2026-12-29 14:54:53 UTC
+cpu_pressure some avg10=9.70 avg60=7.54 avg300=4.64 total=127493384508
+proc_stat cpu  61017846 9297168 13960470 111604665 472225 0 2691097 3248500 0 0
+io_pressure some avg10=0.06 avg60=0.24 avg300=0.07 total=3192841169
 mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2511608764
-vmstat pswpin 628262 pswpout 648023 pgmajfault 280325 pgscan_direct 21076 oom_kill 0 
+vmstat pswpin 628262 pswpout 648023 pgmajfault 280326 pgscan_direct 21076 oom_kill 0 
 swap SwapTotal:2097148 SwapFree:2096916 
-ctxt ctxt=4905316436 processes=29433620 procs_running=1 procs_blocked=0 
-disk nvme0n1 reads=17402904 read_sectors=180003765 writes=43342984 write_sectors=2742336252 io_ms=20362024
-cg qd-ai-exec.service threads=16 cpu_wait_usec=7141066 io_wait_usec=289383 
-cg qd-notify.service threads=1 cpu_wait_usec=72407 io_wait_usec=170863 
-cg qd-relay.service threads=295 cpu_wait_usec=592533804 io_wait_usec=3162 
-cg qd-runner-ds.service threads=10 cpu_wait_usec=2573021 io_wait_usec=4380 
-cg qd-runner-fast.service threads=39 cpu_wait_usec=9962729 io_wait_usec=5035 
-cg qd-runner-fast2.service threads=60 cpu_wait_usec=13248470 io_wait_usec=219597 
+ctxt ctxt=4909484856 processes=29457931 procs_running=2 procs_blocked=0 
+disk nvme0n1 reads=17402904 read_sectors=180003765 writes=43391672 write_sectors=2749071596 io_ms=20376598
+cg qd-ai-exec.service threads=16 cpu_wait_usec=8549136 io_wait_usec=293250 
+cg qd-notify.service threads=1 cpu_wait_usec=96075 io_wait_usec=170863 
+cg qd-relay.service threads=294 cpu_wait_usec=607362794 io_wait_usec=3162 
+cg qd-runner-ds.service threads=10 cpu_wait_usec=4143367 io_wait_usec=6120 
+cg qd-runner-fast.service threads=39 cpu_wait_usec=18463128 io_wait_usec=10099 
+cg qd-runner-fast2.service threads=62 cpu_wait_usec=18590180 io_wait_usec=642408 
 runnable 1 python
 runnable 1 ps
 bots_running 0
@@ -53,6 +53,3 @@ relay: 0 0 active running
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-runner-ds.service qd-runner-fast.service qd-runner-fast2.service 
-Dec 29 14:54:53 ip-172-31-22-67 bash[31971]: restarted qd-runner-ds
-Dec 29 14:54:53 ip-172-31-22-67 bash[31971]: restarted qd-runner-fast
-Dec 29 14:54:53 ip-172-31-22-67 bash[31971]: restarted qd-runner-fast2
