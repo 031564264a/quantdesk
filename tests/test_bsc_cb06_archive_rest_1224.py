@@ -56,3 +56,9 @@ def test_other_refusals_still_count(monkeypatch):
     assert m.rpc_kind(RuntimeError("HTTPConnectionPool: Max retries exceeded")) == "rpc_denied"
     assert m.rpc_kind(RuntimeError("only the latest 250 blocks are served")) == "provider_window"
     assert m.rpc_kind(RuntimeError("query exceeds max block range")) == "rpc_range"
+
+
+def test_recent_blocks_only_refusal_rests_too_1230():
+    """12-30：「新しいブロックしか出さない」提供元の断りも、古いログを持たない話。errors に数えず、さかのぼりを休む。"""
+    m = load()
+    assert m.rpc_kind(RuntimeError('{"code": -32601, "message": "public endpoint only serves recent blocks (last 10000)."}')) == "provider_archive"

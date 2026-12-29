@@ -405,7 +405,12 @@ def fast_due(chains, heads, last_heads, last_start, now):
 #   全体の警報の間、paper の runner（qd-runner・qd-runner-ds）は新しい回を始めない（CPU と中継の枠を本番の単位に回す。最長 CRASH_HOLD_SEC）。
 COOL = os.environ.get("RUNNER_COOL", "1") == "1"
 COOL_MIN_RUNS, COOL_GAP_SEC, COLD_GAP_SEC = 3000, 6.0, 12.0
-COOL_HF, COLD_HF, HF_MIN_DEBT_USD = 1.02, 1.05, 50.0
+# 12-30 オーナー指示「利益が出ない要因を…全て修正」：清算の線までの近さが読めない単位は、割れそうな人がいても気づけないのに 6 秒おきだった
+# （本番 27 本のうち 9 本。相手は 4〜8 秒で取る）。近さの書き方を 3 つ足して読み（min_hf）、それでも分からない単位は 2 秒おきにする。
+UNKNOWN_GAP_SEC = 2.0
+# 12-30：COOL_HF 1.02 → 1.05。HF 1.02〜1.05 の人がいる単位を 6 秒おきにしていたが、相手は割れてから 4〜8 秒で取る（30 日の精査で、4 秒未満 57%・4〜8 秒 5.5%）。
+# 借入 50 ドル以上の人が線まで 5% 以内にいる単位は毎ブロック見る。全部の bot を戻す時は CPU を測って見直す（今は live/only_units.txt の約 30 本だけ）
+COOL_HF, COLD_HF, HF_MIN_DEBT_USD = 1.05, 1.05, 50.0
 OPP_KEEP_SEC = 86400.0
 HOT_SEC, ALERT_SEC, ALERT_MOVE, CRASH_MOVE, ALERT_CHAINS, CRASH_HOLD_SEC = 1800, 600, 0.01, 0.02, 3, 1800
 # 時刻に合わせて送る単位（live/ai_live.py の DEPLOY_FIRST・PRE_OPEN・BURST、live/early.py の UNITS、live/feed_burst.py の FEED_BURST）。
@@ -416,13 +421,29 @@ NO_COOL = frozenset(x for x in os.environ.get("RUNNER_NO_COOL", "").split(",") i
 
 
 def min_hf(latest):
-    """単位が nearest に書いた借り手（{"hf": .., "debt_usd": ..} の一覧）のうち、借入が HF_MIN_DEBT_USD 以上の人の HF の最小。読めなければ None。"""
+    """単位が書いた「清算の線までの近さ」のうち、借入が HF_MIN_DEBT_USD 以上の人の HF の最小。読めなければ None。読む形：
+    nearest の {"hf": .., "debt_usd": ..}／{"margin_pct_of_debt": 余裕（借金の %）}（Benqi 型。HF ≒ 1 + 余裕）／
+    [借入の割合 ÷ 線, 市場, 借り手, 借金ドル]（Morpho の早期清算。HF ≒ 1 ÷ その値）、near の [担保率 ÷ 下限, 金庫, 番号]（QiDao 型）。"""
     best = None
+
+    def take(hf, debt=None):
+        nonlocal best
+        if isinstance(hf, (int, float)) and not isinstance(hf, bool) and 0 < hf < 100 \
+                and (not isinstance(debt, (int, float)) or debt >= HF_MIN_DEBT_USD):
+            best = hf if best is None else min(best, hf)
     try:
         for x in (latest or {}).get("nearest") or []:
-            if isinstance(x, dict) and isinstance(x.get("hf"), (int, float)) and 0 < x["hf"] < 100 \
-                    and (not isinstance(x.get("debt_usd"), (int, float)) or x["debt_usd"] >= HF_MIN_DEBT_USD):
-                best = x["hf"] if best is None else min(best, x["hf"])
+            if isinstance(x, dict):
+                if isinstance(x.get("hf"), (int, float)):
+                    take(x["hf"], x.get("debt_usd"))
+                elif isinstance(x.get("margin_pct_of_debt"), (int, float)):
+                    take(1 + x["margin_pct_of_debt"] / 100, x.get("debt_usd"))
+            elif isinstance(x, (list, tuple)) and len(x) >= 4 and isinstance(x[0], (int, float)) and x[0] > 0:
+                take(1 / x[0], x[3])
+        near = (latest or {}).get("near")
+        for x in near if isinstance(near, list) else []:
+            if isinstance(x, (list, tuple)) and x:
+                take(x[0])
     except Exception:  # noqa: BLE001
         return None
     return best
@@ -545,7 +566,9 @@ class Pace:
         hf = min_hf((sb or {}).get("latest"))
         if hf is not None and hf < COOL_HF:
             return "normal", 0.0
-        return ("cold", COLD_GAP_SEC) if hf is not None and hf >= COLD_HF else ("cool", COOL_GAP_SEC)
+        if hf is None:
+            return "cool", UNKNOWN_GAP_SEC
+        return ("cold", COLD_GAP_SEC) if hf >= COLD_HF else ("cool", COOL_GAP_SEC)
 
     def report(self, now):
         return {"crash": self.crash(now), "why": self.crash_why if self.crash(now) else "", "until": int(self.crash_until),

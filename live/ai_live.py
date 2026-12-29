@@ -923,6 +923,49 @@ def big_bid(unit, chain, limits, data, profit_hex, got_usd, room_usd, gas, max_f
     return (new, max(tip, new - base * 9 // 8)) if new > max_fee else None
 
 
+# 12-30 オーナー指示「現状で利益が出ない要因を考えて重み付けした上で全て修正」：小口がガスを使い切り、後の大口を送れなくなる
+# （30 日の精査：いまの残高のままの見込みが 700 → 312 ドル。notes/2026-12-29-2110-liq-30days-under10.md）。取った利益は借入の通貨で戻り、ガスの通貨は減るだけ。
+# 決まり：手取り（ガス代の後）が GAS_KEEP_NET_USD 未満の件が使ってよいのは、そのチェーンで見たいちばん多い残高の半分まで。それ以上の件はいつも送る。
+# 入金で残高が増えれば、小口もまた送る。いちばん多い残高は GAS_KEEP_DAYS 日で数え直す（引き出した後に、小口がずっと止まらないように）。
+# **いまは止めてある（GAS_KEEP_FRAC = 0）。** 理由：(1) 根拠の精査（700 → 312 ドル）を 12-30 に別の目でやり直している最中。(2) オーナーの指示
+# 「1 ドル未満でも損しないなら可能な限り取る」（12-26）と当たる。入れるときは 0.5 にする（オーナーに聞いてから）。
+GAS_KEEP_FRAC, GAS_KEEP_NET_USD, GAS_KEEP_DAYS = 0.0, 1.0, 14
+GAS_KEEP_FILE = "ai_gas_keep.json"                 # live/ の下。{チェーン: [いちばん多かった残高（wei）, 見た時刻]}（このプログラムだけが書く）
+
+
+def gas_keep(chain, bal, cost_wei, net_usd, seen, now):
+    """小口のためにガスを使い切らない。→ 断る理由か None。seen（{チェーン: [残高, 時刻]}）を書き換える。残高や手取りが分からないときは止めない（ほかの守りが見る）。"""
+    if not GAS_KEEP_FRAC or not isinstance(bal, int) or bal <= 0:
+        return None
+    try:
+        top, at = int((seen.get(chain) or [0, 0])[0]), float((seen.get(chain) or [0, 0])[1])
+    except (TypeError, ValueError, IndexError):
+        top, at = 0, 0.0
+    if bal > top or not 0 <= now - at <= GAS_KEEP_DAYS * 86400:
+        top, at = bal, now
+        seen[chain] = [top, at]
+    if net_usd is None or net_usd >= GAS_KEEP_NET_USD or bal - cost_wei >= top * GAS_KEEP_FRAC:
+        return None
+    return f"小口は残高の半分まで（残高 {bal / 1e18:.6f}・取り置き {top * GAS_KEEP_FRAC / 1e18:.6f}・手取り {net_usd:.4f} ドル）"
+
+
+def gas_keep_check(chain, bal, cost_wei, net_usd):
+    """控え（GAS_KEEP_FILE）を読んで gas_keep にかけ、変わっていれば書く。控えが読めない・書けないときは止めない。止めてある間は何も読まない。"""
+    if not GAS_KEEP_FRAC:
+        return None
+    try:
+        path = ROOT / "live" / GAS_KEEP_FILE
+        seen = jload(path, {})
+        seen = seen if isinstance(seen, dict) else {}
+        before = json.dumps(seen, sort_keys=True)
+        why = gas_keep(chain, bal, cost_wei, net_usd, seen, time.time())
+        if json.dumps(seen, sort_keys=True) != before:
+            jsave_atomic(path, seen)
+        return why
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def only_units():
     """live/only_units.txt に名前があれば、その単位だけをデプロイ・送信の対象にする（12-26 オーナー指示「このbot以外一旦全部止めて」）。無い・空なら全部。"""
     try:
@@ -1464,7 +1507,10 @@ PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
                "fb_liq_moonwell_timed_base",
                # 12-30 オーナー「利益が1ドルでも出るなら本番に出すことに優先してほしい」。機会は急落の時だけなので、出てから置くと最初の 1 回を逃す。
                # 置く費用（12-30 の実測のガス価格）と 30 日の見込み：fluid_poly 約 0.06／39.5、rmm_gnosis 0.001 未満／1.2、mendi_linea 約 0.56／6.3 ドル（約 3 日で戻る）
-               "fb_liq_fluid_poly", "fb_liq_rmm_gnosis", "fb_liq_mendi_linea"}
+               "fb_liq_fluid_poly", "fb_liq_rmm_gnosis", "fb_liq_mendi_linea",
+               # 12-30 オーナー指示「利益が出ない要因を…全て修正」。契約が無い単位は 30 秒おきにしか動かず（契約があればブロックごと）、相手は 4〜8 秒で取る。
+               # 置く費用は約 0.0008 ドル（Scroll の残高 0.061 ドル）。30 日の見込みは notes/2026-12-30-0010-which-bots-run.md
+               "fb_liq_aave3_scroll"}
 
 
 def plus_seen(unit, chain, v):
@@ -2976,6 +3022,8 @@ def execute(signer_cls=KmsSigner, now=None):
                     if not why and adopt_fee(pre_sig, gas, max_fee, tip, floor):      # 先に署名した値段（決まった値段以下）をそのまま使う
                         max_fee, tip = pre_sig["max_fee"], pre_sig["tip"]
                     cost = gas * max_fee / 1e18 * npx + l1
+                    if not why:                        # 12-30：小口がガスを使い切らない（手取り 1 ドル以上はいつも送る）
+                        why = gas_keep_check(chain, bal, gas * max_fee, None if got_usd is None else got_usd - (cost - l1))
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
                     _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}

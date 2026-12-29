@@ -53,7 +53,7 @@ def test_no_cool_list_covers_every_timed_unit_in_live():
 def test_far_units_are_spaced_and_near_or_found_ones_are_not():
     m = _m()
     p, now, mod = m.Pace(), 1000.0, Mod()
-    assert p.tier("fb_a", mod, ["base"], _sb(), now) == ("cool", m.COOL_GAP_SEC)                       # 機会 0・HF は分からない
+    assert p.tier("fb_a", mod, ["base"], _sb(), now) == ("cool", m.UNKNOWN_GAP_SEC)                    # 機会 0・HF は分からない（12-30：6 秒 → 2 秒）
     sb = _sb()
     sb["latest"]["nearest"] = [{"hf": 1.2, "debt_usd": 900}, {"hf": 1.001, "debt_usd": 3}]            # 3 ドルの人は数えない
     assert m.min_hf(sb["latest"]) == 1.2 and p.tier("fb_a", mod, ["base"], sb, now) == ("cold", m.COLD_GAP_SEC)
@@ -71,12 +71,36 @@ def test_far_units_are_spaced_and_near_or_found_ones_are_not():
         assert m.min_hf(bad) is None
 
 
+def test_nearness_is_read_in_every_shape_the_live_units_write_1230():
+    """12-30：近さの書き方が違う本番の単位（Benqi・Morpho の早期清算・QiDao）も読む。線まで 5% 以内の人がいれば毎ブロック、遠ければ 12 秒、分からなければ 2 秒。"""
+    m = _m()
+    p, now, mod = m.Pace(), 1000.0, Mod()
+    assert m.UNKNOWN_GAP_SEC == 2.0 and m.COOL_HF == 1.05
+    benqi = {"nearest": [{"borrower": "0xb9", "margin_pct_of_debt": 0.03, "debt_usd": 122.7}, {"borrower": "0xb5", "margin_pct_of_debt": 0.001, "debt_usd": 9.0}]}
+    assert abs(m.min_hf(benqi) - 1.0003) < 1e-9                                                       # 9 ドルの人は数えない
+    far = {"nearest": [{"borrower": "0xb9", "margin_pct_of_debt": 31.0, "debt_usd": 500.0}]}
+    pre = {"nearest": [[0.8529, "0xa7272afc", "0x02e2", 9784.01], [0.999, "0xa7272afc", "0x9959", 12.0]]}
+    assert abs(m.min_hf(pre) - 1 / 0.8529) < 1e-9                                                     # 12 ドルの人は数えない
+    qidao = {"near": [[1.054, "0x73a75537", 231], [1.081, "0xfa19c1d1", 163]]}
+    assert m.min_hf(qidao) == 1.054
+    for latest, want in ((benqi, ("normal", 0.0)), (far, ("cold", m.COLD_GAP_SEC)), (pre, ("cold", m.COLD_GAP_SEC)), (qidao, ("cold", m.COLD_GAP_SEC)),
+                         ({"near": [[1.049, "0x73", 1]]}, ("normal", 0.0)), ({"nearest": [{"hf": 1.03, "debt_usd": 77.0}]}, ("normal", 0.0)),
+                         ({"nearest": [{"account": "0xdd", "ratio": 0.0, "debt_usd": 97.0}]}, ("cool", m.UNKNOWN_GAP_SEC)),      # Dolomite の ratio は線が単位ごとに違うので読まない
+                         ({"near": 0}, ("cool", m.UNKNOWN_GAP_SEC)), ({"near": []}, ("cool", m.UNKNOWN_GAP_SEC))):
+        sb = _sb()
+        sb["latest"].update(latest)
+        assert p.tier("fb_a", mod, ["base"], sb, now) == want, latest
+    for bad in ({"near": "x"}, {"near": [[]]}, {"near": [["a", 1]]}, {"near": [[True, 1]]}, {"nearest": [[0, "a", "b", 9e9]]}, {"nearest": [{"margin_pct_of_debt": "3"}]},
+                {"nearest": [[-1.0, "a", "b", 900]]}, {"nearest": [{"margin_pct_of_debt": -150.0, "debt_usd": 900}]}):
+        assert m.min_hf(bad) is None, bad                                                             # 形が違っても例外にしない・負の値は読まない
+
+
 def test_old_opportunities_stop_holding_a_unit_after_a_day():
     """12-26 P238：昔の塵の機会だけで、ずっと毎ブロックのままにしない。プラスの試算・依頼が 1 回でもあった単位は前と同じ。"""
     m = _m()
     p, now, mod = m.Pace(), 1e6, Mod()
     old, new = now - m.OPP_KEEP_SEC - 1, now - m.OPP_KEEP_SEC + 60
-    assert p.tier("fb_a", mod, ["base"], {**_sb(opportunities=9678), "opp_t": old}, now) == ("cool", m.COOL_GAP_SEC)
+    assert p.tier("fb_a", mod, ["base"], {**_sb(opportunities=9678), "opp_t": old}, now) == ("cool", m.UNKNOWN_GAP_SEC)
     assert p.tier("fb_a", mod, ["base"], {**_sb(opportunities=9678), "opp_t": new}, now) == ("normal", 0.0)
     assert p.tier("fb_a", mod, ["base"], _sb(opportunities=9678), now) == ("normal", 0.0)                # 時刻が無い＝まだ分からない
     assert p.tier("fb_a", mod, ["base"], {**_sb(opportunities=9, positive_verified=1), "opp_t": old}, now)[0] == "normal"

@@ -253,7 +253,9 @@ def rpc_kind(e):
         # 12-19 judge：中継の BSC の提供元の一つは最新 250 ブロックの logs しか出さない（さかのぼりで断られ、rpc_denied 1237/2511 runs）。
         # 単位の誤りではなく提供元の窓なので errors に数えない（rpc_ で始めない）。中継は提供元を回すので次の回にまた読む。
         return "provider_window"
-    if "archive requests require" in m or "personal token" in m:
+    if "archive requests require" in m or "personal token" in m or "only serves recent blocks" in m:
+        # 12-30：「public endpoint only serves recent blocks (last 10000)」も同じ（古いログを持たない提供元）。前は見分けられず、
+        # 休まずに毎回聞き直して errors に数えていた（30 分で 251 回のうち 111 回。本番 31 本の読みの失敗の全部）。
         # 12-24 earner-fable（meta P の依頼）：古いログを、鍵の無い提供元が「Archive requests require a personal token」と断る。
         # 単位の誤りではなく提供元の持ち物の話なので errors に数えない（rpc_ で始めない）。さかのぼりは BACK_REST_SEC 休む。
         return "provider_archive"
