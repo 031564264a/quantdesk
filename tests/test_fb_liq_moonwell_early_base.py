@@ -44,6 +44,7 @@ def _quick(monkeypatch):
     monkeypatch.setattr(u, "WATCH_GAP", 0.01)
     monkeypatch.setattr(u, "SEED_DEBTS", "")
     u.LATE["job"] = None
+    u.FORE.update(jobs=[], seen={})
 
 
 # ---------- ネットワークなし ----------
@@ -51,7 +52,8 @@ def _quick(monkeypatch):
 def test_gate_and_manifest():
     from agents_ds.builder import check_code
     src = (UNITDIR / "unit.py").read_text(encoding="utf-8")
-    assert check_code(src) == ["使えない import: concurrent.futures"]      # fb_liq_moonwell_base と同じ（見張りを用意の仕事と並べる）
+    # concurrent.futures は fb_liq_moonwell_base と同じ（見張りを用意の仕事と並べる）。外の値段は、12-29 にオーナーが許可した直前からの送信のためだけ（公開・鍵なし・読むだけ）
+    assert check_code(src) == ["使えない import: concurrent.futures", "許可されていない URL: " + u.SPOT_URL] and u.SPOT_URL.startswith("https://api.exchange.coinbase.com/products/")
     assert u.INTERVAL_SEC >= 30 and u.ENABLED is True and u.NAME == "fb_liq_moonwell_early_base"
     assert u.RELAY == "http://127.0.0.1:8545/paper/base"
     assert not re.search(r"private_key|sendRaw|/live/base", src)
@@ -119,6 +121,7 @@ class Fake:
         # 1 ETH（枠 1600 → 1520）・借金 1550 USDC：新しい値でだけ割れる
         self.snap = {self.bob: {self.mw: (E18, 0), self.mu: (0, 1550 * 10 ** 6)}}
         self.sims, self.logs, self.profit_bps, self.err = [], [], 200, None
+        self.agg, self.stubs = A(0xA66), []      # 値段の口の集計の番地
 
     def one(self, to, d):
         to, s, arg = to.lower(), d[:4], d[4:]
@@ -148,6 +151,8 @@ class Fake:
                     u.S_CACHED: lambda: w(self.cached[to])}[s]()
         if to == self.fc:
             return {u.S_DECIMALS: lambda: w(18), u.S_FOLLOW: lambda: ad(self.fw)}[s]()
+        if to == self.pw and s == u.S_AGG:
+            return ad(self.agg)
         if to in (self.pw, self.pu):
             return w(self.rid[to], self.new[to], self.upd[to], self.upd[to], self.rid[to])
         raise KeyError(to)
@@ -164,7 +169,8 @@ class Fake:
         assert method == "eth_call", method      # この単位は送信しない
         tx, d = params[0], bytes.fromhex(params[0]["data"][2:])
         if tx["to"].lower() == u.DRY_ADDR:
-            assert tx["from"] == u.DRY_OWNER and params[2] == u.dry_override() and int(tx["gas"], 16) == u.SIM_GAS
+            assert tx["from"] == u.DRY_OWNER and {k: v for k, v in params[2].items() if k != self.agg} == u.dry_override() and int(tx["gas"], 16) == u.SIM_GAS
+            self.stubs.append(params[2].get(self.agg))
             a = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"], d[4:])
             self.sims.append(a)
             if self.err:
@@ -329,6 +335,82 @@ def test_revert_is_reported_and_given_up_for_this_round(chain, monkeypatch):
     r = u.step(st)
     assert "intents" not in r and r["fail_kind"].get("sim_revert_swap")
     assert len(chain.sims) == 3 * 6                                      # 1 回 6 本（道 2 × 額 3）を 3 回まで
+
+
+# ---------- 次の更新を待たずに出す（12-29） ----------
+
+def _next(chain, monkeypatch, spot=1895.0, lead=15, bob=1550):
+    """次の刻みまで lead ブロック。いまの値 1900（反映済み）、取引所の値段 spot。1 ETH の枠は 0.8 × 値段。"""
+    st = ready(chain)
+    chain.price[chain.mw], chain.new[chain.pw], chain.cached[chain.fw] = 2000 * E18, 2000 * 10 ** 8, chain.rid[chain.pw]
+    chain.snap[chain.bob][chain.mu] = (0, bob * 10 ** 6)
+    st["pos"][chain.bob][chain.mu] = [0, bob * 10 ** 6]
+    st["ticks"] = {chain.agg: [round(chain.head + lead - u.TICK_BLOCKS * k) for k in (40, 31, 22, 14, 9, 5, 2, 1)]}
+    asked = []
+    monkeypatch.setattr(u, "spot", lambda s: asked.append(s) or spot)
+    monkeypatch.setattr(u, "WATCH_SEC", 0.3)
+    chain.sims.clear()
+    chain.stubs.clear()
+    return st, asked
+
+
+def test_next_tick_is_predicted_from_the_last_updates():
+    bs = [round(1000 + u.TICK_BLOCKS * k) for k in (0, 3, 4, 9, 20, 33, 41)]
+    assert abs(u.next_tick(bs, bs[-1] + 10) - (1000 + u.TICK_BLOCKS * 42)) <= 1
+    assert abs(u.next_tick(bs, round(1000 + u.TICK_BLOCKS * 50.5)) - (1000 + u.TICK_BLOCKS * 51)) <= 1
+    assert u.next_tick(bs[:5], bs[-1]) is None                               # 数が少ない
+    assert u.next_tick(bs[:-1] + [bs[-1] + 40], bs[-1] + 50) is None        # 刻みがずれた
+    assert u.next_tick(bs, bs[-1] + u.TICK_OLD + 1) is None                  # 古すぎる
+
+
+def test_intent_is_made_before_the_update_and_not_counted(chain, monkeypatch):
+    st, asked = _next(chain, monkeypatch, spot=1930.0)
+    r = u.step(st)
+    assert asked == ["WETH"] and len(r["intents"]) == 1, r
+    it = r["intents"][0]
+    assert it["timed"] == {"kind": "tick", "proxy": chain.pw, "block": it["timed"]["block"], "answer": 1930 * 10 ** 8, "after_round": chain.rid[chain.pw], "who": chain.bob, "market": chain.mu}
+    assert abs(it["timed"]["block"] - chain.head - 15) <= 1
+    a = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"], bytes.fromhex(it["data"][10:]))
+    assert a[:4] == (0, chain.mu, chain.mw, chain.bob) and a[4] == int(775 * 1e6) * 9995 // 10000 * 995 // 1000 and a[6] > 1
+    assert {x["code"] for x in chain.stubs} == {u.feed_stub(chain.rid[chain.pw] + 1, 1930 * 10 ** 8, chain.t, 8)}      # 試算は「更新の後」の状態
+    assert (r["opportunities"], r["positive"], r["est_net_usd"]) == (0, 0, 0.0) and not st.get("sent")                 # まだ起きていないので数えない
+    assert "intents" not in u.step(st)                                       # 同じ刻みに 2 度出さない
+    json.dumps(st)
+
+
+@pytest.mark.parametrize("kw,look", [({"spot": 1998.0}, True), ({"spot": 2100.0}, True), ({"lead": 40}, False), ({"lead": 5}, False), ({"bob": 1500}, False), ({"spot": 1994.0}, True)])
+def test_no_early_intent(chain, monkeypatch, kw, look):
+    """線を越えていない・値上がり・まだ遠い・もう近すぎる・3% 下がっても割れる人がいない・その値段では割れない。"""
+    st, asked = _next(chain, monkeypatch, **{"spot": 1930.0, **kw})
+    r = u.step(st)
+    assert "intents" not in r and bool(asked) == look and not chain.sims, (r, asked)
+
+
+def test_early_intent_needs_positive_expected_profit_and_survives_errors(chain, monkeypatch):
+    st, _ = _next(chain, monkeypatch, spot=1930.0)
+    st["gas_price"], st["gas_t"] = 2 * 10 ** 9, time.time() + 99
+    r = u.step(st)
+    assert "intents" not in r and r["fore_log"][-1]["broken"] == 1
+    st, _ = _next(chain, monkeypatch, spot=1930.0)
+    u.FORE["seen"] = {}
+    monkeypatch.setattr(u, "spot", lambda s: 1 / 0)
+    r = u.step(st)
+    assert "intents" not in r and r["errors"] == 0 and "ZeroDivisionError" in r["fore_log"][-1]["err"]      # 外の値段が読めなくても、いつもの見張りは続く
+
+
+def test_update_logs_are_kept_for_the_prediction(chain):
+    st = ready(chain)
+    chain.logs += [{"address": chain.agg, "blockNumber": hex(b), "topics": [u.T_ANSWER], "data": "0x"} for b in (4100, 4250, 4400)]
+    st.update(tick_t=0, tick_fwd=4990, tick_back=4990, tick_floor=0, ticks={})
+    u.step(st)
+    assert st["ticks"][chain.agg] == [4100, 4250, 4400] and st["tick_fwd"] == 5001
+
+
+def test_table_matches_the_sender():
+    from live import moon_timed as mt
+    assert u.p_move(1.05) == mt.p_move(1.05) and u.p_move(0.95) == mt.p_move(0.95) and u.p_move(2) == mt.p_move(2) and u.WIN_PRIOR == mt.WIN
+    assert u.feed_stub(5, 7, 9, 8) == mt.feed_stub(5, 7, 9, 8) and sorted(x[1] for x in u.SPOT.values()) == sorted(mt.FEEDS.values())
+    assert u.TIMED_N == mt.TICK["before"] + mt.TICK["after"] + 1 and u.TIMED_GAS == mt.MISS_GAS
 
 
 def test_collateral_priced_from_eth_moves_together(chain):

@@ -33,10 +33,11 @@ from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
 try:
-    from live import early, feed_burst
+    from live import early, feed_burst, moon_timed
 except ImportError:                          # python live/ai_live.py として動くとき
     import early
     import feed_burst
+    import moon_timed
 
 ROOT = Path(__file__).resolve().parents[1]
 ETC = Path("/etc/quantdesk")
@@ -234,6 +235,10 @@ def _save_ledger(led, before):
                     was = o.get(x) or []
                     c[x] = [y for y in c.get(x) or [] if y not in was or y in n]
                     c[x] += [y for y in n if y not in was and y not in c[x]]
+                elif isinstance(n, dict):      # 12-29（審査の指摘）：feed_loss_usd は単位ごとの表。数として引くと TypeError で落ち、その回の損が全部残らなかった
+                    was, t = o.get(x) or {}, c.setdefault(x, {})
+                    for y, m in n.items():
+                        t[y] = round(t.get(y, 0) + m - was.get(y, 0), 6)
                 else:
                     c[x] = round(c.get(x, 0) + n - o.get(x, 0), 6)
     jsave_atomic(LEDGER, cur)
@@ -532,6 +537,8 @@ def burst_quiet(chain, now=None):
     """時刻に合わせて続けて送る単位（BURST）が番号（nonce）を使っている間か（開く 20 秒前〜12 秒後）。同じアドレスのほかの取引を
     その間に出すと番号がずれ、続けて送る分が届かない（12-23 の再確認）。"""
     now = time.time() if now is None else now
+    if moon_timed.quiet(chain, now):      # 12-29：Moonwell の直前から送る 2〜3 秒
+        return True
     return any(c["chain"] == chain and (now + 20) % c["period"] < 32 for u, c in BURST.items() if u not in BURST_OFF)
 
 
@@ -2802,6 +2809,18 @@ def execute(signer_cls=KmsSigner, now=None):
                     report.setdefault("early", {})[f"{unit}:{who[:10]}"] = why
             except Exception as e:  # noqa: BLE001  ここの失敗で、ほかの単位の送信を止めない
                 report.setdefault("early", {})[unit] = f"受け取れない：{str(e)[:120]}"
+        if unit in moon_timed.MOON_TIMED:          # 値段の更新の直前から送る（timed 付きの依頼）。12-29 オーナー許可、Moonwell の早い入口の単位だけ
+            for it in [i for i in its if i.get("timed")]:
+                data = str(it.get("data", ""))
+                try:
+                    if not re.fullmatch(r"0x[0-9a-fA-F]+", data) or data[:10].lower() != selector_of(cfg["src"], cfg["entry"]):
+                        why = "関数が live.yaml の entry でない"
+                    else:
+                        why = moon_timed.arm(sys.modules[__name__], unit, chains.get(str(it.get("chain", ""))), it, lambda: cached_signer(signer_cls, key), limits, time.time(), _reviewed())
+                except Exception as e:  # noqa: BLE001  ここの失敗で、いつもの送信を止めない
+                    why = f"受け取れない：{str(e)[:120]}"
+                report.setdefault("moon", {})[unit] = why
+        its = [i for i in its if not i.get("timed")]      # 印の付いた依頼は、いつもの道では送らない（まだ起きていない状態の試算が前提のため）
         gap = SEND_GAP_OK.get(unit, SEND_GAP)
         if now - state.get(unit, 0) < gap:
             continue

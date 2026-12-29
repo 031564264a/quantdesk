@@ -74,7 +74,9 @@ def message(bot, d, cur):
     parts = []
     if d["profit_usd"]:
         parts.append(f"利益 +${d['profit_usd']:.4f}")
-    if d["loss_usd"]:
+    if d["loss_usd"] < 0:      # 12-29：送る前に最悪の額を数え、結果が出てから差額を戻す送り方（live/moon_timed.py）
+        parts.append(f"多めに数えた損失を戻した ${-d['loss_usd']:.4f}")
+    elif d["loss_usd"]:
         parts.append(f"損失 -${d['loss_usd']:.4f}")
     if d["landed"]:
         parts.append(f"成功 {d['landed']} 件")
@@ -90,7 +92,7 @@ def message(bot, d, cur):
     body = "、".join(parts)
     # 12-23 オーナー指示「累計を出さない。1 回あたりの純利益を書いて」。純利益＝利益 − ガス代などの損失（デプロイ費は取引の損益ではないので除く）
     n = max(d["sent"], d["landed"] + d["reverted"])
-    if n > 0:
+    if n > 0 and d["loss_usd"] >= 0:      # 戻した回は、前の知らせで多めに数えた分が混ざるので、純利益を出さない（空振りが「利益」に見える）
         net = d["profit_usd"] - (d["loss_usd"] - d.get("deploy_usd", 0))
         usd = lambda v: f"{'-' if v < 0 else '+'}${abs(v):.4f}"  # noqa: E731
         body += f"\n1 回あたりの純利益：{usd(net / n)}" + (f"（{n:.0f} 件の平均。合計 {usd(net)}）" if n > 1 else "")

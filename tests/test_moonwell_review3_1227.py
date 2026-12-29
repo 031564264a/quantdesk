@@ -286,7 +286,7 @@ def test_people_without_a_route_do_not_hide_the_next_one(early, monkeypatch):
     st = {"markets": mk, "routes": {early.pair_key({"markets": mk}, MWETH, MUSDC): {"t": 0, "r": [[[A(9), 0, USDC]]]}}, "gas_price": 10 ** 7}
     now = {"block": 1, "px": {MUSDC: P_USDC, MWETH: 2000 * E18, MCBBTC: P_BTC}, "in": {m: {"new": p} for m, p in ((MWETH, 1900 * E18), (MCBBTC, P_BTC))}}
     tried = []
-    monkeypatch.setattr(early, "live_now", lambda data, tag="latest", sec=6: (tried.append((data, sec)), (10 ** 8, None))[1])
+    monkeypatch.setattr(early, "live_now", lambda data, tag="latest", sec=6, extra=None: (tried.append((data, sec)), (10 ** 8, None))[1])
     c = [(100.0 - i, A(i), MCBBTC, MUSDC, 10 ** 8, "f:1") for i in range(1, 6)] + [(50.0, A(6), MWETH, MUSDC, 5 * 10 ** 7, "g:1")]
     log, hit = early.attempt(st, now, c)
     assert hit and hit["x"][1] == A(6) and all(bytes.fromhex(A(6)[2:]) in d and sec == early.QUICK_MAX for d, sec in tried)                   # 前は「道が無い」5 人で終わっていた

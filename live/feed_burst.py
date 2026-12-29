@@ -120,12 +120,12 @@ def plan(api, unit, to, data, at, limits):
 def settle(api, unit, to, row, jobs, p):
     """結果を受領書で確かめて帳簿に書く。受領書が無い分は最悪の額を損に数える。"""
     chain, tot = FEED_BURST[unit]["chain"], 0.0
-    out = []
+    out, gap = [], False
     for t, j in jobs:
         used, won = p["worst"], 0.0
         try:
             t["tx"] = j.result(15)
-            if "nonce" in t:
+            if "nonce" in t and not gap:      # 12-29：前の番号が断られていたら、後ろの番号は覚えない（覚えると、いつもの送信が抜けた番号を飛ばして詰まる）
                 getattr(api, "nonce_note", lambda c, n: None)(chain, t["nonce"])      # 12-24：番号は送る係の中の 1 か所で数える
             rec = api.wait_receipt(chain, t["tx"], 12)
             if rec:
@@ -136,6 +136,7 @@ def settle(api, unit, to, row, jobs, p):
                     t["received_usd"], won = (round(got, 4), max(got, 0.0)) if read else (None, 0.0)
         except Exception as e:  # noqa: BLE001
             t["error"] = str(e)[:200]
+            gap = gap or "tx" not in t
             if "tx" not in t and "insufficient funds" in t["error"].lower():
                 used = 0.0                                    # 受け付けられていない
         t["gas_usd"] = round(used, 6)

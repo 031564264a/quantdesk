@@ -19,6 +19,10 @@
   - 同じ借り手・同じ値の回には 1 回だけ。送る係は同じチェーンの前の取引の結果を待ち、送る直前にもう一度試算するので、先に入った方だけが残る。
 割り込みはしない：見ているのはブロックに入った後の値だけ。待っている取引は見ない。
 入口は決められた使い方（1 回の清算の返済を入口に全部通す）だけ。
+12-29（オーナー「はい」：起きる直前から送る。1 回の場面で 1 ドル、1 日 3 ドルまで）：更新は値段ごとに約 30 秒の決まった刻みで入る。次の刻みの 2〜3 秒前に
+  公開の取引所（Coinbase、鍵なし）の値段が更新の線を越えていて、その値段なら割れる人がいて、更新の後の状態の試算が通れば、timed 付きの依頼を出す。
+  続けて送るのは live/moon_timed.py だけ（送る前にもう一度、自分で試算する）。まねた相手：0x86bb8786c438e1641725ed9cfff8d5da39a6fe7b（0x0d1c692760…、
+  ブロック 76416918。刻みの前から 1 ブロックに 1 本）。notes/2026-12-29-1530-moonwell-two-moments.md
 自己完結（他の bot を import しない）。中継・まとめ読み・道探しは bots/fb_liq_moonwell_base から写した。
 """
 import json
@@ -83,6 +87,16 @@ BACK_CHUNKS, BACK_MAX, BACK_EVERY_SEC, SCAN_SEC = 4, 1_300_000, 30, 5
 ADDR_PER_CALL = 10
 MAX_BORROWERS = 4000
 CHORE_WAIT = 20            # 用意の仕事を待つ上限（秒）
+# 次の更新を待たずに出す依頼（12-29）。更新の線は live/moon_timed.py の FEEDS と同じ
+SPOT = {"AERO": ("AERO-USD", 0.005), "WETH": ("ETH-USD", 0.0015), "cbBTC": ("BTC-USD", 0.001), "cbXRP": ("XRP-USD", 0.005), "VIRTUAL": ("VIRTUAL-USD", 0.005),
+        "WELL": ("WELL-USD", 0.005), "MORPHO": ("MORPHO-USD", 0.005), "VVV": ("VVV-USD", 0.005), "MAMO": ("MAMO-USD", 0.005)}
+SPOT_URL = "https://api.exchange.coinbase.com/products/%s/book?level=1"
+TICK_BLOCKS = 150.0845     # 刻みの間隔（ブロック）。12-27〜12-29 の 2,000 件の更新から、どの値段も 150.083〜150.086
+TICK_KEEP, TICK_MIN, TICK_OLD = 16, 6, 100_000      # 予想に使う更新の数・いちばん少ない数・これより古い更新しか無ければ予想しない（ブロック）
+TICK_FIT = 4               # 直前の更新が、予想の線からこれより離れていたら予想しない（刻みがずれた時）
+LEAD = (10, 20)            # 予想のブロックの何ブロック前に調べ始めるか（0.2 秒ごと。調べ・受け渡し・確認・署名に約 1 秒、送るのは 5 ブロック前から）
+TICK_BACK, TICK_CHUNKS = 200_000, 4      # 始めに、更新のログをさかのぼる幅と、1 回に読む本数
+TIMED_N, TIMED_GAS = 7, 750_000         # 送る本数と、空振り 1 本のガス
 
 # 古くから借りている人（番地 40 桁＋借金のドル 6 桁、どちらも 16 進）。bots/fb_liq_moonwell_base の写し（12-23 に借金が 20 ドル以上残っていた人）
 SEED_DEBTS = """
@@ -312,6 +326,7 @@ def sel(sig):
 
 T_BORROW = "0x" + kec(b"Borrow(address,uint256,uint256,uint256)").hex()
 T_EARLY = "0x" + kec(b"PriceUpdatedEarlyAndLiquidated(address,uint256,address,address,uint256,uint256)").hex()
+T_ANSWER = "0x" + kec(b"AnswerUpdated(int256,uint256,uint256)").hex()
 HOP = "(address,uint8,address)[]"
 S_LIQUIDATE = sel("liquidateEarly(uint8,address,address,address,uint256," + HOP + ",uint256)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
@@ -322,6 +337,7 @@ S_CASH, S_UNDERLYING, S_COMPTROLLER = sel("getCash()"), sel("underlying()"), sel
 S_PRICE, S_FEED, S_SYMBOL, S_DECIMALS = sel("getUnderlyingPrice(address)"), sel("getFeed(string)"), sel("symbol()"), sel("decimals()")
 S_CACHED, S_ROUND, S_PRICEFEED = sel("cachedRoundId()"), sel("latestRoundData()"), sel("priceFeed()")
 S_BPS, S_DELAY, S_FOLLOW = sel("liquidatorFeeBps()"), sel("maxRoundDelay()"), sel("base()")
+S_AGG = sel("aggregator()")
 S_BALANCE = sel("balanceOf(address)")
 S_V3POOL = sel("getPool(address,address,uint24)")
 S_CLPOOL = sel("getPool(address,address,int24)")
@@ -489,10 +505,10 @@ def usd(amount, price):
     return amount * price / 1e36
 
 
-def live_now(data, tag="latest", sec=6):
+def live_now(data, tag="latest", sec=6, extra=None):
     """本番の契約と同じ中身を最新の状態で確かめる。→ (利益, None) か (None, エラー)"""
     try:
-        out = rpc_now("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, tag, dry_override()], sec)
+        out = rpc_now("eth_call", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, tag, {**dry_override(), **(extra or {})}], sec)
         return int(out[2:66], 16), None
     except Exception as e:  # noqa: BLE001
         return None, e
@@ -607,6 +623,10 @@ def load_markets(state, now):
             mk[m].update(entry=True, pf=word_addr(pf[1]), bps=num(bps), delay=num(delay), fdec=num(dec) or 8)
         elif num(follow):                              # cbETH などの合成の値段。もとの口（ETH）が早く変わると一緒に動く
             mk[m]["follow"] = word_addr(follow[1])
+    es = [m for m in ks if mk[m].get("entry")]
+    for m, x in zip(es, multicall([(mk[m]["pf"], S_AGG) for m in es])):
+        if num(x):
+            mk[m]["agg"] = word_addr(x[1])      # 更新のログを出す番地（刻みの予想に使う）
     state.update(markets=mk, markets_t=now, oracle=oracle, cf=num(head[0]), inc=num(head[1]))
 
 
@@ -640,6 +660,51 @@ def parse_logs(logs):
             early.append({"tx": lg["transactionHash"], "block": blk, "borrower": b, "repay": int.from_bytes(d[:32], "big"),
                           "m_coll": word_addr(d[32:64]), "m_debt": word_addr(d[64:96])})
     return who, early
+
+
+def tick_logs(aggs, frm, to):
+    """値段の更新のログ → {集計の番地: [ブロック]}"""
+    out = {}
+    for lg in get_logs(aggs, [T_ANSWER], frm, to) if aggs else []:
+        out.setdefault(lg["address"].lower(), []).append(int(lg["blockNumber"], 16))
+    return out
+
+
+def scan_ticks(st, head):
+    """更新のブロックを新しい側と、始めだけ古い側へ読む。→ 足す分"""
+    aggs = sorted({x["agg"] for x in st["markets"].values() if x.get("agg") and x["sym"] in SPOT})
+    fwd, got = st.get("tick_fwd") or head, {}
+    back, floor = st.get("tick_back") or fwd, st.get("tick_floor") or max(0, head - TICK_BACK)
+    spans = []
+    while fwd <= head and len(spans) < TICK_CHUNKS:
+        spans.append((fwd, min(fwd + LOG_CHUNK - 1, head)))
+        fwd = spans[-1][1] + 1
+    while back > floor and len(spans) < TICK_CHUNKS:
+        spans.append((max(floor, back - LOG_CHUNK), back - 1))
+        back = spans[-1][0]
+    for a, b in spans:
+        for k, v in tick_logs(aggs, a, b).items():
+            got.setdefault(k, []).extend(v)
+    return {"tick_fwd": fwd, "tick_back": back, "tick_floor": floor, "ticks": got}
+
+
+def next_tick(blocks, head):
+    """直前の更新のブロックから、head より後の最初の刻みのブロックを予想する。予想できなければ None。"""
+    bs = sorted(set(blocks))[-TICK_KEEP:]
+    if len(bs) < TICK_MIN or head - bs[-1] > TICK_OLD:
+        return None
+    ks = [0]
+    for a, b in zip(bs, bs[1:]):
+        ks.append(ks[-1] + round((b - a) / TICK_BLOCKS))
+    mk, mb = sum(ks) / len(ks), sum(bs) / len(bs)
+    var = sum((k - mk) ** 2 for k in ks)
+    step = sum((k - mk) * (b - mb) for k, b in zip(ks, bs)) / var if var else 0
+    if not TICK_BLOCKS - 0.5 < step < TICK_BLOCKS + 0.5:
+        return None
+    base = mb - step * mk
+    if any(abs(b - base - step * k) > TICK_FIT for k, b in zip(ks[-3:], bs[-3:])):
+        return None
+    return round(base + step * (int((head - base) // step) + 1))
 
 
 def scan(st, head):
@@ -740,6 +805,11 @@ def chores(st):
             out["scan"] = scan(st, int(rpc("eth_blockNumber", []), 16))
     except Exception as e:  # noqa: BLE001
         out["errs"].append(("logs", e))
+    try:
+        if now - st.get("tick_t", 0) >= SCAN_SEC:
+            out["tick"] = {**scan_ticks(st, int(rpc("eth_blockNumber", []), 16)), "tick_t": now}
+    except Exception as e:  # noqa: BLE001
+        out["errs"].append(("ticks", e))
     return out
 
 
@@ -752,6 +822,12 @@ def merge(state, res, out):
             state[k] = out[k]
     for k in ("pos", "seen", "routes", "tried"):
         state.setdefault(k, {}).update(out.get(k, {}))
+    t = out.get("tick")
+    if t:
+        for a, bs in t.pop("ticks").items():
+            keep = state.setdefault("ticks", {})
+            keep[a] = sorted({*keep.get(a, []), *bs})[-TICK_KEEP:]
+        state.update(t)
     s = out.get("scan")
     if s:
         who, known = s.pop("who"), state.setdefault("borrowers", {})
@@ -917,7 +993,7 @@ def spread(lists, n):
     return [y for x, k in zip(lists, take) for y in x[:k]]
 
 
-def attempt(st, now, cands, dead=None):
+def attempt(st, now, cands, dead=None, extra=None):
     """割れる人の、道と大きさの組を同時に試算する。→ (記録, いちばん期待純利益の大きい形 か None)"""
     lists, judged, dead = [], set(), {} if dead is None else dead
     for cap, b, m, d, repay, rid in cands:
@@ -937,7 +1013,7 @@ def attempt(st, now, cands, dead=None):
     px = {m: early_px(st, now, m) for m in {x[2] for x in tries}}
 
     def one(x):
-        g, e = live_now(liq_data(0, x[3], x[2], x[1], x[4], x[5]), tag=EYE_TAG, sec=QUICK_MAX)      # 12-27：待つのをやめた後も最長 6 秒残って、次の試算の席をふさいでいた
+        g, e = live_now(liq_data(0, x[3], x[2], x[1], x[4], x[5]), tag=EYE_TAG, sec=QUICK_MAX, extra=extra)      # 12-27：待つのをやめた後も最長 6 秒残って、次の試算の席をふさいでいた
         if e is not None:
             errs.append(classify_revert(e))
         if e is None or "revert" in str(e).lower():
@@ -955,6 +1031,97 @@ def attempt(st, now, cands, dead=None):
             dead[key] = dead.get(key, 0) + 1
         return log, None
     return log, {"usd": best[0], "g": best[1], "x": best[2], "cost": cost}
+
+
+# ---------- 次の更新を待たずに出す（12-29） ----------
+
+def feed_stub(rid, answer, at, dec):
+    """値段の口の中身を「更新の後」に置き換えるコード（試算の中だけ。live/moon_timed.py の写し）。"""
+    word = lambda v: b"\x7f" + int(v).to_bytes(32, "big")  # noqa: E731
+    head = bytes.fromhex("60003560e01c63313ce5671461")
+    body = b"".join(word(v) + b"\x60" + bytes([32 * i]) + b"\x52" for i, v in enumerate((rid, answer, at, at, rid))) + bytes.fromhex("60a06000f3")
+    return "0x" + (head + (len(head) + 3 + len(body)).to_bytes(2, "big") + b"\x57" + body + b"\x5b" + word(dec) + bytes.fromhex("60005260206000f3")).hex()
+
+
+def spot(sym):
+    """公開の取引所の、いまの買いと売りの真ん中（ドル）。鍵なし。"""
+    j = requests.get(SPOT_URL % SPOT[sym][0], timeout=0.8, headers={"User-Agent": "Mozilla/5.0"}).json()
+    bid, ask = float(j["bids"][0][0]), float(j["asks"][0][0])
+    if not 0 < bid <= ask < bid * 1.01:
+        raise ValueError("板が薄い")
+    return (bid + ask) / 2
+
+
+def p_move(ratio):
+    """値段のずれ ÷ 更新の線 → 次の刻みで更新が来る見込み（live/moon_timed.py と同じ表）。"""
+    return 0.0 if ratio < 0.9 else 0.1 if ratio < 1.0 else 0.4 if ratio < 1.1 else 0.7
+
+
+def shifted(st, now, m, new):
+    """入口 m に、次の更新（値 new、いまの次の番号）が入った後の見え方。"""
+    x = now["in"][m]
+    return {**now, "in": {m: {**x, "rid": x["rid"] + 1, "new": new, "upd": now["t"]}}}
+
+
+def foresee(st, now, m, block):
+    """次の刻み（block）で更新が来たら取れる形を、前もって試算する。→ (記録, 依頼にする形 か None)"""
+    mk, x = st["markets"][m], now["in"][m]
+    sym, line = mk["sym"], SPOT[mk["sym"]][1]
+    scale = 10 ** (36 - mk["fdec"] - mk["dec"])
+    log = {"sym": sym, "tick": block, "head": now["block"]}
+    ans, old = int(spot(sym) * 10 ** mk["fdec"]), x["new"] // scale
+    ratio = (1 - ans / old) / line
+    log["ratio"], p = round(ratio, 2), p_move(ratio)
+    if not p:
+        return log, None
+    then = shifted(st, now, m, ans * scale)
+    cands = [(c[0] * 0.995, *c[1:4], c[4] * 995 // 1000, c[5]) for c in broken(st, then)]      # 予想の値段の誤差（9 割が 0.1% 以内）の分だけ、返す額を小さくする
+    log["broken"] = len(cands)
+    if not cands:
+        return log, None
+    rid = x["rid"] & (2 ** 64 - 1)
+    more, hit = attempt(st, then, cands, {}, {mk["agg"]: {"code": feed_stub(rid + 1, ans, now["t"], mk["fdec"])}})
+    log.update({k: more.get(k) for k in ("tries", "passed", "sim_ms", "profit_usd", "errs", "why") if k in more})
+    if not hit:
+        return log, None
+    miss = hit["cost"] * TIMED_N * TIMED_GAS / GAS_EST
+    log["miss_usd"] = round(miss, 4)
+    if hit["usd"] * p * WIN_PRIOR <= miss:                 # 期待純利益がマイナスなら出さない
+        return log, None
+    log["asked"] = True
+    return log, {**hit, "timed": {"kind": "tick", "proxy": mk["pf"], "block": block, "answer": ans, "after_round": rid, "who": hit["x"][1], "market": hit["x"][3]}, "p": p, "sym": sym}
+
+
+def ahead(st, now, box):
+    """刻みが近い値段を、別の糸で調べ始める（見張りは止めない）。もう調べ終わったものがあれば、その形を返す。"""
+    for m, x in now["in"].items():
+        mk = st["markets"][m]
+        if mk["sym"] not in SPOT or not mk.get("agg") or x["new"] != now["px"].get(m):      # 新しい値がもう出ていて反映待ちの時は、いつもの道の仕事
+            continue
+        nxt = next_tick(st.get("ticks", {}).get(mk["agg"], []), now["block"])
+        key = mk["agg"] + ":" + str(nxt)
+        if nxt is None or not LEAD[0] <= nxt - now["block"] <= LEAD[1] or key in FORE["seen"]:
+            continue
+        FORE["seen"][key] = now["block"]
+        FORE["seen"] = dict(list(FORE["seen"].items())[-60:])
+        if broken(st, shifted(st, now, m, now["px"][m] * 97 // 100)):      # 3% 下がっても割れる人がいなければ、取引所にも聞かない
+            FORE["jobs"].append(FORE_POOL.submit(foresee, {**st, "pos": dict(st.get("pos", {}))}, now, m, nxt))
+    done = [j for j in FORE["jobs"] if j.done()]
+    FORE["jobs"] = [j for j in FORE["jobs"] if not j.done()]
+    best = None
+    for j in done:
+        try:
+            log, hit = j.result()
+        except Exception as e:  # noqa: BLE001
+            log, hit = {"err": type(e).__name__ + ": " + str(e)[:100]}, None
+        box["fore"].append(log)
+        if hit and hit["timed"]["block"] - now["block"] >= 5 and (best is None or hit["usd"] * hit["p"] > best["usd"] * best["p"]):
+            best = hit
+    return best
+
+
+FORE = {"jobs": [], "seen": {}}
+FORE_POOL = ThreadPoolExecutor(3)
 
 
 def look(st, box):
@@ -976,7 +1143,7 @@ def look(st, box):
                                 "drop_pct": round(100 * (1 - now["in"][m]["new"] / now["px"][m]), 3), "broken": len(cands)}
     cands = [c for c in cands if box["dead"].get((c[1], c[5]), 0) < 3]      # 3 回続けて通らなかった人は、次の値まで休む
     if not cands:
-        return None
+        return ahead(st, now, box)      # いま取れる人がいない時だけ、次の更新を先回りして調べる
     log, hit = attempt(st, now, cands, box["dead"])
     box["logs"].append(log)
     if not hit:
@@ -1038,6 +1205,10 @@ def take(state, res, hit):
     """通った形を依頼にする。"""
     cap, b, m, d, amt, route, rid = hit["x"]
     net = hit["usd"] - hit["cost"]
+    if hit.get("timed"):      # まだ起きていないので、機会・プラスには数えない
+        res["intents"] = [{"chain": CHAIN, "why": f"{b[:10]} {hit['sym']} の次の更新を待つ 取れた時 {net:.4f} ドル",
+                           "data": "0x" + liq_data(0, d, m, b, amt, route, min_profit_floor(hit["g"], hit["usd"], hit["cost"])).hex(), "timed": hit["timed"]}]
+        return
     old = state.setdefault("sent", {}).pop(b + "|" + rid, None)
     n = old[1] + 1 if isinstance(old, list) else 1
     state["sent"][b + "|" + rid] = [round(time.time(), 2), n]
@@ -1076,7 +1247,7 @@ def step(state: dict) -> dict:
         job, old = None, LATE["job"]
         if old is None or old.done():
             LATE["job"] = job = ex.submit(chores, {k: dict(v) if isinstance(v, dict) else v for k, v in state.items()})
-        box = {"read": [], "gap": [], "age": [], "logs": [], "rounds": {}, "dead": {}, "err": None, "err_n": 0}
+        box = {"read": [], "gap": [], "age": [], "logs": [], "rounds": {}, "dead": {}, "fore": [], "err": None, "err_n": 0}
         hit = watch(state, box, t0 + WATCH_SEC, lambda: job is not None and not job.done())
         if job is not None and job.done():
             merge(state, res, job.result())
@@ -1094,12 +1265,19 @@ def step(state: dict) -> dict:
         state["rounds_n"] = state.get("rounds_n", 0) + len(box["rounds"])
         state["round_log"] = (state.get("round_log", []) + list(box["rounds"].values()))[-10:]
         state["sim_log"] = (state.get("sim_log", []) + box["logs"][:5])[-10:]
+        for x in box["fore"]:
+            c = state.setdefault("fore_n", {})
+            for k in ("looked", *(["over"] if x.get("ratio", 0) >= 0.9 else []), *(["asked"] if x.get("asked") else []), *(["err"] if x.get("err") else [])):
+                c[k] = c.get(k, 0) + 1
+        state["fore_log"] = (state.get("fore_log", []) + [x for x in box["fore"] if x.get("broken") or x.get("err")])[-20:]
         res.update({
             "markets": len(state["markets"]), "entrances": sum(1 for x in state["markets"].values() if x.get("entry")),
             "borrowers": len(state.get("borrowers", {})), "read": len(seen), "near": sum(1 for s in seen.values() if near(s)),
             "routes": len(state.get("routes", {})), "gas_price_gwei": round((state.get("gas_price") or 0) / 1e9, 6),
             "scan": {k: state.get(k) for k in ("fwd", "back", "back_floor")}, "rounds_seen": state["rounds_n"], "round_log": state["round_log"][-5:],
             "sim_log": state["sim_log"][-5:], "hit_log": state.get("hit_log", [])[-5:], "race_cum": state.get("race_cum"), "race_log": state.get("race_log", [])[-5:],
+            "fore": {**state.get("fore_n", {}), "ticks": {x["sym"]: len(state.get("ticks", {}).get(x.get("agg"), [])) for x in state["markets"].values() if x["sym"] in SPOT}},
+            "fore_log": state.get("fore_log", [])[-5:],
             "watch": {"n": len(box["read"]), "read_p50": pctl(box["read"], 0.5), "read_p95": pctl(box["read"], 0.95),
                       "gap_p50": pctl(box["gap"], 0.5), "gap_p95": pctl(box["gap"], 0.95), "gap_max": max(box["gap"], default=None), "err_n": box["err_n"],
                       "age_p50": pctl(box["age"], 0.5), "age_max": max(box["age"], default=None), "stale": sum(1 for a in box["age"] if a > STALE_SEC)},
