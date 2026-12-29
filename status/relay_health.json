@@ -1,125 +1,100 @@
 {
- "updated": "2026-12-30 01:48 JST",
+ "updated": "2026-12-30 02:03 JST",
  "ok": false,
- "t": 1798562934,
- "calls": 82486,
- "waits": 8106,
+ "t": 1798563833,
+ "calls": 80275,
+ "waits": 7070,
  "denied": 0,
- "over_2s": 183,
+ "over_2s": 158,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 162,
-   "waits": 621,
+   "calls": 280,
+   "waits": 782,
    "denied": 0,
-   "wait_rate": 3.833,
-   "in_a_row": 326,
+   "wait_rate": 2.793,
+   "in_a_row": 327,
    "why": null,
    "delay": {
-    "avg_ms": 838.1,
-    "over_500ms": 0.4506,
-    "over_2s": 0.1358
-   }
-  },
-  {
-   "lane": "paper",
-   "chain": "soneium",
-   "calls": 1151,
-   "waits": 286,
-   "denied": 0,
-   "wait_rate": 0.248,
-   "in_a_row": 3,
-   "why": {
-    "method": "eth_getLogs",
-    "share": 1.0,
-    "reasons": {
-     "cooldown": 0.33,
-     "rps": 0.17,
-     "old": 0.17
-    }
-   },
-   "delay": {
-    "avg_ms": 160.9,
-    "over_500ms": 0.0547,
-    "over_2s": 0.0017
+    "avg_ms": 631.8,
+    "over_500ms": 0.4,
+    "over_2s": 0.0679
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 36.6,
-   "over_500ms": 0.0031,
+   "avg_ms": 37.4,
+   "over_500ms": 0.0036,
    "over_2s": 0.0
   },
   "sei": {
-   "avg_ms": 50.4,
+   "avg_ms": 33.0,
    "over_500ms": 0.0,
    "over_2s": 0.0
   },
   "soneium": {
-   "avg_ms": 835.2,
-   "over_500ms": 0.25,
-   "over_2s": 0.25
+   "avg_ms": 420.5,
+   "over_500ms": 0.0,
+   "over_2s": 0.0
   },
   "xdc": {
-   "avg_ms": 72.1,
+   "avg_ms": 119.6,
    "over_500ms": 0.0,
    "over_2s": 0.0
   }
  },
- "unit_slow": {
-  "bsc": 0.1288
- },
+ "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 94.1,
-   "over_500ms": 0.0151,
+   "avg_ms": 95.0,
+   "over_500ms": 0.0124,
    "over_2s": 0.0001
   },
   "optimism": {
-   "avg_ms": 102.9,
-   "over_500ms": 0.008,
+   "avg_ms": 86.7,
+   "over_500ms": 0.004,
    "over_2s": 0.0
   },
   "avalanche": {
-   "avg_ms": 110.3,
-   "over_500ms": 0.0222,
-   "over_2s": 0.001
+   "avg_ms": 100.6,
+   "over_500ms": 0.0196,
+   "over_2s": 0.0008
   },
   "gnosis": {
-   "avg_ms": 99.5,
-   "over_500ms": 0.0472,
+   "avg_ms": 101.2,
+   "over_500ms": 0.0425,
    "over_2s": 0.0
   },
   "bsc": {
-   "avg_ms": 284.9,
-   "over_500ms": 0.1288,
-   "over_2s": 0.041
+   "avg_ms": 238.8,
+   "over_500ms": 0.0775,
+   "over_2s": 0.031
   },
   "polygon": {
-   "avg_ms": 90.2,
-   "over_500ms": 0.0157,
+   "avg_ms": 85.3,
+   "over_500ms": 0.0189,
    "over_2s": 0.0025
   },
   "linea": {
-   "avg_ms": 111.0,
-   "over_500ms": 0.0261,
+   "avg_ms": 109.5,
+   "over_500ms": 0.0315,
    "over_2s": 0.0
   },
   "arbitrum": {
-   "avg_ms": 88.4,
-   "over_500ms": 0.0165,
-   "over_2s": 0.0004
+   "avg_ms": 78.3,
+   "over_500ms": 0.0133,
+   "over_2s": 0.0
   },
   "berachain": {
-   "avg_ms": 99.0,
-   "over_500ms": 0.017,
+   "avg_ms": 93.2,
+   "over_500ms": 0.0123,
    "over_2s": 0.0
   }
  },
  "actions": [
-  "本番に出た単位の列が遅い：bsc 13%（2 回続けて）",
+  "公開ノード pub_avalanche_0 を 24 時間外す（失敗が続いた）",
   "鍵が止められている提供元 12（オーナーの確認が要る）",
   "無料枠の使い切り・支払い待ちの提供元 26（drpc・infura）"
  ],
@@ -165,7 +140,7 @@
   "infura_polygon",
   "infura_scroll"
  ],
- "excluded_nodes": 0,
+ "excluded_nodes": 1,
  "slowed": [
   "alchemy",
   "alchemy_base",
@@ -173,11 +148,9 @@
   "avax_official",
   "chainstack_base",
   "pub_arbitrum_1",
-  "pub_arbitrum_6",
   "pub_arbitrum_8",
   "pub_arbitrum_9",
   "pub_avalanche_0",
-  "pub_avalanche_1",
   "pub_avalanche_2",
   "pub_avalanche_5",
   "pub_avalanche_8",
@@ -186,17 +159,13 @@
   "pub_base_6",
   "pub_base_8",
   "pub_base_9",
-  "pub_bsc_0",
   "pub_bsc_1",
   "pub_bsc_2",
   "pub_bsc_5",
-  "pub_gnosis_1",
   "pub_linea_2",
-  "pub_optimism_1",
   "pub_optimism_2",
   "pub_optimism_4",
   "pub_optimism_7",
-  "pub_optimism_8",
   "pub_optimism_9",
   "pub_polygon_2",
   "pub_polygon_4",
@@ -206,27 +175,11 @@
   "pub_scroll_6",
   "pub_soneium_2",
   "pub_sonic_5",
-  "pub_xdc_6"
+  "pub_sonic_7",
+  "pub_xdc_6",
+  "pub_xdc_7"
  ],
  "history": [
-  {
-   "t": 1798389229,
-   "calls": 37290,
-   "waits": 2365,
-   "denied": 0,
-   "over_2s": 3,
-   "clogged": [
-    "research:base"
-   ],
-   "live_ms": {
-    "base": {
-     "avg_ms": 32.5,
-     "over_500ms": 0.0031,
-     "over_2s": 0.0
-    }
-   },
-   "unit_slow": {}
-  },
   {
    "t": 1798390122,
    "calls": 36864,
@@ -3817,6 +3770,39 @@
    "unit_slow": {
     "bsc": 0.1288
    }
+  },
+  {
+   "t": 1798563833,
+   "calls": 80275,
+   "waits": 7070,
+   "denied": 0,
+   "over_2s": 158,
+   "clogged": [
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 37.4,
+     "over_500ms": 0.0036,
+     "over_2s": 0.0
+    },
+    "sei": {
+     "avg_ms": 33.0,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    },
+    "soneium": {
+     "avg_ms": 420.5,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    },
+    "xdc": {
+     "avg_ms": 119.6,
+     "over_500ms": 0.0,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
   }
  ]
 }
