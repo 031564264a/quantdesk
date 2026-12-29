@@ -1,50 +1,94 @@
 {
- "updated": "2026-12-29 23:48 JST",
+ "updated": "2026-12-30 00:03 JST",
  "ok": false,
- "t": 1798555724,
- "calls": 40189,
- "waits": 4071,
- "denied": 0,
- "over_2s": 14,
+ "t": 1798556627,
+ "calls": 67742,
+ "waits": 25768,
+ "denied": 6,
+ "over_2s": 469,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 121,
-   "waits": 120,
+   "calls": 147,
+   "waits": 268,
    "denied": 0,
-   "wait_rate": 0.992,
-   "in_a_row": 318,
+   "wait_rate": 1.823,
+   "in_a_row": 319,
    "why": null,
    "delay": {
-    "avg_ms": 270.1,
-    "over_500ms": 0.1983,
-    "over_2s": 0.0
+    "avg_ms": 838.9,
+    "over_500ms": 0.2789,
+    "over_2s": 0.0884
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 36.7,
-   "over_500ms": 0.0056,
-   "over_2s": 0.0
+   "avg_ms": 33.0,
+   "over_500ms": 0.002,
+   "over_2s": 0.001
   }
  },
- "unit_slow": {},
+ "unit_slow": {
+  "berachain": 0.3769,
+  "arbitrum": 0.1245
+ },
  "unit_ms": {
   "base": {
-   "avg_ms": 89.4,
-   "over_500ms": 0.0107,
-   "over_2s": 0.0
+   "avg_ms": 121.8,
+   "over_500ms": 0.013,
+   "over_2s": 0.0042
+  },
+  "avalanche": {
+   "avg_ms": 112.1,
+   "over_500ms": 0.0223,
+   "over_2s": 0.002
+  },
+  "arbitrum": {
+   "avg_ms": 249.1,
+   "over_500ms": 0.1245,
+   "over_2s": 0.003
+  },
+  "linea": {
+   "avg_ms": 94.4,
+   "over_500ms": 0.0112,
+   "over_2s": 0.0035
+  },
+  "bsc": {
+   "avg_ms": 240.0,
+   "over_500ms": 0.0815,
+   "over_2s": 0.0338
+  },
+  "berachain": {
+   "avg_ms": 537.2,
+   "over_500ms": 0.3769,
+   "over_2s": 0.0408
+  },
+  "optimism": {
+   "avg_ms": 118.7,
+   "over_500ms": 0.0234,
+   "over_2s": 0.0015
+  },
+  "polygon": {
+   "avg_ms": 105.7,
+   "over_500ms": 0.0143,
+   "over_2s": 0.0014
   }
  },
  "actions": [
-  "鍵が止められている提供元 2（オーナーの確認が要る）",
-  "無料枠の使い切り・支払い待ちの提供元 14（drpc・infura）"
+  "本番に出た単位の列が遅い：berachain 38%（1 回続けて）・arbitrum 12%（1 回続けて）",
+  "鍵が止められている提供元 7（オーナーの確認が要る）",
+  "無料枠の使い切り・支払い待ちの提供元 23（drpc・infura）"
  ],
  "key_dead": [
+  "ankr_arbitrum",
   "ankr_avalanche",
-  "ankr_base"
+  "ankr_base",
+  "ankr_bsc",
+  "ankr_linea",
+  "ankr_optimism",
+  "ankr_polygon"
  ],
  "quota_out": [
   "drpc_arbitrum",
@@ -55,53 +99,66 @@
   "drpc_ethereum",
   "drpc_gnosis",
   "drpc_ink",
+  "drpc_linea",
   "drpc_mantle",
   "drpc_optimism",
   "drpc_polygon",
   "drpc_scroll",
+  "drpc_soneium",
   "drpc_sonic",
-  "infura_base"
+  "infura_arbitrum",
+  "infura_avalanche",
+  "infura_base",
+  "infura_bsc",
+  "infura_linea",
+  "infura_optimism",
+  "infura_polygon",
+  "infura_scroll"
  ],
  "excluded_nodes": 0,
  "slowed": [
   "alchemy",
   "alchemy_base",
   "alchemy_eth",
+  "arb_publicnode",
+  "avax_official",
   "base_flashblocks",
   "chainstack_base",
   "drpc_bsc",
   "infura_avalanche",
   "infura_base",
+  "pub_arbitrum_0",
+  "pub_arbitrum_1",
+  "pub_arbitrum_2",
+  "pub_arbitrum_4",
+  "pub_arbitrum_8",
+  "pub_arbitrum_9",
+  "pub_avalanche_1",
+  "pub_avalanche_2",
+  "pub_avalanche_3",
   "pub_avalanche_8",
+  "pub_avalanche_9",
+  "pub_base_0",
   "pub_base_1",
   "pub_base_5",
   "pub_base_8",
   "pub_base_9",
+  "pub_berachain_2",
+  "pub_berachain_4",
+  "pub_bsc_0",
+  "pub_bsc_2",
+  "pub_bsc_3",
   "pub_gnosis_6",
-  "pub_optimism_8",
-  "pub_polygon_8",
-  "pub_scroll_7",
-  "pub_sonic_5"
+  "pub_linea_3",
+  "pub_linea_5",
+  "pub_optimism_0",
+  "pub_optimism_2",
+  "pub_optimism_3",
+  "pub_optimism_9",
+  "pub_polygon_0",
+  "pub_polygon_2"
  ],
  "history": [
-  {
-   "t": 1798382027,
-   "calls": 37167,
-   "waits": 4173,
-   "denied": 0,
-   "over_2s": 16,
-   "clogged": [
-    "research:base"
-   ],
-   "live_ms": {
-    "base": {
-     "avg_ms": 31.3,
-     "over_500ms": 0.0046,
-     "over_2s": 0.0
-    }
-   },
-   "unit_slow": {}
-  },
   {
    "t": 1798382929,
    "calls": 37843,
@@ -3539,6 +3596,27 @@
     }
    },
    "unit_slow": {}
+  },
+  {
+   "t": 1798556627,
+   "calls": 67742,
+   "waits": 25768,
+   "denied": 6,
+   "over_2s": 469,
+   "clogged": [
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 33.0,
+     "over_500ms": 0.002,
+     "over_2s": 0.001
+    }
+   },
+   "unit_slow": {
+    "berachain": 0.3769,
+    "arbitrum": 0.1245
+   }
   }
  ]
 }
