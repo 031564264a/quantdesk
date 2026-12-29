@@ -1,4 +1,4 @@
-更新: 2026-12-30 03:00 JST
+更新: 2026-12-30 03:03 JST
 qd-ai-exec.service active
 qd-notify.service active
 qd-relay.service active
@@ -11,62 +11,65 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:           15827        2771        2355           2       11055       13056
+Mem:           15827        2739        2385           2       11056       13088
 mem qd-ai-exec.service 77MB
 mem qd-notify.service 17MB
-mem qd-relay.service 668MB
-mem qd-runner-ds.service 89MB
-mem qd-runner-fast.service 76MB
-mem qd-runner-fast2.service 861MB
-loadavg 3.44 2.87 2.41 1/567 543643 nproc 4
+mem qd-relay.service 675MB
+mem qd-runner-ds.service 73MB
+mem qd-runner-fast.service 74MB
+mem qd-runner-fast2.service 820MB
+loadavg 2.30 2.61 2.39 1/564 559110 nproc 4
 weight qd-ai-exec.service 1000
 weight qd-relay.service 1000
 weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner-fast2.service 500
-cpu qd-ai-exec.service 258s since Tue 2026-12-29 17:25:01 UTC
+cpu qd-ai-exec.service 280s since Tue 2026-12-29 17:25:01 UTC
 cpu qd-notify.service 5s since Tue 2026-12-29 10:57:40 UTC
-cpu qd-relay.service 2795s since Tue 2026-12-29 16:19:13 UTC
-cpu qd-runner-ds.service 21s since Tue 2026-12-29 17:55:03 UTC
-cpu qd-runner-fast.service 128s since Tue 2026-12-29 17:55:03 UTC
-cpu qd-runner-fast2.service 158s since Tue 2026-12-29 17:55:03 UTC
-cpu_pressure some avg10=12.30 avg60=12.04 avg300=8.88 total=128169399019
-proc_stat cpu  62163480 9344232 14211704 113915794 477034 0 2746339 3362465 0 0
-io_pressure some avg10=0.14 avg60=0.19 avg300=0.14 total=3211126432
+cpu qd-relay.service 2877s since Tue 2026-12-29 16:19:13 UTC
+cpu qd-runner-ds.service 10s since Tue 2026-12-29 18:01:06 UTC
+cpu qd-runner-fast.service 59s since Tue 2026-12-29 18:01:06 UTC
+cpu qd-runner-fast2.service 69s since Tue 2026-12-29 18:01:07 UTC
+cpu_pressure some avg10=10.47 avg60=9.51 avg300=8.62 total=128184865974
+proc_stat cpu  62186052 9345238 14218534 113952307 477228 0 2747371 3364841 0 0
+io_pressure some avg10=0.03 avg60=0.29 avg300=0.19 total=3211823330
 mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2511608947
 vmstat pswpin 628262 pswpout 648023 pgmajfault 280440 pgscan_direct 21076 oom_kill 0 
 swap SwapTotal:2097148 SwapFree:2096916 
-ctxt ctxt=4971517941 processes=29900805 procs_running=2 procs_blocked=1 
-disk nvme0n1 reads=17403346 read_sectors=180039941 writes=44388897 write_sectors=2852079404 io_ms=20632847
-cg qd-ai-exec.service threads=16 cpu_wait_usec=6683971 io_wait_usec=28748 
-cg qd-notify.service threads=1 cpu_wait_usec=437092 io_wait_usec=195299 
-cg qd-relay.service threads=241 cpu_wait_usec=177829119 io_wait_usec=18836 
-cg qd-runner-ds.service threads=9 cpu_wait_usec=2005349 io_wait_usec=36 
-cg qd-runner-fast.service threads=38 cpu_wait_usec=8357893 io_wait_usec=4887 
-cg qd-runner-fast2.service threads=64 cpu_wait_usec=9290980 io_wait_usec=218046 
-runnable 1 python
+ctxt ctxt=4972706697 processes=29916272 procs_running=6 procs_blocked=0 
+disk nvme0n1 reads=17403347 read_sectors=180039949 writes=44426006 write_sectors=2854262700 io_ms=20640183
+cg qd-ai-exec.service threads=16 cpu_wait_usec=7315202 io_wait_usec=30169 
+cg qd-notify.service threads=1 cpu_wait_usec=438931 io_wait_usec=195299 
+cg qd-relay.service threads=247 cpu_wait_usec=183852882 io_wait_usec=18836 
+cg qd-runner-ds.service threads=9 cpu_wait_usec=819326 io_wait_usec=1426 
+cg qd-runner-fast.service threads=39 cpu_wait_usec=3364080 io_wait_usec=958 
+cg qd-runner-fast2.service threads=54 cpu_wait_usec=3565110 io_wait_usec=100151 
+runnable 3 python
 runnable 1 ps
 bots_running 0
 -- No entries --
 relay: 0 0 active running 
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:   File "/usr/lib/python3.12/socket.py", line 707, in readinto
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:     return self._sock.recv_into(b)
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:            ^^^^^^^^^^^^^^^^^^^^^^^
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]: ConnectionResetError: [Errno 104] Connection reset by peer
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]: ----------------------------------------
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:   File "/usr/lib/python3.12/http/server.py", line 438, in handle
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:     self.handle_one_request()
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:   File "/usr/lib/python3.12/http/server.py", line 404, in handle_one_request
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:     self.raw_requestline = self.rfile.readline(65537)
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:   File "/usr/lib/python3.12/socket.py", line 707, in readinto
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:     return self._sock.recv_into(b)
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]:            ^^^^^^^^^^^^^^^^^^^^^^^
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]: ConnectionResetError: [Errno 104] Connection reset by peer
-Dec 29 17:55:03 ip-172-31-22-67 start_relay.sh[266602]: ----------------------------------------
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:     self.finish_request(request, client_address)
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:     self.RequestHandlerClass(request, client_address, self)
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:     self.handle()
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:   File "/usr/lib/python3.12/http/server.py", line 438, in handle
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:     self.handle_one_request()
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:   File "/usr/lib/python3.12/http/server.py", line 404, in handle_one_request
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:     self.raw_requestline = self.rfile.readline(65537)
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:   File "/usr/lib/python3.12/socket.py", line 707, in readinto
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:     return self._sock.recv_into(b)
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]:            ^^^^^^^^^^^^^^^^^^^^^^^
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]: ConnectionResetError: [Errno 104] Connection reset by peer
+Dec 29 18:01:07 ip-172-31-22-67 start_relay.sh[266602]: ----------------------------------------
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-runner-ds.service qd-runner-fast.service qd-runner-fast2.service 
 Dec 29 17:55:03 ip-172-31-22-67 bash[500130]: restarted qd-runner-ds
 Dec 29 17:55:03 ip-172-31-22-67 bash[500130]: restarted qd-runner-fast
 Dec 29 17:55:03 ip-172-31-22-67 bash[500130]: restarted qd-runner-fast2
+Dec 29 18:01:06 ip-172-31-22-67 bash[531173]: restarted qd-runner-ds
+Dec 29 18:01:06 ip-172-31-22-67 bash[531173]: restarted qd-runner-fast
+Dec 29 18:01:07 ip-172-31-22-67 bash[531173]: restarted qd-runner-fast2
