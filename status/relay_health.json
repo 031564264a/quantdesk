@@ -1,50 +1,52 @@
 {
- "updated": "2026-12-29 17:48 JST",
+ "updated": "2026-12-29 18:03 JST",
  "ok": false,
- "t": 1798534126,
- "calls": 37017,
- "waits": 3788,
+ "t": 1798535023,
+ "calls": 37456,
+ "waits": 3213,
  "denied": 0,
- "over_2s": 11,
+ "over_2s": 9,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 108,
-   "waits": 217,
+   "calls": 147,
+   "waits": 171,
    "denied": 0,
-   "wait_rate": 2.009,
-   "in_a_row": 294,
+   "wait_rate": 1.163,
+   "in_a_row": 295,
    "why": null,
    "delay": {
-    "avg_ms": 482.8,
-    "over_500ms": 0.3148,
-    "over_2s": 0.0463
+    "avg_ms": 311.0,
+    "over_500ms": 0.1905,
+    "over_2s": 0.0136
    }
   }
  ],
  "live_ms": {
   "base": {
-   "avg_ms": 30.3,
-   "over_500ms": 0.0046,
+   "avg_ms": 27.0,
+   "over_500ms": 0.001,
    "over_2s": 0.0
   }
  },
  "unit_slow": {},
  "unit_ms": {
   "base": {
-   "avg_ms": 83.1,
-   "over_500ms": 0.0121,
+   "avg_ms": 81.1,
+   "over_500ms": 0.0106,
    "over_2s": 0.0
   }
  },
  "actions": [
-  "鍵が止められている提供元 2（オーナーの確認が要る）",
-  "無料枠の使い切り・支払い待ちの提供元 12（drpc・infura）"
+  "鍵が止められている提供元 4（オーナーの確認が要る）",
+  "無料枠の使い切り・支払い待ちの提供元 11（drpc）"
  ],
  "key_dead": [
   "ankr_base",
-  "ankr_ethereum"
+  "ankr_celo",
+  "ankr_ethereum",
+  "ankr_polygon"
  ],
  "quota_out": [
   "drpc_arbitrum",
@@ -57,15 +59,13 @@
   "drpc_mantle",
   "drpc_optimism",
   "drpc_polygon",
-  "drpc_scroll",
-  "infura_base"
+  "drpc_scroll"
  ],
  "excluded_nodes": 0,
  "slowed": [
   "alchemy",
   "alchemy_base",
   "alchemy_eth",
-  "base_flashblocks",
   "chainstack_base",
   "drpc_bsc",
   "infura_base",
@@ -78,24 +78,6 @@
   "pub_scroll_7"
  ],
  "history": [
-  {
-   "t": 1798360422,
-   "calls": 37713,
-   "waits": 378,
-   "denied": 0,
-   "over_2s": 10,
-   "clogged": [
-    "research:base"
-   ],
-   "live_ms": {
-    "base": {
-     "avg_ms": 21.8,
-     "over_500ms": 0.0035,
-     "over_2s": 0.0
-    }
-   },
-   "unit_slow": {}
-  },
   {
    "t": 1798361326,
    "calls": 38802,
@@ -3529,6 +3511,24 @@
     "base": {
      "avg_ms": 30.3,
      "over_500ms": 0.0046,
+     "over_2s": 0.0
+    }
+   },
+   "unit_slow": {}
+  },
+  {
+   "t": 1798535023,
+   "calls": 37456,
+   "waits": 3213,
+   "denied": 0,
+   "over_2s": 9,
+   "clogged": [
+    "research:base"
+   ],
+   "live_ms": {
+    "base": {
+     "avg_ms": 27.0,
+     "over_500ms": 0.001,
      "over_2s": 0.0
     }
    },
