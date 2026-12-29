@@ -38,6 +38,7 @@ earner.md 0e（まねた型を同じ仕組みのある全部のチェーンに�
   各通貨でプール自身のフラッシュが許されているか（許されていなければ試算が取り消しになり fail_kind に出る）。
 """
 import json
+import re
 import time
 
 import requests
@@ -79,7 +80,11 @@ V2_FACTORIES = ()
 MAX_FACTORIES = 4
 NATIVE_USD_FALLBACK = 0.0    # オラクルにネイティブの価格が無いときの値（0 = 価格なしとして数えない）
 NATIVE_MIN_USD = 10          # ネイティブ（ETH）の価格がこれ以下なら読み違いとして数えない
-L1_FEE_USD = 0.02            # Scroll は L1 の分が別に掛かる。相手の例は L2 の分が 0.0000058 ETH（約 0.01 ドル）。多めに 0.02 ドルを引く
+# Scroll は L1 の分が別に掛かる。12-29：0.02 ドルの固定をやめ、GAS_ORACLE に取引の長さを渡して読む。Pool の清算 1,225 件（12-29 までの約 44 日）の受領書の l1Fee は 0.0004〜1.31 ドルで、
+# 清算が集まった 12-04〜12-06 の 167 件は 166 件が 0.02 ドルより高く（中央値 約 0.2 ドル）、静かな日は 0.001〜0.01 ドル（安い）。読めないときだけ下の値（混んだ日の、この単位の形での最大 約 0.22 ドルより多め）
+L1_FEE_USD = 0.25
+GAS_ORACLE = "0x5300000000000000000000000000000000000002"  # Scroll の L1GasPriceOracle（固定の番地）。getL1Fee(bytes) に縮めた後の長さを渡すと受領書の l1Fee の 0.93〜1.10 倍（12-29、26 件）
+TX_HEAD = 110                # 署名・宛先・手数料の欄の分のバイト数
 LOG_CHUNK = 5000             # 1 回の eth_getLogs の幅（断られたら半分にする）
 BACK_MAX = 37_200_000        # さかのぼる上限（市場の始まりまで。1 回 4 区間 = 2 万ブロックで、約 15 時間で読み終わる見込み）
 
@@ -379,6 +384,7 @@ S_USERCONF = sel("getUserConfiguration(address)")
 S_ACCOUNT = sel("getUserAccountData(address)")
 S_PRICE = sel("getAssetPrice(address)")
 S_DECIMALS = sel("decimals()")
+S_L1FEE = sel("getL1Fee(bytes)")
 S_BALANCE = sel("balanceOf(address)")
 S_V3POOL = sel("getPool(address,address,uint24)")
 S_CLPOOL = sel("getPool(address,address,int24)")
@@ -539,9 +545,20 @@ def value_usd(amount, decimals, price, unit, base_usd):
     return amount / 10 ** decimals * price / unit * base_usd
 
 
-def net_usd(profit_usd, gas, gas_price_wei, native_usd):
-    """(ガス代のドル, 純益)。"""
-    cost = gas * gas_price_wei / 1e18 * native_usd + L1_FEE_USD
+def l1_fee_usd(data, native_usd):
+    """L1 に載せる分の手数料（ドル）。読めなければ L1_FEE_USD（多め）。
+    実際の額は縮めた後の長さで決まり、窓口は渡した長さのまま計算する（そのまま渡すと 1.4〜3 倍、同じ中身の繰り返しが多いと 55 倍）。0 の続きを 3 バイトと数えた長さで聞くと、受領書の 0.83〜2.4 倍・中央値 1.09 倍（40 件）。"""
+    size = TX_HEAD + len(re.sub(rb"\0+", b"\1\1\1", data))
+    try:
+        fee = word_int(call(GAS_ORACLE, S_L1FEE + encode(["bytes"], [b"\1" * size]))) / 1e18 * native_usd
+    except Exception:  # noqa: BLE001
+        fee = 0.0
+    return fee if fee > 0 else L1_FEE_USD
+
+
+def net_usd(profit_usd, gas, gas_price_wei, native_usd, l1_usd=None):
+    """(ガス代のドル, 純益)。l1_usd は l1_fee_usd の答え（無ければ L1_FEE_USD）。"""
+    cost = gas * gas_price_wei / 1e18 * native_usd + (L1_FEE_USD if l1_usd is None else l1_usd)
     return cost, profit_usd - cost
 
 
@@ -1154,9 +1171,10 @@ def _step(state, res):
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd = value_usd(best["profit"], pair["debt_dec"], prices.get(pair["debt"], 0), state["unit"], base_usd)
-        cost, net = net_usd(p_usd, gas, gas_price, native_usd)
+        l1_usd = l1_fee_usd(best["data"], native_usd)
+        cost, net = net_usd(p_usd, gas, gas_price, native_usd, l1_usd)
         c.update({"result": "sim_ok", "src": best["src"], "hops": len(best["route"]), "profit_usd": round(p_usd, 6),
-                  "gas": gas, "gas_src": gas_src, "gas_usd": round(cost, 6), "net_usd": round(net, 6)})
+                  "gas": gas, "gas_src": gas_src, "gas_usd": round(cost, 6), "l1_usd": round(l1_usd, 6), "net_usd": round(net, 6)})
         cands.append(c)
         if net <= 0:
             fail(res, "sim_negative")

@@ -112,6 +112,7 @@ HOT_HF = 1.10              # これより低い人を毎回読む
 HOT_N = 400
 HOT_MIN_USD = 50.0         # これより小さい借金の人は毎回の枠に入れない
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
+ASK_GAP, ASK_MAX = 30, 10  # 割れたままの人の依頼を出し直す間隔（秒）と、同じ機会の回数の上限（空振りのガス代を抑える）
 MAX_ROUTES = 8
 # 返済額（借入に対する割合）。12-05 の売り場は浅く、大口は一部だけ返すのが最適なことが多い
 SIZES = ((1, 1), (1, 2), (1, 5), (1, 10), (1, 20), (1, 40), (1, 80), (1, 160))
@@ -804,6 +805,9 @@ def read_accounts(state, bs):
     return out
 
 
+READ = set()      # この回に健全度を読めた人（_step が、読めなかっただけの人の機会を終わりにしないため）
+
+
 def unhealthy(state, res):
     """healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。
     全員は順に少しずつ読み、割れそうな人（hot）だけを毎回読む（借り手が多いので、全員を毎回は読めない）。"""
@@ -819,10 +823,13 @@ def unhealthy(state, res):
         todo += more
     hot = sorted((b for b, v in seen.items() if v and v[0] >= HOT_MIN_USD and v[1] < HOT_HF), key=lambda b: seen[b][1])[:HOT_N]
     try:
-        seen.update(read_accounts(state, list(dict.fromkeys(hot + todo))))
+        got = read_accounts(state, list(dict.fromkeys(hot + todo)))
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "accounts:" + str(e)[:120])
-        seen.update(read_accounts(state, hot[:MC_CHUNK]))       # 重いときも、いちばん割れそうな人だけは読む
+        got = read_accounts(state, hot[:MC_CHUNK])       # 重いときも、いちばん割れそうな人だけは読む
+    seen.update(got)
+    READ.clear()
+    READ.update(got)
     live = {b: v for b, v in seen.items() if v}
     near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
     res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
@@ -996,6 +1003,20 @@ def judge_races(state, fresh, known_before, res):
     return race
 
 
+def ask_ok(state, eps, user, now):
+    """この借り手の依頼を（もう一度）出すか。12-29：前は同じ機会に 1 回だけだった。送る係は 1 本送ると、結果待ちと 60 秒の間隔の間の依頼を捨てるので、
+    同時に割れた 2 人目からは二度と送られない。割れたままで試算がプラスの間だけ、ASK_GAP 秒ごとに ASK_MAX 回まで出し直す（fb_liq_aave3_scroll などと同じ形）。
+    送る直前の試算・閉じ込めの確認・間隔・金額の上限は送る係が今までどおり守る。"""
+    asked = state.setdefault("asked", {})
+    for u in [u for u in asked if u not in eps]:      # 終わった機会（と、初めて見る機会）は数え直す
+        asked.pop(u)
+    t, n = asked.get(user, (0, 0))
+    if n >= ASK_MAX or now - t < ASK_GAP:
+        return False
+    asked[user] = [int(now), n + 1]
+    return True
+
+
 def _step(state, res):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
@@ -1012,7 +1033,9 @@ def _step(state, res):
     bad = unhealthy(state, res)
     eps = state.setdefault("episodes", {})
     bad_set = {b for b, _, _ in bad}
-    for b in [b for b in eps if b not in bad_set]:
+    # 12-29：読めて健全だった人（と名簿から外れた人）だけ「終わった機会」とする。HOT_MIN_USD 未満の人は数分に 1 回しか読まないので、前は読まない回ごとに終わりになり、同じ利益と依頼を何度も数えた
+    gone = READ | (set(eps) - set(state.get("borrowers", {})))
+    for b in [b for b in eps if b not in bad_set and b in gone]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     prices, base_usd, native_usd, gas_price = {}, 0.0, 0.0, 0
     if bad:
@@ -1097,15 +1120,13 @@ def _step(state, res):
         me = executor()
         if me is None:           # 共有の契約がまだ無い間は、プラスを数えるだけで依頼は出さない
             res["no_executor"] = 1
-        elif user not in eps or not eps[user].get("sent"):      # 同じ機会の依頼は 1 回だけ出す
+        elif ask_ok(state, eps, user, t0):
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル",
                 "data": "0x" + run_data(me, best["lender"], pair["coll"], pair["debt"], user, best["amount"], best["route"],
                                         min_profit_floor(best["profit"], p_usd, cost), best["exit"]).hex()})
-            if user in eps:
-                eps[user]["sent"] = 1
         if user not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
-            eps[user] = {"block": head, "t": int(t0), "net_usd": round(net, 6), "sent": int(me is not None)}
+            eps[user] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
