@@ -1,0 +1,27 @@
+name: fb_arb_ussd_par_sonic
+author: builder
+type: arbitrage              # 1:1 の窓口（焼く・作る）と DEX の値段の差を、1 取引で一周する
+template: none
+chain: sonic
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（最初の交換の呼び返しの中で一周して払う）。単位は依頼を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）。失うのはガス代 約 0.001〜0.002 ドルだけ
+labels: {type: 定価の窓口との裁定, continuity: 値動きの大きい日だけ, counterpart: passive, competition: いる（28 日で 7 つの契約。主に 2 つ）, capital: 不要}
+earner_evidence: >
+  Sonic の 0x31e0046437692d710be0bbfb163a8702e7646db3：焼く向き 0x3ed0f3f7b5c2bb6e5d0613ecf1efa0c35da9ad2e8478101ab9e8e321aedb4e11（ブロック 83587104、+66.14 wS）。
+  0x8e42603a1c4fefca474f6294bec796a89e880678：作る向き 0x4ed59196fe5e9af8f092ab74a923dab6ff4f0971a27d3ec56bdd90f9dd4e22d4（ブロック 83601539、+2.10 USDC）。
+not_duplicate: >
+  USSD・0x54e14489…（窓口）を見る単位は無かった。cx_sonic_*・ds_sonic_* は別の相手（0x63b7・0x0c56）の交換のまね。
+simulates: >
+  共有の実行契約の run(...) を state override で eth_call し、一周を最後まで通す。利益は USDC の増えた分。残る通貨と承認が 0 であることも同じ試算で見る。
+unverified: >
+  サーバーの中継の実際の遅れ・同じブロックで相手と並んだ時の勝率・共有の契約が Sonic にもう置かれているか。
+expectation:
+  expected: "28 日で 13.4〜24.2 ドル。最大の日（12-05）を除くと 3.2〜7.1 ドルで、4 週のうち黒字は 2 週だけ。この単位で測ると、取られる 5 秒前から開いていた分は 10.4 ドル（12-05 を除くと 1.4 ドル）。ふだんの日は no_opportunity だけ"
+  good_signs: ["値動きの日に sim_positive_step が増える", "race_cum の won_race（依頼ができた時刻に送信の 1.5 秒を足しても相手より前）が lost_race より多い"]
+  bad_signs: ["last_takes に lost_race が並ぶのに opportunities が 0", "gaps_usd が空（窓口か池が止まった）", "sim_revert_swap が続く（通貨か承認が残る）"]
+  waiting_for: "USSD の池が 1 ドルから 0.2% 以上ずれる値動き（12-05・12-07・12-18・12-19 のような日）"
+  compare: ["positive_verified：0 → 1 以上", "race_cum の won_race ÷（won_race＋lost_race）", "本番の受領書の USDC と、依頼の純益の差"]
