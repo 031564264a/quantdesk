@@ -4,28 +4,31 @@
 fb_liq_moonwell_split_base
 fb_liq_moonwell_base          # 12-26 オーナー「はい」：分配口の要らない市場（VIRTUAL など）。6 日で一番大きい清算はここだった
 fb_liq_moonwell_early_base    # 12-26 オーナー「専用の入り口は本番でいいです」：Moonwell の値段の早い入口からの清算。別の役の審査を通ったもの
-paper:fb_auction_folio_base   # 12-29 案 02（Reserve の競売）。オーナーの指摘で送信を止め、試算だけにした（notes/2026-12-29-2245-folio-recheck.md）。Moonwell と別のプロセス（runner/fast_split.json の units2）で動く
+fb_auction_folio_base         # 案 02（Reserve の競売）。12-30 オーナー「利益が1ドルでも出るなら本番に」：届くまで 2 秒の前提で 28 日 25.4 ドル・最大の日を除いて 3.7 ドル（notes/2026-12-29-2245-folio-recheck.md）。Moonwell と別のプロセス
 paper:fb_arb_ussd_par_sonic   # 12-29 案 10（Sonic の USSD）。試算だけ。資料の「4 週のうち 3 週で黒字」を満たさないので送らない
-# 12-29 オーナー「全botを動かすかどうかの判断をお願いします」：精査した 30 日で 5 ドル以上取れた見込みがあり、審査済みで、Base 以外の 21 本を試算だけで戻す。
-# Moonwell と別のプロセス（units2）。Moonwell が遅くなったら、この 21 行を消す（notes/2026-12-30-0010-which-bots-run.md）
-paper:fb_liq_aave2_curve_avax
-paper:fb_liq_aave2_curve_poly
-paper:fb_liq_aave2v3_avax
-paper:fb_liq_aave3_avax
-paper:fb_liq_aave3_linea
-paper:fb_liq_aave3_scroll
-paper:fb_liq_aave3_sei
-paper:fb_liq_aave4_avax
-paper:fb_liq_aave4_op
-paper:fb_liq_aavefork_bsc_cb06
-paper:fb_liq_aavefork_sake_soneium
-paper:fb_liq_benqi_avax
-paper:fb_liq_dolomite_arb
-paper:fb_liq_dolomite_bera
-paper:fb_liq_fluid_poly
-paper:fb_liq_impermax_op
-paper:fb_liq_mendi_linea
-paper:fb_liq_morpho_bera
-paper:fb_liq_qidao_avax
-paper:fb_liq_qidao_op
-paper:fb_liq_silo3_xdc
+# 12-30 オーナー「利益が1ドルでも出るなら本番に出すことに優先してほしい」：精査した 30 日で 1 ドル以上取れた見込みがあり、審査済みの清算の bot を本番に。
+# Moonwell と別のプロセス（units2）。一覧と理由：notes/2026-12-30-0010-which-bots-run.md
+fb_liq_aave2_curve_avax
+fb_liq_aave2_curve_poly
+fb_liq_aave2v3_avax
+fb_liq_aave3_avax
+fb_liq_aave3_linea
+fb_liq_aave3_sei
+fb_liq_aave4_avax
+fb_liq_aave4_op
+fb_liq_aavefork_bsc_cb06
+fb_liq_aavefork_sake_soneium
+fb_liq_benqi_avax
+fb_liq_dolomite_arb
+fb_liq_dolomite_bera
+fb_liq_fluid_arb
+fb_liq_fluid_poly
+fb_liq_impermax_op
+fb_liq_mendi_linea
+fb_liq_morpho_bera
+fb_liq_qidao_avax
+fb_liq_qidao_op
+fb_liq_qidao_poly
+fb_liq_rmm_gnosis
+fb_liq_silo3_xdc
+paper:fb_liq_aave3_scroll   # 送る直前の計算に L1 の費用が入っていないので、直すまで試算だけ

@@ -40,12 +40,18 @@ def test_paper_mark_runs_but_never_sends(tmp_path, monkeypatch):
     assert r.only_units() == {"fb_b"} and a.only_units() and "fb_b" not in a.only_units() and not any(n.startswith("fb_") for n in a.only_units())
 
 
-def test_folio_is_paper_only_now():
-    """12-29 オーナーの指摘（実際の改善 0・勝率の過大評価）：直した数字が出るまで、Folio は送らない。"""
+def test_live_units_are_reviewed_and_run_apart_from_moonwell():
+    """12-30 オーナー「利益が1ドルでも出るなら本番に出すことに優先してほしい」：送る単位は全部審査済みで、Moonwell のほかは別のプロセス。
+    12-29 に試算だけへ戻した Folio も、届くまで 2 秒の前提で 1 ドル以上なので本番に入れた。"""
     from live import ai_live as a
-    r = _load("runner_only_1229b", "runner/runner.py")
-    if (ROOT / "live" / "only_units.txt").exists():
-        assert "fb_auction_folio_base" in r.only_units() and "fb_auction_folio_base" not in a.only_units() | a.PLACE_AHEAD
+    if not (ROOT / "live" / "only_units.txt").exists():
+        return
+    reviewed = json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
+    cfg = json.loads((ROOT / "runner/fast_split.json").read_text(encoding="utf-8"))
+    live = a.only_units()
+    assert "fb_auction_folio_base" in live and all(u in reviewed for u in live - a.EV_UNITS)      # Moonwell の 1 本は、審査の一覧でなく試算のプラスで通っている
+    assert live - a.EV_UNITS <= set(cfg["units2"]) and not a.EV_UNITS & set(cfg["units2"])
+    assert "fb_liq_aave3_scroll" not in live | a.PLACE_AHEAD      # 送る直前の計算に L1 の費用が入るまで
 
 
 def test_kept_unit_still_has_everything_it_needs():

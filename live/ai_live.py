@@ -1461,7 +1461,10 @@ PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
                # 12-26 オーナー「専用の入り口は本番でいいです」「本番にデプロイさせといて」。約 0.02 ドル。機会は 0.4〜0.6 秒で終わるので、依頼が出てから置くと最初の 1 回を必ず逃す
                "fb_liq_moonwell_early_base",
                # 12-29 オーナー「はい」（値段の更新の直前から送る）。約 0.03 ドル。依頼から送るまで 2 秒しか無いので、先に置く
-               "fb_liq_moonwell_timed_base"}
+               "fb_liq_moonwell_timed_base",
+               # 12-30 オーナー「利益が1ドルでも出るなら本番に出すことに優先してほしい」。機会は急落の時だけなので、出てから置くと最初の 1 回を逃す。
+               # 置く費用（12-30 の実測のガス価格）と 30 日の見込み：fluid_poly 約 0.06／39.5、rmm_gnosis 0.001 未満／1.2、mendi_linea 約 0.56／6.3 ドル（約 3 日で戻る）
+               "fb_liq_fluid_poly", "fb_liq_rmm_gnosis", "fb_liq_mendi_linea"}
 
 
 def plus_seen(unit, chain, v):
@@ -2806,7 +2809,8 @@ def execute(signer_cls=KmsSigner, now=None):
     private_settle(today, report, now)
     # 開く時刻が決まっている単位を先に。12-24：その次に、中身のある依頼がある単位を先に（前は台帳の順で、依頼のある単位が後ろだと前の単位の関門の分だけ待った）
     pick = only_units()
-    for unit, chains in sorted(reg.items(), key=lambda x: (x[0] not in PRE_OPEN and x[0] not in PRE_OPEN_ONCE, not _hot(b, x[0], now))):
+    # 12-30：依頼のある Moonwell をいちばん先に（0.2〜数秒の勝負。ほかの bot を本番に戻したので、急落で依頼が重なっても、その確認を待たせない）
+    for unit, chains in sorted(reg.items(), key=lambda x: (not (x[0] in EV_UNITS and _hot(b, x[0], now)), x[0] not in PRE_OPEN and x[0] not in PRE_OPEN_ONCE, not _hot(b, x[0], now))):
         if pick and unit not in pick:
             continue
         v = b.get(unit) or {}

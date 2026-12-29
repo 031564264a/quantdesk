@@ -258,6 +258,23 @@ def test_units_with_intents_go_first_and_idle_units_skip_the_selector(tmp_path, 
     assert order == ["cx_b", "cx_a"] and len(seen) == 1 and [a[0] for a in sent] == ["arbitrum"]
 
 
+def test_moonwell_goes_before_other_units_with_orders(tmp_path, monkeypatch):
+    """12-30：ほかの bot を本番に戻した。依頼が重なったら、Moonwell をいちばん先に確かめる。依頼が無いときは、順番を取らない。"""
+    m, now, sent, _ = _setup(tmp_path, monkeypatch, units=(("cx_a", "base", CTR), ("cx_b", "arbitrum", CTR2)))
+    monkeypatch.setattr(m, "EV_UNITS", frozenset({"cx_b"}))
+    b = m.board()
+    assert m._hot(b, "cx_a", now) and m._hot(b, "cx_b", now)
+    order, real_gate = [], m.gate
+    monkeypatch.setattr(m, "gate", lambda unit, bb: order.append(unit) or real_gate(unit, bb))
+    _run(m, now)
+    assert order == ["cx_b", "cx_a"]
+    b["cx_b"]["latest"]["intents"] = []
+    monkeypatch.setattr(m, "board", lambda: json.loads(json.dumps(b)))
+    order.clear()
+    _run(m, now + 1)
+    assert order == ["cx_a", "cx_b"]
+
+
 def test_intent_files_are_read_once_until_they_change(tmp_path, monkeypatch):
     m = B._load(tmp_path, monkeypatch)
     d = tmp_path / "intents"
