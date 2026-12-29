@@ -25,16 +25,39 @@ def test_both_readers_agree(tmp_path, monkeypatch):
     assert r.only_units() == a.only_units() == {"fb_a", "fb_b"}
 
 
+def test_paper_mark_runs_but_never_sends(tmp_path, monkeypatch):
+    """12-29：「paper:名前」は runner と画面だけが見る。送る係は、デプロイも送信もしない。全部が paper: でも「空＝全部」にならない。"""
+    from live import ai_live as a
+    r, lv = _load("runner_only_1229", "runner/runner.py"), _load("live_now_1229", "tools/live_now.py")
+    (tmp_path / "live").mkdir()
+    monkeypatch.setattr(r, "BOTS", tmp_path / "bots")
+    monkeypatch.setattr(a, "ROOT", tmp_path)
+    monkeypatch.setattr(lv, "R", tmp_path)
+    f = tmp_path / "live" / "only_units.txt"
+    f.write_text("fb_a\npaper:fb_b   # 試算だけ\n", encoding="utf-8")
+    assert r.only_units() == {"fb_a", "fb_b"} == set(lv.only_units()) and a.only_units() == {"fb_a"}
+    f.write_text("paper:fb_b\n", encoding="utf-8")
+    assert r.only_units() == {"fb_b"} and a.only_units() and "fb_b" not in a.only_units() and not any(n.startswith("fb_") for n in a.only_units())
+
+
+def test_folio_is_paper_only_now():
+    """12-29 オーナーの指摘（実際の改善 0・勝率の過大評価）：直した数字が出るまで、Folio は送らない。"""
+    from live import ai_live as a
+    r = _load("runner_only_1229b", "runner/runner.py")
+    if (ROOT / "live" / "only_units.txt").exists():
+        assert "fb_auction_folio_base" in r.only_units() and "fb_auction_folio_base" not in a.only_units() | a.PLACE_AHEAD
+
+
 def test_kept_unit_still_has_everything_it_needs():
     f = ROOT / "live" / "only_units.txt"
     if not f.exists():
         return
-    for n in {ln.split("#")[0].strip() for ln in f.read_text(encoding="utf-8").splitlines()} - {""}:
+    for n in {ln.split("#")[0].strip().removeprefix("paper:") for ln in f.read_text(encoding="utf-8").splitlines()} - {""}:
         assert (ROOT / "bots" / n / "unit.py").exists() and not (ROOT / "bots" / n / "DISABLED").exists()
     names = {ln.split()[0] for ln in (ROOT / "deploy/stopped.txt").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
     # 残す単位に要るもの：動かす係・成績を写す係・送る係・中継・同期・通知
     assert not names & {"qd-runner-fast.service", "qd-runner-ds.service", "qd-ai-exec.service", "qd-relay.service", "qd-sync.timer", "qd-notify.service"}
-    if set(json.loads((ROOT / "runner/fast_split.json").read_text(encoding="utf-8")).get("units2", [])) & {ln.split("#")[0].strip() for ln in f.read_text(encoding="utf-8").splitlines()}:
+    if set(json.loads((ROOT / "runner/fast_split.json").read_text(encoding="utf-8")).get("units2", [])) & {ln.split("#")[0].strip().removeprefix("paper:") for ln in f.read_text(encoding="utf-8").splitlines()}:
         assert "qd-runner-fast2.service" not in names      # 12-29：別のプロセスで動かす単位があるなら、そのプロセスも止めない
 
 

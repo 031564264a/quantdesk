@@ -152,7 +152,7 @@ def only_units():
         t = (R / "live" / "only_units.txt").read_text(encoding="utf-8")
     except OSError:
         return []
-    return sorted({ln.split("#")[0].strip() for ln in t.splitlines()} - {""})
+    return sorted({ln.split("#")[0].strip().removeprefix("paper:").strip() for ln in t.splitlines()} - {""})
 
 
 def ai_paper(deployed):

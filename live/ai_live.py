@@ -929,7 +929,9 @@ def only_units():
         t = (ROOT / "live" / "only_units.txt").read_text(encoding="utf-8")
     except FileNotFoundError:
         return frozenset()
-    return frozenset(ln.split("#")[0].strip() for ln in t.splitlines()) - {""}
+    names = frozenset(ln.split("#")[0].strip() for ln in t.splitlines()) - {""}
+    # 12-29：「paper:名前」は試算だけ（runner は動かす。ここではデプロイも送信もしない）。全部が paper: でも「空＝全部に出す」にはしない
+    return frozenset(n for n in names if not n.startswith("paper:")) or (frozenset({"（送る単位なし）"}) if names else names)
 
 
 def ledger():
@@ -1459,9 +1461,7 @@ PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
                # 12-26 オーナー「専用の入り口は本番でいいです」「本番にデプロイさせといて」。約 0.02 ドル。機会は 0.4〜0.6 秒で終わるので、依頼が出てから置くと最初の 1 回を必ず逃す
                "fb_liq_moonwell_early_base",
                # 12-29 オーナー「はい」（値段の更新の直前から送る）。約 0.03 ドル。依頼から送るまで 2 秒しか無いので、先に置く
-               "fb_liq_moonwell_timed_base",
-               # 12-29 オーナー（bot 案 02 を本番に）。約 0.015 ドル。競売は月に数回で、黒字になってから 3〜20 秒で取られるので、プラスを見てから置くと最初の 1 回を逃す
-               "fb_auction_folio_base"}
+               "fb_liq_moonwell_timed_base"}
 
 
 def plus_seen(unit, chain, v):

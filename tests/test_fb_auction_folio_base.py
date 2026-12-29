@@ -93,18 +93,54 @@ def test_step_keys_when_rpc_is_down(monkeypatch):
     json.dumps(r)
 
 
+def test_judge_counts_the_time_to_compute_and_send():
+    """12-29 オーナー指摘「競争勝率が過大評価」：見たブロックではなく、依頼ができた時刻 + 送信の 1.5 秒（7.5 ブロック）と比べる。"""
+    m = {"block": 200, "ready": 215}                                   # 計算に 3 秒
+    assert u.judge(m, False, [223]) == "won_race"                      # 215 + 7.5 より後
+    assert u.judge(m, False, [222]) == "unknown"                       # 送っている間に取られた：並んだかもしれない
+    assert u.judge(m, False, [215]) == u.judge(m, False, [201]) == "lost_race"      # 依頼ができる前（前の判定では「勝ち」だった）
+    assert u.judge(m, False, [150, 223]) == "won_race"                 # 見る前の落札は、見た値段に入っている
+    assert u.judge(m, False, [150, 200]) == "unknown"                  # 見た後にだれも取っていない
+    assert u.judge(None, False, [300]) == "lost_race" and u.judge(None, True, [300]) == "unknown"
+    assert u.judge({"block": 200}, False, [207]) == "unknown"          # 前の形の記録（ready が無い）
+
+
 def test_study_race(monkeypatch):
     s, y = "0x" + "aa" * 20, "0x" + "bb" * 20
     topic = lambda a: "0x" + a[2:].rjust(64, "0")  # noqa: E731
-    logs = [{"blockNumber": hex(b), "transactionHash": hex(b), "topics": [u.T_BID, "0x7", topic(a), topic(y)]} for b, a in ((150, s), (300, s), (310, y))]
+    logs = [{"blockNumber": hex(b), "transactionHash": hex(b), "topics": [u.T_BID, "0x7", topic(a), topic(z)]} for b, a, z in ((150, s, y), (300, s, y), (305, s, y), (310, y, s))]
     monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: [x for x in logs if int(p[0]["fromBlock"], 16) <= int(x["blockNumber"], 16) <= int(p[0]["toBlock"], 16)])
-    st = {"open": {"ABX/7": {"from": 100, "late": False, "ended": 5000}}, "seen": {f"ABX/7/{s[:8]}/{y[:8]}": {"block": 200, "net_usd": 1}}}
+    st = {"open": {"ABX/7": {"from": 100, "late": False, "ended": 5000}}, "seen": {f"ABX/7/{s[:8]}/{y[:8]}": {"block": 200, "ready": 210, "net_usd": 1}}}
     res = {"fail_kind": {}, "errors": 0}
     u.study(st, res, 6000)
-    assert st["race_cum"] == {"won_race": 1, "lost_race": 2, "unknown": 0} and st["open"] == {} and len(st["bids"]) == 3
+    # 落札は 4 件だが、組は 2 つ＝1 勝 1 敗（前は同じ組の 2 件で 2 勝になった）
+    assert st["race_cum"] == {"won_race": 1, "lost_race": 1, "unknown": 0} and st["open"] == {} and len(st["bids"]) == 2
+    assert [(b["block"], b["race"], b["n"], b["ready"]) for b in st["bids"]] == [(300, "won_race", 3, 210), (310, "lost_race", 1, None)]
     st["open"] = {"ABX/8": {"from": 100, "late": True, "ended": 5000}}
     u.study(st, res, 6000)
-    assert st["race_cum"]["unknown"] == 3
+    assert st["race_cum"]["unknown"] == 2
+
+
+def test_look_records_when_the_order_was_ready(monkeypatch):
+    """依頼ができた時刻は、回の始めからの時間をブロックに直して足したもの。1 回の長さも残す。"""
+    now = [1000.0]
+    monkeypatch.setattr(u.time, "time", lambda: now[0])
+    monkeypatch.setattr(u, "rpc", lambda *a, **k: "0x" + u.encode(["address[]", "uint256[]"], [["0x" + "aa" * 20], [1]]).hex())
+    monkeypatch.setattr(u, "legs_for", lambda *a: {})
+    monkeypatch.setattr(u, "bids", lambda *a: [])
+    bid = ("0x" + "aa" * 20, "0x" + "bb" * 20, 1, 1)
+    monkeypatch.setattr(u, "screen", lambda *a: ([bid], {}))
+    monkeypatch.setattr(u, "value_usd", lambda *a: 100)
+
+    def plans(*a):
+        now[0] += 2.0
+        return [(10 ** 16, "plan")]
+    monkeypatch.setattr(u, "best_plans", plans)
+    monkeypatch.setattr(u, "confirm", lambda p, usd: (10 ** 16, 1, 5.0, "0x"))
+    st, res = {}, {"opportunities": 0, "positive": 0, "sim_positive_step": 0, "est_net_usd": 0.0, "fail_kind": {}, "errors": 0}
+    u.look(st, res, "ABX", "0x" + "cc" * 20, 7, 1500, 200, since=999.0)
+    m = next(iter(st["seen"].values()))
+    assert (m["block"], m["ready"], m["took_sec"]) == (200, 215, 3.0) and st["look_sec"] == [2.0]
 
 
 def test_screen_keeps_the_best_pairs(monkeypatch):

@@ -300,7 +300,7 @@ def only_units():
         t = (BOTS.parent / "live" / "only_units.txt").read_text(encoding="utf-8")
     except FileNotFoundError:
         return frozenset()
-    return frozenset(ln.split("#")[0].strip() for ln in t.splitlines()) - {""}
+    return frozenset(ln.split("#")[0].strip().removeprefix("paper:").strip() for ln in t.splitlines()) - {""}      # 12-29：「paper:名前」は試算だけ（送る係は見ない）
 
 
 def fast_units():

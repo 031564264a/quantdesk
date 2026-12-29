@@ -13,11 +13,11 @@
   0. 競売が開いた印（番地を決めずに読む）から、名簿に無い Folio も拾う。中身の契約が TRUSTED_IMPL（証拠の 2 つと同じ版）でないものは触らない
      （だれでも同じ印を出せるので、にせの Folio にガス代を捨てさせられないため）。
   1. Folio ごとに最後の競売（nextAuctionId() − 1）の時刻を読む。開いていなければ終わる（1 回の eth_call）。
-  2. 開いていれば、売れる組を getBid で読み、本番と同じ取引（FolioBidder.take、live/Contract.sol、未デプロイ）を state override でまとめて試す。
+  2. 開いていれば、売れる組を getBid で読み、本番と同じ取引（FolioBidder.take、live/Contract.sol）を state override でまとめて試す。
      売り場は WETH と組の Uniswap v3・Pancake v3・Slipstream・フックの無い v4 から、その場で探す。量は全部・半分・1/4・1/8・1/16。
   3. ガス後の純益が MIN_NET_USD 以上なら positive に数え（同じ競売の同じ組は 1 回）、本番の依頼（intents）を出す。
      黒字の前後は、1 回の中で LOOP_SEC 秒まで読み続ける。
-  4. 競売が終わったら落札の記録（AuctionBid）を読み、こちらが先に黒字を見ていたか（won_race / lost_race / unknown）を残す。
+  4. 競売が終わったら落札の記録（AuctionBid）を読み、計算と送信の時間を足しても、こちらが先に届いていたか（won_race / lost_race / unknown）を、組ごとに 1 回残す。
 弱い所：開くのは少ない（ABX は 90 日で 6 回、LCAP は 5 回）。利益は WETH そのもので数える。割り込みはしない。自己完結。
 """
 import json
@@ -50,7 +50,7 @@ FACTORIES = (("0x33128a8fc17869897dce68ed026d694621f6fdfd", "uint24", (100, 500,
              ("0xf8f2eb4940cfe7d13603dddd87f123820fc061ef", "int24", (1, 10, 50, 100, 200, 2000)))
 V4_TIERS = ((100, 1), (500, 10), (3000, 60), (9000, 90), (10000, 200))      # (手数料, 刻み)。9000・90 は ALTT の証拠の売り場
 
-DRY_ADDR = "0x00000000000000000000000000000000000fb1f0"    # 仮の置き場所（契約は未デプロイ）
+DRY_ADDR = "0x00000000000000000000000000000000000fb1f0"    # 試算の時だけの仮の置き場所
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
 E18 = 10 ** 18
 MIN_NET_USD, MIN_NET_SHARE = 0.02, 0.001                  # 依頼を出す純益の下限：0.02 ドルと、売り物の値打ちの 0.1% の大きい方。
@@ -60,6 +60,9 @@ POOLS_PER_TOKEN, FRACTIONS = 3, (1, 2, 4, 8, 16)
 PLAN_CHUNK, PLAN_GAS, SIM_GAS = 12, 25_000_000, 6_000_000      # 1 回の eth_call に 12 通りずつ（売り場を分けると 1 通り 約 150 万ガス）。往復を減らすため
 SIZE = {"n": PLAN_CHUNK}                                    # いま 1 回に詰めている数（開いている競売が無くなれば元に戻す）
 LOOP_SEC, LOOP_GAP = 20, 0.5
+# 12-29 オーナー指摘「競争勝率が過大評価」：前は、黒字を見た回の「始めのブロック」が落札より前なら勝ちにしていた（計算と送信の時間が 0 秒の扱い）。
+# いまは、依頼ができた時刻に、気づく・送る前の確かめ・署名・ブロックに入るまでの時間を足してから比べる。1.5 秒は、過去の実送信 3 件の 1.2〜1.7 秒から（notes/2026-12-26-moonwell-speed-04.md）
+BLOCK_SEC, LAND_SEC = 0.2, 1.5
 POOL_TTL = 6 * 3600
 LOG_CHUNK, MAX_LOG_CHUNKS = 2000, 8
 OPEN_EVERY, OPEN_CHUNK, OPEN_CHUNKS, OPEN_BACK, MAX_FOUND = 20, 1000, 3, 9000, 20      # 開いた印：20 秒ごと、1 回 1,000 ブロック × 3 まで。始めは 30 分前から
@@ -368,8 +371,10 @@ def legs_for(state, tokens):
     return {t: [tuple(g) for g in c[t]["legs"]] for t in tokens if t in c}
 
 
-def look(state, res, name, folio, auction, usd, head):
-    """開いている競売を 1 回見る。"""
+def look(state, res, name, folio, auction, usd, head, since=None):
+    """開いている競売を 1 回見る。head は、この回の始め（時刻 since）に読んだブロック。"""
+    t0 = time.time()
+    since = t0 if since is None else since
     raw = rpc("eth_call", [{"to": folio, "data": "0x" + S_ASSETS.hex()}, "latest"])
     tokens = [t.lower() for t in decode(["address[]", "uint256[]"], bytes.fromhex(raw[2:]))[0]]
     legs, gaps = legs_for(state, tokens), {}
@@ -396,12 +401,26 @@ def look(state, res, name, folio, auction, usd, head):
         res.setdefault("intents", []).append({"chain": CHAIN, "why": f"{tag} 純益 {net:.4f} ドル", "data": data, "net": net})
         seen = state.setdefault("seen", {})
         if tag not in seen:                 # 同じ競売の同じ組は 1 回だけ数える
-            seen[tag] = {"block": head, "net_usd": round(net, 4), "gas": gas, "t": int(time.time())}
+            took = time.time() - since          # この回を始めてから、依頼ができるまで（秒）
+            seen[tag] = {"block": head, "ready": head + int(-(-took // BLOCK_SEC)), "took_sec": round(took, 2), "net_usd": round(net, 4), "gas": gas, "t": int(time.time())}
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
         seen[tag]["best_usd"] = round(max(net, seen[tag].get("best_usd", 0)), 4)
     res.setdefault("gaps_usd", {}).update(gaps)
+    state["look_sec"] = (state.get("look_sec") or [])[-39:] + [round(time.time() - t0, 2)]      # 競売の間の 1 回の長さ（サーバーでの本当の遅れを知るため）
+
+
+def judge(mine, late, blocks):
+    """1 つの組（売り物・代金）の勝ち負け。blocks はその組の落札のブロック（古い順）。
+    won_race：依頼を見た後の最初の落札より前に、こちらの取引が届いていたはず。lost_race：依頼ができる前に取られた。unknown：その間（送っていれば並んだかもしれない）。"""
+    if not mine:
+        return "unknown" if late else "lost_race"
+    after = [b for b in blocks if b > mine["block"]]
+    if not after:                       # 見たブロックまでに全部取られていた（残りを見つけただけで、その後はだれも取っていない）
+        return "unknown"
+    ready = mine.get("ready", mine["block"])
+    return "lost_race" if after[0] <= ready else "won_race" if after[0] > ready + LAND_SEC / BLOCK_SEC else "unknown"
 
 
 def study(state, res, head):
@@ -427,13 +446,17 @@ def study(state, res, head):
             if a["tries"] < 5:
                 continue
         cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
+        pairs = {}
         for lg in logs:
-            b, s, y = int(lg["blockNumber"], 16), "0x" + lg["topics"][2][-40:], "0x" + lg["topics"][3][-40:]
+            pairs.setdefault(("0x" + lg["topics"][2][-40:], "0x" + lg["topics"][3][-40:]), []).append((int(lg["blockNumber"], 16), lg["transactionHash"]))
+        for (s, y), won in pairs.items():      # 12-29：1 つの組は 1 回だけ数える（前は落札の数だけ「勝ち」が増えた）
+            won.sort()
             mine = state.get("seen", {}).get(f"{key}/{s[:8]}/{y[:8]}")
-            k = "unknown" if a.get("late") and not mine else "won_race" if mine and mine["block"] < b else "lost_race"
+            k = judge(mine, a.get("late"), [b for b, _ in won])
             cum[k] += 1
-            state["bids"] = (state.get("bids") or [])[-39:] + [{"auction": key, "sell": s[:10], "buy": y[:10], "block": b, "tx": lg["transactionHash"], "race": k,
-                                                                 "ours": mine and mine["block"], "our_net_usd": mine and mine["net_usd"]}]
+            b, tx = next((w for w in won if mine and w[0] > mine["block"]), won[0])
+            state["bids"] = (state.get("bids") or [])[-39:] + [{"auction": key, "sell": s[:10], "buy": y[:10], "block": b, "tx": tx, "race": k, "n": len(won),
+                                                                 "ours": mine and mine["block"], "ready": mine and mine.get("ready"), "our_net_usd": mine and mine["net_usd"]}]
         del state["open"][key]
     state["seen"] = dict(list(state.get("seen", {}).items())[-40:])
 
@@ -441,6 +464,7 @@ def study(state, res, head):
 def _step(state, res):
     t0 = time.time()
     while True:
+        since = time.time()
         head = int(rpc("eth_blockNumber", []), 16)
         discover(state, res, head)
         fs = folios(state)
@@ -465,12 +489,13 @@ def _step(state, res):
                 fail(res, "no_opportunity")
             break
         for n, i in live:
-            look(state, res, n, fs[n], i, usd, head)
+            look(state, res, n, fs[n], i, usd, head, since)
         if res.get("intents") or time.time() - t0 > LOOP_SEC:
             break
         time.sleep(LOOP_GAP)
     study(state, res, head)
-    res.update({"sec": round(time.time() - t0, 2), "seen": state.get("seen", {}), "race_cum": state.get("race_cum"), "bids": (state.get("bids") or [])[-6:]})
+    res.update({"sec": round(time.time() - t0, 2), "seen": state.get("seen", {}), "race_cum": state.get("race_cum"), "bids": (state.get("bids") or [])[-6:],
+                "look_sec": (state.get("look_sec") or [])[-10:]})
 
 
 def step(state: dict) -> dict:

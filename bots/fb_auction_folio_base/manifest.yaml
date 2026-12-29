@@ -20,6 +20,6 @@ unverified: >
   送信までの時間で勝てるか（まだ 1 回も送っていない）。ODAI は WETH と組の売り場が無く落札しない。TIBBIR は勝者だけが使えた売り場があり、同じ額は取れない。
 expectation:
   expected: "ふだんは no_opportunity だけ。競売の日に gaps_usd がマイナスからプラスへ動き、sim_positive_step が数回"
-  good_signs: ["seen の block が、勝者の落札の block より小さい（won_race）"]
+  good_signs: ["won_race（依頼ができた時刻に送信の 1.5 秒を足しても、次の落札より前）が lost_race より多い", "look_sec（1 回の計算）が 1 秒より短い"]
   bad_signs: ["競売の間ずっと gaps_usd が空（売り場を見つけられない）", "lost_race ばかり"]
   compare: ["positive_verified：0 → 1 以上", "race_cum の won_race / lost_race"]
