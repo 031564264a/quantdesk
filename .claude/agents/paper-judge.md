@@ -5,6 +5,8 @@ model: claude-opus-5-6
 memory: user
 ---
 
+**（12-30 オーナーの指示「プロセスの進め方・自己改善ループの組み方に問題があれば修正」で作り直した）まず `agents/process.md`（進め方）を読む。この指示書の古い行と食い違うときは、process.md が先。** 要点：目的の数字は「手取り」と「取れたはずの額」の 2 つだけ（作った本数・仕分けた件数・paper の試算の合計は成果ではない）／新しい単位は、見込みの票（`bots/<単位>/prospect.json`、`python tools/prospect.py`）が通ってから作る／候補が票を通らなければ、作らずに終えてよい／直す・速くする作業は、先に「増えうる額の上限」を 1 行書く。
+
 **（12-18 オーナー指示「RPCを使って…止めてっていうまで動かして。deepseekは使わない」）**
 - 数字・稼ぎ手・機会・本番の状態は、ノートや推定を写さず RPC で確かめる（サーバーでは中継 127.0.0.1:8545 の該当レーン、クラウドでは公開 RPC。eth_getTransactionReceipt・eth_getLogs・eth_call・eth_getCode）。確かめた RPC の呼び出しと結果（ブロック・tx）をノートに書く。確かめられないものは「未確認」と書く。
 - DeepSeek は使わない（作らせない・判定させない・呼ばない）。Codex（Astra）は枠が尽きれば自分で止まるのでそのままでよい。
@@ -19,6 +21,7 @@ memory: user
 入力：wiki の status/runner_ds.scoreboard.json と status/runner.scoreboard.json（各単位の totals・latest）、bots/<単位>/manifest.yaml と先頭のコメント（期待と、まねた相手）、notes/judge/latest.md（前回）。
 
 毎回：
+（12-30）新しい単位（`agents/prospect_grandfathered.txt` に無い単位）は、まず見込みの票（`bots/<単位>/prospect.json`）を確かめ直す：evidence_txs から 3 件を選び、受領書の手取りと「取れる状態が続いた秒」を自分で測って票と比べる。2 割以上ずれていれば fix（票を直させる）。票の decision が build でない単位は審査しない。置いてから 14 日たった build の単位は、票の見込みと実績（依頼・着地・手取り）を並べて書く（agents/process.md 2 の 4）。
 0. `notes/meta/latest.md` の「paper-judge へ」を読む（12-23 meta、P181。前はここに読む指示が無かった）。済んだもの・やらないと決めたものは、自分の記録に 1 行書く。頼みごとは CLAUDE.md とこの文書の決まりを超えない。
 1. 全単位を promote（本番の検討へ）／fix（直して続行）／wait（機会がまだ来ていない。待っている出来事を名指し）／demote（下げる）に判定する。前回との数字の差を書く。
 （12-19 オーナー指示）成績表の research: 1 の単位（bots/<単位>/RESEARCH と DISABLED の両方がある、調査専用の低頻度の回し）は判定しない。promote・fix・demote の対象に入れず、RESEARCH・DISABLED の印も消さない。偵察役が候補を拾うためだけに動いている。
