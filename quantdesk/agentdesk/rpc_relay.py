@@ -93,6 +93,9 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
 #  提供元ごと 1 時間外していた（avalanche の 2 本が 03:30 に同時に外れた）
 SLOW_ERR = re.compile(r"failsafe timeout policy exceeded|request timeout on the free plan", re.I)
 ESTIMATE_CAP_ERR = re.compile(r"gas required exceeds: \d+", re.I)      # 残高不足の「gas required exceeds allowance (N)」には当たらない
+# 12-30：eth_simulateV1 の 1 回に使えるガスの合計を超えた断り（Polygon の公開ノード 4 本は 5,000 万。残りのガスしか次の 1 本に渡らず「intrinsic gas too low: have 9116, want 28180 (supplied gas 9116)」になる）。
+# ほかの口は同じ要求に答えるので回し、大きさを覚えて 1 時間は出さない
+SIM_GAS_ERR = re.compile(r"intrinsic gas too low: have (\d+), want \d+ \(supplied gas \1\)", re.I)
 SLOW_LOGS_ERR = re.compile(r"execution aborted \(timeout", re.I)
 # 12-23 paper-judge（P148）：eth_getLogs だけの断り。その範囲をまだ・もう持っていない提供元なので、その要求だけ別の提供元へ回す（前は呼び出し元へそのまま）。
 #  「not found」（avalanche の古いログ）、「block range extends beyond current head block」「block N is beyond the latest block」（数ブロック遅れた提供元）、
@@ -173,8 +176,9 @@ ARCHIVE_BLOCK_SEC = 60
 # 今：429 なら速さを半分にして短く外し、続けば外す時間を倍々に伸ばす。1 分無事なら速さを少しずつ戻す。失敗の多い提供元は後回しにする。
 # 12-25 meta（P222）：403 で HTML の画面（提供元の前に立つ Cloudflare などの一時の断り）は、無料枠切れではない。前は 1 回で 1 時間外し、
 # Polygon でいちばん大きい口 polygon_public が 02:21〜03:20 止まって、本番に出た単位の列の 35〜58% が 0.5 秒を超えた。60 秒から始め、続けば倍々で 1 時間まで外す
-BACKOFF_FIRST = {"rate_limited": 10, "timeout": 20, "server_error": 30, "blocked_page": 60}
-BACKOFF_MAX = {"rate_limited": 3600, "timeout": 900, "server_error": 900, "blocked_page": 3600}
+# 12-30 cut：呼び出し元が決めた短い時間（X-QD-Cut）で見切っただけのとき。固まったとは限らないので 3 秒から
+BACKOFF_FIRST = {"rate_limited": 10, "timeout": 20, "server_error": 30, "blocked_page": 60, "cut": 3}
+BACKOFF_MAX = {"rate_limited": 3600, "timeout": 900, "server_error": 900, "blocked_page": 3600, "cut": 120}
 RATE_MIN = 1.0
 RATE_UP_SEC = 60.0
 # 12-23 meta（P172 の polygon）：めったに断らない提供元まで、1 回の 429 で速さを半分にしていた。polygon_public（毎秒 10）は 9,908 回中 12 回（0.12%）の
@@ -345,6 +349,39 @@ def send_timeout(lane: str, p) -> float:
     return SEND_TIMEOUT
 
 
+def cut_of(v) -> float:
+    """X-QD-Cut：呼び出し元が決める、1 つの提供元を待つ長さの上限（秒。0.3〜8）。過ぎたら次の提供元に聞く。無い・形が違えば今までどおり。
+    12-30：公開ノードでない提供元は live でも 8 秒待っていた。1 つ固まると、急落のブロックで最初の送信が約 11 秒遅れる（手元の再現。1 秒で見切ると 1.6 秒）。"""
+    return max(0.3, float(v)) if re.fullmatch(r"\d(\.\d)?", v or "") else SEND_TIMEOUT
+
+
+class Cut(TimeoutError):
+    """cut_of の秒数で見切った。"""
+
+
+# 12-30：見切っても 1 回では休ませず、同じ所にすぐ 1 回だけ聞き直す。それにも答えが無いときだけ、休ませて次の所へ回す。
+# 実測：Polygon の主な所は 88.8 万回で 8 秒答えなかったのが 26 回だけで、遅い返事はほとんど 1 本きり（聞き直せば 0.02〜0.03 秒で返る）。
+# 1 回で 3 秒休ませると、返事が 1 本 1.7 秒かかっただけで、まとめた試算に一番速く答える所を失い、割れた 12 人のうち 2 人にしか出せなかった（手元の再現。notes/2026-12-30-0800-polygon-crash-day.md）
+CUT_AGAIN = 1.5      # 聞き直した分を待つ長さ（cut の何倍か。いつもより重いだけなら、これで答えが間に合う）
+# 聞き直しても cut を超えた（＝たまたまではなく、いつも遅い）所は、そのメソッドだけ SLOW_SEC の間は後回しにする。前は毎回「見切り 0.8 ＋ 聞き直し 1.0 秒」をくり返し、1 人にも間に合わなかった
+SLOW_SEC = 30.0
+
+
+def send_within(lane, cut, send=None):
+    """提供元に 1 回聞く関数を返す。cut 秒（その提供元の上限の方が短ければそちら）まで待つ。longer：同じ所に聞き直すとき用。quick：呼び出し元が急いでいる印。"""
+    def within(sec):
+        def out(p, body):
+            whole = send_timeout(lane, p)
+            try:
+                return (send or http_send)(p, body, timeout=min(sec, whole))
+            except TimeoutError as e:
+                raise (Cut() if sec < whole else e) from None
+        return out
+    out = within(cut)
+    out.longer, out.quick, out.sec = within(min(SEND_TIMEOUT, cut * CUT_AGAIN)), cut < SEND_TIMEOUT, cut
+    return out
+
+
 @dataclass
 class Provider:
     name: str
@@ -380,6 +417,9 @@ class Provider:
     # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-keyed-cooldown.md の 1）：冷ましの原因の文面を残す。
     # chainstack_base が plan_limited 1 回で 1 時間外れていたが文面が残っておらず、メソッドだけ外すべきか分からなかった
     last_err: dict = field(default_factory=dict)      # kind -> {code, message（鍵らしい長い文字列は伏せる）, method, at}
+    cuts: int = 0                 # 12-30：答えが 1 つも無いまま、短い時間（X-QD-Cut）で続けて見切った回数
+    cut_at: float = -1e18         # 最後に数えた時刻
+    slow: dict = field(default_factory=dict)      # メソッド -> この時刻までは後回し（急ぎの呼び出しで、cut を超えてやっと答えた所）
 
     def resolved_url(self) -> str:
         return re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), self.url)
@@ -505,6 +545,8 @@ LAG_ERR = re.compile(r"latest executed:? *#?(\d+)", re.I)
 # 使わずに別の提供元へ聞き直し、その提供元は STALE_KEEP_SEC の間、見張りと送る前の並走に使わない。
 # 前：初めて気づいた 38 回のうち 7 回が 90〜280 秒前の状態だった（提供元は遅れていてもエラーを出さず、古い状態を「最新」として答える）
 STALE_SEC, STALE_KEEP_SEC = 3.0, 120
+FAN_KEEP_SEC = 3.0          # 続けて送る取引（X-QD-Fan）を、同じ口に出し続ける時間（2 ブロック分）
+SEND_KNOWN = re.compile(r"already known|known transaction|already imported|already in mempool", re.I)      # もう届いている（送れている）
 BEHIND_RETRY_SEC = 600      # この間隔で eth_blockNumber を 1 回だけ送り、追いついたかを確かめる
 
 
@@ -560,6 +602,7 @@ class Router:
         self.pinned_hits = 0                 # 古いブロックの読み取りを長いキャッシュから返した回数
         # 12-24（送信経路の担当の頼み。数えるだけで、配り方は変えない）：送信の道をチェーンごと・口ごとに比べる
         self.send_n = defaultdict(lambda: {"broadcasts": 0, "targets": 0, "ok": 0, "first_ms_sum": 0.0, "first": defaultdict(int)})   # チェーン -> …
+        self.fan_last = {}               # チェーン -> (続けて送った時刻, 使った口の名前)
         self.send_by = defaultdict(lambda: {"sent": 0, "ok": 0, "ok_ms_sum": 0.0, "refused": 0})                                      # (チェーン, 口) -> …
 
     def on_chain(self, chain) -> list:
@@ -586,7 +629,7 @@ class Router:
         return (chain, method, pk), self.cache_ttl  # 短時間だけ共有
 
     def pick(self, lane: str, chain: str, method: str | None = None, skip=(), need_block: int | None = None,
-             span: int | None = None, fast: bool = False) -> Provider | None:
+             span: int | None = None, fast: bool = False, quick: bool = False) -> Provider | None:
         now = self.clock()
         cands = []
         top = lane in ("live", UNIT_LANE)
@@ -621,6 +664,10 @@ class Router:
             sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
             if p.spare and not fast and lane != "live":
                 sound = -1
+            if quick and p.slow.get(method, 0.0) > now:
+                sound = min(sound, 0)         # ほかに空いた所があれば、そちらへ
+            if quick and not keyed:
+                rem = -(p.lat_ew or 300.0)    # 呼び出し元が急いでいる：公開ノードの中では、残りの枠ではなく、いつも早く答える所から
             if fast:                              # 見張り：枠の大きい提供元の中で、いちばん速い所（測っていない所は先に 1 回試す）
                 known = max(p.ages[0], p.lates) >= AGE_MIN_N
                 keyed, rem = (1 if p.monthly >= FAST_QUOTA or (known and p.name.startswith("pub_")) else 0), -(age_rank(p) if known else p.lat_ew)
@@ -708,6 +755,20 @@ class Router:
             p.cooldown_until = max(p.cooldown_until, now + sec)
         if err is not None:
             note_last_err(p, kind, err, method, self.clock())
+
+    def report_cut(self, p: Provider, since: float) -> bool:
+        """短い時間（X-QD-Cut）で見切った。すぐ同じ所に聞き直してよければ True。
+        since に聞き始めた 1 本が、前に見切った後のものなら（続けて 2 回、答えが無い）、固まったとみなして休ませる。"""
+        with self.lock:
+            now = self.clock()
+            p.errors["cut"] += 1
+            if since < p.cut_at:              # 同じ詰まりの中で一緒に待っていた分は数えない。ほかの 1 本が様子を見ている間は、ほかの所へ
+                return not p.cuts and now >= p.cooldown_until
+            p.cuts, p.cut_at = p.cuts + 1, now
+            if p.cuts >= 2:
+                p.note_result(now, True)
+                p.cooldown_until = max(p.cooldown_until, now + p.back_off(now, "cut"))
+            return p.cuts == 1
 
     def _is_behind(self, p, chain, head) -> bool:
         """ほかの提供元 2 本以上が、head より BEHIND_BLOCKS を超えて先の番号を答えているか（1 本だけ狂って高い値に引きずられない）。"""
@@ -806,6 +867,9 @@ class Router:
                 out.add(q.name)
             if big and size >= big[0] and now - big[1] <= REFUSE_SEC:
                 out.add(q.name)
+            sim = q.too_big.get(f"{chain}|{method}") if method == "eth_simulateV1" else None
+            if sim and size >= sim[0] and now - sim[1] <= REFUSE_SEC:
+                out.add(q.name)
             for kind, n in (counts or {}).items():
                 m = q.max_count.get(f"{chain}|{method}|{kind}")
                 if m and n > m[0] and now - m[1] <= REFUSE_SEC:
@@ -824,6 +888,8 @@ class Router:
             d[key] = (min(v, o[0]) if fresh else v, self.clock())
         if (code == 413 or re.search(r"payload[ _]too[ _]large", msg, re.I)) and size:
             keep_min(p.too_big, chain, size)
+        elif method == "eth_simulateV1" and SIM_GAS_ERR.search(msg):
+            keep_min(p.too_big, f"{chain}|{method}", size)
         elif no_addr and NO_ADDR_ERR.search(msg):
             p.no_addr[chain] = self.clock()
         elif age is not None and OLD_LOGS_ERR.search(msg) and age >= (QUOTA_MIN_AGE if ARCHIVE_QUOTA_ERR.search(msg) else OLD_LOGS_MIN_AGE):
@@ -855,12 +921,12 @@ class Router:
             self.split_calls += 1
         return {"jsonrpc": "2.0", "id": 1, "result": out}
 
-    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, time_at: int | None = None, head=None) -> dict:
+    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, time_at: int | None = None, head=None, fan: int = 0) -> dict:
         """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。
         fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。
         12-24：同じ要求が往復の途中にあれば、その答えを一緒に受け取る（JOIN_MAX_AGE_FRESH・NO_JOIN の説明）。"""
         if _depth or not JOIN_ON or method in NO_JOIN or method.startswith("qd_"):
-            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at, head)
+            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at, head, fan)
         try:
             pk = json.dumps(params, sort_keys=True)
         except (TypeError, ValueError):
@@ -907,9 +973,9 @@ class Router:
         if lane == "live":
             self.live_real[chain] = now
 
-    def _call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, pk=None, time_at=None, head=None) -> dict:
+    def _call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, pk=None, time_at=None, head=None, fan=0) -> dict:
         if method == "eth_sendRawTransaction" and lane == "live":
-            out = self._broadcast(chain, params, send)
+            out = self._broadcast(chain, params, send, fan)
             if out is not None:
                 return out
         key, ttl = self._cache_key(chain, method, params, pk)
@@ -951,14 +1017,18 @@ class Router:
         behind_res = None                    # 大きく遅れた先頭の答え（ほかに答える提供元が無いときだけ返す）
         empty_res, empty_from = None, None   # 12-16 07:20：空の eth_getLogs を 1 回だけ別の提供元で確かめる
         null_res, nulls = None, 0            # 12-24（P205）：null の受領書を別の提供元で確かめる
+        quick, cut, again, ask = getattr(send, "quick", False), set(), False, send
         while True:
             with self.lock:
-                p = self.pick(lane, chain, method, tried, need, span, fast)
+                p = self.pick(lane, chain, method, tried, need, span, fast, quick)
                 if p is None and pend_skip:   # Flashblocks の提供元が空いていない：待たずにふつうの提供元へ（速さが目的なので）
                     tried = (tried - pend_skip) | refusers      # 12-26：前は遅れている・断ると分かっている提供元まで戻していた
                     pend_skip = set()
                     self.pending_fallback[chain] += 1
-                    p = self.pick(lane, chain, method, tried, need, span, fast)
+                    p = self.pick(lane, chain, method, tried, need, span, fast, quick)
+                if p is None and cut and not again:      # 12-30：ほかに答えられる所が無い：見切った所に 1 回だけ聞き直す
+                    again, ask, tried = True, send.longer, tried - cut
+                    p = self.pick(lane, chain, method, tried, need, span, fast, quick)
                 # 12-16 06:40：本番での挙動が確かめきれていないので、QD_RELAY_LOG_SPLIT=0 で分割を止められる（中継の再起動で効く）
                 if p is None and method == "eth_getLogs" and span and _depth < 2 and os.environ.get("QD_RELAY_LOG_SPLIT", "1") != "0":
                     # 幅のせいで誰にも送れない：いまログを読める提供元の、一番広い上限で分ける。
@@ -1023,14 +1093,25 @@ class Router:
                 p.used_month += 1
                 p.calls += 1
                 self.usage[(lane, p.name)] += 1
+            since, out, ask = self.clock(), ask, send
+            if quick and out is send and p.slow.get(method, 0.0) > since:
+                out = send.longer      # いつも遅い所しか空いていない：はじめから長く待つ
             try:
-                res, ms = send(p, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+                res, ms = out(p, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+            except Cut:
+                cut.add(p.name)
+                if self.report_cut(p, since) and not (again or p.name.startswith("pub_")):      # 遅い返事 1 本だけなら、同じ所に聞き直すのが一番速い
+                    again, ask, tried = True, send.longer, tried - {p.name}
+                continue
             except TimeoutError:
                 self.report_error(p, "timeout")
                 continue
             except Exception:
                 self.report_error(p, "server_error")
                 continue
+            p.cuts = 0
+            if quick and out is not send:
+                p.slow[method] = self.clock() + SLOW_SEC if ms > send.sec * 1000 else 0.0
             p.latency_ms_sum += ms
             if method in FAST_READS:
                 p.lat_ew = ms if not p.lat_ew else p.lat_ew * 0.9 + ms * 0.1
@@ -1210,7 +1291,10 @@ class Router:
             try:
                 res, ms = send(p, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
             except Exception as e:  # noqa: BLE001
-                self.report_error(p, "timeout" if isinstance(e, TimeoutError) else "server_error")
+                if isinstance(e, Cut):
+                    self.report_cut(p, t)
+                else:
+                    self.report_error(p, "timeout" if isinstance(e, TimeoutError) else "server_error")
                 with self.lock:
                     self.race_ms[(p.name, method)] = (max(1000.0, (self.clock() - t) * 1000), self.clock())
                 return p, None
@@ -1246,15 +1330,30 @@ class Router:
             said = said or res
         return said
 
-    def _broadcast(self, chain, params, send):
+    def _broadcast(self, chain, params, send, fan=0):
         """12-23（速さ）：署名済みの取引を、本番用の提供元の全部に同時に出し、最初の成功を返す。
         前は読み取りと同じ「毎秒の上限」の空きを待ち（0.05 秒刻み）、1 つの提供元にだけ出していた。
-        同じ取引なので何か所に出しても 1 件にしかならない。提供元が 1 つも無ければ None（ふつうの道へ）。全部が断れば最初のエラー。"""
+        同じ取引なので何か所に出しても 1 件にしかならない。提供元が 1 つも無ければ None（ふつうの道へ）。全部が断れば最初のエラー。
+        12-30 fan（X-QD-Fan。本番 bot が続けて何本も出すときだけ付ける）：枠の空いている順に fan か所だけに出す。1 本ごとに全部の口の 1 秒の枠を 1 つずつ使うので、
+        8 本続けると次の確認の問い合わせが 1 秒待たされていた。絞った口が全部断る・答えないときは、残りの口にも出す。
+        FAN_KEEP_SEC 以内の続きは、枠を超えても同じ口に出す：番号の続く取引が別々の口に散ると、前の番号が届くまで、その口は後の番号を隣に配らない（ノードの決まり）。
+        12 本続けると、前の番号が全部そろった口は 9 か所のうち 2 か所だけだった。遅れている口・古い状態を答えた口は後回し。"""
         with self.lock:
             now = self.clock()
             self.live_seen[chain] = now
             ps = [p for p in self.on_chain(chain) if "live" in p.lanes and p.bad_methods.get("eth_sendRawTransaction", 0) <= now]
             ps = [p for p in ps if now >= p.cooldown_until] or ps
+            rest = []
+            if 0 < fan < len(ps):
+                for p in ps:
+                    while p.window and now - p.window[0] > 1.0:      # 1 秒より前の分を窓から外す
+                        p.window.popleft()
+                at, same = self.fan_last.get(chain, (-1e18, ()))
+                same = same if now - at < FAN_KEEP_SEC else ()
+                ps = sorted(ps, key=lambda p: (p.name not in same, chain in p.behind_at or now - p.stale_at.get(chain, -1e18) <= STALE_KEEP_SEC,
+                                               len(p.window) / max(p.eff_rps(), 0.1), p.fail_score(now)))
+                ps, rest = ps[:fan], ps[fan:]
+                self.fan_last[chain] = (now, tuple(p.name for p in ps))
             for p in ps:
                 p.window.append(now)
                 p.used_month += 1
@@ -1277,6 +1376,8 @@ class Router:
                     b = self.send_by[(chain, p.name)]
                     b["sent"] += 1
                     b["ok" if ok else "refused"] += 1
+                    if not ok and chain in self.fan_last and not SEND_KNOWN.search(str(res)):      # 断った口には、この番号が無い：続きを出す先から外す
+                        self.fan_last[chain] = (self.fan_last[chain][0], tuple(n for n in self.fan_last[chain][1] if n != p.name))
                     b["ok_ms_sum"] += ms if ok else 0.0
                 return p, res
             except Exception as e:  # noqa: BLE001
@@ -1300,8 +1401,12 @@ class Router:
             with self.lock:
                 p.errors["send_refused"] += 1
                 note_last_err(p, "send_refused", err if isinstance(err, dict) else {"message": msg}, "eth_sendRawTransaction", self.clock())
-            known |= bool(re.search(r"already known|known transaction|already imported|already in mempool", msg, re.I))
+            known |= bool(SEND_KNOWN.search(msg))
             errs.append(err if isinstance(err, dict) else {"code": -32000, "message": msg})
+        if rest and not known:
+            res = self._broadcast(chain, params, send)
+            lost = next((e for e in errs if e.get("data") == "no_answer"), None)
+            return {"jsonrpc": "2.0", "id": 1, "error": lost} if lost and isinstance(res, dict) and res.get("error") else res      # 1 回目に返事の無かった口には届いているかもしれない
         if known:                                   # 別の口から先に届いていた＝送れている
             from Crypto.Hash import keccak
             return {"jsonrpc": "2.0", "id": 1, "result": "0x" + keccak.new(digest_bits=256, data=bytes.fromhex(params[0][2:])).hexdigest()}
@@ -1429,6 +1534,8 @@ def is_slow_error(err: dict, method: str) -> bool:
     # 12-25：MegaETH の drpc は、ガスの見積もりを 5,000 万までしか試さない（「out of gas: gas required exceeds: 50000000」）。共有の契約を置くには 6,527 万要り、
     # ほかの 2 つの提供元は答える。見積もりのときだけ別の提供元へ回す。どこも答えなければ、最後の断りが返る（notes/2026-12-25-megaeth-estimate.md）
     if method == "eth_estimateGas" and err.get("code") != 3 and ESTIMATE_CAP_ERR.search(msg):
+        return True
+    if method == "eth_simulateV1" and SIM_GAS_ERR.search(msg):
         return True
     return bool(SLOW_ERR.search(msg)) or (method == "eth_getLogs" and bool(SLOW_LOGS_ERR.search(msg) or LOGS_MISSING_ERR.search(msg)))
 
@@ -2156,7 +2263,7 @@ class Shards:
                 self.fallback[i] += 1
             return None
         h = {"Content-Type": "application/json"}
-        for k in ("X-QD-Caller", "X-QD-Fresh", "X-QD-Race", "X-QD-Time-At", "X-QD-Head"):
+        for k in ("X-QD-Caller", "X-QD-Fresh", "X-QD-Race", "X-QD-Time-At", "X-QD-Head", "X-QD-Fan", "X-QD-Cut"):
             v = headers.get(k)
             if v:
                 h[k] = v
@@ -2273,7 +2380,7 @@ def serve(cfg: dict):
             else:
                 if lane == "research":
                     gate.enter()                 # 待たせた時間は handler_ms に含める（t0 の後）
-                out_send = lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p))  # noqa: E731
+                out_send = send_within(lane, cut_of(self.headers.get("X-QD-Cut")))
                 res = None
                 if lane == "live" and self.headers.get("X-QD-Race") == "1" and body["method"] in RACE_OK \
                         and ("pending" not in body.get("params", []) or body["method"] == "eth_getTransactionCount"):      # 確定前の状態は、正しく返す窓口（Flashblocks）だけに聞く
@@ -2281,7 +2388,8 @@ def serve(cfg: dict):
                     res = dict(res) if res is not None else None
                 if res is None:
                     res = router.call(lane, parts[1], body["method"], body.get("params", []), out_send, fresh=fresh, time_at=int(at) if (at := self.headers.get("X-QD-Time-At") or "").isdigit() else None,
-                                      **({"head": h} if (h := head_of(self.headers.get("X-QD-Head"))) else {}))
+                                      **({"head": h} if (h := head_of(self.headers.get("X-QD-Head"))) else {}),
+                                      **({"fan": int(k)} if len(k := self.headers.get("X-QD-Fan") or "") == 1 and k in "123456789" else {}))
                 note_handler_ms(lane, (time.monotonic() - t0) * 1000, parts[1])
             if "_raw" in res and body.get("id", 1) == 1:
                 out = res["_raw"]

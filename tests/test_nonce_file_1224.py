@@ -98,8 +98,14 @@ def test_outbox_without_a_chain_never_touches_files(tmp_path):
 
 
 @pytest.mark.parametrize("path,pick,note", [
-    ("live/bots/liq_flash_l2/bot.py", r"nonce = box\.next_nonce\(int\(rpc\(self\.n, \"eth_getTransactionCount\"", r"if not private:.*\n\s+box\.note\(nonce\)"),
-    ("live/bots/liq_flash_l2/follow.py", r"nonce = self\.box\.next_nonce\(nonce\)", r"self\.box\.note\(nonce \+ 1\)"),
+    # 12-30：pending の番号は 1 ブロックに 1 回、試算の間に聞いておく（_pending_nonce）。鍵の中で番号を押さえ（claim）、送れた後に書く（settle(…, True) → note）。
+    # 番号の決め方（max(pending, 最後 + 1)）は同じ
+    ("live/bots/liq_flash_l2/bot.py", r"pending = self\._pending_nonce\(\)\n(?:.*\n)+?.*nonce = box\.next_nonce\(pending\) if private else box\.claim\(pending\)\n(?:.*\n)+?"
+     r".*return int\(rpc\(self\.n, \"eth_getTransactionCount\", \[OWNER, \"pending\"\]\), 16\)",
+     r"if sent:\n\s+self\.note\(nonce\)\n(?:.*\n)+?\s+if not private:.*\n(?:.*\n)?\s+with box\.lock:\n\s+box\.settle\(tx\[\"nonce\"\], True, raw=raw\)"),
+    # 12-30：follow も、鍵の中では 2 つの番号を押さえるだけ（claim）。出した後に settle（→ note）
+    ("live/bots/liq_flash_l2/follow.py", r"with self\.box\.lock:.*\n\s+n1, n2 = self\.box\.claim\(nonce\), self\.box\.claim\(nonce\)",
+     r"h = self\._pair\(data, gas, price, n1, n2, out\)\n(?:.*\n)+?\s+raise\n\s+self\._free\(\[n1, n2\], out\)"),
     ("live/bots/liq_morpho_base/bot.py", r"nonce = max\(int\(rpc\(\"eth_getTransactionCount\", \[OWNER, \"pending\"\]\), 16\), nonce_shared\(\) \+ 1, self\.last_nonce \+ 1\)",
      r"self\.ledger\.release\(cost\)\s+# 断られた：出ていない\n\s+raise\n(?:.*\n){0,6}?\s+self\.last_nonce = nonce\n\s+nonce_share\(nonce\)"),       # 12-25：受領書を裏で待つ形に変えた
 ])

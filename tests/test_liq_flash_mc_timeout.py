@@ -24,14 +24,14 @@ def test_timeout_splits(monkeypatch):
     from eth_abi import encode
     sizes = []
 
-    def fake_call(chain, to, data):
-        n = len(m.decode(["bool", "(address,bytes)[]"], data[4:])[1])
+    def fake_rpc(chain, method, params, *a, **k):
+        n = len(m.decode(["bool", "(address,bytes)[]"], bytes.fromhex(params[0]["data"][10:]))[1])
         sizes.append(n)
         if n > 40:
             raise requests.exceptions.ReadTimeout("Read timed out. (read timeout=15)")
-        return encode(["(bool,bytes)[]"], [[(True, b"")] * n])
+        return "0x" + encode(["(bool,bytes)[]"], [[(True, b"")] * n]).hex()
 
-    monkeypatch.setattr(m, "call", fake_call)
+    monkeypatch.setattr(m, "rpc", fake_rpc)
     calls = [("0x" + "11" * 20, b"") for _ in range(150)]
     out = m.multicall("polygon", calls)
     assert len(out) == 150 and sizes[0] == 150 and max(s for s in sizes[1:]) <= 75
@@ -40,10 +40,10 @@ def test_timeout_splits(monkeypatch):
 def test_small_timeout_raises(monkeypatch):
     m = load()
 
-    def fake_call(chain, to, data):
+    def fake_rpc(chain, method, params, *a, **k):
         raise requests.exceptions.ReadTimeout("x")
 
-    monkeypatch.setattr(m, "call", fake_call)
+    monkeypatch.setattr(m, "rpc", fake_rpc)
     with pytest.raises(requests.exceptions.Timeout):
         m.multicall("polygon", [("0x" + "11" * 20, b"")] * 5)
 
@@ -63,7 +63,7 @@ def test_full_scan_reads_only_the_failed_parts_again(monkeypatch):
     near = m.encode(["uint256"] * 6, [10 ** 11, 5 * 10 ** 10, 0, 8000, 7500, int(1.001 * 10 ** 18)])
     seen, dead = [], set()
 
-    def mc(chain, part):
+    def mc(chain, part, want=0):
         seen.append(part[0])
         if len(seen) == 3 or part[0] in dead:
             raise RuntimeError('{"code": -32005, "message": "no capacity for lane paper"}')
@@ -79,7 +79,7 @@ def test_full_scan_reads_only_the_failed_parts_again(monkeypatch):
     b.full_scan()
     assert b.s["scan_missed"] == 1 and old in b.watch
     # ほとんど読めないときは、前の一覧のまま
-    monkeypatch.setattr(m, "_mc", lambda c, p: (_ for _ in ()).throw(RuntimeError("no capacity")))
+    monkeypatch.setattr(m, "_mc", lambda c, p, want=0: (_ for _ in ()).throw(RuntimeError("no capacity")))
     before = list(b.watch)
     with pytest.raises(RuntimeError):
         b.full_scan()

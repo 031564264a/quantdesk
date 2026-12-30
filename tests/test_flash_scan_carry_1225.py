@@ -15,7 +15,7 @@ def _setup(monkeypatch, tmp_path, mode="dryrun", chunks=10):
     near = m.encode(["uint256"] * 6, [10 ** 11, 5 * 10 ** 10, 0, 8000, 7500, int(1.001 * 10 ** 18)])
     st = {"budget": 0, "read": []}
 
-    def mc(chain, part):
+    def mc(chain, part, want=0):
         if st["budget"] <= 0:
             raise RuntimeError("no capacity for lane paper")
         st["budget"] -= 1

@@ -23,8 +23,8 @@ import itertools
 import json
 import threading
 import time
-from collections import OrderedDict
-from concurrent.futures import ThreadPoolExecutor
+from collections import OrderedDict, deque
+from concurrent.futures import Future, ThreadPoolExecutor
 
 from eth_abi import decode, encode
 
@@ -72,6 +72,10 @@ WETH_FEES = ("500/500", "500/3000")
 # 12-23 オーナー許可（notes/fb/2026-12-23-0350-split-sale.md）：5,000 ドル以上の借金は、担保を別々のプールの道に分けて売る組も見積もる。
 # 契約が分けて売る版（bot.py の ch.split）のときだけ。返す額は 500 ドルきざみ
 SPLIT_MIN_USD, SPLIT_UNIT, SPLIT_GAIN = 5000, 500, 0.5
+# 12-30：残高は、割れて残っている人を取る見張りの側（急落の日の再現で 6 割が通る）を優先する。更新のすぐ後ろが急落の日に通るかは、まだ測れていない（12-26 までに 3 回・送信 0）。
+# 直前の勝ちから後に出した分（結果待ちを含む。使ってよいガスの上限で数える）が残高の PART を超えたら、TRY_SEC たつまで出さない
+PART, TRY_SEC, HOLD_BLOCKS = 0.25, 600, 2.5
+FOR_ALL = {"kill_switch", "gas_price_over_cap", "chain_not_allowed", "quiet"}      # だれでも同じ見送りの理由：残りの人は見ない
 SPLIT_STEPS = (1, 2, 3, 4, 6, 8, 10, 14, 20)
 
 
@@ -229,10 +233,11 @@ class Follow(threading.Thread):
         self.feeds, self.feeds_at, self.bonus = set(), 0, {}
         self.near, self.plans, self.lock = [], {}, threading.Lock()
         self.balance = self.native = None
-        self.done = {}
+        self.done, self.spent = {}, deque(maxlen=200)      # spent：直前の勝ちから後に出した（時刻, 使ってよいガス代の上限 wei）
         self.box = api.outbox(self.n)      # 番号は、同じチェーンを見張る bot.py の送信と共有する
         self.ms = []
         # 先に署名した 1 本目：{(番号, チップ, 上限): 署名済みの取引}。別のプールで署名する（api.submit の POOL の中で待つと詰まる）
+        self.after, self.after_lock = {}, threading.Lock()      # 更新の取引 → 入ったブロックの受領書と、その後の清算（_found）
         self.anchors, self.alock, self.pre_pool, self.pre_job, self.pre_day = OrderedDict(), threading.Lock(), ThreadPoolExecutor(2), None, ["", 0]
 
     amounts = staticmethod(amounts)      # Aave v2（follow_v2.py）は半分だけ
@@ -525,14 +530,18 @@ class Follow(threading.Thread):
         if not top:
             self._later(ev, None)
             return ev
-        best, *others = list(top.values())[:MULTI_MAX]
-        base = dict(ev)
-        if others and nonce is not None and PRESIGN and MORE_PRESIGN:
-            self.presign_more(others, price, nonce)
-        out = self.decide(tx, price, best, ev, nonce)
-        if out is not None and not out.get("skip"):      # 1 人目を出せたときだけ、残りの人もそのすぐ後ろの番号で出す
-            for x in others:
-                self.decide(tx, price, x, {**base, "follows": best["user"]}, more=True)
+        people = list(top.values())[:MULTI_MAX]
+        if people[1:] and nonce is not None and PRESIGN and MORE_PRESIGN:
+            self.presign_more(people[1:], price, nonce)
+        out = first = None
+        for x in people:      # 利益の大きい順に見て、最初に出せた人が 1 人目。残りはそのすぐ後ろの番号で出す（12-30：一番大きい人を見張りの側が試しているだけで、ほかの全員を見送っていた）
+            got = self.decide(tx, price, x, {**ev, "follows": first} if first else dict(ev), nonce, more=first is not None)
+            if first is None:
+                out = out or got
+                if got is not None and not got.get("skip"):
+                    out, first = got, x["user"]
+                elif got is not None and got["skip"] in FOR_ALL:
+                    break
         return out
 
     def native_usd(self):
@@ -546,6 +555,16 @@ class Follow(threading.Thread):
         gas = min(int(best["gas_used"] * 1.3), max(self.api.GAS_LIMIT_MAX, gas_cap(best)))
         return gas, (gas + 21000) * (price + 1) / 1e18 * self.native_usd()
 
+    def keep(self, best, price):
+        """見張りの側のために残しておく残高（wei）。決まりは bot.py の Chain.keep と同じで、大きい人のときも 1,000 万ガス分は残す。計測だけの市場（follow_v2）には無い。"""
+        k = getattr(self.ch, "keep", None)
+        return k(best["profit_usd"], price, self.native_usd(), self.api.KEEP_GAS[0]) if k else 0
+
+    def losing(self, worst):
+        """直前の勝ちから後に出した分と合わせて、残高の PART を超えるか（1 本目はいつでも出せる）。"""
+        used = sum(w for t, w in list(self.spent) if time.time() - t < TRY_SEC)
+        return used > 0 and self.balance is not None and used + worst > PART * self.balance
+
     def decide(self, tx, price, best, ev, nonce=None, more=False):
         a, ch = self.api, self.ch
         gas, cost = self.gas_cost(best, price)
@@ -557,8 +576,10 @@ class Follow(threading.Thread):
             why = "not_cash"
         elif best["profit_usd"] - cost < a.SAFETY_USD:
             why = "not_positive"
-        elif self.balance is not None and self.balance - self.box.wei < (gas + 21000) * (price + 1):      # 結果を待っている取引が使いうる分は残す
+        elif self.balance is not None and self.balance - self.box.wei - self.keep(best, price) < (gas + 21000) * (price + 1):      # 結果を待っている取引が使いうる分と、小口のときは次の大きい清算の分は残す
             why = "balance"
+        elif self.losing((gas + 21000) * (price + 1)):
+            why = "losing"
         else:
             why = a.preflight(cost, ch.limits, ch.ledger, self.n, price + 1, 0)
         if why:
@@ -570,18 +591,38 @@ class Follow(threading.Thread):
         last = self.done.get(best["user"], 0)
         if time.time() - last < 10:          # 同じ借り手に続けて出さない
             return None
+        if best["user"] in getattr(ch, "inflight", ()) or best["user"] in getattr(ch, "busy", ()):      # 見張りの側が、もう出した・いま試している
+            self.s["watched"] = self.s.get("watched", 0) + 1
+            return None
         self.done[best["user"]] = time.time()
-        sent = None
+        sent, wei = None, (gas + 21000) * (price + 1)
         if SEND and a.MODE == "send":
+            with self.box.lock:      # ブロックに入るころまで、見張りの側と同じ残高を二重に使わない（署名と送信の間も。前は送った後に押さえていた）
+                self.box.wei += wei
+            lost, mark = getattr(ch, "lost", {}), (0, time.time() + 2 * ch.c["block_sec"])
+            lost[best["user"]] = mark      # 結果が見えるまで、見張りの側から同じ人へ 2 本目を出さない
             try:
                 sent = self.guarded_send(best, gas, cost, price, nonce, ev, more)
-            except Exception as e:  # noqa: BLE001
-                if not more:
-                    raise
-                self._err(e)      # 2 人目からの失敗は、もう出した 1 人目の後始末を止めない
+            except Exception as e:  # noqa: BLE001  1 人の失敗で、ほかの人・もう出した人の後始末を止めない
+                self._err(e)
                 return None
+            finally:
+                if not sent:      # 出せなかった：見張りの側がすぐ試せるように、印と残高を返す
+                    self._unhold(wei)
+                    self.done.pop(best["user"], None)
+                    if lost.get(best["user"]) is mark:
+                        lost.pop(best["user"], None)
+            if sent:
+                self.spent.append((time.time(), wei))
+                t = threading.Timer(HOLD_BLOCKS * ch.c["block_sec"], self._unhold, (wei,))
+                t.daemon = True
+                t.start()
         self._later(ev, sent)
         return ev
+
+    def _unhold(self, wei):
+        with self.box.lock:
+            self.box.wei = max(0, self.box.wei - wei)
 
     def guarded_send(self, best, gas, cost, price, nonce, ev, more=False):
         """結果が出るまで、最悪の額を 1 日の上限から押さえておく（返すのは _check_safe）。"""
@@ -607,8 +648,38 @@ class Follow(threading.Thread):
         a, ch = self.api, self.ch
         need = int((cost + a.SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
         data = a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], min(best["profit"], max(best["profit"] * 8 // 10, need)))
-        with self.box.lock:       # 更新が続けて来ると別のスレッドが同時に送る。同じ番号を使わない
-            return self._send2(data, gas, cost, price, nonce)
+        return self._send2(data, gas, cost, price, nonce)
+
+    def _free(self, nonces, out, why=""):
+        """押さえた番号の結果。out：出した番号 → 署名済みの取引（入るまで、見張りの側が毎ブロック出し直す）。
+        出していない番号は大きい方から返す（2 つとも出していないのに、小さい方だけ「空いた番号」と数えないように）。"""
+        with self.box.lock:
+            for n in sorted(nonces, key=lambda n: (n not in out, -n)):
+                self.box.settle(n, n in out, why, out.get(n))
+
+    def _put(self, raw, nonce):
+        """清算を 1 本出す。→ ハッシュ。返事が来なければ、届いたかもしれないので出したことにして、裏で出し直す。断られたら例外。"""
+        a = self.api
+        try:
+            return a.rpc(self.n, "eth_sendRawTransaction", [raw])
+        except Exception as e:  # noqa: BLE001
+            if not a.maybe_sent(e):
+                raise
+            self._err(e)
+            self.s["send_unknown"] = self.s.get("send_unknown", 0) + 1
+            a.submit(a.send_again, self.n, raw, nonce)
+            return "0x" + a.kec(bytes.fromhex(raw.removeprefix("0x"))).hex()
+
+    def _anchor(self, raw, nonce):
+        """1 本目（自分あて）を出す。これが入らないと、後ろの清算は全部入れない：返事が無い・断られたら出し直し、それでもどの口にも断られたら、空いた番号として返す（次の送信が埋める）。"""
+        a = self.api
+        try:
+            return a.rpc(self.n, "eth_sendRawTransaction", [raw])
+        except Exception as e:  # noqa: BLE001
+            if "known" in str(e).lower():
+                return None
+            self._err(e)
+            return a.send_again(self.n, raw, nonce)
 
     # ---- 1 本目（自分あて）を先に署名しておく ----
     def anchor_tx(self, nonce, tip, cap):
@@ -689,10 +760,12 @@ class Follow(threading.Thread):
         """2 人目から：先に出した清算のすぐ次の番号で 1 本だけ。値段は同じ（1 wei だけ高い）なので、1 人目のすぐ後ろに入る。"""
         a, ch = self.api, self.ch
         data = self.more_data(best, cost)
-        with self.box.lock:
+        with self.box.lock:       # 押さえるのは番号だけ。12-30：署名と送信（約 0.15〜0.4 秒）の間も鍵を持っていて、見張りの側の送信がその分遅れていた
             if time.time() - self.box.at > 5:      # 1 人目から離れすぎた（番号が分からない）
                 raise RuntimeError("first tx is too old")
-            nonce = self.box.last + 1
+            nonce = self.box.next_nonce(self.box.last + 1)      # ふだんは last + 1。見張りの側が押さえた番号があれば、その次
+            self.box.claimed.add(nonce)
+        try:
             liq = self.more_tx(data, gas, price, nonce)
             raw, job = None, (best.get("_pre") or {}).get(json.dumps(liq, sort_keys=True))
             if job is not None:          # 番号・ガス・中身が全部同じ取引の署名だけを使う（1 つでも違えば今までどおり署名し直す）
@@ -703,12 +776,15 @@ class Follow(threading.Thread):
                     raw = None
             if raw is None:
                 raw = a.sign_tx(liq, ch.signer)
-            h = a.rpc(self.n, "eth_sendRawTransaction", [raw])
-            self.box.note(nonce)
+            h = self._put(raw, nonce)
+        except Exception as e:
+            self._free([nonce], {}, str(e))
+            raise
+        self._free([nonce], {nonce: raw})
         self.s["sent"] += 1
         self.s["sent_more"] = self.s.get("sent_more", 0) + 1
         ch.s["sent"] = ch.s.get("sent", 0) + 1
-        return h, time.time(), cost
+        return h, time.time(), cost, {nonce: raw}
 
     def _send2(self, data, gas, cost, price, early=None):
         a, ch = self.api, self.ch
@@ -716,43 +792,45 @@ class Follow(threading.Thread):
             nonce = int(early.result(1) if early else a.rpc(self.n, "eth_getTransactionCount", [a.OWNER, "pending"]), 16)
         except Exception:  # noqa: BLE001
             nonce = int(a.rpc(self.n, "eth_getTransactionCount", [a.OWNER, "pending"]), 16)
-        nonce = self.box.next_nonce(nonce)       # 送った直後は、別の提供元の pending にまだ出ていないことがある
+        with self.box.lock:       # 更新が続けて来ると別のスレッドが同時に送る：続きの番号を 2 つ押さえる（空いた番号があれば先に埋める）。署名と送信は鍵の外（send_more と同じ）
+            n1, n2 = self.box.claim(nonce), self.box.claim(nonce)      # 送った直後は、別の提供元の pending にまだ出ていないことがある
+        out = {}                                     # 出した（かもしれない）番号 → 署名済みの取引
+        try:
+            h = self._pair(data, gas, price, n1, n2, out)
+        except Exception as e:
+            self._free([n1, n2], out, str(e))
+            raise
+        self._free([n1, n2], out)
+        self.s["sent"] += 1
+        ch.s["sent"] = ch.s.get("sent", 0) + 1
+        return h, time.time(), cost, out
+
+    def _pair(self, data, gas, price, n1, n2, out):
+        """1 本目（自分あて、番号 n1）と清算（n2）を署名して続けて出す。→ 清算のハッシュ。out：出した番号を順に入れる。"""
+        a, ch = self.api, self.ch
         (tip, cap), (tip1, cap1) = fees(price), fees(price, 1)
-        liq = {"chainId": ch.c["chain_id"], "nonce": nonce + 1, "maxPriorityFeePerGas": tip1, "maxFeePerGas": cap1,
+        liq = {"chainId": ch.c["chain_id"], "nonce": n2, "maxPriorityFeePerGas": tip1, "maxFeePerGas": cap1,
                "gas": gas, "to": ch.contract, "value": 0, "data": "0x" + data.hex()}
         with self.alock:      # 先に署名した 1 本目。番号か価格が違えば使わない（番号が進んだ・別の更新のもの）
-            ready = self.anchors.pop((nonce, tip, cap), None)
-        t0 = time.time()
+            ready = self.anchors.pop((n1, tip, cap), None)
+        t0, raw, early = time.time(), None, ready is not None
         if ready is None:     # 前と同じ：2 本を同時に署名してから出す
-            raws = [j.result() for j in [a.submit(a.sign_tx, t, ch.signer) for t in (self.anchor_tx(nonce, tip, cap), liq)]]
+            ready, raw = [j.result() for j in [a.submit(a.sign_tx, t, ch.signer) for t in (self.anchor_tx(n1, tip, cap), liq)]]
             self._sign_ms(t0)
-            first, t1 = a.submit(a.rpc, self.n, "eth_sendRawTransaction", [raws[0]]), time.time()
-        else:                 # 1 本目は清算の署名を待たずに出す（同じ価格の中は着いた順）。清算の署名はその間に 1 回
-            first, t1 = a.submit(a.rpc, self.n, "eth_sendRawTransaction", [ready]), time.time()
+        out[n1], t1 = ready, time.time()
+        a.submit(self._anchor, ready, n1)      # 1 本目の結果は待たない（断られたら、_anchor が番号を空きとして返す）
+        if raw is None:       # 1 本目は清算の署名を待たずに出した（同じ価格の中は着いた順）。清算の署名はその間に 1 回
             try:
-                raws = [ready, a.sign_tx(liq, ch.signer)]
+                raw = a.sign_tx(liq, ch.signer)
             except Exception as e:  # noqa: BLE001  1 本目はもう出た：番号を進め、最悪の額を損に数えさせる（guarded_send）
-                self.box.note(nonce)
                 raise AnchorSent(f"{type(e).__name__}: {e}"[:160]) from e
             self._sign_ms(t1)
             self.s["presign_used"] = self.s.get("presign_used", 0) + 1
         time.sleep(max(0.0, SEND_GAP_SEC - (time.time() - t1)))
-        h = a.rpc(self.n, "eth_sendRawTransaction", [raws[1]])
-        self.s["send_timing"] = (self.s.get("send_timing") or [])[-9:] + [{"presigned": ready is not None, "first_ms": round((t1 - t0) * 1000),
-                                                                           "liq_ms": round((time.time() - t0) * 1000)}]
-        try:
-            first.result(8)
-        except Exception as e:  # noqa: BLE001
-            if "known" not in str(e).lower():         # 1 本目が無いと 2 本目は入れない：1 回だけ出し直す
-                self._err(e)
-                try:
-                    a.rpc(self.n, "eth_sendRawTransaction", [raws[0]])
-                except Exception as e2:  # noqa: BLE001
-                    self._err(e2)
-        self.box.note(nonce + 1)
-        self.s["sent"] += 1
-        ch.s["sent"] = ch.s.get("sent", 0) + 1
-        return h, time.time(), cost
+        h = self._put(raw, n2)
+        out[n2] = raw
+        self.s["send_timing"] = (self.s.get("send_timing") or [])[-9:] + [{"presigned": early, "first_ms": round((t1 - t0) * 1000), "liq_ms": round((time.time() - t0) * 1000)}]
+        return h
 
     # ---- 結果の確認（裏で） ----
     def _later(self, ev, sent):
@@ -772,16 +850,35 @@ class Follow(threading.Thread):
         finally:
             if sent:
                 self.ch.ledger.release(sent[2])
+                for n, raw in (sent[3] if len(sent) > 3 else {}).items():      # 結果を見終わった：1 本目も清算も、もう出し直さない
+                    with self.box.lock:
+                        self.box.drop(n, raw)
         self.api.log_event(ev)
+
+    def _found(self, tx):
+        """(更新の受領書, 入ったブロックから 2 ブロック後までの清算)。同じ更新で何人も見送ったときは 1 回だけ聞く（12-30：1 人ごとに聞くと 5 人で 10 回になり、急落の日に口の枠を使う）。"""
+        with self.after_lock:
+            job = self.after.get(tx)
+            mine = job is None
+            if mine:
+                job = self.after[tx] = Future()
+                for k in list(self.after)[:-50]:
+                    del self.after[k]
+        if mine:
+            try:
+                rec = self.api.rpc(self.n, "eth_getTransactionReceipt", [tx])
+                b = int(rec["blockNumber"], 16) if rec else 0
+                job.set_result((rec, self.api.rpc(self.n, "eth_getLogs", [{"address": self.ch.c["pool"], "topics": [self.api.T_LIQCALL], "fromBlock": hex(b), "toBlock": hex(b + 2)}]) if rec else []))
+            except Exception as e:  # noqa: BLE001  待っている人にも同じ失敗を渡す
+                job.set_exception(e)
+        return job.result(60)
 
     def check(self, ev, sent):
         """更新が入ったブロックで、同じ借り手を誰が清算したか。競争相手の取引が見えた時刻と、うちの準備ができた時刻を比べる。"""
         a = self.api
-        rec = a.rpc(self.n, "eth_getTransactionReceipt", [ev["oracle_tx"]])
+        rec, logs = self._found(ev["oracle_tx"])
         if rec:
-            b = int(rec["blockNumber"], 16)
-            ev["oracle_block"], ev["oracle_index"] = b, int(rec["transactionIndex"], 16)
-            logs = a.rpc(self.n, "eth_getLogs", [{"address": self.ch.c["pool"], "topics": [a.T_LIQCALL], "fromBlock": hex(b), "toBlock": hex(b + 2)}])
+            ev["oracle_block"], ev["oracle_index"] = int(rec["blockNumber"], 16), int(rec["transactionIndex"], 16)
             users = {ev["user"]} if ev.get("user") else set(ev["hit"])
             win = [x for x in logs if "0x" + x["topics"][3][-40:] in {u.lower() for u in users}]
             if win:
@@ -805,7 +902,7 @@ class Follow(threading.Thread):
             self.settle(ev, sent)
 
     def settle(self, ev, sent):
-        a, (h, t, cost) = self.api, sent
+        a, (h, t, cost) = self.api, sent[:3]
         r = a.rpc(self.n, "eth_getTransactionReceipt", [h])
         ev["tx"], ev["sent_ms"] = h, round((t - ev["t"]) * 1000)
         if not r:
@@ -815,10 +912,12 @@ class Follow(threading.Thread):
         fee = (int(r["gasUsed"], 16) + (0 if ev.get("follows") else 21000)) * int(r["effectiveGasPrice"], 16) / 1e18 * self.native
         ok = r["status"] == "0x1"
         got = a.received(r, ev["debt"], a.OWNER) if ok else None      # 12-27：受領書の実際の受け取り（前は送る前の試算の額）
-        usd = None if got is None else got * ev["debt_price"] / 10 ** ev["debt_dec"] / 1e8
+        usd = None if got is None else got * ev["debt_price"] / 10 ** ev["debt_dec"] / 1e8 + a.gas_added(r, self.ch.contract) / 1e18 * self.native      # 後ろ：利益のうち、契約がガスで足した分
         ev.update({"result": "landed" if ok else "reverted", "fee_usd": fee, "index": int(r["transactionIndex"], 16), "received_usd": usd})
         self.s["landed" if ok else "reverted"] += 1
         self.ch.s["landed" if ok else "reverted"] += 1
+        if ok:
+            self.spent.clear()
         if ok and usd is None:      # 受け取った額が読めない：見込みを利益に足さない
             self.ch.s["unpriced"] = self.ch.s.get("unpriced", 0) + 1
             self.ch.s["profit_est_usd"] = round(self.ch.s.get("profit_est_usd", 0.0) + ev["profit_usd"] - fee, 6)

@@ -30,6 +30,8 @@
   catchable_max_day_usd               そのうち、いちばん多い 1 日の額（急落の日だけの見込みを分けるため）
   deploy_usd      契約を置く費用（共有の実行契約なら 0）
   evidence_txs    確かめた取引（3 件以上）
+  source          利益の源：{"what": 何が差を作っているか, "refills": 取られた後にまた溜まるか（true／false）, "now": いまも残っていると確かめた値, "checked_at": 測った日}
+                  （12-30：急落の日の Avalanche の大口は、池に残っていた古い値段（市場の 2.7 倍）が源で、12-05 に使い切られていた。過去の手取りだけを見て気づかなかった）
   port のときは dest（行き先の市場）：{"size_usd": 借入か預かりの総額, "events_90d": 行き先で同じ出来事が起きた回数}
   event のときは next_event：待っている出来事と、次に起きうる時刻
 """
@@ -117,6 +119,12 @@ def check(p, has_live=False):
     if len(set(t.lower() for t in ev)) < MIN_EVIDENCE:
         bad.append(f"確かめた取引（evidence_txs）が {MIN_EVIDENCE} 件に足りない")
     event = p["kind"] == "event"
+    s = p.get("source")
+    if not isinstance(s, dict) or not all(isinstance(s.get(k), str) and s[k].strip() for k in ("what", "now")) or not isinstance(s.get("refills"), bool) \
+            or not DAY.match(str(s.get("checked_at") or "")):
+        bad.append("source（利益の源と、いまも残っていると確かめた値：what・refills・now・checked_at）が無い")
+    elif not s["refills"] and not event:
+        bad.append("取られた後に溜まらない源（refills が false）は一度きり。kind は event にする（毎月の見込みに数えない）")
     if p["window_days"] < (1 if event else 30):
         bad.append("window_days は 30 以上（event は 1 以上）")
     if not event and p["events"] < 3:

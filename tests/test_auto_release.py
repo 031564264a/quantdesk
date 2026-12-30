@@ -12,6 +12,8 @@ def _load(tmp, monkeypatch):
     m.SWITCH, m.KILL, m.ENV = tmp / "AUTO_RELEASE", tmp / "KILL", tmp / "liq.env"
     m.STATE, m.OUT = tmp / "state.json", tmp / "out.json"
     m.markets = lambda: ["arbitrum", "base", "ink", "polygon"]
+    m.resting = lambda: set()       # 12-30：休ませる市場の表は test_auto_release_markets.py で見る
+    m.SPLIT_MARKETS = ()            # 12-30：許可ごとに 1 本だけ置く市場は test_interest_and_split_1223.py で見る
     monkeypatch.setattr(m.subprocess, "run", lambda *a, **k: None)
     m.ENV.write_text("KMS_KEY_ID=abc\nCONTRACT_BASE=0x" + "1" * 40 + "\n")
     return m

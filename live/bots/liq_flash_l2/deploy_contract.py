@@ -55,15 +55,29 @@ def main():
     nonce = int(bot.rpc(chain, "eth_getTransactionCount", [bot.OWNER, "pending"]), 16)
     tx = {"chainId": c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee,
           "gas": gas, "to": None, "value": 0, "data": code}
-    h = bot.rpc(chain, "eth_sendRawTransaction", [bot.sign_tx(tx, signer)])
-    print("送信:", h)
-    for _ in range(90):
+    raw = bot.sign_tx(tx, signer)
+    h = "0x" + bot.kec(bytes.fromhex(raw.removeprefix("0x"))).hex()
+    print("送信:", h, flush=True)      # 送る前に出す：返事が来なくても、置けたかを後から確かめられる
+    no = None
+    try:
+        bot.rpc(chain, "eth_sendRawTransaction", [raw])
+    except Exception as e:  # noqa: BLE001
+        if bot.maybe_sent(e):
+            print("返事が無い。受領書を待つ:", str(e)[:160], flush=True)
+        else:
+            no = str(e)[:160]      # 「nonce too low」は、この取引がもう載った後にも返る：受領書を 10 秒だけ見てから決める
+    for _ in range(5 if no else 90):
         time.sleep(2)
-        rec = bot.rpc(chain, "eth_getTransactionReceipt", [h])
+        try:
+            rec = bot.rpc(chain, "eth_getTransactionReceipt", [h])
+        except Exception:  # noqa: BLE001  12-30：もう送った後なので、口が 1 回断っただけで終わらない（番地が分からないまま終わると、置いた契約を使えない）
+            continue
         if rec:
             print("status", rec["status"], "契約のアドレス:", rec.get("contractAddress"))
             print(f"→ /etc/quantdesk/liq_flash_l2.env に CONTRACT_{chain.upper()}={rec.get('contractAddress')} を書く")
             return
+    if no:
+        raise SystemExit(f"断られた（出ていない）: {no}")      # この文は live/auto_release.py が見る
     print("受領書がまだ無い。少し待って tx を確かめる:", h)
 
 

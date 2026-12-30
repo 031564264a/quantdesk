@@ -17,7 +17,8 @@ def good(**kw):
     p = {"kind": "repeat", "chain": "avalanche", "copied_from": "notes/earners/avalanche-0x12345678.md", "measured_at": "2026-12-30",
          "decision": "build", "why": "8 秒より長く開く件が月 40 件", "window_days": 30, "events": 120, "winners": 6, "winner_net_usd": 900.0,
          "max_day_usd": 500.0, "open_sec": {"p10": 1, "p50": 14, "measured": 60}, "our_delay_sec": 8.2, "catchable_events": 40,
-         "catchable_usd": 260.0, "catchable_max_day_usd": 150.0, "deploy_usd": 0.4, "evidence_txs": TXS}
+         "catchable_usd": 260.0, "catchable_max_day_usd": 150.0, "deploy_usd": 0.4, "evidence_txs": TXS,
+         "source": {"what": "清算の上乗せ 5%", "refills": True, "now": "健全度 1.05 未満の借金 12 万ドル", "checked_at": "2026-12-30"}}
     p.update(kw)
     return p
 
@@ -63,6 +64,16 @@ def test_a_crash_day_only_figure_is_not_a_monthly_figure():
     e = dict(p, kind="event", next_event="値下がりの日（最後は 2026-12-05。次は分からない）", window_days=30)
     assert P.check(e) == []
     assert any("next_event" in b for b in P.check(dict(e, next_event="")))
+
+
+def test_a_profit_that_was_used_up_is_not_a_monthly_figure():
+    """12-30：急落の日の大口は、池に残っていた古い値段が源で、もう使い切られていた。源がいまも残っているかを票に書く。"""
+    gone = {"what": "凍結した預かり証の池の値段が市場の 2.7 倍", "refills": False, "now": "いまは 0.84 倍", "checked_at": "2026-12-30"}
+    assert any("一度きり" in b for b in P.check(good(source=gone)))
+    assert P.check(good(kind="event", next_event="池の値段がまたずれた日", source=gone)) == []
+    ok = good()["source"]
+    for bad in (None, "清算の上乗せ", {}, dict(ok, now=" "), dict(ok, refills="はい"), dict(ok, checked_at="きのう"), {k: v for k, v in ok.items() if k != "what"}):
+        assert any("source" in b for b in P.check(good(source=bad))), bad
 
 
 def test_live_folder_needs_a_build_ticket():

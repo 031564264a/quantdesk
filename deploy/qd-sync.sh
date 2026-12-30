@@ -19,7 +19,21 @@ hold() { while case "$(date -u +%H%M)" in 235?|0000) true ;; *) false ;; esac; d
 R=/home/ubuntu/quantdesk
 U="sudo -u ubuntu"
 # 12-26：deploy/stopped.txt に書いた名前か（下の「入れ直す」道が、止めたものを起こさないように）
-stopped() { grep -v '^#' $R/deploy/stopped.txt 2>/dev/null | awk '{print $1}' | grep -qx "$1"; }
+# 12-30：「owner_start」と書いた行は、オーナーが GitHub の画面で live/owner_start.json を作っている間だけ外れる（live/owner_start.py）。
+# 1 回読めなかっただけで本番を止めない：読めたときに外した名前を残し（$S/owner_lifted）、読めない回はそれを使う。スイッチのファイルが無ければ、読めなくても全部止める
+OWN="$U /home/ubuntu/qd/bin/python $R/live/owner_start.py"
+stop_list() { awk '!/^#/ && NF {print $1}' $R/deploy/stopped.txt 2>/dev/null; }
+read_stopped() {
+  local got
+  if got=$($OWN stopped 2>/dev/null) && [ -n "$got" ]; then
+    STOPPED=$got; stop_list | grep -vxF "$got" > $S/owner_lifted
+  elif [ -f $R/live/owner_start.json ] && [ -s $S/owner_lifted ]; then
+    STOPPED=$(awk 'NR==FNR {up[$1]; next} !/^#/ && NF && !(/owner_start/ && $1 in up) {print $1}' $S/owner_lifted $R/deploy/stopped.txt)
+  else
+    STOPPED=$(stop_list)
+  fi
+}
+stopped() { echo "$STOPPED" | grep -qx "$1"; }
 JST() { TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'; }
 # サーバーを途中で止めると git の作業中ロックが残り、以後の commit/pull が全部失敗する。10分以上古いロックは消す
 find $R/.git $R/wiki/.git -maxdepth 1 -name '*.lock' -mmin +10 -delete 2>/dev/null
@@ -41,6 +55,7 @@ fi
 rm -f $S/sync_again
 [ $SLOT = 1 ] && touch $S/sync_slot
 mkdir -p $R/wiki/status $R/wiki/notes
+read_stopped
 # 12-17 00:52：同期そのものに時間の上限（oneshot の既定は無限で、1 回止まると以後の同期が全部飛ぶ）。
 mkdir -p /etc/systemd/system/qd-sync.service.d
 if ! grep -qs 'TimeoutStartSec=1500' /etc/systemd/system/qd-sync.service.d/timeout.conf; then
@@ -182,6 +197,25 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R
       journalctl -u qd-live-morpho-hold-base -n 5 --no-pager; } > $R/wiki/status/live_start.txt 2>&1
   fi
 fi
+# 2026-12-30：止めてある本番 bot を、オーナーが自分で動かすスイッチ（live/owner_start.json。GitHub の画面から作ったものだけ効く。AI は作らない）。
+# AUTO_RELEASE があり停止スイッチが無いときだけ。承認ファイル（オーナーが作ったもの）と上限は変えない。起動前に live/gate.py の関門を通る。
+# 名前ごと・id ごとに、動き出すまで毎回試し、動いたら印を残してもう起動しない（後で止まっても、ここでは起こさない）。
+# スイッチが切れて下で止めたとき、印も消す（同じ id で作り直せば、また動く）。
+# いまの状態・効いていない理由・起動の結果は wiki status/owner_start.txt。
+if [ -f $R/live/owner_start.json ]; then
+  OS_ID=""; [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && OS_ID=$($OWN id 2>/dev/null)
+  for n in $([ -n "$OS_ID" ] && $OWN start 2>/dev/null | grep '^qd-live-'); do
+    M=$S/owner_start_$OS_ID.$n; [ -f $M.ok ] && continue
+    f=$(ls $R/live/bots/*/$n 2>/dev/null | head -1)
+    { echo "--- $n（id=$OS_ID $(JST)）"
+      if [ -n "$f" ]; then
+        cp $f /etc/systemd/system/ && systemctl daemon-reload; systemctl enable --now $n; sleep 5
+        systemctl is-active -q $n && touch $M.ok; echo "$n $(systemctl is-active $n)"; journalctl -u $n -n 8 --no-pager
+      else echo "$n：ファイルが無い"; fi; } > $M.log 2>&1
+  done
+fi
+{ $OWN show 2>&1; [ -f /etc/quantdesk/AUTO_RELEASE ] || echo "AUTO_RELEASE が無いので起動しない"; [ -f /etc/quantdesk/KILL ] && echo "停止スイッチがあるので起動しない"
+  cat $S/owner_start_*.log; } > $R/wiki/status/owner_start.txt 2>/dev/null
 # 12-17 00:26 オーナー指示：live/bridge_request.json の依頼を 1 回だけ実行する
 # （KMS のアドレスの Base の ETH → 同じアドレスの Arbitrum・Polygon。relay_bridge.py の守り付き）。AUTO_RELEASE があり停止スイッチが無いときだけ。
 # 12-23 オーナー許可「はい、分配機能を直してください」：moves の "from" に arbitrum と書けば、Arbitrum の ETH から送る（書かなければ今までどおり Base）。
@@ -292,6 +326,7 @@ CHANGED=""
 if [ "$OLD" != "$NEW" ]; then
   touch $S/sync_again
   $U git reset -q --hard origin/main
+  read_stopped
   CHANGED=$($U git diff --name-only $OLD $NEW)
   # 取り込みで増えた bots/ds_* に qdbot（グループ）が state.json を書けるように、取り込み直後にも権限を付ける
   chmod -R g+rwX $R/bots $R/runner 2>/dev/null
@@ -390,7 +425,8 @@ fi
 # 止める bot：deploy/stopped.txt に書かれたサービスを停止・無効化する（成績の悪い bot、runner の単位に移した bot）。
 # 有効化より先に行い、空いたメモリで次の有効化ができるようにする。
 if [ -f deploy/stopped.txt ]; then
-  for n in $(grep -v '^#' deploy/stopped.txt | awk '{print $1}'); do
+  for n in $STOPPED; do
+    rm -f $S/owner_start_*.$n.*
     if systemctl is-enabled -q $n 2>/dev/null || systemctl is-active -q $n 2>/dev/null; then
       systemctl disable --now $n && echo "stopped $n"
     fi
@@ -406,7 +442,7 @@ for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-runner-f
   # 12-16 06:30：enabled でも動いていなければ起動する（qd-free-builder.timer が enabled・inactive のまま放置されていた）
   systemctl is-enabled -q $n 2>/dev/null && systemctl is-active -q $n 2>/dev/null && continue
   # 17:20：止めたサービス（deploy/stopped.txt）は有効化しない（16:45・17:00 に止めた直後また有効化していた）
-  [ -f deploy/stopped.txt ] && grep -v '^#' deploy/stopped.txt | awk '{print $1}' | grep -qx "$n" && continue
+  stopped $n && continue
   avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
   if [ "${avail:-0}" -lt 150 ]; then echo "skip $n: MemAvailable ${avail}MB"; continue; fi
   cp $f /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now $n && echo "enabled $n"

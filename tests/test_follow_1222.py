@@ -161,7 +161,168 @@ def test_two_sends_in_a_row_do_not_share_a_nonce(fx, monkeypatch):
     best = {**fx.plans[USER][1][0], "user": USER, "profit": 18 * 10 ** 6, "profit_usd": 18.0, "gas_used": 900_000}
     ts = [threading.Thread(target=fx.send, args=(best, 1_170_000, 0.02, P)) for _ in range(2)]
     [t.start() for t in ts], [t.join() for t in ts]
-    assert out == [7, 8, 9, 10]
+    assert sorted(out) == [7, 8, 9, 10] and all(out.index(n) < out.index(n + 1) for n in (7, 9))      # 12-30：署名と送信は番号の鍵の外。2 組は同時に出てよいが、組の中では必ず 1 本目が先
+    assert fx.box.last == 10 and not fx.box.claimed and not fx.box.holes
+
+
+def test_the_number_lock_is_free_while_signing_and_failures_give_the_numbers_back(fx, monkeypatch):
+    """12-30：follow が番号の鍵を持ったまま署名・送信していて、見張りの側の送信が 0.15〜2.5 秒待っていた。いまは番号を押さえるときだけ。"""
+    free, out = [], []
+
+    def sign(tx, signer):
+        free.append(fx.box.lock.acquire(timeout=0.2))
+        fx.box.lock.release()
+        return tx
+    monkeypatch.setattr(bot, "rpc", lambda chain, m, p, timeout=8, bulk=False: "0x7" if m == "eth_getTransactionCount" else out.append(p[0]["nonce"]) or "0xh")
+    monkeypatch.setattr(bot, "sign_tx", sign)
+    best = {**fx.plans[USER][1][0], "user": USER, "profit": 18 * 10 ** 6, "profit_usd": 18.0, "gas_used": 900_000}
+    fx.send(best, 1_170_000, 0.02, P)
+    fx.send_more(best, 1_170_000, 0.02, P)
+    assert free == [True] * 3 and out == [7, 8, 9]
+    # 署名できない：2 つとも返し、次の人が同じ番号を使う
+    monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: (_ for _ in ()).throw(ValueError("kms")))
+    with pytest.raises(ValueError):
+        fx.send(best, 1_170_000, 0.02, P)
+    assert not fx.box.claimed and not fx.box.holes and fx.box.next_nonce(7) == 10
+    # 2 本目だけ断られた：1 本目の番号は使った
+    monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: Raw(tx))
+    monkeypatch.setattr(bot, "rpc", answers(lambda t: "0xh" if t["gas"] == 21000 else RuntimeError("insufficient funds")))
+    with pytest.raises(RuntimeError):
+        fx.send(best, 1_170_000, 0.02, P)
+    assert fx.box.last == 10 and not fx.box.claimed and not fx.box.holes
+
+
+class Raw(str):
+    """署名済みの取引のつもりの 16 進の文字列。中身は tx に残す（raw["nonce"] と読める）。"""
+    def __new__(cls, tx):
+        r = str.__new__(cls, "0x%08x" % tx["nonce"])
+        r.tx = tx
+        return r
+
+    def __getitem__(self, k):
+        return self.tx[k] if isinstance(k, str) else str.__getitem__(self, k)
+
+
+def answers(send, log=None, sim=None):
+    """送信に send(取引) の答え（例外なら投げる）を返す、作り物の rpc。"""
+    def rpc(chain, m, p, timeout=8, bulk=False, fan=0):
+        if m == "eth_getTransactionCount":
+            return "0x7"
+        if m == "eth_simulateV1":
+            return sim(chain, m, p)
+        if log is not None:
+            log.append(p[0]["nonce"])
+        got = send(p[0])
+        if isinstance(got, Exception):
+            raise got
+        return got
+    return rpc
+
+
+def until(ok, sec=3.0):
+    end = time.time() + sec
+    while time.time() < end:
+        if ok():
+            return True
+        time.sleep(0.01)
+    return False
+
+
+ONE = {"collateral": WPOL, "debt": USDC, "amount": 10 ** 8, "fee": "direct:500", "path": b"\x01" * 43, "debt_price": 10 ** 8, "debt_dec": 6,
+       "user": USER, "profit": 18 * 10 ** 6, "profit_usd": 18.0, "gas_used": 900_000}
+
+
+def test_a_send_without_an_answer_is_sent_again_until_it_is_answered(fx, monkeypatch):
+    """12-30 の確認：清算に返事が無く届いてもいないと、番号の穴が残り、見張りの側の 30 本が 60 秒待たされた。いまは返事が来るまで、同じ署名のまま出し直す。"""
+    monkeypatch.setattr(bot, "AGAIN_SEC", 0.02)
+    monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: Raw(tx))
+    log = []
+    monkeypatch.setattr(bot, "rpc", answers(lambda t: "0xh" if t["nonce"] == 7 or log.count(8) > 3 else TimeoutError("read timed out"), log))
+    h, _, _, out = fx.send(ONE, 1_170_000, 0.02, P)
+    assert sorted(out) == [7, 8] and h == "0x" + bot.kec(bytes.fromhex("00000008")).hex() and fx.s["send_unknown"] == 1      # ハッシュで結果を見る
+    assert until(lambda: log.count(8) == 4) and set(fx.box.out) == {7, 8} and fx.box.last == 8 and not fx.box.holes
+    time.sleep(0.1)
+    assert log.count(8) == 4                      # 返事が来たら、もう出さない
+    # 出し直したら、どの口にも断られた：空いた番号として返し、次の送信が埋める
+    log.clear()
+    monkeypatch.setattr(bot, "rpc", answers(lambda t: "0xh" if t["nonce"] == 9 else TimeoutError("t") if log.count(10) == 1 else RuntimeError("insufficient funds"), log))
+    assert sorted(fx.send(ONE, 1_170_000, 0.02, P)[3]) == [9, 10] and until(lambda: fx.box.holes == [10]) and 10 not in fx.box.out
+    with fx.box.lock:
+        assert fx.box.claim(7) == 10 and fx.box.claim(7) == 11
+
+
+def test_only_its_own_copies_are_dropped_when_the_result_is_known(fx, monkeypatch):
+    """12-30 の確認：①1 本目（自分あて）の控えが、結果を見終わっても残り続けた ②断られて空いた番号をほかの人が使った後、前の人の後始末が、その人の控えを消した（届いていないとき出し直せない）。"""
+    monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: Raw(tx))
+    monkeypatch.setattr(bot, "rpc", answers(lambda t: "0xh%d" % t["nonce"]))
+    real = time.sleep
+    monkeypatch.setattr(time, "sleep", lambda s: real(min(s, 0.01)))
+    monkeypatch.setattr(fx, "check", lambda ev, sent: None)
+    sent = fx.send(ONE, 1_170_000, 0.02, P)
+    assert set(fx.box.out) == {7, 8}
+    fx.box.out[8] = ("0xother", time.time())      # 8 番は断られて空き、ほかの人が使った
+    type(fx)._check_safe(fx, {}, sent)
+    assert set(fx.box.out) == {8} and fx.box.out[8][0] == "0xother"
+
+
+def test_when_both_are_refused_the_first_number_comes_back_too(fx, monkeypatch):
+    """12-30 の確認：1 本目（自分あて）は出した瞬間に「出した」と数え、断られても番号の穴のままだった。"""
+    monkeypatch.setattr(bot, "AGAIN_SEC", 0.02)
+    monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: Raw(tx))
+    log = []
+    monkeypatch.setattr(bot, "rpc", answers(lambda t: RuntimeError("insufficient funds"), log))
+    with pytest.raises(RuntimeError):
+        fx.send(ONE, 1_170_000, 0.02, P)
+    assert until(lambda: fx.box.holes == [7]) and sorted(log) == [7, 7, 8] and not fx.box.out and not fx.box.claimed      # 1 本目は 1 回だけ出し直す
+    log.clear()
+    monkeypatch.setattr(bot, "rpc", answers(lambda t: "0xh%d" % t["nonce"], log))
+    assert fx.send(ONE, 1_170_000, 0.02, P)[0] == "0xh8" and log == [7, 8] and not fx.box.holes      # 次の組が同じ 2 つの番号を使う
+    # 1 本目だけ断られ、清算は通った：清算は 1 本目の番号が埋まるまで入れないので、次の送信がそこを埋める
+    monkeypatch.setattr(bot, "rpc", answers(lambda t: RuntimeError("busy") if t["nonce"] == 9 else "0xh%d" % t["nonce"]))
+    assert fx.send(ONE, 1_170_000, 0.02, P)[0] == "0xh10" and until(lambda: fx.box.holes == [9])
+    log.clear()
+    monkeypatch.setattr(bot, "rpc", answers(lambda t: "0xh%d" % t["nonce"], log))
+    assert fx.send(ONE, 1_170_000, 0.02, P)[0] == "0xh11" and log == [9, 11]
+
+
+def test_the_rest_are_sent_when_the_best_one_is_already_being_handled(fx, monkeypatch):
+    """12-30 の確認：いちばん大きい人を見張りの側が試している・もう出しただけで、残りの全員を見送っていた。"""
+    users, out, laters = _three(fx, monkeypatch, [27, 58, 31])
+    for k in ("busy", "inflight"):
+        setattr(fx.ch, k, {users[1]})
+        got = go(fx)
+        assert got["user"] == users[2] and [ev["user"] for ev, s in laters if s] == [users[2], users[0]]
+        assert [t["nonce"] for t in out] == [t["nonce"] for t in out[:1]] * 0 + list(range(out[0]["nonce"], out[0]["nonce"] + 3)) and laters[-1][0]["follows"] == users[2]
+        setattr(fx.ch, k, set())
+        fx.done, out[:], laters[:] = {}, [], []
+
+
+def test_a_person_who_could_not_be_sent_is_given_back_at_once(fx, monkeypatch):
+    """出せなかった人の印（見張りの側に 2 本目を出させない）は、すぐ外す。1 人目が断られても、次の人は出す。残高は、出した分だけ押さえて返す。"""
+    fx.ch.lost = {}
+
+    def send(t):
+        if t["nonce"] == 8 and len(out) == 2:      # 1 人目の清算だけ断られる
+            raise RuntimeError("insufficient funds")
+        return "0xh%d" % t["nonce"]
+    users, out, laters = _three(fx, monkeypatch, [58, 31], send)
+    monkeypatch.setattr(follow, "HOLD_BLOCKS", 0.1)
+    got = go(fx)
+    assert got["user"] == users[1] and [t["nonce"] for t in out] == [7, 8, 8, 9] and set(fx.ch.lost) == {users[1]} == set(fx.done)
+    assert fx.box.wei == (1_170_000 + 21_000) * (P + 1) and until(lambda: fx.box.wei == 0)
+
+
+def test_no_second_send_to_someone_the_watcher_already_has(fx, monkeypatch):
+    monkeypatch.setattr(bot, "rpc", sim_rpc())
+    monkeypatch.setattr(fx, "guarded_send", lambda *a, **k: pytest.fail("送ってはいけない"))
+    monkeypatch.setattr(follow, "SEND", True)
+    monkeypatch.setattr(bot, "MODE", "send")
+    for k in ("inflight", "busy"):
+        fx.done.clear()
+        setattr(fx.ch, k, {USER})
+        assert go(fx) is None and USER not in fx.done
+        setattr(fx.ch, k, set())
+    assert fx.s["watched"] == 2
 
 
 def test_one_round_trip_is_enough_and_falls_back(fx, monkeypatch):
@@ -178,7 +339,7 @@ def test_early_nonce_and_resend_of_the_first_tx(fx, monkeypatch):
     """番号は先に読んだものを使う。1 本目が断られたら 1 回だけ出し直す（無いと 2 本目が入れない）。"""
     out = []
 
-    def rpc(chain, m, p, timeout=8, bulk=False):
+    def rpc(chain, m, p, timeout=8, bulk=False, fan=0):
         assert m == "eth_sendRawTransaction"
         out.append(p[0]["nonce"])
         if out.count(7) == 1 and p[0]["nonce"] == 7:
@@ -187,7 +348,7 @@ def test_early_nonce_and_resend_of_the_first_tx(fx, monkeypatch):
     monkeypatch.setattr(bot, "rpc", rpc)
     monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: tx)
     best = {**fx.plans[USER][1][0], "user": USER, "profit": 18 * 10 ** 6, "profit_usd": 18.0, "gas_used": 900_000}
-    assert fx.send(best, 1_170_000, 0.02, P, bot.submit(lambda: "0x7"))[0] == "0xh8" and out == [7, 8, 7]
+    assert fx.send(best, 1_170_000, 0.02, P, bot.submit(lambda: "0x7"))[0] == "0xh8" and until(lambda: out == [7, 8, 7])      # 清算の結果は、1 本目の返事を待たずに返す
 
 
 def test_two_sources_use_the_first_and_measure_the_late_one():
@@ -239,6 +400,68 @@ def test_guards_not_cash_kill_limit_balance(fx, monkeypatch):
     assert fx.s["ready"] == 0
 
 
+def test_small_ones_leave_the_balance_for_the_next_big_one(fx, monkeypatch):
+    """見張りの側と同じ決まり（bot.py の Chain.keep）：更新の値段で 1,000 万ガス（勝っても POL が足されない小口は 3,000 万ガス）を残せるときだけ出す。"""
+    ch = SimpleNamespace(n="polygon", fills=True)
+    fx.ch.keep = lambda *a: bot.Chain.keep(ch, *a)
+    need = (int(900_000 * 1.3) + 21_000) * (P + 1)
+    for profit, fills, room in ((310, True, 10_000_000), (310, False, 10_000_000), (18, True, 10_000_000), (1, True, 30_000_000), (18, False, 30_000_000)):
+        ch.fills = fills
+        monkeypatch.setattr(bot, "rpc", sim_rpc(profit=profit * 10 ** 6))
+        fx.done, fx.balance = {}, need + room * P - 1
+        assert go(fx)["skip"] == "balance"
+        fx.balance += 1
+        assert "skip" not in go(fx)
+    assert bot.Chain.keep(SimpleNamespace(n="arbitrum", fills=False), 1, P, 0.05) == 0 and bot.Chain.keep(ch, 1, 3000 * 10 ** 9, 0.05) == 50 * 10 ** 18
+    assert bot.Chain.keep(ch, 30, P, 0.05) == 0 and bot.Chain.keep(ch, 30, P, 0.05, 10_000_000) == 10_000_000 * P
+
+
+def test_the_balance_is_taken_before_the_send(fx, monkeypatch):
+    """12-30：送った後に押さえていたので、署名と送信の間に見張りの側が同じ残高を配った（同時に送る 150 場面で 2 回、残高を約 3% 超えた → 180 場面で 0）。出せなかったら返す。"""
+    monkeypatch.setattr(bot, "rpc", sim_rpc())
+    monkeypatch.setattr(bot, "MODE", "send")
+    one, held = (int(900_000 * 1.3) + 21_000) * (P + 1), []
+
+    def send(what):
+        def f(best, gas, cost, price, nonce=None):
+            held.append(fx.box.wei)
+            if what is Exception:
+                raise RuntimeError("insufficient funds")
+            return what
+        return f
+    for what, after in ((Exception, 0), (None, 0), (("0xh", time.time(), 0.02), one)):
+        monkeypatch.setattr(fx, "send", send(what))
+        fx.done = {}
+        go(fx)
+        assert held.pop() == one and fx.box.wei == after
+
+
+def test_it_stops_after_a_quarter_of_the_balance_without_a_win(fx, monkeypatch):
+    """急落の日に、更新のたびに外れて残高を使い切らない。勝てば（または 10 分たてば）また出せる。"""
+    monkeypatch.setattr(bot, "rpc", sim_rpc())
+    monkeypatch.setattr(bot, "MODE", "send")
+    monkeypatch.setattr(fx, "send", lambda best, gas, cost, price, nonce=None: ("0xh", time.time(), cost))
+    one = (int(900_000 * 1.3) + 21_000) * (P + 1)
+    fx.balance = 12 * one + 10 ** 15      # ちょうど 3 本分が残高の 4 分の 1 に収まる
+    seen = []
+    for _ in range(5):
+        fx.done = {}
+        seen.append(go(fx).get("skip"))
+    assert seen == [None, None, None, "losing", "losing"] and fx.s["losing"] == 2
+    rec = {"gasUsed": hex(900_000), "effectiveGasPrice": hex(P), "status": "0x1", "transactionIndex": "0x1", "logs": []}
+    monkeypatch.setattr(bot, "rpc", lambda *a, **k: rec)
+    ev = {"t": time.time(), "debt": USDC, "debt_price": 10 ** 8, "debt_dec": 6, "profit_usd": 18.0}
+    fx.settle(dict(ev), ("0xh", time.time(), 0.1))      # 勝ち
+    monkeypatch.setattr(bot, "rpc", sim_rpc())
+    fx.done = {}
+    assert "skip" not in go(fx) and len(fx.spent) == 1
+    fx.spent = [(time.time() - 599, 12 * one)]
+    fx.done = {}
+    assert go(fx)["skip"] == "losing"
+    fx.spent = [(time.time() - 601, 12 * one)]
+    assert "skip" not in go(fx)
+
+
 def test_same_user_is_not_repeated_within_ten_seconds(fx, monkeypatch):
     monkeypatch.setattr(bot, "rpc", sim_rpc())
     assert go(fx) and go(fx) is None
@@ -255,7 +478,7 @@ def test_send_puts_a_same_price_self_tx_first_then_one_wei_more(fx, monkeypatch)
     monkeypatch.setattr(bot, "rpc", rpc)
     monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: tx)
     best = {**fx.plans[USER][1][0], "user": USER, "profit": 18 * 10 ** 6, "profit_usd": 18.0, "gas_used": 900_000}
-    h, _, cost = fx.send(best, 1_170_000, 0.02, P)
+    h, _, cost, _ = fx.send(best, 1_170_000, 0.02, P)
     a, b = out[0][1], out[1][1]
     assert h == "0xhash2" and (a["nonce"], b["nonce"]) == (7, 8)
     assert a["to"] == bot.OWNER and a["value"] == 0 and a["gas"] == 21000 and a["maxFeePerGas"] == a["maxPriorityFeePerGas"] == P
@@ -284,6 +507,23 @@ def test_race_is_judged_by_when_the_winner_was_seen(fx, monkeypatch):
         ev = {"t": t, "oracle_tx": "0xo", "user": USER, "hit": [USER], "profit_usd": 5.0, "ready_ms": ms}
         fx.check(ev, None)
         assert ev["race"] == k and ev["winner_ms"] == 300 and fx.s[k] == 1
+
+
+def test_the_same_update_is_looked_up_once_for_everyone(fx, monkeypatch):
+    """12-30 の確認：1 つの更新で 5 人を見送ると、記録のためだけの問い合わせが 2 → 10 回に増えていた。"""
+    asked = []
+    monkeypatch.setattr(bot, "rpc", lambda chain, m, p, *a, **k: asked.append(m) or {"eth_getTransactionReceipt": {"blockNumber": "0x10", "transactionIndex": "0x3"}, "eth_getLogs": []}[m])
+    ts = [threading.Thread(target=fx.check, args=({"t": 1.0, "oracle_tx": "0xo", "user": USER, "hit": [USER], "skip": "not_positive"}, None)) for _ in range(5)]
+    [x.start() for x in ts]
+    [x.join(5) for x in ts]
+    assert sorted(asked) == ["eth_getLogs", "eth_getTransactionReceipt"]
+    fx.check({"t": 1.0, "oracle_tx": "0xnext", "user": USER, "hit": [USER], "skip": "not_positive"}, None)
+    assert len(asked) == 4 and set(fx.after) == {"0xo", "0xnext"}
+    # 読めなかったら、待っている人にも失敗を渡す（黙って「だれも取っていない」にしない）
+    monkeypatch.setattr(bot, "rpc", lambda *a, **k: 1 / 0)
+    for _ in range(2):
+        with pytest.raises(ZeroDivisionError):
+            fx.check({"t": 1.0, "oracle_tx": "0xbad", "user": USER, "hit": [USER]}, None)
 
 
 def test_quote_falls_back_to_single_when_a_thin_pool_burns_all_gas(fx, monkeypatch):
@@ -495,7 +735,7 @@ def test_a_stale_presigned_tx_is_not_used_when_the_nonce_moved(fx, monkeypatch):
     log = live(fx, monkeypatch)
     fx.anchors[(7, P, P)] = {"stale": True}
     fx.box.last, fx.box.at = 8, time.time()
-    h, _, _ = fx.send(BEST, 1_170_000, 0.02, follow.Fee(P))
+    h, *_ = fx.send(BEST, 1_170_000, 0.02, follow.Fee(P))
     sent = [t for k, t in log if k == "send"]
     assert h == "0xh10" and [t["nonce"] for t in sent] == [9, 10] and all("stale" not in t for t in sent)
     assert sorted(t["nonce"] for k, t in log if k == "sign") == [9, 10] and fx.s.get("presign_used", 0) == 0
@@ -564,8 +804,7 @@ def test_a_failed_second_signature_after_the_first_was_sent_counts_the_worst_cas
             raise RuntimeError("kms down")
         return tx
     log = live(fx, monkeypatch, sign=sign)
-    with pytest.raises(follow.AnchorSent):
-        go(fx)
+    assert go(fx) is None and fx.s["last_error"].startswith("AnchorSent")
     for _ in range(200):                  # 1 本目の送信は裏のスレッド
         if any(k == "send" for k, _ in log):
             break

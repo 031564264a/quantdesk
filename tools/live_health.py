@@ -19,6 +19,7 @@ live_now.py（1 分ごと）と qd-sync（15 分ごと）が実行する。前�
   - quota_low   … 本番（live）で使う提供元の月の枠の残りが 15% 未満
   - live_denied … 中継が本番（live）の呼び出しを断った回数が前回から増えた（容量切れ）
 """
+import importlib.util
 import json
 import sys
 import time
@@ -67,7 +68,13 @@ def check(now=None, prev=None, relay=...):
     cur = {}
     probs = []
     try:      # 12-22：deploy/stopped.txt でわざと止めた本番 bot は「止まっている」と知らせない
-        stopped = {ln.split()[0] for ln in (R / "deploy" / "stopped.txt").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
+        spec = importlib.util.spec_from_file_location("owner_start", Path(__file__).resolve().parents[1] / "live" / "owner_start.py")      # 12-30：オーナーがスイッチで動かした分は、止めたものに数えない
+        o = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(o)
+        try:
+            stopped = set(o.stop_names(R))
+        except o.Unread:      # git を読めない回：わざと止めたものを「止まっている」と知らせない
+            stopped = {n for n, _ in o.lines(R)}
     except OSError:
         stopped = set()
     for bot in sorted(p for p in LIVE.iterdir() if p.is_dir()):

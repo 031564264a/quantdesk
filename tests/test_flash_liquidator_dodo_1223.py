@@ -202,7 +202,7 @@ def _handled(n, fee):
     ch, got = bot.Chain.__new__(bot.Chain), []
     ch.n, ch.c, ch.limits, ch.ledger, ch.reserves, ch.wait, ch.big, ch.contract = n, {"l1_fee_usd": 0.0}, bot.load_limits(), None, {}, {}, set(), bot.DRY_ADDR
     ch.s = dict.fromkeys(("candidates", "sim_ok", "sim_positive", "skipped"), 0) | {"sim_best_net_usd": None}
-    ch._quotes = {}
+    ch._quotes, ch._bal, ch.batch = {}, (0.0, None), None
     ch.ask_quotes = lambda head: None
     ch.quotes = lambda head: (1.0, (10 ** 9, 2 * 10 ** 9, 0))
     ch.simulate = lambda u: {"profit_usd": 50.0, "fee": fee, "debt": USDC, "collateral": WETH}

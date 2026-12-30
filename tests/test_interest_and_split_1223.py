@@ -1,6 +1,7 @@
 """12-23 オーナー許可の 2 つ：利息だけで割れる清算を割れる最初のブロックに合わせて送る（interest.py）／Polygon を分けて売る契約に入れ替える。"""
 import importlib.util
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -200,18 +201,22 @@ def _ar(tmp_path, monkeypatch, new_code=None):
     monkeypatch.setattr(m.subprocess, "run", lambda *a, **k: runs.append(a[0]))
     monkeypatch.setattr(m.time, "sleep", lambda s: None)
     m.markets = lambda: ["polygon"]
+    assert re.match(r"$|\d\d-\d\d \S", m.SPLIT_OK)      # 許可が無ければ空、あれば日時から始まる
+    m.SPLIT_OK, m.owner_ok, m.is_stopped = "12-30 00:00 テスト", lambda: "", lambda service: False      # 止めてある bot の読み方は test_owner_start_1230.py で確かめる
     old, new = "0x" + "1" * 40, "0x" + "2" * 40
     m.ENV.write_text(f"KMS_KEY_ID=abc\nCONTRACT_POLYGON={old}\nCONTRACT_BASE=0x{'3' * 40}\n")
     want = json.loads((BOT / m.SPLIT_ART).read_text())["deployedBytecode"]
     codes, sent = {old: "0xaaaa", new: new_code or want}, []
+    m.answer = 0, f"送信: 0x{'a' * 64}\nstatus 0x1 契約のアドレス: {new}\n"      # デプロイの道具の返事（テストで差し替える）
 
     def deploy(market, key, send):
         if send:
             sent.append(market)
-            return 0, f"status 0x1 契約のアドレス: {new}\n"
+            return m.answer
         return 0, "残高 $1.0000 / ガス 1 / maxFee 1 gwei / 上限の費用 $0.0200\n"
     import functools
-    sp = functools.partial(m.split_redeploy, code=lambda c, a: codes[a])
+    m.receipts = {}
+    sp = functools.partial(m.split_redeploy, code=lambda c, a: codes[a], made=lambda c, t: m.receipts.get(t))
     go = lambda now: m.main(deploy=deploy, morpho=lambda *a: None, split=sp, now=now)  # noqa: E731
     return m, go, sent, runs, old, new
 
@@ -228,11 +233,180 @@ def test_swap_waits_for_rain_then_happens_once(tmp_path, monkeypatch):
     assert "KMS_KEY_ID=abc" in env and "CONTRACT_BASE=" in env and r["split_polygon"].startswith("latest") and len(runs) == 1
 
 
+def test_swap_needs_the_owners_ok_and_the_reviewed_code(tmp_path, monkeypatch):
+    """12-30：前の 2 回の許可は、それぞれ 1 回分。許可の無い版・審査で通した中身と違う版・ガスが高い時は置かない。止めてある bot は起動しない。"""
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+    at, ok, sha = m.SPLIT_NOT_BEFORE + 60, m.SPLIT_OK, m.SPLIT_SHA256
+    m.SPLIT_OK = ""
+    assert "owner_ok_needed" in go(at)["split_polygon"]
+    m.owner_ok, m.SPLIT_SHA256 = lambda: ok, "0" * 64      # オーナーのスイッチ（live/owner_start.json）に書かれた許可でも同じ
+    assert "審査で通した版と違う" in go(at)["split"]
+    m.SPLIT_SHA256, m.SPLIT_MAX_SHARE = sha, 0.01      # 見積もりは残高の 2%
+    assert "wait_cheaper_gas" in go(at)["split_polygon"] and not sent and not runs and f"CONTRACT_POLYGON={old}" in m.ENV.read_text()
+    m.SPLIT_MAX_SHARE = 0.2
+    go(at)
+    assert sent == ["polygon"] and runs == [["systemctl", "try-restart", m.SERVICE]] and "12-30 00:00 テスト" in m.ENV.read_text() and m.SPLIT_ART in m.ENV.read_text()
+
+
+def test_swap_puts_the_same_contract_the_bot_expects():
+    """12-30 の審査で見つけた形：片方だけ新しい版にすると、置いた契約と中身が合わず、毎日デプロイ代だけを捨て続ける。"""
+    m = _mod("ar_1230", ROOT / "live" / "auto_release.py")
+    b = _mod("bot_1230_swap", BOT / "bot.py")
+    assert json.loads((BOT / m.SPLIT_ART).read_text(encoding="utf-8")) == b.art_of(b.CHAINS["polygon"])
+
+
 def test_swap_keeps_the_old_contract_when_the_new_code_is_wrong(tmp_path, monkeypatch):
     m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch, new_code="0xbbbb")
-    for k in (60, 300):
+    for k in (60, 300, 90_000, 200_000):      # 日が変わっても、もう 1 本は置かない
         r = go(m.SPLIT_NOT_BEFORE + k)
-    assert sent == ["polygon"] and not runs and f"CONTRACT_POLYGON={old}" in m.ENV.read_text() and "deploy_failed" in r["split_polygon"]
+    assert sent == ["polygon"] and not runs and f"CONTRACT_POLYGON={old}" in m.ENV.read_text() and "code_mismatch" in r["split_polygon"]
+
+
+def test_one_permission_puts_one_contract(tmp_path, monkeypatch):
+    """12-30 の審査で見つけた形：置けたのに番地を読めなかった日の翌日に、もう 1 本置いていた。手で前の契約へ戻しても、また置いていた。"""
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+    at, h = m.SPLIT_NOT_BEFORE + 60, "0x" + "a" * 64
+    m.answer = 1, f"送信: {h}\nRuntimeError: no capacity for lane\n"
+    for k in (0, 300, 90_000):
+        r = go(at + k)
+        assert "この許可ではもう置かない" in r["split_polygon"] and h in r["split_polygon"] and f"CONTRACT_POLYGON={old}" in m.ENV.read_text()
+    m.receipts[h] = new                       # 受領書が読めた：置いてあるものを確かめて、切り替えるだけ
+    r = go(at + 180_000)
+    assert r["split_polygon"].startswith("deployed") and sent == ["polygon"] and f"CONTRACT_POLYGON={new}" in m.ENV.read_text() and len(runs) == 1
+    m.ENV.write_text(m.ENV.read_text().replace(f"CONTRACT_POLYGON={new}", f"CONTRACT_POLYGON={old}"))      # オーナーが前の契約に戻した
+    for k in (200_000, 300_000):
+        assert "ok_used" in go(at + k)["split_polygon"]
+    assert sent == ["polygon"] and f"CONTRACT_POLYGON={old}" in m.ENV.read_text() and len(runs) == 1
+    m.SPLIT_OK = "12-31 00:00 次の許可"          # 新しい許可が入れば、もう 1 本だけ（1 文字でも直すと新しい許可になる）
+    m.answer = 0, f"送信: 0x{'b' * 64}\nstatus 0x1 契約のアドレス: {new}\n"
+    go(at + 400_000)
+    assert sent == ["polygon"] * 2
+
+
+@pytest.mark.parametrize("stopped", [True, False])
+def test_a_stopped_morpho_bot_gets_no_contract(tmp_path, monkeypatch, stopped):
+    """止めてある bot のために、契約を置き直したり起こしたりしない。動かしてよい時だけ、今までどおり確かめに行く。"""
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+    asked, called = [], []
+    m.is_stopped = lambda service: asked.append(service) or stopped
+    r = m.main(deploy=None, morpho=lambda *a: called.append(1), split=lambda *a, **k: False, now=m.SPLIT_NOT_BEFORE + 60)
+    assert asked == ["qd-live-liq-morpho-base"] and len(called) == (0 if stopped else 1) and not runs
+    assert str(r.get("morpho")).startswith("stopped") is stopped
+
+
+def test_restart_timeout_never_undoes_the_owner(tmp_path, monkeypatch):
+    """12-30 の審査で見つけた形：切り替えた直後の再起動が時間切れになると印が残らず、手で前の契約に戻しても、次の同期が書き戻していた。"""
+    import subprocess as sp
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+
+    def late(cmd, **k):
+        raise sp.TimeoutExpired(cmd, 60)
+    monkeypatch.setattr(m.subprocess, "run", late)
+    r = go(m.SPLIT_NOT_BEFORE + 60)
+    assert r["split_polygon"].startswith("deployed") and "TimeoutExpired" in r["restart_error"] and f"CONTRACT_POLYGON={new}" in m.ENV.read_text()
+    m.ENV.write_text(m.ENV.read_text().replace(f"CONTRACT_POLYGON={new}", f"CONTRACT_POLYGON={old}"))
+    assert "ok_used" in go(m.SPLIT_NOT_BEFORE + 300)["split_polygon"] and f"CONTRACT_POLYGON={old}" in m.ENV.read_text() and sent == ["polygon"]
+
+
+def test_switch_mark_is_added_when_the_save_failed(tmp_path, monkeypatch):
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+    real, n = m.save_state, []
+
+    def save(st):
+        n.append(1)
+        if len(n) > 1:                    # 送る前の 1 回だけ残せて、その後は全部失敗
+            raise OSError("disk full")
+        real(st)
+    monkeypatch.setattr(m, "save_state", save)
+    go(m.SPLIT_NOT_BEFORE + 60)
+    assert f"CONTRACT_POLYGON={new}" in m.ENV.read_text() and sent == ["polygon"]
+    monkeypatch.setattr(m, "save_state", real)
+    st = json.loads(m.STATE.read_text())
+    assert [x["contract"] for x in st["split_once"].values()] == [None]      # 番地も切り替えの印も残っていない
+    go(m.SPLIT_NOT_BEFORE + 300)          # いまの契約は新しい版：もう 1 本は置かない
+    assert sent == ["polygon"]
+
+
+@pytest.mark.parametrize("how", ["save", "before", "refused"])
+def test_permission_is_not_used_up_when_nothing_was_placed(tmp_path, monkeypatch, how):
+    """送る前に印を残せない・送る前に道具が落ちる・はっきり断られる：何も置いていないので、許可は残る。断られた日は、もう試さない。"""
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+    good, real, at = m.answer, m.save_state, m.SPLIT_NOT_BEFORE + 60
+    if how == "save":
+        monkeypatch.setattr(m, "save_state", lambda st: (_ for _ in ()).throw(OSError("disk full")))
+    m.answer = 1, "RuntimeError: no capacity for lane\n" if how == "before" else f"送信: 0x{'c' * 64}\n{m.REFUSED}: insufficient funds\n"
+    r = go(at)
+    monkeypatch.setattr(m, "save_state", real)
+    if how == "save":
+        assert not sent and "disk full" in r["split_error"]
+    else:
+        assert "何も置けていない" in r["split_polygon"] and "今日はもう試さない" in go(at + 300)["split_polygon"] and sent == ["polygon"]
+    m.answer = good
+    assert go(at + 90_000)["split_polygon"].startswith("deployed") and f"CONTRACT_POLYGON={new}" in m.ENV.read_text()
+
+
+def test_late_deploy_tool_keeps_the_permission_used(tmp_path, monkeypatch):
+    """時間切れは、番号が出ていなくても、後から送られるかもしれない：もう 1 本は置かない。"""
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+    m.answer = 1, "\n" + m.LATE
+    for k in (60, 90_000):
+        assert "この許可ではもう置かない" in go(m.SPLIT_NOT_BEFORE + k)["split_polygon"]
+    assert sent == ["polygon"]
+
+
+@pytest.mark.parametrize("reply, there, ends", [("ok", True, "status 0x1"), (RuntimeError('{"message": "insufficient funds for gas"}'), False, "断られた（出ていない）"),
+                                                (RuntimeError("nonce too low"), True, "status 0x1"), (TimeoutError("read timed out"), True, "status 0x1"), (RuntimeError("already known"), True, "status 0x1")])
+def test_deploy_tool_prints_the_hash_before_it_sends(b, monkeypatch, capsys, reply, there, ends):
+    """返事が来なくても、取引の番号は残る。断られて、受領書も無いときだけ「出ていない」（「nonce too low」は、もう載った後にも返る）。受領書待ちは、口が断っても時間切れでも続ける。"""
+    monkeypatch.setitem(sys.modules, "bot", b)
+    D = _mod("deploy_1230", BOT / "deploy_contract.py")
+    raw, new, n = "0x" + "ab" * 40, "0x" + "2" * 40, []
+    h = "0x" + b.kec(bytes.fromhex(raw[2:])).hex()
+
+    def rpc(chain, method, params, *a, **k):
+        if method == "eth_sendRawTransaction":
+            assert h in capsys.readouterr().out and params == [raw]
+            print("送信:", h)
+            if isinstance(reply, Exception):
+                raise reply
+            return h
+        if method == "eth_getTransactionReceipt":
+            n.append(params)
+            if len(n) < 3:
+                raise (RuntimeError("no capacity"), ValueError("not json"))[len(n) - 1]
+            return {"status": "0x1", "contractAddress": new} if there else None
+        return {"eth_getBlockByNumber": {"baseFeePerGas": "0x1"}, "eth_getTransactionCount": "0x7"}.get(method, "0x5208")
+    monkeypatch.setattr(b, "rpc", rpc)
+    monkeypatch.setattr(b, "call", lambda *a, **k: bytes(12) + bytes.fromhex("44" * 20))
+    monkeypatch.setattr(b, "KmsSigner", lambda *a: None)
+    monkeypatch.setattr(b, "sign_tx", lambda tx, s: raw)
+    monkeypatch.setattr(b.Chain, "native_usd", lambda self: 0.05)
+    monkeypatch.setattr(D.time, "sleep", lambda s: None)
+    monkeypatch.setattr(D.sys, "argv", ["deploy_contract.py", "polygon", "--send"])
+    monkeypatch.setenv("KMS_KEY_ID", "k")
+    try:
+        D.main()
+    except SystemExit as e:
+        assert ends in str(e) and not there and len(n) == 5
+        return
+    out = capsys.readouterr().out
+    assert h in out and ends in out and new in out and all(p == [h] for p in n)
+
+
+def test_no_contract_line_is_not_a_permission(tmp_path, monkeypatch):
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+    m.ENV.write_text("KMS_KEY_ID=abc\n")
+    assert "no_contract" in go(m.SPLIT_NOT_BEFORE + 60)["markets"]["polygon"] and not sent
+
+
+def test_timeout_keeps_the_hash_of_the_sent_deploy(tmp_path, monkeypatch):
+    import subprocess as sp
+    m = _ar(tmp_path, monkeypatch)[0]
+
+    def late(cmd, **k):
+        raise sp.TimeoutExpired(cmd, 400, output="送信: 0xabc\n".encode(), stderr=None)
+    monkeypatch.setattr(m.subprocess, "run", late)
+    assert m.run_deploy("polygon", "k", True) == (1, "送信: 0xabc\n\n時間切れ")
 
 
 @pytest.mark.parametrize("bad", ["empty", "error"])
@@ -268,9 +442,11 @@ def test_mark_stays_when_the_env_cannot_be_written(tmp_path, monkeypatch):
             raise PermissionError("read only")
         return real(a, b)
     monkeypatch.setattr(m.os, "replace", rep)
-    for k in (60, 300, 600):
+    for k in (60, 300, 90_000):
         go(m.SPLIT_NOT_BEFORE + k)
     assert sent == ["polygon"] and f"CONTRACT_POLYGON={old}" in m.ENV.read_text()
+    monkeypatch.setattr(m.os, "replace", real)      # 書けるようになったら、置いてあるものに切り替えるだけ
+    assert go(m.SPLIT_NOT_BEFORE + 90_300)["split_polygon"].startswith("deployed") and sent == ["polygon"] and f"CONTRACT_POLYGON={new}" in m.ENV.read_text()
 
 
 def test_split_gets_enough_gas_but_the_batch_stays_bounded():

@@ -709,7 +709,7 @@ def test_no_receipt_is_a_full_loss_and_frees_the_borrower(monkeypatch, tmp_path)
 def test_tick_skips_waiting_borrowers_and_keeps_the_number_in_flight_small(monkeypatch, tmp_path):
     b = load_bot()
     c, _ = _sender(b, monkeypatch, tmp_path)
-    c.watch = ["0x%040x" % (i + 1) for i in range(8)]
+    c.watch = ["0x%040x" % (i + 1) for i in range(12)]
     c.last_full, b.TAG.v = 1e12, "latest"
     row = b.encode(["uint256"] * 6, [2000 * 10 ** 8, 1500 * 10 ** 8, 0, 8000, 0, 99 * 10 ** 16])
     monkeypatch.setattr(b, "live_twin", lambda n: False)
@@ -719,7 +719,8 @@ def test_tick_skips_waiting_borrowers_and_keeps_the_number_in_flight_small(monke
     monkeypatch.setattr(c, "handle", lambda u, h: got.append(u) or c.inflight.update({u: None}))
     c.inflight[c.watch[0]] = None
     c.tick(None)
-    assert got == c.watch[1:4] and len(c.inflight) == b.MAX_INFLIGHT and c.watch[5] not in c.tried
+    # 12-30：同時に出しておく数を 4 → 8 にした（値下がりの日は同じブロックで何人も割れる）。8 本で止まることは変わらない
+    assert got == c.watch[1:8] and len(c.inflight) == b.MAX_INFLIGHT == 8 and c.watch[9] not in c.tried
 
 
 def test_two_markets_on_one_chain_share_the_nonce(monkeypatch, tmp_path):

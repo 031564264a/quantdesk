@@ -16,6 +16,8 @@ quantdesk ではこれまでデプロイ・起動はオーナーだけだった�
 上限：デプロイの回数は無制限（12-19 オーナー指示。前は 1 日 3 回）、デプロイのガス代の 1 日の上限も無し（12-22 オーナー指示。残高が足りないときと、その日に失敗した市場は出さない）。
 qd-sync（root、15 分ごと）が実行する。記録は wiki/status/auto_release.json。
 """
+import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -44,7 +46,15 @@ RELAY = "http://127.0.0.1:8545/live/"
 # 12-23 04:26 オーナー許可「担保を分けて売る契約に、Polygon の本番を入れ替えてよいか → おねがいします」：入れ替えてよいのはこの市場だけ
 # 12-23 13:17 オーナー指示「利益が出る方を優先します」（問い：Polygon の清算の契約を、DODO でも売れる新しい版に入れ替えてよいか）：DODO 版にもう 1 度だけ
 SPLIT_MARKETS = ("polygon",)
-SPLIT_ART = "FlashLiquidatorDodo.json"
+# 12-30：DODO 版に「勝った利益の一部で、次のガスを足す」と「勝者と同じ売り場でも売る（手順の形）」を加えた版（FlashLiquidatorWide）へ、もう 1 度だけ。
+# 間の版（FlashLiquidatorGas：ガスを足すだけ）は置かない（Wide が全部含む。許可もデプロイ代も 1 回で済む）。前の 2 回の許可はそれぞれ 1 回分なので、
+# オーナーの許可（オーナーが GitHub の画面で作る live/owner_start.json の swap。ここの SPLIT_OK に日時と言葉「12-30 11:40 …」を書いてもよい）が無い間は何もしない。
+# 審査で通した実行コードの sha256 と違うものも置かない。
+# 1 つの許可で置くのは 1 本だけ：送る前に、許可の文を鍵にした印を状態の一番上（split_once）に残す。前は印が日ごとで、置けたのに番地を読めなかった日の翌日に、もう 1 本置いていた。
+# 許可の文は、書いたら 1 文字も直さない（直すと、新しい許可とみなす。いまの契約がもう新しい版なら、それでも何も置かない）
+SPLIT_ART, SPLIT_MARK, SPLIT_OK = "FlashLiquidatorWide.json", ":wide", ""
+SPLIT_SHA256 = "80f489406ff9a6ca7c3bc11ae0e12a12a7789d1025cdb660f03dfa697bb52c10"
+SPLIT_MAX_SHARE = 0.3              # 残高のこの割合より高くつくとき（急落の日のガス代）は、静かになるまで待つ。見積もりは基本料金の 2 倍で数えるので、12-30 の静かな日で約 27%（実際に払うのは約 14%）
 SPLIT_NOT_BEFORE = 1797984600      # 2026-12-23 09:10 JST。同じ POL を使う RAIN（09:00）の値段を下げないように、その後で入れ替える
 
 
@@ -93,15 +103,29 @@ def markets():
     return sorted(names)
 
 
+def resting():
+    """bot が休ませている市場（12-30、rest_chains.json）。送らない市場にデプロイ代を使わない。表が無い・壊れているときは全部を休みとみなす（bot も起動しない）。"""
+    try:
+        return set(json.loads((BOT_DIR / "rest_chains.json").read_text(encoding="utf-8"))["rest"])
+    except Exception:  # noqa: BLE001
+        return set(markets())
+
+
 def env_key(m):
     return "CONTRACT_" + m.upper().replace("@", "_")
+
+
+LATE, REFUSED = "時間切れ", "断られた（出ていない）"      # デプロイの道具の返事を見分ける文。REFUSED は deploy_contract.py が出す
 
 
 def run_deploy(market, key_id, send):
     cmd = ["sudo", "-u", "ubuntu", "env", f"KMS_KEY_ID={key_id}", "AWS_REGION=us-east-1", PY, "deploy_contract.py", market]
     if send:
         cmd.append("--send")
-    r = subprocess.run(cmd, cwd=BOT_DIR, capture_output=True, text=True, timeout=400)
+    try:
+        r = subprocess.run(cmd, cwd=BOT_DIR, capture_output=True, text=True, timeout=400)
+    except subprocess.TimeoutExpired as e:      # もう送っているかもしれない：出た分の文（取引の番号）は残す
+        return 1, "".join(x.decode("utf-8", "replace") if isinstance(x, bytes) else x or "" for x in (e.stdout, e.stderr)) + "\n" + LATE
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
@@ -117,6 +141,17 @@ def code_at(chain, addr):
     if not isinstance(j.get("result"), str):      # 12-23：読めなかったのを「中身が違う」と取り違えて、もう 1 つデプロイしない
         raise RuntimeError(f"eth_getCode {str(j.get('error'))[:120]}")
     return j["result"].lower()
+
+
+def made_at(chain, tx):
+    """デプロイの取引の受領書から、置けた契約の番地。まだ無い・失敗・読めないなら None。"""
+    import requests
+    try:
+        rec = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionReceipt", "params": [tx]},
+                            headers={"X-QD-Caller": "auto_release", "X-QD-Fresh": "1"}, timeout=20).json().get("result") or {}
+    except Exception:  # noqa: BLE001
+        return None
+    return rec.get("contractAddress") if rec.get("status") == "0x1" else None
 
 
 def run_morpho_deploy(key_id, send):
@@ -183,72 +218,137 @@ def morpho_redeploy(report, today, limits, save=lambda: None, deploy=run_morpho_
                           f"\n# {jst()} auto_release（オーナー指示 12-16 23:49）。前の契約 {cur or 'なし'}\nCONTRACT_BASE={addr.group(1)}\n")
     report["morpho"] = f"deployed {addr.group(1)}（前 {cur or 'なし'}）"
     report["deployed"].append({"market": "liq_morpho_base", "contract": addr.group(1), "cost_est_usd": cost, "t": jst()})
-    subprocess.run(["systemctl", "restart", MORPHO_SERVICE], capture_output=True, timeout=60)
+    subprocess.run(["systemctl", "try-restart", MORPHO_SERVICE], capture_output=True, timeout=60)      # 動いているときだけ
     return True
 
 
-def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, code=code_at, now=None):
-    """Polygon の契約を、担保を分けて売り DODO でも売れる版（SPLIT_ART）に 1 度だけ入れ替える。新しい契約の中身を確かめてから切り替える。前の契約は残る。"""
-    changed = False
+def switch():
+    """オーナーのスイッチを読む部品（live/owner_start.py）。"""
+    spec = importlib.util.spec_from_file_location("owner_start", ROOT / "live" / "owner_start.py")
+    o = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(o)
+    return o
+
+
+def owner_ok():
+    """契約を 1 回入れ替えてよいという、オーナーの許可（live/owner_start.json の id と、決まった文）。無ければ空。git を読めないときは例外（この回は何もしない）。"""
+    d = switch().read(ROOT)
+    return f"{d['id']} {d['swap']}" if d.get("swap") else ""
+
+
+def is_stopped(service):
+    """deploy/stopped.txt で止めてある bot か。分からないときも止めてあるとみなす（契約を置かない・起こさない）。"""
+    try:
+        return f"{service}.service" in switch().stop_names(ROOT)
+    except Exception:  # noqa: BLE001
+        return True
+
+
+def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, code=code_at, now=None, once=None, made=made_at):
+    """Polygon の契約を SPLIT_ART の版に 1 度だけ入れ替える。新しい契約の中身を確かめてから切り替える。前の契約は残る。
+    once：許可ごとの印 {市場|版|許可の文: {tx, contract, switched}}。送る前に残し、消さない。次の回は、もう置いたものを確かめて切り替えるだけ。"""
+    changed, once = False, {} if once is None else once
+
+    def keep():
+        """送った後・切り替えた後に印を残す。残せなくても続ける（次の回に「latest」の所で残す）。"""
+        try:
+            save()
+        except Exception:  # noqa: BLE001
+            pass
+    norm = lambda c: c.lower().removeprefix("0x")  # noqa: E731
+    want = norm(json.loads((BOT_DIR / SPLIT_ART).read_text(encoding="utf-8"))["deployedBytecode"])
+    if hashlib.sha256(bytes.fromhex(want)).hexdigest() != SPLIT_SHA256:
+        report["split"] = f"{SPLIT_ART} が審査で通した版と違う（置かない）"
+        return False
     for m in SPLIT_MARKETS:
-        env, chain, tag = read_env(ENV), m.split("@")[0], m + ":dodo"
+        env, chain, tag = read_env(ENV), m.split("@")[0], m + SPLIT_MARK
         cur, key_id = env.get(env_key(m), ""), env.get("KMS_KEY_ID")
         if not cur or not key_id or limits.get("max_gas_gwei", {}).get(chain, 1) <= 0:
             continue
         if (now or time.time()) < SPLIT_NOT_BEFORE:
             report["split_" + m] = "09:10 JST まで待つ（RAIN の後）"
             continue
-        norm = lambda c: c.lower().removeprefix("0x")  # noqa: E731
-        want = norm(json.loads((BOT_DIR / SPLIT_ART).read_text())["deployedBytecode"])
         have = norm(code(chain, cur))
         if not have:
             report["split_" + m] = f"code_unreadable {cur}（今の契約を読めない。何もしない）"
             continue
+        ok = SPLIT_OK or owner_ok()
+        key = f"{m}|{SPLIT_ART}|{ok}"
+        done = once.get(key)
         if have == want:
             report["split_" + m] = f"latest {cur}"
+            if done and (done.get("contract") or "").lower() == cur.lower():      # 切り替えた回に印を残せなかったとき
+                done.setdefault("switched", jst(now))
             continue
-        if tag in today.setdefault("deploy_failed", []):
-            report["split_" + m] = "deploy_failed（今日はもう出さない）"
+        if not ok:
+            report["split_" + m] = f"owner_ok_needed（{SPLIT_ART} への入れ替えは、オーナーの許可待ち）"
             continue
-        rc, out = deploy(m, key_id, False)
-        bal, cost = parse_estimate(out)
-        if rc or bal is None or bal < cost:
-            report["split_" + m] = f"deposit_needed（残高 ${bal:.4f} < 費用の見積もり ${cost:.4f}）" if bal is not None and not rc else "estimate_failed：" + (out.strip().splitlines() or [""])[-1][:160]
+        if done and done.get("switched"):      # 入れ替えた後に、前の契約へ手で戻してある：この許可はもう使った
+            report["split_" + m] = f"ok_used（この許可では {done.get('contract')} を 1 回置いて切り替えた。いまの設定 {cur} は変えない）"
             continue
-        today["deploy_failed"].append(tag)      # 送る前に印を残す（P138）。成功したら外す
-        save()
-        try:
-            rc, out = deploy(m, key_id, True)
-        except Exception as e:  # noqa: BLE001
-            rc, out = 1, f"{type(e).__name__} {str(e)[:120]}"
-        today["deploys"] += 1
-        today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
-        addr = re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
-        if rc or not addr:
-            report["split_" + m] = "deploy_failed：" + (out.strip().splitlines() or [""])[-1][:160]
+        if not done and tag in today.setdefault("deploy_failed", []):
+            report["split_" + m] = "deploy_failed（何も置けていない。今日はもう試さない）"
             continue
+        if not done:
+            rc, out = deploy(m, key_id, False)
+            bal, cost = parse_estimate(out)
+            if rc or bal is None or bal < cost:
+                report["split_" + m] = f"deposit_needed（残高 ${bal:.4f} < 費用の見積もり ${cost:.4f}）" if bal is not None and not rc else "estimate_failed：" + (out.strip().splitlines() or [""])[-1][:160]
+                continue
+            if cost > bal * SPLIT_MAX_SHARE:
+                report["split_" + m] = f"wait_cheaper_gas（費用の見積もり ${cost:.4f} が残高 ${bal:.4f} の {SPLIT_MAX_SHARE:.0%} を超える）"
+                continue
+            done = once[key] = {"t": jst(now), "cost_est_usd": cost, "tx": None, "contract": None}
+            try:
+                save()                              # 送る前に印を残す（P138）。残せなければ例外のまま上げて送らない
+            except Exception:
+                once.pop(key)                       # 送っていない：許可を使ったことにしない
+                raise
+            try:
+                rc, out = deploy(m, key_id, True)
+            except Exception as e:  # noqa: BLE001
+                rc, out = 1, f"{type(e).__name__} {str(e)[:120]}"
+            today["deploys"] += 1
+            today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
+            tx, addr = re.search(r"送信: (0x[0-9a-fA-F]{64})", out), re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
+            note = (out.strip().splitlines() or [""])[-1][:160]
+            if LATE not in out and (not tx or REFUSED in out):      # 番号は送る前に出る（deploy_contract.py）。出ていない・はっきり断られた：何も置いていないので、許可は使わない
+                once.pop(key)
+                today["deploy_failed"].append(tag)
+                keep()
+                report["split_" + m] = "deploy_failed（何も置けていない。今日はもう試さない）：" + note
+                continue
+            done.update(tx=tx and tx.group(1), contract=addr and addr.group(1), note=None if addr else note)
+            keep()
+        if not done.get("contract") and done.get("tx"):      # 送ったが番地を読めていない：受領書を見に行く（もう 1 本は置かない）
+            done["contract"] = made(chain, done["tx"])
+        if not done.get("contract"):
+            report["split_" + m] = f"deploy_failed（この許可ではもう置かない。取引 {done.get('tx')}）：{done.get('note')}"
+            continue
+        new = done["contract"]
         for _ in range(5):                      # 送った直後は、まだ中身を返さない提供元がある
             try:
-                same = norm(code(chain, addr.group(1))) == want
+                same = norm(code(chain, new)) == want
             except Exception:  # noqa: BLE001
                 same = False
             if same:
                 break
             time.sleep(3)
         if not same:
-            report["split_" + m] = f"code_mismatch {addr.group(1)}（切り替えない。今日はもう出さない）"
+            report["split_" + m] = f"code_mismatch {new}（切り替えない。この許可ではもう置かない）"
             continue
         body = re.sub(rf"(?m)^{env_key(m)}=.*\n?", "", ENV.read_text()).rstrip("\n")
         tmp = ENV.with_name(ENV.name + ".tmp")      # 途中で止まっても設定を失わないように、別のファイルに書いて入れ替える
-        tmp.write_text(body + f"\n# {jst(now)} auto_release（オーナー許可 12-23 13:17）。前の契約 {cur}\n{env_key(m)}={addr.group(1)}\n")
+        tmp.write_text(body + f"\n# {jst(now)} auto_release（{SPLIT_ART}、オーナー許可 {ok}）。前の契約 {cur}\n{env_key(m)}={new}\n")
         st = ENV.stat()
         os.chmod(tmp, st.st_mode & 0o777)
         if hasattr(os, "chown"):
             os.chown(tmp, st.st_uid, st.st_gid)
         os.replace(tmp, ENV)
-        today["deploy_failed"].remove(tag)      # 設定を書き終えてから外す（書けなかったときに、同期のたびに出し直さない）
-        report["split_" + m] = f"deployed {addr.group(1)}（前 {cur}）"
-        report["deployed"].append({"market": tag, "contract": addr.group(1), "cost_est_usd": cost, "t": jst(now)})
+        done["switched"] = jst(now)      # 設定を書き終えてから（書けなかったときは、次の回に切り替えだけをやり直す）
+        keep()                           # すぐ残す：この後の再起動で止まっても、手で戻した契約を次の回に書き戻さない
+        report["split_" + m] = f"deployed {new}（前 {cur}）"
+        report["deployed"].append({"market": tag, "contract": new, "cost_est_usd": done.get("cost_est_usd"), "t": jst(now)})
         changed = True
     return changed
 
@@ -276,11 +376,17 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy, split=split_redepl
     if not key_id:
         report["note"] = "liq_flash_l2.env に KMS_KEY_ID が無い"
         return finish(report, st)
-    changed = False
+    changed, rest = False, resting()
     for m in markets():
         chain = m.split("@")[0]
         if env.get(env_key(m)):
             report["markets"][m] = "live"
+            continue
+        if m in rest:
+            report["markets"][m] = "resting（rest_chains.json）"
+            continue
+        if m in SPLIT_MARKETS:      # 許可ごとに 1 本だけ置く市場。設定の行が無いからといって、ここで新しく置かない
+            report["markets"][m] = f"no_contract（{env_key(m)} の行が無い。ここでは置かない）"
             continue
         if gwei.get(chain, 1) <= 0:      # 表に無いチェーンも出す（12-22 オーナー指示）。0 と書いたチェーンだけ出さない
             report["markets"][m] = "chain_off（limits.yaml の max_gas_gwei が 0）"
@@ -326,14 +432,20 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy, split=split_redepl
         st.setdefault("history", []).append(report["deployed"][-1])
         changed = True
     try:
-        changed = split(report, today, limits, lambda: save_state(st), deploy=deploy, now=now) or changed
+        changed = split(report, today, limits, lambda: save_state(st), deploy=deploy, now=now, once=st.setdefault("split_once", {})) or changed
     except Exception as e:  # noqa: BLE001
         report["split_error"] = f"{type(e).__name__} {str(e)[:160]}"
     if changed:
-        subprocess.run(["systemctl", "restart", SERVICE], capture_output=True, timeout=60)
-        report["restarted"] = SERVICE
+        try:
+            subprocess.run(["systemctl", "try-restart", SERVICE], capture_output=True, timeout=60)      # 動いているときだけ入れ直す（止めてある bot を起動しない）
+            report["restarted"] = SERVICE
+        except Exception as e:  # noqa: BLE001  ここで落ちると、置いた契約の印と報告が残らない
+            report["restart_error"] = f"{type(e).__name__} {str(e)[:120]}"
     try:
-        morpho(report, today, limits, lambda: save_state(st))
+        if is_stopped(MORPHO_SERVICE):      # 12-30：止めてある bot のために、契約を置いたり起こしたりしない
+            report["morpho"] = "stopped（deploy/stopped.txt）"
+        else:
+            morpho(report, today, limits, lambda: save_state(st))
     except Exception as e:  # noqa: BLE001
         report["morpho"] = f"error {str(e)[:160]}"
     report["today"] = today

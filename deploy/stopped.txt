@@ -14,9 +14,10 @@ qd-bot-fast-morpho-base.service     # 同上：Morpho（Base）を本番が見�
 qd-bot-arb-cycle-dryrun.service   # 2026-12-22 オーナー「paper を使わなくてもいいか含めて判断して」：Polygon の循環裁定の試し打ち。約 1,578 万回の試算でプラス 0、本番も動いていない
 # 2026-12-26 オーナー指示「paperと本番このbot以外一旦全部止めて良いよ。他のタスクも全部止めていい。」：fb_liq_moonwell_split_base だけを残す（live/only_units.txt）。
 # 戻すとき：この行から下を消し、live/only_units.txt を消す（サービスは次の同期で有効になる。本番の qd-live-* はオーナーが起動する）
-qd-live-liq-flash-l2.service
+# 「owner_start」と書いた行は、オーナーが GitHub の画面で live/owner_start.json を作ると外れて動き、消すとまた止まる（live/owner_start.py）。AI が止め直すときは、その字を消す
+qd-live-liq-flash-l2.service      # owner_start
 qd-live-liq-morpho-base.service
-qd-bot-liq-flash-dryrun.service
+qd-bot-liq-flash-dryrun.service   # owner_start（本番に借り手の一覧を渡す役。本番と一緒に動かす）
 qd-bot-fast-aave-small.service
 qd-runner.service
 qd-ds-builder.timer
