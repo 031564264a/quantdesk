@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 237840,
+  "blocks": 237912,
   "candidates": 2760,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -13,9 +13,9 @@
   "sim_best_net_usd": null,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 135,
-  "borrowers": 43645,
+  "borrowers": 45403,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "graph": "done",
+  "graph": "running",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
    "full:nodata": 15533,
@@ -81,23 +81,23 @@
   "skip_half_dust": 1764,
   "skip_no_coll": 706,
   "backoff_users": 2,
-  "backfill_back": 93794837,
+  "backfill_back": 93556837,
   "last_error_at": 1798216922,
   "zombies_skipped": 206,
   "lost_liq": {
    "watched": 15,
-   "known": 22,
-   "unknown": 5
+   "known": 160,
+   "unknown": 7
   },
   "loop_ms": {
-   "p50": 318.3,
-   "p90": 1334.7,
-   "n": 300
+   "p50": 116.2,
+   "p90": 196.1,
+   "n": 107
   },
   "head_gap": {
-   "p50": 10,
-   "p90": 11,
-   "n": 300
+   "p50": 1,
+   "p90": 2,
+   "n": 71
   },
   "scan_sec": {
    "p50": 302.9,
@@ -115,11 +115,11 @@
    "tx": "0xab4b9c0d54950e3a9dfbde2961b5e56d12ae9f2d833b08fc5b9b1c64e52bf28c",
    "block": "0x5ee38dd"
   },
-  "twin": true,
+  "twin": false,
   "follow": {
    "send": true,
-   "updates": 0,
-   "aave_updates": 0,
+   "updates": 137,
+   "aave_updates": 43,
    "update_failed": 0,
    "ready": 0,
    "not_positive": 0,
@@ -130,9 +130,16 @@
    "won_race": 0,
    "lost_race": 0,
    "unknown": 0,
-   "errors": 0
+   "errors": 0,
+   "feeds": 32,
+   "near_band": 0,
+   "near": 0,
+   "near_max_hf": null,
+   "planned": 0,
+   "best_plans": [],
+   "prep_sec": 0.5
   },
-  "backfill_seen": 93596837,
+  "backfill_seen": 93556837,
   "debt_seen_usd": 35224186,
   "watch_over": 0,
   "watch_small": 42,
@@ -238,7 +245,14 @@
   "scan_missed": 0,
   "interest_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
   "old_pool": false,
-  "scan_carried": 0
+  "scan_carried": 0,
+  "batch": {
+   "book": {
+    "venues": 71,
+    "ticks": 7005,
+    "load_ms": 24151
+   }
+  }
  },
  "arbitrum": {
   "blocks": 245170,
@@ -571,7 +585,7 @@
   "old_pool": false,
   "scan_carried": 0
  },
- "updated": 1798218723,
+ "updated": 1798644980,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
