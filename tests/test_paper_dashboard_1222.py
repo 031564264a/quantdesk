@@ -78,7 +78,7 @@ def test_changing_the_way_of_counting_is_not_a_loss(ln):
 def test_page_has_paper_part_below_live():
     h = (ROOT / "index.html").read_text(encoding="utf-8")
     assert h == (ROOT / "docs/index.html").read_text(encoding="utf-8")
-    assert h.index("quantdesk 本番ダッシュボード</h1>") < h.index("quantdesk paper ダッシュボード</h1>")
+    assert h.index("quantdesk 本番ダッシュボード</h1>") < h.index("<summary>paper ダッシュボード")
 
 
 def test_unit_in_both_boards_is_listed_once(ln):

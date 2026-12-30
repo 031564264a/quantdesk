@@ -3,226 +3,422 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="data:,">
 <title>quantdesk 本番ダッシュボード</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10131a,#e8ebf0);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6eb,#252a33);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--panel:light-dark(#f6f7f9,#151a21)}
+:root{color-scheme:light dark;--page:#f9f9f9;--card:#fff;--ink:#191919;--mut:#666;--grid:#e7e7e7;--base:#c2c2c2;--line:rgba(11,11,11,.1);--hl:rgba(11,11,11,.06);
+  --up:#257de0;--dn:#ec4647;--dep:#8a8a8a;--good:#0aac23;--warn:#fbb315;--bad:#dc3c3d}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--mut:#9c9c9c;--grid:#303030;--base:#474747;--line:rgba(255,255,255,.1);--hl:rgba(255,255,255,.09);--up:#338ced;--dn:#eb6263}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1240px;margin:0 auto;padding:16px}
-h1{font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0 4px}
-h2{font-size:20px;margin:28px 0 8px;padding-left:12px;border-left:6px solid var(--blue)}
-.mut{color:var(--mut);font-size:14px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
-.k{background:var(--panel);border-radius:10px;padding:14px}
-.k b{display:block;font-size:clamp(22px,6.4vw,30px);font-weight:800;font-variant-numeric:tabular-nums}
-.pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--amber)}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+main{max-width:1120px;margin:0 auto;padding:12px 12px 40px}
+h1,h2,h3,p,dl,dd,ul,ol{margin:0;padding:0}
+h1{font-size:17px;line-height:1.3}
+h2{font-size:16px;line-height:1.4}
+h3{font-size:13px;font-weight:600;color:var(--mut)}
+.mut,small{color:var(--mut);font-size:13px;font-weight:400}
+a{color:inherit}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;align-items:baseline;padding:4px 4px 8px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+.side{display:grid;gap:12px;align-content:start}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto 1fr}.side{grid-column:2;grid-row:1/3}.wide{grid-column:1/-1}}
+.head{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center}
+
+.seg{display:inline-flex;background:var(--hl);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;border-radius:8px;min-height:34px;padding:0 14px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:48px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.tag{font-size:13px;font-weight:600;letter-spacing:0;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.tag.bad::before{content:"▼ ";color:var(--bad)}.tag.good::before{content:"▲ ";color:var(--up)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 8px}
+.three>div{padding-left:10px;border-left:1px solid var(--line)}
+.three>div:first-child{padding-left:0;border:0}
+.three dt{font-size:13px;color:var(--mut)}
+.three dd{font-size:20px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.three dd.mut{font-size:12px;font-weight:400}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.sw.up{background:var(--up)}.sw.dn{background:var(--dn)}
+.big{font-size:28px;font-weight:600;line-height:1.3}
+
+.plot{position:relative;margin-top:6px;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:8px;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.plot .tk{position:absolute;left:0;right:0;border-top:1px solid var(--grid)}
+.plot .tk.z{border-color:var(--base)}
+.plot .tk span{position:absolute;left:0;top:-9px;width:34px;text-align:right;background:var(--card);line-height:17px}
+.plot .cols{position:absolute;left:40px;right:0;top:0;bottom:20px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.plot .cols>span{position:relative;border-radius:6px}.plot .cols>span.on{background:var(--hl)}
+.plot .cols i{position:absolute;left:50%;width:min(24px,68%);transform:translateX(-50%)}
+.plot i.up{background:var(--up);border-radius:4px 4px 0 0}.plot i.dn{background:var(--dn);border-radius:0 0 4px 4px}.plot i.dep{background:var(--dep);border-radius:4px 4px 0 0}
+.plot .lb,.plot .x{position:absolute;transform:translateX(-50%);white-space:nowrap;line-height:16px;pointer-events:none}
+.plot .lb{font-weight:600;color:var(--ink);font-size:12px}
+.plot .over{position:absolute;left:40px;right:0;top:0;bottom:0;pointer-events:none}
+.plot .none{position:absolute;inset:0 0 20px 40px;display:grid;place-items:center;font-size:13px}.plot .none span{background:var(--card);padding:0 10px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:14px}
+.pick b{font-weight:600}.pick b:nth-child(2){text-align:right}.pick small{grid-column:1/-1}
+
+summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:7px;height:7px;margin:-3px 4px 0 auto;border:solid var(--mut);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .15s}
+details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+summary>.r{margin-left:auto;text-align:right}summary>.r+*{margin-left:0}
+summary:has(>.r)::after{margin-left:0}
+.fold{border-top:1px solid var(--line)}.fold>summary{font-weight:600}.fold>summary .mut{font-weight:400}.fold[open]{padding-bottom:12px}
+.fold>:not(summary)+*{margin-top:8px}
+
+.state{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+.state[open]{padding-bottom:14px}.state summary{font-weight:600}
+.state ul{list-style:none;font-size:14px}.state li{padding:6px 0;border-top:1px solid var(--line)}
+.ic{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:700 11px/1 system-ui,sans-serif;color:#fff;background:var(--mut)}
+.ic.good{background:#00831a}.ic.bad{background:#c92f30}.ic.warn{background:var(--warn);color:#191919}
+
+.rows{list-style:none;margin-top:4px}
+.rows>li{border-top:1px solid var(--line)}.rows>li:first-child{border-top:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;text-decoration:none;min-height:0;align-items:baseline}
+.row b{font-weight:600;overflow-wrap:anywhere}.row .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.row small{grid-column:1/-1;overflow-wrap:anywhere}
+summary.row::after{display:none}
+.row .ic{width:14px;height:14px;font-size:9px;margin-right:5px;vertical-align:-1px}
+.num{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;background:var(--hl);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.num span{display:block;font-size:12px;color:var(--mut)}
+.more{display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:none;font-size:14px}
+.more[hidden]{display:none}
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-weight:600;white-space:nowrap}
-td.n{text-align:right}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.alert{background:light-dark(#fff4d6,#2b2410);border-radius:10px;padding:12px;margin-top:12px}
-.ok{background:light-dark(#e6f6ee,#0f2219);border-radius:10px;padding:12px;margin-top:12px}
-code{font-size:13px;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
-.cond{margin:8px 0;padding-left:1.6em}.cond li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 4px;border-top:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600;border:0}
+th:first-child,td:first-child{text-align:left}
+tfoot td{font-weight:600}
+.rules{padding-left:1.4em;font-size:14px}.rules li{margin:4px 0}
+code{font-size:12px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>quantdesk 本番ダッシュボード</h1>
-<div class="mut" id="age">読み込み中…</div>
-<div id="health"></div>
+<header><h1>quantdesk 本番ダッシュボード</h1><p class="mut" id="age">読み込み中…</p></header>
+<details class="state" id="state"><summary><i class="ic" id="state-i"></i><span id="state-t">確認しています</span></summary><ul id="state-b"></ul></details>
 
-<div class="kpis">
-  <div class="k"><span class="mut">利益（累計・入ったもの）</span><b class="pos" id="kp">—</b><span class="mut" id="kpn"></span></div>
-  <div class="k"><span class="mut">損失（累計・取引のガス代）</span><b class="neg" id="kl">—</b><span class="mut" id="kln"></span></div>
-  <div class="k"><span class="mut">差し引き</span><b id="kn">—</b></div>
-  <div class="k"><span class="mut">今日の差し引き（UTC の日付）</span><b id="kt">—</b></div>
+<div class="grid">
+<section class="card">
+  <div class="head"><h2>損益</h2>
+    <div class="seg" role="group" aria-label="期間"><button type="button" data-p="7">7 日</button><button type="button" data-p="30">30 日</button><button type="button" data-p="0">全部</button></div></div>
+  <p class="mut" id="range">差し引き</p>
+  <p class="hero"><span id="net">—</span><span class="tag" id="net-t" hidden></span></p>
+  <dl class="three">
+    <div><dt><i class="sw up"></i>利益</dt><dd id="win">—</dd><dd class="mut" id="win-n"></dd></div>
+    <div><dt><i class="sw dn"></i>損失</dt><dd id="lose">—</dd><dd class="mut" id="lose-n"></dd></div>
+    <div><dt>今日</dt><dd id="today">—</dd><dd class="mut" id="today-n"></dd></div>
+  </dl>
+  <p class="mut" style="margin-bottom:16px">損失は失敗した取引のガス代（デプロイ代は別）</p>
+  <p class="pick" id="k-pnl" aria-live="polite"></p>
+  <div class="plot" id="p-pnl" data-h="176" tabindex="0" role="group" aria-label="日ごとの利益と損失のグラフ。左右の矢印キーで日を選べます"></div>
+  <details><summary class="mut">数字の表で見る</summary><div class="scroll"><table id="t-days"><thead><tr><th>日</th><th>利益</th><th>損失</th><th>差し引き</th><th>デプロイ代（別）</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></details>
+</section>
+
+<div class="side">
+<section class="card">
+  <div class="head"><h2>デプロイ代</h2><span class="tag">損益とは別</span></div>
+  <p class="big"><span id="dep">—</span> <small id="dep-n"></small></p>
+  <p class="pick" id="k-dep" style="margin-top:8px"></p>
+  <div class="plot" id="p-dep" data-h="92" tabindex="0" role="group" aria-label="日ごとのデプロイ代のグラフ。左右の矢印キーで日を選べます"></div>
+  <p class="mut" id="dep-note" style="margin-top:8px"></p>
+</section>
+<section class="card">
+  <h2>最近の取引</h2>
+  <ul class="rows" id="trades"></ul>
+  <button class="more" type="button" id="trades-more" hidden></button>
+</section>
+<details class="card" style="padding-block:6px"><summary><h2>残高</h2><b class="r" id="bal-sum">—</b></summary>
+  <div class="scroll"><table id="bal"><thead><tr><th>チェーン</th><th>量</th><th>金額</th></tr></thead><tbody></tbody></table></div>
+  <p class="mut" style="margin:8px 0">bot が使うガス代の通貨です。アドレス <code id="owner"></code></p>
+</details>
 </div>
 
-<h2>残高（KMS のアドレス）</h2>
-<div class="kpis" id="bal"></div>
-<p class="mut">アドレス <code id="owner"></code></p>
+<section class="card">
+  <h2>動いている bot <span id="live-n"></span></h2>
+  <p class="mut" id="live-s"></p>
+  <ul class="rows" id="live"></ul>
+  <button class="more" type="button" id="live-more" data-u="本" hidden></button>
+  <div style="margin-top:12px">
+  <details class="fold" id="f-deposit"><summary>ガス代の入金待ち <span class="mut r" id="deposit-n"></span></summary><p class="mut">準備はできています。そのチェーンにガス代が入ると動き出します。</p><ul class="rows" id="deposit"></ul></details>
+  <details class="fold" id="f-paper"><summary>試算だけ（お金は使わない） <span class="mut r" id="paper-n"></span></summary><ul class="rows" id="paper-u"></ul></details>
+  <details class="fold" id="f-off"><summary>停止中 <span class="mut r" id="off-n"></span></summary><p class="mut">見込みのある bot に絞るため、止めてあるものです。</p><ul class="rows" id="off"></ul></details>
+  </div>
+</section>
 
-<h2>本番 bot</h2>
-<p class="mut">どれも送る直前の試算で利益がガス代を超えるときだけ送り、足りなければ取引ごと取り消されます。見込みは試し打ちと市場の 24 時間の数字からの目安で、保証ではありません。fb_ で始まる AI の単位は、見張り〜試算プラス・エラーが paper の累計、送信〜取り消しが本番です。</p>
-<div class="scroll"><table id="bots"><thead><tr><th>bot</th><th>チェーン</th><th>作った LLM</th><th>見込み</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>送信</th><th>成功</th><th>取り消し</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
-
-<h2>本番に出す条件</h2>
-<p class="mut">AI が作った bot（fb_・cx_・ds_）は、次の 1〜5 を全部満たしたときだけ、サーバーのプログラムが本番に出します。1 つでも欠ければ出しません。</p>
-<ol class="cond">
-  <li><b>稼げる見込み</b>：paper で、本番と同じ取引の試し実行（eth_call）でプラスを 1 回以上確認した。または、paper 監視役（作った役とは別）が契約の中身を確かめ、記録を残して許可した。</li>
-  <li><b>損がガス代だけで済む仕組み</b>：利益が無ければ取引ごと取り消される契約（フラッシュローン型か、1 取引で完結する型）。</li>
-  <li><b>契約の安全検査に合格</b>：持ち主以外が動かせない、危険な書き方が無い、サーバーでコンパイルできる。</li>
-  <li><b>停止中でない</b>：監視役が止めた bot は出さない。</li>
-</ol>
-<p class="mut">本番に出した後も、送る直前に毎回次を確かめ、外れたら送りません。</p>
-<ul class="cond">
-  <li>同じ取引の試し実行が成功し、受け取る額がガス代を上回る。</li>
-  <li>売れないトークンが手元に残らない（残る・確かめられない取引は送らない）。</li>
-  <li>ガス代が 1 回 <span id="c-tx">—</span> 以下、その日の損失との合計が <span class="c-day">—</span> 以下。</li>
-  <li>あなたの自動許可スイッチが入っていて、停止スイッチが入っていない。</li>
-</ul>
-<p class="mut" id="gate-sum"></p>
-<div class="scroll"><table id="gate"><thead><tr><th>まだ本番に出ていない bot（停止中を除く）</th><th>足りない条件</th></tr></thead><tbody></tbody></table></div>
-
-<h2>RPC の混み具合（15 分ごとに点検・自動で対策）</h2>
-<div id="relay"></div>
-
-<h2>AI の本番 bot（送る係）</h2>
-<div id="ai"></div>
-<div class="scroll"><table id="aisent"><thead><tr><th>時刻</th><th>単位</th><th>チェーン</th><th>結果</th><th>ガス代</th><th>理由（送る前の試算）</th></tr></thead><tbody></tbody></table></div>
-
-<h2>損益の出来事（最近 20 件）</h2>
-<div class="scroll"><table id="ev"><thead><tr><th>時刻</th><th>bot</th><th>利益</th><th>損失</th><th>送信</th></tr></thead><tbody></tbody></table></div>
-
-<h2>清算が起きている市場（24 時間、15 分ごとに更新）</h2>
-<div class="scroll"><table id="mk"><thead><tr><th>市場</th><th>チェーン</th><th>回数</th><th>清算者</th><th>遅くても取れた額</th><th>全体の推定純益</th></tr></thead><tbody></tbody></table></div>
-<h1 id="paper" style="margin-top:56px">quantdesk paper ダッシュボード</h1>
-<p class="mut">実際のお金は動いていません。金額は「送っていたら入っていた見込み」（ガス代を引いた後）で、本番と同じ取引の<b>試し実行でプラスになった時点</b>で数えます（12-24 から）。すぐ他人に取られた分も入るので、<b>本番の利益はこれより少なくなります</b>（「後でも取れた」の列が、次のブロックでもまだ取れた回数）。</p>
-<div class="kpis">
-  <div class="k"><span class="mut">利益（累計・見込み）</span><b class="pos" id="pp">—</b><span class="mut" id="ppn"></span></div>
-  <div class="k"><span class="mut">損失（累計・見込み）</span><b class="neg" id="pl">—</b><span class="mut">プラスのときだけ送る前提なので、ふつうは 0</span></div>
-  <div class="k"><span class="mut">差し引き</span><b id="pn">—</b></div>
-  <div class="k"><span class="mut">今日の差し引き（UTC の日付）</span><b id="pt">—</b><span class="mut" id="ptn"></span></div>
+<section class="card wide" style="padding-bottom:4px">
+  <h2 style="margin-bottom:8px">くわしい情報</h2>
+  <details class="fold"><summary>本番に出す条件 <span class="mut r" id="rule-s"></span></summary>
+    <p><b>本番に出す条件</b></p>
+    <ol class="rules">
+      <li>作った役とは別の役が契約の中身を確かめて合格にしたか、本番と同じ取引の試し実行でプラスを確認した。</li>
+      <li>利益が出なければ取引ごと取り消される（損はガス代だけ）。</li>
+      <li>持ち主以外は動かせず、危険な書き方が無い（機械の検査）。</li>
+      <li>「動かす bot の一覧」に入っている。</li>
+      <li>契約を置くのは、試算でプラスが 1 回出てから（急落の時だけ稼ぐ型などは先に置く）。</li>
+    </ol>
+    <p><b>送る直前に毎回確かめること</b></p>
+    <ul class="rules">
+      <li>同じ取引の試し実行が成功し、受け取る額がガス代を上回る。</li>
+      <li>売れないトークンが手元に残らない。</li>
+      <li>ガス代は 1 回 <span id="c-tx">—</span> まで。その日の損失は合計 <span id="c-day">—</span> まで（日本時間の朝 9 時に切り替わり）。</li>
+      <li>自動許可スイッチが入っていて、停止スイッチが入っていない（どちらもオーナーだけが動かす）。</li>
+    </ul>
+    <div id="gate"></div>
+  </details>
+  <details class="fold"><summary>RPC の混み具合 <span class="mut r" id="relay-s"></span></summary><p class="mut">RPC は、チェーンの中身を読む通り道です。</p><div id="relay" class="mut"></div></details>
+  <details class="fold" id="f-mk"><summary>清算が起きている市場 <span class="mut r">24 時間</span></summary><ul class="rows" id="mk"><li class="mut">読み込み中…</li></ul></details>
+  <details class="fold"><summary>paper ダッシュボード <span class="mut r">お金を使わない試し</span></summary>
+    <p class="mut">実際のお金は動いていません。「送っていたら入っていた見込み」で、試し実行でプラスになった時点で数えます。すぐ他人に取られた分も入るので、本番の利益はこれより少なくなります。</p>
+    <div class="num" id="pp"></div>
+    <p class="mut" id="pu-s"></p>
+    <ul class="rows" id="pu"></ul>
+    <button class="more" type="button" id="pu-more" data-u="本" hidden></button>
+    <h3 style="margin-top:16px">本番 bot の試し打ち（送らない写し）</h3>
+    <ul class="rows" id="pd"></ul>
+    <button class="more" type="button" id="pd-more" hidden></button>
+    <h3 style="margin-top:16px">paper の損益の出来事（最近 20 件）</h3>
+    <ul class="rows" id="pe"></ul>
+  </details>
+</section>
 </div>
-<h2>残高</h2>
-<p class="mut">paper はお金を使わないので、残高はありません。</p>
-<h2>paper の bot</h2>
-<p class="mut" id="pu-sum"></p>
-<div class="scroll"><table id="pu"><thead><tr><th>bot</th><th>チェーン</th><th>作った役</th><th>利益（見込み）</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>後でも取れた</th><th>相手より先</th><th>相手が先</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
-<p><button id="pu-more" type="button" hidden></button></p>
-<h2>本番 bot の試し打ち（送らない写し）</h2>
-<div class="scroll"><table id="pd"><thead><tr><th>bot</th><th>チェーン</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
-<h2>paper の損益の出来事（最近 20 件）</h2>
-<div class="scroll"><table id="pe"><thead><tr><th>時刻</th><th>bot</th><th>利益（見込み）</th><th>損失（見込み）</th></tr></thead><tbody></tbody></table></div>
-
-<p class="mut">データは 1 分ごとにサーバーから GitHub の livestatus ブランチへ送られ、このページは 60 秒ごとに読み直します。</p>
+<p class="mut" style="padding:16px 4px 0">1 分ごとに新しくなります。日付は日本時間です。</p>
 </main>
 <script>
 {
-const REPO = "031564264a/quantdesk";
-const RAW = (br, p) => `https://raw.githubusercontent.com/${REPO}/${br}/${p}?t=${Date.now()}`;
-const META = {   // 作った LLM と見込み（12-17 01:30 の目安）
-  "liq_flash_l2": ["Claude Opus", "低い（1日に1件 5%未満）"],
-  "liq_morpho_base": ["Claude Opus", "低〜中（1日に1件 10%前後）"],
-  "arb_cycle_polygon": ["Claude Opus", "ほぼ無し"],
-  "fb_liq_moonwell_base": ["Fable 5.2（契約は Opus が確認）", "中（1日に1件 30〜50%・1件数セント）"],
-  "fb_liq_aavefork_arb": ["Fable 5.2（契約は Opus が確認）", "低い（1日 0.2 ドル規模の市場）"],
-};
+const RAW = (br, p) => `https://raw.githubusercontent.com/031564264a/quantdesk/${br}/${p}?t=${Date.now()}`;
 const $ = (id) => document.getElementById(id);
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const num = (v) => (v === null || v === undefined || v === "") ? "—" : Number(v).toLocaleString();
-const usd = (v, sign) => (v === null || v === undefined) ? "—" : (sign && v > 0 ? "+" : "") + "$" + Number(v).toFixed(4);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v) => v == null || v === "" ? "—" : Number(v).toLocaleString();
+const usd = (v, sign) => {      // 小さい額ほど桁を増やす（$12.30・$0.17・$0.011・$0.0042）
+  if (v == null) return "—";
+  const a = Math.abs(v), d = a === 0 || a >= 1000 ? 0 : a >= .1 ? 2 : a >= .01 ? 3 : a >= .0001 ? 4 : 6;
+  return (v < 0 ? "−" : sign && v > 0 ? "+" : "") + "$" + a.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+};
+const sig = (v) => Number(v).toLocaleString("en-US", { maximumSignificantDigits: 4 });
+const at = (s) => esc(String(s || "").slice(5, 16).replace("-", "/"));      // "2026-12-31 01:03 JST" → 12/31 01:03
+const ago = (s) => s < 60 ? `${Math.max(0, Math.round(s))} 秒前` : s < 5400 ? `${Math.round(s / 60)} 分前` : `${Math.round(s / 3600)} 時間前`;
+const md = (s) => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+const ic = (k) => `<i class="ic ${k}" aria-hidden="true">${{ good: "✓", bad: "✕", warn: "!" }[k]}</i>`;
+const row = (name, v, sub) => `<b>${name}</b><span class="v">${v}</span><small>${sub}</small>`;
+
+// ---- bot の名前（種類＋市場）。表に無い名前は、元の名前のまま出す ----
+const CHAIN = { base: "Base", arbitrum: "Arbitrum", polygon: "Polygon", ethereum: "Ethereum", optimism: "Optimism", avalanche: "Avalanche", bsc: "BNB Chain", berachain: "Berachain", linea: "Linea", scroll: "Scroll",
+  soneium: "Soneium", sonic: "Sonic", xdc: "XDC", sei: "Sei", gnosis: "Gnosis", celo: "Celo", mantle: "Mantle", ink: "Ink", hyperevm: "HyperEVM", flare: "Flare", kaia: "Kaia", zksync: "zkSync", metis: "Metis", bob: "BOB", frax: "Fraxtal" };
+const PROTO = { moonwell: "Moonwell", aave: "Aave v3", aave2: "Aave v2", aave2v3: "Aave v2", aave3: "Aave v3", aave4: "Aave v4", aavefork: "Aave 型", comet: "Compound v3", comp2: "Compound v2 型", dolomite: "Dolomite", fluid: "Fluid",
+  morpho: "Morpho", morphopre: "Morpho", qidao: "QiDao", rmm: "RealT", silo1: "Silo v1", silo2: "Silo v2", silo3: "Silo v3", benqi: "BENQI", mendi: "Mendi", impermax: "Impermax", euler: "Euler", hyperlend: "HyperLend", hypurrfi: "HypurrFi",
+  venus: "Venus", revert: "Revert", midnight: "Midnight", fraxlend: "Fraxlend", folio: "Folio", rain: "RAIN", vlcvx: "vlCVX", capyfi: "CapyFi", moola: "Moola", sumer: "Sumer", abra: "Abracadabra", hai: "HAI", kitten: "Kittenswap", ussd: "USSD",
+  frxusd: "frxUSD", tcrow: "TCROW", reth: "rETH", fxb: "FXB" };
+const TYPE = { liq: "の清算", auction: "の競売", arb: "の価格差", keeper: "の作業代行", redeem: "の引き換え", peg: "の価格差", govexec: "の提案の実行", lp: "の預け入れ" };
+const ADD = { split: "分けて売る", early: "早め", timed: "時刻合わせ", curve: "Curve で売る", loop: "ループ", sake: "Sake", major: "大きい市場", old: "古い版", small: "小さい市場", morphopre: "早期" };
+const FIX = { liq_flash_l2: "Aave v3 の清算", liq_morpho_base: "Morpho の清算", fb_auction_comet_multi: "Compound v3 の割引買い" };
+const name = (id) => {
+  if (FIX[id]) return FIX[id];
+  const p = String(id).split("_").slice(1), t = TYPE[p[0]], who = PROTO[p[1]];
+  if (!t || !who) return esc(id);
+  const add = p.slice(1).map((x) => ADD[x]).filter(Boolean);
+  return who + (/[!-~]$/.test(who) ? " " : "") + t + (add.length ? `（${add.join("・")}）` : "");
+};
+const chain = (c) => { const k = String(c ?? "").split("@")[0]; return CHAIN[k] || esc(k.charAt(0).toUpperCase() + k.slice(1)); };
+const market = (m) => { const p = String(m).split("_"), a = p.find((x) => x.startsWith("0x")); return (p[0] === "aave" ? "Aave 型" : PROTO[p[0]] || esc(p[0])) + (a ? ` <small>${esc(a)}</small>` : ""); };
+const chains = (a) => a.length > 2 ? `${a.length} チェーン` : a.map(chain).join("・") || "—";
+const COIN = { polygon: "POL", mantle: "MNT", avalanche: "AVAX", bsc: "BNB", hyperevm: "HYPE", gnosis: "xDAI", celo: "CELO", berachain: "BERA" };      // ほかは ETH
+const SCAN = { base: "basescan.org", arbitrum: "arbiscan.io", polygon: "polygonscan.com", ethereum: "etherscan.io", optimism: "optimistic.etherscan.io", scroll: "scrollscan.com", mantle: "mantlescan.xyz", bsc: "bscscan.com",
+  avalanche: "snowtrace.io", linea: "lineascan.build", berachain: "berascan.com", gnosis: "gnosisscan.io", celo: "celoscan.io", hyperevm: "hyperevmscan.io", sonic: "sonicscan.org", ink: "explorer.inkonchain.com", soneium: "soneium.blockscout.com" };
+
+// ---- 期間・日ごとの表 ----
+const KEYS = ["profit_usd", "loss_usd", "sent", "landed", "reverted", "deploy_usd", "deploys"], DAY = 864e5;
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+let D = null, S = [], period = +(read("qd-period") ?? 30), pinned = null;
+
+function series(tr) {      // 取引の無い日も 0 で並べる。長い期間は 7 日・30 日ずつまとめる
+  const by = new Map(tr.days.map((r) => [r.day, r])), end = Date.parse(tr.today.day), first = Date.parse((tr.days[0] || tr.today).day), iso = (t) => new Date(t).toISOString().slice(0, 10);
+  const from = Math.min(end - 6 * DAY, period ? Math.max(first, end - (period - 1) * DAY) : first), out = [];
+  for (let t = from; t <= end; t += DAY) { const r = by.get(iso(t)) || {}; out.push({ day: iso(t), to: iso(t), ...Object.fromEntries(KEYS.map((k) => [k, r[k] || 0])) }); }
+  const step = out.length > 400 ? 30 : out.length > 62 ? 7 : 1, g = [];
+  for (let i = out.length; i > 0; i -= step) g.unshift(out.slice(Math.max(0, i - step), i).reduce((a, b) => ({ day: a.day, to: b.to, ...Object.fromEntries(KEYS.map((k) => [k, a[k] + b[k]])) })));
+  return g;
+}
+
+// ---- 棒グラフ（up は基準線の上、down は下。目盛りは上下で同じ） ----
+const nice = (x) => { const p = 10 ** Math.floor(Math.log10(x)); return [1, 2, 5, 10].map((m) => m * p).find((s) => s >= x * .999); };
+const tick = (v) => (v < 0 ? "−$" : "$") + Math.abs(+v.toPrecision(2)).toLocaleString("en-US");
+function draw(id, up, down, cls) {
+  const el = $(id), H = +el.dataset.h, n = S.length, val = (r, k) => Math.max(0, k ? r[k] : 0), mU = Math.max(...S.map((r) => val(r, up))), mD = Math.max(...S.map((r) => val(r, down))), span = mU + mD;
+  const top = 20, bot = down ? 20 : 1, px = span ? (H - top - bot) / span : 0, y0 = span ? top + mU * px : H / 2, step = span ? nice(span / (H > 120 ? 3 : 2)) : 1, tk = [];
+  for (let i = -Math.floor(mD / step); i <= Math.floor(mU / step); i++) tk.push(i * step);
+  const bar = (v, c, edge, y) => v > 0 ? `<i class="${c}" style="${edge}:${y}px;height:${Math.max(2, v * px).toFixed(1)}px"></i>` : "";
+  const pos = (i, m) => `left:clamp(${m}px,${((i + .5) / n * 100).toFixed(2)}%,calc(100% - ${m}px))`, k = Math.max(1, Math.ceil(46 / ((el.clientWidth - 40) / n)));
+  const big = (key, v, y, s) => v > 0 ? `<b class="lb" style="${pos(S.findIndex((r) => r[key] === v), 24)};top:${y.toFixed(1)}px">${usd(v * s, down)}</b>` : "";
+  el.style.height = H + 20 + "px";
+  el.innerHTML = tk.map((v) => `<div class="tk${v ? "" : " z"}" style="top:${(y0 - v * px).toFixed(1)}px"><span>${tick(v)}</span></div>`).join("")
+    + `<div class="cols">${S.map((r) => `<span>${bar(val(r, up), cls, "bottom", (H - y0).toFixed(1))}${bar(val(r, down), "dn", "top", (y0 + 1).toFixed(1))}</span>`).join("")}</div>`
+    + `<div class="over">${big(up, mU, y0 - mU * px - 18, 1)}${down ? big(down, mD, y0 + mD * px + 3, -1) : ""}${S.map((r, i) => (n - 1 - i) % k ? "" : `<span class="x" style="${pos(i, 14)};bottom:0">${i === n - 1 && r.day === r.to ? "今日" : md(r.day)}</span>`).join("")}</div>`
+    + (span ? "" : `<div class="none"><span>${down ? "この期間の取引はありません" : "この期間はありません"}</span></div>`);
+}
+const pinAt = () => S.findIndex((r) => r.day === pinned);      // 選んでいなければ -1
+const every = () => { const r = S.at(-1), n = Math.round((Date.parse(r.to) - Date.parse(r.day)) / DAY) + 1; return n === 1 ? "日" : `${n} 日`; };
+function show(i) {      // グラフの上の行に、選んだ日の内訳を出す
+  const r = S[i];
+  document.querySelectorAll(".plot .cols").forEach((c) => [...c.children].forEach((x, j) => x.classList.toggle("on", j === i)));
+  if (!r) { $("k-pnl").innerHTML = `<b>${every()}ごとの損益</b><small>棒を押すと、内訳が出ます</small>`; $("k-dep").innerHTML = `<b>${every()}ごとのデプロイ代</b>`; return; }
+  const when = r.day === r.to ? `${md(r.day)}（${"日月火水木金土"[new Date(r.day).getUTCDay()]}）${i === S.length - 1 ? "今日" : ""}` : `${md(r.day)}〜${md(r.to)}`;
+  $("k-pnl").innerHTML = `<b>${when}</b><b>${usd(r.profit_usd - r.loss_usd, true)}</b><small>${r.sent ? `利益 ${usd(r.profit_usd, true)}・損失 ${usd(-r.loss_usd)}・成功 ${num(r.landed)}・失敗 ${num(r.reverted)}` : "取引なし"}</small>`;
+  $("k-dep").innerHTML = `<b>${when}</b><b>${usd(r.deploy_usd)}${r.deploys ? `（${num(r.deploys)} 回）` : ""}</b>`;
+}
+function pin(i, again) {      // 同じ日をもう一度押すと元に戻る
+  const day = S[Math.min(S.length - 1, Math.max(0, i))].day;
+  pinned = again && day === pinned ? null : day;
+  show(pinAt());
+}
+for (const id of ["p-pnl", "p-dep"]) {
+  const el = $(id), idx = (e) => { const b = el.querySelector(".cols").getBoundingClientRect(); return Math.min(S.length - 1, Math.max(0, Math.floor((e.clientX - b.left) / b.width * S.length))); };
+  el.addEventListener("pointermove", (e) => { if (S.length) e.pointerType === "mouse" ? show(idx(e)) : e.buttons && pin(idx(e)); });
+  el.addEventListener("pointerdown", (e) => { if (S.length) pin(idx(e), true); });
+  el.addEventListener("pointerleave", () => { if (S.length) show(pinAt()); });
+  el.addEventListener("keydown", (e) => {
+    const i = pinned ? pinAt() : S.length, to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: S.length - 1 }[e.key];
+    if (to !== undefined && S.length) { e.preventDefault(); pin(to); }
+  });
+}
+
+function renderPnl(tr) {
+  document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.p === period));
+  if (!tr || !Array.isArray(tr.days)) { $("range").textContent = "集計の準備中です（サーバーの更新まで 15 分ほど）"; return; }
+  S = series(tr);
+  const t = Object.fromEntries(KEYS.map((k) => [k, S.reduce((a, r) => a + r[k], 0)])), net = t.profit_usd - t.loss_usd, d = tr.today, dn = d.profit_usd - d.loss_usd;
+  $("range").textContent = `差し引き（${md(S[0].day)}〜${md(S.at(-1).to)}）`;
+  $("net").textContent = usd(net, true);
+  $("net-t").hidden = !t.sent; $("net-t").className = "tag " + (net < 0 ? "bad" : "good"); $("net-t").textContent = net < 0 ? "赤字" : "黒字";
+  $("win").textContent = usd(t.profit_usd, true); $("win-n").textContent = `成功 ${num(t.landed)} 件`;
+  $("lose").textContent = usd(-t.loss_usd); $("lose-n").textContent = `失敗 ${num(t.reverted)} 件`;
+  $("today").textContent = usd(dn, true); $("today-n").textContent = d.sent ? `成功 ${num(d.landed)}・失敗 ${num(d.reverted)}` : "取引なし";
+  $("dep").textContent = usd(t.deploy_usd); $("dep-n").textContent = `${num(t.deploys)} 回（${md(S[0].day)}〜${md(S.at(-1).to)}）`;
+  $("dep-note").textContent = `bot の契約をチェーンに置くとき、1 回だけかかる費用です。${tr.deploy_est_usd ? `全部の合計のうち ${usd(tr.deploy_est_usd)} は、置く前の見積もりです。` : ""}`;
+  const line = (h, r) => `<tr><td>${h}</td><td>${usd(r.profit_usd, true)}</td><td>${usd(-r.loss_usd)}</td><td>${usd(r.profit_usd - r.loss_usd, true)}</td><td>${usd(r.deploy_usd)}</td></tr>`;
+  $("t-days").tBodies[0].innerHTML = S.filter((r) => r.sent || r.deploys).reverse().map((r) => line(md(r.day), r)).join("") || '<tr><td colspan="5">ありません</td></tr>';
+  $("t-days").tFoot.innerHTML = line("合計", t);
+  draw("p-pnl", "profit_usd", "loss_usd", "up"); draw("p-dep", "deploy_usd", null, "dep");
+  show(pinAt());
+}
+document.querySelector(".seg").addEventListener("click", (e) => { const p = e.target.dataset?.p; if (p === undefined) return; period = +p; save("qd-period", p); pinned = null; if (D) renderPnl(D.trading); });
+new ResizeObserver(() => { if (S.length) { draw("p-pnl", "profit_usd", "loss_usd", "up"); draw("p-dep", "deploy_usd", null, "dep"); show(pinAt()); } }).observe($("p-pnl"));
+
+// ---- 一覧（先に少しだけ、残りはボタンで） ----
+const LISTS = {}, OPEN = {};
+function list(id, items, lim, html, none = "まだありません") {
+  LISTS[id] = [items, lim, html, none];
+  const keep = new Set([...$(id).querySelectorAll("details[open]")].map((x) => x.dataset.k));      // 読み直しても、開いた行は開いたまま
+  $(id).innerHTML = (OPEN[id] || !lim ? items : items.slice(0, lim)).map((x) => `<li>${html(x)}</li>`).join("") || `<li class="mut">${none}</li>`;
+  $(id).querySelectorAll("details").forEach((x) => { x.open = keep.has(x.dataset.k); });
+  const b = $(id + "-more");
+  if (b) { b.hidden = !lim || items.length <= lim; b.textContent = OPEN[id] ? "閉じる" : `残り ${num(items.length - lim)} ${b.dataset.u || "件"}を表示`; b.setAttribute("aria-expanded", !!OPEN[id]); }
+}
+document.querySelectorAll(".more").forEach((b) => b.addEventListener("click", () => { const id = b.id.replace("-more", ""); OPEN[id] = !OPEN[id]; list(id, ...LISTS[id]); }));
+const nums = (o) => `<div class="num">${o.filter(([, v]) => v != null).map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("")}</div>`;
 
 function render(d) {
-  const age = (Date.now() / 1000 - d.t);
-  $("age").textContent = `最終更新 ${d.at}（${Math.round(age)} 秒前）`;
-  $("age").className = age > 300 ? "warn" : "mut";
-  // 12-22 オーナー「sUSDX の分とデプロイ分のマイナスは書かないで」：取引の利益とガス代だけ（tools/live_now.py の trading_view）
-  const tr = d.trading;
-  if (tr) {
-    const p = tr.total.profit_usd, l = tr.total.loss_usd, t = tr.today.profit_usd - tr.today.loss_usd;
-    $("kp").textContent = usd(p); $("kl").textContent = usd(l);
-    $("kpn").textContent = `送信 ${num(tr.total.sent)} 件`; $("kln").textContent = "デプロイ費は含みません";
-    $("kn").textContent = usd(p - l, true); $("kn").className = p - l >= 0 ? "pos" : "neg";
-    $("kt").textContent = usd(t, true); $("kt").className = t >= 0 ? "pos" : "neg";
+  D = d;
+  renderPnl(d.trading);
+  const now = Date.now() / 1000, units = d.units || [], of = (s) => units.filter((u) => u.state === s), stat = (u) => (d.ai_paper || {})[u.id] || (d.bots || []).find((r) => r.bot === u.id && r.chain === u.chains[0]) || {};
+
+  // 取引
+  list("trades", d.trades || [], 3, (x) => {
+    const body = row(name(x.bot), usd(x.net_usd, true), `${x.ok ? ic("good") + "成功" : x.ok === false ? ic("bad") + "失敗" : ic("warn") + "結果待ち"}${x.n > 1 ? `（${num(x.n)} 本）` : ""}・${chain(x.chain)}・${at(x.at)}`);
+    const h = SCAN[x.chain];
+    return h && /^0x[0-9a-f]{64}$/.test(x.tx) ? `<a class="row" href="https://${h}/tx/${x.tx}" target="_blank" rel="noopener">${body}</a>` : `<div class="row">${body}</div>`;
+  });
+
+  // bot
+  const bot = (u) => {
+    const s = stat(u), late = u.state === "live" && u.seen && now - u.seen > 600, sub = [chains(u.chains), u.n ? `成功 ${num(u.ok)}・失敗 ${num(u.n - u.ok)}` : "", u.watching ? `${num(u.watching)} 人を見張り中` : ""].filter(Boolean).join("・");
+    return `<details data-k="${esc(u.id + u.chains)}"><summary class="row">${row(name(u.id), u.n ? usd(u.net_usd, true) : "", (late ? ic("warn") + `${ago(now - u.seen)}から動きなし・` : "") + sub)}</summary>`
+      + nums([["候補", num(s.candidates)], ["試算できた", num(s.sim_ok)], ["試算でプラス", num(s.sim_positive)], ["エラー", num(s.errors)], ["最後の動き", u.seen ? ago(now - u.seen) : "—"]])
+      + `<p class="mut" style="margin:-4px 0 10px">${u.chains.length > 2 ? u.chains.map(chain).join("・") + "<br>" : ""}<code>${esc(u.id)}</code></p></details>`;
+  };
+  const live = of("live").sort((a, b) => (b.n || 0) - (a.n || 0) || (b.id === "liq_flash_l2") - (a.id === "liq_flash_l2") || (b.watching || 0) - (a.watching || 0)), traded = live.filter((u) => u.n).length;
+  $("live-n").textContent = units.length ? `${live.length} 本` : "";
+  $("live-s").textContent = units.length ? `取引があったのは ${traded} 本。ほかは機会を待っています。` : "集計の準備中です";
+  list("live", live, 3, bot);
+  for (const [id, s] of [["deposit", "deposit"], ["paper-u", "paper"], ["off", "off"]]) {
+    const u = of(s).sort((a, b) => (b.n || 0) - (a.n || 0));
+    $("f-" + s).hidden = !u.length; $(s + "-n").textContent = `${u.length} 本`;
+    list(id, u, 0, bot);
   }
-  const lim = d.limits || {}, yen = (v) => v == null ? "—" : "$" + v;
-  $("c-tx").textContent = yen(lim.x_per_tx_usd);
-  document.querySelectorAll(".c-day").forEach((e) => { e.textContent = yen(lim.n_daily_loss_usd); });
-  const gs = Object.entries(d.gate || {}), wait = gs.filter(([, g]) => !g.includes("単位が止まっている"));
-  $("gate-sum").textContent = `今：本番に出ている AI の bot ${Object.keys(d.ai_deployed || {}).length} 本、条件待ち ${wait.length} 本、停止中 ${gs.length - wait.length} 本。`;
-  $("gate").tBodies[0].innerHTML = wait.map(([u, g]) => `<tr><td>${esc(u)}</td><td>${g.map(esc).join("<br>")}</td></tr>`).join("") || `<tr><td colspan="2" class="mut">ありません</td></tr>`;
-  const rl = d.relay;
-  $("relay").innerHTML = !rl ? '<p class="mut">最初の点検待ちです</p>'
-    : `<div class="${rl.ok ? "ok" : "alert"}">${rl.ok ? "詰まりなし" : "混んでいる所：" + (rl.clogged || []).map((c) => `${esc(c.chain)}（${c.lane === "live" ? "本番" : c.lane === "paper" ? "paper" : "調査"}・待ち ${num(c.waits)} / ${num(c.calls)} 回${c.denied ? "・断り " + num(c.denied) : ""}）`).join("、")}</div>`
-    + `<p class="mut">${esc(rl.updated)} の点検。前回の点検から：呼び出し ${num(rl.calls)} 回、待ち ${num(rl.waits)} 回、断り ${num(rl.denied)} 回、2 秒超え ${num(rl.over_2s)} 回。外している公開ノード ${num(rl.excluded_nodes)} 個。${(rl.actions || []).length ? "今回の対策：" + rl.actions.map(esc).join("、") : "今回の追加の対策なし"}</p>`;
-  $("owner").textContent = d.owner;
-  const hd = d.holdings || {}, ethPx = (d.balances && d.balances.base && d.balances.base.native) ? d.balances.base.usd / d.balances.base.native : 0;
-  const wethUsd = hd.weth ? hd.weth * ethPx : 0;
-  const nativeSum = Object.values(d.balances || {}).reduce((a, b) => a + ((b && b.usd) || 0), 0);
-  $("bal").innerHTML = `<div class="k"><span class="mut">合計（各チェーンのガス代の通貨・WETH）</span><b>$${(nativeSum + wethUsd).toFixed(2)}</b></div>`
-    + Object.entries(d.balances || {}).filter(([c, b]) => b === null || typeof b === "object").map(([c, b]) =>
-    `<div class="k"><span class="mut">${esc(c)}（ガス代の通貨）</span><b>${b ? "$" + esc(b.usd) : "—"}</b><span class="mut">${b ? esc(b.native) + (b.stale >= 3 ? "（前回の値）" : "") : "読めず"}</span></div>`).join("")
-    + `<div class="k"><span class="mut">base の WETH</span><b>$${wethUsd.toFixed(2)}</b><span class="mut">${hd.weth == null ? "読めず" : esc(hd.weth.toFixed(6))}</span></div>`
-    ;
-  const hp = (d.health || {}).problems || [];
-  $("health").innerHTML = hp.length
-    ? `<div class="alert"><b>要対応</b><br>${hp.map((x) => `${esc(x.bot)}${x.chain ? "@" + esc(x.chain) : ""}：${esc(x.kind)}（${esc(x.detail)}）`).join("<br>")}</div>`
-    : (d.health && d.health.updated ? `<div class="ok">健康診断：問題なし（${esc(d.health.updated)}）</div>` : "");
-  const rows = (d.bots || []).filter((r) => r.bot !== "morpho_hold_base");
-  for (const [u, chains] of Object.entries(d.ai_deployed || {})) for (const c of Object.keys(chains)) rows.push({ bot: u, chain: c });
-  $("bots").tBodies[0].innerHTML = rows.map((r) => {
-    const m = META[r.bot] || (r.bot.startsWith("fb_") ? ["Fable 5.2（契約は Opus が確認）", "未知数（paper の試算プラスなしで出した）"] : ["—", "—"]);
-    if (r.bot.startsWith("fb_") && r.watching === undefined) Object.assign(r, (d.ai_paper || {})[r.bot] || {});   // 見張り・候補・試算・エラーは paper の数字
-    if (r.bot.startsWith("fb_") && r.sent === undefined) {   // AI の単位は送る係が送る。送信・成功・取り消しを送信の履歴から数える
-      const mine = (d.ai_sent || []).filter((x) => x.unit === r.bot && x.chain === r.chain);
-      r.sent = mine.length; r.landed = mine.filter((x) => x.status === "0x1").length; r.reverted = mine.filter((x) => x.status && x.status !== "0x1").length;
-    }
-    const only = d.only || [], off = only.length > 0 && !only.includes(r.bot);      // 12-26：止めた bot は灰色で「停止中」（前は時刻の無い行が全部緑だった）
-    const live = r.updated && (Date.now() / 1000 - r.updated) < 600;
-    return `<tr><td><span class="dot" style="background:${off || !r.updated ? "#999" : live ? "var(--green)" : "var(--red)"}"></span>${esc(r.bot)}${off ? ' <span class="mut">停止中</span>' : ""}</td><td>${esc(r.chain)}</td><td>${esc(m[0])}</td><td>${esc(m[1])}</td>`
-      + ["watching", "candidates", "sim_ok", "sim_positive", "sent", "landed", "reverted", "errors"].map((k) =>
-        `<td class="n">${k === "watching" && r[k] == null && r.bot.startsWith("fb_") ? '<span class="mut">対象外（借り手を見張らない型）</span>' : num(r[k])}</td>`).join("") + "</tr>";
-  }).join("");
-  const ex = d.ai_exec || {};
-  const sk = Object.entries(ex.skipped || {});
-  const hist = d.ai_sent || [];
-  $("ai").innerHTML = `<p class="mut">直近 1 分：送信 ${(ex.sent || []).length} 件。${sk.length ? "見送り：" + sk.map(([k, v]) => esc(k) + "（" + esc(v) + "）").join("、") : "見送りなし"}。下は送った取引の履歴（12-20 から記録）。</p>`;
-  const EXP = {base: "basescan.org", arbitrum: "arbiscan.io", polygon: "polygonscan.com", ethereum: "etherscan.io", optimism: "optimistic.etherscan.io",
-               scroll: "scrollscan.com", mantle: "mantlescan.xyz", bsc: "bscscan.com", avalanche: "snowtrace.io"};
-  $("aisent").tBodies[0].innerHTML = hist.slice().reverse().map((x) => {
-    const host = EXP[x.chain], ok = x.status === "0x1";
-    return `<tr><td>${host ? `<a href="https://${host}/tx/${esc(x.tx)}">${esc(x.at)}</a>` : esc(x.at)}</td><td>${esc(x.unit)}</td><td>${esc(x.chain)}</td>`
-      + `<td class="${ok ? "pos" : "neg"}">${ok ? "成功" : x.status ? "取り消し" : "不明"}</td><td class="n">${usd(x.gas_usd)}</td><td>${esc(x.why)}</td></tr>`;
-  }).join("") || `<tr><td colspan="6" class="mut">まだありません（12-20 00:00 の 1 件は記録を残す前の送信）</td></tr>`;
-  $("ev").tBodies[0].innerHTML = (d.pnl_events || []).slice().reverse().map((e) =>
-    `<tr><td>${esc(e.at)}</td><td>${esc(e.bot)}</td><td class="n pos">${usd(e.profit_usd)}</td><td class="n neg">${usd(e.loss_usd)}</td><td class="n">${num(e.sent)}</td></tr>`).join("")
-    || `<tr><td colspan="5" class="mut">まだありません</td></tr>`;
+
+  // 残高
+  const bal = Object.entries(d.balances || {}).filter(([, b]) => b === null || typeof b === "object"), base = (d.balances || {}).base, weth = (d.holdings || {}).weth, wethUsd = weth && base && base.native ? weth * base.usd / base.native : 0;
+  $("bal-sum").textContent = bal.length ? usd(bal.reduce((a, [, b]) => a + ((b && b.usd) || 0), 0) + wethUsd) : "—";
+  $("bal").tBodies[0].innerHTML = bal.sort((a, b) => ((b[1] || {}).usd || 0) - ((a[1] || {}).usd || 0)).map(([c, b]) => `<tr><td>${chain(c)}${b && b.stale >= 3 ? "（前の値）" : ""}</td><td>${b ? `${sig(b.native)} ${COIN[c] || "ETH"}` : "読めず"}</td><td>${b ? usd(b.usd) : "—"}</td></tr>`).join("")
+    + (weth ? `<tr><td>Base の WETH</td><td>${sig(weth)} WETH</td><td>${usd(wethUsd)}</td></tr>` : "");
+  $("owner").textContent = d.owner || "";
+
+  // 条件・RPC・paper
+  const lim = d.limits || {}, sw = d.switch || {}, gate = Object.entries(d.gate || {}).filter(([, g]) => !g.includes("単位が止まっている"));
+  $("c-tx").textContent = lim.x_per_tx_usd == null ? "—" : "$" + lim.x_per_tx_usd; $("c-day").textContent = lim.n_daily_loss_usd == null ? "—" : "$" + lim.n_daily_loss_usd;
+  $("rule-s").textContent = lim.x_per_tx_usd == null ? "" : `損の上限 1 日 $${lim.n_daily_loss_usd}`;
+  $("gate").innerHTML = gate.length ? `<p><b>条件が足りない bot</b></p><ul class="rules">${gate.map(([u, g]) => `<li>${name(u)}：${g.map(esc).join("、")}</li>`).join("")}</ul>` : "";
+  const rl = d.relay, lane = { live: "本番", paper: "試算", research: "調査" };
+  $("relay-s").textContent = !rl ? "" : rl.ok ? "詰まりなし" : (rl.clogged || []).some((c) => c.lane === "live") ? "本番が少し混雑" : "本番は詰まりなし";
+  $("relay").innerHTML = !rl ? "最初の点検待ちです" : (rl.clogged || []).map((c) => `<p>${chain(c.chain)}（${lane[c.lane] || esc(c.lane)}用）：${num(c.calls)} 回のうち待ち ${num(c.waits)} 回${c.delay && c.delay.avg_ms != null ? `、待ち時間は平均 ${num(Math.round(c.delay.avg_ms))} ミリ秒` : ""}</p>`).join("")
+    + `<p>${at(rl.updated)} の点検：呼び出し ${num(rl.calls)} 回、待ち ${num(rl.waits)} 回、断り ${num(rl.denied)} 回、2 秒超え ${num(rl.over_2s)} 回。${(rl.actions || []).length ? "対策：" + rl.actions.map(esc).join("、") : ""}</p>`;
+  renderPaper(d.paper, d.paper_dryrun || []);
+
+  // いちばん上の状態
+  const pr = (d.health || {}).problems || [], skip = Object.entries((d.ai_exec || {}).skipped || {}), kill = sw.kill === true, noauto = sw.auto === false;
+  $("state-i").className = "ic " + (kill || noauto || pr.length ? "warn" : "good"); $("state-i").textContent = kill || noauto || pr.length ? "!" : "✓";
+  $("state-t").textContent = kill ? "停止スイッチが入っています" : noauto ? "自動許可スイッチが切れています" : pr.length ? `要対応 ${pr.length} 件` : "正常に動いています";
+  $("state-b").innerHTML = pr.map((x) => `<li>${ic("warn")} ${name(x.bot)}${x.chain ? "・" + chain(x.chain) : ""}：${esc(x.detail || x.kind)}</li>`).join("")
+    + `<li>健康診断：${pr.length ? "上のとおり" : "問題なし"}<small>（${at((d.health || {}).updated) || "まだ"}）</small></li>`
+    + (sw.auto == null ? "" : `<li>自動許可スイッチ：${sw.auto ? "入" : "切"}・停止スイッチ：${sw.kill ? "入" : "切"}</li>`)
+    + `<li>直近 1 分に見送った取引：${skip.length ? skip.map(([u, w]) => `${name(u.split("@")[0])}（${esc(w)}）`).join("、") : "なし"}</li>`;
+  age();
 }
 
-const WHO = (b, a) => b.startsWith("ds_") ? "DeepSeek" : b.startsWith("cx_") ? "Codex" : (a || "—").replace("builder/", "").split(/[（(]/)[0];
-let paperAll = false, lastPaper = null;
 function renderPaper(p, dry) {
-  lastPaper = [p, dry];
-  $("pd").tBodies[0].innerHTML = (dry || []).filter((r) => r.bot !== "morpho_hold_base").map((r) => `<tr><td>${esc(r.bot)}</td><td>${esc(r.chain)}</td>`
-    + ["watching", "candidates", "sim_ok", "sim_positive", "errors"].map((k) => `<td class="n">${num(r[k])}</td>`).join("") + "</tr>").join("") || `<tr><td colspan="7" class="mut">まだありません</td></tr>`;
-  if (!p) { $("pu-sum").textContent = "最初の集計待ちです（サーバーの更新から数分）"; return; }
-  const net = p.total.profit_usd - p.total.loss_usd, t = p.today.profit_usd - p.today.loss_usd;
-  $("pp").textContent = usd(p.total.profit_usd); $("pl").textContent = usd(p.total.loss_usd); $("ppn").textContent = `試算でプラス ${num(p.total.count)} 回`;
-  $("pn").textContent = usd(net, true); $("pn").className = net >= 0 ? "pos" : "neg";
-  $("pt").textContent = usd(t, true); $("pt").className = t >= 0 ? "pos" : "neg"; $("ptn").textContent = `${p.today.since} から`;
-  $("pu-sum").textContent = `動いている ${p.units.length} 本、止まっている ${p.stopped} 本。「計算だけ」の ${p.calc_only} 本は試し実行で確かめていない値で、実態と大きく離れることがあるため合計に入れていません。`;
-  const rows = paperAll ? p.units : p.units.slice(0, 25);
-  $("pu").tBodies[0].innerHTML = rows.map((r) => `<tr><td>${esc(r.bot)}${r.live ? ' <span class="mut">本番にも出ている</span>' : r.bot.startsWith("u_") ? ' <span class="mut">調査用</span>' : ""}</td><td>${esc(r.chain || "—")}</td><td>${esc(WHO(r.bot, r.author))}</td>`
-    + `<td class="n ${r.net_usd > 0 ? "pos" : r.net_usd < 0 ? "neg" : "mut"}">${r.net_usd != null ? usd(r.net_usd, true) : r.seen_usd != null ? `見えただけ $${Math.abs(r.seen_usd).toFixed(2)}` : r.calc_usd != null ? `計算だけ ${r.calc_usd < 0 ? "−" : ""}$${Math.abs(r.calc_usd).toLocaleString(undefined, {maximumFractionDigits: 2})}` : "$0"}</td>`
-    + ["watching", "candidates", "sim_ok", "sim_positive", "kept", "won", "lost", "errors"].map((k) => `<td class="n">${k === "kept" ? (r.kept || r.gone ? `${num(r.kept)} / ${num((r.kept || 0) + (r.gone || 0))}` : "—") : num(r[k])}</td>`).join("") + "</tr>").join("");
-  $("pu-more").hidden = p.units.length <= 25; $("pu-more").textContent = paperAll ? "上位 25 本だけ表示" : `全部表示（${p.units.length} 本）`;
-  $("pe").tBodies[0].innerHTML = (p.events || []).slice().reverse().map((e) => `<tr><td>${esc(e.at)}</td><td>${esc(e.bot)}</td><td class="n pos">${usd(e.profit_usd)}</td><td class="n neg">${usd(e.loss_usd)}</td></tr>`).join("")
-    || `<tr><td colspan="4" class="mut">記録を始めてからは、まだありません</td></tr>`;
-}
-$("pu-more").addEventListener("click", () => { paperAll = !paperAll; renderPaper(...lastPaper); });
-
-function renderMarkets(m) {
-  const rows = (m.markets || m || []).filter((r) => (r.count_24h || 0) > 0)
-    .sort((a, b) => (b.slow_catchable_net_usd || 0) - (a.slow_catchable_net_usd || 0) || (b.count_24h || 0) - (a.count_24h || 0)).slice(0, 20);
-  $("mk").tBodies[0].innerHTML = rows.map((r) =>
-    `<tr><td>${esc(r.market)}</td><td>${esc(r.chain)}</td><td class="n">${num(r.count_24h)}</td><td class="n">${num(r.n_liquidators)}</td><td class="n">${usd(r.slow_catchable_net_usd)}</td><td class="n">${usd(r.net_pos_usd)}</td></tr>`).join("");
+  if (!p) { $("pu-s").textContent = "最初の集計待ちです"; return; }
+  const t = p.today, tot = p.total;
+  $("pp").innerHTML = [["利益（見込み）", usd(tot.profit_usd, true)], ["損失（見込み）", usd(-tot.loss_usd)], ["差し引き", usd(tot.profit_usd - tot.loss_usd, true)], ["今日（朝 9 時から）", usd(t.profit_usd - t.loss_usd, true)], ["試算でプラス", num(tot.count) + " 回"], ["残高", "なし"]].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("");
+  $("pu-s").textContent = `動いている ${num(p.units.length)} 本・止まっている ${num(p.stopped)} 本${p.calc_only ? `。試し実行で確かめていない ${num(p.calc_only)} 本は合計に入れていません` : ""}`;
+  list("pu", p.units, 5, (r) => `<div class="row">${row(name(r.bot), r.net_usd != null ? usd(r.net_usd, true) : r.seen_usd != null ? "見えただけ " + usd(r.seen_usd) : r.calc_usd != null ? "計算だけ " + usd(r.calc_usd) : "",
+    [chain(r.chain), `候補 ${num(r.candidates)}`, `試算できた ${num(r.sim_ok)}`, `プラス ${num(r.sim_positive)}`, r.kept || r.gone ? `次のブロックでも取れた ${num(r.kept)} / ${num((r.kept || 0) + (r.gone || 0))}` : "", r.won || r.lost ? `相手より先 ${num(r.won)}・後 ${num(r.lost)}` : "", `エラー ${num(r.errors)}`].filter(Boolean).join("・"))}</div>`);
+  list("pd", dry.filter((r) => r.bot !== "morpho_hold_base" && r.updated && Date.now() / 1000 - r.updated < 600), 3, (r) => `<div class="row">${row(`${name(r.bot)}・${chain(r.chain)}`, "", `見張り ${num(r.watching)}・候補 ${num(r.candidates)}・試算できた ${num(r.sim_ok)}・プラス ${num(r.sim_positive)}・エラー ${num(r.errors)}`)}</div>`, "いま動いているものはありません");
+  list("pe", (p.events || []).slice().reverse(), 0, (e) => `<div class="row">${row(name(e.bot), usd((e.profit_usd || 0) - (e.loss_usd || 0), true), at(e.at))}</div>`);
 }
 
+async function markets() {
+  try {
+    const r = await fetch(RAW("wiki", "status/markets.json"), { cache: "no-store" });
+    if (!r.ok) throw 0;
+    const m = await r.json(), rows = (m.markets || m || []).filter((x) => x.count_24h > 0).sort((a, b) => (b.slow_catchable_net_usd || 0) - (a.slow_catchable_net_usd || 0) || b.count_24h - a.count_24h).slice(0, 20);
+    list("mk", rows, 0, (x) => `<div class="row">${row(market(x.market), usd(x.slow_catchable_net_usd), `${chain(x.chain)}・清算 ${num(x.count_24h)} 回・清算者 ${num(x.n_liquidators)} 人・全体の利益 ${usd(x.net_pos_usd)}`)}</div>`, "この 24 時間はありません");
+  } catch (e) { $("mk").innerHTML = '<li class="mut">読み込めませんでした。閉じて、もう一度開いてください</li>'; }
+}
+$("f-mk").addEventListener("toggle", (e) => { if (e.target.open) markets(); });
+
+// ---- 1 分ごとに読み直す（画面を見ていない間は休み、戻ったらすぐ読む） ----
+let failed = false, last = 0;
+function age() {
+  if (!D) return;
+  const s = Date.now() / 1000 - D.t;
+  $("age").innerHTML = (s > 300 ? ic("warn") + " 更新が止まっています・" : failed ? "読み直せませんでした・" : "") + `${ago(s)}に更新`;
+}
 async function load() {
-  try { const r = await fetch(RAW("livestatus", "live_now.json"), { cache: "no-store" }); if (r.ok) { const d = await r.json(); render(d); renderPaper(d.paper, d.paper_dryrun); } else $("age").textContent = "まだデータがありません（サーバーの最初の送信待ち）"; }
-  catch (e) { $("age").textContent = "読み込めませんでした。60 秒後にもう一度読みます"; }
-  try { const r = await fetch(RAW("wiki", "status/markets.json"), { cache: "no-store" }); if (r.ok) renderMarkets(await r.json()); } catch (e) {}
+  last = Date.now();
+  try {
+    const r = await fetch(RAW("livestatus", "live_now.json"), { cache: "no-store" });
+    if (!r.ok) throw 0;
+    const d = await r.json(); failed = false; render(d);
+  } catch (e) { failed = true; if (D) age(); else $("age").textContent = "読み込めませんでした。1 分後にもう一度読みます"; if (e) console.error(e); }
 }
 load();
-setInterval(load, 60000);
+setInterval(() => { if (!document.hidden) load(); }, 60000);
+setInterval(age, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > 20000) load(); });
 }
 </script>
 </body>

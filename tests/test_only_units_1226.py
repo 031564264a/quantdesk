@@ -79,6 +79,7 @@ def test_dashboard_does_not_show_stopped_bots_as_online():
     """12-26 オーナー「ダッシュボードではオンラインですが」：時刻の無い行を全部緑にしていた。止めた bot は「停止中」と出す。"""
     for p in ("index.html", "docs/index.html"):
         h = (ROOT / p).read_text(encoding="utf-8")
-        assert "停止中</span>" in h and "live || !r.updated ?" not in h
+        # 12-31：「動いている」に出すのは state が live の bot だけ。止めた bot は、閉じた「停止中」の中（state は tests/test_dashboard_1231.py）
+        assert '<details class="fold" id="f-off"><summary>停止中 ' in h and 'const live = of("live")' in h and '["off", "off"]' in h
     t = (ROOT / "tools/live_now.py").read_text(encoding="utf-8")
     assert '"only": only_units()' in t and '"updated": v.get("last_ok")' in t
