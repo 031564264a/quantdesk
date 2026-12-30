@@ -1,4 +1,4 @@
-# STATUS（12-31 00:37 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-31 00:48 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,8 +8,8 @@
 - 狙うチェーン：すべて（12-22 オーナー指示。絞り込み・優先なし）。
 
 ## 本番（実資金）
-- サービス：なし
-- 健康診断：**要対応** liq_flash_l2 stale（7105 分更新なし）／liq_flash_l2@base seed_stale（試し打ちの見張りの一覧が 7126 分更新されていない）／liq_flash_l2@polygon seed_stale（試し打ちの見張りの一覧が 7110 分更新されていない）／liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 7199 分更新されていない）／liq_flash_l2@base@aave_auto_base_0x8f44fd seed_stale（試し打ちの見張りの一覧が 7113 分更新されていない）／liq_flash_l2@ethereum seed_stale（試し打ちの見張りの一覧が 7110 分更新されていない）
+- サービス：qd-live-liq-flash-l2.service
+- 健康診断：**要対応** liq_flash_l2@base seed_stale（試し打ちの見張りの一覧が 7138 分更新されていない）／liq_flash_l2@arbitrum seed_stale（試し打ちの見張りの一覧が 7210 分更新されていない）／liq_flash_l2@base@aave_auto_base_0x8f44fd seed_stale（試し打ちの見張りの一覧が 7124 分更新されていない）／liq_flash_l2@ethereum seed_stale（試し打ちの見張りの一覧が 7121 分更新されていない）／liq_flash_l2@ethereum@spark_ethereum seed_stale（試し打ちの見張りの一覧が 7121 分更新されていない）／liq_flash_l2@ethereum@ethereum_lido seed_stale（試し打ちの見張りの一覧が 7123 分更新されていない）
 - liq_flash_l2：候補 7870・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 55975・試算プラス 0・送信 0・着地 0
