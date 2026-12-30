@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 238416,
+  "blocks": 238473,
   "candidates": 2760,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,12 +9,12 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 3604,
+  "errors": 3606,
   "sim_best_net_usd": null,
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
-  "watching": 146,
+  "backfill_error": "{\"code\": 402, \"message\": \"{'code': -32005, 'message': 'Payment Required', 'data': {'see': 'https://infura.io/dashboard'}}\"}",
+  "watching": 145,
   "borrowers": 43634,
-  "last_error": "{\"code\": -32700, \"message\": \"read timeout\"}",
+  "last_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
   "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
@@ -82,7 +82,7 @@
   "skip_no_coll": 706,
   "backoff_users": 2,
   "backfill_back": 93144837,
-  "last_error_at": 1798649916,
+  "last_error_at": 1798652240,
   "zombies_skipped": 208,
   "lost_liq": {
    "watched": 15,
@@ -90,8 +90,8 @@
    "unknown": 7
   },
   "loop_ms": {
-   "p50": 104.2,
-   "p90": 661.6,
+   "p50": 102.7,
+   "p90": 846.5,
    "n": 300
   },
   "head_gap": {
@@ -100,9 +100,9 @@
    "n": 300
   },
   "scan_sec": {
-   "p50": 287.6,
+   "p50": 279.0,
    "p90": 314.5,
-   "n": 12
+   "n": 13
   },
   "watch_mc_ms": {
    "p50": 430.9,
@@ -140,8 +140,8 @@
    "prep_sec": 6.12,
    "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to es"
   },
-  "backfill_seen": 93144837,
-  "debt_seen_usd": 35384615,
+  "backfill_seen": 93084837,
+  "debt_seen_usd": 35381796,
   "watch_over": 0,
   "watch_small": 48,
   "warm": 230,
@@ -150,72 +150,72 @@
    {
     "user": "0x8d2b080b013c2e9c07f4476c4ba6b466d85ab0dc",
     "asset": "0x1bfd67037b42cf73acf2047067bd4f2c47d9bfd6",
-    "debt_usd": 652.32,
+    "debt_usd": 651.73,
     "hf": 1.00044108,
-    "due_at": 1800379544
+    "due_at": 1800380086
    },
    {
     "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
     "asset": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-    "debt_usd": 26.88,
-    "hf": 1.00226345,
-    "due_at": 1802333383
+    "debt_usd": 26.9,
+    "hf": 1.00226312,
+    "due_at": 1802333382
    },
    {
     "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
     "debt_usd": 149.11,
-    "hf": 1.00413822,
-    "due_at": 1802496149
+    "hf": 1.00413764,
+    "due_at": 1802496183
    },
    {
     "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
     "asset": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-    "debt_usd": 123.97,
-    "hf": 1.00247817,
-    "due_at": 1802681758
+    "debt_usd": 124.07,
+    "hf": 1.00247783,
+    "due_at": 1802681759
    },
    {
     "user": "0xed6fbe4fd5973ee40012840bf7be1910d857018f",
     "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 1661.18,
-    "hf": 1.0042562,
-    "due_at": 1802891605
+    "debt_usd": 1661.1,
+    "hf": 1.00425565,
+    "due_at": 1802891490
    },
    {
     "user": "0xf610620c4bbbc1634059b5a70601cae79a5167fa",
     "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 248.75,
-    "hf": 1.00463384,
-    "due_at": 1803266040
+    "debt_usd": 248.73,
+    "hf": 1.00463329,
+    "due_at": 1803265925
    },
    {
     "user": "0x48519686648dd91a74f6f7c96495e365012086e1",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-    "debt_usd": 6540.12,
-    "hf": 1.00531161,
-    "due_at": 1803580441
+    "debt_usd": 6540.13,
+    "hf": 1.00531103,
+    "due_at": 1803580444
    },
    {
     "user": "0xeac812660156c8d41bf825c7be127a7f92849d7c",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
     "debt_usd": 266.21,
-    "hf": 1.00583498,
-    "due_at": 1804063279
+    "hf": 1.0058344,
+    "due_at": 1804063236
    },
    {
     "user": "0x84594e2b268d1eec7604aac35e7d8c47794dd8c5",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
     "debt_usd": 750.58,
-    "hf": 1.00712203,
-    "due_at": 1805248411
+    "hf": 1.00712144,
+    "due_at": 1805248423
    },
    {
     "user": "0x23c2cc27b330f000fbde559ccda5265c4c7f3dcc",
     "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 224.79,
-    "hf": 1.00709314,
-    "due_at": 1805697641
+    "debt_usd": 224.78,
+    "hf": 1.00709259,
+    "due_at": 1805697466
    }
   ],
   "v2": {
@@ -579,7 +579,7 @@
   "old_pool": false,
   "scan_carried": 0
  },
- "updated": 1798651971,
+ "updated": 1798652871,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
