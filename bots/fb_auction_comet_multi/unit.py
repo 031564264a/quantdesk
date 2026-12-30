@@ -12,16 +12,22 @@
   道 × 額でまとめて試す → 送る係が見込む費用が 1 回の上限に収まるものから、いちばん残るものを選ぶ（12-23 P174）→ ガス後プラスなら依頼（intents）を出す → 在庫が減ったら、他人の買い取りと見比べて won_race / lost_race を数える。
 自分では引き取り（absorb）を起こさない（引き取りと同じ取引で買う速さ勝負には入らない）。
 他人の利益は est_net_usd に数えない。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
+
+本番の回し方（12-30。契約が置いてあり、runner が RUNNER_CTX を置いている時だけ。無ければ今までどおり 6 チェーンを 1 回ずつ見て終わる）：
+  1 回の中で LOOP_SEC 秒の間、チェーンごとの間隔（LOOK）で在庫を見続け、依頼が出たらほかのチェーンを待たずにすぐ返す。終わっていないチェーンの答えは次の回で受け取る。
+  前の回に良かった道を覚えておき、次からは往復 1 回で全部の額を試す。黒字でない在庫は、いちばん小さい額 1 つだけで見張る（売り場の値段が戻った瞬間に気づくため）。
+  額は「いまの利益 ＋ 残りを次に買う分の見込み」が最大のもの（1 回で全部買うと売り場の値段が崩れる）。ガスは送る財布の残高にも収める。
 """
 import json
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 import requests
 from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
-INTERVAL_SEC = 30
+INTERVAL_SEC = 30          # 契約が無いとき（試算だけ）の間隔。契約があれば runner が続けて呼び、見る間隔は LOOK が決める
+NO_COOL = True             # runner の側では間を空けない（チェーンごとの間隔は LOOK）
 ENABLED = True
 NAME = "fb_auction_comet_multi"
 RELAY = "http://127.0.0.1:8545/paper/"
@@ -88,11 +94,12 @@ DRY_ADDR = "0x00000000000000000000000000000000000fc0e7"    # 仮の置き場所�
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
 MARKET_TTL, ROUTES_TTL = 6 * 3600, 6 * 3600
 WARM_SEC = 20                                   # 静かな間に、1 チェーンにつきこの秒数ごとに 1 組ずつ道を調べておく（在庫が出てから探すと最初の数秒を失う）
-MAX_ROUTES, TOP_ROUTES = 20, 3
-FRACS = ((1, 1), (1, 2), (1, 5), (1, 20))      # 在庫のうち買う割合
-ABS_USD = (300.0, 1000.0, 3000.0, 10000.0, 15000.0, 20000.0, 25000.0, 30000.0, 40000.0, 50000.0, 70000.0, 100000.0, 300000.0)      # 割合のほかに試す額（ドル）。売り場が浅いときは小さい額だけ黒字になる
+MAX_ROUTES, TOP_ROUTES = 20, 4
+FRACS = ((1, 1), (4, 5), (1, 2), (1, 5), (1, 20))      # 在庫のうち買う割合
+ABS_USD = (300.0, 1000.0, 3000.0, 10000.0, 15000.0, 20000.0, 25000.0, 30000.0, 40000.0, 50000.0, 70000.0, 100000.0, 150000.0, 200000.0, 300000.0, 400000.0, 500000.0)      # 割合のほかに試す額（ドル）。売り場が浅いときは小さい額だけ黒字になる
 NO_PROFIT = 2 ** 255                            # 届かない最低利益（まとめて試すとき）
 PROBE_BATCH, PROBE_GAS, SIM_GAS = 8, 30_000_000, 8_000_000
+PROBE_AT_ONCE = 8                               # 同時に聞くまとまりの数（12-30：3 → 8。往復の回数を減らす）
 GAS_FALLBACK = 1_200_000
 # 送る係（live/ai_live.py の execute・fees・fit_fee）が 1 回の費用をどう見込むか。値は live/limits.yaml の写し（12-23）。上げ下げはここではしない
 TX_LIMIT_USD = 5.0                              # x_per_tx_usd（12-23 オーナー許可で 2 → 5、P174）。これを超える見込みの取引は送られない
@@ -105,11 +112,48 @@ MAX_LOTS = 3                                    # 1 回に 1 チェーンで試�
 STEP_BUDGET_SEC = 24
 SLOW_SEC = 3                                    # これより長くかかって、しかも読めなかったチェーンは、REST_SEC 休ませる。読めたなら遅くても休ませない（在庫を見落とす）（12-23 14:20：Polygon の「枠が無い」の返事が約 20 秒かかり、1 回が 20.3 秒だった）
 REST_SEC = 30                                   # 返事をしないチェーンは、この秒数だけ休ませる（1 つの遅いチェーンが、ほかの依頼を待たせない）
-INTENT_REPEAT_SEC = 45                          # 同じ在庫がまだ黒字なら、この秒数ごとに依頼を出し直す
+INTENT_REPEAT_SEC = 45                          # 同じ在庫がまだ黒字なら、この秒数ごとに依頼を出し直す（本番の回し方では REPEAT）
 MAX_INTENTS = 3
 RACE_BLOCKS = 5000                              # 在庫が減ったときに買い取りのログを見る幅の上限
 
+# 12-30 オーナー指示「利益が最大化する方法をお願いします。これ以上インフラにお金はかけられません」：急落の日の数秒の窓に間に合わせる（前後の数字は notes/2026-12-30-2330-comet-discount.md）
+SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"      # 送る財布の公開アドレス。ガスの残高を読むだけ（鍵は持たない）
+LOOP_SEC = 3.0                                  # 本番の 1 回の長さ。依頼が出たらその場で返す
+LOOK = {"arbitrum": (0.3, 2.5), "base": (0.5, 3.0), "optimism": (0.7, 3.0)}      # 在庫を見る間隔の秒数（警報の間, 静かな時）
+SHAKE, SHAKE_SEC = 0.006, 600.0                 # 自分が読んだ native・WETH の値段が、この秒数の間にこの割合以上動いたら、runner の警報を待たずに「警報の間」の間隔で見る
+SEEN = {}                                       # チェーン → [(時刻, 値段)]（5 秒に 1 つ）
+LOOK_SLOW = (10.0, 30.0)                        # 上に無いチェーン（Ethereum は 1 回の上限、Linea・Polygon は額が小さく、急いでも取れる見込みが無い）
+NO_SEND = {"polygon"}                           # 見るだけで依頼は出さないチェーン。Polygon の POL は清算の本番 bot（liq_flash_l2）の分で、ここの割引買いは、12-05 に読めた点では最大 +1.3 ドル
+AGAIN_SEC = 0.15                                # 黒字の在庫がある間の、次に見るまでの秒数（送る係が 1 本出すのに 0.4 秒以上かかる）
+REPEAT = ((60, 1.0), (600, 3.0), (1e18, 30.0))  # 最後に在庫が動いてからの秒数 → 依頼を出し直す間隔。送る係は 1 本ずつ、直前に同じ取引を試してから送る
+DULL_FIRST, DULL_BIG, DULL_MAX = 0.5, 1.0, 30.0      # 黒字でない在庫を次に試すまで：0.5 秒から倍々に。大きい在庫（BIG_USD 以上）は警報の間 1 秒まで、ほかは 30 秒まで
+BIG_USD = 5000.0
+FULL_SEC = 10.0                                 # 良かった道を覚えていても、この秒数ごとに全部の道を見直す
+KEEP_SHARE = 0.6                                # 1 回で買い切らずに残した分を、次に自分が買える見込み
+# だれかが買った直後（MOVED_SEC 以内）の在庫は、届くまでの約 1 秒にさらに減る。在庫のうちこの割合以上を買う額 → 届いた時にまだ足りている見込み。
+# 1 年分のログ（2025-12-30〜2026-12-30、1,000 ドル以上の在庫）の実測：Arbitrum は 1 秒後、Optimism は次のブロック。引き取りの直後は全部残るか全部消えるかなので、額では変わらない
+MOVED_SEC = 3.0
+STAY = {"arbitrum": ((0.9, 0.75), (0.7, 0.91), (0.45, 0.94), (0.0, 0.96)), "optimism": ((0.9, 0.58), (0.7, 0.75), (0.45, 0.87), (0.0, 0.90))}
+ALL_PART = 0.985                                # 本番で「在庫の全部」とみなす割合。届くまでに担保の値段が下がると、同じ額で買える量が在庫を超えて取り消しになる
+QUICK_GAS = 4_000_000                           # ガス代がこの量でも上限に収まるほど安い時は、見積もりと確認の往復を省く（送る係が直前に同じ取引を試す）
+GAS_KEEP_SEC = 5.0                              # ガスの見積もりを使い回す秒数（同じ道・同じ額だけ）
+FEE_KEEP_SEC = 1.0
+
 SESSION = requests.Session()
+SESSION.mount(RELAY, requests.adapters.HTTPAdapter(pool_connections=4, pool_maxsize=48))
+HOLD, HOLD_SEC = 0.25, 10.0                     # 黒字と分かっている在庫が動いてから HOLD_SEC の間は、その HOLD 倍より小さい在庫を試さない
+BOOK_SEC = 3.0                                  # 在庫が動いていなければ、この秒数の間に出した依頼は、ほかの在庫の依頼と一緒にもう一度渡す
+BOOK = {}                                       # 在庫 → (出した時刻, その時の在庫, 依頼)
+JOBS, NEXT, ROWS, GASES, FEES = {}, {}, {}, {}, {}      # 本番の回し方だけが使う：走っている仕事・次に見る時刻・最後の成績の行・ガスの見積もり・ガスの値段（チェーンごと）
+POOL = ThreadPoolExecutor(len(CHAINS))
+
+
+clock = time.time
+
+
+def live_ctx():
+    """runner が置く読み取り専用の知らせ（警報など）。契約が置いてある単位だけにある。無ければ None＝試算だけの回し方。"""
+    return globals().get("RUNNER_CTX")
 
 
 def kec(b):
@@ -124,12 +168,13 @@ def sel(sig):
 
 HOP = "(address,uint8,address)[]"
 S_BUY = sel("buy(address,address,uint256," + HOP + ",uint256)")
-S_NEP = sel("NotEnoughProfit(uint256,uint256)")
+S_NEP, S_SHORT = sel("NotEnoughProfit(uint256,uint256)"), sel("SwapShort(uint256,uint256)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_BLOCK = sel("getBlockNumber()")
 S_BASE, S_SCALE, S_NUM, S_INFO = sel("baseToken()"), sel("baseScale()"), sel("numAssets()"), sel("getAssetInfo(uint8)")
 S_STOCK, S_QUOTE, S_PRICE = sel("getCollateralReserves(address)"), sel("quoteCollateral(address,uint256)"), sel("getPrice(address)")
 S_BALANCE = sel("balanceOf(address)")
+ARBSYS, S_ARBBLOCK = "0x0000000000000000000000000000000000000064", sel("arbBlockNumber()")
 S_V3POOL, S_CLPOOL, S_ALGPOOL = sel("getPool(address,address,uint24)"), sel("getPool(address,address,int24)"), sel("poolByPair(address,address)")
 T_BUY = "0x" + kec(b"BuyCollateral(address,address,uint256,uint256)").hex()
 REVERT_KIND = {
@@ -156,13 +201,16 @@ class RpcError(RuntimeError):
         return d if isinstance(d, str) and d.startswith("0x") else ""
 
 
+HDR = {"X-QD-Caller": NAME, "X-QD-Fresh": "1"}      # 12-30：中継が 2 秒使い回す答えではなく、いつも新しい答えを読む
+
+
 def rpc(chain, method, params, timeout=5):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
     try:
-        r = SESSION.post(RELAY + chain, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+        r = SESSION.post(RELAY + chain, json=body, headers=HDR, timeout=timeout)
     except requests.exceptions.ConnectionError:
         time.sleep(0.2)          # 中継の接続切れは 1 回だけ新しい接続でやり直す
-        r = requests.post(RELAY + chain, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+        r = requests.post(RELAY + chain, json=body, headers=HDR, timeout=timeout)
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
@@ -271,16 +319,14 @@ def read_stock(chain, m, block="latest"):
     # WETH の値段：その資産を持つ Comet のうち、ドル建て（base が WETH でない）ものから読む
     weth = CHAINS[chain]["weth"]
     wsrc = next((c for c, v in m["comets"].items() if v["base"] != weth and weth in v["assets"]), None)
-    calls = [(MULTICALL3, S_BLOCK), (src, S_PRICE + words(m["comets"][src]["assets"][tok]["feed"]))]
+    # Arbitrum は契約の中の block.number が Ethereum の番号になる（12-23 に 26,690,938 と返った）ので、Arbitrum の番号を返す窓口に聞く
+    calls = [(ARBSYS, S_ARBBLOCK) if CHAINS[chain].get("l1_number") else (MULTICALL3, S_BLOCK), (src, S_PRICE + words(m["comets"][src]["assets"][tok]["feed"]))]
     calls.append((wsrc, S_PRICE + words(m["comets"][wsrc]["assets"][weth]["feed"])) if wsrc else calls[1])
     r = multicall(chain, calls + [(c, S_STOCK + words(a)) for c, a in keys]
                   + [(c, S_QUOTE + words(a, quote_unit(chain, m["comets"][c])[0])) for c, a in keys], block)
     if not all(good(x) for x in r[:3]):
         raise RpcError({"message": "stock unreadable"})
-    head = word_int(r[0][1])
-    if CHAINS[chain].get("l1_number"):       # Arbitrum は契約の中の block.number が Ethereum の番号になる（12-23 に 26,690,938 と返った）
-        head = int(rpc(chain, "eth_blockNumber", []), 16)
-    return (head, word_int(r[1][1]) / 1e8, word_int(r[2][1]) / 1e8,
+    return (word_int(r[0][1]), word_int(r[1][1]) / 1e8, word_int(r[2][1]) / 1e8,
             {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3:]) if good(x) and word_int(x[1]) > 0},
             {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3 + len(keys):]) if good(x)},
             {f"{c}|{a}" for (c, a), x in zip(keys, r[3:]) if not good(x)})
@@ -288,7 +334,7 @@ def read_stock(chain, m, block="latest"):
 
 def lots_of(chain, m, stock, weth_usd, quotes):
     """在庫を base の額とドルにする（Comet が今つける割引の値段で割る）。大きい順。"""
-    out = []
+    out, part = [], ALL_PART if live_ctx() else 0.9999
     for k, have in stock.items():
         c, a = k.split("|")
         v, q = m["comets"][c], quotes.get(k, 0)
@@ -296,7 +342,7 @@ def lots_of(chain, m, stock, weth_usd, quotes):
             unit, usd = quote_unit(chain, v)
             n = have / q
             out.append({"key": k, "comet": c, "asset": a, "base": v["base"], "scale": v["scale"], "stock": have,
-                        "need": int(unit * n * 0.9999), "usd": (usd or weth_usd) * n, "base_usd": 1.0 if usd else weth_usd})
+                        "need": int(unit * n * part), "usd": (usd or weth_usd) * n, "base_usd": 1.0 if usd else weth_usd})
     return sorted(out, key=lambda x: -x["usd"])
 
 
@@ -396,13 +442,13 @@ def min_profit_floor(profit, p_usd, cost_usd):
     return max(1, min(profit, max(profit // 2, int(profit * min(1.0, 1.5 * cost_usd / p_usd)) + 1)))
 
 
-def probe(chain, lot, jobs, reverts, block="latest", deadline=None):
+def probe(chain, lot, jobs, reverts, block="latest", deadline=None, near=None):
     """(道, 額) をまとめて試す。届かない最低利益を渡すので、どれも取り消され（互いに影響しない）、取り消しの中身から実際の利益が分かる。
-    owner の欄だけ、読み取りの中で Multicall3 に置き換える。→ [{route, amount, profit}]"""
+    owner の欄だけ、読み取りの中で Multicall3 に置き換える。→ [{route, amount, profit}]。near には、返せなかった道の (返せた割合, 道, 額) を足す。"""
     out, override = [], dry_override(chain, MULTICALL3)
 
     def part(js):
-        if deadline and time.time() > deadline:       # ガス切れの分割で持ち時間を使い切らない
+        if deadline and clock() > deadline:       # ガス切れの分割で持ち時間を使い切らない
             reverts.append(("budget_cut", "budget_cut"))
             return
         calls = [(DRY_ADDR, buy_data(lot, x, rt, NO_PROFIT)) for rt, x in js]
@@ -420,9 +466,11 @@ def probe(chain, lot, jobs, reverts, block="latest", deadline=None):
             if bytes(r[:4]) == S_NEP and len(r) >= 68:
                 out.append({"route": rt, "amount": x, "profit": word_int(r[4:])})
             else:
+                if near is not None and bytes(r[:4]) == S_SHORT and len(r) >= 68 and word_int(r[4:], 1):
+                    near.append((word_int(r[4:]) / word_int(r[4:], 1), rt, x))
                 reverts.append(classify_revert(RpcError({"message": "execution reverted", "data": "0x" + bytes(r).hex()})))
 
-    with ThreadPoolExecutor(3) as ex:                   # まとまりどうしは関係ないので同時に聞く
+    with ThreadPoolExecutor(PROBE_AT_ONCE) as ex:       # まとまりどうしは関係ないので同時に聞く
         list(ex.map(part, [jobs[i:i + PROBE_BATCH] for i in range(0, len(jobs), PROBE_BATCH)]))
     return out
 
@@ -430,7 +478,7 @@ def probe(chain, lot, jobs, reverts, block="latest", deadline=None):
 def send_cost(gas, fee, px):
     """送る係が見込む 1 回の費用（ドル）。gas は見積もり、fee は (基本料金, チップ, ガス価格の上限か None)（wei）。live/ai_live.py と同じ式：
     ガスは 1.2 倍。1 ガスの値段は 基本料金 × 2 + チップ。上限の額に入らなければ、基本料金 × 1.125 + チップ まで下げてよい。"""
-    base, tip, cap = fee
+    base, tip, cap = fee[:3]
     gas, cap = int(gas * 1.2), base * 2 + tip if cap is None else cap
     top_fee, tip = min(base * 2 + tip, cap), min(tip, cap)
     if top_fee < cap:                               # 上限の表に無いチェーンは、送る係も下げない（基本料金の 2 倍のまま）
@@ -441,23 +489,33 @@ def send_cost(gas, fee, px):
 
 
 def fits(gas, fee, px, headroom=FEE_HEADROOM):
-    """基本料金が headroom 倍に上がっても、送る係の見込みが 1 回の上限に収まるか。"""
-    return send_cost(gas, (int(fee[0] * headroom), fee[1], fee[2]), px) <= TX_LIMIT_USD
+    """基本料金が headroom 倍に上がっても、送る係の見込みが 1 回の上限に収まるか。fee の 4 つ目（送る財布の残高、wei）があれば、残高にも収まるか。"""
+    base, tip = int(fee[0] * headroom), fee[1]
+    if len(fee) > 3 and fee[3] is not None and int(gas * 1.2) * (base * 9 // 8 + tip) > fee[3]:      # 送る係は 基本料金 × 1.125 ＋ チップ までしか下げない
+        return False
+    return send_cost(gas, (base, tip, fee[2]), px) <= TX_LIMIT_USD
 
 
 def read_fee(chain):
-    """→ (ガス価格, (基本料金, チップ, 上限))。基本料金が読めなければ、ガス価格で代える。"""
+    """→ (ガス価格, (基本料金, チップ, 上限, 送る財布の残高))。基本料金が読めなければ、ガス価格で代える。残高が読めなければ None。本番の回し方では FEE_KEEP_SEC だけ使い回す。"""
+    t, v = FEES.get(chain, (0.0, None))
+    if v and live_ctx() and clock() - t < FEE_KEEP_SEC:
+        return v
+
     def ask(method, params):
         try:
             return rpc(chain, method, params)
         except Exception:  # noqa: BLE001
             return None
-    with ThreadPoolExecutor(2) as ex:
+    with ThreadPoolExecutor(3) as ex:
         blk, tip = ex.submit(ask, "eth_getBlockByNumber", ["latest", False]), ex.submit(ask, "eth_maxPriorityFeePerGas", [])
+        bal = ex.submit(ask, "eth_getBalance", [SENDER, "latest"])
         price = int(rpc(chain, "eth_gasPrice", []), 16)
-        blk, tip = blk.result(), int(tip.result() or "0x0", 16)
+        blk, tip, bal = blk.result(), int(tip.result() or "0x0", 16), bal.result()
     cap = GAS_CAP_GWEI.get(chain)
-    return price, (int((blk or {}).get("baseFeePerGas") or hex(price), 16), tip, None if cap is None else int(cap * 1e9))
+    v = price, (int((blk or {}).get("baseFeePerGas") or hex(price), 16), tip, None if cap is None else int(cap * 1e9), int(bal, 16) if bal else None)
+    FEES[chain] = (clock(), v)
+    return v
 
 
 def spread(xs, n):
@@ -465,9 +523,25 @@ def spread(xs, n):
     return xs if len(xs) <= n else [xs[i * (len(xs) - 1) // (n - 1)] for i in range(n)]
 
 
-def choose(chain, lot, got, fee, px, block="latest"):
+def gas_known(chain, lot, g, block="latest"):
+    """ガスの見積もり。同じ道・同じ額なら GAS_KEEP_SEC だけ使い回す（本番の回し方だけ。窓が開いている数秒に何度も聞かない）。"""
+    k = (chain, lot["comet"], lot["asset"], g["amount"], json.dumps(g["route"]))
+    t, v = GASES.get(k, (0.0, None))
+    if v and clock() - t < GAS_KEEP_SEC:
+        return v
+    v = gas_of(chain, g["data"], block)
+    if v[1] == "estimate":
+        if len(GASES) > 1000:
+            GASES.clear()
+        GASES[k] = (clock(), v)
+    return v
+
+
+def choose(chain, lot, got, fee, px, block="latest", quick=False):
     """試した (道, 額) から出すものを決める。→ ({route, amount, profit, data, gas, over}, 確認の答え か None)
-    送る係の見込みが 1 回の上限に収まるもののうち、ガス代の後にいちばん残るもの。値上がりの余り（FEE_HEADROOM）まで見て無ければ、いまの基本料金で収まるもの。どれも収まらなければ、今までどおり利益が最大のもの（over = True）。"""
+    送る係の見込みが 1 回の上限（と送る財布の残高）に収まるもののうち、「ガス代の後に残る額 ＋ 残した分を次に買えたときの見込み × KEEP_SHARE」がいちばん大きいもの。
+    値上がりの余り（FEE_HEADROOM）まで見て無ければ、いまの基本料金で収まるもの。どれも収まらなければ、いちばん良いものに over を付ける（送る係が見送る見込み）。
+    quick（本番の回し方）：確認の往復を省く（送る係が直前に同じ取引を試す）。ガス代がごく安ければ、見積もりの往復も省く。"""
     best = {}
     for g in sorted(got, key=lambda g: -g["profit"]):
         if g["profit"] > 0:
@@ -475,12 +549,25 @@ def choose(chain, lot, got, fee, px, block="latest"):
     cands = [{**g, "data": buy_data(lot, g["amount"], g["route"])} for g in best.values()]
     if not cands:
         return None, None
-    usd = lambda g: g["profit"] / lot["scale"] * lot["base_usd"] - g["gas"][0] * (fee[0] + fee[1]) / 1e18 * px  # noqa: E731
+    one, p_usd = (fee[0] + fee[1]) / 1e18 * px, lambda g: g["profit"] / lot["scale"] * lot["base_usd"]
+    table = STAY.get(chain, STAY["arbitrum"]) if lot.get("moved") else ((0.0, 1.0),)
+    stay = lambda g: next(p for f, p in table if g["amount"] >= f * lot.get("need", 0) or not f)  # noqa: E731
+
+    def later(g):      # 残した分を、次に買えたときの見込み
+        rest = lot.get("need", 0) - g["amount"]
+        return KEEP_SHARE * max([p_usd(h) - GAS_FALLBACK * one for h in cands if h["amount"] <= rest] + [0])
+    for g in cands:
+        g["later"] = later(g)
+    cands.sort(key=lambda g: -stay(g) * (p_usd(g) + g["later"]))
+    if quick and fits(QUICK_GAS, fee, px) and p_usd(cands[0]) > 5 * GAS_FALLBACK * one:
+        cands[0].update({"gas": (GAS_FALLBACK, "skipped"), "over": False})
+        return cands[0], cands[0]["profit"]
+    usd = lambda g: stay(g) * (p_usd(g) + g["later"]) - g["gas"][0] * one  # noqa: E731
     with ThreadPoolExecutor(MAX_GAS_ASKS + 1) as ex:                # 本番と同じ取引の確認と、ガスの見積もりは同時に聞く（窓は数秒しか開かない）
-        check = ex.submit(confirm, chain, cands[0]["data"], block)
+        check = None if quick else ex.submit(confirm, chain, cands[0]["data"], block)
 
         def ask(xs):
-            for g, gas in zip(xs, ex.map(lambda g: gas_of(chain, g["data"], block), xs)):
+            for g, gas in zip(xs, ex.map(lambda g: gas_known(chain, lot, g, block) if quick else gas_of(chain, g["data"], block), xs)):
                 g["gas"] = gas
 
         def fit(room):
@@ -492,6 +579,8 @@ def choose(chain, lot, got, fee, px, block="latest"):
         ok = fit(FEE_HEADROOM) or fit(1)
         pick = max(ok, key=usd) if ok else cands[0]
         pick["over"] = not ok and pick["gas"][1] == "estimate"
+        if quick:
+            return pick, pick["profit"]
         return pick, check.result() if pick is cands[0] else confirm(chain, pick["data"], block)
 
 
@@ -503,26 +592,54 @@ def confirm(chain, data, block="latest"):
         return e
 
 
-def simulate(state, chain, lot, now, deadline, reverts, fee, px, block="latest"):
-    """全部の道を 2 通りの額で比べ、良い道だけ残りの額も試す。最後に、送る係の上限に収まる中でいちばん良いものを本番と同じ取引で確かめる。
-    fee は (ガス価格, (基本料金, チップ, 上限)) を返す関数（試している間に読み終わる）。"""
+def firsts(amounts, usd):
+    """道を比べるための額：まん中と、いちばん小さいもの。大きい在庫では、大きい方も（小さい額で良い道と、大きい額で良い道は違う）。"""
+    n = len(amounts)
+    return list(dict.fromkeys(([amounts[n // 4]] if usd >= 3e4 else []) + [amounts[n // 2], amounts[-1]]))
+
+
+def best_routes(got, near):
+    """試した中で良かった道を TOP_ROUTES 本まで。額ごとの 1 番、2 番…の順。黒字が 1 つも無ければ、いちばん惜しい道。"""
+    by, out = {}, []
+    for g in sorted(got, key=lambda g: -g["profit"]):
+        by.setdefault(g["amount"], []).append(g["route"])
+    rows = [by[x] for x in sorted(by, reverse=True)] or [[rt for _, rt, _ in sorted(near, key=lambda x: -x[0])]]
+    for i in range(max(map(len, rows))):
+        for r in rows:
+            if i < len(r) and r[i] not in out:
+                out.append(r[i])
+    return out[:TOP_ROUTES]
+
+
+def simulate(state, chain, lot, now, deadline, reverts, fee, px, block="latest", quick=False):
+    """道を額ごとに比べ、送る係の上限に収まる中でいちばん良いものを選ぶ。fee は (ガス価格, (基本料金, チップ, 上限, 残高)) を返す関数（試している間に読み終わる）。
+    前に良かった道を覚えていれば、往復 1 回で全部の額を試す。無ければ、全部の道を 2〜3 通りの額で比べてから、良い道だけ残りの額を試す。"""
     routes = routes_for(state, chain, lot, now)
     if not routes:
         reverts.append(("sim_revert_route", "no_pool"))
         return None
-    amounts = amounts_of(lot)
-    first = [amounts[len(amounts) // 2]] + ([amounts[-1]] if len(amounts) > 1 else [])
-    got = probe(chain, lot, [(rt, x) for x in first for rt in routes], reverts, block, deadline)
-    top = []
-    for g in sorted(got, key=lambda g: -g["profit"]):
-        if g["route"] not in top:
-            top.append(g["route"])
-    rest = [x for x in amounts if x not in first]
-    if rest and top and time.time() < deadline:       # いちばん小さい額でも通らなければ、大きい額は試さない
-        got += probe(chain, lot, [(rt, x) for x in rest for rt in top[:TOP_ROUTES]], reverts, block, deadline)
-    if not any(g["profit"] > 0 for g in got):
+    amounts, pair, near = amounts_of(lot), f"{chain}|{lot['asset']}|{lot['base']}", []
+    old = state.setdefault("good", {}).get(pair) or {"t": 0, "r": [], "dull": True}
+    good = [r for r in old["r"] if r in routes]
+    full = not good or not 0 <= now - old["t"] < FULL_SEC
+    if good and old["dull"] and not full:          # 前の回は黒字でなかった：いちばん小さい額だけで見張る（それが赤字なら、大きい額はもっと悪い）
+        if not any(g["profit"] > 0 for g in probe(chain, lot, [(rt, amounts[-1]) for rt in good], reverts, block, deadline, near)):
+            return None
+    first, jobs = firsts(amounts, lot["usd"]), [] if good and old["dull"] and full else [(rt, x) for x in amounts for rt in good]
+    if full:
+        jobs += [(rt, x) for x in first for rt in routes if (rt, x) not in jobs]
+    got = probe(chain, lot, jobs, reverts, block, deadline, near)
+    if full:
+        top = best_routes(got, near)
+        rest = [(rt, x) for x in amounts for rt in top if (rt, x) not in jobs]
+        if rest and got and clock() < deadline:       # どの道も返せなければ、残りの額は試さない
+            got += probe(chain, lot, rest, reverts, block, deadline, near)
+        old = {"t": now, "r": best_routes(got, near) or good}
+    plus = any(g["profit"] > 0 for g in got)
+    state["good"][pair] = {"t": old["t"], "r": old["r"], "dull": not plus}
+    if not plus:
         return None
-    pick, profit = choose(chain, lot, got, fee()[1], px, block)
+    pick, profit = choose(chain, lot, got, fee()[1], px, block, quick)
     if isinstance(profit, RpcError):
         reverts.append(classify_revert(profit))
         return None
@@ -539,9 +656,10 @@ def gas_of(chain, data, block="latest"):
 
 # ---------- 1 回 ----------
 
-def judge_races(state, chain, gone, lo, hi, res):
-    """在庫が減った売り物（gone：{鍵: 数え始めるブロック}）を、買い取りのログと見比べる。先にガス後プラスの試算ができていた → won_race、できていなかった → lost_race。"""
-    eps = state.setdefault("episodes", {})
+def judge_races(state, chain, gone, hi, res):
+    """在庫が減った売り物（gone：{鍵: [数え始めるブロック, その時に開いていた機会 か None]}）を、買い取りのログと見比べる。
+    先にガス後プラスの試算ができていた → won_race、できていなかった → lost_race。"""
+    lo = min(x[0] for x in gone.values())
     try:
         logs = rpc(chain, "eth_getLogs", [{"address": sorted({k.split("|")[0] for k in gone}), "topics": [T_BUY],
                                            "fromBlock": hex(max(lo, hi - RACE_BLOCKS)), "toBlock": hex(hi)}]) or []
@@ -554,10 +672,10 @@ def judge_races(state, chain, gone, lo, hi, res):
         if len(t) < 3:
             continue
         who, key, blk = "0x" + t[1][-40:].lower(), f"{lg['address'].lower()}|0x{t[2][-40:].lower()}", int(lg["blockNumber"], 16)
-        if key not in gone or blk < gone[key]:
+        if key not in gone or blk < gone[key][0]:
             continue
         by[who] = by.get(who, 0) + 1
-        ep = eps.get(f"{chain}|{key}")
+        ep = gone[key][1]
         kind = "won_race" if ep and blk > ep["block"] else "lost_race"
         cum[kind] += 1
         base = int((lg.get("data") or "0x0")[2:66] or "0", 16)
@@ -566,53 +684,125 @@ def judge_races(state, chain, gone, lo, hi, res):
     state["buyers"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:30])
 
 
+def rests(state, ek, lot, now):
+    """黒字でなかった在庫を、まだ試し直さなくてよいか。在庫か値段が 0.2% 以上動いたら、すぐ試し直す。"""
+    d = state.setdefault("dull", {}).get(ek)
+    return bool(d) and now < d["next"] and abs(lot["usd"] / d["usd"] - 1) < 0.002
+
+
+def note_dull(state, ek, lot, now, alert):
+    """黒字でなかった在庫を次に試す時刻。0.5 秒から倍々に空ける。大きい在庫は、警報の間は 1 秒より空けない（売り場の値段が戻る窓は 1〜5 秒）。"""
+    n = min((state.setdefault("dull", {}).get(ek) or {"n": -1})["n"] + 1, 10)
+    top = DULL_BIG if alert and lot["usd"] >= BIG_USD else DULL_MAX
+    state["dull"][ek] = {"n": n, "usd": lot["usd"], "next": round(now + min(DULL_FIRST * 2 ** n, top), 2)}
+
+
+def repeat_sec(ep, now, live):
+    """同じ在庫の依頼を出し直す間隔。本番の回し方では、在庫が動いている間は短く、黒字のまま動かないもの（上限・残高で送れない等）は長く。"""
+    return next(x for a, x in REPEAT if now - (ep or {}).get("a", now) < a) if live else INTENT_REPEAT_SEC
+
+
+def shaking(chain, now, px):
+    """このチェーンで自分が読んだ値段が、SHAKE_SEC の間に SHAKE 以上動いたか。"""
+    q = SEEN.setdefault(chain, [])
+    if px > 0 and (not q or now - q[-1][0] >= 5):
+        q.append((now, px))
+        while now - q[0][0] > SHAKE_SEC:
+            q.pop(0)
+    ps = [p for _, p in q] + ([px] if px > 0 else [])
+    return bool(ps) and max(ps) / min(ps) - 1 >= SHAKE
+
+
 def one_chain(state, chain, t0, res):
+    ctx = live_ctx()
+    live, alert = ctx is not None, bool((ctx or {}).get("alert") or (ctx or {}).get("crash"))
     m = load_market(state, chain, t0)
     head, native_usd, weth_usd, stock, quotes, miss = read_stock(chain, m)
+    alert = live and (shaking(chain, t0, weth_usd) or alert)
+    eps, row = state.setdefault("episodes", {}), {"head": head, "lots": 0, "stock_usd": 0.0}
     last = state.setdefault("stock", {}).get(chain) or {}
     old, at = last.get("s") or {}, last.get("at") or {}      # 12-27：在庫が読めなかった売り物（miss）は 0 とみなさず、前の値と、最後に読めたブロック（at）を残す
-    gone = {k: at.get(k, last["b"]) + 1 for k, v in old.items() if k not in miss and int(v) > stock.get(k, 0)}
-    if gone:
-        judge_races(state, chain, gone, min(gone.values()), head, res)
-    eps, asked, row = state.setdefault("episodes", {}), state.setdefault("asked", {}), {"head": head, "lots": 0, "stock_usd": 0.0}
+    gone = dict(state.setdefault("gone", {}).get(chain) or {})      # 減った在庫のうち、まだ買い取りのログを読んでいないもの
+    moved = state.setdefault("moved", {})                           # 在庫 → 最後に減ったのを見た時刻
+    for k, v in old.items():
+        if k not in miss and int(v) > stock.get(k, 0):
+            gone.setdefault(k, [at.get(k, last["b"]) + 1, eps.get(f"{chain}|{k}")])
+            moved[f"{chain}|{k}"] = t0
     state["stock"][chain] = {"b": head, "s": {k: str(v) for k, v in {**{k: old[k] for k in miss if k in old}, **stock}.items()},
                              "at": {k: at.get(k, last["b"]) for k in miss if k in old}}
     lots = lots_of(chain, m, stock, weth_usd, quotes)
     row["stock_usd"] = round(sum(x["usd"] for x in lots), 2)
     res["chains"][chain] = row
-    todo = [x for x in lots if x["usd"] >= CHAINS[chain]["min_usd"]]
+    todo = [{**x, "moved": live and t0 - moved.get(f"{chain}|{x['key']}", 0) < MOVED_SEC} for x in lots if x["usd"] >= CHAINS[chain]["min_usd"]]
     row["lots"] = len(todo)
     unread = miss | {k for k in stock if k not in quotes}      # 在庫か値段が読めなかっただけのものは、機会を消さない（次に読めたときに、もう 1 回数えてしまう）
-    for k in [k for k in eps if k.startswith(chain + "|") and k.split("|", 1)[1] not in {x["key"] for x in todo} | unread]:
-        eps.pop(k)
-    if not todo:
-        row["routes"] = "%d/%d" % warm(state, chain, m, t0)
-        return
-    if not (0.01 < native_usd < 100000 and 0.01 < weth_usd < 100000):
+    for d in (eps, state.setdefault("dull", {}), moved):
+        for k in [k for k in d if k.startswith(chain + "|") and k.split("|", 1)[1] not in {x["key"] for x in todo} | unread]:
+            d.pop(k)
+    state["gone"][chain] = gone
+    if todo and not (0.01 < native_usd < 100000 and 0.01 < weth_usd < 100000):
         fail(res, "price_unreliable", chain)
         return
+    plus = try_lots(state, chain, t0, res, todo, native_usd, live, alert) if todo else False
+    # 買い取りのログは、本番では急ぎの在庫が無い時に読む（依頼の道に往復を足さない。先に試算できていたかは gone に覚えてある）
+    if gone and (not live or not plus):
+        judge_races(state, chain, gone, head, res)
+        gone = {}
+    state["gone"][chain] = gone
+    if not todo or (live and not plus and not alert):
+        row["routes"] = "%d/%d" % warm(state, chain, m, t0)
+    look, keys = LOOK.get(chain, LOOK_SLOW)[0 if alert else 1], [f"{chain}|{x['key']}" for x in todo]
+    if live and res.get("left"):   # まだ試していない在庫がある：すぐ続ける
+        row["again"] = 0.02
+    elif plus:                     # 黒字の在庫がある：在庫が動いている間は続けて見る
+        row["again"] = max(AGAIN_SEC, round(min(repeat_sec(eps[k], t0, live) for k in keys if k in eps) / 3, 2))
+    else:                          # 試せていない在庫（通信の失敗・4 つ目以降）は 1 秒後、黒字でなかった在庫は決めた時刻に
+        row["again"] = round(max(0.1, min([look] + [state["dull"][k]["next"] - clock() if k in state["dull"] else 1.0 for k in keys])), 2)
+
+
+def try_lots(state, chain, t0, res, todo, native_usd, live, alert):
+    """在庫を大きい順に試し、黒字なら依頼を出す。→ 黒字のものがあったか。本番の回し方では、依頼が 1 本出たらすぐ返し（残りは次に見た時に）、
+    頼んだばかりの在庫（repeat_sec の間）は試し直さない。"""
+    eps, asked, plus = state["episodes"], state.setdefault("asked", {}), False
     pool = ThreadPoolExecutor(1)
     price = pool.submit(read_fee, chain)      # 試算と同時に聞く
     pool.shutdown(wait=False)
     deadline = t0 + STEP_BUDGET_SEC
+    def wait_turn(x):      # 頼んだばかりで、在庫も動いていない：答えは変わらないので、ほかの在庫を先に見る
+        ek = f"{chain}|{x['key']}"
+        ep = eps.get(ek)
+        return bool(ep) and abs(x["stock"] / ep.get("s", x["stock"]) - 1) < 0.01 and t0 - asked.get(ek, 0) < repeat_sec(ep, t0, live)
+    known, held, tried, broken = todo, [], 0, False
+    if live:
+        todo = [x for x in todo if not rests(state, f"{chain}|{x['key']}", x, t0)]
+        plus, todo = any(wait_turn(x) for x in todo), [x for x in todo if not wait_turn(x)]
+        ep_of = lambda x: eps.get(f"{chain}|{x['key']}")  # noqa: E731
+        top = max([x["usd"] for x in known if ep_of(x) and t0 - ep_of(x).get("a", 0) < HOLD_SEC and t0 - BOOK.get(f"{chain}|{x['key']}", (0,))[0] < BOOK_SEC] + [0])
+        held = [x for x in todo if x["usd"] < HOLD * top]
+        todo = [x for x in todo if x["usd"] >= HOLD * top]
     for lot in todo[:MAX_LOTS]:
-        if time.time() > deadline:
+        tried += 1
+        if clock() > deadline:
             res["budget_cut"] = 1
             break
         ek, reverts = f"{chain}|{lot['key']}", []
         res["opportunities"] += ek not in eps and ek not in state.setdefault("seen_lots", {})
         state.setdefault("seen_lots", {})[ek] = int(t0)
-        best = simulate(state, chain, lot, t0, deadline, reverts, price.result, native_usd)
+        best = simulate(state, chain, lot, t0, deadline, reverts, price.result, native_usd, **({"quick": True} if live else {}))
         for _, name in reverts:
             res["revert_detail"][name] = res["revert_detail"].get(name, 0) + 1
-        c = {"chain": chain, "comet": lot["comet"], "asset": lot["asset"], "stock_usd": round(lot["usd"], 2), "block": head}
+        c = {"chain": chain, "comet": lot["comet"], "asset": lot["asset"], "stock_usd": round(lot["usd"], 2), "block": state["stock"][chain]["b"]}
         res["candidates"] = (res["candidates"] + [c])[:8]
         if best is None:
             kinds = [k for k, _ in reverts] or ["sim_negative"]
             c["result"] = max(set(kinds), key=kinds.count)
             fail(res, c["result"])
-            if not any(k.startswith("rpc_") or k == "budget_cut" for k in kinds):      # 12-27：通信の失敗・時間切れが混ざる回は、黒字でなくなったとは言えない
+            broken = broken or any(k.startswith("rpc_") for k in kinds)
+            if live and lot["usd"] >= 100 and any(x == "InsufficientReserves" for _, x in reverts):      # 見てから試すまでに、ほかの人が買った：すぐ見直す
+                state["dull"][ek] = {"n": -1, "usd": lot["usd"], "next": round(t0, 2)}
+            elif not any(k.startswith("rpc_") or k == "budget_cut" for k in kinds):      # 12-27：通信の失敗・時間切れが混ざる回は、黒字でなくなったとは言えない
                 eps.pop(ek, None)
+                note_dull(state, ek, lot, t0, alert)
             continue
         gas, src = best["gas"]
         gas_price, fee = price.result()
@@ -624,59 +814,158 @@ def one_chain(state, chain, t0, res):
         if net <= 0:
             fail(res, "sim_negative")
             eps.pop(ek, None)
+            note_dull(state, ek, lot, t0, alert)
             continue
+        plus = True
+        state["dull"].pop(ek, None)
         res["sim_positive_now"] += 1
         res["over_limit_now"] += best["over"]           # 1 回の上限（TX_LIMIT_USD）に収まるものが無かった在庫の数。依頼は出すが、送る係が見送る見込み
-        if t0 - asked.get(ek, 0) >= INTENT_REPEAT_SEC:
+        ep, have = eps.get(ek), lot["stock"]
+        if ep and abs(have / ep.get("s", have) - 1) >= 0.01:      # 在庫が動いた（自分か他人が買った・新しい引き取り）：また続けて出す
+            ep = eps[ek] = {**ep, "s": have, "a": t0}
+            asked.pop(ek, None)
+        if t0 - asked.get(ek, 0) >= repeat_sec(ep, t0, live) and not (live and (chain in NO_SEND or best["over"])):
             res["offers"].append((net, ek, {"chain": chain, "why": f"Comet {lot['comet'][:8]} の {lot['asset'][:8]} 純益 {net:.4f} ドル",
                                             "data": "0x" + buy_data(lot, best["amount"], best["route"], min_profit_floor(best["profit"], p_usd, cost)).hex()}))
+            BOOK[ek] = (t0, have, res["offers"][-1])
+            if live:
+                asked[ek] = clock()
         if ek not in eps:             # 同じ在庫の同じ機会は 1 回だけ数える
-            eps[ek] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
+            eps[ek] = {"block": c["block"], "t": int(t0), "net_usd": round(net, 6), "s": have, "a": t0}
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+        if live and res["offers"]:      # 1 本出せたらすぐ返す（残りの在庫は、すぐ次の回で試す）。上限超え・頼んだばかりの在庫なら、次の在庫を試す
+            break
+    if live and res["offers"]:
+        new = {ek for _, ek, _ in res["offers"]}
+        for x in known:                 # 少し前に出した依頼も、在庫が動いていなければ一緒に渡す。送る係は、手が空いた時に見込みの大きい順に 1 本ずつ出す
+            t, s, offer = BOOK.get(f"{chain}|{x['key']}", (0, 0, None))
+            if offer and offer[1] not in new and t0 - t < BOOK_SEC and abs(x["stock"] / s - 1) < 0.01 and x not in held:
+                res["offers"].append(offer)
+    res["left"] = 0 if broken else len(todo) - tried      # まだ試していない在庫の数（通信が失敗した回は、続けて聞かない）
+    return plus
+
+
+# state のうち、チェーンごとに分かれているもの（鍵が「チェーン」か「チェーン|…」）。中の値は、その場で書き換えずに置き換える（裏の仕事と保存が重ならないように）
+PARTS = ("market", "stock", "episodes", "routes", "warm_t", "seen_lots", "asked", "good", "dull", "gone", "moved")
+
+
+def blank():
+    return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}, "chains": {}, "candidates": [],
+            "revert_detail": {}, "sim_positive_now": 0, "over_limit_now": 0, "offers": []}
+
+
+def job(sub, chain, t0):
+    """1 チェーンを 1 回見る（別のスレッド）。sub はそのチェーンの分だけの state の写し。→ (sub, 成績, 休ませるか)"""
+    res, ok = blank(), False
+    try:
+        one_chain(sub, chain, t0, res)
+        ok = True
+    except ValueError as e:
+        fail(res, "market_config_bad" if "market_config_bad" in str(e) else "rpc_denied", f"{chain}:{e}")
+        res["errors"] += "market_config_bad" in str(e)
+    except Exception as e:  # noqa: BLE001
+        fail(res, rpc_kind(e), f"{chain}:{type(e).__name__}:{e}")
+    sec, row = clock() - t0, res["chains"].setdefault(chain, {})
+    row["sec"] = round(sec, 2)
+    return sub, res, sec > SLOW_SEC and not ok
+
+
+def begin(state, chain, now):
+    """そのチェーンの分の写しを渡して、裏で見始める。"""
+    mine = lambda k: k == chain or k.startswith(chain + "|")  # noqa: E731
+    return POOL.submit(job, {p: {k: v for k, v in (state.get(p) or {}).items() if mine(k)} for p in PARTS}, chain, now)
+
+
+def absorb_job(state, res, chain, done):
+    """終わった仕事の state と成績を合わせる。"""
+    sub, r, slow = done
+    for p in PARTS:
+        d = state.setdefault(p, {})
+        for k in [k for k in d if (k == chain or k.startswith(chain + "|")) and k not in sub.get(p, {})]:
+            d.pop(k)
+        d.update(sub.get(p, {}))
+    if sub.get("race_cum"):
+        cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
+        for k, n in sub["race_cum"].items():
+            cum[k] = cum.get(k, 0) + n
+        by = state.get("buyers", {})
+        for k, n in sub.get("buyers", {}).items():
+            by[k] = by.get(k, 0) + n
+        state["buyers"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:30])
+        state["races"] = (state.get("races", []) + sub.get("races", []))[-20:]
+    for k in ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step", "sim_positive_now", "over_limit_now", "budget_cut"):
+        if k in r:
+            res[k] = round(res.get(k, 0) + r[k], 6)
+    for k in ("fail_kind", "revert_detail"):
+        for x, n in r[k].items():
+            res[k][x] = res[k].get(x, 0) + n
+    res["candidates"] = (res["candidates"] + r["candidates"])[-8:]
+    res["offers"] += r["offers"]
+    res["chains"].update(r["chains"])
+    if r.get("error_detail"):
+        res["error_detail"] = (res.get("error_detail", []) + r["error_detail"])[-6:]
+    if slow:
+        state["rest"][chain] = clock() + REST_SEC
+
+
+def look_all(state, res, t0):
+    """試算だけの回し方：休んでいないチェーンを 1 回ずつ、同時に見る。遅い 1 つのチェーンが、ほかを待たせない。"""
+    todo = {}
+    for c in CHAINS:
+        if t0 < state["rest"].get(c, 0):
+            res["chains"][c] = {"rest": True}
+        else:
+            todo[c] = begin(state, c, t0)
+    for c, f in todo.items():
+        absorb_job(state, res, c, f.result())
+
+
+def look_on(state, res, t0):
+    """本番の回し方：LOOP_SEC の間、チェーンごとの間隔で見続ける。依頼が出たらすぐ返す。終わっていない仕事は JOBS に残り、次の回で受け取る。"""
+    while True:
+        now = clock()
+        for c in CHAINS:
+            if c not in JOBS and now >= max(NEXT.get(c, 0), state["rest"].get(c, 0)):
+                JOBS[c] = begin(state, c, now)
+        soon = min([max(NEXT.get(c, 0), state["rest"].get(c, 0)) for c in CHAINS if c not in JOBS] + [t0 + LOOP_SEC])
+        wait(list(JOBS.values()), timeout=max(0.02, min(soon - clock(), 0.5)), return_when=FIRST_COMPLETED) if JOBS else time.sleep(max(0.02, min(soon - now, 0.5)))
+        for c in [c for c, f in JOBS.items() if f.done()]:
+            done = JOBS.pop(c).result()
+            absorb_job(state, res, c, done)
+            row = done[1]["chains"].get(c) or {}
+            NEXT[c] = clock() + row.get("again", LOOK.get(c, LOOK_SLOW)[0])      # 失敗した回は、警報の間の間隔で聞き直す
+            ROWS[c] = row
+        if res["offers"] or clock() - t0 >= LOOP_SEC:
+            break
+    res["chains"] = {**ROWS}
 
 
 def step(state: dict) -> dict:
-    t0 = time.time()
-    res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}, "chains": {}, "candidates": [],
-           "revert_detail": {}, "sim_positive_now": 0, "over_limit_now": 0, "offers": []}
+    t0 = clock()
+    res = blank()
     state["seen_lots"] = {k: t for k, t in state.get("seen_lots", {}).items() if t0 - t < 3600}      # 1 時間見えなかった在庫は、次に出たら新しい機会
     state["asked"] = {k: t for k, t in state.get("asked", {}).items() if t0 - t < 3600}
-    for k in ("market", "stock", "episodes", "routes"):
+    for k in PARTS + ("rest",):
         state.setdefault(k, {})
-
-    rest = state.setdefault("rest", {})
-
-    def run(chain):
-        if t0 < rest.get(chain, 0):
-            res["chains"][chain] = {"rest": True}
-            return
-        ok = False
-        try:
-            one_chain(state, chain, t0, res)
-            ok = True
-        except ValueError as e:
-            fail(res, "market_config_bad" if "market_config_bad" in str(e) else "rpc_denied", f"{chain}:{e}")
-            res["errors"] += "market_config_bad" in str(e)
-        except Exception as e:  # noqa: BLE001
-            fail(res, rpc_kind(e), f"{chain}:{type(e).__name__}:{e}")
-        sec, row = time.time() - t0, res["chains"].setdefault(chain, {})
-        row["sec"] = round(sec, 2)
-        if sec > SLOW_SEC and not ok:
-            rest[chain] = time.time() + REST_SEC
-
-    with ThreadPoolExecutor(max_workers=len(CHAINS)) as ex:      # 遅い 1 つのチェーンが、ほかを待たせない
-        list(ex.map(run, list(CHAINS)))
+    (look_on if live_ctx() is not None else look_all)(state, res, t0)
+    if res["offers"] and live_ctx() is not None:      # ほかのチェーンで少し前に出した依頼も、在庫が動いていなければ一緒に渡す（依頼のファイルは毎回書き直される）
+        mine = {ek.split("|")[0] for _, ek, _ in res["offers"]}
+        for ek, (t, s, offer) in list(BOOK.items()):
+            c, k = ek.split("|", 1)
+            if c not in mine and clock() - t < BOOK_SEC and abs(int(((state["stock"].get(c) or {}).get("s") or {}).get(k, 0)) / s - 1) < 0.01:
+                res["offers"].append(offer)
     offers = sorted(res.pop("offers"), key=lambda x: -x[0])[:MAX_INTENTS]
     if offers:                    # 12-27：出した時刻は選んだ分だけに付ける（全部に付けると、枠に入らなかった在庫が、依頼していないのに 45 秒出ない）
-        state["asked"].update({ek: int(t0) for _, ek, _ in offers})
+        if live_ctx() is None:    # 本番の回し方では、試した時に付けてある
+            state["asked"].update({ek: clock() for _, ek, _ in offers})
         res["intents"] = [x for _, _, x in offers]
     if not res["candidates"]:
         fail(res, "no_opportunity")
     by = state.get("buyers", {})
     res.update({"race_cum": state.get("race_cum"), "races_last": state.get("races", [])[-3:], "open_episodes": len(state["episodes"]),
-                "top_buyers": list(by.items())[:5], "earner_seen": sum(by.get(e, 0) for e in EARNERS), "sec": round(time.time() - t0, 2)})
+                "top_buyers": list(by.items())[:5], "earner_seen": sum(by.get(e, 0) for e in EARNERS), "sec": round(clock() - t0, 2)})
     return res
 
 

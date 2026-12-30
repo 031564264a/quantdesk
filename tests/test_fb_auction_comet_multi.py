@@ -349,9 +349,11 @@ def test_step_on_chain(env, monkeypatch, l1_number):
     if l1_number:                 # Arbitrum の形：まとめ読みのブロック番号は別のチェーンの番号。勝ち負けのログの範囲に使ってはいけない
         monkeypatch.setitem(u.CHAINS["x"], "l1_number", True)
         monkeypatch.setattr(u, "S_BLOCK", u.sel("tenTimesBlockNumber()"))
+        _rpc(env["url"], "anvil_setCode", [u.ARBSYS, "0x4360005260206000f3"])      # 本物の番号を返す窓口（ArbSys）。12-30：同じまとめ読みの中で聞く
     key = f"x|{weth}|{usd}"
     st = {"routes": {key: {"t": time.time(), "r": [[[env[k], 0, usd]] for k in ("bad", "shallow", "deep")]}}}
     st["warm_t"] = {"x": time.time() + 999}       # 偽の売り場には取引所の一覧が無いので、先の下調べは止めておく
+    _rpc(env["url"], "anvil_setBalance", [u.SENDER, hex(E18)])
     r = u.step(st)
     assert r["errors"] == 0 and r["opportunities"] == 0 and r["fail_kind"] == {"no_opportunity": 1}, r
     env["t"](weth, "mint(address,uint256)", [env["comet"], 10 * E18])            # 引き取りで在庫が 10 個（割引の値段で 19,000 ドル）
@@ -382,6 +384,11 @@ def test_step_on_chain(env, monkeypatch, l1_number):
         mp.setattr(u, "TX_LIMIT_USD", 1e-9)
         r = u.step(st)
         assert r["over_limit_now"] == 1 and r["candidates"][0]["over_limit"] is True and r["candidates"][0]["result"] == "sim_ok"
+    # 送る財布のガスの残高が足りない → 同じく「上限を超える」
+    _rpc(env["url"], "anvil_setBalance", [u.SENDER, hex(10 ** 9)])
+    r = u.step(st)
+    assert r["over_limit_now"] == 1 and r["candidates"][0]["over_limit"] is True
+    _rpc(env["url"], "anvil_setBalance", [u.SENDER, hex(E18)])
     # 浅い売り場だけなら、全部ではなく黒字になる額を選ぶ
     st["routes"][key]["r"] = [[[env["shallow"], 0, usd]]]
     c = u.step(st)["candidates"][0]

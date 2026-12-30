@@ -106,7 +106,13 @@ SEND_GAP = 60                                 # 同じ単位の送信の間隔�
 # 12-30：清算の単位は全部、成功した後は 3 秒。急落の日は同じ市場で何件も続けて割れる（12-05 の Avalanche は 1 分に 5 件）。60 秒に 1 本では残りを全部逃す。
 # 取り消し・受領書なしの後は、今までどおり SEND_GAP だけ休む（apply_result）。同じチェーンは結果が出るまで 1 本ずつなのも変わらない
 SEND_GAP_LIQ = 3
-SEND_GAP_OK = {"fb_liq_midnight_base": 3, "fb_liq_moonwell_base": 3, "fb_liq_moonwell_split_base": 3, "fb_liq_moonwell_early_base": 3}
+SEND_GAP_OK = {"fb_liq_midnight_base": 3, "fb_liq_moonwell_base": 3, "fb_liq_moonwell_split_base": 3, "fb_liq_moonwell_early_base": 3,
+               "fb_auction_comet_multi": 3}      # 12-30：Compound の割引買い。急落の日は、分けて買う方が多く残る（notes/2026-12-30-2330-comet-discount.md）
+# 12-30 オーナー指示「利益が最大化する方法をお願いします」：取り消しの後の休み（SEND_GAP）の間でも、次の依頼の純益の見込みが「その取り消しで払ったガス代 × BAD_MUL」以上なら待たない。
+# 01-31 の Optimism の Compound では、0.003 ドルの取り消し 1 回の後の 60 秒で、約 850 ドルを取り逃していた（再現）。続けて BAD_MAX 回取り消されたら、今までどおり休む。
+# 送る前の確認（試算・閉じ込め・値段）と、1 回・1 日の上限は変わらない。自分の入札を持つ Moonwell（EV_UNITS）と、結果が分からない（受領書なし）ときは、今までどおり休む
+BAD_MUL, BAD_MAX, BAD_FORGET = 20, 4, 600
+_BAD, _FREE = {}, {}                          # 単位 → (続けて取り消された数, 最後の取り消しのガス代（ドル）, その時刻) ／ 単位 → 最後に成功した送信の時刻
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
 CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallback", "executeOperation", "onMorphoFlashLoan", "onMorphoLiquidate",
@@ -1219,6 +1225,30 @@ def settle_result(job, rec):
     return {"job": job, "used": used, "ok": ok_tx, "got": got, "row": row}
 
 
+def note_rest(unit, ok, known, used, sent):
+    """取り消しの後の休みを、見込みの大きい依頼だけは待たせないための覚え書き（worth_now・last_send が読む）。この起動の間だけ。再起動の後は、今までどおり休む。"""
+    if ok:
+        _BAD.pop(unit, None)
+        _FREE[unit] = max(_FREE.get(unit, 0), sent)
+        return
+    n, _, at = _BAD.get(unit, (0, 0.0, 0))
+    _BAD[unit] = ((n if sent - at < BAD_FORGET else 0) + 1 if known else BAD_MAX, used, sent)
+    _FREE.pop(unit, None)
+
+
+def last_send(unit, state):
+    """間隔を数える元の時刻。取り消しの後は、state に先の時刻が入っている。その休みの間に送ったものが成功したら、成功した送信の時刻から数え直す。"""
+    t = state.get(unit, 0)
+    return min(t, _FREE[unit]) if unit in _FREE else t
+
+
+def worth_now(unit, it):
+    """取り消しの後の休みを待たずに、送る前の確認へ進めてよい依頼か。"""
+    n, used, _ = _BAD.get(unit, (BAD_MAX, 0.0, 0))
+    own = unit in EV_UNITS or unit in BURST or unit in PRIVATE or unit in feed_burst.FEED_BURST      # 自分の送り方を持つ単位は、今までどおり休む
+    return not own and n < BAD_MAX and _said_net(it) >= BAD_MUL * max(used, 0.0005)
+
+
 def apply_result(res, today, state, led=None):
     """settle_result の数を、その日の帳簿（today）と単位ごとの最後の送信（state）に足す。順番と中身は 12-23 までの execute と同じ。
     led を渡すと、押さえの番号を帳簿の _settled に足す（数と同じ 1 回の書き込みで残る。その後で止まっても、再起動の後に 2 度数えない）。"""
@@ -1230,6 +1260,7 @@ def apply_result(res, today, state, led=None):
     # 12-17 01:58：通知とダッシュボード用に、成功・取り消しと利益（送る直前の試算の純益。依頼の why の「純益 X ドル」）を帳簿に残す
     if not ok_tx:
         state[job["unit"]] = job["now"] + SEND_GAP - job["gap"]      # 次は now + SEND_GAP から（間隔の短い単位も、取り消し・受領書なしの後は普通に休む）
+    note_rest(job["unit"], ok_tx, res["row"].get("status") is not None, used, job["now"])
     if led is not None and job["unit"] in EV_UNITS and res["row"].get("status") is not None:      # 受領書が無い＝結果不明は、成功の割合に入れない
         rate, k = led.setdefault("_rate", {}), job["unit"] + ("|ok" if ok_tx else "|bad")      # 数だけの形（帳簿は増分を足して合わせる）
         rate[k] = rate.get(k, 0) + 1
@@ -1626,7 +1657,7 @@ PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
                # 置く費用（12-30 の実測のガス価格）と 30 日の見込み：fluid_poly 約 0.06／39.5、rmm_gnosis 0.001 未満／1.2、mendi_linea 約 0.56／6.3 ドル（約 3 日で戻る）
                "fb_liq_fluid_poly", "fb_liq_rmm_gnosis", "fb_liq_mendi_linea",
                # 12-30 オーナー指示「利益が出ない要因を…全て修正」。契約が無い単位は 30 秒おきにしか動かず（契約があればブロックごと）、相手は 4〜8 秒で取る。
-               # 置く費用は約 0.0008 ドル（Scroll の残高 0.061 ドル）。30 日の見込みは notes/2026-12-30-0010-which-bots-run.md
+               # 置く費用は約 0.2〜0.37 ドル（L1 の費用が大半。前に 0.0008 ドルと書いたのは誤り）。30 日の見込みは notes/2026-12-30-0010-which-bots-run.md
                "fb_liq_aave3_scroll"}
 
 
@@ -3051,14 +3082,15 @@ def execute(signer_cls=KmsSigner, now=None):
         its = [i for i in its if not i.get("timed")]      # 印の付いた依頼は、いつもの道では送らない（まだ起きていない状態の試算が前提のため）
         gap = SEND_GAP_OK.get(unit, SEND_GAP_LIQ if unit.startswith("fb_liq_") else SEND_GAP)
         rows = wait_take(unit, its, v, now)        # 12-30：前の回に見送った依頼（最大 30 秒）も一緒に、純益の見込みの大きい順に見る
-        resting = now - state.get(unit, 0) < gap
-        for it, ok_at, head, _ in rows if resting else rows[3:]:
+        if now - last_send(unit, state) < gap:     # 休みの間。取り消しの後の休みだけは、見込みが取り消しのガス代よりずっと大きい依頼を通す
+            for it, ok_at, head, _ in [r for r in rows if not worth_now(unit, r[0])]:
+                wait_keep(unit, it, ok_at, head, now)
+            rows = [r for r in rows if worth_now(unit, r[0])]
+        for it, ok_at, head, _ in rows[3:]:
             wait_keep(unit, it, ok_at, head, now)
-        if resting:
-            continue
         if not rows:                               # 12-24：依頼の無い単位は、関数の番号の計算もしない（下のループは何もしないので同じ）
             continue
-        sel = selector_of(cfg["src"], cfg["entry"])
+        sel, sent_here = selector_of(cfg["src"], cfg["entry"]), False
         for it, ok_at, head, held in rows[:3]:
             chain, data = str(it.get("chain", "")), str(it.get("data", ""))
             to = chains.get(chain)
@@ -3080,7 +3112,7 @@ def execute(signer_cls=KmsSigner, now=None):
                 report["skipped"][f"{unit}@{chain}"] = feed_burst.arm(sys.modules[__name__], unit, to, it, lambda: cached_signer(signer_cls, key), limits,
                                                                       time.time(), jload(ROOT / "live" / "ai_reviewed.json", {}))
                 continue                           # いま取れる依頼（いつもの道）は止めない
-            if held and now - state.get(unit, 0) < gap:      # この回にもう 1 本出した：取っておいた分は、間隔が空いてから 1 本ずつ
+            if held and sent_here:      # この回にもう 1 本出した：取っておいた分は、間隔が空いてから 1 本ずつ
                 wait_keep(unit, it, ok_at, head, now)
                 continue
             if chain_busy(chain):                  # 12-24：このチェーンに結果待ちの取引がある。番号（nonce）を重ねないよう、結果が出てから（前は全チェーンが待っていた）
@@ -3217,7 +3249,9 @@ def execute(signer_cls=KmsSigner, now=None):
                 t_sent = time.time()
                 stage.update(_SEND_MS)
                 job["h"], job["t_sent"] = h, t_sent
-                state[unit] = now
+                state[unit], sent_here = now, True
+                if unit in _FREE:
+                    _FREE[unit] = now
                 seen.append(hk)
                 del seen[:-500]
                 if ASYNC_RECEIPT:
