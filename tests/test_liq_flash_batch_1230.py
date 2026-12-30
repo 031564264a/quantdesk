@@ -2412,3 +2412,116 @@ def test_the_highest_price_everyone_can_pay_uses_each_number_only_for_its_owner(
         need = lambda p: sum(max(0, g * p - h) for g, h in zip(gas, held + [0] * n))  # noqa: B023,E731
         p = b.top_price(free, gas, held)
         assert need(p) <= free < need(p + 1), (free, gas, held, p)
+
+
+def test_the_higher_cap_changes_nothing_until_the_owner_writes_it():
+    """crash_max_gwei：limits.yaml に行が無い・ふつうの上限以下・そのチェーンを止めてある（0）なら、上限の表は同じもの。いまの limits.yaml には無い。"""
+    b = load()[2]
+    usual = {"x_per_tx_usd": 5, "n_daily_loss_usd": 20, "max_gas_gwei": {"polygon": 3000.0, "scroll": 0.0, "base": 2.0}}
+    assert b.big_caps(usual, "polygon") is usual and "crash_max_gwei" not in b.load_limits(ROOT / "live/limits.yaml")
+    for up in ({"polygon": 3000.0}, {"polygon": 100.0}, {"base": 9.0}, {}):
+        x = {**usual, "crash_max_gwei": up}
+        assert b.big_caps(x, "polygon") is x
+    x = {**usual, "crash_max_gwei": {"polygon": 20000.0, "scroll": 5.0}}
+    y = b.big_caps(x, "polygon")
+    assert y == {**x, "max_gas_gwei": {"polygon": 20000.0, "scroll": 0.0, "base": 2.0}} and x["max_gas_gwei"]["polygon"] == 3000.0
+    assert b.big_caps(x, "scroll") is x and b.big_caps(x, "base") is x
+
+
+def test_the_higher_cap_is_only_for_the_big_ones(monkeypatch, tmp_path):
+    """混み具合が 6,000 gwei：ふつうの上限（3,000）では 1 本も入れない。crash_max_gwei があれば、大口だけがその値段まで払う。小口は今までどおり 3,000 まで。"""
+    _, _, b = load()
+    go, c, sent, asked, events = crowded(b, monkeypatch, tmp_path, 120.0, 1287, 9000, 6000)
+    assert go(688, 238, 12)[0] == [0, 0, 0]
+    c.limits = {**c.limits, "crash_max_gwei": {"polygon": 20000.0}}
+    prices, _ = go(688, 238, 12)
+    assert prices[2] == 0 and 20000 >= prices[0] >= prices[1] > 1287 * 1.05 + 6000 and c.cap_wei() == 3000 * 10 ** 9 and c.cap_wei(True) == 20000 * 10 ** 9
+    best = {**c.simulate(A), "profit": 688 * 10 ** 6, "profit_usd": 688.0}
+    c.handle(A, 1, best=best, asked=True)
+    assert len(sent) == 1 and 7300 < sent[0]["maxFeePerGas"] / 1e9 <= 20000 and sent[0]["gas"] * sent[0]["maxFeePerGas"] / 1e18 * 0.05 <= 5
+    small = {**c.simulate(A), "profit": 12 * 10 ** 6, "profit_usd": 12.0}
+    c.handle(B_, 1, best=small, asked=True)
+    assert len(sent) == 1 and events[-1]["event"] == "skip_gas_price_over_cap"
+    c.mids, c.mids_at = [crowd(b, 500, 300)], time.time()      # 空いているブロック：小口は、大口がいくら払っていても 3,000 まで
+    c._quotes = {}
+    prices, _ = go(688, 238, 12, 5)
+    assert prices[0] > 3000 >= prices[2] >= prices[3] > 0
+
+
+def test_one_and_daily_limits_still_hold_under_the_higher_cap(monkeypatch, tmp_path):
+    """値段の上限が無いに等しくても、1 本は 5 ドルまで・押さえる合計は 1 日 20 ドルまで。配る所で先に数えるので、後の人の値段が前の人より高くなることも無い。"""
+    _, _, b = load()
+    for lost in (0.0, 12.0):
+        go, c, sent, asked, events = crowded(b, monkeypatch, tmp_path, 500.0, 1287, 9000, 6000)
+        c.limits = {**c.limits, "crash_max_gwei": {"polygon": 1e6}}
+        monkeypatch.setattr(c, "native_usd", lambda: 0.25)
+        c.ledger.d = {}
+        c.ledger.held = lost                         # 12 ドルは、もう押さえてある
+        rows = [("0x%040x" % (i + 1), {**c.simulate(A), "profit": int(p * 1e6), "profit_usd": float(p), "gas_used": g}) for i, (p, g) in enumerate(((900, 3_000_000), (700, 1_500_000), (500, 1_500_000), (300, 5_000_000), (200, 1_500_000), (90, 1_500_000)))]
+        for u, x, w in c.shares(rows, 1):
+            c.handle(u, 1, best=x, asked=True, share=w)
+        cost = [t["gas"] * t["maxFeePerGas"] / 1e18 * 0.25 for t in sent]
+        fees = [t["maxFeePerGas"] for t in sent]
+        assert sent and max(cost) <= 5 and sum(cost) + lost <= 20 and fees == sorted(fees, reverse=True) and min(fees) > (1287 * 1.05 + 0.95 * 6000) * 1e9
+        assert [t["nonce"] for t in sent] == list(range(7, 7 + len(sent))) and not any(e["event"] == "skip_daily_loss_limit" for e in events)
+
+
+def test_a_small_one_never_takes_over_a_number_above_the_usual_cap(monkeypatch, tmp_path):
+    """大口が 2,900 gwei で待っている番号：置き換えには 3,190 が要る。小口はふつうの上限（3,000）を超えられない。大口なら置き換える。空ける取引は、入れる値段まで（上限いっぱいにはしない）。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, tip=2450, now=5000, balance=30.0, users=(A,))
+    first = node.pool[7]["maxFeePerGas"]
+    assert 3000e9 / 1.1 < first <= 3000e9
+    c.loosen(2)
+    assert not c.s.get("loosened")                   # ふつうの上限だけなら、もう 1 割上げられない：待つ
+    c.limits = {**c.limits, "crash_max_gwei": {"polygon": 20000.0}}
+    c.loosen(2)
+    assert c.s["loosened"] == 1
+    one = c.simulate(A)
+    assert [w for _, _, w in c.shares([(C_, {**one, "profit_usd": 12.0})], 2)] == [0]
+    c.handle(B_, 2)                                  # 見込み 300 ドル
+    assert [t["nonce"] for t in node.all] == [7, 7] and node.pool[7]["maxFeePerGas"] > 1.1 * first and node.pool[7]["maxFeePerGas"] > (400 * 1.05 + 5000 / 1.5) * 1e9
+    # 7 をまた入れない値段にして、後ろに入れる 1 本：空ける取引の値段
+    box = b.outbox("polygon")
+    c._quotes, c.head_no, c.head_at, c.s["blocks"] = {}, 3, time.time() + 3, c.s["blocks"] + 1
+    c.mids, c.mids_at = [crowd(b, 9000, 4000)], time.time()
+    with box.lock:
+        box.recs[7]["loose"] = 1
+        box.claimed.add(8)
+    c.clear_way(True)
+    assert soon(lambda: len(node.all) == 3)
+    t = node.all[-1]
+    assert (t["nonce"], t["gas"], t["to"]) == (7, 21_000, b.OWNER) and node.all[1]["maxFeePerGas"] * 1.1 < t["maxFeePerGas"] <= 20000e9
+    assert t["maxFeePerGas"] == max(3000 * 10 ** 9, node.all[1]["maxFeePerGas"] * 11 // 10 + 1, 420 * 10 ** 9 + 4 * 4000 * 10 ** 9)
+
+
+def test_small_ones_leave_most_of_the_daily_loss_room_to_the_big_ones(monkeypatch, tmp_path):
+    """12-30：外れのガス代は大口も小口も同じくらい。前は、急落の日に小口の外れが 1 日の上限（20 ドル）を先に使い切り、その後の大口を出せなくなっていた。"""
+    _, _, b = load()
+    limits = {"x_per_tx_usd": 5, "n_daily_loss_usd": 20, "max_gas_gwei": {"polygon": 3000}}
+    assert [b.day_caps(limits, x)["n_daily_loss_usd"] for x in (0.5, 29.9, 30, 99.9, 100, 5000)] == [5, 5, 15, 15, 20, 20] and limits["n_daily_loss_usd"] == 20
+    c, sent, _, events = sender(b, monkeypatch, tmp_path, 100.0, limits)
+    best = c.simulate(A)
+    monkeypatch.setattr(c, "simulate", lambda u: {**best, "profit_usd": usd[0], "profit": int(usd[0] * 1e6)})
+    usd, n = [0.0], 0
+    for lost, goes in ((4.0, (10, 50, 300)), (4.99, (50, 300)), (14.99, (300,)), (19.99, ())):
+        for usd[0] in (10, 50, 300):
+            c.ledger.held, before = lost, len(sent)
+            n += 1
+            c.handle("0x%040x" % n, 1)
+            assert (len(sent) > before) == (usd[0] in goes), (lost, usd[0])
+            assert c.ledger.loss_today() <= 20 and (usd[0] in goes or events[-1]["event"] == "skip_daily_loss_limit")
+    assert [t["nonce"] for t in sent] == list(range(7, 7 + len(sent)))      # 見送った人は番号を使わない（空いた番号があると、後ろの人が止まる）
+
+
+def test_freeing_a_number_may_use_the_whole_daily_cap(monkeypatch, tmp_path):
+    """入れない番号を空ける 21,000 ガスの取引は、後ろの全員のため。小口の枠（4 分の 1）ではなく、1 日の上限の満額まで使える。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, users=(A,))
+    c.loosen(2)
+    c.tried[A], b.outbox("polygon").recs[7]["loose"] = time.time(), 0      # A が番号 7 で待っている間に、B を高い値段で 8 に出した
+    c.handle(B_, 2)
+    c.loosen(2)
+    c.ledger.held = 15.0
+    c.clear_way(False)
+    assert soon(lambda: len(node.all) == 3) and node.all[-1]["gas"] == b.CLEAR_GAS and c.ledger.loss_today() == 15      # 前の取引が押さえた分に収まるので、新しくは押さえない

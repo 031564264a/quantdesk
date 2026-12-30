@@ -581,7 +581,7 @@ class Follow(threading.Thread):
         elif self.losing((gas + 21000) * (price + 1)):
             why = "losing"
         else:
-            why = a.preflight(cost, ch.limits, ch.ledger, self.n, price + 1, 0)
+            why = a.preflight(cost, a.day_caps(ch.limits, best["profit_usd"]), ch.ledger, self.n, price + 1, 0)
         if why:
             self.s[why] = self.s.get(why, 0) + 1
             ev["skip"] = why
@@ -631,7 +631,7 @@ class Follow(threading.Thread):
             ev["skip"] = "quiet"
             return None
         led = self.ch.ledger
-        if not led.hold(cost, self.ch.limits.get("n_daily_loss_usd", 0)):
+        if not led.hold(cost, self.api.day_caps(self.ch.limits, best["profit_usd"]).get("n_daily_loss_usd", 0)):
             self.s["daily_loss_limit"] = self.s.get("daily_loss_limit", 0) + 1
             ev["skip"] = "daily_loss_limit"
             return None

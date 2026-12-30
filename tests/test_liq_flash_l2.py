@@ -650,10 +650,10 @@ def test_next_borrower_is_sent_while_the_first_receipt_is_pending(monkeypatch, t
 
 
 def test_waiting_txs_count_toward_the_daily_cap(monkeypatch, tmp_path):
-    """並べて送っても、全部が最悪に終わったときの合計が 1 日の上限を超えない。結果が出れば実際の損だけが残る。"""
+    """並べて送っても、全部が最悪に終わったときの合計が 1 日の上限を超えない（12-30：見込み 20 ドルの人が使ってよいのは、上限の 4 分の 1 まで）。結果が出れば実際の損だけが残る。"""
     import threading
     b, go = load_bot(), threading.Event()
-    c, sent = _sender(b, monkeypatch, tmp_path, cap=0.1, receipt=lambda h: {**OKAY, "status": "0x0"} if go.is_set() else None)
+    c, sent = _sender(b, monkeypatch, tmp_path, cap=0.4, receipt=lambda h: {**OKAY, "status": "0x0"} if go.is_set() else None)
     for i in range(20):
         c.handle("0x%040x" % (i + 1), 1)
         assert c.ledger.loss_today() <= 0.1

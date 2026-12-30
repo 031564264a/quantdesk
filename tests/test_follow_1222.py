@@ -617,7 +617,7 @@ def test_followers_pass_the_same_guards(fx, monkeypatch):
 
 def test_waiting_followers_never_pass_the_daily_cap(fx, monkeypatch, tmp_path):
     fx.ch.ledger = bot.Ledger(tmp_path / "l.json")
-    users, out, laters = _three(fx, monkeypatch, [58, 31, 27])
+    users, out, laters = _three(fx, monkeypatch, [580, 310, 270])      # 100 ドル以上は、1 日の上限を満額まで使える
     go(fx)
     one = fx.ch.ledger.held / 3
     assert len(out) == 4 and one > 0
@@ -625,6 +625,18 @@ def test_waiting_followers_never_pass_the_daily_cap(fx, monkeypatch, tmp_path):
     fx.ch.ledger.held, fx.ch.limits["n_daily_loss_usd"] = 0.0, one * 2.5
     go(fx)
     assert len(out) == 3 and fx.ch.ledger.held <= one * 2.5 and laters[-1][0]["skip"] == "daily_loss_limit"
+
+
+@pytest.mark.parametrize("usd,part", [(27, 0.25), (58, 0.75), (580, 1.0)])
+def test_a_small_follower_may_use_only_part_of_the_daily_cap(fx, monkeypatch, tmp_path, usd, part):
+    """12-30：急落の日に、小口の外れのガス代が 1 日の上限を使い切って、その後の大口を出せなくならないように。"""
+    fx.ch.ledger, cap = bot.Ledger(tmp_path / "l.json"), fx.ch.limits["n_daily_loss_usd"]
+    users, out, laters = _three(fx, monkeypatch, [usd])
+    fx.ch.ledger.held = cap * part - 1e-6                         # あと少しで、この見込みの人の分がなくなる
+    assert go(fx)["skip"] == "daily_loss_limit" and not out
+    fx.ch.ledger.held = max(0.0, cap * part - 0.5)
+    go(fx)
+    assert len(out) == 2 and fx.ch.ledger.held <= cap * part
 
 
 def test_a_refused_follower_keeps_the_first_and_frees_its_hold(fx, monkeypatch, tmp_path):

@@ -358,6 +358,25 @@ def preflight(cost_cap_usd, limits, ledger, chain, max_fee_wei, base_fee_wei):
     return None
 
 
+def big_caps(limits, chain):
+    """見込みの大きい清算（BIG_USD 以上）と、その前の番号を空ける取引だけに使う上限の表。limits.yaml の crash_max_gwei にこのチェーンの行（ふつうの上限より高い値）が
+    あるときだけ、ガス価格の上限をその値に替えた写しを返す。行が無ければ同じ表＝今までどおり。1 回（x_per_tx_usd）・1 日（n_daily_loss_usd）の上限は変えないので、失いうる額の最大は同じ。"""
+    name, cap = chain.split("@")[0], limits.get("max_gas_gwei") or {}
+    up = (limits.get("crash_max_gwei") or {}).get(name)
+    return {**limits, "max_gas_gwei": {**cap, name: up}} if up and 0 < cap.get(name, NO_CAP_GWEI) < up else limits
+
+
+DAY_PART = ((30.0, 0.25), (100.0, 0.75))      # 1 日の損の上限のうち、見込み（ドル）がこの値に届かない人が使ってよい割合。届く人は満額
+
+
+def day_caps(limits, profit_usd):
+    """1 日の損の上限（n_daily_loss_usd）を、見込みの小さい人には少なく見せた写し。合計の上限は変えない。
+    12-30：外れたときのガス代は大口も小口も同じくらい（0.1〜0.5 ドル）なので、急落の日は小口の外れが先に上限を使い切り、その後の大口を 1 日じゅう出せなくなっていた。
+    12-05 の再現では、外れのガス代 1 ドルあたりの利益が、30 ドル未満 43 ドル・30〜100 ドル 246 ドル・100 ドル以上 6,000 ドル。"""
+    part = next((p for usd, p in DAY_PART if profit_usd < usd), 1.0)
+    return {**limits, "n_daily_loss_usd": limits.get("n_daily_loss_usd", 0) * part} if part < 1 else limits
+
+
 # 12-22 22:10 オーナー許可「チップを利益に応じて上げるように変えて反映して」（notes/2026-12-22-2215-tip-by-profit.md）
 TIP_SHARE = 0.4                  # 利益（base fee を引いた後）のうちチップに回す割合。Base の勝者 3 件は 27〜54% を払っていた
 NO_TIP_RAISE = set()            # 12-23：arbitrum を外した。今はチップが実際に取られ、高い順に並ぶ（150 ブロックで次が安い 641 組・高い 127 組。notes/2026-12-23-0515-arbitrum-tip-order.md）
@@ -1928,25 +1947,29 @@ class Chain(threading.Thread):
             return 0
         return min(SPARE_WEI, (big if profit_usd >= BIG_USD else KEEP_GAS[not self.fills or profit_usd < FILL_POL * native]) * int(price))
 
-    def cap_wei(self):
-        return int(self.limits.get("max_gas_gwei", {}).get(self.n.split("@")[0], NO_CAP_GWEI) * 1e9)
+    def caps(self, profit_usd):
+        """見込み profit_usd の清算に使う上限の表：ガス価格の上限（BIG_USD 以上は big_caps）と、1 日の損の上限のうち使ってよい分（day_caps）。"""
+        return day_caps(big_caps(self.limits, self.n) if profit_usd >= BIG_USD else self.limits, profit_usd)
+
+    def cap_wei(self, big=False):
+        return int((big_caps(self.limits, self.n) if big else self.limits).get("max_gas_gwei", {}).get(self.n.split("@")[0], NO_CAP_GWEI) * 1e9)
 
     def odds(self, price, base, lo=None):
         """この値段（wei）が次のブロックに入る割合。混み具合が読めていなければ 1（目安を信じる）。"""
         lo = self.mid(1) if lo is None else lo
         return enter_odds((price - base * 21 // 20) / lo) if lo else 1.0      # 21/20：満杯のブロックの後、基本料金は 1〜5% 上がる
 
-    def entry(self, big, base, native, free, old=()):
-        """大口に払う値段（wei）と、その値段で出す人の範囲。big：[(見込みの USD, 押さえる枠)]（大きい順）。free：使ってよい残高（wei）。old：置き換える番号が押さえている分（loosened）。決められなければ (0, 0, 0)＝目安のまま。
+    def entry(self, big, base, native, free, old=(), most=None):
+        """大口に払う値段（wei）と、その値段で出す人の範囲。big：[(見込みの USD, 押さえる枠)]（大きい順）。free：使ってよい残高（wei）。old：置き換える番号が押さえている分（loosened）。most：1 本に使ってよい額（枠 × 値段。wei）。決められなければ (0, 0, 0)＝目安のまま。
         「入る割合（ENTER）× 配れる人の見込みの合計 − ガス代」がいちばん大きい人数と値段を選ぶ。上限（max_gas_gwei）は超えない。
         12-30：前は全員に目安の値段を配り、残りは次の人のために取っておいた。急落のブロックでは、その値段で入れたのは 90% で、入れない 1 本の後ろが全部止まった。目安が上限を超えるときは 1 本も出していなかった。"""
-        lo, cap, best = self.mid(1), self.cap_wei(), (0.0, 0, 0, 0)
+        lo, cap, best = self.mid(1), self.cap_wei(True), (0.0, 0, 0, 0)
         low = base + base // 8 + MIN_TIP
         for i in range(len(big) if lo else 0):      # いちばん大きい人が、どの値段でも残高に入りきらないこともある
             usd = gas = 0
             for k, (p, g) in enumerate(big[i:], i + 1):
                 usd, gas = usd + p, gas + g
-                top = min(cap, top_price(free, [g for _, g in big[i:k]], [w for _, w in old[:k - i]]))
+                top = min(cap, top_price(free, [g for _, g in big[i:k]], [w for _, w in old[:k - i]]), *([most // max(g for _, g in big[i:k])] if most else ()))
                 for price in {top, *(max(low, min(top, base * 21 // 20 + int(r * lo))) for r, _ in ENTER)} if top >= low else ():
                     odds = self.odds(price, base, lo)
                     if odds >= ENTER_MIN:
@@ -1982,33 +2005,37 @@ class Chain(threading.Thread):
             bal = self.balance(self._quotes)
         if bal is None or native <= 0:
             return [(u, b, None) for u, b in good] + none
-        free, cap = max(0, bal - outbox(self.n).wei), self.cap_wei()
+        free, cap, cap_big, most = max(0, bal - outbox(self.n).wei), self.cap_wei(), self.cap_wei(True), None
+        if cap_big > cap:      # 値段の上限が高い（crash_max_gwei）：1 回・1 日の上限（ドル）に先に当たるので、配るときから数えておく（後で値段を下げられると、入れない 1 本になる）
+            usd = lambda x: int(max(0.0, x) * 0.99 / native * 1e18)  # noqa: E731
+            most = usd(self.limits.get("x_per_tx_usd", 0) - self.c["l1_fee_usd"]) * 107 // 100
+            free = min(free, usd(self.limits.get("n_daily_loss_usd", 0) - (self.ledger.loss_today() if self.ledger else 0.0)))
         need = lambda b: (gas_room(b, self.fills and bal < FILL_BELOW_WEI) if b.get("gas_used") else GAS_LIMIT_MAX) * 107 // 100      # 107：bid が残高の 95% までしか使わない分  # noqa: E731
         floor = base + base // 8 + tip
         sure, old = int(min(cap, floor * RAISE)), self.loosened()
         plan, small, poor, short, rest = [], [], [], [], []
 
-        def put(u, b, gas, price, top):
+        def put(u, b, gas, price, top, cap=cap):
             """番号を 1 つ配る。後ろの人ほど安いか同じ値段にする。入れないまま残っている番号があれば、先に置き換える：値段は前の 1.1 倍から、前の取引が押さえていた分も、その番号の人だけが使える。"""
             nonlocal free
             least, wei = next(iter(old[len(plan):]), (0, 0))
             price = max(price, least)
-            if price > (plan[-1][3] if plan else cap) or gas * price > free + wei:
+            if price > min(cap, plan[-1][3] if plan else cap) or gas * price > min(free + wei, most or free + wei):
                 return False
             free -= max(0, gas * price - wei)
-            plan.append([u, b, gas, price, max(price, top)])
+            plan.append([u, b, gas, price, max(price, min(top, most // gas) if most else top)])
             return True
         big = [(u, b, need(b)) for u, b in good if b["profit_usd"] >= BIG_USD]
-        pay, i, k = self.entry([(b["profit_usd"], g) for _, b, g in big], base, native, free, old)
+        pay, i, k = self.entry([(b["profit_usd"], g) for _, b, g in big], base, native, free, old, most)
         for n, (u, b, gas) in enumerate(big):
-            top = max(floor, min(cap, floor + b["profit_usd"] * RAISE_PART / (gas / 1e18 * native)))
+            top = max(floor, min(cap_big, floor + b["profit_usd"] * RAISE_PART / (gas / 1e18 * native)))
             if b["profit_usd"] * 0.8 - SAFETY_USD < gas * (pay or floor) / 1e18 * native:
                 poor.append((u, b, -1))
-            elif pay and not i <= n < k or not put(u, b, gas, pay or floor, top):
+            elif pay and not i <= n < k or not put(u, b, gas, pay or floor, top, cap_big):
                 rest.append((u, b, gas, top))
         for u, b, gas, top in rest:      # 残りの残高で払える、もっと安い値段でも入れそうなら続けて出す
-            price = min(plan[-1][3] if plan else cap, (free + next((w for _, w in old[len(plan):]), 0)) // gas)
-            if not pay or price < base + base // 8 + MIN_TIP or self.odds(price, base) < ENTER_OK or not put(u, b, gas, price, price):
+            price = min(plan[-1][3] if plan else cap_big, (free + next((w for _, w in old[len(plan):]), 0)) // gas, *([most // gas] if most else ()))
+            if not pay or price < base + base // 8 + MIN_TIP or self.odds(price, base) < ENTER_OK or not put(u, b, gas, price, price, cap_big):
                 short.append((u, b, 0))
         for u, b in good:
             if b["profit_usd"] >= BIG_USD:
@@ -2022,17 +2049,17 @@ class Chain(threading.Thread):
         def lift(to, stay):
             """stay（wei）を残せる範囲で、大きい人から値段 to まで上げる。"""
             nonlocal free
-            left, last = max(0, free - stay), cap
+            left, last = max(0, free - stay), cap_big
             for x in plan:
                 more = min(left, x[2] * max(0, int(min(to, x[4], last)) - x[3]))
                 x[3] += more // x[2]
                 left, free, last = left - more, free - more, x[3]
-        lift(sure, min(SPARE_WEI, KEEP_GAS[0] * floor))      # 入れるだけの値段だと、同じブロックの相手の後ろに並ぶ：次の人の分を残せるなら、大きい人から RAISE 倍まで上げる
+        lift(int(min(cap_big, floor * RAISE)), min(SPARE_WEI, KEEP_GAS[0] * floor))      # 入れるだけの値段だと、同じブロックの相手の後ろに並ぶ：次の人の分を残せるなら、大きい人から RAISE 倍まで上げる
         for u, b, gas, top in small:
             price = min(sure, plan[-1][3]) if plan else sure
             if price < floor * RAISE and self.odds(price, base) < ENTER_OK or price < floor and not self.mid(1) or gas * price > free + next((w for _, w in old[len(plan):]), 0) - self.keep(b["profit_usd"], floor, native) or not put(u, b, gas, price, top):
                 short.append((u, b, 0))
-        lift(cap, max(SPARE_WEI, bal // 2))
+        lift(cap_big, max(SPARE_WEI, bal // 2))
         return [(u, {**b, "pay_in": price} if price < floor else b, gas * price) for u, b, gas, price, _ in plan] + poor + short + none
 
     def _handle(self, user, head, best=None, asked=False, share=None, t_detect=None):
@@ -2068,8 +2095,8 @@ class Chain(threading.Thread):
             cap_gas = 2_500_000
         if best.get("gas_used"):      # 12-30：まとめた試算は実際に使うガスも分かる。枠が小さいほど、同じ残高で高い値段を出せる（前の Polygon は 300 万で固定）
             cap_gas = gas_room(best, self.fills and bal_all is not None and bal_all < FILL_BELOW_WEI)
-        floor = base + base // 8 + tip_std
-        max_fee, tip = bid(self.n, best["profit_usd"], base, tip_std, cap_gas, native, self.c["l1_fee_usd"], self.limits,
+        floor, lim = base + base // 8 + tip_std, self.caps(best["profit_usd"])
+        max_fee, tip = bid(self.n, best["profit_usd"], base, tip_std, cap_gas, native, self.c["l1_fee_usd"], lim,
                            self.ledger.loss_today() if self.ledger else 0.0,
                            None if bal_wei is None else self.for_tip(bal_wei, best["profit_usd"]) if share is None else min(share, bal_wei), None if share is None else 1)      # 1：配られた分は使い切ってよい（配る所が決めている）
         if best.get("gas_used") and share is not None and cap_gas * max_fee > share:
@@ -2092,7 +2119,7 @@ class Chain(threading.Thread):
             log_event({"event": "dryrun", **ev})
             return
         if share in (0, -1):      # 残高が届かない・ガス代に合わない（shares）：番号を使わない（入れない 1 本があると、後の人も止まるため）
-            if share == 0 and floor > self.cap_wei():      # 目安が上限を超えていて、上限ちょうどでも入れそうにない
+            if share == 0 and floor > self.cap_wei(best["profit_usd"] >= BIG_USD):      # 目安が上限を超えていて、上限ちょうどでも入れそうにない
                 self.s["skipped"] += 1
                 log_event({"event": "skip_gas_price_over_cap", **ev, "gas": cap_gas})
             elif share == 0:
@@ -2103,7 +2130,7 @@ class Chain(threading.Thread):
             return
         # 12-15 19:34：見送りの判断は、上限の見積もり（ガス 120 万）ではなく、実際の取引の eth_estimateGas で行う（send の中）。
         # 上限の見積もりは小口の利益を消してしまい、拾える清算を逃していた
-        why = preflight(0.0, self.limits, self.ledger, self.n, max_fee, base)
+        why = preflight(0.0, lim, self.ledger, self.n, max_fee, base)
         if why:
             self.s["skipped"] += 1
             log_event({"event": "skip_" + why, **ev})
@@ -2125,11 +2152,12 @@ class Chain(threading.Thread):
         # （Arbitrum の cap_gas は 250 万。12-05 の基本料金 0.37 gwei でも 約 1.4 ドルになり、利益が何百ドルでも 1 ドルの上限で止まっていた）
         # 12-23 16:30：残高で払えない枠のときも見積もる（ガスの枠を 250 万に広げたので、残高の少ない Base などで送信そのものが断られる）
         gas_max = best.get("gas_max") or GAS_LIMIT_MAX      # 分けて売る組だけ 600 万（follow.py と同じ）
+        lim = limits or self.caps(best["profit_usd"])      # limits：利息の清算だけのガス価格の上限
         short = ev.get("balance_wei") is not None and ev["cap_gas"] * max_fee > ev["balance_wei"]
         if short and best.get("gas_used"):      # 一番安い値段でも残高が足りない（まとめた試算でガスは分かっているので、見積もっても同じ）
             self.skip_balance(ev, ev["cap_gas"])
             return
-        if best.get("gas_used") or not short and not ev.get("need_estimate") and ev["net_usd_worst"] >= SAFETY_USD and ev["gas_cost_cap_usd"] <= (limits or self.limits).get("x_per_tx_usd", 0):
+        if best.get("gas_used") or not short and not ev.get("need_estimate") and ev["net_usd_worst"] >= SAFETY_USD and ev["gas_cost_cap_usd"] <= lim.get("x_per_tx_usd", 0):
             # 12-20（要因 1）：ガスの上限（cap_gas）で払っても黒字なら、見積もり（eth_estimateGas）を待たずに上限で送る。
             # 払うのは実際に使ったガスだけ（上限ではない）。損の上限は cap_gas × max_fee で、送る前の判断に入っている
             gas = min(ev["cap_gas"], gas_max)
@@ -2144,10 +2172,10 @@ class Chain(threading.Thread):
                 log_event({"event": "skip_gas_over", **ev, "est": est})
                 return
             gas = min(int(est * 1.3), gas_max)
-            room = min((limits or self.limits).get("x_per_tx_usd", 0), self.limits.get("n_daily_loss_usd", 0) - self.ledger.loss_today()) * 0.999 - self.c["l1_fee_usd"]
+            room = min(lim.get("x_per_tx_usd", 0), lim.get("n_daily_loss_usd", 0) - self.ledger.loss_today()) * 0.999 - self.c["l1_fee_usd"]
             if limits is None and ev.get("base_gwei") and (short or ev.get("need_estimate")):      # チップも実際のガスで決め直す（枠で決めた値だと 1 回の上限に当たる）
                 max_fee, tip = bid(self.n, best["profit_usd"], int(ev["base_gwei"] * 1e9), int(ev["tip_std_gwei"] * 1e9), gas, native, self.c["l1_fee_usd"],
-                                   self.limits, self.ledger.loss_today(), self.for_tip(ev.get("balance_wei"), best["profit_usd"]))
+                                   lim, self.ledger.loss_today(), self.for_tip(ev.get("balance_wei"), best["profit_usd"]))
             if ev.get("base_gwei"):
                 max_fee = fit_fee(max_fee, int(ev["base_gwei"] * 1.125e9) + tip, gas, native, room, ev.get("balance_wei"))
             cost = gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
@@ -2160,7 +2188,7 @@ class Chain(threading.Thread):
         need = int((cost + SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
         min_profit = min(best["profit"], max(best["profit"] * KEEP_TENTHS.get(self.n, 8) // 10, need))      # 端数の切り上げで、試算の利益を 1 単位超えることがある（必ず取り消しになる）
         data = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), min_profit)
-        why = preflight(cost, limits or self.limits, self.ledger, self.n, max_fee, 0)      # limits：利息の清算だけのガス価格の上限
+        why = preflight(cost, lim, self.ledger, self.n, max_fee, 0)
         if why:
             self.s["skipped"] += 1
             log_event({"event": "skip_" + why, **ev, "gas": gas})
@@ -2184,7 +2212,7 @@ class Chain(threading.Thread):
             held = cost
             if old:      # 入るのは、同じ番号のどちらか 1 本だけ：損の枠は、大きい方の分だけ押さえる
                 held, cost = max(0.0, cost - old["cost"]), max(cost, old["cost"])
-            if not self.ledger.hold(held, self.limits.get("n_daily_loss_usd", 0)):
+            if not self.ledger.hold(held, lim.get("n_daily_loss_usd", 0)):
                 self.s["skipped"] += 1
                 log_event({"event": "skip_daily_loss_limit", **ev, "gas": gas})
                 return
@@ -2409,7 +2437,7 @@ class Chain(threading.Thread):
             return
         base, tip, lo = int(blk["baseFeePerGas"], 16), max(tip, self.mid(0, LOOK_SEC)), self.mid(1, LOOK_SEC)
         weak = lambda fee: fee * 100 < (base + base // 8 + tip) * 97 or self.odds(fee, base, lo) < ENTER_OK  # noqa: E731
-        pick = lambda: [r for r in box.recs.values() if late(r) and weak(r["fee"]) and r["fee"] * 11 // 10 < self.cap_wei()]  # noqa: E731
+        pick = lambda: [r for r in box.recs.values() if late(r) and weak(r["fee"]) and r["fee"] * 11 // 10 < self.cap_wei(True)]  # noqa: E731
         with box.lock:
             free = pick()
         if free:                 # もう入った番号かもしれない（受領書がまだ読めていないだけ）：入った番号の数を先に確かめる（mined_count が控えを消す）
@@ -2446,12 +2474,13 @@ class Chain(threading.Thread):
         box, wei, sent = outbox(self.n), 0, False
         try:
             native, (base, _, tip_std) = self.quotes(self.head_no)
-            fee, was = self.cap_wei(), old or {"fee": 0, "tip": 0, "cost": 0.0}
+            was, cap, lo = old or {"fee": 0, "tip": 0, "cost": 0.0}, self.cap_wei(), self.mid(1)
+            fee = min(self.cap_wei(True), max(cap, was["fee"] * 11 // 10 + 1, base * 21 // 20 + 4 * lo if lo else 0))      # ふつうの上限。crash_max_gwei があるときだけ、入れる値段（ENTER の 4 倍＝97%）まで上げる
             wei, usd = CLEAR_GAS * fee, CLEAR_GAS * fee / 1e18 * native
             if fee * 10 <= was["fee"] * 11 or (fee - base) * 10 <= was["tip"] * 11:      # 上限の値段でも、ノードが置き換えを受け付けない：基本料金が下がるのを待つ
                 return
             held, cost = max(0.0, usd - was["cost"]), max(usd, was["cost"])
-            if native <= 0 or preflight(usd, self.limits, self.ledger, self.n, fee, base) or not self.ledger.hold(held, self.limits.get("n_daily_loss_usd", 0)):
+            if native <= 0 or preflight(usd, big_caps(self.limits, self.n), self.ledger, self.n, fee, base) or not self.ledger.hold(held, self.limits.get("n_daily_loss_usd", 0)):
                 return
             tx = {"chainId": self.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": fee - base, "maxFeePerGas": fee, "gas": CLEAR_GAS, "to": OWNER, "value": 0, "data": "0x"}
             ev = {"chain": self.n, "block": self.head_no, "user": "", "clear": True, "t": time.time(), "t_detect": time.time(), "mode": MODE, "profit_usd": 0.0,
@@ -2770,7 +2799,7 @@ class Chain(threading.Thread):
         """いまの残高で払えるガスの合計（次のブロックに入れる値段で）。まだ分からなければ None。"""
         q = self._quotes
         try:
-            floor = min(self.cap_wei(), int(self.answer(q, "blk", 0.3)["baseFeePerGas"], 16) * 9 // 8 + max(self.answer(q, "tip", 0.3), self.mid()))
+            floor = min(self.cap_wei(True), int(self.answer(q, "blk", 0.3)["baseFeePerGas"], 16) * 9 // 8 + max(self.answer(q, "tip", 0.3), self.mid()))
             bal = self.balance(q)
             return None if bal is None or floor <= 0 else max(0, bal - outbox(self.n).wei + sum(w for _, w in self.loosened())) * 100 // (floor * 107)
         except Exception:  # noqa: BLE001
