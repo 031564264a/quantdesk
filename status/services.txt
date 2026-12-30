@@ -1,4 +1,4 @@
-更新: 2026-12-30 23:36 JST
+更新: 2026-12-30 23:39 JST
 qd-ai-exec.service active
 qd-notify.service active
 qd-relay.service active
@@ -11,58 +11,59 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:           15827        2556        2258           2       11366       13270
-mem qd-ai-exec.service 74MB
+Mem:           15827        2560        2253           2       11368       13267
+mem qd-ai-exec.service 75MB
 mem qd-notify.service 17MB
-mem qd-relay.service 693MB
-mem qd-runner-ds.service 65MB
-mem qd-runner-fast.service 72MB
-mem qd-runner-fast2.service 601MB
-loadavg 3.68 2.78 2.30 4/606 2967247 nproc 4
+mem qd-relay.service 694MB
+mem qd-runner-ds.service 63MB
+mem qd-runner-fast.service 73MB
+mem qd-runner-fast2.service 586MB
+loadavg 3.32 3.01 2.48 2/606 2983056 nproc 4
 weight qd-ai-exec.service 1000
 weight qd-relay.service 1000
 weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner-fast2.service 500
-cpu qd-ai-exec.service 21s since Wed 2026-12-30 14:34:06 UTC
+cpu qd-ai-exec.service 42s since Wed 2026-12-30 14:34:06 UTC
 cpu qd-notify.service 21s since Tue 2026-12-29 10:57:40 UTC
-cpu qd-relay.service 5925s since Wed 2026-12-30 11:01:13 UTC
-cpu qd-runner-ds.service 10s since Wed 2026-12-30 14:34:07 UTC
-cpu qd-runner-fast.service 58s since Wed 2026-12-30 14:34:07 UTC
-cpu qd-runner-fast2.service 113s since Wed 2026-12-30 14:34:08 UTC
-cpu_pressure some avg10=20.27 avg60=15.77 avg300=10.72 total=133008191350
-proc_stat cpu  71093149 9610538 15876651 131115243 502946 0 3170761 4239125 0 0
-io_pressure some avg10=0.03 avg60=0.29 avg300=0.19 total=3304508467
+cpu qd-relay.service 6018s since Wed 2026-12-30 11:01:13 UTC
+cpu qd-runner-ds.service 6s since Wed 2026-12-30 14:37:07 UTC
+cpu qd-runner-fast.service 58s since Wed 2026-12-30 14:37:07 UTC
+cpu qd-runner-fast2.service 101s since Wed 2026-12-30 14:37:07 UTC
+cpu_pressure some avg10=12.75 avg60=12.00 avg300=10.86 total=133028551324
+proc_stat cpu  71119849 9611209 15883916 131147739 503096 0 3171946 4240796 0 0
+io_pressure some avg10=0.03 avg60=0.25 avg300=0.19 total=3305106895
 mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2511609989
 vmstat pswpin 628262 pswpout 648023 pgmajfault 280621 pgscan_direct 21076 oom_kill 0 
 swap SwapTotal:2097148 SwapFree:2096920 
-ctxt ctxt=5478174999 processes=32324391 procs_running=1 procs_blocked=0 
-disk nvme0n1 reads=17409842 read_sectors=180288831 writes=49876000 write_sectors=3620993836 io_ms=22471351
-cg qd-ai-exec.service threads=13 cpu_wait_usec=801956 io_wait_usec=55181 
-cg qd-notify.service threads=1 cpu_wait_usec=1982674 io_wait_usec=432876 
-cg qd-relay.service threads=272 cpu_wait_usec=370464662 io_wait_usec=21092 
-cg qd-runner-ds.service threads=8 cpu_wait_usec=1068041 io_wait_usec=0 
-cg qd-runner-fast.service threads=36 cpu_wait_usec=4508594 io_wait_usec=1577 
-cg qd-runner-fast2.service threads=72 cpu_wait_usec=8256709 io_wait_usec=157252 
+ctxt ctxt=5479713935 processes=32340202 procs_running=6 procs_blocked=0 
+disk nvme0n1 reads=17409842 read_sectors=180288831 writes=49912222 write_sectors=3623340180 io_ms=22479612
+cg qd-ai-exec.service threads=13 cpu_wait_usec=1568604 io_wait_usec=55894 
+cg qd-notify.service threads=1 cpu_wait_usec=1989089 io_wait_usec=432876 
+cg qd-relay.service threads=273 cpu_wait_usec=378764557 io_wait_usec=21092 
+cg qd-runner-ds.service threads=8 cpu_wait_usec=714575 io_wait_usec=437 
+cg qd-runner-fast.service threads=37 cpu_wait_usec=3791798 io_wait_usec=1796 
+cg qd-runner-fast2.service threads=72 cpu_wait_usec=5955032 io_wait_usec=79148 
+runnable 1 python
 runnable 1 ps
 bots_running 0
 -- No entries --
 relay: 0 0 active running 
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:     self.finish_request(request, client_address)
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:     self.RequestHandlerClass(request, client_address, self)
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:     self.handle()
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:   File "/usr/lib/python3.12/http/server.py", line 438, in handle
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:     self.handle_one_request()
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:   File "/usr/lib/python3.12/http/server.py", line 404, in handle_one_request
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:     self.raw_requestline = self.rfile.readline(65537)
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:   File "/usr/lib/python3.12/socket.py", line 707, in readinto
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:     return self._sock.recv_into(b)
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]:            ^^^^^^^^^^^^^^^^^^^^^^^
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]: ConnectionResetError: [Errno 104] Connection reset by peer
-Dec 30 14:34:08 ip-172-31-22-67 start_relay.sh[2522413]: ----------------------------------------
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:     method()
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 2365, in do_POST
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:     body = json.loads(raw)
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:            ^^^^^^^^^^^^^^^
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:   File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:     return _default_decoder.decode(s)
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:   File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:     obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:   File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]:     raise JSONDecodeError("Expecting value", s, err.value) from None
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]: json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Dec 30 14:37:07 ip-172-31-22-67 start_relay.sh[2522413]: ----------------------------------------
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-runner-ds.service qd-runner-fast.service qd-runner-fast2.service 
@@ -72,3 +73,8 @@ Dec 30 14:34:07 ip-172-31-22-67 bash[2939100]: restarted qd-runner-ds
 Dec 30 14:34:07 ip-172-31-22-67 bash[2939100]: restarted qd-runner-fast
 Dec 30 14:34:08 ip-172-31-22-67 bash[2939100]: restarted qd-runner-fast2
 Dec 30 14:36:04 ip-172-31-22-67 sudo[2954809]:     root : PWD=/ ; USER=ubuntu ; COMMAND=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/owner_start.py stopped
+Dec 30 14:37:06 ip-172-31-22-67 sudo[2967675]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/owner_start.py stopped
+Dec 30 14:37:07 ip-172-31-22-67 bash[2954791]: restarted qd-runner-ds
+Dec 30 14:37:07 ip-172-31-22-67 bash[2954791]: restarted qd-runner-fast
+Dec 30 14:37:07 ip-172-31-22-67 bash[2954791]: restarted qd-runner-fast2
+Dec 30 14:39:04 ip-172-31-22-67 sudo[2970589]:     root : PWD=/ ; USER=ubuntu ; COMMAND=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/owner_start.py stopped
