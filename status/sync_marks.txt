@@ -1,22 +1,22 @@
-08:03:00 0s 始め（SLOT=1）
-08:03:42 42s 記録を写した
-08:03:47 47s 契約のデプロイ（ai_live）
-08:03:48 48s 清算の契約（auto_release）・起動と移動の依頼
-08:03:58 58s まとめと計測
-08:04:08 68s wiki へ送った
-08:04:09 69s 取り込みと入れ直し
-08:04:16 76s 終わり
+08:18:00 0s 始め（SLOT=1）
+08:18:42 42s 記録を写した
+08:18:49 49s 契約のデプロイ（ai_live）
+08:18:50 50s 清算の契約（auto_release）・起動と移動の依頼
+08:19:01 61s まとめと計測
+08:19:11 71s wiki へ送った
+08:19:12 72s 取り込みと入れ直し
+08:19:19 79s 終わり
 --- qd-pull
-{"head": "49d5071d6c9361490d240cdc8d3684a570627304", "from": "34b29a298a5f0a139e270dcbabf601e1503680dc", "pulled": 1798667581, "restarted_at": 1798667582, "restarted": [], "units": []}
-2026-12-30T19:17:16+00:00 ip-172-31-22-67 sudo[3679119]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
-2026-12-30T19:17:16+00:00 ip-172-31-22-67 sudo[3679121]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor a0050525496a6c48600af3d2b6957f04dcb66e13 34b29a298a5f0a139e270dcbabf601e1503680dc
-2026-12-30T19:17:16+00:00 ip-172-31-22-67 sudo[3679124]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard 34b29a298a5f0a139e270dcbabf601e1503680dc
-2026-12-30T19:17:16+00:00 ip-172-31-22-67 sudo[3679134]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only a0050525496a6c48600af3d2b6957f04dcb66e13 34b29a298a5f0a139e270dcbabf601e1503680dc
-2026-12-30T19:17:16+00:00 ip-172-31-22-67 bash[3679072]: took in 34b29a298a restarted: qd-ai-exec.service
-2026-12-30T21:53:00+00:00 ip-172-31-22-67 sudo[4013964]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse HEAD
-2026-12-30T21:53:00+00:00 ip-172-31-22-67 sudo[4013971]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git fetch -q origin main
+{"head": "ac91f0609a102e46bb7c323e6023b1d93badd244", "from": "49d5071d6c9361490d240cdc8d3684a570627304", "pulled": 1798673520, "restarted_at": 1798673522, "restarted": ["qd-ai-exec.service", "qd-relay.service"], "units": []}
 2026-12-30T21:53:01+00:00 ip-172-31-22-67 sudo[4013990]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
 2026-12-30T21:53:01+00:00 ip-172-31-22-67 sudo[4013992]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor 34b29a298a5f0a139e270dcbabf601e1503680dc 49d5071d6c9361490d240cdc8d3684a570627304
 2026-12-30T21:53:01+00:00 ip-172-31-22-67 sudo[4013995]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard 49d5071d6c9361490d240cdc8d3684a570627304
 2026-12-30T21:53:02+00:00 ip-172-31-22-67 sudo[4014036]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only 34b29a298a5f0a139e270dcbabf601e1503680dc 49d5071d6c9361490d240cdc8d3684a570627304
 2026-12-30T21:53:02+00:00 ip-172-31-22-67 bash[4013945]: took in 49d5071d6c restarted: none
+2026-12-30T23:32:00+00:00 ip-172-31-22-67 sudo[38987]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse HEAD
+2026-12-30T23:32:00+00:00 ip-172-31-22-67 sudo[38990]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git fetch -q origin main
+2026-12-30T23:32:00+00:00 ip-172-31-22-67 sudo[39002]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
+2026-12-30T23:32:00+00:00 ip-172-31-22-67 sudo[39004]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor 49d5071d6c9361490d240cdc8d3684a570627304 ac91f0609a102e46bb7c323e6023b1d93badd244
+2026-12-30T23:32:00+00:00 ip-172-31-22-67 sudo[39008]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard ac91f0609a102e46bb7c323e6023b1d93badd244
+2026-12-30T23:32:01+00:00 ip-172-31-22-67 sudo[39024]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only 49d5071d6c9361490d240cdc8d3684a570627304 ac91f0609a102e46bb7c323e6023b1d93badd244
+2026-12-30T23:32:02+00:00 ip-172-31-22-67 bash[38961]: took in ac91f0609a restarted: qd-ai-exec.service qd-relay.service
