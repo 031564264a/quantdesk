@@ -1,10 +1,18 @@
-02:48:00 0s 始め（SLOT=1）
-02:48:44 44s 記録を写した
-02:48:50 50s 契約のデプロイ（ai_live）
-02:48:51 51s 清算の契約（auto_release）・起動と移動の依頼
-02:48:55 55s まとめと計測
-02:49:05 65s wiki へ送った
-02:49:07 67s 取り込みと入れ直し
-02:49:14 74s 終わり
+03:03:00 0s 始め（SLOT=1）
+03:03:46 46s 記録を写した
+03:03:51 51s 契約のデプロイ（ai_live）
+03:03:52 52s 清算の契約（auto_release）・起動と移動の依頼
+03:03:55 55s まとめと計測
+03:04:05 65s wiki へ送った
+03:04:06 66s 取り込みと入れ直し
+03:04:14 74s 終わり
 --- qd-pull
+{"head": "251ed8c7244daceda7d860cbed0743abc5e4008b", "from": "6c36197f2cce70e4426edefadde765d78cd897a8", "pulled": 1798654395, "restarted_at": 1798654397, "restarted": ["qd-ai-exec.service", "qd-notify.service"], "units": []}
 2026-12-30T17:27:15+00:00 ip-172-31-22-67 sudo[3375901]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse HEAD
+2026-12-30T18:13:15+00:00 ip-172-31-22-67 sudo[3477701]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse HEAD
+2026-12-30T18:13:15+00:00 ip-172-31-22-67 sudo[3477705]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git fetch -q origin main
+2026-12-30T18:13:15+00:00 ip-172-31-22-67 sudo[3477728]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
+2026-12-30T18:13:15+00:00 ip-172-31-22-67 sudo[3477731]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor 6c36197f2cce70e4426edefadde765d78cd897a8 251ed8c7244daceda7d860cbed0743abc5e4008b
+2026-12-30T18:13:15+00:00 ip-172-31-22-67 sudo[3477735]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard 251ed8c7244daceda7d860cbed0743abc5e4008b
+2026-12-30T18:13:16+00:00 ip-172-31-22-67 sudo[3477751]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only 6c36197f2cce70e4426edefadde765d78cd897a8 251ed8c7244daceda7d860cbed0743abc5e4008b
+2026-12-30T18:13:17+00:00 ip-172-31-22-67 bash[3477674]: took in 251ed8c724 restarted: qd-ai-exec.service qd-notify.service
