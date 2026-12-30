@@ -469,6 +469,7 @@ function render(d) {
   $("state-b").innerHTML = pr.map((x) => `<li>${ic("warn")} ${name(x.bot)}${x.chain ? "・" + chain(x.chain) : ""}：${esc(x.detail || x.kind)}</li>`).join("")
     + `<li>健康診断：${pr.length ? "上のとおり" : "問題なし"}<small>（${at((d.health || {}).updated) || "まだ"}）</small></li>`
     + (sw.auto == null ? "" : `<li>自動許可スイッチ：${sw.auto ? "入" : "切"}・停止スイッチ：${sw.kill ? "入" : "切"}</li>`)
+    + ((d.sync || {}).head ? `<li>動いているコード：${esc(d.sync.head.slice(0, 7))}${d.sync.pulled ? `<small>（${at(new Date((d.sync.pulled + 32400) * 1000).toISOString().replace("T", " "))} に取り込み）</small>` : ""}</li>` : "")
     + `<li>直近 1 分に見送った取引：${skip.length ? skip.map(([u, w]) => `${name(u.split("@")[0])}（${esc(w)}）`).join("、") : "なし"}</li>`;
   age();
 }

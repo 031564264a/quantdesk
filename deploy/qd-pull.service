@@ -1,0 +1,10 @@
+[Unit]
+Description=quantdesk: take in main within 15 seconds of a push and restart only the services whose code changed
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /home/ubuntu/quantdesk/deploy/qd-pull.sh
+TimeoutStartSec=1200
+# 15 秒ごとなので、systemd の「始めた・終わった」の行は記録に残さない（スクリプトが書いた行は残る）
+SyslogLevel=notice
+LogLevelMax=notice

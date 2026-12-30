@@ -353,6 +353,52 @@ def diag():
     return out
 
 
+STATE = Path("/var/lib/quantdesk")      # deploy/qd-pull.sh が取り込みの結果（pull.json）を置く所
+ERR_LINE = re.compile(r"^[\w.]*(?:Error|Exception|Exit|Interrupt|Timeout)\b.*")
+
+
+def _run(*a):
+    import subprocess
+    r = subprocess.run(a, capture_output=True, text=True, timeout=4)
+    return r.stdout, r.stderr
+
+
+def sync_view(now=None, run=_run):
+    """12-31 オーナー指示「15分の同期を待つんじゃなくてすぐ再起動して同期して確かめるように」：いまサーバーに入っているコードの版と、
+    最後の取り込みで入れ直したサービス・読み直した単位の、今の状態。push した側が tools/after_push.py で読む。"""
+    now = now or time.time()
+    p = load(STATE / "pull.json", {})
+    out = {"head": run("git", "-C", str(R), "rev-parse", "HEAD")[0].strip() or None}
+    dep = R / "wiki" / "status" / "ai_live_deploy.txt"      # 契約のデプロイの係の、最後の回（取り込みのすぐ後に動く）
+    got = load(dep, {}).get("units")
+    if isinstance(got, dict):
+        out["deploy"] = {"at": int(dep.stat().st_mtime), "units": {u: re.sub(r"\w+://\S+", "<url>", json.dumps(v, ensure_ascii=False))[:300] for u, v in list(got.items())[:40]}}
+    if not p or p.get("head") != out["head"]:      # qd-sync が取り込んだ回・まだ取り込んでいないとき：入れ直しの記録は無い
+        return out
+    t = p.get("restarted_at") or 0
+    out.update(pulled=p.get("pulled"), restarted_at=t, services={}, units={})
+    names = [n for n in p.get("restarted") or [] if isinstance(n, str)]
+    if names:
+        for b in run("systemctl", "show", "-p", "Id,ActiveState,NRestarts,ActiveEnterTimestampMonotonic", *names)[0].strip().split("\n\n"):
+            d = dict(x.split("=", 1) for x in b.splitlines() if "=" in x)
+            if d.get("Id"):
+                out["services"][d["Id"].rsplit(".", 1)[0]] = {"state": d.get("ActiveState"), "again": int(d.get("NRestarts") or 0)}
+        if now - t < 1800:      # 入れ直してから 30 分だけ、落ちた記録が無いかを見る（URL は出さない）
+            text, err = run("journalctl", "--since", f"@{int(t)}", "-o", "cat", "--no-pager", "-n", "4000", *[x for n in names for x in ("-u", n)])
+            lines = text.splitlines()
+            out["tracebacks"] = None if not lines and "permission" in err.lower() else sum(x.startswith("Traceback (most recent") for x in lines)
+            if out["tracebacks"]:
+                last = [re.sub(r"\w+://\S+", "<url>", x)[:160] for x in lines if ERR_LINE.match(x)]
+                out["errors"] = list(dict.fromkeys(last))[-3:]
+    boards = [load(R / "runner" / f, {}).get("board") or {} for f in ("scoreboard_fast.json", "scoreboard_fast2.json", "scoreboard_ds.json")] if p.get("units") else []
+    for u in p.get("units") or []:
+        v = max((b[u] for b in boards if u in b), key=lambda x: x.get("last_ok") or 0, default=None)
+        if v is not None:      # 試算していない（一覧に無い）単位は出さない
+            ok = (v.get("last_ok") or 0) >= (p.get("pulled") or 0)
+            out["units"][u] = {"ran": ok, **({} if ok and not v.get("fail_streak") else {"error": re.sub(r"\w+://\S+", "<url>", str(v.get("last_error") or v.get("load_error") or ""))[:160]})}
+    return out
+
+
 def health_now():
     """12-17 02:30：健康診断を 1 分ごとに（RPC の詰まりをすぐ見つける）。結果は live/health_now.json（通知係が読む）と wiki にも書く。"""
     try:
@@ -641,6 +687,7 @@ def main():
     rep["paper"] = pv if isinstance(pv, dict) and "units" in pv else before     # 失敗・時間切れの回は前の値（今日の足し算を失わない）
     dry = _bounded("paper_dryrun", lambda: bots("dryrun"), 3, took)
     rep["paper_dryrun"] = dry if isinstance(dry, list) else []
+    rep["sync"] = _bounded("sync", sync_view, 5, took)
     rep["took_sec"] = {**took, "total": round(time.time() - now, 1)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(rep, ensure_ascii=False))

@@ -61,7 +61,8 @@ paper の「試算の利益」は取れた額ではありません。読み方�
 | もの | ファイル | 内容 |
 |---|---|---|
 | RPC の中継 | `quantdesk/agentdesk/rpc_relay.py`・`config/agentdesk.yaml` | `http://127.0.0.1:8545/<live\|paper\|research>/<chain>`。公開ノードと無料枠を束ねる。優先は live > paper > research |
-| 同期 `qd-sync` | `deploy/qd-sync.sh`（15 分ごと） | main を取り込み、状態を wiki ブランチへ書く。コードが新しくなったプログラムを再起動する |
+| すぐ取り込む係 `qd-pull` | `deploy/qd-pull.sh`（15 秒ごと） | main に push があれば、その場で取り込み、コードが変わったプログラムだけを再起動する。push した側は `python tools/after_push.py` で、入ったか・落ちていないかを確かめる |
+| 同期 `qd-sync` | `deploy/qd-sync.sh`（取り込みの直後と 15 分ごと） | main を取り込み、状態を wiki ブランチへ書く。コードが新しくなったプログラムを再起動する |
 | runner | `runner/runner.py`・`runner/fast2.py` | 単位を動かす。2 つのプロセスに分けている（分担は `runner/fast_split.json`）。鍵に届かない利用者で動く |
 | 送る係・通知 | `live/qd-ai-exec.service`・`live/qd-notify.service` | 依頼を確かめて送る／利益や損が出たら知らせる |
 | 損益の記録 | `tools/pnl_watch.py`（15 分ごと） | 帳簿から、日ごとの利益・損失・デプロイ代を作る |
@@ -86,7 +87,7 @@ paper の「試算の利益」は取れた額ではありません。読み方�
 | 場所 | 中身 |
 |---|---|
 | `main` の `notes/` | 仮説・測定・結論。問題の台帳は `notes/problems.md`、提案と承認申請書は `notes/proposals/` |
-| `wiki` ブランチ | サーバーが 15 分ごとに書く状態（`status/pnl.json`・`status/ai_live*.json`・`status/live_*.json`・`status/runner*.json` など） |
+| `wiki` ブランチ | サーバーが、取り込みの直後と 15 分ごとに書く状態（`status/pnl.json`・`status/ai_live*.json`・`status/live_*.json`・`status/runner*.json` など） |
 | `livestatus` ブランチ | 1 分ごとの本番の状態（`live_now.json`）。ダッシュボードはこれを読む |
 
 ## 6. 手元での開発

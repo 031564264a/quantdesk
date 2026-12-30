@@ -8,7 +8,7 @@ set -u
 # 実行中に git reset でこのファイル自身が書き換わると、bash が途中から別の行を読んでしまう。
 # 先に複製してから複製を実行する（以後の改善ループでこのファイルを直しても安全）。
 if [ -z "${QD_SYNC_COPY:-}" ]; then
-  cp "$0" /tmp/qd-sync.run.sh && QD_SYNC_COPY=1 exec /bin/bash /tmp/qd-sync.run.sh
+  mkdir -p /var/lib/quantdesk && cp "$0" /var/lib/quantdesk/qd-sync.run.sh && QD_SYNC_COPY=1 exec /bin/bash /var/lib/quantdesk/qd-sync.run.sh
 fi
 # 12-23：00:00 UTC ちょうどに 1 回だけ取れる機会（RAIN は毎日、vlCVX は木曜）の前後は休む。
 # この回が送る係や中継を再起動すると、その日の機会を逃す。次の回（3 分後）がまとめて行う
@@ -16,6 +16,11 @@ fi
 # 23:40 から始めず、動いている回も再起動・デプロイの前で 00:01 まで待つ（hold）
 case "$(date -u +%H%M)" in 234?|235?|0000) exit 0 ;; esac
 hold() { while case "$(date -u +%H%M)" in 235?|0000) true ;; *) false ;; esac; do sleep 5; done; }
+# 12-31：取り込みと入れ直しは、push から 15 秒以内に deploy/qd-pull.sh がする（オーナー指示「15分の同期を待つんじゃなくてすぐ」）。この回は、その後のデプロイ・記録と、念のための取り込み。
+# デプロイ・ノートのコミットの途中でコードが入れ替わらないよう、同じ鍵（code.lock）を取り合う。5 分待っても取れなければ、鍵が無かった頃と同じに進む
+lock() { exec 8> $S/code.lock; flock -w 300 8 || echo "code.lock: 300 秒待っても取れない（そのまま進む）"; }
+unlock() { flock -u 8 2>/dev/null; exec 8>&-; }
+mark() { echo "$(TZ=Asia/Tokyo date +%H:%M:%S) ${SECONDS}s $1" >> $S/sync_marks; }      # どこで時間がかかっているか（前の回の分を wiki status/sync_marks.txt に出す）
 R=/home/ubuntu/quantdesk
 U="sudo -u ubuntu"
 # 12-26：deploy/stopped.txt に書いた名前か（下の「入れ直す」道が、止めたものを起こさないように）
@@ -52,10 +57,18 @@ if [ -n "$(find $S/sync_slot -mmin -14 2>/dev/null)" ]; then
     [ "$($U git -C $R rev-parse HEAD)" = "$($U git -C $R rev-parse origin/main)" ] && exit 0
   fi
 fi
-rm -f $S/sync_again
+# 2＝いま取り込んだばかり（この回と、3 分後の落ち着いた後の回の 2 回、全部を行う）
+if [ "$(cat $S/sync_again 2>/dev/null)" = 2 ]; then echo 1 > $S/sync_again; else rm -f $S/sync_again; fi
 [ $SLOT = 1 ] && touch $S/sync_slot
+mv -f $S/sync_marks $S/sync_marks.last 2>/dev/null; mark "始め（SLOT=$SLOT）"
 mkdir -p $R/wiki/status $R/wiki/notes
 read_stopped
+# 12-31：15 秒ごとに main を確かめて、すぐ取り込む係（deploy/qd-pull.sh）
+if ! stopped qd-pull.timer; then
+  PT=0; for u in qd-pull.service qd-pull.timer; do cmp -s $R/deploy/$u /etc/systemd/system/$u || { cp $R/deploy/$u /etc/systemd/system/; PT=1; }; done
+  [ $PT = 0 ] && systemctl is-active -q qd-pull.timer || { systemctl daemon-reload; systemctl enable -q qd-pull.timer; systemctl restart qd-pull.timer; echo "enabled qd-pull.timer"; }
+fi
+{ cat $S/sync_marks.last; echo "--- qd-pull"; cat $S/pull.json; journalctl -u qd-pull -n 12 --no-pager -o short-iso; } > $R/wiki/status/sync_marks.txt 2>/dev/null
 # 12-17 00:52：同期そのものに時間の上限（oneshot の既定は無限で、1 回止まると以後の同期が全部飛ぶ）。
 mkdir -p /etc/systemd/system/qd-sync.service.d
 if ! grep -qs 'TimeoutStartSec=1500' /etc/systemd/system/qd-sync.service.d/timeout.conf; then
@@ -168,6 +181,8 @@ fi
   echo "--- journal"; journalctl -u qd-cx-builder.service --since -2h --no-pager 2>&1 | tail -n 40; } > $R/wiki/status/cx_builder_diag.txt
 # 12-16 22:40 オーナー決定 A：AI（Astra など）が作った本番用 bot（bots/*/live/）を関門で調べてデプロイし、依頼を送る係を動かす（live/ai_live.py）。
 # /etc/quantdesk/AUTO_RELEASE（オーナー）がある間だけ。無ければ送る係を止める。
+mark "記録を写した"
+lock      # 鍵を待っている間に 23:50 を過ぎることがあるので、休み（hold）は鍵を取った後に確かめる
 hold
 if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
   $U /home/ubuntu/qd/bin/python -c "import solcx" 2>/dev/null || timeout 300 $U /home/ubuntu/qd/bin/pip install -q py-solc-x rlp eth-keys >/dev/null 2>&1
@@ -179,6 +194,7 @@ else
 fi
 # 12-16 19:22 オーナー指示：本番への自動展開（liq_flash_l2 の市場に契約をデプロイして再起動）。
 # オーナーが /etc/quantdesk/AUTO_RELEASE を作るまで何もしない。limits.yaml・入金・停止スイッチはオーナーのまま（live/auto_release.py）
+mark "契約のデプロイ（ai_live）"
 hold
 stopped qd-live-liq-flash-l2.service || timeout 900 /home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
 # 12-17 15:06 オーナー指示：承認ファイル /etc/quantdesk/live-approved/morpho_hold_base.json を置いて qd-live-morpho-hold-base を 1 回だけ起動する
@@ -244,7 +260,9 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R
 fi
 # 12-16 14:10 Opus：稼ぎ手のノート書きを作り手（LLM）から切り離す（作り手が止まると 13 時間止まっていた）
 # 12-23 meta（P140）：同期が 3 分になり、同じ約 500 人の移動合計を書き直すコミットが 1 時間 4 → 8 回に増えた。15 分の回だけにする
+mark "清算の契約（auto_release）・起動と移動の依頼"
 [ $SLOT = 0 ] || timeout 300 $U /home/ubuntu/qd/bin/python $R/tools/harvest_earners.py $R > $R/wiki/status/harvest_earners.txt 2>&1 || true
+unlock
 timeout 300 $U /home/ubuntu/qd/bin/python $R/tools/wiki_digest.py $R > $R/wiki/status/wiki_digest.txt 2>&1 || true
 # DeepSeek の単位を動かす権限の無い利用者 qdbot（AWS の認証情報＝インスタンスメタデータに届かない）
 id qdbot >/dev/null 2>&1 || { useradd -r -M -s /usr/sbin/nologin qdbot && usermod -aG ubuntu qdbot; }
@@ -315,9 +333,12 @@ chown ubuntu:ubuntu $R/wiki/status/relay_stats.json 2>/dev/null
   journalctl -u qd-sync --since -15min --no-pager | grep -E 'enabled|skip|restarted|stopped|rror' | tail -n 15
 } > $R/wiki/status/services.txt
 chown -R ubuntu:ubuntu $R/wiki/status $R/wiki/notes
+mark "まとめと計測"
 cd $R/wiki && $U git add status notes >/dev/null && $U git commit -qm "status: $(JST)" >/dev/null 2>&1; $U git push -q origin HEAD:wiki 2>/dev/null
+mark "wiki へ送った"
 
 cd $R
+lock      # ふだんは deploy/qd-pull.sh が先に取り込んでいて、ここでは何も変わらない（あの係が止まっているときの道）
 hold
 OLD=$($U git rev-parse HEAD)
 $U git fetch -q origin main || exit 0
@@ -422,6 +443,8 @@ st=$(started_at qd-runner-fast2); st=${st:-$ct}
 if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner-fast2.service' || [ "$ct" -gt "$st" ]; then
   systemctl is-active -q qd-runner-fast2 && { systemctl restart qd-runner-fast2; echo "restarted qd-runner-fast2"; }
 fi
+unlock
+mark "取り込みと入れ直し"
 # 止める bot：deploy/stopped.txt に書かれたサービスを停止・無効化する（成績の悪い bot、runner の単位に移した bot）。
 # 有効化より先に行い、空いたメモリで次の有効化ができるようにする。
 if [ -f deploy/stopped.txt ]; then
@@ -467,12 +490,15 @@ fi
 # 12-22：中継の「まだ入っていない取引」の受け取り（pending_feed.py）に使う。無ければ入れる（無くても中継は動く）
 $U /home/ubuntu/qd/bin/python -c "import websockets.sync.client" 2>/dev/null || timeout 120 $U /home/ubuntu/qd/bin/pip install -q "websockets>=12" >/dev/null 2>&1
 ct=$($U git log -1 --format=%ct -- quantdesk/agentdesk/rpc_relay.py quantdesk/agentdesk/pending_feed.py config/agentdesk.yaml start_relay.sh 2>/dev/null); ct=${ct:-0}   # 12-18：起動スクリプトの変更でも再起動
-st=$(started_at qd-relay); st=${st:-$ct}
+lock
 hold
+st=$(started_at qd-relay); st=${st:-$ct}
 if # DeepSeek 作り手が変わった、または agents_ds/RUN_NOW が更新されたら、毎時の時刻を待たずにすぐ1回動かす（動作確認用）
 echo "$CHANGED" | grep -q '^agents_ds/' && systemctl start --no-block qd-ds-builder.service && echo "started qd-ds-builder"
 echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^quantdesk/agentdesk/pending_feed.py\|^config/agentdesk.yaml' || [ "$ct" -gt "$st" ]; then
   systemctl restart qd-relay; echo "restarted qd-relay"
 fi
+unlock
 chmod -R g+rwX $R/bots $R/runner 2>/dev/null   # 取り込んだ新しい単位のフォルダも qdbot が書けるように
+mark "終わり"
 exit 0

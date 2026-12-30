@@ -78,6 +78,7 @@ FAST_OUT = Path(os.environ.get("RUNNER_FAST_OUT", str(Path(__file__).resolve().p
 SEED = Path(os.environ.get("RUNNER_SEED", str(Path(__file__).resolve().parent / "scoreboard_ds.json")))
 FAST_ALIVE_SEC = 180
 SCAN_SEC = float(os.environ.get("RUNNER_SCAN_SEC", "60"))
+PULLED = Path(os.environ.get("RUNNER_PULLED", "/var/lib/quantdesk/pulled"))      # 12-31：サーバーが main を取り込むたびに新しくなる印（deploy/qd-pull.sh）
 HANDOVER_SEC = 3             # 引き継ぎの時、前の runner が手を離すのを待つ
 # 12-25 オーナー許可「はい」（notes/proposals/2026-12-25-runner-fast-split.md の 1）：本番の単位を 2 つのプロセスに分ける。
 #   - 組 2（qd-runner-fast2、runner/fast2.py、RUNNER_FAST_GROUP=2）が、runner/fast_split.json の chains2 だけを使う単位を受け持つ。
@@ -292,6 +293,14 @@ def crash_keep():
         return frozenset(json.loads(REVIEWED.read_text(encoding="utf-8"))) | CRASH_KEEP_PAPER
     except Exception:  # noqa: BLE001
         return frozenset()
+
+
+def pulled():
+    """最後に main を取り込んだ時刻。変わっていたら、次の見直し（SCAN_SEC）を待たずに、変わった単位を読み直す。"""
+    try:
+        return PULLED.stat().st_mtime_ns
+    except OSError:
+        return 0
 
 
 def only_units():
@@ -840,7 +849,7 @@ def main():
     executors = Executors()
     # 12-25：組 1 は組 2 だけを見る。組 2 は誰にも譲らない（受け持つのは自分の割り当てだけ）。paper の runner は両方を見る
     other = Elsewheres([FAST2_OUT] if FAST_ONLY and FAST_GROUP == 1 else [] if FAST_ONLY else [FAST_OUT, FAST2_OUT])
-    away, last_away = frozenset(), 0
+    away, last_away, took_in = frozenset(), 0, pulled()
     own = Own() if ONLY or FAST_ONLY else None      # qd-runner（ubuntu で動く 12 本。本番の単位は無い）はロックを使わない
     split, gone, tick, shared_was = read_split(), 0, [time.time()], None
     old_peers = [FAST_OUT, SEED] if FAST_ONLY and FAST_GROUP == 2 else []
@@ -1030,6 +1039,8 @@ def main():
                             board[n]["tier"] = k
                 write_board(OUT, rep)
         if now - last_away >= 1:
+            if pulled() != took_in:
+                took_in, last_scan = pulled(), 0
             last_away, was = now, away
             away = other.refresh(now)
             if away != was or (FAST_GROUP == 2 and FAST_ONLY):
