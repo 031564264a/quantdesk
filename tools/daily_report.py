@@ -84,6 +84,38 @@ def only_units(root):
     return {r.removeprefix("paper:"): not r.startswith("paper:") for r in rows if r}
 
 
+def market_lines(st, now):
+    """市場の観測（tools/observe_liq.py の日ごとの記録）：きのうときょう。取り逃しの上限＝他人が取った清算のうち、12 秒以上残っていた分。"""
+    try:
+        days = json.loads((st / "liq_days.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        days = {}
+    out = []
+    for word, t in (("きのう", now - 86400), ("きょう", now)):
+        d = days.get(time.strftime("%Y-%m-%d", time.gmtime(t + 9 * 3600)))
+        if not d:
+            out.append(f"- {word}：未計測")
+            continue
+        top = "・".join("%s %.2f" % (k, v["left12_usd"]) for k, v in [x for x in d["markets"].items() if x[1]["left12_usd"] > 0][:3])
+        gap = sorted(d["gaps_h"].items(), key=lambda x: -x[1])
+        far = "・".join("%s %g 時間" % x for x in gap[:3])
+        out.append(f"- {word}：清算 {d['n']} 件（額まで測れた {d['looked']} 件）・全体の利益 {d['net_usd']:.2f} ドル・12 秒以上残っていた {d['left12_usd']:.2f} ドル"
+                   + (f"（{top}）" if top else "") + f"・60 秒以上 {d['left60_usd']:.2f} ドル・まだ測れていない件の上乗せ {d['unseen_usd']:.2f} ドル・読めていない所 {len(gap)}"
+                   + (f"（{far}）" if far else ""))
+    return out
+
+
+def seen_lines(act):
+    """いま動かしている単位の見直し（12-31、2 つ目の監査の 2.2）：機会を 1 回でも見たものと、まだ 0 回のもの。30 日 0 回なら一覧から外す提案を書く。"""
+    if not act:
+        return []
+    some = sorted((u for u in act if u["opp"]), key=lambda u: (-u["ok"], -u["opp"]))
+    none = [u["name"] for u in act if not u["opp"]]
+    return [f"- 稼働中のうち、機会を 1 回でも見たもの {len(some)} 本（これまでの回数・そのうち試算でプラスを確かめた回数）："
+            + ("・".join(f"{u['name']} {u['opp']}・{u['ok']}" for u in some) or "なし"),
+            f"- まだ機会が 0 回のもの {len(none)} 本（置いてから 30 日で 0 回なら、一覧から外す提案を書く）：" + ("・".join(none) or "なし")]
+
+
 def report(root, st, board, now=None):
     now = now or time.time()
     day = time.strftime("%Y-%m-%d", time.gmtime(now + 9 * 3600))
@@ -103,6 +135,7 @@ def report(root, st, board, now=None):
                       "continuity": label_of(man, "continuity"), "counterpart": label_of(man, "counterpart"),
                       "competition": label_of(man, "competition"), "capital": label_of(man, "capital"),
                       "pos": pos, "verified": (tot.get("positive_verified") or 0) > 0,
+                      "opp": int(tot.get("opportunities") or 0), "ok": int(tot.get("positive_verified") or 0),
                       "est": float(tot.get("est_net_usd") or tot.get("observed_est_net_usd") or 0)})
     n, svc = standing(st), running(st)
     lost = n["sent"] - n["landed"] - n["reverted"]
@@ -129,7 +162,9 @@ def report(root, st, board, now=None):
              "## 体数",
              "- 常駐の本番 bot：" + ("未計測（services.txt が読めない）" if svc is None else f"{len(svc[0])} 体（{'・'.join(svc[0]) or 'なし'}）＋試し打ち {len(svc[1])} 体"),
              f"- 単位：{len(act)} 本が稼働（本番 {sum(u['send'] for u in act)}・試算だけ {sum(not u['send'] for u in act)}。止めたもの {len(units) - len(act)} 本）",
-             f"- 稼働中の単位のうち、試算でプラスが出たことがある：{sum(u['pos'] for u in act)} 本（同じ取引の試算で確かめたもの {sum(u['verified'] for u in act)} 本）", "",
+             f"- 稼働中の単位のうち、試算でプラスが出たことがある：{sum(u['pos'] for u in act)} 本（同じ取引の試算で確かめたもの {sum(u['verified'] for u in act)} 本）",
+             *seen_lines(act), "",
+             "## 市場の観測（清算。読むだけで送らない）", *market_lines(st, now), "",
              "## ラベル別（稼ぎ方）：稼働中 → プラス → 確かめた", "| 稼ぎ方 | 稼働中 | プラス | 確かめた |", "|---|---|---|---|"]
     for k, r in sorted(by.items(), key=lambda x: -x[1]["paper"]):
         lines.append(f"| {k} | {r['paper']} | {r['pos']} | {r['verified']} |")

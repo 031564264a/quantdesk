@@ -8,7 +8,9 @@
   を記録する。60 秒以上前から清算できたものは「数分おきに見て回る bot でも取れた可能性がある」機会。
   逆に 1 ブロック前に健全だったものは、価格更新の直後に同じブロックで取られた「速さ勝負」の機会。
 まねる相手：notes/2026-12-13-2045-dune-liquidation-market-map.md（Morpho Base・Aave Polygon・Arbitrum の清算者）。
-自己完結。読むだけで、取引は送らない。中継の paper レーンだけを使う。
+自己完結。読むだけで、取引は送らない。
+12-31：12-26 02:10 から止まっていたので、runner ではなく tools/observe_liq.py（約 6 分おき・別のプロセス・中継の research の列）が動かす。
+runner からは動かさない（ENABLED = False。二重に数えないため）。
 
 成績表：
   opportunities / est_net_usd / positive … この回に新しく見つけた「60 秒以上前から取れた・ガス後プラス」の件数と純益（累計される）
@@ -21,45 +23,47 @@ from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
 INTERVAL_SEC = 120
-ENABLED = True
+ENABLED = False
 RELAY = "http://127.0.0.1:8545/paper/"
 LLAMA = "https://coins.llama.fi/prices/current/"
 HDR = {"X-QD-Caller": "u_liq_missed"}
 STEP_BUDGET_SEC = 50
-MAX_EVENTS_PER_SOURCE = 6      # 1 回で詳しく調べる清算の数（残りは件数とボーナスだけ）
+MAX_EVENTS_PER_SOURCE = 6      # 1 回で詳しく調べる清算の数（残りは件数とボーナスだけ。上乗せの大きい件は後の回に見る）
+LATER_USD = 0.5                # 後の回に見る件の、上乗せの下限（ドル）
 OFFSETS_SEC = [0, 12, 60, 300]  # 0 = 1 ブロック前
 WINDOW = 86400
+KEEP, MAX_KEEP = WINDOW, 6000        # 1 件ずつの記録を持っておく時間（秒）と件数
 
 SOURCES = [   # 15:50（オーナー「4 市場は少なすぎる。あいかわさんと比べて」）：4 → Aave 系 27 市場＋Morpho 2（bots/liq_paper_aave/markets.json で確かめ済みのアドレス）
     {"id": "morpho_base", "chain": "base", "kind": "morpho", "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb", "native": "0x4200000000000000000000000000000000000006", "aave_pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"},
     {"id": "morpho_ethereum", "chain": "ethereum", "kind": "morpho", "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "aave_pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"},
-    {"id": "aave_ethereum" if "ethereum" == "ethereum" else "ethereum", "chain": "ethereum", "kind": "aave", "addr": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
-    {"id": "aave_arbitrum" if "arbitrum" == "arbitrum" else "arbitrum", "chain": "arbitrum", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"},
-    {"id": "aave_base" if "base" == "base" else "base", "chain": "base", "kind": "aave", "addr": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5", "native": "0x4200000000000000000000000000000000000006"},
-    {"id": "aave_optimism" if "optimism" == "optimism" else "optimism", "chain": "optimism", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0x4200000000000000000000000000000000000006"},
-    {"id": "aave_polygon" if "polygon" == "polygon" else "polygon", "chain": "polygon", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270"},
-    {"id": "aave_avalanche" if "avalanche" == "avalanche" else "avalanche", "chain": "avalanche", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"},
-    {"id": "aave_bsc" if "bsc" == "bsc" else "bsc", "chain": "bsc", "kind": "aave", "addr": "0x6807dc923806fE8Fd134338EABCA509979a7e0cB", "native": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"},
-    {"id": "aave_gnosis" if "gnosis" == "gnosis" else "gnosis", "chain": "gnosis", "kind": "aave", "addr": "0xb50201558B00496A145fE76f7424749556E326D8", "native": "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"},
-    {"id": "aave_scroll" if "scroll" == "scroll" else "scroll", "chain": "scroll", "kind": "aave", "addr": "0x11fCfe756c05AD438e312a7fd934381537D3cFfe", "native": "0x5300000000000000000000000000000000000004"},
-    {"id": "aave_zksync" if "zksync" == "zksync" else "zksync", "chain": "zksync", "kind": "aave", "addr": "0x78e30497a3c7527d953c6B1E3541b021A98Ac43c", "native": "0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91"},
-    {"id": "aave_sonic" if "sonic" == "sonic" else "sonic", "chain": "sonic", "kind": "aave", "addr": "0x5362dBb1e601abF3a4c14c22ffEdA64042E5eAA3", "native": "0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38"},
-    {"id": "aave_celo" if "celo" == "celo" else "celo", "chain": "celo", "kind": "aave", "addr": "0x3E59A31363E2ad014dcbc521c4a0d5757d9f3402", "native": "0x471EcE3750Da237f93B8E339c536989b8978a438"},
-    {"id": "aave_linea" if "linea" == "linea" else "linea", "chain": "linea", "kind": "aave", "addr": "0xc47b8C00b0f69a36fa203Ffeac0334874574a8Ac", "native": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"},
-    {"id": "aave_mantle" if "mantle" == "mantle" else "mantle", "chain": "mantle", "kind": "aave", "addr": "0x458F293454fE0d67EC0655f3672301301DD51422", "native": "0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8"},
-    {"id": "aave_metis" if "metis" == "metis" else "metis", "chain": "metis", "kind": "aave", "addr": "0x90df02551bB792286e8D4f13E0e357b4Bf1D6a57", "native": "0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000"},
-    {"id": "aave_soneium" if "soneium" == "soneium" else "soneium", "chain": "soneium", "kind": "aave", "addr": "0xDd3d7A7d03D9fD9ef45f3E587287922eF65CA38B", "native": "0x4200000000000000000000000000000000000006"},
-    {"id": "aave_plasma" if "plasma" == "plasma" else "plasma", "chain": "plasma", "kind": "aave", "addr": "0x925a2A7214Ed92428B5b1B090F80b25700095e12", "native": "0x6100E367285b01F48D07953803A2d8dCA5D19873"},
-    {"id": "aave_ink" if "ink" == "ink" else "ink", "chain": "ink", "kind": "aave", "addr": "0x2816cf15F6d2A220E789aA011D5EE4eB6c47FEbA", "native": "0x4200000000000000000000000000000000000006"},
-    {"id": "aave_ethereum_lido" if "ethereum_lido" == "ethereum" else "ethereum_lido", "chain": "ethereum", "kind": "aave", "addr": "0x4e033931ad43597d96D6bcc25c280717730B58B1", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
-    {"id": "aave_ethereum_etherfi" if "ethereum_etherfi" == "ethereum" else "ethereum_etherfi", "chain": "ethereum", "kind": "aave", "addr": "0x0AA97c284e98396202b6A04024F5E2c65026F3c0", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
-    {"id": "aave_ethereum_horizon" if "ethereum_horizon" == "ethereum" else "ethereum_horizon", "chain": "ethereum", "kind": "aave", "addr": "0xAe05Cd22df81871bc7cC2a04BeCfb516bFe332C8", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
-    {"id": "aave_spark_ethereum" if "spark_ethereum" == "ethereum" else "spark_ethereum", "chain": "ethereum", "kind": "aave", "addr": "0xC13e21B648A5Ee794902342038FF3aDAB66BE987", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
-    {"id": "aave_spark_gnosis" if "spark_gnosis" == "gnosis" else "spark_gnosis", "chain": "gnosis", "kind": "aave", "addr": "0x2Dae5307c5E3FD1CF5A72Cb6F698f915860607e0", "native": "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"},
-    {"id": "aave_zerolend_zksync" if "zerolend_zksync" == "zksync" else "zerolend_zksync", "chain": "zksync", "kind": "aave", "addr": "0x4d9429246EA989C9CeE203B43F6d1C7D83e3B8F8", "native": "0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91"},
-    {"id": "aave_zerolend_linea" if "zerolend_linea" == "linea" else "zerolend_linea", "chain": "linea", "kind": "aave", "addr": "0x2f9bB73a8e98793e26Cb2F6C4ad037BDf1C6B269", "native": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"},
-    {"id": "aave_zerolend_base" if "zerolend_base" == "base" else "zerolend_base", "chain": "base", "kind": "aave", "addr": "0x766f21277087E18967c1b10bF602d8Fe56d0c671", "native": "0x4200000000000000000000000000000000000006"},
-    {"id": "aave_zerolend_ethereum_lrt" if "zerolend_ethereum_lrt" == "ethereum" else "zerolend_ethereum_lrt", "chain": "ethereum", "kind": "aave", "addr": "0x3BC3D34C32cc98bf098D832364Df8A222bBaB4c0", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "aave_ethereum", "chain": "ethereum", "kind": "aave", "addr": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "aave_arbitrum", "chain": "arbitrum", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"},
+    {"id": "aave_base", "chain": "base", "kind": "aave", "addr": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "aave_optimism", "chain": "optimism", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "aave_polygon", "chain": "polygon", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270"},
+    {"id": "aave_avalanche", "chain": "avalanche", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"},
+    {"id": "aave_bsc", "chain": "bsc", "kind": "aave", "addr": "0x6807dc923806fE8Fd134338EABCA509979a7e0cB", "native": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"},
+    {"id": "aave_gnosis", "chain": "gnosis", "kind": "aave", "addr": "0xb50201558B00496A145fE76f7424749556E326D8", "native": "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"},
+    {"id": "aave_scroll", "chain": "scroll", "kind": "aave", "addr": "0x11fCfe756c05AD438e312a7fd934381537D3cFfe", "native": "0x5300000000000000000000000000000000000004"},
+    {"id": "aave_zksync", "chain": "zksync", "kind": "aave", "addr": "0x78e30497a3c7527d953c6B1E3541b021A98Ac43c", "native": "0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91"},
+    {"id": "aave_sonic", "chain": "sonic", "kind": "aave", "addr": "0x5362dBb1e601abF3a4c14c22ffEdA64042E5eAA3", "native": "0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38"},
+    {"id": "aave_celo", "chain": "celo", "kind": "aave", "addr": "0x3E59A31363E2ad014dcbc521c4a0d5757d9f3402", "native": "0x471EcE3750Da237f93B8E339c536989b8978a438"},
+    {"id": "aave_linea", "chain": "linea", "kind": "aave", "addr": "0xc47b8C00b0f69a36fa203Ffeac0334874574a8Ac", "native": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"},
+    {"id": "aave_mantle", "chain": "mantle", "kind": "aave", "addr": "0x458F293454fE0d67EC0655f3672301301DD51422", "native": "0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8"},
+    {"id": "aave_metis", "chain": "metis", "kind": "aave", "addr": "0x90df02551bB792286e8D4f13E0e357b4Bf1D6a57", "native": "0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000"},
+    {"id": "aave_soneium", "chain": "soneium", "kind": "aave", "addr": "0xDd3d7A7d03D9fD9ef45f3E587287922eF65CA38B", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "aave_plasma", "chain": "plasma", "kind": "aave", "addr": "0x925a2A7214Ed92428B5b1B090F80b25700095e12", "native": "0x6100E367285b01F48D07953803A2d8dCA5D19873"},
+    {"id": "aave_ink", "chain": "ink", "kind": "aave", "addr": "0x2816cf15F6d2A220E789aA011D5EE4eB6c47FEbA", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "ethereum_lido", "chain": "ethereum", "kind": "aave", "addr": "0x4e033931ad43597d96D6bcc25c280717730B58B1", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "ethereum_etherfi", "chain": "ethereum", "kind": "aave", "addr": "0x0AA97c284e98396202b6A04024F5E2c65026F3c0", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "ethereum_horizon", "chain": "ethereum", "kind": "aave", "addr": "0xAe05Cd22df81871bc7cC2a04BeCfb516bFe332C8", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "spark_ethereum", "chain": "ethereum", "kind": "aave", "addr": "0xC13e21B648A5Ee794902342038FF3aDAB66BE987", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "spark_gnosis", "chain": "gnosis", "kind": "aave", "addr": "0x2Dae5307c5E3FD1CF5A72Cb6F698f915860607e0", "native": "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"},
+    {"id": "zerolend_zksync", "chain": "zksync", "kind": "aave", "addr": "0x4d9429246EA989C9CeE203B43F6d1C7D83e3B8F8", "native": "0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91"},
+    {"id": "zerolend_linea", "chain": "linea", "kind": "aave", "addr": "0x2f9bB73a8e98793e26Cb2F6C4ad037BDf1C6B269", "native": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"},
+    {"id": "zerolend_base", "chain": "base", "kind": "aave", "addr": "0x766f21277087E18967c1b10bF602d8Fe56d0c671", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "zerolend_ethereum_lrt", "chain": "ethereum", "kind": "aave", "addr": "0x3BC3D34C32cc98bf098D832364Df8A222bBaB4c0", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
     # 12-16 06:40 Opus（懸念 3「旧世代の市場が表に出ない」）：Aave v2（旧世代。DefiLlama で TVL 1.1 億ドル、30 日の清算 11 万ドル、うち Avalanche 4 万）。
     # アドレス：eth_defi の aave_v2/constants（Ethereum・Polygon）、aave/protocol-v2。v2 の神託は ETH 建てのことがあるので価格は DefiLlama で見る（kind aave2）。
     # LiquidationCall のイベントは v3 と同じ形。初回に getReservesList が読めなければ、その市場は使わない（アドレスの確認）。
@@ -617,6 +621,15 @@ def catchable(e):
     return bool(e.get("slow")) and not self_funded(e) and not unrealized(e) and not unpriced(e)
 
 
+OPEN12 = (">=12s", "12s+", ">=60s", "60s+", ">=300s", ">300s")      # 12 秒以上、取れる状態が続いた
+
+
+def open12(e):
+    """12-31：12 秒以上取れる状態が続き、ガスの後で黒字だった件（元手が要る・換金されていない・値段が無い件は除く）。
+    いまの bot は気づいてからブロックに入るまで 1〜8 秒なので、60 秒ではなくこちらが「自分にも取れたはず」に近い。"""
+    return e.get("bucket") in OPEN12 and (e.get("net_usd") or 0) > 0 and not self_funded(e) and not unrealized(e) and not unpriced(e)
+
+
 def summarize(events, now):
     out = {}
     seen_g = {}
@@ -654,6 +667,9 @@ def summarize(events, now):
         elif e.get("slow") and not unpriced(e):
             s["slow_catchable"] += 1
             s["slow_catchable_net_usd"] += e.get("net_usd") or 0.0
+        if open12(e):
+            s["open12"] = s.get("open12", 0) + 1
+            s["open12_net_usd"] = round(s.get("open12_net_usd", 0.0) + e["net_usd"], 4)
         lq = e.get("liquidator", "?")
         s["liquidators"][lq] = s["liquidators"].get(lq, 0) + 1
     for src, s in out.items():
@@ -663,6 +679,7 @@ def summarize(events, now):
         # 12-16 06:30 Opus（市場の表）：清算者の数と「遅くても取れた割合」。狙う市場＝清算者が少ない・遅い市場（あいかわさん：競争なしの歩留まり 66%）
         s["n_liquidators"] = len(s["liquidators"])
         checked = sum(v for k, v in s["speed"].items() if k not in ("not_checked", "unknown"))
+        s["speed_known"] = checked
         slow = sum(v for k, v in s["speed"].items() if k in (">300s", "60s+", ">=60s"))
         s["slow_share"] = round(slow / checked, 2) if checked else None
         ev, txs = [], set()
@@ -695,11 +712,33 @@ def summarize(events, now):
     return out
 
 
+def fill(ev, r):
+    """読み手が答えた額と相手を記録に写す。価格の誤りらしい額（上乗せが返済の 5 割超）なら False。"""
+    sane = r["debt_usd"] <= 0 or r["bonus_usd"] <= BONUS_SANE * r["debt_usd"] + 1
+    ev.update({"user": r["user"], "liquidator": r["liquidator"], "bonus_usd": round(r["bonus_usd"], 4) if sane else None,
+               "debt_usd": round(r["debt_usd"], 2), "bad_debt": r["bad_debt"], "price_suspect": not sane})
+    for k in ("coll", "debt", "debt_amt", "market_id", "c_coll"):   # 再現テスト（直前のブロックで自分の契約でも取れたか）に使う
+        if k in r:
+            ev[k] = r[k]
+    return sane
+
+
+def read_log(src, lg, cache):
+    return READERS.get(src["kind"], read_morpho)({**src, "aave_pool": src.get("aave_pool", src["addr"])}, lg, cache)
+
+
+def put_off(ev, lg):
+    """後の回に見る（later）ために、ログを記録に付けておく。1 件 2 回まで。"""
+    if ev.get("late_tries", 0) < 2:
+        ev["lg"] = {k: lg[k] for k in ("topics", "data", "blockNumber", "transactionHash", "address") if k in lg}
+
+
 def process(src, logs, latest, t0, cache, events, cnt, seen):
-    """1 つの市場の清算ログを読み、events に足す。cnt は回の集計（errors・opps・net・pos）。"""
-    logs = sorted(logs, key=lambda x: -int(x["blockNumber"], 16))   # 新しい順（古いブロックの状態は読めないことがある）
-    reader = READERS.get(src["kind"], read_morpho)
-    for i, lg in enumerate(logs):
+    """1 つの市場の清算ログを読み、events に足す。cnt は回の集計（errors・opps・net・pos）。
+    12-31：前は新しい順の 6 件だけを詳しく見ていて、761 件のうち 166 件しか測れていなかった。いまは全部の上乗せを先に読み、大きい順に詳しく見る。
+    見きれなかった件・読めなかった件は、次からの回の余った時間に見る。"""
+    todo = []
+    for lg in sorted(logs, key=lambda x: -int(x["blockNumber"], 16)):
         key = (lg["transactionHash"], lg.get("logIndex"))
         if key in seen:
             continue
@@ -708,58 +747,89 @@ def process(src, logs, latest, t0, cache, events, cnt, seen):
         ev = {"src": src["id"], "chain": src["chain"], "kind": src["kind"], "addr": src["addr"].lower(),
               "t": int(time.time() - (latest - b) * src["block_sec"]), "block": b, "tx": lg["transactionHash"],
               "log_index": lg.get("logIndex")}
-        detail = i < MAX_EVENTS_PER_SOURCE and time.time() - t0 < STEP_BUDGET_SEC
+        events.append(ev)
+        if time.time() - t0 >= STEP_BUDGET_SEC:
+            put_off(ev, lg)
+            continue
         try:
-            r = reader({**src, "aave_pool": src.get("aave_pool", src["addr"])}, lg, cache)
-            sane = r["debt_usd"] <= 0 or r["bonus_usd"] <= BONUS_SANE * r["debt_usd"] + 1
-            ev.update({"user": r["user"], "liquidator": r["liquidator"], "bonus_usd": round(r["bonus_usd"], 4) if sane else None,
-                       "debt_usd": round(r["debt_usd"], 2), "bad_debt": r["bad_debt"], "price_suspect": not sane})
-            for k in ("coll", "debt", "debt_amt", "market_id", "c_coll"):   # 再現テスト（直前のブロックで自分の契約でも取れたか）に使う
-                if k in r:
-                    ev[k] = r[k]
-            if detail:
-                npx = r["native_usd"] or native_usd(src["chain"], cache) or 0
-                g, sender, rc = gas_usd(src["chain"], lg["transactionHash"], npx, True)
-                # 12-27：ガス代は 1 取引に 1 回だけ引く（同じ取引の 2 件目以降は 0）
-                if any("gas_usd" in x and x.get("net_usd") is not None for x in same_tx(ev, events)):
-                    g, ev["gas_shared"] = 0.0, True
-                ev["gas_usd"] = round(g, 4)
-                ev["sender"] = sender
-                try:
-                    tx = rpc(src["chain"], "eth_getTransactionByHash", [lg["transactionHash"]])
-                    ev["route"] = cashout(rc, tx.get("to"))
-                    ev["route"]["selector"] = (tx.get("input") or "0x")[:10]
-                except Exception:  # noqa: BLE001
-                    pass
-                if ev.get("route"):
-                    try:
-                        ev["kept_usd"] = kept_usd(src["chain"], ev["route"], cache)
-                    except Exception:  # noqa: BLE001
-                        pass
-                # 12-27：ガス通貨か借入の値段が無い回は、費用 0 や純益 0 として数えない
-                if not npx or r.get("priced") is False:
-                    ev["no_price"], ev["bonus_usd"] = True, ev["bonus_usd"] if r.get("priced") is not False else None
-                elif sane:
-                    ev["net_usd"] = round(r["bonus_usd"] - g, 4)
-                    take_builder_pay(ev, cache, events)
-                    if r.get("check"):
-                        ev["bucket"], vis = visible_bucket(r["check"], b, src["block_sec"])
-                    else:
-                        ev["bucket"], vis = "no_health_check", None
-                    ev["slow"] = vis is not None and vis >= 60 and ev["net_usd"] > 0
-                    try:
-                        cash_gate(ev, src["block_sec"], cache)
-                    except Exception:  # noqa: BLE001  読めなければ今までどおり（cash_before_usd が無いので次の回に見直す）
-                        pass
-                    if catchable(ev):
-                        cnt["opps"] += 1
-                        cnt["net"] += ev["net_usd"]
-                    if ev["net_usd"] > 0:
-                        cnt["pos"] += 1
+            r = read_log(src, lg, cache)
+            todo.append((ev, r, fill(ev, r), lg))
         except Exception as e:  # noqa: BLE001
             cnt["errors"] += 1
             cnt["errs"][src["id"]] = str(e)[:160]
-        events.append(ev)
+            put_off(ev, lg)
+    todo.sort(key=lambda x: -(x[1]["bonus_usd"] if x[2] else 0.0))      # 上乗せの大きい順（同じなら新しい順）
+    for i, (ev, r, sane, lg) in enumerate(todo):
+        if i >= MAX_EVENTS_PER_SOURCE or time.time() - t0 >= STEP_BUDGET_SEC:
+            if sane and r["bonus_usd"] >= LATER_USD:
+                put_off(ev, lg)
+            continue
+        try:
+            look(src, ev, r, sane, cache, events, cnt)
+        except Exception as e:  # noqa: BLE001
+            cnt["errors"] += 1
+            cnt["errs"][src["id"]] = str(e)[:160]
+            put_off(ev, lg)
+
+
+def look(src, ev, r, sane, cache, events, cnt):
+    """1 件を詳しく見る：ガス代・換金の道・清算した側に残った額・何秒前から清算できたか。"""
+    npx = r["native_usd"] or native_usd(src["chain"], cache) or 0
+    g, sender, rc = gas_usd(src["chain"], ev["tx"], npx, True)
+    # 12-27：ガス代は 1 取引に 1 回だけ引く（同じ取引の 2 件目以降は 0）
+    if any("gas_usd" in x and x.get("net_usd") is not None for x in same_tx(ev, events)):
+        g, ev["gas_shared"] = 0.0, True
+    ev["gas_usd"] = round(g, 4)
+    ev["sender"] = sender
+    try:
+        tx = rpc(src["chain"], "eth_getTransactionByHash", [ev["tx"]])
+        ev["route"] = cashout(rc, tx.get("to"))
+        ev["route"]["selector"] = (tx.get("input") or "0x")[:10]
+    except Exception:  # noqa: BLE001
+        pass
+    if ev.get("route"):
+        try:
+            ev["kept_usd"] = kept_usd(src["chain"], ev["route"], cache)
+        except Exception:  # noqa: BLE001
+            pass
+    # 12-27：ガス通貨か借入の値段が無い回は、費用 0 や純益 0 として数えない
+    if not npx or r.get("priced") is False:
+        ev["no_price"], ev["bonus_usd"] = True, ev["bonus_usd"] if r.get("priced") is not False else None
+    elif sane:
+        ev["net_usd"] = round(r["bonus_usd"] - g, 4)
+        take_builder_pay(ev, cache, events)
+        if r.get("check"):
+            ev["bucket"], vis = visible_bucket(r["check"], ev["block"], src["block_sec"])
+        else:
+            ev["bucket"], vis = "no_health_check", None
+        ev["slow"] = vis is not None and vis >= 60 and ev["net_usd"] > 0
+        try:
+            cash_gate(ev, src["block_sec"], cache)
+        except Exception:  # noqa: BLE001  読めなければ今までどおり（cash_before_usd が無いので次の回に見直す）
+            pass
+        if catchable(ev):
+            cnt["opps"] += 1
+            cnt["net"] += ev["net_usd"]
+        if ev["net_usd"] > 0:
+            cnt["pos"] += 1
+
+
+def later(state, t0, cache, events, cnt):
+    """12-31：前の回に見きれなかった件・読めなかった件を、余った時間に見る。上乗せの大きい順（額がまだ分からない件が先）。"""
+    known = {x["id"]: x for x in SOURCES}
+    for ev in sorted((e for e in events if e.get("lg")), key=lambda e: -(e["bonus_usd"] if e.get("bonus_usd") is not None else 1e18)):
+        if time.time() - t0 >= STEP_BUDGET_SEC:
+            return
+        lg, ev["late_tries"] = ev.pop("lg"), ev.get("late_tries", 0) + 1
+        try:
+            src = {**(known.get(ev["src"]) or {"id": ev["src"], "chain": ev["chain"], "kind": ev["kind"], "addr": ev["addr"]}),
+                   "block_sec": block_sec(ev["chain"], cache)}
+            r = read_log(src, lg, cache)
+            look(src, ev, r, fill(ev, r), cache, events, cnt)
+        except Exception as e:  # noqa: BLE001
+            cnt["errors"] += 1
+            cnt["errs"][ev["src"]] = str(e)[:160]
+            put_off(ev, lg)
 
 
 def discover(state, t0, cache, events, cnt, seen):
@@ -793,6 +863,7 @@ def discover(state, t0, cache, events, cnt, seen):
             cnt["errs"][f"discover:{chain}"] = str(e)[:160]
             continue
         d = dst.setdefault(chain, {"scans": 0, "blocks": 0, "logs": 0, "known": 0})
+        d["sec"] = round(d.get("sec", 0) + max(0, to - frm + 1) * bs)
         d.update({"scans": d["scans"] + 1, "blocks": d["blocks"] + max(0, to - frm + 1), "logs": d["logs"] + len(logs), "last": int(time.time())})
         by = {}
         for lg in logs:
@@ -818,6 +889,7 @@ def step(state):
     cache = state.setdefault("cache", {})
     cur = state.setdefault("cursor", {})
     events = state.setdefault("events", [])
+    cover = state.setdefault("cover", {})          # 市場ごとの、読み終わった時間の合計（秒）。「0 件」と「測れていない」を分けるため（12-31）
     cnt = {"errors": 0, "opps": 0, "net": 0.0, "pos": 0, "errs": {}}
     seen = {(e["tx"], e.get("log_index")) for e in events}
     seen_tx = {e["tx"] for e in events}
@@ -843,6 +915,7 @@ def step(state):
             to = min(latest, frm + src["chunk"] * 3)
             logs = get_logs(chain, src["addr"], topic, frm, to) if to >= frm else []
             cur[src["id"]] = to + 1
+            cover[src["id"]] = round(cover.get(src["id"], 0) + max(0, to - frm + 1) * src["block_sec"])
         except Exception as e:  # noqa: BLE001
             cnt["errors"] += 1
             cnt["errs"][src["id"]] = str(e)[:160]
@@ -851,6 +924,7 @@ def step(state):
         process(src, logs, latest, t0, cache, events, cnt, seen)
     state["rr"] = (start + max(1, done_n)) % len(SOURCES)
     auto = discover(state, t0, cache, events, cnt, seen)
+    later(state, t0, cache, events, cnt)
     # 12-20（要因 2）：kept_usd を持たない古い当たり（見込み 20 ドル超）にも、残った額を 1 回に 20 件まで付ける
     for e in [e for e in events if e.get("route") and "kept_usd" not in e and (e.get("net_usd") or 0) > 20][:20]:
         if time.time() - t0 > STEP_BUDGET_SEC:
@@ -882,7 +956,7 @@ def step(state):
             break
         take_builder_pay(e, cache, events)
     now = int(time.time())
-    state["events"] = [e for e in events if now - e["t"] <= WINDOW][-6000:]
+    state["events"] = [e for e in events if now - e["t"] <= KEEP][-MAX_KEEP:]
     return {"opportunities": cnt["opps"], "est_net_usd": round(cnt["net"], 4), "positive": cnt["pos"], "errors": cnt["errors"],
             "summary_24h": summarize(state["events"], now), "errors_detail": cnt["errs"],
             "discovered_markets": len(auto), "discover_chains": len(DISCOVER_CHAINS),

@@ -91,8 +91,8 @@ def context():
     manifests = "\n\n".join(f"## {u}\n{head(ROOT / 'bots' / u / 'manifest.yaml', 1500)}" for u in ds_units[-8:])
     ds_notes = sorted((ROOT / "notes" / "ds").glob("*.md"), key=lambda f: f.stat().st_mtime)[-4:]
     parts = [
-        "# ルール（CLAUDE.md）\n" + head(ROOT / "CLAUDE.md", 4500),
-        "# 方針（agents/objective.md の末尾）\n" + read(ROOT / "agents" / "objective.md", 3500),
+        # 12-31：前は CLAUDE.md の先頭 4,500 字だけで、「やらないこと」と「手法の原則」が入っていなかった。3 つの役が同じ 1 枚を全文読む
+        "# いま有効な決まり（agents/rules.md。全文）\n" + (ROOT / "agents" / "rules.md").read_text(encoding="utf-8"),
         "# wiki の要点（あいかわ原則・問題の台帳・取れなかった記録・目次）\n" + wiki_digest(),
         "# 前回の判定（notes/judge/latest.md）\n" + head(ROOT / "notes" / "judge" / "latest.md", 6000),
         "# runner の成績表（既存の単位）\n" + read(STATUS / "runner.scoreboard.json", 9000),

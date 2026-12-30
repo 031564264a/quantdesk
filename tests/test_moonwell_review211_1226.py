@@ -98,5 +98,5 @@ def test_unknown_result_is_not_counted_as_reverted():
         today, job = {"loss_usd": 0.0, "sent": 0}, {"unit": "x", "now": 0, "gap": 0, "why": ""}
         a.apply_result({"job": job, "used": 0.02, "ok": ok, "got": None, "row": {"status": status}}, today, {})
         return today
-    assert run(None, False) == {"loss_usd": 0.02, "sent": 1, "unknown": 1}      # 損は最悪の額で数えたまま
+    assert run(None, False) == {"loss_usd": 0.02, "sent": 1, "unknown": 1, "unit_net_usd": {"x": -0.02}}      # 損は最悪の額で数えたまま
     assert run("0x0", False)["reverted"] == 1 and run("0x1", True)["landed"] == 1

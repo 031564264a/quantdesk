@@ -86,7 +86,7 @@ TODAY = datetime.date(2027, 1, 20)
 def ticket(**kw):
     p = {"kind": "repeat", "chain": "avalanche", "copied_from": "notes/earners/x.md", "measured_at": "2027-01-10", "decision": "build", "why": "x", "window_days": 30,
          "events": 120, "winners": 6, "winner_net_usd": 900.0, "max_day_usd": 500.0, "open_sec": {"p10": 1, "p50": 14, "measured": 60}, "our_delay_sec": 8.2,
-         "catchable_events": 40, "catchable_usd": 260.0, "catchable_max_day_usd": 150.0, "deploy_usd": 0.4, "evidence_txs": ["0x" + f"{i:064x}" for i in (1, 2, 3)],
+         "catchable_events": 40, "catchable_usd": 260.0, "catchable_max_day_usd": 150.0, "unseen_usd": 90.0, "deploy_usd": 0.4, "evidence_txs": ["0x" + f"{i:064x}" for i in (1, 2, 3)],
          "source": {"what": "清算の上乗せ", "refills": True, "now": "借金 12 万ドル", "checked_at": "2027-01-15"}}
     p.update(kw)
     return p
@@ -102,7 +102,7 @@ def test_a_ticket_expires_after_14_days_when_it_is_used_to_build():
     assert len(old) == 1 and "14 日より古い" in old[0] and P.check(ticket(measured_at="2027-01-06"), today=TODAY, fresh=True) == []
     assert any("checked_at" in b and "14 日より古い" in b for b in P.check(ticket(source=src("2027-01-05")), today=TODAY, fresh=True))
     assert P.check(ticket(measured_at="2026-12-01", source=src("2026-12-01")), today=TODAY) == []             # もう作った単位の票は、古くなっても落とさない
-    assert P.check(ticket(decision="watch", measured_at="2026-12-01"), today=TODAY, fresh=True) == []          # 見張りだけの票も
+    assert P.check(ticket(decision="watch", measured_at="2026-12-01", revisit="開いていた秒の中央が 8 秒を超えたら"), today=TODAY, fresh=True) == []          # 見張りだけの票も
 
 
 @pytest.mark.parametrize("day", ["2027-01-21", "2027-02-30", "2027-13-01", "", None, 20270110])

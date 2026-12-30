@@ -81,3 +81,19 @@ def test_only_units_that_are_listed_and_turning_count_as_running(tmp_path):
     assert "- lost_race：4" in t and "not_listed" not in t and "- off" not in t
     (tmp_path / "live" / "only_units.txt").unlink()                                      # 一覧が無ければ全部を動かす決まり
     assert "- 単位：4 本が稼働" in _text(tmp_path, st, board)
+
+
+def test_running_units_that_never_saw_a_chance_are_named(tmp_path):
+    """12-31（2 つ目の監査の 2.2）：前からある単位の採算を、毎日機械で見直す。動いているのに機会が 0 回のものを名指しする。"""
+    st = _status(tmp_path)
+    (tmp_path / "live").mkdir()
+    (tmp_path / "live" / "only_units.txt").write_text("fb_a\nfb_b\nfb_c\n", encoding="utf-8")
+    for n in ("fb_a", "fb_b", "fb_c", "fb_stopped"):
+        (tmp_path / "bots" / n).mkdir()
+        (tmp_path / "bots" / n / "unit.py").write_text("x = 1\n")
+    board = {"fb_a": {"last_ok": NOW, "totals": {"opportunities": 38}}, "fb_b": {"last_ok": NOW, "totals": {}},
+             "fb_c": {"last_ok": NOW, "totals": {"opportunities": 5, "positive_verified": 2}}, "fb_stopped": {"last_ok": 0, "totals": {"opportunities": 900}}}
+    t = _text(tmp_path, st, board)
+    assert "機会を 1 回でも見たもの 2 本" in t and "fb_c 5・2・fb_a 38・0" in t
+    assert "まだ機会が 0 回のもの 1 本" in t and "：fb_b\n" in t and "fb_stopped" not in t
+    assert daily_report.seen_lines([]) == []

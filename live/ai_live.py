@@ -112,6 +112,10 @@ SEND_GAP_OK = {"fb_liq_midnight_base": 3, "fb_liq_moonwell_base": 3, "fb_liq_moo
 # 01-31 の Optimism の Compound では、0.003 ドルの取り消し 1 回の後の 60 秒で、約 850 ドルを取り逃していた（再現）。続けて BAD_MAX 回取り消されたら、今までどおり休む。
 # 送る前の確認（試算・閉じ込め・値段）と、1 回・1 日の上限は変わらない。自分の入札を持つ Moonwell（EV_UNITS）と、結果が分からない（受領書なし）ときは、今までどおり休む
 BAD_MUL, BAD_MAX, BAD_FORGET = 20, 4, 600
+# 12-31（2 つ目の監査の 4.2）：いつもの道で送る単位 1 本の、その日（UTC）の損（ガス代 − 受け取り）の上限。1 日の枠 n_daily_loss_usd は全部の bot で
+# 分け合うのに、1 本ごとの枠が無く、1 本の失敗の繰り返しが、急落の日にいちばん稼ぐ bot の分まで使い切れた。時刻に合わせる道（feed_burst・moon_timed）には
+# もう同じ 3 ドルの枠がある。依頼に書いた純益がその損の BAD_MUL 倍以上なら送る（急落の大きい機会を、朝の小さい取り消しで逃さない）。
+UNIT_DAY_USD = 3.0
 _BAD, _FREE = {}, {}                          # 単位 → (続けて取り消された数, 最後の取り消しのガス代（ドル）, その時刻) ／ 単位 → 最後に成功した送信の時刻
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
@@ -1278,6 +1282,8 @@ def apply_result(res, today, state, led=None):
         rate[k] = rate.get(k, 0) + 1
     k = "landed" if ok_tx else "reverted" if res["row"].get("status") is not None else "unknown"      # 12-26：受領書が無い＝結果不明は、取り消しに数えない（損は今までどおり最悪の額で足す）
     today[k] = today.get(k, 0) + 1
+    net = today.setdefault("unit_net_usd", {})      # 単位ごとの、その日の差し引き（unit_spent が読む）。受け取りが読めない成功は 0 として足す
+    net[job["unit"]] = round(net.get(job["unit"], 0.0) + (0.0 if ok_tx and got is None else (got or 0.0) - used), 6)
     pm = re.search(r"純益\s*([0-9.]+)\s*ドル", job["why"])
     if got is not None:
         today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got, 0.0), 6)
@@ -1286,6 +1292,14 @@ def apply_result(res, today, state, led=None):
         today["unpriced"] = today.get("unpriced", 0) + 1
         if pm:
             today["profit_est_usd"] = round(today.get("profit_est_usd", 0.0) + float(pm.group(1)) + used, 6)   # why の純益はガス代を引いた後
+
+
+def unit_spent(today, unit, it):
+    """この単位の今日の損が UNIT_DAY_USD に届いていて、この依頼がそれに見合うほど大きくなければ、見送る理由を返す。送ってよければ None。"""
+    lost = -float((today.get("unit_net_usd") or {}).get(unit, 0.0))
+    if lost < UNIT_DAY_USD or _said_net(it) >= BAD_MUL * lost:
+        return None
+    return f"この単位の今日の損 {lost:.2f} ドル（1 本の上限 {UNIT_DAY_USD:g} ドル）"
 
 
 def _settle_bg(job):
@@ -3126,6 +3140,10 @@ def execute(signer_cls=KmsSigner, now=None):
                 report["skipped"][f"{unit}@{chain}"] = feed_burst.arm(sys.modules[__name__], unit, to, it, lambda: cached_signer(signer_cls, key), limits,
                                                                       time.time(), jload(ROOT / "live" / "ai_reviewed.json", {}))
                 continue                           # いま取れる依頼（いつもの道）は止めない
+            why = unit_spent(today, unit, it)
+            if why:
+                report["skipped"][f"{unit}@{chain}"] = why
+                continue
             if held and sent_here:      # この回にもう 1 本出した：取っておいた分は、間隔が空いてから 1 本ずつ
                 wait_keep(unit, it, ok_at, head, now)
                 continue

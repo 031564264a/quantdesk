@@ -95,11 +95,10 @@ def no_edge_notes():
 
 
 def liq_earners():
-    """12-15 22:40 Opus（P49）：u_liq_missed の 24 時間の清算で、3 件以上取って利益（ボーナス − ガス）がプラスの清算 bot。
-    清算 bot は u_earner_verify（流し見）に載らないので、ここを根拠 (c) にする。"""
+    """12-15 22:40 Opus（P49）：市場の観測の 24 時間の清算で、3 件以上取って利益（ボーナス − ガス）がプラスの清算 bot。
+    清算 bot は u_earner_verify（流し見）に載らないので、ここを根拠 (c) にする。12-31 から観測は runner ではなく tools/observe_liq.py。"""
     try:
-        b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
-        s = (b.get("u_liq_missed", {}).get("latest") or {}).get("summary_24h", {})
+        s = json.loads((ROOT / "data" / "observe" / "latest.json").read_text())["summary_24h"]
     except Exception:  # noqa: BLE001
         return []
     out = []
@@ -202,7 +201,7 @@ def market_table(n=40):
         return "なし"
     rows = [r for r in rows if r.get("count_24h", 0) >= 1]
     rows.sort(key=lambda r: ((r.get("n_liquidators") or 99), -(r.get("slow_share") or 0), -(r.get("count_24h") or 0)))
-    keep = ("market", "chain", "kind", "addr", "count_24h", "net_pos_usd", "n_liquidators", "slow_share", "top_liquidators", "evidence", "routes")
+    keep = ("market", "chain", "kind", "addr", "count_24h", "net_pos_usd", "n_liquidators", "slow_share", "open12_net_usd", "top_liquidators", "evidence", "routes")
     return json.dumps([{k: r.get(k) for k in keep} for r in rows[:n]], ensure_ascii=False)[:9000]
 
 
@@ -212,8 +211,8 @@ def context():
     plaus = [e["note"] for e in ver if e.get("verdict") == "plausible"]
     units = sorted(d.name for d in (ROOT / "bots").iterdir() if d.is_dir())
     return "\n\n".join([
-        "# ルール（CLAUDE.md）\n" + read(ROOT / "CLAUDE.md", 4500),
-        "# 方針（agents/objective.md の末尾）\n" + read(ROOT / "agents" / "objective.md", 4000),
+        DS.rules(),
+        "# 見込みの票（tools/prospect.py の説明）\n" + DS.ticket_guide(),
         "# 単位の書き方（runner/README.md）\n" + read(ROOT / "runner" / "README.md", 2500),
         "# 見本の単位（bots/u_gas_monitor/unit.py）\n" + read(ROOT / "bots" / "u_gas_monitor" / "unit.py", 2500),
         "# 検証済みの稼ぎ手（u_earner_verify。plausible を最優先でまねる）\n" + json.dumps(
@@ -234,6 +233,7 @@ def context():
           "署名・送金・割り込み（フロントラン・サンドイッチ）はしない。\n" + template_text()[1]] if template_text()[0] else []))
 
 
+# 12-31：2a の前の版は「数を出す・根拠があれば必ず作る」で、12-30 の進め方（見込みの票が通るものだけ・0 本でよい）と逆だった
 SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）です。paper（実資金なし）の bot の単位を1つ作ります。
 ファイルは読まず、コマンドも実行せず、下の材料だけで考え、JSON だけを返してください。
 守ること：
@@ -244,12 +244,10 @@ SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）で
        earner_evidence にその 0x… アドレス（40 桁）と市場を書き、unit はその相手の LiquidationCall（Morpho は Liquidate）のログを中継で読んで、
        相手が取った条件（借り手の健全度・担保・借入・返済額・スワップの経路）を写し、同じ条件の借り手を当方が eth_call で試算する。
    既にある単位と同じ (呼び出し先, 関数, チェーン) は作らない。根拠のノート名・相手のアドレス・関数を earner_evidence に書く。根拠が無ければ kind を "skip" にする。
-2a. （12-16 19:30 オーナー指示「あいかわさんと全く同じに」。20:10 追記）**機会カードや登録済みの型が無いことは skip の理由にならない。**
-   この回は型に当てはまるカードが無かったので、あなたが unit.py を書く回です（CLAUDE.md の 2 も変更済み）。
-   市場の表の 1 行（addr・evidence の取引・top_liquidators・routes）が根拠 (c) になる。足りない値（decimals・プールなど）は unit が中継で読んで確かめる。
-   skip してよいのは、根拠の稼ぎ手も市場の表の行も無いときと、既にある単位と同じ (呼び出し先, 関数, チェーン) のときだけ。
-   数打てば当たる。市場の表で清算者が 0〜3 人の市場・放置された古い契約・少額（塵）を最優先に、
-   1 市場 1 単位で作る（同じ手口でも市場・チェーン・プロトコルが違えば別の単位にしてよい）。換金ルート（routes）があれば同じプール・同じ順で売る試算にする。
+2a. 作ってよいのは、見込みの票（files の "prospect.json"。書き方は下の「見込みの票」）を、材料にある数字だけで書けて、関門（tools/prospect.py）を通る候補だけ。
+   票の数字が材料に無い・線に届かないときは、足りない数字か届かない額を why に書いて kind を "skip" にする。0 本で終わってよい。数字を推測で埋めない。
+   機会カードや登録済みの型が無いことだけを理由に skip しない（市場の表の 1 行＝addr・evidence の取引・top_liquidators・routes も根拠 (c) になる）。
+   1 つの単位で複数の市場・チェーンを掛け持ちしてよい（12-24 オーナー指示）。換金ルート（routes）があれば同じプール・同じ順で売る試算にする。
    manifest.yaml に labels を書く：type（清算・裁定・keeper・harvest・オークション・償還）、continuity（一回きり／常にある）、
    counterpart（旧世代・停止／active）、competition（いない／いる）、capital（フラッシュ／自己資金）。
 2. 狙い（12-15 19:35 オーナー指示で更新）：清算も作ってよい（あいかわさんの収益の 65% は清算）。大手の Aave・Compound の活発な市場ではなく、旧世代・放置・競争の少ない市場（フォーク、小さいチェーン、古いバージョン）で実際に清算して稼いでいる bot をまねる。一回きりの機会も歓迎。
@@ -273,7 +271,7 @@ SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）で
    本番の条件 1A に近づけるため、機会ごとに「本番で送るのと同じ取引」を eth_call で試算し、sim_ok・sim_net_usd・calldata の要約を latest に出す。step は60秒以内。
 6. 他人の取引への割り込み（サンドイッチ・フロントラン）、脆弱性の悪用、オラクル操作、予測市場・賭博は作らない。
 出力：{"kind":"new_unit|skip","name":"cx_英小文字と_","why":"日本語2文","earner_evidence":"根拠のノート名・アドレス・関数",
- "files":{"unit.py":"...","manifest.yaml":"..."},"note":"notes に残す markdown（仮説・測定方法・前後で比べる指標）"}"""
+ "files":{"prospect.json":"{...}","unit.py":"...","manifest.yaml":"..."},"note":"notes に残す markdown（仮説・測定方法・前後で比べる指標）"}"""
 
 
 COOL = ROOT / "agents_cx" / ".usage_cooldown"
@@ -339,7 +337,7 @@ def main():
         log({**rec, "result": "skip"})
         return
     files = {k.split("/")[-1]: v for k, v in (out.get("files") or {}).items()
-             if k.split("/")[-1] in ("unit.py", "manifest.yaml", "README.md") and isinstance(v, str)}
+             if k.split("/")[-1] in ("unit.py", "manifest.yaml", "README.md", "prospect.json") and isinstance(v, str)}
     # 12-16 22:40：本番用（live/Contract.sol・live/live.yaml）。関門（live/ai_live.py）がデプロイ前に調べる
     live_files = {k.split("/")[-1]: v for k, v in (out.get("files") or {}).items()
                   if k.split("/")[-1] in ("Contract.sol", "live.yaml") and isinstance(v, str)}
@@ -383,11 +381,12 @@ def main():
         (d / "live").mkdir()
         for f, txt in live_files.items():
             (d / "live" / f).write_text(txt)
-    ok, msg = DS.dry_run(d)
+    bad = DS.ticket_problems(d)
+    ok, msg = (False, "") if bad else DS.dry_run(d)
     if not ok:
         import shutil
         shutil.rmtree(d, ignore_errors=True)
-        log({**rec, "result": "dry_run_failed", "detail": msg})
+        log({**rec, "result": "rejected", "reason": bad[:6]} if bad else {**rec, "result": "dry_run_failed", "detail": msg})
         return
     nd = ROOT / "notes" / "cx"
     nd.mkdir(parents=True, exist_ok=True)

@@ -68,6 +68,14 @@ if ! stopped qd-pull.timer; then
   PT=0; for u in qd-pull.service qd-pull.timer; do cmp -s $R/deploy/$u /etc/systemd/system/$u || { cp $R/deploy/$u /etc/systemd/system/; PT=1; }; done
   [ $PT = 0 ] && systemctl is-active -q qd-pull.timer || { systemctl daemon-reload; systemctl enable -q qd-pull.timer; systemctl restart qd-pull.timer; echo "enabled qd-pull.timer"; }
 fi
+# 12-31：清算の市場の観測（読むだけ・鍵なし・qdbot。tools/observe_liq.py）。runner とは別に約 6 分おき
+if ! stopped qd-observe.timer; then
+  [ -d $R/data/observe ] || install -d -o qdbot -g ubuntu -m 2775 $R/data/observe
+  PT=0; for u in qd-observe.service qd-observe.timer; do cmp -s $R/deploy/$u /etc/systemd/system/$u || { cp $R/deploy/$u /etc/systemd/system/; PT=1; }; done
+  [ $PT = 0 ] && systemctl is-active -q qd-observe.timer || { systemctl daemon-reload; systemctl enable -q qd-observe.timer; systemctl restart qd-observe.timer; echo "enabled qd-observe.timer"; }
+fi
+[ -f $R/data/observe/days.json ] && cp -u $R/data/observe/days.json $R/wiki/status/liq_days.json
+journalctl -u qd-observe -n 12 --no-pager -o short-iso > $R/wiki/status/liq_observe.txt 2>&1
 { cat $S/sync_marks.last; echo "--- qd-pull"; cat $S/pull.json; journalctl -u qd-pull -n 12 --no-pager -o short-iso; } > $R/wiki/status/sync_marks.txt 2>/dev/null
 # 12-17 00:52：同期そのものに時間の上限（oneshot の既定は無限で、1 回止まると以後の同期が全部飛ぶ）。
 mkdir -p /etc/systemd/system/qd-sync.service.d

@@ -105,3 +105,40 @@ def test_the_discount_unit_is_quick_after_success(tmp_path, monkeypatch):
     assert len(sent) == 1
     _go(m, monkeypatch, now + 3.5, 3, 50.0)
     assert len(sent) == 2
+
+
+# ---- 12-31：単位 1 本の 1 日の損の上限（2 つ目の監査の 4.2）----
+
+def test_one_unit_cannot_use_up_the_day(tmp_path, monkeypatch):
+    """前は 1 本ごとの枠が無く、1 本の失敗の繰り返しで、全部の bot の枠（1 日 20 ドル）を使い切れた。"""
+    m, now, sent, over = _world(tmp_path, monkeypatch)
+    monkeypatch.setattr(m, "UNIT_DAY_USD", 2.5 * FEE)
+    for i in range(6):
+        _go(m, monkeypatch, now + 61 * i, i + 1, 0.5)                        # 小さい依頼が、60 秒おきに取り消され続ける
+    assert len(sent) == 3                                                   # 3 回目で枠に届き、その日はもう送らない
+    lost = 3 * FEE
+    assert m.ledger()[1]["unit_net_usd"][UNIT] == pytest.approx(-lost, abs=1e-5)
+    over["eth_getTransactionReceipt"] = {**over["eth_getTransactionReceipt"], "status": "0x1"}
+    _go(m, monkeypatch, now + 61 * 7, 20, round(m.BAD_MUL * lost * 0.9, 3))
+    assert len(sent) == 3
+    _go(m, monkeypatch, now + 61 * 8, 21, round(m.BAD_MUL * lost * 1.1, 3))     # 損の 20 倍を超える大きい機会は送る
+    assert len(sent) == 4
+
+
+def test_other_units_are_not_stopped_and_profit_counts(tmp_path, monkeypatch):
+    m = S.B._load(tmp_path, monkeypatch)
+    small = {"why": "純益 0.5 ドル"}
+    assert m.UNIT_DAY_USD == 3.0 and m.unit_spent({}, "a", small) is None
+    t = {"unit_net_usd": {"a": -3.2, "b": -2.9, "c": 40.0}}
+    assert "3.20 ドル" in m.unit_spent(t, "a", small)
+    assert [m.unit_spent(t, u, small) for u in ("b", "c", "d")] == [None] * 3
+    assert m.unit_spent(t, "a", {"why": "純益 64 ドル"}) is None and m.unit_spent(t, "a", {"why": "純益 63.9 ドル"})
+
+
+def test_the_unit_table_survives_two_writers(tmp_path, monkeypatch):
+    """帳簿は増分を足して合わせる。同時に別の道が書いても、単位の差し引きは消えない。"""
+    m, now, sent, _ = _world(tmp_path, monkeypatch)
+    _go(m, monkeypatch, now, 1, 50.0)
+    _go(m, monkeypatch, now + 61, 2, 50.0)
+    day = m.ledger()[1]
+    assert day["unit_net_usd"] == {UNIT: pytest.approx(-2 * FEE, abs=1e-5)} and day["loss_usd"] == pytest.approx(2 * FEE, abs=1e-5)

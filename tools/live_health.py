@@ -18,6 +18,7 @@ live_now.py（1 分ごと）と qd-sync（15 分ごと）が実行する。前�
   - relay_down  … 中継（127.0.0.1:8545）が 2 回続けて答えない（再起動中の 1 回は知らせない）
   - quota_low   … 本番（live）で使う提供元の月の枠の残りが 15% 未満
   - live_denied … 中継が本番（live）の呼び出しを断った回数が前回から増えた（容量切れ）
+  - observe_stale … 市場の観測（tools/observe_liq.py、約 6 分おき）が 90 分以上止まっている（12-31：12-26 から 5 日間、止まったことに誰も気づかなかった）
 """
 import importlib.util
 import json
@@ -32,6 +33,7 @@ STATE = Path("/var/tmp/qd-health-prev.json")
 RELAY_STATS = "http://127.0.0.1:8545/"
 ERR_RATE = 0.02
 STALE_SEC = 600
+OBSERVE_SEC = 5400
 STALL_WINDOW = 600   # 12-20 P106：差を比べる最短の間隔（live_now の 1 分ごとの呼び出しでは遅いチェーンが 0 ブロックに見えた）
 
 
@@ -139,6 +141,9 @@ def check(now=None, prev=None, relay=...):
     for k, why in (ex.get("skipped") or {}).items():
         if "entry でない" in why or "契約が無い" in why:
             probs.append({"bot": "ai_live", "chain": k, "kind": "exec_skip", "detail": why})
+    ob = load(R / "data" / "observe" / "latest.json", {}).get("updated")
+    if ob and now - ob > OBSERVE_SEC and "qd-observe.timer" not in off:
+        probs.append({"bot": "observe", "kind": "observe_stale", "detail": f"市場の観測が {int((now - ob) / 3600)} 時間止まっている（お金には関係しない）"})
     rs = relay_stats() if relay is ... else relay
     if rs is None:
         # 12-19 23:40：設定を入れ替えた直後の再起動（鍵付き 96 本の確認で数十秒）で毎回 1 回だけ鳴っていた。2 回続けて答えないときだけ知らせる

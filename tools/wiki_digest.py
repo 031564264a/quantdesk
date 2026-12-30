@@ -2,13 +2,14 @@
 """wiki の要約を作る（qd-sync が 15 分ごとに、サーバーで実行。12-16 06:30 Opus、オーナー指示「1〜6 を是正」）。
 
 作るもの（すべて wiki/status/）：
-  markets.json / markets.md … 清算の市場の表（u_liq_missed の 24 時間）。清算者の数・遅くても取れた割合・狙う市場の印
+  markets.json / markets.md … 清算の市場の表（tools/observe_liq.py の 24 時間）。清算者の数・遅くても取れた割合・狙う市場の印
   cards.json                … 機会カード。作り手（Codex・無料 AI）はこれを 1 枚ずつ型（agents/templates/code/registry.json）に当てはめる
   calibration.json          … paper の推定 → 同じ取引の試算 → 本番の着地の歩留まり、型×チェーン別の成績
   STATUS.md                 … 毎回読む固定の文脈（3,000 字以内）。agents/context.md の「固定」
 
 読むだけ。取引は送らない。外部への通信はしない（サーバーの手元のファイルだけ）。
 """
+import ast
 import importlib.util
 import json
 import re
@@ -66,18 +67,21 @@ def board():
     for f in ("runner.scoreboard.json", "runner_ds.scoreboard.json"):
         d = load(ST / f, {})
         b.update((d or {}).get("board", {}))
+    o = load(ROOT / "data" / "observe" / "latest.json", {}) or {}      # 12-31：市場の観測は runner ではなく tools/observe_liq.py が約 6 分おきに測る
+    if o.get("summary_24h") is not None and o.get("updated", 0) > (seen_at(b, "u_liq_missed") or 0):
+        b["u_liq_missed"] = {"latest": o, "last_ok": o["updated"]}
     return b
 
 
 def sources():
-    """u_liq_missed の市場（アドレス）を読む。import できなければ空。"""
+    """市場の観測が読む市場（アドレス）の一覧。単位のコードは動かさず、書いてある値だけを読む（12-31）。読めなければ空。"""
     try:
-        s = importlib.util.spec_from_file_location("ulm", ROOT / "bots" / "u_liq_missed" / "unit.py")
-        m = importlib.util.module_from_spec(s)
-        s.loader.exec_module(m)
-        return {x["id"]: x for x in m.SOURCES}
+        for n in ast.parse((ROOT / "bots" / "u_liq_missed" / "unit.py").read_text(encoding="utf-8")).body:
+            if isinstance(n, ast.Assign) and [getattr(t, "id", "") for t in n.targets] == ["SOURCES"]:
+                return {x["id"]: x for x in ast.literal_eval(n.value)}
     except Exception:  # noqa: BLE001
-        return {}
+        pass
+    return {}
 
 
 def covered_liq_aave():
@@ -118,6 +122,8 @@ def markets(b, srcs):
                      "native": src.get("native"), "count_24h": v["count"], "net_pos_usd": v.get("net_pos_usd"),
                      "max_net_usd": v.get("max_net_usd"), "n_liquidators": n_liq, "slow_share": slow,
                      "slow_catchable_net_usd": v.get("slow_catchable_net_usd"),
+                     # 12-31：12 秒以上、取れる状態が続いた分（いまの bot は 1〜8 秒でブロックに入る）と、詳しく見られた件数
+                     "open12": v.get("open12", 0), "open12_net_usd": v.get("open12_net_usd", 0.0), "detailed": v.get("detailed"),
                      "slow_self_funded_net_usd": v.get("slow_self_funded_net_usd"),
                      "slow_unrealized_net_usd": v.get("slow_unrealized_net_usd"), "bad_debt": v.get("bad_debt"),
                      "top_liquidators": [x["addr"] for x in (v.get("top_liquidators") or [])[:3]],
@@ -333,7 +339,7 @@ def wiki_usage():
 def status_md(mrows, cds, cal):
     live, builders = services()
     lines = [f"# STATUS（{jst()} JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）", "",
-             "## 決まり（全文は CLAUDE.md）",
+             "## 決まり（全文は CLAUDE.md。要点の 1 枚は agents/rules.md）",
              "- 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。",
              "- 0→1 禁止（稼いでいる相手をまねる）。bot は自己完結。良くなったかは前後の数字で決める。",
              "- 進め方は agents/process.md（12-30）：目的の数字は手取りと「取れたはずの額」。新しい単位は見込みの票（tools/prospect.py）が通ってから。",
@@ -385,12 +391,12 @@ def status_md(mrows, cds, cal):
 
 
 def markets_md(rows):
-    out = [f"# 清算の市場の表（u_liq_missed の 24 時間。{measured(rows[0].get('observed_at') if rows else None)}）", "",
+    out = [f"# 清算の市場の表（市場の観測 tools/observe_liq.py の 24 時間。{measured(rows[0].get('observed_at') if rows else None)}）", "",
            "点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。", "",
-           "| 市場 | 狙う | 点数 | 件数 | 純益（ドル） | 最大 | 清算者 | 遅い割合 | 遅くても取れた（ドル） | 上位の清算者 |", "|---|---|---|---|---|---|---|---|---|---|"]
+           "| 市場 | 狙う | 点数 | 件数（詳しく見た） | 純益（ドル） | 最大 | 清算者 | 遅い割合 | 12 秒以上残った（ドル） | 60 秒以上残った（ドル） | 上位の清算者 |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        out.append(f"| {r['market']} | {'◎' if r['target'] else ''} | {r['score']} | {r['count_24h']} | {r['net_pos_usd']} | {r['max_net_usd']} | {r['n_liquidators']} | "
-                   f"{r['slow_share']} | {r['slow_catchable_net_usd']} | {' '.join(a[:10] for a in r['top_liquidators'])} |")
+        out.append(f"| {r['market']} | {'◎' if r['target'] else ''} | {r['score']} | {r['count_24h']}（{r.get('detailed', '—')}） | {r['net_pos_usd']} | {r['max_net_usd']} | {r['n_liquidators']} | "
+                   f"{r['slow_share']} | {r.get('open12_net_usd', '—')} | {r['slow_catchable_net_usd']} | {' '.join(a[:10] for a in r['top_liquidators'])} |")
     return "\n".join(out) + "\n"
 
 

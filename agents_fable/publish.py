@@ -6,10 +6,12 @@
 - 触ってよい場所だけ：bots/fb_*、notes/、requests/rpc/、tests/test_*。それ以外（live/・deploy/・runner/・.claude/・CLAUDE.md など）が 1 つでもあれば全部出さない。
 - リンク（symlink）・submodule は出さない。
 - bots/ に足した行に、鍵の言葉（private_key・secret・mnemonic）や本番のレーン（8545/live）が無い。
+- 新しい単位には、見込みの票（prospect.json）があり、tools/prospect.py を通る（12-31。ほかの作り手と同じ関門）。
 - もう main に入っているパッチ（patch-id が同じ）は飛ばす。
 - main とぶつかるパッチは、それと、それに頼るコードだけを残し、ほかは出す（残したものは結果の left）。
 使い方：publish.py <push 用の clone> <パッチのフォルダ（git format-patch の出力）>   → 結果を JSON で 1 行出す。
 """
+import importlib.util
 import json
 import re
 import subprocess
@@ -35,6 +37,27 @@ def patch_ids(repo, text):
     return {x.split()[0] for x in p.stdout.splitlines() if x.strip()}
 
 
+def tickets(repo):
+    """新しく足した単位の、見込みの票のだめな点。票は JSON として読むだけで、稼ぎ手のコードは実行しない（確かめる道具は、この係と同じ版のもの）。"""
+    s = importlib.util.spec_from_file_location("prospect", Path(__file__).resolve().parent.parent / "tools" / "prospect.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    out = []
+    for path in git(repo, "diff", "--name-only", "--diff-filter=A", "--no-renames", "origin/main", "HEAD", "--", "bots").stdout.splitlines():
+        f = path.split("/")
+        if len(f) != 3 or f[2] != "unit.py":
+            continue
+        r = git(repo, "show", f"HEAD:bots/{f[1]}/prospect.json")
+        try:
+            p = json.loads(r.stdout) if r.returncode == 0 else None
+        except ValueError:
+            p = "読めない"
+        live = bool(git(repo, "ls-tree", "--name-only", "HEAD", f"bots/{f[1]}/live/").stdout.strip())
+        bad = ["見込みの票（prospect.json）が無い"] if p is None else m.check(p, has_live=live, fresh=True)
+        out += [f"{f[1]}：{b}" for b in bad[:3]]
+    return out
+
+
 def problems(repo):
     """origin/main から HEAD までの差で、出してはいけないもの。"""
     out = []
@@ -50,7 +73,7 @@ def problems(repo):
     for line in git(repo, "diff", "--no-renames", "-U0", "origin/main", "HEAD", "--", "bots").stdout.splitlines():
         if line.startswith("+") and not line.startswith("+++") and BAD_WORDS.search(line):
             out.append(f"鍵の言葉か本番のレーン：{line[:80]}")
-    return out
+    return out + tickets(repo)
 
 
 def touched(text):

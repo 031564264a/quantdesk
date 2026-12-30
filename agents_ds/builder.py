@@ -133,6 +133,29 @@ def template_text():
     return f.stem, f.read_text()[:3500]
 
 
+def rules():
+    """いま有効な決まりの 1 枚（agents/rules.md）を全文。12-31：役ごとに CLAUDE.md の先頭 4,500 字・末尾 4,500 字・末尾 3,500 字と、
+    違う部分だけを読んでいて、作り手には「お金と鍵」が、判定役には「やらないこと」が入っていなかった。切らない。"""
+    return "# いま有効な決まり（agents/rules.md。全文）\n" + (ROOT / "agents" / "rules.md").read_text(encoding="utf-8")
+
+
+def _prospect():
+    s = importlib.util.spec_from_file_location("prospect", ROOT / "tools" / "prospect.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+def ticket_guide():
+    d = _prospect().__doc__
+    return d[d.index("票の項目"):]
+
+
+def ticket_problems(d):
+    """新しい単位の見込みの票を、判定役・稼ぎ手と同じ関門（tools/prospect.py）で確かめる。だめな点（空なら通る）。"""
+    return ["見込みの票：" + b for b in _prospect().check_unit(Path(d), fresh=True)]
+
+
 def context():
     small = API.endswith("/api/chat")   # 手元の 8B は文脈が短いので、稼ぎ手の記録を新しい 4 件に絞る
     earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-(4 if small else 12):]
@@ -140,8 +163,8 @@ def context():
     board = read("runner/scoreboard_ds.json", 6000)
     judge = read("notes/judge/latest.md", 4000)
     parts = [
-        "# ルール（CLAUDE.md より）\n" + read("CLAUDE.md", 3500),
-        "# 方針（agents/objective.md の末尾）\n" + read("agents/objective.md", 5000),
+        rules(),
+        "# 見込みの票（tools/prospect.py の説明）\n" + ticket_guide(),
         "# 単位の書き方（runner/README.md）\n" + read("runner/README.md", 2500),
         "# 見本の単位（bots/u_gas_monitor/unit.py）\n" + read("bots/u_gas_monitor/unit.py", 2500),
         "# 本物と確認済みの稼ぎ手（最優先でまねる）\n" + plausible_notes(),
@@ -155,7 +178,7 @@ def context():
     if small:
         # 12-15 21:20 Opus：手元 LLM の文脈は 24,576 トークンが上限。21:11 に 30,886・30,390 トークンで 2 回とも HTTP 400（何も作れない）。
         # 大きい 3 つを切り詰め、約 37,000→約 21,000 字（約 18,000 トークン）にして、返事の分を残す。
-        cap = {1: 2000, 6: 1500, 8: 3000}
+        cap = {6: 1500, 8: 3000}      # 決まりの 1 枚（0）と見込みの票の書き方（1）は切らない
         parts = [x[:cap[i]] if i in cap else x for i, x in enumerate(parts)]
     tname, ttext = template_text()
     if tname:
@@ -179,9 +202,11 @@ SYSTEM = """あなたは quantdesk の「作り手」（DeepSeek）です。pape
 "earners": [{"chain":..., "address":..., "contract":..., "method":"呼んでいる関数や手口", "count_24h":回数, "est_profit_usd_24h":推定利益, "gas_usd_avg":平均ガス代, "speed_race":"yes|no|unknown", "evidence_tx":["0x..."]}]
 を入れる（上位10件まで）。作り手のプログラムがこれを notes/earners/ に自動で書き、次からの「まねる」根拠になる。scout は earner_evidence の代わりに、どのイベントを調べるかを why に書けばよい。
 稼いでいる主体の記録が少ない分野・チェーン（例：keeper 報酬、オークション、DEX の反復取引）から先に scout を作る。清算も作ってよい（12-15 19:35 オーナー指示）。ただし大手 Aave・Compound の活発な市場（遅い bot で取れた分は 24h 1.99 ドル）ではなく、旧世代・放置・競争の少ない市場（Aave v2・Compound v2 のフォーク、小さいチェーン、古いバージョン）で、実際に清算して稼いでいる bot（LiquidationCall を出している清算者のアドレス）を探し、その取引をまねる。
+新しい単位（new_unit・new_scout）は files に "prospect.json"（見込みの票。書き方は材料の「見込みの票」）を必ず入れる。scout は kind を "research"、decision を "watch" にする。
+票の数字は材料にあるものだけで書く。足りない・作ってよい線に届かないときは kind を "skip" にする（0 本で終わってよい）。票が関門（tools/prospect.py）を通らない単位は出せない。
 出力は JSON だけ：
 {"kind":"new_unit|new_scout|fix_unit|skip","name":"ds_英小文字と_（scout は ds_scout_...）","why":"日本語2文","earner_evidence":"根拠のノート名・アドレス・関数",
- "files":{"unit.py":"...","manifest.yaml":"..."},"note":"notes に残す markdown（仮説・測定方法・結論の見込み・前後で比べる指標）"}"""
+ "files":{"prospect.json":"{...}","unit.py":"...","manifest.yaml":"..."},"note":"notes に残す markdown（仮説・測定方法・結論の見込み・前後で比べる指標）"}"""
 
 
 def check_code(src):
@@ -393,7 +418,7 @@ def main():
     files = {}
     for k, v in (raw.items() if isinstance(raw, dict) else []):
         base = str(k).split("/")[-1]
-        if base in ("unit.py", "manifest.yaml", "README.md") and isinstance(v, str):
+        if base in ("unit.py", "manifest.yaml", "README.md", "prospect.json") and isinstance(v, str):
             files[base] = v
     problems = []
     if not re.fullmatch(r"ds_[a-z0-9_]{3,40}", name):
@@ -460,7 +485,8 @@ def main():
     before = {f: (d / f).read_text() for f in files if (d / f).exists()}
     for f, txt in files.items():
         (d / f).write_text(txt)
-    ok, msg = dry_run(d)
+    bad = ticket_problems(d) if out["kind"] in ("new_unit", "new_scout") else []
+    ok, msg = (False, "") if bad else dry_run(d)
     if not ok:
         for f in files:
             if f in before:
@@ -469,7 +495,7 @@ def main():
                 (d / f).unlink(missing_ok=True)
         if not any(d.iterdir()):
             d.rmdir()
-        log({**rec, "result": "dry_run_failed", "detail": msg})
+        log({**rec, "result": "rejected", "reason": bad[:6]} if bad else {**rec, "result": "dry_run_failed", "detail": msg})
         return
     nd = ROOT / "notes" / "ds"
     nd.mkdir(parents=True, exist_ok=True)

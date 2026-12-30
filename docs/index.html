@@ -173,7 +173,7 @@ code{font-size:12px;overflow-wrap:anywhere}
     <div id="gate"></div>
   </details>
   <details class="fold"><summary>RPC の混み具合 <span class="mut r" id="relay-s"></span></summary><p class="mut">RPC は、チェーンの中身を読む通り道です。</p><div id="relay" class="mut"></div></details>
-  <details class="fold" id="f-mk"><summary>清算が起きている市場 <span class="mut r" id="mk-s"></span></summary><ul class="rows" id="mk"><li class="mut">読み込み中…</li></ul></details>
+  <details class="fold" id="f-mk"><summary>清算が起きている市場 <span class="mut r" id="mk-s"></span></summary><p class="mut" id="mk-t"></p><ul class="rows" id="mk"><li class="mut">読み込み中…</li></ul></details>
   <details class="fold"><summary>paper ダッシュボード <span class="mut r">お金を使わない試し</span></summary>
     <p class="mut">実際のお金は動いていません。「送っていたら入っていた見込み」で、試し実行でプラスになった時点で数えます。すぐ他人に取られた分も入るので、本番の利益はこれより少なくなります。</p>
     <div class="num" id="pp"></div>
@@ -254,7 +254,7 @@ const PROTO = { moonwell: "Moonwell", aave: "Aave v3", aave2: "Aave v2", aave2v3
   frxusd: "frxUSD", tcrow: "TCROW", reth: "rETH", fxb: "FXB" };
 const TYPE = { liq: "の清算", auction: "の競売", arb: "の価格差", keeper: "の作業代行", redeem: "の引き換え", peg: "の価格差", govexec: "の提案の実行", lp: "の預け入れ" };
 const ADD = { split: "分けて売る", early: "早め", timed: "時刻合わせ", curve: "Curve で売る", loop: "ループ", sake: "Sake", major: "大きい市場", old: "古い版", small: "小さい市場", morphopre: "早期" };
-const FIX = { liq_flash_l2: "Aave v3 の清算", liq_morpho_base: "Morpho の清算", fb_auction_comet_multi: "Compound v3 の割引買い" };
+const FIX = { observe: "市場の観測", liq_flash_l2: "Aave v3 の清算", liq_morpho_base: "Morpho の清算", fb_auction_comet_multi: "Compound v3 の割引買い" };
 const name = (id) => {
   if (FIX[id]) return FIX[id];
   const p = String(id).split("_").slice(1), t = TYPE[p[0]], who = PROTO[p[1]];
@@ -492,8 +492,11 @@ async function markets() {
     if (!r.ok) throw 0;
     const m = await r.json(), all = m.markets || m || [], seen = Math.max(0, ...all.map((x) => x.observed_at || 0)), old = seen && Date.now() / 1000 - seen > 86400;
     $("mk-s").textContent = !seen ? "24 時間" : old ? `停止中・最後に測ったのは ${jt(seen)}` : `24 時間・${jt(seen)} まで`;
-    const rows = all.filter((x) => x.count_24h > 0).sort((a, b) => (b.slow_catchable_net_usd || 0) - (a.slow_catchable_net_usd || 0) || b.count_24h - a.count_24h).slice(0, 20);
-    list("mk", rows, 0, (x) => `<div class="row">${row(market(x.market), usd(x.slow_catchable_net_usd), `${chain(x.chain)}・清算 ${num(x.count_24h)} 回・清算者 ${num(x.n_liquidators)} 人・全体の利益 ${usd(x.net_pos_usd)}`)}</div>`, "この 24 時間はありません");
+    // 右の額＝取れる状態で 12 秒以上残っていた分（いまの bot は 1〜8 秒でブロックに入る）。古い表には無いので 60 秒以上の分で代える
+    const left = (x) => x.open12_net_usd ?? x.slow_catchable_net_usd ?? 0, sum = (f) => all.reduce((a, x) => a + (f(x) || 0), 0), n = sum((x) => x.count_24h), seenN = sum((x) => x.detailed);
+    $("mk-t").textContent = n ? `他人が取った清算 ${num(n)} 件${seenN && seenN < n ? `（額まで測れたのは ${num(seenN)} 件）` : ""}・利益 ${usd(sum((x) => x.net_pos_usd))}。右の額は、そのうち 12 秒以上取られずに残っていた分です（合計 ${usd(sum(left))}）。` : "";
+    const rows = all.filter((x) => x.count_24h > 0).sort((a, b) => left(b) - left(a) || (b.net_pos_usd || 0) - (a.net_pos_usd || 0) || b.count_24h - a.count_24h).slice(0, 20);
+    list("mk", rows, 0, (x) => `<div class="row">${row(market(x.market), usd(left(x)), `${chain(x.chain)}・清算 ${num(x.count_24h)} 回・清算者 ${num(x.n_liquidators)} 人・全体の利益 ${usd(x.net_pos_usd)}`)}</div>`, "この 24 時間はありません");
   } catch (e) { $("mk").innerHTML = '<li class="mut">読み込めませんでした。閉じて、もう一度開いてください</li>'; }
 }
 $("f-mk").addEventListener("toggle", (e) => { if (e.target.open) markets(); });

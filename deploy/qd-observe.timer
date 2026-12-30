@@ -1,0 +1,9 @@
+[Unit]
+Description=quantdesk: measure the liquidation markets every 6 minutes
+
+[Timer]
+OnCalendar=*:2/6
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,18 @@
+# 清算の市場の観測（tools/observe_liq.py）。読むだけ・鍵なし。権限の無い qdbot で動かす（AWS の認証情報に届かない）。中継の research の列だけを使う。
+# 止めるとき：deploy/stopped.txt に qd-observe.timer と書く
+[Unit]
+Description=quantdesk: measure the liquidation markets (read-only, no keys)
+After=qd-relay.service
+
+[Service]
+Type=oneshot
+User=qdbot
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk
+ExecStart=/home/ubuntu/qd/bin/python tools/observe_liq.py
+Nice=15
+CPUQuota=30%
+MemoryMax=500M
+TimeoutStartSec=330
+NoNewPrivileges=true
+UMask=0002

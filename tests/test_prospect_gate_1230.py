@@ -20,7 +20,11 @@ def good(**kw):
          "catchable_usd": 260.0, "catchable_max_day_usd": 150.0, "deploy_usd": 0.4, "evidence_txs": TXS,
          "source": {"what": "清算の上乗せ 5%", "refills": True, "now": "健全度 1.05 未満の借金 12 万ドル", "checked_at": "2026-12-30"}}
     p.update(kw)
+    p.setdefault("unseen_usd", p["catchable_usd"] / 3)
     return p
+
+
+REV = "開いていた秒の中央が 8 秒を超えたら"
 
 
 def test_every_new_unit_has_a_ticket_that_passes():
@@ -42,7 +46,25 @@ def test_winner_earnings_alone_do_not_pass():
     p = good(open_sec={"p10": 0, "p50": 0.4, "measured": 60}, catchable_events=3, catchable_usd=12.0, catchable_max_day_usd=4.0)
     bad = P.check(p)
     assert any("届かない" in b for b in bad)
-    assert P.check(dict(p, decision="watch", why="開いていた秒の中央 0.4 秒。自分の遅れ 4.2 秒では取れない")) == []   # 見張りだけなら通る
+    w = dict(p, decision="watch", why="開いていた秒の中央 0.4 秒。自分の遅れ 4.2 秒では取れない", revisit=REV)
+    assert P.check(w) == []                                                 # 見張りだけなら通る
+
+
+def test_a_dropped_idea_says_when_to_look_again():
+    """12-31（2 つ目の監査）：やめた理由だけが残り、いつ見直すかが分からなかった。"""
+    for d in ("watch", "skip"):
+        for r in (None, "", " ", 30):
+            assert any("revisit" in b for b in P.check(good(decision=d, revisit=r))), (d, r)
+        assert P.check(good(decision=d, revisit=REV)) == []
+
+
+def test_a_figure_only_from_the_days_it_was_tuned_on_does_not_pass():
+    """12-31（2 つ目の監査）：作り方を決めるのに使った期間だけの額では、合わせ過ぎが見えない。"""
+    for u in (None, 0, 0.0, -1, "多い", 260.1):
+        assert any("unseen_usd" in b for b in P.check(good(unseen_usd=u))), u
+    assert P.check(good(unseen_usd=260.0)) == [] == P.check(good(unseen_usd=0.5))
+    e = good(kind="event", next_event="運営の投票の実行（2027-01-05 12:00 UTC）", unseen_usd=None)
+    assert P.check(e) == []                                                 # 一度きりの出来事には、分ける期間が無い
 
 
 def test_numbers_that_cannot_both_be_true_are_refused():
@@ -78,7 +100,7 @@ def test_a_profit_that_was_used_up_is_not_a_monthly_figure():
 
 def test_live_folder_needs_a_build_ticket():
     w = {"kind": "port", "chain": "sei", "copied_from": "notes/earners/base-0xabcdef12.md", "measured_at": "2026-12-30", "decision": "watch",
-         "why": "行き先で 90 日に 0 回"}
+         "why": "行き先で 90 日に 0 回", "revisit": "行き先で 90 日に 1 回でも起きたら"}
     assert P.check(w) == []
     assert any("build の単位だけ" in b for b in P.check(w, has_live=True))
     assert any("dest" in b for b in P.check(good(kind="port")))
@@ -101,3 +123,52 @@ def test_missing_and_broken_tickets_are_reported(tmp_path, monkeypatch):
     bad = P.problems()
     assert set(bad) == {"new_none", "new_bad"} and "無い" in bad["new_none"][0] and "読めない" in bad["new_bad"][0]
     assert "new_ok" in P.table() and "old_one" not in P.table()
+
+
+def test_crash_type_is_judged_on_separate_crashes():
+    """12-31（2 つ目の監査）：「最大の日を除く」は日常型の数え方。急落型は、別々の急落で数える（前はいつも 0 になって落ちていた）。"""
+    ep = [{"day": "2026-02-05", "usd": 900.0}, {"day": "2026-08-19", "usd": 700.0}, {"day": "2026-12-05", "usd": 1400.0}]
+    c = good(kind="crash", window_days=365, events=300, winner_net_usd=90000.0, max_day_usd=50000.0, catchable_events=60, catchable_usd=3000.0,
+             catchable_max_day_usd=1400.0, open_sec={"p10": 1, "p50": 14, "measured": 60}, episodes=ep)
+    assert P.check(c, has_live=True) == []
+    assert abs(P.month_usd(c) - 1600.0 / 12) < 1e-9                              # いちばん大きい 1 回（1,400）を除いた合計を 1 年で割って 12 で割る
+    assert any("別々の急落" in b for b in P.check(dict(c, episodes=ep[:2])))
+    near = [dict(ep[0]), dict(ep[0], day="2026-02-06"), dict(ep[2])]              # 続いた 2 日は 1 回の急落
+    assert any("別々の急落" in b for b in P.check(dict(c, episodes=near)))
+    assert any("365" in b for b in P.check(dict(c, window_days=60)))
+    assert any("合わない" in b for b in P.check(dict(c, catchable_usd=9000.0)))
+    one = [dict(x, usd=u) for x, u in zip(ep, (5.0, 5.0, 2990.0))]                 # 1 回だけが大きい：線に届かない
+    assert any("届かない" in b for b in P.check(dict(c, episodes=one, catchable_max_day_usd=2990.0)))
+    for bad in (None, [], [{"day": "きのう", "usd": 1}], [dict(x, usd="多い") for x in ep]):
+        assert any("episodes" in b for b in P.check(dict(c, episodes=bad))), bad
+
+
+def test_a_stopped_unit_needs_a_ticket_to_come_back(tmp_path, monkeypatch):
+    """12-31（2 つ目の監査）：前からある 484 本は票の対象外で、一覧に 1 行足すだけで本番に戻せた。"""
+    for n in ("runs_now", "old_back", "old_small", "old_paper", "old_watch"):
+        (tmp_path / "bots" / n).mkdir(parents=True)
+        (tmp_path / "bots" / n / "unit.py").write_text("")
+    (tmp_path / "agents").mkdir()
+    (tmp_path / "live").mkdir()
+    (tmp_path / "agents" / "g.txt").write_text("runs_now\nold_back\nold_small\nold_paper\nold_watch\n")
+    (tmp_path / "agents" / "b.txt").write_text("# base\nruns_now\n")
+    (tmp_path / "live" / "only.txt").write_text("runs_now\nold_back   # x\nold_small\npaper:old_paper\nold_watch\n", encoding="utf8")
+    monkeypatch.setattr(P, "ROOT", tmp_path)
+    monkeypatch.setattr(P, "GRANDFATHERED", tmp_path / "agents" / "g.txt")
+    monkeypatch.setattr(P, "BASELINE", tmp_path / "agents" / "b.txt")
+    monkeypatch.setattr(P, "RUNNING", tmp_path / "live" / "only.txt")
+    assert set(P.problems()) == {"old_back", "old_small", "old_watch"}            # 動いているもの・試算だけのものは要らない
+    small = good(catchable_usd=6.0, catchable_max_day_usd=4.0, deploy_usd=0.0)       # 月 2.07 ドル：新しく作る線（30）には届かないが、戻す線（1）には届く
+    (tmp_path / "bots" / "old_small" / "prospect.json").write_text(json.dumps(small))
+    (tmp_path / "bots" / "old_back" / "prospect.json").write_text(json.dumps(dict(small, catchable_usd=4.5, unseen_usd=1.0)))
+    (tmp_path / "bots" / "old_watch" / "prospect.json").write_text(json.dumps(dict(small, decision="watch", revisit=REV)))
+    bad = P.problems()
+    assert set(bad) == {"old_back", "old_watch"} and "線 1 ドル" in bad["old_back"][0] and "build" in bad["old_watch"][0]
+    assert any("線 30 ドル" in b for b in P.check(small))
+
+
+def test_the_running_list_is_the_one_that_was_checked():
+    """いま動かしている一覧は、12-30 に精査した 33 本のまま（足したら票が要る）。"""
+    base = P.names(P.BASELINE)
+    assert len(base) == 33 and P.restored() == []
+    assert set(P.names(P.RUNNING)) <= set(base) | {d.name for d in P.units() if (d / "prospect.json").exists()}

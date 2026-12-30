@@ -1,0 +1,268 @@
+"""12-31（2 つ目の監査の 2.1）：市場を測る係は 12-26 から 5 日間止まっていて、誰も気づかなかった。
+本番と切り離して約 6 分おきに動かし（tools/observe_liq.py）、「0 件」と「測れていない」を分けて残すことを確かめる。取引は送らない。"""
+import importlib.util
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import live_health as lh  # noqa: E402
+
+D31 = 1798642800      # 2026-12-31 00:00 JST
+
+
+def load(rel, name):
+    s = importlib.util.spec_from_file_location(name, ROOT / rel)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+@pytest.fixture
+def ob():
+    return load("tools/observe_liq.py", "observe_liq_t")
+
+
+@pytest.fixture
+def m(ob):
+    return ob.load_unit()
+
+
+def cnt():
+    return {"errors": 0, "opps": 0, "net": 0.0, "pos": 0, "errs": {}}
+
+
+SRC = {"id": "aave_x", "chain": "base", "kind": "aave", "addr": "0x" + "87" * 20, "block_sec": 2}
+
+
+def log(i, usd, block=100):
+    return {"blockNumber": hex(block), "transactionHash": "0x" + f"{i:064x}", "logIndex": "0x0", "topics": [], "data": hex(int(usd * 100)), "address": SRC["addr"]}
+
+
+def fake(m, monkeypatch, fail=()):
+    """にせのチェーン：data に書いた額が上乗せ。fail の番号の件は、読めない。ガス代は 0.01 ドル。"""
+    looked = []
+
+    def reader(src, lg, cache):
+        n = int(lg["transactionHash"], 16)
+        if n in fail:
+            raise RuntimeError("Archive requests require a personal token")
+        return {"user": "0xu", "liquidator": "0xl", "bonus_usd": int(lg["data"], 16) / 100, "debt_usd": 10000.0, "native_usd": 1.0, "bad_debt": False, "check": lambda b: True}
+    monkeypatch.setitem(m.READERS, "aave", reader)
+    monkeypatch.setattr(m, "gas_usd", lambda c, tx, px, full=False: (looked.append(int(tx, 16)), (0.01, "0xs", {"logs": []}))[1])
+    monkeypatch.setattr(m, "rpc", lambda *a, **k: {"to": "0x2", "input": "0x"})
+    monkeypatch.setattr(m, "cashout", lambda rc, to: {"kept": {}, "swaps": [], "flash": []})
+    monkeypatch.setattr(m, "kept_usd", lambda *a: None)
+    monkeypatch.setattr(m, "take_builder_pay", lambda *a: None)
+    monkeypatch.setattr(m, "cash_gate", lambda *a: None)
+    monkeypatch.setattr(m, "visible_bucket", lambda check, b, bs: (">=12s", 12))
+    monkeypatch.setattr(m, "block_sec", lambda c, cache: 2)
+    return looked
+
+
+# ---- 本番と切り離して、読むだけで動く ----
+
+def test_it_cannot_touch_the_live_lane_or_keys(ob, m):
+    assert m.RELAY.endswith("/research/") and m.HDR == {"X-QD-Caller": "observe_liq"}          # 混んだら先に断られる列だけ
+    assert load("bots/u_liq_missed/unit.py", "ulm_plain").ENABLED is False                       # runner からは動かさない（二重に数えない）
+    svc = (ROOT / "deploy" / "qd-observe.service").read_text(encoding="utf-8")
+    for w in ("User=qdbot", "Nice=15", "CPUQuota=30%", "MemoryMax=500M", "NoNewPrivileges=true", "tools/observe_liq.py"):
+        assert w in svc, w
+    limit = int(re.search(r"TimeoutStartSec=(\d+)", svc).group(1))
+    assert ob.BUDGET_SEC + 60 <= limit < 360                                                       # 次の回（6 分後）と重ならない
+    code = (ROOT / "tools" / "observe_liq.py").read_text(encoding="utf-8") + (ROOT / "bots" / "u_liq_missed" / "unit.py").read_text(encoding="utf-8")
+    for w in ("eth_sendRawTransaction", "boto3", "secretsmanager", "8545/live", "PRIVATE"):
+        assert w not in code, w
+
+
+def test_the_sync_job_starts_it_and_the_stop_list_can_stop_it():
+    s = (ROOT / "deploy" / "qd-sync.sh").read_text(encoding="utf-8")
+    i = s.index("if ! stopped qd-observe.timer")
+    assert "install -d -o qdbot" in s[i:i + 900] and "systemctl enable -q qd-observe.timer" in s[i:i + 900]
+    assert "liq_days.json" in s and "liq_observe.txt" in s
+    assert "qd-observe.timer" not in (ROOT / "deploy" / "stopped.txt").read_text(encoding="utf-8")
+
+
+def test_it_rests_around_the_daily_event(ob):
+    base = D31 + 9 * 3600                                      # 2026-12-31 00:00 UTC
+    assert ob.quiet(base) and ob.quiet(base - 600) and ob.quiet(base + 60)
+    assert not ob.quiet(base + 180) and not ob.quiet(base - 1000)
+
+
+# ---- 大きい件から見る・見きれない件と読めない件を、後の回に見る ----
+
+def test_the_biggest_ones_are_looked_at_first_and_the_rest_later(m, monkeypatch):
+    """前は新しい順の 6 件だけで、大きい件が古いと測れていなかった（761 件のうち 166 件）。"""
+    monkeypatch.setattr(m, "MAX_EVENTS_PER_SOURCE", 2)
+    looked, ev, c = fake(m, monkeypatch), [], cnt()
+    m.process(SRC, [log(1, 0.1, 109), log(2, 3.0, 108), log(3, 50.0, 100), log(4, 0.2, 107)], 110, time.time(), {}, ev, c, set())
+    assert looked == [3, 2] and len(ev) == 4
+    wait = [int(e["tx"], 16) for e in ev if e.get("lg")]
+    assert wait == []                                           # 0.5 ドル未満は後の回にも見ない（件数と上乗せだけ残る）
+    m.process(SRC, [log(5, 9.0), log(6, 8.0), log(7, 7.0)], 110, time.time(), {}, ev, c, set())
+    assert looked == [3, 2, 5, 6] and [int(e["tx"], 16) for e in ev if e.get("lg")] == [7]
+    m.later({}, time.time(), {}, ev, c)
+    assert looked[-1] == 7 and next(e for e in ev if int(e["tx"], 16) == 7)["net_usd"] == 6.99 and not any(e.get("lg") for e in ev)
+    json.dumps(ev)                                              # 控えに書ける形
+
+
+def test_an_unreadable_one_is_tried_again_and_never_counted_as_zero(ob, m, monkeypatch):
+    fail = {8}
+    looked, ev, c = fake(m, monkeypatch, fail), [], cnt()
+    m.process(SRC, [log(8, 40.0)], 110, time.time(), {}, ev, c, set())
+    assert c["errors"] == 1 and ev[0]["lg"] and "net_usd" not in ev[0]
+    ev[0]["t"] = D31 + 100
+    t = ob.table(m, ev, "2026-12-31")
+    assert (t["n"], t["looked"], t["net_usd"]) == (1, 0, 0)                                       # 件数には入るが、額まで測れた件には入らない
+    m.later({}, time.time(), {}, ev, c)
+    assert ev[0].get("lg") and not looked
+    fail.clear()
+    m.later({}, time.time(), {}, ev, c)
+    assert looked == [8] and ev[0]["net_usd"] == 39.99 and "lg" not in ev[0]
+
+
+def test_it_gives_up_after_a_few_tries(m, monkeypatch):
+    fake(m, monkeypatch, {9})
+    ev, c = [], cnt()
+    m.process(SRC, [log(9, 40.0)], 110, time.time(), {}, ev, c, set())
+    for _ in range(5):
+        m.later({}, time.time(), {}, ev, c)
+    assert c["errors"] == 3 and "lg" not in ev[0]                                                 # 最初の 1 回と、後の 2 回
+
+
+def test_time_up_keeps_the_work_for_later(m, monkeypatch):
+    looked, ev, c = fake(m, monkeypatch), [], cnt()
+    late = time.time() - m.STEP_BUDGET_SEC - 1
+    m.process(SRC, [log(1, 5.0)], 110, late, {}, ev, c, set())
+    m.later({}, late, {}, ev, c)
+    assert not looked and ev[0]["lg"]
+
+
+# ---- 日ごとの表 ----
+
+def row(i, usd, bucket=">=12s", t=D31 + 60, src="aave_x", **k):
+    return {"src": src, "chain": "base", "tx": f"0x{i}", "log_index": "0x0", "t": t, "bonus_usd": usd, "net_usd": usd, "bucket": bucket, "slow": bucket in (">=60s", ">300s"), **k}
+
+
+def test_daily_table_splits_what_was_left_and_what_was_not_measured(ob, m):
+    ev = [row(1, 5.0, "same_block"), row(2, 3.0), row(3, 2.0, ">300s"), row(4, -0.5), row(5, 7.0, net_usd=None),
+          row(1, 5.0, "same_block", src="other"),                      # 同じ清算を別の読み手も読んだ：1 回だけ
+          row(6, 9.0, t=D31 - 1), row(7, 9.0, t=D31 + 86400)]          # 前の日・次の日
+    t = ob.table(m, ev, "2026-12-31")
+    assert (t["n"], t["looked"], t["net_usd"], t["left12"], t["left12_usd"], t["left60_usd"], t["same_block"], t["unseen_usd"]) == (5, 4, 10.0, 2, 5.0, 2.0, 1, 7.0)
+    assert t["markets_n"] == 1 and t["markets"]["aave_x"]["n"] == 5
+    assert ob.table(m, ev, "2026-12-30")["n"] == 1 and ob.table(m, [], "2026-12-31")["n"] == 0
+
+
+def test_hours_that_were_not_read_are_reported(ob, m):
+    now, day = D31 + 10 * 3600, "2026-12-31"
+    full = {s["id"]: 10 * 3600 for s in m.SOURCES} | {f"chain:{c}": 10 * 3600 for c in m.DISCOVER_CHAINS}
+    assert ob.gaps(m, full, day, D31 - 9e5, now) == {}
+    assert ob.gaps(m, {**full, "aave_base": 7 * 3600}, day, D31 - 9e5, now) == {"aave_base": 3.0}
+    assert ob.gaps(m, {k: 3600 for k in full}, day, D31 + 9 * 3600, now) == {}                       # 観測を始める前の時間は、読めていない時間に数えない
+
+
+class Unit:
+    SOURCES, DISCOVER_CHAINS = [{"id": "aave_x"}], ["base"]
+
+    def __init__(self, real, ev):
+        self.ev, self.unpriced, self.open12, self.catchable = ev, real.unpriced, real.open12, real.catchable
+
+    def step(self, state):
+        state.setdefault("events", []).extend(self.ev)
+        state["cover"] = {"aave_x": state.get("cover", {}).get("aave_x", 0) + 360}
+        state["dstats"] = {"base": {"sec": state.get("dstats", {}).get("base", {}).get("sec", 0) + 360}}
+        self.ev = []
+        return {"summary_24h": {"aave_x": {"count": len(state["events"])}}}
+
+
+def test_run_writes_the_record_and_keeps_going(ob, m, tmp_path):
+    u = Unit(m, [row(1, 3.0)])
+    d = ob.run(u, tmp_path, now=D31 + 360)
+    assert d["left12_usd"] == 3.0
+    days = json.loads((tmp_path / "days.json").read_text(encoding="utf-8"))
+    assert list(days) == ["2026-12-31"] and days["2026-12-31"]["from"] == D31 + 360                  # 始める前の日は「0 件」と書かない
+    assert json.loads((tmp_path / "latest.json").read_text(encoding="utf-8"))["updated"] == D31 + 360
+    u.ev = [row(2, 4.0, t=D31 + 86500)]
+    ob.run(u, tmp_path, now=D31 + 86700)
+    days = json.loads((tmp_path / "days.json").read_text(encoding="utf-8"))
+    assert days["2026-12-31"]["left12_usd"] == 3.0 and days["2027-01-01"]["left12_usd"] == 4.0
+    assert days["2026-12-31"]["gaps_h"] == {"aave_x": 23.8, "chain:base": 23.8}                      # 1 回（6 分）しか読んでいない日：0 件ではなく、読めていない
+
+
+def test_a_failed_run_does_not_write_a_fresh_time(ob, m, tmp_path):
+    u = Unit(m, [])
+    u.step = lambda state: (_ for _ in ()).throw(RuntimeError("x"))
+    with pytest.raises(RuntimeError):
+        ob.run(u, tmp_path, now=D31)
+    assert not (tmp_path / "latest.json").exists()
+
+
+# ---- 見える所につなぐ ----
+
+@pytest.fixture
+def wd(monkeypatch, tmp_path):
+    monkeypatch.setattr(sys, "argv", ["x", str(tmp_path)])
+    (tmp_path / "wiki" / "status").mkdir(parents=True)
+    (tmp_path / "bots" / "u_liq_missed").mkdir(parents=True)
+    return load("tools/wiki_digest.py", "wd_observe")
+
+
+def test_market_table_uses_the_new_record(wd, tmp_path):
+    old = {"summary_24h": {"aave_old": {"count": 9, "net_pos_usd": 1.0}}}
+    (tmp_path / "wiki/status/runner.scoreboard.json").write_text(json.dumps({"board": {"u_liq_missed": {"latest": old, "last_ok": D31 - 5 * 86400}}}))
+    assert [r["market"] for r in wd.markets(wd.board(), {})] == ["aave_old"]
+    (tmp_path / "data" / "observe").mkdir(parents=True)
+    new = {"updated": D31, "summary_24h": {"aave_new": {"count": 4, "net_pos_usd": 6.0, "open12": 2, "open12_net_usd": 5.5, "detailed": 3, "chain": "base"}}}
+    (tmp_path / "data/observe/latest.json").write_text(json.dumps(new))
+    r = wd.markets(wd.board(), {})[0]
+    assert (r["market"], r["open12_net_usd"], r["detailed"], r["observed_at"]) == ("aave_new", 5.5, 3, D31)
+    assert "5.5" in wd.markets_md([r]) and "4（3）" in wd.markets_md([r])
+
+
+def test_the_market_list_is_read_without_running_the_file(wd, tmp_path):
+    f = tmp_path / "bots" / "u_liq_missed" / "unit.py"
+    f.write_text(f"open({str(tmp_path / 'ran')!r}, 'w').write('x')\nSOURCES = [{{'id': 'a', 'addr': '0x1'}}]\n", encoding="utf-8")
+    assert wd.sources() == {"a": {"id": "a", "addr": "0x1"}} and not (tmp_path / "ran").exists()
+    f.write_text("SOURCES = [__import__('os')]\n", encoding="utf-8")
+    assert wd.sources() == {}
+    f.write_text((ROOT / "bots/u_liq_missed/unit.py").read_text(encoding="utf-8"), encoding="utf-8")
+    assert len(wd.sources()) == 34 and wd.sources()["morpho_base"]["aave_pool"].startswith("0xA238")
+
+
+def test_diary_says_measured_or_not_measured(tmp_path):
+    dr = load("tools/daily_report.py", "dr_observe")
+    assert dr.market_lines(tmp_path, D31 + 60) == ["- きのう：未計測", "- きょう：未計測"]
+    day = {"n": 5, "looked": 4, "net_usd": 10.0, "left12_usd": 5.0, "left60_usd": 2.0, "unseen_usd": 7.0, "gaps_h": {"aave_x": 3.0},
+           "markets": {"aave_x": {"left12_usd": 5.0}, "b": {"left12_usd": 0.0}}}
+    (tmp_path / "liq_days.json").write_text(json.dumps({"2026-12-31": day}))
+    a, b = dr.market_lines(tmp_path, D31 + 60)
+    assert a == "- きのう：未計測"
+    assert b == ("- きょう：清算 5 件（額まで測れた 4 件）・全体の利益 10.00 ドル・12 秒以上残っていた 5.00 ドル（aave_x 5.00）・60 秒以上 2.00 ドル"
+                 "・まだ測れていない件の上乗せ 7.00 ドル・読めていない所 1（aave_x 3 時間）")
+
+
+def test_a_stopped_observer_is_noticed(tmp_path, monkeypatch):
+    (tmp_path / "live" / "bots").mkdir(parents=True)
+    monkeypatch.setattr(lh, "R", tmp_path)
+    monkeypatch.setattr(lh, "LIVE", tmp_path / "live" / "bots")
+    relay = {"providers": [], "usage": {}, "denied": {"live": 0}}
+    assert lh.check(D31, {}, relay)[0] == []                                                          # まだ始めていない
+    (tmp_path / "data" / "observe").mkdir(parents=True)
+    (tmp_path / "data/observe/latest.json").write_text(json.dumps({"updated": D31}))
+    assert lh.check(D31 + 1800, {}, relay)[0] == []                                                   # 朝の休み（約 15 分）では鳴らない
+    p = lh.check(D31 + 3 * 3600, {}, relay)[0]
+    assert [(x["bot"], x["kind"]) for x in p] == [("observe", "observe_stale")] and "3 時間" in p[0]["detail"]
+    monkeypatch.setattr(lh, "stopped", lambda root: {"qd-observe.timer"})
+    assert lh.check(D31 + 3 * 3600, {}, relay)[0] == []                                               # わざと止めたときは知らせない
+
+
+def test_page_shows_what_was_left():
+    t = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert t == (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert 'id="mk-t"' in t and "x.open12_net_usd ?? x.slow_catchable_net_usd" in t and "12 秒以上取られずに残っていた分" in t

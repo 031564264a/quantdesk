@@ -58,10 +58,27 @@ def patches(src, tmp_path, n=[0]):
     return d
 
 
+# 12-31：新しい単位には見込みの票が要る（tools/prospect.py）
+TICKET = json.dumps({"kind": "research", "chain": "base", "copied_from": "なし（数えるだけ）", "decision": "watch", "why": "清算を数える",
+                     "measured_at": time.strftime("%Y-%m-%d", time.gmtime(time.time() + 9 * 3600))})
+
+
+def test_a_new_unit_needs_a_ticket_that_passes(tmp_path):
+    """12-31：ほかの作り手と同じ関門。票の無い単位・通らない票の単位は main に出ない。もうある単位の直しには要らない。"""
+    P = load("agents_fable/publish.py", "publish_t")
+    for ticket, why in ((None, "が無い"), ("{", "オブジェクトではない"), (TICKET.replace("watch", "build"), "research の decision")):
+        sub = tmp_path / str(len(why))
+        sub.mkdir()
+        origin, src, pub = setup(sub)
+        commit(src, {"bots/fb_n/unit.py": "A = 1\n", **({"bots/fb_n/prospect.json": ticket} if ticket else {})})
+        r = P.publish(pub, patches(src, sub))
+        assert r["result"] == "rejected" and "fb_n" in r["reason"][0] and why in r["reason"][0], r
+
+
 def test_good_commits_are_pushed_and_not_twice(tmp_path):
     m = load("agents_fable/publish.py", "fable_publish1")
     origin, src, push = setup(tmp_path)
-    commit(src, {"bots/fb_x_base/unit.py": "A = 1\n", "notes/fb/x.md": "# x\n", "tests/test_fb_x_base.py": "def test_a():\n    pass\n", "requests/rpc/q1.json": "{}\n"})
+    commit(src, {"bots/fb_x_base/unit.py": "A = 1\n", "bots/fb_x_base/prospect.json": TICKET, "notes/fb/x.md": "# x\n", "tests/test_fb_x_base.py": "def test_a():\n    pass\n", "requests/rpc/q1.json": "{}\n"})
     r = m.publish(push, patches(src, tmp_path))
     assert r["result"] == "pushed" and r["commits"] == 1
     assert "bots/fb_x_base/unit.py" in g(origin, "ls-tree", "-r", "--name-only", "main")
@@ -75,7 +92,7 @@ def test_other_places_are_not_pushed(tmp_path):
     m = load("agents_fable/publish.py", "fable_publish2")
     for rel in ("live/limits.yaml", "deploy/qd-sync.sh", ".claude/hooks/guard.py", "CLAUDE.md", "live/ai_reviewed.json", "runner/runner.py", "bots/ds_x/unit.py", "agents_fable/publish.py"):
         origin, src, push = setup(tmp_path / rel.replace("/", "_"))
-        commit(src, {"bots/fb_ok/unit.py": "A = 1\n"})
+        commit(src, {"bots/fb_ok/unit.py": "A = 1\n", "bots/fb_ok/prospect.json": TICKET})
         commit(src, {rel: "x\n"})
         r = m.publish(push, patches(src, tmp_path))
         assert r["result"] == "rejected" and rel in r["reason"][0], (rel, r)
@@ -87,7 +104,7 @@ def test_key_words_and_live_lane_are_not_pushed(tmp_path):
     m = load("agents_fable/publish.py", "fable_publish3")
     for i, line in enumerate(('PRIVATE_KEY = "0x"', 'RPC = "http://127.0.0.1:8545/live/base"', "mnemonic = 1")):
         origin, src, push = setup(tmp_path / str(i))
-        commit(src, {"bots/fb_bad/unit.py": line + "\n"})
+        commit(src, {"bots/fb_bad/unit.py": line + "\n", "bots/fb_bad/prospect.json": TICKET})
         r = m.publish(push, patches(src, tmp_path))
         assert r["result"] == "rejected", r
         assert g(origin, "rev-list", "--count", "main").strip() == "1"
@@ -184,7 +201,7 @@ def test_claims_can_be_published(tmp_path):
 def conflict(tmp_path):
     """notes/axes.md を、ほかの役と稼ぎ手が同じ行で変えた状態（12-24 09:37 と同じ）。"""
     origin, src, push = setup(tmp_path)
-    commit(src, {"notes/axes.md": "a\n", "bots/fb_a/unit.py": "A = 1\n"})
+    commit(src, {"notes/axes.md": "a\n", "bots/fb_a/unit.py": "A = 1\n", "bots/fb_a/prospect.json": TICKET})
     g(src, "push", "-q", "origin", "HEAD:main")
     other = tmp_path / "other"
     subprocess.run(["git", "clone", "-q", str(origin), str(other)], check=True, capture_output=True)
@@ -198,7 +215,7 @@ def test_one_conflict_does_not_stop_the_others(tmp_path):
     commit(other, {"notes/axes.md": "other\n"})
     g(other, "push", "-q", "origin", "HEAD:main")
     commit(src, {"notes/axes.md": "mine\n"}, "軸の表を直す")
-    commit(src, {"bots/fb_b/unit.py": "B = 1\n"})
+    commit(src, {"bots/fb_b/unit.py": "B = 1\n", "bots/fb_b/prospect.json": TICKET})
     r = m.publish(push, patches(src, tmp_path))
     assert r["result"] == "pushed" and r["commits"] == 1, r
     assert [(x["subject"], x["why"]) for x in r["left"]] == [("軸の表を直す", "conflict")]
