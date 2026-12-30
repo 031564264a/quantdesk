@@ -190,7 +190,7 @@ def market_addrs():
     for r in rows:
         if r.get("addr"):
             out.append(r["addr"])
-        out += [t.get("addr") for t in (r.get("top_liquidators") or []) if t.get("addr")]
+        out += [t if isinstance(t, str) else t.get("addr") for t in (r.get("top_liquidators") or [])]      # 12-31：表は番地の文字列の一覧（前は辞書として読んで落ちた）
     return [a for a in out if re.fullmatch(r"0x[0-9a-fA-F]{40}", a or "")]
 
 

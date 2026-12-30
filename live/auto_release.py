@@ -143,15 +143,46 @@ def code_at(chain, addr):
     return j["result"].lower()
 
 
-def made_at(chain, tx):
-    """デプロイの取引の受領書から、置けた契約の番地。まだ無い・失敗・読めないなら None。"""
+def receipt(chain, tx):
+    """取引の受領書。まだ無い・読めないなら {}。"""
     import requests
     try:
-        rec = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionReceipt", "params": [tx]},
-                            headers={"X-QD-Caller": "auto_release", "X-QD-Fresh": "1"}, timeout=20).json().get("result") or {}
+        return requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionReceipt", "params": [tx]},
+                             headers={"X-QD-Caller": "auto_release", "X-QD-Fresh": "1"}, timeout=20).json().get("result") or {}
     except Exception:  # noqa: BLE001
-        return None
+        return {}
+
+
+def made_at(chain, tx):
+    """デプロイの取引の受領書から、置けた契約の番地。まだ無い・失敗・読めないなら None。"""
+    rec = receipt(chain, tx)
     return rec.get("contractAddress") if rec.get("status") == "0x1" else None
+
+
+def nothing_sent(out):
+    """デプロイの道具の返事から、取引が 1 本も出ていないと言えるか（番号は送る前に出る）。"""
+    return LATE not in out and "status 0x" not in out and (not re.search(r"送信: 0x[0-9a-fA-F]{64}", out) or REFUSED in out)
+
+
+L1_IN_EST = {"base": 0.02, "liq_morpho_base": 0.001}      # 見積もりに一定の額で足してある L1 の分（各 bot.py の l1_fee_usd・L1_FEE_USD と同じ値。ほかの市場は 0）
+
+
+def paid_usd(market, est, out, cost, read=None):
+    """実際に払ったデプロイ代（USD）。12-31：前は置く前の上限の見積もり cost を、払った額として書いていた（実際の約 2 倍）。
+    est は見積もりの回の返事（ガスの枠と上限の値段から、native の値段を逆算する）、out は送った回の返事。
+    出ていなければ 0、受領書を読めなければ見積もりのまま（少なく書かない）。"""
+    if nothing_sent(out):
+        return 0.0
+    read, chain = read or receipt, "base" if market == "liq_morpho_base" else market.split("@")[0]
+    tx, cap = re.search(r"送信: (0x[0-9a-fA-F]{64})", out), re.search(r"ガス (\d+) / maxFee ([0-9.]+) gwei", est)
+    try:
+        native = (cost - L1_IN_EST.get(market, 0.0)) / (int(cap.group(1)) * float(cap.group(2)) / 1e9)
+        rec = read(chain, tx.group(1)) or time.sleep(3) or read(chain, tx.group(1))      # 載ったばかりだと、まだ持っていない口がある
+        used, fee = int(rec["gasUsed"], 16), lambda k: int(rec.get(k) or "0x0", 16)
+        op = used * fee("operatorFeeScalar") * 100 if rec.get("daFootprintGasScalar") else used * fee("operatorFeeScalar") // 10 ** 6      # Mantle だけ（live/ai_live.py の fee_paid_usd と同じ式）
+        return round((used * int(rec["effectiveGasPrice"], 16) + fee("l1Fee") + op + fee("operatorFeeConstant")) / 1e18 * native, 6)
+    except (AttributeError, KeyError, TypeError, ValueError, ZeroDivisionError):
+        return cost
 
 
 def run_morpho_deploy(key_id, send):
@@ -169,7 +200,7 @@ def save_state(st):
     os.replace(tmp, STATE)
 
 
-def morpho_redeploy(report, today, limits, save=lambda: None, deploy=run_morpho_deploy, code=code_at):
+def morpho_redeploy(report, today, limits, save=lambda: None, deploy=run_morpho_deploy, code=code_at, paid=paid_usd):
     """Morpho（Base）の契約がリポジトリの版（MorphoLiquidator.json の deployedBytecode）と違えば入れ直す。"""
     env = read_env(MORPHO_ENV)
     key_id = env.get("KMS_KEY_ID")
@@ -205,9 +236,10 @@ def morpho_redeploy(report, today, limits, save=lambda: None, deploy=run_morpho_
         return False
     today["deploy_failed"].append("liq_morpho_base")      # 送る前に印を残す（P138）。成功したら外す
     save()
+    est = out
     rc, out = deploy(key_id, True)
     today["deploys"] += 1
-    today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
+    today["spent_est_usd"] = round(today["spent_est_usd"] + paid("liq_morpho_base", est, out, cost), 6)      # 名前は前のまま。12-31 からは受領書の額
     addr = re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
     if rc or not addr:
         report["morpho"] = "deploy_failed：" + (out.strip().splitlines() or [""])[-1][:160]
@@ -244,7 +276,7 @@ def is_stopped(service):
         return True
 
 
-def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, code=code_at, now=None, once=None, made=made_at):
+def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, code=code_at, now=None, once=None, made=made_at, paid=paid_usd):
     """Polygon の契約を SPLIT_ART の版に 1 度だけ入れ替える。新しい契約の中身を確かめてから切り替える。前の契約は残る。
     once：許可ごとの印 {市場|版|許可の文: {tx, contract, switched}}。送る前に残し、消さない。次の回は、もう置いたものを確かめて切り替えるだけ。"""
     changed, once = False, {} if once is None else once
@@ -304,12 +336,14 @@ def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, 
             except Exception:
                 once.pop(key)                       # 送っていない：許可を使ったことにしない
                 raise
+            est = out
             try:
                 rc, out = deploy(m, key_id, True)
             except Exception as e:  # noqa: BLE001
                 rc, out = 1, f"{type(e).__name__} {str(e)[:120]}"
             today["deploys"] += 1
-            today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
+            done["paid_usd"] = paid(m, est, out, cost)
+            today["spent_est_usd"] = round(today["spent_est_usd"] + done["paid_usd"], 6)
             tx, addr = re.search(r"送信: (0x[0-9a-fA-F]{64})", out), re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
             note = (out.strip().splitlines() or [""])[-1][:160]
             if LATE not in out and (not tx or REFUSED in out):      # 番号は送る前に出る（deploy_contract.py）。出ていない・はっきり断られた：何も置いていないので、許可は使わない
@@ -353,7 +387,7 @@ def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, 
     return changed
 
 
-def main(deploy=run_deploy, now=None, morpho=morpho_redeploy, split=split_redeploy):
+def main(deploy=run_deploy, now=None, morpho=morpho_redeploy, split=split_redeploy, paid=paid_usd):
     now = now or time.time()
     day = time.strftime("%Y-%m-%d", time.gmtime(now + 9 * 3600))
     try:
@@ -414,13 +448,15 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy, split=split_redepl
             today["deploy_failed"].remove(m)
             report["markets"][m] = f"state_unwritable {str(e)[:120]}（送らない）"
             continue
+        est = out
         try:
             rc, out = deploy(m, key_id, True)
         except Exception as e:  # noqa: BLE001
-            rc, out = 1, f"{type(e).__name__} {str(e)[:120]}"     # 時間切れなど。送れたか分からないので印は残す
+            rc, out = 1, f"{type(e).__name__} {str(e)[:120]} {LATE}"     # 時間切れなど。送れたか分からないので印は残す
         addr = re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
         today["deploys"] += 1
-        today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
+        spent = paid(m, est, out, cost)
+        today["spent_est_usd"] = round(today["spent_est_usd"] + spent, 6)
         if rc or not addr:
             report["markets"][m] = "deploy_failed：" + (out.strip().splitlines() or [""])[-1][:160]
             continue
@@ -428,7 +464,7 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy, split=split_redepl
         with open(ENV, "a") as f:
             f.write(f"\n# {jst(now)} auto_release（オーナー指示 12-16 19:18）\n{env_key(m)}={addr.group(1)}\n")
         report["markets"][m] = f"deployed {addr.group(1)}"
-        report["deployed"].append({"market": m, "contract": addr.group(1), "cost_est_usd": cost, "t": jst(now)})
+        report["deployed"].append({"market": m, "contract": addr.group(1), "cost_est_usd": cost, "paid_usd": spent, "t": jst(now)})
         st.setdefault("history", []).append(report["deployed"][-1])
         changed = True
     try:

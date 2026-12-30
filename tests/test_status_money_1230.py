@@ -20,24 +20,20 @@ DR = _load("daily_report_1230", "tools/daily_report.py")
 WD = _load("wiki_digest_1230", "tools/wiki_digest.py")
 NOW = 1798566524.0
 SUM = {"profit_usd": 0.501422, "loss_usd": 15.284204, "sent": 38, "deploys": 81, "unsold_cost_usd": 3.0, "net_cash_usd": -17.914282}
+VIEW = {"trade_usd": -2.923211, "deploy_usd": 11.989224, "deploys": 81, "landed": 15, "reverted": 22, "unsold_usd": 3.001847, "net_usd": -17.914282}
 
 
 def _status(tmp_path, s=SUM):
     st = tmp_path / "status"
     st.mkdir()
-    (st / "pnl.json").write_text(json.dumps({"t": NOW, "events": [], "sum": s}), encoding="utf-8")
+    (st / "pnl.json").write_text(json.dumps({"t": NOW, "events": [], "sum": s, "view": VIEW}), encoding="utf-8")
     return st
 
 
 def test_pnl_line_leads_with_net_cash_not_receipts(tmp_path):
     line = DR.pnl_lines(_status(tmp_path), NOW)[1]
-    assert "手取り -17.91 ドル" in line and "受け取り 0.50" in line and "売れずに持っている分 3.00" in line
-    assert "送信 38 回・デプロイ 81 回" in line
-
-
-def test_pnl_line_without_net_field_is_receipts_minus_costs(tmp_path):
-    st = _status(tmp_path, {"profit_usd": 5.03, "loss_usd": 9.31, "sent": 13, "deploys": 3})
-    assert "手取り -4.28 ドル" in DR.pnl_lines(st, NOW)[1]
+    assert "手取り -17.91 ドル" in line and "売買 -2.92〔成功 15・取り消し 22〕" in line and "売れずに持っている分 −3.00" in line
+    assert "デプロイ代 −11.99〔契約 81 本" in line and "受け取り" not in line
 
 
 def test_verdict_says_the_catchable_amount_is_small(tmp_path, monkeypatch):

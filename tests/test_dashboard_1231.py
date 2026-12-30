@@ -150,12 +150,12 @@ def ln(tmp_path, monkeypatch):
 def test_trading_view_keeps_deploys_apart_and_leaves_out_the_susdx_bot(ln):
     ev = history()
     tot = {b: {k: round(sum(e[k] for e in ev if e["bot"] == b), 6) for k in ("profit_usd", "loss_usd", "sent", "deploys")} for b in ("ai_live", "morpho_hold_base", "liq_flash_l2")}
-    est = {"2026-12-19": {"loss_usd": 0.2, "deploys": 2}, "2026-12-28": {"loss_usd": 0.1, "deploys": 1}}
+    auto = {"2026-12-19": {"deploy_usd": 0.2, "deploys": 2}, "2026-12-28": {"deploy_usd": 0.1, "deploys": 1}}
     now = ln.time.mktime(ln.time.strptime("2026-12-31", "%Y-%m-%d"))
-    v = ln.trading_view({"events": ev, "totals": tot}, {}, [], est, now)
+    v = ln.trading_view({"events": ev, "totals": tot}, {}, [], auto, now)
     t = v["total"]
     assert (t["profit_usd"], t["loss_usd"], t["sent"], t["landed"], t["reverted"]) == pytest.approx((0.172527, 3.095738, 37, 15, 22), abs=2e-6)
-    assert t["deploy_usd"] == pytest.approx(12.045289 + 0.3, abs=2e-6) and t["deploys"] == 85 and v["deploy_est_usd"] == pytest.approx(0.3)
+    assert t["deploy_usd"] == pytest.approx(12.045289 + 0.3, abs=2e-6) and t["deploys"] == 85
     d = {r["day"]: r for r in v["days"]}
     assert d["2026-12-28"]["deploys"] == 1 and d["2026-12-28"]["loss_usd"] == 0 and d["2026-12-24"]["loss_usd"] == pytest.approx(2.313829)
     assert v["today"]["sent"] == 0 and v["today"]["profit_usd"] == 0

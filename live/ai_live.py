@@ -1188,15 +1188,27 @@ def note_landing(job, rec):
 
 
 # ガス代のほかに、受領書の l1Fee が別に引かれるチェーン（OP Stack と Scroll）
-L1FEE = frozenset({"base", "optimism", "ink", "unichain", "soneium", "worldchain", "mode", "zora", "lisk", "bob", "swellchain", "blast", "scroll"})
+L1FEE = frozenset({"base", "optimism", "ink", "unichain", "soneium", "worldchain", "mode", "zora", "lisk", "bob", "swellchain", "blast", "scroll", "mantle"})
 
 
 def fee_paid_usd(chain, rec, npx):
-    """受領書から、実際に払ったガス代（USD）。12-27：L1 に書き込む分（l1Fee）も足す。前は L2 の分だけだった（Base で 1 件 0.00002 ドルほど）。"""
-    wei = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice") or "0x0", 16)
+    """受領書から、実際に払ったガス代（USD）。12-27：L1 に書き込む分（l1Fee）も足す。前は L2 の分だけだった（Base で 1 件 0.00002 ドルほど）。
+    12-31：Mantle は l1Fee と、使ったガスごとの手数料（operatorFee）も別に引く。15 チェーンの設置の取引で、財布の残高の減りと同じになることを確かめた。"""
+    used = int(rec["gasUsed"], 16)
+    wei = used * int(rec.get("effectiveGasPrice") or "0x0", 16)
     if chain in L1FEE:
         wei += int(rec.get("l1Fee") or "0x0", 16)
+        op = int(rec.get("operatorFeeScalar") or "0x0", 16)      # 新しい版（daFootprintGasScalar がある）は × 100、前の版は ÷ 100 万
+        wei += (used * op * 100 if rec.get("daFootprintGasScalar") else used * op // 10 ** 6) + int(rec.get("operatorFeeConstant") or "0x0", 16)
     return wei / 1e18 * npx
+
+
+def paid_or_est(chain, rec, npx, est):
+    """払った額。受領書が無い・項目が足りないときだけ、送る前に見積もった上限 est のまま（少なく書かない側）。"""
+    try:
+        return fee_paid_usd(chain, rec, npx)
+    except (TypeError, KeyError, ValueError):
+        return est
 
 
 def settle_result(job, rec):
@@ -1753,9 +1765,11 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                 before = copy.deepcopy(led)
                 h = send_tx(chain, signer, None, code, gas, max_fee, tip)
                 rec = wait_receipt(chain, h)
+                # 12-31：前は、置く前の上限（ガスの枠 1.2 倍 × 基本料金の 2 倍）を、払った額として書いていた。実際の約 2 倍（notes/2026-12-31-0330-audit-check.md）
+                paid = paid_or_est(chain, rec, npx, cost)
                 today["deploys"] += 1
-                today["loss_usd"] = round(today["loss_usd"] + cost, 6)
-                today["deploy_usd"] = round(today.get("deploy_usd", 0.0) + cost, 6)      # 送る取引の 1 日の上限には数えない
+                today["loss_usd"] = round(today["loss_usd"] + paid, 6)
+                today["deploy_usd"] = round(today.get("deploy_usd", 0.0) + paid, 6)      # 送る取引の 1 日の上限には数えない
                 if not rec or rec.get("status") != "0x1" or not rec.get("contractAddress"):
                     report["units"].setdefault(unit, {})[chain] = f"deploy_failed {h}"
                     continue

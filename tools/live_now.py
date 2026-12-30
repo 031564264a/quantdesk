@@ -84,11 +84,12 @@ def trading_view(pnl, raw, sent, auto, now=None):
     """画面の損益（日本時間の日ごと）。12-31 オーナー指示「日毎のグラフも作って」「デプロイ代は損失に入れないで。別で表示して」。
     profit_usd＝成功した取引の手取り、loss_usd＝失敗した取引のガス代、deploy_usd＝契約を置いた費用（損益には入れない）。HIDDEN の bot は入れない。
     元は tools/pnl_watch.py が 15 分ごとに残す表（days）。それより後の分は、いまの帳簿との差をその場で足す。
-    前（12-22 から）は、デプロイのあった日の損を「本数 × 平均のガス代」で出していて、実際の約 3.1 ドルが約 1.4 ドルに見えていた。"""
+    前（12-22 から）は、デプロイのあった日の損を「本数 × 平均のガス代」で出していて、実際の約 3.1 ドルが約 1.4 ドルに見えていた。
+    12-31 監査：デプロイ代は、置く前の上限の見積もり（13.65 ドル）を出していた。受領書で数えた実際の額は約 6.4 ドル（live/deploy_costs.json）。"""
     import copy
     import pnl_watch as pw
     now = now or time.time()
-    days = copy.deepcopy(pnl.get("days")) or pw.fold(copy.deepcopy(pw.START), pnl.get("events") or [])
+    days = copy.deepcopy(pnl.get("days")) or pw.shown_days(pw.fold(copy.deepcopy(pw.START), pnl.get("events") or []), R)
     if isinstance(pnl.get("totals"), dict):
         cur = {b: pw.totals(v) for b, v in raw.items() if v}      # 読めなかった帳簿（空）は比べない
         pw.fold(days, pw.diff(pnl["totals"], cur, now, pw.new_rows(sent, pnl.get("last_tx"))))
@@ -96,16 +97,15 @@ def trading_view(pnl, raw, sent, auto, now=None):
     for day, books in days.items():
         r = rows.setdefault(day, dict(DAY_ZERO))
         for b, v in books.items():
-            if b not in HIDDEN:
+            if b not in HIDDEN and not (b == "auto_release" and auto):
                 for k, src in (("profit_usd", "win_usd"), ("loss_usd", "lose_usd"), *((k, k) for k in list(DAY_ZERO)[2:])):
                     r[k] = round(r[k] + (v.get(src) or 0), 6)
-    for day, v in auto.items():      # liq_flash_l2 の契約（live/auto_release.py）。記録しているのは置く前の見積もりだけ
+    for day, v in auto.items():      # liq_flash_l2 の契約（live/auto_release.py）。1 分ごとの新しい記録のほうを使う
         r = rows.setdefault(day, dict(DAY_ZERO))
-        r["deploy_usd"], r["deploys"] = round(r["deploy_usd"] + v["loss_usd"], 6), r["deploys"] + v["deploys"]
+        r["deploy_usd"], r["deploys"] = round(r["deploy_usd"] + v["deploy_usd"], 6), r["deploys"] + v["deploys"]
     out = [{"day": d, **r} for d, r in sorted(rows.items()) if any(r.values())]
     total = {k: round(sum(r[k] for r in out), 6) for k in DAY_ZERO}
-    return {"total": total, "today": next((r for r in out if r["day"] == jst_day(now)), {"day": jst_day(now), **DAY_ZERO}), "days": out,
-            "deploy_est_usd": round(sum(v["loss_usd"] for v in auto.values()), 6)}
+    return {"total": total, "today": next((r for r in out if r["day"] == jst_day(now)), {"day": jst_day(now), **DAY_ZERO}), "days": out}
 
 
 # 送信の履歴を残し始める前の 1 件（値はチェーンの受領書と、帳簿の受け取り額）
@@ -629,9 +629,9 @@ def main():
         lim = {}
     rh = load(R / "wiki" / "status" / "relay_health.json", {})
     # 12-20 03:50：liq_flash_l2 の市場の契約のデプロイ費用（auto_release の見積もり。12-19〜20 の 7 回で約 1 ドル）が損失に入っていなかった
-    ar = {d: {"loss_usd": v.get("spent_est_usd") or 0, "deploys": v.get("deploys") or 0}
-          for d, v in (load(R / "live" / "auto_release_state.json", {}).get("days") or {}).items() if isinstance(v, dict)}
-    books["auto_release"] = ledger_totals(ar)
+    import pnl_watch
+    ar = pnl_watch.auto_days(R)
+    books["auto_release"] = ledger_totals({d: {"loss_usd": v["deploy_usd"], "deploys": v["deploys"]} for d, v in ar.items()})
     old = load(OUT, {})
     pnl = load(R / "wiki" / "status" / "pnl.json", {})
     trading = trading_view(pnl, raw, sent_all, ar, now) if pnl.get("events") else old.get("trading")      # 読めない回は前の値のまま（0 と出さない）

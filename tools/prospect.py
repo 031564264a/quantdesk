@@ -8,7 +8,8 @@
 
 使い方：
   python tools/prospect.py                … 新しい単位（agents/prospect_grandfathered.txt に無いもの）の票を全部確かめる。だめが 1 件でもあれば終了コード 1
-  python tools/prospect.py bots/<単位>    … 1 本だけ確かめる
+                                            （もう作った単位の票が古くなるのは当たり前なので、日付の古さは見ない）
+  python tools/prospect.py bots/<単位>    … 1 本だけ確かめる（作る前・審査の前に使う）。measured_at と checked_at が MAX_AGE_DAYS 日より古い build の票は通らない
   python tools/prospect.py --table        … 票のある単位を、月の見込みの大きい順に並べて notes/coverage/prospects.md に書く
 
 票の項目（数字はドル。測っていないものを推測で埋めない。測れなければ decision を watch か skip にする）：
@@ -35,9 +36,11 @@
   port のときは dest（行き先の市場）：{"size_usd": 借入か預かりの総額, "events_90d": 行き先で同じ出来事が起きた回数}
   event のときは next_event：待っている出来事と、次に起きうる時刻
 """
+import datetime
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +53,7 @@ DECISIONS = ("build", "watch", "skip")
 MIN_MONTH_USD = 30.0
 MIN_EVENT_USD = 30.0
 MIN_EVIDENCE = 3
+MAX_AGE_DAYS = 14      # 12-31 監査：票に期限が無く、源がもう無い古い測定でも通った（12-30 の Avalanche の大口は 25 日前の急落の日に使い切られていた）
 # 自分の遅れの下限（秒）。出来事が起きてから自分の取引がブロックに入るまで。実測のあるチェーンだけ個別に書く。
 # base：値段の更新に気づいてから送るまで 中央 0.14〜0.20 秒・95% 0.35 秒（status/ai_live_practice.json、12-30）＋ブロックに入るまで。
 # ほかのチェーンは実測が無いので、2 ブロック＋2 秒か 4 秒の大きい方。実測が取れたら、その数字に書き換える（小さくするのは実測があるときだけ）。
@@ -71,6 +75,23 @@ def num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and v >= 0
 
 
+def bad_day(v, today, max_age=None):
+    """日付 v のだめな点（無ければ None）。today は日本時間の今日。max_age（日）より古いものもだめ。"""
+    try:
+        d = datetime.date.fromisoformat(v if DAY.match(v) else "")
+    except (TypeError, ValueError):
+        return "が無い・日付ではない"
+    if d > today:
+        return f"（{v}）が今日より先"
+    if max_age is not None and (today - d).days > max_age:
+        return f"（{v}）が {max_age} 日より古い。測り直す"
+    return None
+
+
+def jst_today():
+    return datetime.datetime.fromtimestamp(time.time(), datetime.timezone(datetime.timedelta(hours=9))).date()
+
+
 def month_usd(p):
     """最大の日を除いた、月（30 日）の見込み。急落の 1 日だけに頼る額を「毎月の見込み」に数えないため。"""
     days = p.get("window_days") or 0
@@ -80,9 +101,9 @@ def month_usd(p):
     return rest / max(1, days - 1) * 30
 
 
-def check(p, has_live=False):
-    """票 p のだめな点を並べて返す（空なら通る）。has_live は、その単位に live/ があるか。"""
-    bad = []
+def check(p, has_live=False, today=None, fresh=False):
+    """票 p のだめな点を並べて返す（空なら通る）。has_live は、その単位に live/ があるか。fresh は、build の票の日付の古さも見る（作る前・審査の前）。"""
+    today, bad = today or jst_today(), []
     if not isinstance(p, dict):
         return ["票が JSON のオブジェクトではない"]
     if p.get("kind") not in KINDS:
@@ -92,8 +113,9 @@ def check(p, has_live=False):
     for k in ("chain", "copied_from", "why"):
         if not isinstance(p.get(k), str) or not p.get(k).strip():
             bad.append(f"{k} が無い")
-    if not isinstance(p.get("measured_at"), str) or not DAY.match(p.get("measured_at") or ""):
-        bad.append("measured_at（測った日 YYYY-MM-DD）が無い")
+    old = bad_day(p.get("measured_at"), today, MAX_AGE_DAYS if fresh and p.get("decision") == "build" else None)
+    if old:
+        bad.append(f"measured_at（測った日 YYYY-MM-DD）{old}")
     if bad:
         return bad
     if p["kind"] == "research":
@@ -120,9 +142,10 @@ def check(p, has_live=False):
         bad.append(f"確かめた取引（evidence_txs）が {MIN_EVIDENCE} 件に足りない")
     event = p["kind"] == "event"
     s = p.get("source")
-    if not isinstance(s, dict) or not all(isinstance(s.get(k), str) and s[k].strip() for k in ("what", "now")) or not isinstance(s.get("refills"), bool) \
-            or not DAY.match(str(s.get("checked_at") or "")):
+    if not isinstance(s, dict) or not all(isinstance(s.get(k), str) and s[k].strip() for k in ("what", "now")) or not isinstance(s.get("refills"), bool):
         bad.append("source（利益の源と、いまも残っていると確かめた値：what・refills・now・checked_at）が無い")
+    elif bad_day(s.get("checked_at"), today, MAX_AGE_DAYS if fresh else None):
+        bad.append(f"source の checked_at（利益の源を確かめた日）{bad_day(s.get('checked_at'), today, MAX_AGE_DAYS if fresh else None)}")
     elif not s["refills"] and not event:
         bad.append("取られた後に溜まらない源（refills が false）は一度きり。kind は event にする（毎月の見込みに数えない）")
     if p["window_days"] < (1 if event else 30):
@@ -185,11 +208,11 @@ def load(d):
         return None, f"票が読めない（{str(e)[:60]}）"
 
 
-def check_unit(d):
+def check_unit(d, fresh=False):
     p, err = load(d)
     if err:
         return [err]
-    return check(p, has_live=(d / "live").is_dir())
+    return check(p, has_live=(d / "live").is_dir(), fresh=fresh)
 
 
 def problems(only=None):
@@ -200,7 +223,7 @@ def problems(only=None):
             continue
         if d.name in old and not (d / "prospect.json").exists():
             continue                                  # 12-30 より前からある単位は、票が無くても落とさない（票を足したら確かめる）
-        bad = check_unit(d)
+        bad = check_unit(d, fresh=bool(only))
         if bad:
             out[d.name] = bad
     return out

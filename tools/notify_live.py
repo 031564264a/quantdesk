@@ -50,8 +50,8 @@ def snapshot(root=None):
         t["profit_est_usd"] = round(sum(c.get("profit_est_usd") or 0 for c in chains), 6)
         snap[d.name] = t
     ar = load(root / "live" / "auto_release_state.json", {}).get("days") or {}   # 自動デプロイ（liq_flash_l2・Morpho）の回数と費用
-    snap["auto_release"] = {"profit_usd": 0.0, "loss_usd": round(sum((v or {}).get("spent_est_usd") or 0 for v in ar.values()), 6),
-                            "sent": 0, "deploys": sum((v or {}).get("deploys") or 0 for v in ar.values()), "landed": 0, "reverted": 0}
+    dep = round(sum((v or {}).get("spent_est_usd") or 0 for v in ar.values()), 6)
+    snap["auto_release"] = {"profit_usd": 0.0, "loss_usd": dep, "deploy_usd": dep, "sent": 0, "deploys": sum((v or {}).get("deploys") or 0 for v in ar.values()), "landed": 0, "reverted": 0}
     ai = load(root / "live" / "ai_ledger.json", {})
     days = [v for d, v in ai.items() if isinstance(v, dict) and len(d) == 10 and d[4] == "-"]
     snap["ai_live"] = {**ledger_totals(ai), **{k: round(sum(v.get(k) or 0 for v in days), 6) for k in ("landed", "reverted", "unpriced", "profit_est_usd")}}
@@ -72,6 +72,8 @@ def changes(prev, cur):
 
 def message(bot, d, cur):
     parts = []
+    dep = d.get("deploy_usd", 0)      # 12-31 オーナー「デプロイ代は損失に入れないで。別で表示して」：損失は取引の分だけ
+    d = {**d, "loss_usd": round(d["loss_usd"] - dep, 6)}
     if d["profit_usd"]:
         parts.append(f"利益 +${d['profit_usd']:.4f}")
     if d["loss_usd"] < 0:      # 12-29：送る前に最悪の額を数え、結果が出てから差額を戻す送り方（live/moon_timed.py）
@@ -87,13 +89,13 @@ def message(bot, d, cur):
     if d["sent"] and not (d["landed"] or d["reverted"]):
         parts.append(f"送信 {d['sent']} 件")
     if d["deploys"]:
-        parts.append(f"デプロイ {d['deploys']} 回")
+        parts.append(f"デプロイ {d['deploys']} 回" + (f"（デプロイ代 ${dep:.4f}）" if dep else ""))
     title = ("利益" if d["profit_usd"] > 0 else "損失" if d["loss_usd"] > 0 else "動き") + f"：{bot}"
     body = "、".join(parts)
     # 12-23 オーナー指示「累計を出さない。1 回あたりの純利益を書いて」。純利益＝利益 − ガス代などの損失（デプロイ費は取引の損益ではないので除く）
     n = max(d["sent"], d["landed"] + d["reverted"])
     if n > 0 and d["loss_usd"] >= 0:      # 戻した回は、前の知らせで多めに数えた分が混ざるので、純利益を出さない（空振りが「利益」に見える）
-        net = d["profit_usd"] - (d["loss_usd"] - d.get("deploy_usd", 0))
+        net = d["profit_usd"] - d["loss_usd"]
         usd = lambda v: f"{'-' if v < 0 else '+'}${abs(v):.4f}"  # noqa: E731
         body += f"\n1 回あたりの純利益：{usd(net / n)}" + (f"（{n:.0f} 件の平均。合計 {usd(net)}）" if n > 1 else "")
     return title, body

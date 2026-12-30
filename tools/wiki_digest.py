@@ -45,6 +45,22 @@ def load(p, default=None):
         return default
 
 
+OLD_SEC = 86400      # これより前に測った数字を「いま」として使わない（12-31 監査：4 日前に止まった計測が、いまの市場の表に見えていた）
+
+
+def seen_at(b, unit):
+    """その単位が最後に測れた時刻（unix 秒）。分からなければ None。"""
+    t = (b.get(unit) or {}).get("last_ok")
+    return float(t) if t else None
+
+
+def measured(t):
+    """表の題に付ける「いつの数字か」。"""
+    if not t:
+        return "測った時刻は不明"
+    return f"測ったのは {jst(t)} JST まで" + (f"。**計測は {(NOW - t) / 86400:.0f} 日前から止まっていて、いまの値ではない**" if NOW - t > OLD_SEC else "")
+
+
 def board():
     b = {}
     for f in ("runner.scoreboard.json", "runner_ds.scoreboard.json"):
@@ -80,6 +96,7 @@ def covered_liq_aave():
 
 def markets(b, srcs):
     s = ((b.get("u_liq_missed") or {}).get("latest") or {}).get("summary_24h") or {}
+    at = seen_at(b, "u_liq_missed")
     rows = []
     for mid, v in s.items():
         if not isinstance(v, dict) or not v.get("count"):
@@ -105,7 +122,7 @@ def markets(b, srcs):
                      "slow_unrealized_net_usd": v.get("slow_unrealized_net_usd"), "bad_debt": v.get("bad_debt"),
                      "top_liquidators": [x["addr"] for x in (v.get("top_liquidators") or [])[:3]],
                      "evidence": v.get("evidence") or [], "routes": v.get("routes") or {}, "price_suspect": v.get("price_suspect", 0),
-                     "score": score, "target": bool(target)})
+                     "score": score, "target": bool(target), "observed_at": at and int(at)})
     rows.sort(key=lambda r: -r["score"])
     for r in rows[:TARGET_TOP]:
         r["target"] = r["score"] > 0
@@ -139,8 +156,22 @@ def off_chains():
     return {k for k, v in re.findall(r"([\w-]+)\s*:\s*([0-9.]+)", m.group(1) if m else "") if float(v) == 0}
 
 
+def unit_pools():
+    """もう単位がある (チェーン, 番地) → 単位の名前。bots/*/unit.py に出てくる番地と、チェーンの名前で見る（測るだけの単位は除く）。"""
+    out = {}
+    for f in sorted((ROOT / "bots").glob("*/unit.py")):
+        if f.parent.name.startswith("u_") or "scout" in f.parent.name:
+            continue
+        s = f.read_text(encoding="utf-8", errors="replace").lower()
+        names = set(re.findall(r"[\"']([a-z][a-z0-9-]{1,20})[\"']", s))
+        for a in set(re.findall(r"0x[0-9a-f]{40}\b", s)):
+            for c in names:
+                out.setdefault((c, a), f.parent.name)
+    return out
+
+
 def cards(mrows, b, registry):
-    covered = covered_liq_aave()
+    covered, made = covered_liq_aave(), unit_pools()
     off = off_chains()
     att = builder_attempts()
     out = []
@@ -155,6 +186,12 @@ def cards(mrows, b, registry):
         a = att.get(cid, {})
         if tpl == "liq_aave_fork" and (r["chain"], r["addr"].lower()) in covered:
             status = "covered"
+        elif (r["chain"], r["addr"].lower()) in made:
+            status = "has_unit"         # 12-31 監査：「作れる」13 枚のうち 9 枚は、もう単位があった
+        elif r.get("observed_at") and NOW - r["observed_at"] > OLD_SEC:
+            status = "stale"            # 測ったのが 1 日より前：いまもあるか分からない
+        elif (r["net_pos_usd"] or 0) < 0.01:
+            status = "no_profit"        # 清算はあるが、取った人の純益が 0
         elif registry.get(tpl, {}).get("status") != "ready":
             status = "needs_template"
         elif a.get("skip", 0) + a.get("rejected", 0) >= 2:
@@ -162,7 +199,7 @@ def cards(mrows, b, registry):
         else:
             status = "ready"
         out.append({"id": cid, "template": tpl, "status": status, "chain": r["chain"], "market": r["market"],
-                    "pool": r["addr"], "wnative": r["native"], "count_24h": r["count_24h"], "net_pos_usd": r["net_pos_usd"],
+                    "pool": r["addr"], "wnative": r["native"], "unit": made.get((r["chain"], r["addr"].lower())), "observed_at": r.get("observed_at"), "count_24h": r["count_24h"], "net_pos_usd": r["net_pos_usd"],
                     "n_liquidators": r["n_liquidators"], "slow_share": r["slow_share"], "liquidators": r["top_liquidators"],
                     "evidence": r["evidence"][:2], "attempts": a or None,
                     # 12-16 14:20：まねる相手の換金ルート（受領書から。清算回数の多い順に 2 人）
@@ -309,9 +346,16 @@ def status_md(mrows, cds, cal):
             f"{x.get('bot')}{'@' + x['chain'] if x.get('chain') else ''} {x['kind']}（{x['detail']}）" for x in hp[:6])))
     except (OSError, ValueError):
         pass
+    on, off = {x.removeprefix("qd-live-").removesuffix(".service").replace("-", "_") for x in live}, []
     for k, v in cal["live"].items():
         if "send" in k:
-            lines.append(f"- {k.replace('live_', '').replace('.stats_send', '')}：候補 {v['candidates']}・試算プラス {v['sim_positive']}・送信 {v['sent']}・着地 {v['landed']}")
+            name = k.replace("live_", "").replace(".stats_send", "")
+            if name in on:
+                lines.append(f"- {name}：候補 {v['candidates']}・試算プラス {v['sim_positive']}・送信 {v['sent']}・着地 {v['landed']}（これまでの合計。休ませた市場の分も含む）")
+            else:
+                off.append(name)
+    if off:
+        lines.append("- 止めてある本番 bot：" + ", ".join(off))
     try:   # 12-25 meta（P216）：上の行は常駐の本番 bot だけ。単位の送る係（ai_live）も含む損益を出す
         import daily_report
         lines += daily_report.pnl_lines(ST, NOW)
@@ -319,20 +363,21 @@ def status_md(mrows, cds, cal):
         pass
     f = cal["funnel"]
     lines += ["", "## 歩留まり（calibration.json。paper の合計 est_net_usd は判断に使わない：agents/process.md 8）",
-              f"- paper：推定プラスの単位 {f['paper_est_positive_units']} → 同じ取引の試算プラス {f['paper_verified_units']} → "
+              f"- paper（止めた単位も含む、これまでの全部）：推定プラスの単位 {f['paper_est_positive_units']} → 同じ取引の試算プラス {f['paper_verified_units']} → "
               f"後のブロックでも残った {f.get('paper_kept_units', 0)} 本（合計 {f.get('paper_kept_usd', 0)} ドル）",
-              f"- 常駐の本番 bot（止めた bot の古い数字を含む。単位の送信は上の「これまでの全部の本番」）：試算プラス {f['live_sim_positive']}・着地 {f['live_landed']}",
+              f"- 常駐の本番 bot（止めた bot の古い数字を含む。単位の送信は上の「これまでの全部」）：試算プラス {f['live_sim_positive']}・着地 {f['live_landed']}",
               f"- 判断：{cal['verdict']}"]
     stop = [k for k, g in cal["groups"].items() if g["stop_candidate"]]
     if stop:
         lines.append("- 型×チェーンで機会 0（止める候補）：" + ", ".join(stop[:12]))
     tg = [r for r in mrows if r["target"]][:5]
-    lines += ["", "## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）"]
+    lines += ["", f"## 狙う清算市場（markets.md。{measured(mrows[0].get('observed_at') if mrows else None)}。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）"]
     lines += [f"- {r['market']}：点数 {r['score']}・24h {r['count_24h']} 件・純益 {r['net_pos_usd']} ドル・清算者 {r['n_liquidators']}・遅い割合 {r['slow_share']}" for r in tg] or ["- なし"]
     cnt = {}
     for c in cds:
         cnt[c["status"]] = cnt.get(c["status"], 0) + 1
-    lines += ["", "## 機会カード（cards.json）", "- " + ", ".join(f"{k} {v}" for k, v in sorted(cnt.items())) if cnt else "- なし"]
+    word = {"ready": "作れる", "covered": "清算 bot が見ている", "has_unit": "もう単位がある", "stale": "数字が古い（1 日より前）", "no_profit": "純益が無い", "needs_template": "型が無い", "blocked": "2 回見送った"}
+    lines += ["", "## 機会カード（cards.json）", "- 作れる " + str(cnt.pop("ready", 0)) + "".join(f"・{word.get(k, k)} {v}" for k, v in sorted(cnt.items()))]
     lines += ["", "## 作り手（直近）", *[f"- {x}" for x in builders], *[f"- {x}" for x in last_builder()]]
     lines += ["", "## 未解決の問題（notes/problems.md の新しい 5 件）", *[f"- {x}" for x in problems_top()]]
     lines += ["", "## wiki の使われ方（直近 24 時間、作り手に渡したページ）", f"- {wiki_usage()}"]
@@ -340,7 +385,7 @@ def status_md(mrows, cds, cal):
 
 
 def markets_md(rows):
-    out = ["# 清算の市場の表（u_liq_missed の 24 時間、" + jst() + " JST）", "",
+    out = [f"# 清算の市場の表（u_liq_missed の 24 時間。{measured(rows[0].get('observed_at') if rows else None)}）", "",
            "点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。", "",
            "| 市場 | 狙う | 点数 | 件数 | 純益（ドル） | 最大 | 清算者 | 遅い割合 | 遅くても取れた（ドル） | 上位の清算者 |", "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
@@ -349,8 +394,8 @@ def markets_md(rows):
     return "\n".join(out) + "\n"
 
 
-def protocols_md(sv):
-    lines = [f"# プロトコル調査表（DefiLlama の EVM、{jst()}）", "",
+def protocols_md(sv, at=None):
+    lines = [f"# プロトコル調査表（DefiLlama の EVM。{measured(at)}）", "",
              f"- プロトコル×チェーン {sv['protocol_chains']}・チェーン {sv['chains']}・調べた {sv['researched']}"
              f"（件数 {sv['coverage_count']:.1%}・TVL {sv['coverage_tvl']:.1%}。あいかわさんは 2 日で TVL 98%・件数 43%）", "",
              "## 次に深掘りする順（TVL の大きい未調査）", "| チェーン | プロトコル | 種類 | TVL（ドル） | 確かめること |", "|---|---|---|---|---|"]
@@ -378,7 +423,7 @@ def main():
     sv = ((b.get("u_protocol_survey") or {}).get("latest") or {})
     if sv.get("protocol_chains"):
         (ST / "protocols.json").write_text(json.dumps(sv, indent=1, ensure_ascii=False))
-        (ST / "protocols.md").write_text(protocols_md(sv))
+        (ST / "protocols.md").write_text(protocols_md(sv, seen_at(b, "u_protocol_survey")))
     try:
         import importlib.util
         spec = importlib.util.spec_from_file_location("daily_report", Path(__file__).with_name("daily_report.py"))

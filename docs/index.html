@@ -173,7 +173,7 @@ code{font-size:12px;overflow-wrap:anywhere}
     <div id="gate"></div>
   </details>
   <details class="fold"><summary>RPC の混み具合 <span class="mut r" id="relay-s"></span></summary><p class="mut">RPC は、チェーンの中身を読む通り道です。</p><div id="relay" class="mut"></div></details>
-  <details class="fold" id="f-mk"><summary>清算が起きている市場 <span class="mut r">24 時間</span></summary><ul class="rows" id="mk"><li class="mut">読み込み中…</li></ul></details>
+  <details class="fold" id="f-mk"><summary>清算が起きている市場 <span class="mut r" id="mk-s"></span></summary><ul class="rows" id="mk"><li class="mut">読み込み中…</li></ul></details>
   <details class="fold"><summary>paper ダッシュボード <span class="mut r">お金を使わない試し</span></summary>
     <p class="mut">実際のお金は動いていません。「送っていたら入っていた見込み」で、試し実行でプラスになった時点で数えます。すぐ他人に取られた分も入るので、本番の利益はこれより少なくなります。</p>
     <div class="num" id="pp"></div>
@@ -241,6 +241,7 @@ const sig = (v) => Number(v).toLocaleString("en-US", { maximumSignificantDigits:
 const at = (s) => esc(String(s || "").slice(5, 16).replace("-", "/"));      // "2026-12-31 01:03 JST" → 12/31 01:03
 const ago = (s) => s < 60 ? `${Math.max(0, Math.round(s))} 秒前` : s < 5400 ? `${Math.round(s / 60)} 分前` : `${Math.round(s / 3600)} 時間前`;
 const md = (s) => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+const jt = (t) => at(new Date((t + 32400) * 1000).toISOString().replace("T", " "));      // unix 秒 → 12/31 01:03（日本時間）
 const ic = (k) => `<i class="ic ${k}" aria-hidden="true">${{ good: "✓", bad: "✕", warn: "!" }[k]}</i>`;
 const row = (name, v, sub) => `<b>${name}</b><span class="v">${v}</span><small>${sub}</small>`;
 
@@ -350,7 +351,7 @@ function renderPnl(tr) {
   $("lose").textContent = usd(-t.loss_usd); $("lose-n").textContent = `失敗 ${num(t.reverted)} 件`;
   $("today").textContent = usd(dn, true); $("today-n").textContent = d.sent ? `成功 ${num(d.landed)}・失敗 ${num(d.reverted)}` : "取引なし";
   $("dep").textContent = usd(t.deploy_usd); $("dep-n").textContent = `${num(t.deploys)} 回（${md(S[0].day)}〜${md(S.at(-1).to)}）`;
-  $("dep-note").textContent = `bot の契約をチェーンに置くとき、1 回だけかかる費用です。${tr.deploy_est_usd ? `全部の合計のうち ${usd(tr.deploy_est_usd)} は、置く前の見積もりです。` : ""}`;
+  $("dep-note").textContent = "bot の契約をチェーンに置くとき、1 回だけかかる費用です。チェーンの受領書で数えた、実際に払った額です。";
   const line = (h, r) => `<tr><td>${h}</td><td>${usd(r.profit_usd, true)}</td><td>${usd(-r.loss_usd)}</td><td>${usd(r.profit_usd - r.loss_usd, true)}</td><td>${usd(r.deploy_usd)}</td></tr>`;
   $("t-days").tBodies[0].innerHTML = S.filter((r) => r.sent || r.deploys).reverse().map((r) => line(md(r.day), r)).join("") || '<tr><td colspan="5">ありません</td></tr>';
   $("t-days").tFoot.innerHTML = line("合計", t);
@@ -469,7 +470,7 @@ function render(d) {
   $("state-b").innerHTML = pr.map((x) => `<li>${ic("warn")} ${name(x.bot)}${x.chain ? "・" + chain(x.chain) : ""}：${esc(x.detail || x.kind)}</li>`).join("")
     + `<li>健康診断：${pr.length ? "上のとおり" : "問題なし"}<small>（${at((d.health || {}).updated) || "まだ"}）</small></li>`
     + (sw.auto == null ? "" : `<li>自動許可スイッチ：${sw.auto ? "入" : "切"}・停止スイッチ：${sw.kill ? "入" : "切"}</li>`)
-    + ((d.sync || {}).head ? `<li>動いているコード：${esc(d.sync.head.slice(0, 7))}${d.sync.pulled ? `<small>（${at(new Date((d.sync.pulled + 32400) * 1000).toISOString().replace("T", " "))} に取り込み）</small>` : ""}</li>` : "")
+    + ((d.sync || {}).head ? `<li>動いているコード：${esc(d.sync.head.slice(0, 7))}${d.sync.pulled ? `<small>（${jt(d.sync.pulled)} に取り込み）</small>` : ""}</li>` : "")
     + `<li>直近 1 分に見送った取引：${skip.length ? skip.map(([u, w]) => `${name(u.split("@")[0])}（${esc(w)}）`).join("、") : "なし"}</li>`;
   age();
 }
@@ -489,7 +490,9 @@ async function markets() {
   try {
     const r = await fetch(RAW("wiki", "status/markets.json"), { cache: "no-store" });
     if (!r.ok) throw 0;
-    const m = await r.json(), rows = (m.markets || m || []).filter((x) => x.count_24h > 0).sort((a, b) => (b.slow_catchable_net_usd || 0) - (a.slow_catchable_net_usd || 0) || b.count_24h - a.count_24h).slice(0, 20);
+    const m = await r.json(), all = m.markets || m || [], seen = Math.max(0, ...all.map((x) => x.observed_at || 0)), old = seen && Date.now() / 1000 - seen > 86400;
+    $("mk-s").textContent = !seen ? "24 時間" : old ? `停止中・最後に測ったのは ${jt(seen)}` : `24 時間・${jt(seen)} まで`;
+    const rows = all.filter((x) => x.count_24h > 0).sort((a, b) => (b.slow_catchable_net_usd || 0) - (a.slow_catchable_net_usd || 0) || b.count_24h - a.count_24h).slice(0, 20);
     list("mk", rows, 0, (x) => `<div class="row">${row(market(x.market), usd(x.slow_catchable_net_usd), `${chain(x.chain)}・清算 ${num(x.count_24h)} 回・清算者 ${num(x.n_liquidators)} 人・全体の利益 ${usd(x.net_pos_usd)}`)}</div>`, "この 24 時間はありません");
   } catch (e) { $("mk").innerHTML = '<li class="mut">読み込めませんでした。閉じて、もう一度開いてください</li>'; }
 }
