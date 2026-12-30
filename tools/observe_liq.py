@@ -43,12 +43,6 @@ def day_start(d):
     return calendar.timegm(time.strptime(d, "%Y-%m-%d")) - 9 * 3600
 
 
-def quiet(now):
-    """00:00 UTC ちょうどに 1 回だけ取れる機会（RAIN・vlCVX）の前後は休む（同期の係と同じ）。"""
-    hm = time.strftime("%H%M", time.gmtime(now))
-    return hm >= "2348" or hm < "0002"
-
-
 def read(p, default):
     try:
         return json.loads(Path(p).read_text(encoding="utf-8"))
@@ -134,8 +128,6 @@ def run(m, out=None, now=None):
 
 
 def main():
-    if quiet(time.time()):
-        return 0
     t0, d = time.time(), None
     d = run(load_unit())
     print(f"{time.time() - t0:.0f} 秒・きょう：清算 {d['n']} 件（詳しく見た {d['looked']} 件）・全体の利益 {d['net_usd']:.2f} ドル・12 秒以上残っていた {d['left12_usd']:.2f} ドル"

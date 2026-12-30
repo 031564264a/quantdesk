@@ -7,7 +7,7 @@
 サーバーは 15 秒ごとに main を見て取り込み（deploy/qd-pull.sh）、入れ直した結果を livestatus ブランチの live_now.json の sync に出す。
 ここは git だけで読む（配信側の 5 分の使い回しに当たらない）。鍵もサーバーへの接続も要らない。
 終わり方：0＝取り込み済みで、問題なし。1＝落ちている・動いていない物がある。2＝時間内に取り込まれない
-（日本時間の 8:40〜9:01 は、00:00 UTC に 1 回だけ取れる機会を守るためサーバーが休む）。
+（vlCVX を動かしている週の木曜、日本時間の 8:40〜9:01 だけはサーバーが休む）。
 """
 import argparse
 import json
@@ -109,7 +109,7 @@ def main(argv=None, sleep=time.sleep, now=time.time):
             break
         sleep(5)
     if res is None:
-        print(f"{want[:10]}：{a.wait} 秒待っても、サーバーに入っていない（日本時間の 8:40〜9:01 は休み。ほかの時刻なら deploy/qd-pull.sh と qd-sync を疑う）")
+        print(f"{want[:10]}：{a.wait} 秒待っても、サーバーに入っていない（vlCVX を動かしている週の木曜 8:40〜9:01 は休み。ほかの時刻なら deploy/qd-pull.sh と qd-sync を疑う）")
         return 2
     print("\n".join(res[2]))
     print("問題あり：" + "、".join(res[1]) if res[1] else "問題なし" if res[0] else "まだ見終わっていない（もう一度動かす）")

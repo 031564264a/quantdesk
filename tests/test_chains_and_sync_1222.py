@@ -61,10 +61,10 @@ def test_sync_checks_every_3_minutes_and_exits_early():
 
 
 def test_sync_rests_around_midnight_utc():
-    """00:00 UTC ちょうどの機会（RAIN・vlCVX）の直前に、送る係や中継を再起動しない。"""
+    """vlCVX（木曜 00:00 UTC ちょうど）を動かしている週だけ、その直前に送る係や中継を再起動しない。毎日は休まない（12-31：前は RAIN のために毎日 21 分）。"""
     import pathlib
     sh = (pathlib.Path(__file__).resolve().parents[1] / "deploy" / "qd-sync.sh").read_text(encoding="utf-8")
-    i = sh.index('case "$(date -u +%H%M)" in 234?|235?|0000) exit 0 ;; esac')
+    i = sh.index("rest '3234.|3235.|40000' && exit 0")
     for risky in ("live/ai_live.py deploy >", "OLD=$($U git rev-parse HEAD)", "systemctl restart $s; echo \"restarted $s (code newer)\"", 'systemctl restart qd-relay; echo'):
         before = sh[:sh.index(risky)].splitlines()
         assert "hold" in before[-25:], risky      # 前の回が長引いても、再起動とデプロイの前で 00:01 まで待つ

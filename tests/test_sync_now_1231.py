@@ -26,7 +26,7 @@ STUB = '''systemctl() {
   esac; }
 flock() { :; }
 timeout() { shift; "$@"; }
-date() { if [ "$*" = "-u +%H%M" ]; then echo "$NOW"; else command date "$@"; fi; }
+date() { if [ "$*" = "-u +%u%H%M" ]; then echo "$NOW"; else command date "$@"; fi; }
 '''
 
 
@@ -58,7 +58,7 @@ class Server:
         self.git(self.o, "add", "-A"), self.git(self.o, "commit", "-qm", "x")
         return self.git(self.o, "rev-parse", "HEAD")
 
-    def tick(self, now="1200", busy="", active=UP):
+    def tick(self, now="31200", busy="", active=UP):
         """15 秒ごとの 1 回。→ systemctl に頼んだこと"""
         log = self.tmp / "log.txt"
         log.write_text("")
@@ -133,11 +133,19 @@ def test_never_starts_what_is_not_running_or_is_to_be_stopped(srv):
     assert restarted(srv.tick()) == ["qd-live-liq-flash-l2", "qd-runner-fast", "qd-runner-fast2"]      # 印のある行は、オーナーのスイッチ次第（qd-sync が決める）
 
 
-@pytest.mark.parametrize("now", ["2340", "2355", "0000"])
-def test_rests_around_midnight_utc(srv, now):
+@pytest.mark.parametrize("only,now,rests", [
+    ("fb_a\nfb_keeper_vlcvx_kick_eth   # 木曜\n", "32340", True), ("fb_a\nfb_keeper_vlcvx_kick_eth\n", "32355", True), ("fb_a\nfb_keeper_vlcvx_kick_eth\n", "40000", True),
+    ("fb_a\nfb_keeper_vlcvx_kick_eth\n", "42355", False), ("fb_a\nfb_keeper_vlcvx_kick_eth\n", "50000", False),      # ほかの曜日
+    ("fb_a\npaper:fb_keeper_vlcvx_kick_eth\n", "32355", False), ("fb_a\n", "32355", False), ("fb_a\n", "40000", False),      # 送っていない
+    ("# 説明だけ\n", "32355", True)])                                                                                        # 空＝全部を動かしている
+def test_rests_only_before_the_thursday_event_and_only_while_that_unit_runs(srv, only, now, rests):
+    """12-31：RAIN（毎日 00:00 UTC）をやめた後も、毎日 21 分（日本 8:40〜9:01）取り込みを止めていた。"""
+    srv.push({"live/only_units.txt": only}), srv.tick()
     old, new = srv.head, srv.push({"runner/runner.py": "2"})
-    assert srv.tick(now=now) == [] and srv.head == old
-    assert restarted(srv.tick(now="0001")) and srv.head == new
+    if rests:
+        assert srv.tick(now=now) == [] and srv.head == old
+        now = "40001"
+    assert restarted(srv.tick(now=now)) and srv.head == new
 
 
 def test_commit_not_sent_yet_is_not_thrown_away(srv):

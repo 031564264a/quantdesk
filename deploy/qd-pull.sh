@@ -3,7 +3,7 @@
 # 12-31 オーナー指示「サーバーの15分の同期を待つんじゃなくてすぐ再起動して同期して確かめるようにしてすべてのことをね」
 # - 前：qd-sync（3 分ごと）が、長い処理（記録・デプロイ・健康診断）の一番最後に取り込んでいた。push から入れ直しまで約 2〜4 分、重い回は 15 分。
 # - デプロイ・記録・新しいサービスの有効化と停止は、取り込みのすぐ後に qd-sync を起こして行わせる（中身と守りは今までどおり）。
-# - 守りは qd-sync と同じ：AUTO_RELEASE が無い・停止スイッチがあるときは本番 bot と送る係を入れ直さない。00:00 UTC の前後は何もしない。
+# - 守りは qd-sync と同じ：AUTO_RELEASE が無い・停止スイッチがあるときは本番 bot と送る係を入れ直さない。vlCVX を動かしている週の木曜 00:00 UTC の前だけ休む。
 #   新しく起動はしない（動いているものの入れ直しだけ。本番 bot は起動前に live/gate.py の関門を通る）。
 # - この係が壊れても qd-sync が 3 分ごとに取り込む。qd-sync が壊れてもこの係が取り込む（どちらかが動いていれば、直しを届けられる）。
 # - 結果は $S/pull.json。tools/live_now.py が今の状態を足して 1 分ごとのデータ（sync）に出し、手元では tools/after_push.py が確かめる。
@@ -16,8 +16,12 @@ URL=https://github.com/031564264a/quantdesk.git      # 公開の読み取り（�
 
 busy() { case "$(systemctl show -p ActiveState --value "$1")" in active|activating|reloading) return 0 ;; *) return 1 ;; esac; }
 changed() { grep -qE "^($1)\$" <<< "$CHANGED"; }
-# 00:00 UTC ちょうどに 1 回だけ取れる機会（RAIN・vlCVX）の前後は休む（qd-sync と同じ）
-quiet() { case "$(date -u +%H%M)" in 234?|235?|0000) return 0 ;; *) return 1 ;; esac; }
+# vlCVX（木曜 00:00 UTC ちょうど）を動かしている週だけ、その直前に入れ直さないよう休む（qd-sync の rest と同じ）。前は RAIN のために毎日 21 分休んでいた
+quiet() {
+  [[ "$(date -u +%u%H%M)" =~ ^(3234.|3235.|40000)$ ]] || return 1
+  local on; on=$(sed 's/#.*//' $R/live/only_units.txt 2>/dev/null | tr -d ' \t\r' | grep .)
+  [ -z "$on" ] || grep -qx fb_keeper_vlcvx_kick_eth <<< "$on"
+}
 workdir() { systemctl show -p WorkingDirectory --value "$1" | sed "s#^$R/##"; }
 
 # 動いているサービス $1 が読んでいるファイル（変わったら入れ直す）。空なら入れ直さない

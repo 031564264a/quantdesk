@@ -88,12 +88,6 @@ def test_the_sync_job_starts_it_and_the_stop_list_can_stop_it():
     assert "qd-observe.timer" not in (ROOT / "deploy" / "stopped.txt").read_text(encoding="utf-8")
 
 
-def test_it_rests_around_the_daily_event(ob):
-    base = D31 + 9 * 3600                                      # 2026-12-31 00:00 UTC
-    assert ob.quiet(base) and ob.quiet(base - 600) and ob.quiet(base + 60)
-    assert not ob.quiet(base + 180) and not ob.quiet(base - 1000)
-
-
 # ---- 大きい件から見る・見きれない件と読めない件を、後の回に見る ----
 
 def test_the_biggest_ones_are_looked_at_first_and_the_rest_later(m, monkeypatch):

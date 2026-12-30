@@ -10,12 +10,16 @@ set -u
 if [ -z "${QD_SYNC_COPY:-}" ]; then
   mkdir -p /var/lib/quantdesk && cp "$0" /var/lib/quantdesk/qd-sync.run.sh && QD_SYNC_COPY=1 exec /bin/bash /var/lib/quantdesk/qd-sync.run.sh
 fi
-# 12-23：00:00 UTC ちょうどに 1 回だけ取れる機会（RAIN は毎日、vlCVX は木曜）の前後は休む。
-# この回が送る係や中継を再起動すると、その日の機会を逃す。次の回（3 分後）がまとめて行う
-# 12-23 の再確認：1 回が 10〜15 分かかることがある（03:46 → 03:58）。直前に始まった回が 00:00 にかかって再起動しないよう、
-# 23:40 から始めず、動いている回も再起動・デプロイの前で 00:01 まで待つ（hold）
-case "$(date -u +%H%M)" in 234?|235?|0000) exit 0 ;; esac
-hold() { while case "$(date -u +%H%M)" in 235?|0000) true ;; *) false ;; esac; do sleep 5; done; }
+# 00:00 UTC ちょうどに 1 回だけ取れる機会の直前に、送る係や中継を入れ直さないための休み。
+# 12-31：vlCVX（木曜だけ）を動かしている週の、水曜 23:40〜木曜 00:01 UTC だけにした。前は RAIN（毎日。12-24 オーナー指示「rainやめる」で停止）のために
+# 毎日 21 分（日本 8:40〜9:01）休み、その間はオーナーのスイッチも直しも届かなかった。1 回が 10〜15 分かかることがあるので、動いている回も入れ直しの前で 00:01 まで待つ（hold）
+rest() {      # $1：曜日（月曜＝1）と時刻の形。動かす一覧（live/only_units.txt）が無い・空なら、全部を動かしているので休む
+  [[ "$(date -u +%u%H%M)" =~ ^($1)$ ]] || return 1
+  local on; on=$(sed 's/#.*//' /home/ubuntu/quantdesk/live/only_units.txt 2>/dev/null | tr -d ' \t\r' | grep .)
+  [ -z "$on" ] || grep -qx fb_keeper_vlcvx_kick_eth <<< "$on"
+}
+rest '3234.|3235.|40000' && exit 0
+hold() { while rest '3235.|40000'; do sleep 5; done; }
 # 12-31：取り込みと入れ直しは、push から 15 秒以内に deploy/qd-pull.sh がする（オーナー指示「15分の同期を待つんじゃなくてすぐ」）。この回は、その後のデプロイ・記録と、念のための取り込み。
 # デプロイ・ノートのコミットの途中でコードが入れ替わらないよう、同じ鍵（code.lock）を取り合う。5 分待っても取れなければ、鍵が無かった頃と同じに進む
 lock() { exec 8> $S/code.lock; flock -w 300 8 || echo "code.lock: 300 秒待っても取れない（そのまま進む）"; }
