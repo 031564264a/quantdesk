@@ -142,3 +142,29 @@ def test_the_unit_table_survives_two_writers(tmp_path, monkeypatch):
     _go(m, monkeypatch, now + 61, 2, 50.0)
     day = m.ledger()[1]
     assert day["unit_net_usd"] == {UNIT: pytest.approx(-2 * FEE, abs=1e-5)} and day["loss_usd"] == pytest.approx(2 * FEE, abs=1e-5)
+
+
+# ---- 12-31：小さい送信が使ってよい、1 日の枠の割合 ----
+
+def test_small_ones_leave_most_of_the_day_for_the_big_ones(tmp_path, monkeypatch):
+    m = S.B._load(tmp_path, monkeypatch)
+    lim = {"n_daily_loss_usd": 20}
+    monkeypatch.setattr(m, "others_loss", lambda: 2.0)
+    ask = lambda net, cost, lost, dep=0.0: m.small_share(net, cost, {"loss_usd": lost, "deploy_usd": dep}, lim)  # noqa: E731
+    assert ask(14.9, 0.5, 2.5) is None and "25%" in ask(14.9, 0.5, 2.51)       # ほかの bot の 2 ドルと、この 1 本の費用を合わせて 5 ドル＝20 ドルの 25% まで
+    assert ask(30, 1.5, 11.5) is None and "75%" in ask(99, 1.5, 11.51)         # 30 ドル以上 100 ドル未満は 75% まで
+    assert ask(100, 5, 12.9) is None                                         # 100 ドル以上は満額（この前にある 1 日の上限の確かめは今までどおり）
+    assert ask(15, 0.5, 11) is None and ask(50, 0.5, 17) is None             # 額が小さくても、費用の 30 倍・100 倍に届けば大きいものと同じ扱い
+    assert ask(0.01, 0.02, 17) is None and "25%" in ask(0.01, 0.0201, 17)      # 費用が 2 セントまでのものは止めない
+    assert ask(5, 0.5, 6.0, dep=4.0) is None                                  # デプロイ代は数えない
+
+
+def test_the_small_share_is_checked_before_sending(tmp_path, monkeypatch):
+    m, now, sent, _ = _world(tmp_path, monkeypatch, status="0x1")
+    monkeypatch.setattr(m, "others_loss", lambda: 5.5)
+    monkeypatch.setattr(m, "no_trap_check", lambda chain, to, data, cost, fee, logs: (True, "", 12.0))
+    r = _go(m, monkeypatch, now, 1, 12.0)
+    assert not sent and "25%" in r["skipped"][f"{UNIT}@avalanche"]
+    monkeypatch.setattr(m, "no_trap_check", lambda chain, to, data, cost, fee, logs: (True, "", 120.0))
+    _go(m, monkeypatch, now + 5, 2, 120.0)
+    assert len(sent) == 1

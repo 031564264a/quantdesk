@@ -116,6 +116,10 @@ BAD_MUL, BAD_MAX, BAD_FORGET = 20, 4, 600
 # 分け合うのに、1 本ごとの枠が無く、1 本の失敗の繰り返しが、急落の日にいちばん稼ぐ bot の分まで使い切れた。時刻に合わせる道（feed_burst・moon_timed）には
 # もう同じ 3 ドルの枠がある。依頼に書いた純益がその損の BAD_MUL 倍以上なら送る（急落の大きい機会を、朝の小さい取り消しで逃さない）。
 UNIT_DAY_USD = 3.0
+# 12-31：1 日の枠 n_daily_loss_usd のうち、小さい送信が使ってよい割合（(線, 割合)）。純益が線（ドル）にも、費用の線（倍）にも届かないものだけに掛ける。
+# 枠には成功した送信のガス代も入るので、急落の日は小口が先に使い切ると、その後の大口を 1 日じゅう出せない（値は live/bots/liq_flash_l2/bot.py の DAY_PART と同じ）。
+# 費用が枠の DAY_TINY 以下（20 ドルの枠なら 2 セント）のものは、何本出しても枠を使い切らないので止めない。合計の上限は変えない。
+DAY_PART, DAY_TINY = ((30.0, 0.25), (100.0, 0.75)), 0.001
 _BAD, _FREE = {}, {}                          # 単位 → (続けて取り消された数, 最後の取り消しのガス代（ドル）, その時刻) ／ 単位 → 最後に成功した送信の時刻
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
@@ -1292,6 +1296,15 @@ def apply_result(res, today, state, led=None):
         today["unpriced"] = today.get("unpriced", 0) + 1
         if pm:
             today["profit_est_usd"] = round(today.get("profit_est_usd", 0.0) + float(pm.group(1)) + used, 6)   # why の純益はガス代を引いた後
+
+
+def small_share(net, cost, today, limits):
+    """純益 net（直前の試算、ドル）の小さい送信が、1 日の枠のうち自分の分（DAY_PART）を使い切っていれば、見送る理由を返す。送ってよければ None。"""
+    day = limits.get("n_daily_loss_usd", 0)
+    part = next((p for x, p in DAY_PART if net < x and net < x * cost), 1.0) if cost > day * DAY_TINY else 1.0
+    if part < 1 and others_loss() + today["loss_usd"] - today.get("deploy_usd", 0.0) + cost > day * part:
+        return f"見込みの小さい送信は、1 日の枠の {part:.0%} まで（残りは大きい機会のために残す）"
+    return None
 
 
 def unit_spent(today, unit, it):
@@ -3228,6 +3241,8 @@ def execute(signer_cls=KmsSigner, now=None):
                     cost = gas * max_fee / 1e18 * npx + l1
                     if not why:                        # 12-30：小口がガスを使い切らない（手取り 1 ドル以上はいつも送る）
                         why = gas_keep_check(chain, bal, gas * max_fee, None if got_usd is None else got_usd - (cost - l1))
+                    if not why and got_usd is not None:
+                        why = small_share(got_usd - (cost - l1), cost, today, limits)
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
                     _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}
