@@ -158,6 +158,31 @@ def test_no_answer_from_a_chosen_door_is_not_hidden_by_the_refusals_of_the_rest(
     assert len(n) > 3 and res["error"]["data"] == "no_answer"
 
 
+def test_fan_prefers_the_doors_that_usually_answer_fast():
+    """12-30：枠の空いた順だけだと、空いているのは遅い口ばかりだった。速い口が足りないときだけ、遅い口にも出す。"""
+    ps = [rr.Provider(name=n, chains=["polygon"], url="http://x", rps=4, monthly=10 ** 6, lanes=["live"]) for n in "abcde"]
+    r, asked, now = rr.Router(ps), [], None
+    now = r.clock()
+    for p, ms, used in zip(ps, (40.0, 90.0, 99.0, 220.0, 0.0), (3, 2, 1, 0, 0)):      # e はまだ測っていない
+        p.lat_ew = ms
+        for _ in range(used):
+            p.window.append(now)
+    send = lambda p, b: (asked.append(p.name), ({"result": "0xok"}, 1.0))[1]  # noqa: E731
+    r.call("live", "polygon", "eth_sendRawTransaction", [RAW], send, fan=3)
+    time.sleep(0.05)
+    assert sorted(asked) == ["a", "b", "c"] and set(r.fan_last["polygon"][1]) == {"a", "b", "c"}
+    ps[0].lat_ew = 400.0                              # 続きの番号は、速さが変わっても同じ口へ（番号が散ると配られない）
+    asked.clear()
+    r.call("live", "polygon", "eth_sendRawTransaction", [RAW], send, fan=3)
+    time.sleep(0.05)
+    assert sorted(asked) == ["a", "b", "c"]
+    r.fan_last.clear()                                # 間が空いた後は、速い 2 つと、残りは空いている所
+    asked.clear()
+    r.call("live", "polygon", "eth_sendRawTransaction", [RAW], send, fan=3)
+    time.sleep(0.05)
+    assert sorted(asked)[:2] == ["b", "c"] and sorted(asked)[2] in ("d", "e")
+
+
 def test_fan_mark_is_read_and_passed_on():
     src = (Path(__file__).resolve().parents[1] / "quantdesk/agentdesk/rpc_relay.py").read_text(encoding="utf-8")
     assert '"X-QD-Head", "X-QD-Fan", "X-QD-Cut")' in src and 'self.headers.get("X-QD-Fan")' in src and 'cut_of(self.headers.get("X-QD-Cut"))' in src      # 係に分けて渡すときも消えない

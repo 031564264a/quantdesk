@@ -27,6 +27,7 @@ MIXED = ("split:", "step:")   # 1 本の道ではない組（売値の線・深�
 KEEP, KEEP_SOME = 4, 6        # ほかの額を全部試す道の数・そのあとの、分けて売る先として SOME の額だけ試す道の数
 SOME = 8000.0                 # その、線を引くために試す額の上限（USD）
 GOOD_SEC, GOOD_MIN_SEC = 60, 5      # 全部の道を試した結果を使い回す時間／使い回して駄目だったとき、これより新しければ全部は試し直さない
+URGENT, MAX_GAIN = 0.45, 0.06    # 小口の試算を急ぐ列で聞いてよい間（ブロックが来てから、ブロックの間隔の何倍か）・借金に対する利益の上限の目安（まだ試していない人が大口かもしれないかを見る）
 FINER_MIN_USD = 2.0           # これより小さい利益は、額の前後と分けて売る組を試さない（中継の枠を大きい人に回す）
 WAVE = 2 * CALLS              # 1 段に聞く本数の上限（並べて聞く）。超える分は、人ごとに見込みの低い組から削る
 CHAIN_USERS, CHAIN_TRY = 8, 10      # 送る順に続けて入れたとして確かめる：1 回に並べる人数・1 人の組の数（このほかに、入れたことにする 1 本）
@@ -188,7 +189,7 @@ class Batch:
         return {"from": a.OWNER, "to": self.ch.contract, "data": "0x" + a.liq_data(j[0], debt, user, j[2], j[4], least).hex(),
                 "gas": hex(gas_max(j[3]))}
 
-    def ask(self, jobs, over=None):
+    def ask(self, jobs, over=None, slow=False):
         """over：割れる前の試算で差し替える状態。jobs：[(借り手, 借入, 組)]。組＝(担保, 名前, 量, 道の名前, 経路) → 同じ並びの [(利益 か None, ガス)]。聞けなかった所は None。"""
         pre = list(self.ch.sent_calls.values())      # 結果を待っている自分の清算を先に並べる：それが売った後の値段で試す（もう入っていれば取り消しになるだけ）
         parts, room = [], 0
@@ -199,17 +200,17 @@ class Batch:
                 room = GAS_ALL - len(pre) * 1_500_000
             parts[-1].append(self.call_of(*j))
             room -= g
-        more = [self.api.submit(self._ask, pre, p, over) for p in parts[1:]]
+        more = [self.api.submit(self._ask, pre, p, over, slow) for p in parts[1:]]
         rows = []
         for i, part in enumerate(parts):
             try:
-                rows += self._ask(pre, part, over) if i == 0 else more[i - 1].result()
-                if over is None:
+                rows += self._ask(pre, part, over, slow) if i == 0 else more[i - 1].result()
+                if over is None and not slow:
                     self.fails = 0
             except Exception as e:  # noqa: BLE001
                 if over is not None:             # 割れる前の試算の失敗は、本番の試算を止める数に入れない
                     raise
-                self.failed(e)
+                self.failed(e, slow)
                 rows += [None] * len(part)
         return rows
 
@@ -217,7 +218,11 @@ class Batch:
         """この組が使うガスの見込み（前に試していればその値）。"""
         return (self.prev.get(user, (0, "", {}))[2].get(j) or (0, 0))[1] or self.gas_avg
 
-    def failed(self, e):
+    def failed(self, e, slow=False):
+        """聞けなかった。slow：急がない列（本番の列とは枠が別）の失敗は、本番の試算を止める数に入れない。"""
+        if slow:
+            self.s["slow_failed"], self.s["slow_error"] = self.s.get("slow_failed", 0) + 1, f"{type(e).__name__}: {e}"[:200]
+            return
         now = time.time()
         if now - self.fail_at > FAIL_GAP:
             self.fails, self.fail_at = self.fails + 1, now
@@ -239,7 +244,15 @@ class Batch:
         finally:
             one.shutdown(wait=False)
 
-    def _ask(self, pre, part, over=None):
+    def urgent(self, users, usd=0.0):
+        """急ぐ試算か。急がない分（この時刻からでは次のブロックに間に合わない小口・前に試して取れる形が無かった人の試し直し）は、急がない列（paper）で聞く。
+        12-30：新しいブロックが見えた直後の読み取りが、速い口の 1 秒の枠を前のブロックの小口の試算に使われて遅い口に回り、大きい波の送信が 0.4〜0.5 秒遅れていた。"""
+        a, ch = self.api, self.ch
+        if usd >= a.BIG_USD or any(u not in ch.wait and ch.uad.get(u, 0.0) * MAX_GAIN >= a.BIG_USD for u in users):
+            return True
+        return time.time() - ch.head_at < URGENT * ch.c["block_sec"] and any(u not in ch.wait for u in users)
+
+    def _ask(self, pre, part, over=None, slow=False):
         a, ch = self.api, self.ch
         st, change = {"calls": pre + part}, {**(a.dry_override(ch.c) if a.MODE != "send" else {}), **(over or {})}
         if change:
@@ -250,7 +263,7 @@ class Batch:
         self.s[k] = self.s.get(k, 0) + 1
         try:      # 割れる前の試算は、急ぐ試算・送信と枠を取り合わない列（bulk＝paper）で聞く
             for wait in (a.BEHIND_WAIT[0], a.BEHIND_WAIT[1], None):
-                r = a.rpc(ch.n, "eth_simulateV1", [{"blockStateCalls": [st], "validation": False}, getattr(a.TAG, "v", "latest")], 4, over is not None)[0]
+                r = a.rpc(ch.n, "eth_simulateV1", [{"blockStateCalls": [st], "validation": False}, getattr(a.TAG, "v", "latest")], 4, over is not None or slow)[0]
                 n = int(r.get("number") or "0x0", 16)      # 試したブロックの番号＝もとにした状態の次。見えているブロックより古い状態で試していたら聞き直す（bot.read_many と同じ理由）
                 if wait is None or over is not None or not n or n > ch.head_no:
                     break
@@ -260,8 +273,8 @@ class Batch:
         except RuntimeError as e:
             if len(part) > 3 and "gas" in str(e).lower():      # 1 回に使えるガスを超えた：半分ずつ（前の半分で「入れたことにする」本は、後ろの半分の前にも並べる）
                 h, self.s["halved"] = len(part) // 2, self.s.get("halved", 0) + 1
-                back = self.apart(self._ask, pre + [c for c in part[:h] if not asks(c)], part[h:], over)
-                return self._ask(pre, part[:h], over) + back.result()
+                back = self.apart(self._ask, pre + [c for c in part[:h] if not asks(c)], part[h:], over, slow)
+                return self._ask(pre, part[:h], over, slow) + back.result()
             raise
         if len(r) != len(pre) + len(part):
             raise RuntimeError(f"batch: {len(r)} answers for {len(pre) + len(part)} calls")
@@ -314,12 +327,12 @@ class Batch:
     def simulate(self, user):
         """1 人だけ試す。→ (True, いちばん良い組 か None)。(False, None) は聞けなかった（bot.py が前のやり方で試す）。"""
         got = []
-        self.wave([user], lambda out, waiting: got.extend(out))
+        self.wave([user], lambda out, waiting: got.extend(out), hurry=True)
         return got[0][1:]
 
-    def wave(self, users, fire, over=None, pos=None):
+    def wave(self, users, fire, over=None, pos=None, hurry=False):
         """何人分もの試算を、段をそろえて少ない回数で聞く。12-30：4 人ずつ試していた間は、12 人が同時に割れると残りが 1 ブロック遅れ、相手に取られた。
-        段が終わるたびに、決まった人を fire([(借り手, 聞けたか, いちばん良い組 か None)], まだ試している人数) に渡す。"""
+        段が終わるたびに、決まった人を fire([(借り手, 聞けたか, いちばん良い組 か None)], まだ試している人数) に渡す。hurry：いつも急ぐ列で聞く。"""
         if time.time() < self.off:
             return fire([(u, False, None) for u in users], 0)
         live, want, out = {u: self._plan(u, pos) for u in users}, {}, []
@@ -350,8 +363,8 @@ class Batch:
             jobs = self.trim({u: want[u] for u in live})
             if not jobs:                         # みんな、ほかの回が同じ組の道を試し終わるのを待っている
                 time.sleep(0.01)
-            rows, bad = {u: {} for u in live}, set()
-            for (u, _, j), r in zip(jobs, self.ask(jobs, over) if jobs else []):
+            rows, bad, slow = {u: {} for u in live}, set(), over is None and not hurry and not self.urgent(live)
+            for (u, _, j), r in zip(jobs, self.ask(jobs, over, slow) if jobs else []):
                 if r is None:
                     bad.add(u)
                 else:
@@ -359,7 +372,8 @@ class Batch:
             for u in list(live):
                 if u in bad:
                     del live[u]
-                    out.append((u, False, None))
+                    if not slow:                 # 急がない列で聞けなかった人は、次のブロックで（急ぐ列で 1 人ずつ試し直さない）
+                        out.append((u, False, None))
                 else:
                     step(u, rows[u])
         return None
@@ -576,7 +590,7 @@ class Batch:
         return next((x for x in debts if x[0].lower() in cash and x[4] > 0), None)
 
     def chain(self, rows):
-        """ready の人たちを、見込みの大きい順に「続けて入れた」として 1 往復で確かめる。→ (送る [(借り手, 組)], もう一度確かめる人, 取れる形が無かった人)。
+        """ready の人たちを、見込みの大きい順に「続けて入れた」として 1 往復で確かめる。→ (送る [(借り手, 組)], もう一度確かめる人, 取れる形が無かった人, 聞けなかった人)。
         12-30：同じ売り場で続けて売ると後の人の利益は減る。1 人ずつ試して送ると 1 人 0.15 秒ずつ遅れ、別々に試すと重なった分（9 本のうち 5 本）が取り消しになった。"""
         rows, used, plan, calls, jobs = sorted(rows, key=lambda x: -x[0]), set(), [], [], []
         for _, u, d, js, old in rows:
@@ -585,6 +599,7 @@ class Batch:
             plan.append(j)
             calls.append(self.call_of(u, d[0], j, 0))
         sent, gas = list(self.ch.sent_calls.values()), [x[4][j][1] or self.gas_avg for x, j in zip(rows, plan)]
+        slow = not self.urgent([x[1] for x in rows], rows[0][0])
         i = 0
         while i < len(rows):                 # CHAIN_USERS 人まで。ガスの合計が GAS_ALL を超えるなら人数を減らす
             k, room = i, GAS_ALL - 1_500_000 * len(sent) - sum(gas[:i])
@@ -594,16 +609,16 @@ class Batch:
                     break
                 room, k = room - need, k + 1
             part = [c for (_, u, d, js, _), p in zip(rows[i:k], calls[i:]) for c in [self.call_of(u, d[0], j) for j in js] + [p]]
-            jobs.append((i, k, self.api.submit(self._ask, sent + calls[:i], part)))
+            jobs.append((i, k, self.api.submit(self._ask, sent + calls[:i], part, None, slow)))
             i = k
-        good, again, none, taken = [], [], [], set()
+        good, again, none, unheard, taken = [], [], [], [], set()
         for i, k, job in jobs:
             try:
                 got = iter(job.result())
-                self.fails = 0
+                self.fails = self.fails if slow else 0
             except Exception as e:  # noqa: BLE001  聞けなかった：道と額を探す段で試す
-                self.failed(e)
-                none += [x[1] for x in rows[i:k]]
+                self.failed(e, slow)
+                unheard += [x[1] for x in rows[i:k]]
                 continue
             for (_, u, d, js, old), mine in zip(rows[i:k], plan[i:]):
                 now = {j: x for j, x in zip(js, got)}
@@ -622,7 +637,7 @@ class Batch:
                     if not ok.get(mine) or (b["collateral"], b["amount"], b["path"]) != (mine[0], mine[2], mine[4].hex()):
                         taken |= self.pools_of(bytes.fromhex(b["path"]))
         self.s["chain"] = self.s.get("chain", 0) + 1
-        return good, again, none
+        return good, again, none, unheard
 
     def finer(self, opts, rows, best, d_bal, d_usd, total, stock):
         """いちばん良い額の前後と、別々の売り場に分けて売る組。"""

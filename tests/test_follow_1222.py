@@ -895,7 +895,7 @@ def test_followers_are_signed_early_and_sent_unchanged(fx, monkeypatch):
     assert fx.s["more_presigned"] == 2 and fx.s["more_presign_used"] == 2
     assert len([t for t in signs if t["to"] == fx.ch.contract]) == 3          # 清算 3 本の署名は 1 回ずつ（署名し直していない）
     early = out[:]
-    fx.done, fx.box.last, fx.box.at, out[:] = {}, -1, 0.0, []
+    fx.done, fx.box.last, fx.box.at, fx.box.out, out[:] = {}, -1, 0.0, {}, []
     (bot.nonce_dir() / "polygon.json").unlink()                              # 番号の共有の記録（案 C）も最初に戻す
     monkeypatch.setattr(follow, "MORE_PRESIGN", False)
     go(fx)

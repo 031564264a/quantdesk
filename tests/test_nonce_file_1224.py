@@ -100,9 +100,10 @@ def test_outbox_without_a_chain_never_touches_files(tmp_path):
 @pytest.mark.parametrize("path,pick,note", [
     # 12-30：pending の番号は 1 ブロックに 1 回、試算の間に聞いておく（_pending_nonce）。鍵の中で番号を押さえ（claim）、送れた後に書く（settle(…, True) → note）。
     # 番号の決め方（max(pending, 最後 + 1)）は同じ
-    ("live/bots/liq_flash_l2/bot.py", r"pending = self\._pending_nonce\(\)\n(?:.*\n)+?.*nonce = box\.next_nonce\(pending\) if private else box\.claim\(pending\)\n(?:.*\n)+?"
+    # 12-30：入れないまま残った自分の取引を置き換えるときだけ、その取引の番号をそのまま使う（old["nonce"]。新しい番号は押さえない・書かない）
+    ("live/bots/liq_flash_l2/bot.py", r"pending = self\._pending_nonce\(\)\n(?:.*\n)+?.*nonce = old\[\"nonce\"\] if old else box\.next_nonce\(pending\) if private else box\.claim\(pending\)\n(?:.*\n)+?"
      r".*return int\(rpc\(self\.n, \"eth_getTransactionCount\", \[OWNER, \"pending\"\]\), 16\)",
-     r"if sent:\n\s+self\.note\(nonce\)\n(?:.*\n)+?\s+if not private:.*\n(?:.*\n)?\s+with box\.lock:\n\s+box\.settle\(tx\[\"nonce\"\], True, raw=raw\)"),
+     r"if sent:\n\s+self\.note\(nonce\)\n(?:.*\n)+?\s+if not private:.*\n(?:.*\n)+?\s+with box\.lock:\n\s+if old:\n(?:.*\n)+?\s+else:\n\s+box\.settle\(tx\[\"nonce\"\], True, raw=raw\)"),
     # 12-30：follow も、鍵の中では 2 つの番号を押さえるだけ（claim）。出した後に settle（→ note）
     ("live/bots/liq_flash_l2/follow.py", r"with self\.box\.lock:.*\n\s+n1, n2 = self\.box\.claim\(nonce\), self\.box\.claim\(nonce\)",
      r"h = self\._pair\(data, gas, price, n1, n2, out\)\n(?:.*\n)+?\s+raise\n\s+self\._free\(\[n1, n2\], out\)"),

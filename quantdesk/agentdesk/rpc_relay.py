@@ -546,6 +546,7 @@ LAG_ERR = re.compile(r"latest executed:? *#?(\d+)", re.I)
 # 前：初めて気づいた 38 回のうち 7 回が 90〜280 秒前の状態だった（提供元は遅れていてもエラーを出さず、古い状態を「最新」として答える）
 STALE_SEC, STALE_KEEP_SEC = 3.0, 120
 FAN_KEEP_SEC = 3.0          # 続けて送る取引（X-QD-Fan）を、同じ口に出し続ける時間（2 ブロック分）
+FAN_SLOW_MS = 150.0       # 続けて送るとき、ふだんの答え（eth_call の均した値）がこれより遅い口は後回し。Polygon の実測（12-30）は 39・19・86・99 ／ 169・196・224・302・1,532 ミリ秒
 SEND_KNOWN = re.compile(r"already known|known transaction|already imported|already in mempool", re.I)      # もう届いている（送れている）
 BEHIND_RETRY_SEC = 600      # この間隔で eth_blockNumber を 1 回だけ送り、追いついたかを確かめる
 
@@ -659,8 +660,8 @@ class Router:
             if lane == "research" and rem < self.research_block:
                 continue                      # 枠が減ったら research から断る
             keyed = 0 if (lane == "live" and p.name.startswith("pub_")) else 1   # live はキー付きの提供元を先に
-            if aside and "live" in p.lanes and not p.name.startswith("pub_"):
-                keyed = 0                     # 本番の第一候補は最後に使う（ほかが空いていなければ使う）
+            if (aside or shared) and "live" in p.lanes and not p.name.startswith("pub_"):
+                keyed = 0                     # 本番の第一候補は最後に使う（ほかが空いていなければ使う）。shared：本番が動いているチェーンの、急がない列（paper・research）も同じ
             sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
             if p.spare and not fast and lane != "live":
                 sound = -1
@@ -1337,7 +1338,9 @@ class Router:
         12-30 fan（X-QD-Fan。本番 bot が続けて何本も出すときだけ付ける）：枠の空いている順に fan か所だけに出す。1 本ごとに全部の口の 1 秒の枠を 1 つずつ使うので、
         8 本続けると次の確認の問い合わせが 1 秒待たされていた。絞った口が全部断る・答えないときは、残りの口にも出す。
         FAN_KEEP_SEC 以内の続きは、枠を超えても同じ口に出す：番号の続く取引が別々の口に散ると、前の番号が届くまで、その口は後の番号を隣に配らない（ノードの決まり）。
-        12 本続けると、前の番号が全部そろった口は 9 か所のうち 2 か所だけだった。遅れている口・古い状態を答えた口は後回し。"""
+        12 本続けると、前の番号が全部そろった口は 9 か所のうち 2 か所だけだった。遅れている口・古い状態を答えた口は後回し。
+        12-30：いつも答えの遅い口（FAN_SLOW_MS を超える・まだ測っていない）も後回し。枠の空いた順だけで選ぶと、空いているのは遅い口（0.2〜1.5 秒）ばかりで、
+        大きい清算の波の 2 本目からが、届くのに 0.2 秒ほど余計にかかっていた。"""
         with self.lock:
             now = self.clock()
             self.live_seen[chain] = now
@@ -1351,7 +1354,7 @@ class Router:
                 at, same = self.fan_last.get(chain, (-1e18, ()))
                 same = same if now - at < FAN_KEEP_SEC else ()
                 ps = sorted(ps, key=lambda p: (p.name not in same, chain in p.behind_at or now - p.stale_at.get(chain, -1e18) <= STALE_KEEP_SEC,
-                                               len(p.window) / max(p.eff_rps(), 0.1), p.fail_score(now)))
+                                               (p.lat_ew or 300.0) > FAN_SLOW_MS, len(p.window) / max(p.eff_rps(), 0.1), p.fail_score(now)))
                 ps, rest = ps[:fan], ps[fan:]
                 self.fan_last[chain] = (now, tuple(p.name for p in ps))
             for p in ps:

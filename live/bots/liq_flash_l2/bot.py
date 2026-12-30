@@ -151,6 +151,10 @@ SHARED, RAISE, RAISE_PART = {"polygon"}, 1.5, 0.1      # RAISE_PART：値段を�
 # （足すのは、利益の半分で 25 POL を買えるときだけ＝ 50 POL の値段以上の利益。FILL_POL はその余裕つき）。1.5 倍より上げるのは、SPARE_WEI を超えて余っている分だけ
 # しかも、はじめから RAISE 倍（ほぼ必ず次のブロックに入る値段）を払えるときだけ：見込み 0.1 ドルの 1 本が 499 gwei で 8 ブロック入れず、後ろの 5 本（見込み 287 ドル）を止めた
 BIG_USD, FILL_POL, KEEP_GAS, SPARE_WEI = 30.0, 55, (10_000_000, 30_000_000), 50 * 10 ** 18
+# 12-30：次のブロックに入る割合（チップが、直前のブロックの「下から 10% の線」の何倍か → 割合）。清算が 3 件以上あったブロック 216（1〜2 月と 12 月の急落の日。再現の場面の外）で、1,000 万ガスを入れるとして数えた。
+# 1 倍を境に急に変わるのは、同じ値段の取引が大量に続くため。清算の無いブロックを混ぜると 1.5 倍で 93%・2 倍で 96% と甘く出る（急落が始まると、次のブロックで線が跳ね上がる）
+ENTER = ((0.25, 0.1), (0.5, 0.22), (0.75, 0.33), (0.95, 0.46), (1.0, 0.69), (1.1, 0.78), (1.25, 0.82), (1.5, 0.87), (2.0, 0.93), (2.5, 0.945), (3.0, 0.955), (4.0, 0.975), (6.0, 0.98))
+MIN_TIP, ENTER_MIN, ENTER_OK = 25 * 10 ** 9, 0.3, 0.85      # これより入りにくい値段では番号を使わない・小口も、大口と同じ値段で続けて出してよい割合
 KEEP_TENTHS = {"polygon": 2}      # 契約に渡す最低利益（試算の何割か。表に無いチェーンは 8）。費用＋余裕を下回ることは無い。12-30：8 割だと、相手の売りで値段が少し動いただけで自分から取り消していた
 SAFETY_USD = 0.01  # 12-15 19:34 オーナー指示「小さくても利益が出るなら拾う」：0.02→0.01
 
@@ -384,6 +388,28 @@ def bid(chain, profit_usd, base, tip, gas, native, l1_fee_usd, limits, loss_toda
     return min(base * 2 + new, top), new
 
 
+def enter_odds(r):
+    """チップが 10% の線の r 倍のとき、次のブロックに入る割合（ENTER の間はまっすぐつなぐ）。"""
+    if r <= ENTER[0][0]:
+        return 0.0
+    for (a, p), (b, q) in zip(ENTER, ENTER[1:]):
+        if r <= b:
+            return p + (q - p) * (r - a) / (b - a)
+    return ENTER[-1][1]
+
+
+def top_price(free, gas, held):
+    """gas（人ごとの枠）の全員が同じ値段を払うとき、払えるいちばん高い値段（wei）。free：使ってよい残高。held：その番号の前の取引が押さえている分（前から順。その番号の人だけが使える）。"""
+    rows = sorted(((w, g) for g, w in zip(gas, [*held, *[0] * len(gas)])), key=lambda x: x[0] / x[1])
+    price = g = w = 0
+    for i, (b, a) in enumerate(rows):
+        g, w = g + a, w + b
+        price = (free + w) // g
+        if all(price * a2 <= b2 for b2, a2 in rows[i + 1:i + 2]):      # 次の人は、自分の番号の分だけで足りる
+            break
+    return price
+
+
 def fit_fee(max_fee, floor, gas, native, room_usd, balance=None):
     """maxFeePerGas を、払ってよい額（room_usd）と残高（wei）に収まるまで下げる。floor（次のブロックに入れる下限）を割るなら元のまま返す（後の判断が見送る）。
     12-23：標準の値は基本料金の 2 倍。実際に払うのは基本料金とチップだけなのに、2 倍で数えて 1 回の上限に当たっていた（12-05 の Arbitrum）。"""
@@ -539,6 +565,12 @@ QUOTE_OLD_SEC = {"blk": 6.0, "bal": 10.0, "nonce": 8.0, "tip": 120.0, "native": 
 FAN = 3                  # 続けて送るとき（1 秒以内の 2 本目から）に、1 本を出す口の数。1 本目は全部の口に出す
 AGAIN_SEC, AGAIN_FOR = 0.3, 3.0      # 返事の無かった送信を、同じ署名のまま出し直す間隔と、続ける長さ（秒）
 STUCK, STUCK_MAX = 1.8, 3 # まとめて試算できるチェーン：出してからブロックの間隔のこの倍たっても入っていない取引を、毎ブロック、番号の小さい方から何本出し直すか（1 本届かないと、番号が後の取引も入らない）
+LATE_SEC = 0.4            # 新しいブロックが見えるこの秒数より前に出した取引は、そのブロックに入っていたはず（見えてから 1.1 秒以内に出せば 93% が次のブロック）
+LOOK_SEC = 0.25           # 入れなかった取引を見直すとき（loosen）、混み具合・入った番号の数の答えを、新しいブロックが見えてからこの秒数まで待つ（見張りの本体なので短く）
+GIVE_UP = 60              # 番号は入ったのに受領書が読めないとき、この回数で打ち切る
+FRONT = 3                 # 新しいブロックが見えたら、番号の小さい方からこの本数の大口は、入った番号の数と同時に受領書も聞く
+ASK_SOON = 0.03           # 新しいブロックが見えてから、値段・残高・番号を聞き始めるまで（見張りの読み取りを先に出す）
+CLEAR_GAS = 21_000        # 番号を空けるだけの取引（自分あての 0 円）のガス
 CUT_SEC = {"eth_blockNumber": 0.4, "eth_call": 0.8, "eth_simulateV1": 0.8, "eth_sendRawTransaction": 1.5, **dict.fromkeys(("eth_getTransactionCount", "eth_getBlockByNumber", "eth_getBalance", "eth_maxPriorityFeePerGas", "eth_feeHistory", "eth_getTransactionReceipt"), 0.6)}
 CUT_ON = {"polygon"}      # 本番のとき、1 つの口を待つ長さの上限（CUT_SEC 秒）を中継に伝えるチェーン。過ぎたら次の口に聞く。12-30：主な 2 つの口だけ 8 秒待っていて、固まると最初の送信が 11 秒遅れた（1 秒なら 1.6 秒）。答えはふだん 0.05〜0.4 秒
 WAVE_MAX = 16             # まとめて試算できるチェーン：1 回にまとめて試す人数と、結果を待ちながら出しておく取引の数（12-05 の急落では同じブロックで 12 人割れた）
@@ -600,15 +632,20 @@ class Outbox:
     def __init__(self, chain=""):
         self.lock, self.last, self.at, self.wei, self.chain = threading.Lock(), -1, 0.0, 0, chain
         self.claimed, self.holes = set(), []      # 押さえて、まだ送っていない番号／送れずに空いた番号（後の番号はもう出ている）
+        self.recs, self.by = {}, {}               # 見張りの側が出して、まだブロックに入ったと分かっていない番号 → 控え（値段・押さえた残高など。_fire）／ブロックに入った番号 → そのハッシュ
+        self.done = -1                            # この番号までは、もうブロックに入った
         self.out, self.pushed = {}, 0             # 出して、まだ入ったと分かっていない番号 → (署名済みの取引, 出した時刻)。follow.py の分も入る／最後に出し直したブロック
 
     def next_nonce(self, pending):
         own = self.last if time.time() - self.at < NONCE_KEEP_SEC else -1
-        return max(pending, own + 1, (nonce_shared(self.chain) if self.chain else -1) + 1, max(self.claimed, default=-1) + 1)
+        n = max(pending, self.done + 1, own + 1, (nonce_shared(self.chain) if self.chain else -1) + 1, max(self.claimed, default=-1) + 1)
+        while n in self.recs or n in self.out:      # 10 秒より長く置き換えだけが続くと own は使えなくなる：まだ入っていない自分の番号は、ここで飛ばす
+            n += 1
+        return n
 
     def claim(self, pending):
         """番号を決めて押さえる。空いた番号があれば先に埋める（埋まるまで、後の番号の取引はブロックに入れない）。"""
-        holes, self.holes = sorted(n for n in self.holes if n >= pending), []      # 小さい方から：大きい方を先に埋めても、小さい方が空いたままでは入らない
+        holes, self.holes = sorted(n for n in self.holes if n >= max(pending, self.done + 1)), []      # 小さい方から：大きい方を先に埋めても、小さい方が空いたままでは入らない
         n = holes.pop(0) if holes else self.next_nonce(pending)
         self.holes = holes
         self.claimed.add(n)
@@ -624,11 +661,36 @@ class Outbox:
         elif nonce < max(self.last, max(self.claimed, default=-1)) and unused(why):
             self.holes.append(nonce)
 
-    def refused(self, nonce, why):
-        """出したと数えた番号が、後でどの口にも断られた：空いた番号として返す。"""
+    def refused(self, nonce, why, raw=None):
+        """出したと数えた番号が、後でどの口にも断られた：空いた番号として返す。置き換えのつもりだったなら、前の取引がまだノードに残っているので、前の控えに戻す。"""
+        if used_up(why):
+            return self.mined(nonce)
+        if raw is not None and self.out.get(nonce, (raw,))[0] != raw or not unused(why):      # もう別の取引がこの番号を使っている
+            return None
         self.out.pop(nonce, None)
-        if unused(why) and nonce not in self.holes:
+        now = self.recs.pop(nonce, None)
+        old = now and now["old"]
+        if old and not old["over"]:
+            old["cost"], now["cost"] = now["cost"] - now["held"], now["held"]
+            old["dead"], old["taken"], self.wei = 0.0, False, self.wei + old["wei"]
+            self.recs[nonce], self.out[nonce] = old, (old["raw"], time.time())
+        elif nonce not in self.holes and nonce > self.done:
             self.holes.append(nonce)
+        return None
+
+    def take(self, old, wei):
+        """前の取引 old を、wei を使いうる取引で置き換え始める。受け付けられるまでは、大きい方の残高を押さえる（届くまで、ノードは前の取引の分を数えている）。"""
+        old["taken"] = True
+        self.wei += max(0, wei - old["wei"])
+
+    def took(self, old, wei):
+        """受け付けられた：前の取引の方が大きかった分を放す。"""
+        self.wei = max(0, self.wei - max(0, old["wei"] - wei))
+
+    def untake(self, old, wei):
+        """置き換えなかった・断られた：前の取引が、まだその番号で残っている（待っている間に終わっていれば、その分も放す）。"""
+        old["taken"] = False
+        self.wei = max(0, self.wei - max(0, wei - old["wei"]) - (old["wei"] if old["over"] else 0))
 
     def drop(self, nonce, raw):
         """この取引はもう出し直さない。断られて空いた番号を、ほかの人の取引がもう使っていれば、そちらの控えは残す。"""
@@ -636,15 +698,34 @@ class Outbox:
             del self.out[nonce]
 
     def mined(self, nonce):
-        """この番号まではブロックに入った。"""
-        for n in [n for n in self.out if n <= nonce]:
-            del self.out[n]
+        """この番号まではブロックに入った（受領書がまだ読めなくても、もう置き換えも出し直しもしない）。"""
+        self.done = max(self.done, nonce)
+        self.holes = [n for n in self.holes if n > nonce]
+        for d in (self.out, self.recs):
+            for n in [n for n in d if n <= nonce]:
+                del d[n]
+        for n in sorted(self.by)[:-64]:
+            del self.by[n]
+
+    def loose(self):
+        """次の取引で置き換えてよい番号の控え（小さい順。loosen が決める）。"""
+        return [r for _, r in sorted(self.recs.items()) if r["loose"] and not r["taken"]]
+
+    def turns(self, pending=0):
+        """次の取引が使う番号の順 → [(番号, 置き換える前の取引の控え。送れずに空いた番号なら None)]。この後は新しい番号。取引は番号の順にしか入らないので、小さい方から。"""
+        rows = {n: None for n in self.holes if n >= max(pending, self.done + 1)}
+        return sorted({**rows, **{r["nonce"]: r for r in self.loose()}}.items())
 
     def note(self, nonce):
         """出した番号を覚え、ほかのプログラムにも見えるように書く。"""
         self.last, self.at = max(nonce, self.last if time.time() - self.at < NONCE_KEEP_SEC else -1), time.time()
         if self.chain:
             nonce_share(self.chain, nonce)
+
+
+def used_up(why):
+    """断りの文から、その番号がもうブロックに入ったと言えるか。"""
+    return bool(re.search(r"nonce.{0,12}too low|old ?nonce", why, re.I))
 
 
 def unused(why):
@@ -854,7 +935,7 @@ def send_again(chain, raw, nonce):
             if not maybe_sent(e):
                 box = outbox(chain)
                 with box.lock:
-                    box.refused(nonce, why)
+                    box.refused(nonce, why, raw)
                 return why if unused(why) else True      # 番号が古い：この取引か、同じ番号の取引がもう入った
             if isinstance(e, RuntimeError) and "no_answer" not in why.lower():      # もう受け取っている
                 return True
@@ -1036,6 +1117,8 @@ class Chain(threading.Thread):
         self.big = set()      # 一部だけ返す形で試した借り手（待ちの上限が短い）
         self.rereads = 0      # このブロックで、あと何回 見張りを読み直してよいか（古い答えだったとき）
         self.inflight = {}    # 結果を待っている借り手 → 送る前の待ち
+        self.live = {}        # 結果を待っている借り手 → いちばん新しい取引の記録（同じ借り手の前の取引が、後から終わったときに見分ける）
+        self._mlock, self._mined = threading.Lock(), (-1, None)      # もう入った番号の数（is_in）：聞いたときのブロックの数, 答え
         self.asked = {}       # 結果を待っている取引 → 受領書を聞き終えたときのブロックの数（await_receipts）
         self.lost = {}        # 取り消された借り手 → (続けて取り消された回数, 次に試してよい時刻)
         self._tl = threading.local()
@@ -1677,6 +1760,11 @@ class Chain(threading.Thread):
             self.s["quote_late"] = self.s.get("quote_late", 0) + 1
         return old if got is None else got
 
+    def newest(self, key):
+        """聞いてある答えのうち、いま読めているいちばん新しい値（待たない）。古すぎれば None。"""
+        at, x = self.was.get(key, (0.0, None))
+        return x if time.time() - at < QUOTE_OLD_SEC[key] else None
+
     def new_quotes(self, head, old=None):
         """値段・番号を聞き始める。old：前に聞いたもの（ゆっくり動くものだけ使い回す）。"""
         now, q = time.time(), {"head": head}
@@ -1760,16 +1848,18 @@ class Chain(threading.Thread):
             return 0
 
     def mid_tip(self):
-        """直前 2 ブロックの、真ん中のチップ（ガスで数えた 50%）の大きい方。読めなければ 0（標準のチップだけで決める）。新しいブロックが見えるたびに聞く（tick）。
-        12-30：12-03〜05 に清算があったブロックの 74% は満杯で、標準のチップで次のブロックに入れたのは 65%。この値なら 97%。入れない 1 本があると、番号が後の取引も全部止まる。"""
+        """直前のブロックの混み具合：（次のブロックに入れるチップの目安＝下から 30% の線（ガスで数える）の 1.5 倍, 下から 10% の線）。読めなければ (0, 0)＝標準のチップだけで決める。新しいブロックが見えるたびに聞く（tick）。
+        12-30：12-03〜05 に清算があったブロックの 74% は満杯で、標準のチップで次のブロックに入れたのは 65%。この値なら 97〜98%。入れない 1 本があると、番号が後の取引も全部止まる。
+        前は直前 2 ブロックの真ん中のチップ（96〜97%）で、値段は 2〜9% 高かった。"""
         try:
             for wait_sec in (BEHIND_WAIT[1], None):
-                r = rpc(self.n, "eth_feeHistory", ["0x2", "latest", [50]])
-                if wait_sec is None or int(r.get("oldestBlock") or "0x7fffffff", 16) + 1 >= self.head_no:      # 1 つ前のブロックまでの答えなら、1 回だけ聞き直す
-                    return max(int(x[0], 16) for x in r["reward"])
+                r = rpc(self.n, "eth_feeHistory", ["0x1", "latest", [10, 30]])
+                if wait_sec is None or int(r.get("oldestBlock") or "0x7fffffff", 16) >= self.head_no:      # 1 つ前のブロックまでの答えなら、1 回だけ聞き直す
+                    lo, x = (int(z, 16) for z in r["reward"][-1])
+                    return x * 3 // 2, lo
                 time.sleep(wait_sec)
         except Exception:  # noqa: BLE001
-            return 0
+            return 0, 0
 
     def ask_mid(self):
         """混み具合をまだ聞いていなければ、いま聞き始める（tick が聞くのは、割れそうな人が前から見えているときだけ。いきなり割れたとき・動き始めは空）。
@@ -1777,10 +1867,12 @@ class Chain(threading.Thread):
         if not self.mids:
             self.mids, self.mids_at = [submit(self.mid_tip)], time.time()
 
-    def mid(self):
-        """mid_tip の答えのうち、いま揃っている分の大きい方。MID_WAIT_SEC 待っても返らない分は使わない（1 つの口が固まっただけで、全員の送信を何秒も止めない。1 つ前のブロックで聞いた分が残る）。"""
+    def mid(self, i=0, sec=MID_WAIT_SEC):
+        """mid_tip の答え（i＝0：目安のチップ、1：10% の線）。いまのブロックで聞いた分を、聞いた時から MID_WAIT_SEC まで待つ。返らなければ・読めなければ、1 つ前で聞いた分（1 つの口が固まっただけで、全員の送信を何秒も止めない）。"""
         jobs = list(self.mids)
-        return max([j.result() for j in wait(jobs, timeout=max(0.0, self.mids_at + MID_WAIT_SEC - time.time())).done], default=0) if jobs else 0
+        if jobs:
+            wait(jobs[:1], timeout=max(0.0, self.mids_at + sec - time.time()))
+        return next((x for x in (j.result()[i] for j in jobs if j.done()) if x), 0)
 
     def is_fresh(self, user):
         """割れてから FRESH_SEC 以内か（12-05 の急落では、割れた後に売り場の値段が追いついて黒字になるまで数ブロックかかった）。
@@ -1836,6 +1928,46 @@ class Chain(threading.Thread):
             return 0
         return min(SPARE_WEI, (big if profit_usd >= BIG_USD else KEEP_GAS[not self.fills or profit_usd < FILL_POL * native]) * int(price))
 
+    def cap_wei(self):
+        return int(self.limits.get("max_gas_gwei", {}).get(self.n.split("@")[0], NO_CAP_GWEI) * 1e9)
+
+    def odds(self, price, base, lo=None):
+        """この値段（wei）が次のブロックに入る割合。混み具合が読めていなければ 1（目安を信じる）。"""
+        lo = self.mid(1) if lo is None else lo
+        return enter_odds((price - base * 21 // 20) / lo) if lo else 1.0      # 21/20：満杯のブロックの後、基本料金は 1〜5% 上がる
+
+    def entry(self, big, base, native, free, old=()):
+        """大口に払う値段（wei）と、その値段で出す人の範囲。big：[(見込みの USD, 押さえる枠)]（大きい順）。free：使ってよい残高（wei）。old：置き換える番号が押さえている分（loosened）。決められなければ (0, 0, 0)＝目安のまま。
+        「入る割合（ENTER）× 配れる人の見込みの合計 − ガス代」がいちばん大きい人数と値段を選ぶ。上限（max_gas_gwei）は超えない。
+        12-30：前は全員に目安の値段を配り、残りは次の人のために取っておいた。急落のブロックでは、その値段で入れたのは 90% で、入れない 1 本の後ろが全部止まった。目安が上限を超えるときは 1 本も出していなかった。"""
+        lo, cap, best = self.mid(1), self.cap_wei(), (0.0, 0, 0, 0)
+        low = base + base // 8 + MIN_TIP
+        for i in range(len(big) if lo else 0):      # いちばん大きい人が、どの値段でも残高に入りきらないこともある
+            usd = gas = 0
+            for k, (p, g) in enumerate(big[i:], i + 1):
+                usd, gas = usd + p, gas + g
+                top = min(cap, top_price(free, [g for _, g in big[i:k]], [w for _, w in old[:k - i]]))
+                for price in {top, *(max(low, min(top, base * 21 // 20 + int(r * lo))) for r, _ in ENTER)} if top >= low else ():
+                    odds = self.odds(price, base, lo)
+                    if odds >= ENTER_MIN:
+                        best = max(best, (odds * (usd - gas * 0.7 * price / 1e18 * native), price, i, k))      # 0.7：枠のうち、実際に使う分
+        return best[1:]
+
+    def loosened(self):
+        """次の取引が使う番号の順に → [(その番号で出すのに要る値段, 前の取引が押さえている残高)]（wei）。送れずに空いた番号は (0, 0)。"""
+        box = outbox(self.n)
+        with box.lock:
+            return [(r["fee"] * 11 // 10 + 1, r["wei"]) if r else (0, 0) for _, r in box.turns()]
+
+    def swap(self, box, max_fee, tip, base, pending=0):
+        """次に使う番号に、入れないままの自分の取引が残っていて、この取引で置き換えられるか → (控え か None, チップ)。box.lock の中で呼ぶ。
+        ノードは、値段（maxFeePerGas）もチップも 1 割以上高くないと、置き換えを受け付けない。送れずに空いた、もっと小さい番号があれば、そちらが先（claim が使う）。"""
+        for _, r in box.turns(pending)[:1]:
+            more = max(tip, r["tip"] * 11 // 10 + 1) if r else 0
+            if r and max_fee * 10 > r["fee"] * 11 and more <= max_fee - base:
+                return r, more
+        return None, tip
+
     def shares(self, rows, head):
         """rows [(借り手, 組 か None)] に残高を配る → [(借り手, 組, この人に使ってよい wei)]。None：分けない（表に無いチェーン・残高が読めない）。
         返す並び＝番号の順＝見込みの大きい順で、値段は後ろほど安いか同じ：取引は番号の順にしか入らないので、安い 1 本が先にあると後の人も入れない。
@@ -1850,23 +1982,42 @@ class Chain(threading.Thread):
             bal = self.balance(self._quotes)
         if bal is None or native <= 0:
             return [(u, b, None) for u, b in good] + none
-        floor, free = base + base // 8 + tip, max(0, bal - outbox(self.n).wei)
-        cap = self.limits.get("max_gas_gwei", {}).get(self.n.split("@")[0], NO_CAP_GWEI) * 1e9
-        sure = int(min(cap, floor * RAISE))
-        plan, small, poor, short = [], [], [], []
-        for u, b in good:
-            gas = (gas_room(b, self.fills and bal < FILL_BELOW_WEI) if b.get("gas_used") else GAS_LIMIT_MAX) * 107 // 100      # 107：bid が残高の 95% までしか使わない分
-            usd = lambda price: gas * price / 1e18 * native  # noqa: B023,E731
-            room, top = b["profit_usd"] * 0.8 - SAFETY_USD, max(floor, min(cap, floor + b["profit_usd"] * RAISE_PART / usd(1)))
-            if room < usd(sure if b["profit_usd"] < BIG_USD else floor):
+        free, cap = max(0, bal - outbox(self.n).wei), self.cap_wei()
+        need = lambda b: (gas_room(b, self.fills and bal < FILL_BELOW_WEI) if b.get("gas_used") else GAS_LIMIT_MAX) * 107 // 100      # 107：bid が残高の 95% までしか使わない分  # noqa: E731
+        floor = base + base // 8 + tip
+        sure, old = int(min(cap, floor * RAISE)), self.loosened()
+        plan, small, poor, short, rest = [], [], [], [], []
+
+        def put(u, b, gas, price, top):
+            """番号を 1 つ配る。後ろの人ほど安いか同じ値段にする。入れないまま残っている番号があれば、先に置き換える：値段は前の 1.1 倍から、前の取引が押さえていた分も、その番号の人だけが使える。"""
+            nonlocal free
+            least, wei = next(iter(old[len(plan):]), (0, 0))
+            price = max(price, least)
+            if price > (plan[-1][3] if plan else cap) or gas * price > free + wei:
+                return False
+            free -= max(0, gas * price - wei)
+            plan.append([u, b, gas, price, max(price, top)])
+            return True
+        big = [(u, b, need(b)) for u, b in good if b["profit_usd"] >= BIG_USD]
+        pay, i, k = self.entry([(b["profit_usd"], g) for _, b, g in big], base, native, free, old)
+        for n, (u, b, gas) in enumerate(big):
+            top = max(floor, min(cap, floor + b["profit_usd"] * RAISE_PART / (gas / 1e18 * native)))
+            if b["profit_usd"] * 0.8 - SAFETY_USD < gas * (pay or floor) / 1e18 * native:
                 poor.append((u, b, -1))
-            elif b["profit_usd"] < BIG_USD:
-                small.append([u, b, gas, sure, max(sure, top)])
-            elif gas * floor > free:
+            elif pay and not i <= n < k or not put(u, b, gas, pay or floor, top):
+                rest.append((u, b, gas, top))
+        for u, b, gas, top in rest:      # 残りの残高で払える、もっと安い値段でも入れそうなら続けて出す
+            price = min(plan[-1][3] if plan else cap, (free + next((w for _, w in old[len(plan):]), 0)) // gas)
+            if not pay or price < base + base // 8 + MIN_TIP or self.odds(price, base) < ENTER_OK or not put(u, b, gas, price, price):
                 short.append((u, b, 0))
+        for u, b in good:
+            if b["profit_usd"] >= BIG_USD:
+                continue
+            gas = need(b)
+            if b["profit_usd"] * 0.8 - SAFETY_USD < gas * sure / 1e18 * native:
+                poor.append((u, b, -1))
             else:
-                free -= gas * floor
-                plan.append([u, b, gas, floor, top])
+                small.append((u, b, gas, max(sure, min(cap, floor + b["profit_usd"] * RAISE_PART / (gas / 1e18 * native)))))
 
         def lift(to, stay):
             """stay（wei）を残せる範囲で、大きい人から値段 to まで上げる。"""
@@ -1876,15 +2027,13 @@ class Chain(threading.Thread):
                 more = min(left, x[2] * max(0, int(min(to, x[4], last)) - x[3]))
                 x[3] += more // x[2]
                 left, free, last = left - more, free - more, x[3]
-        lift(sure, min(SPARE_WEI, KEEP_GAS[0] * floor))
-        for x in small:
-            if sure > (plan[-1][3] if plan else cap) or x[2] * sure > free - self.keep(x[1]["profit_usd"], floor, native):
-                short.append((x[0], x[1], 0))
-            else:
-                free -= x[2] * sure
-                plan.append(x)
+        lift(sure, min(SPARE_WEI, KEEP_GAS[0] * floor))      # 入れるだけの値段だと、同じブロックの相手の後ろに並ぶ：次の人の分を残せるなら、大きい人から RAISE 倍まで上げる
+        for u, b, gas, top in small:
+            price = min(sure, plan[-1][3]) if plan else sure
+            if price < floor * RAISE and self.odds(price, base) < ENTER_OK or price < floor and not self.mid(1) or gas * price > free + next((w for _, w in old[len(plan):]), 0) - self.keep(b["profit_usd"], floor, native) or not put(u, b, gas, price, top):
+                short.append((u, b, 0))
         lift(cap, max(SPARE_WEI, bal // 2))
-        return [(u, b, gas * price) for u, b, gas, price, _ in plan] + poor + short + none
+        return [(u, {**b, "pay_in": price} if price < floor else b, gas * price) for u, b, gas, price, _ in plan] + poor + short + none
 
     def _handle(self, user, head, best=None, asked=False, share=None, t_detect=None):
         """1 人を試して送る。asked：もう試算してある（best がその答え）。share：この人に使ってよい残高（wei。shares が決めた分）。"""
@@ -1901,12 +2050,14 @@ class Chain(threading.Thread):
         self.wait.pop(user, None)
         self.s["sim_ok"] += 1
         if share is None:
-            share = self.shares([(user, best)], head)[0][2]
+            _, best, share = self.shares([(user, best)], head)[0]
         native, (base, _, tip_std) = self.quotes(head)
+        if "pay_in" in best:      # 配る所が、目安より安い値段を選んだ（残高が足りない・上限を超える）
+            tip_std = max(0, min(tip_std, best["pay_in"] - base - base // 8))
         q = self._quotes      # 別の人を試しているスレッドが入れ替えても、同じものを見る
         bal_wei = bal_all = self.balance(q)
         if bal_wei is not None:
-            bal_wei = max(0, bal_wei - outbox(self.n).wei)      # 結果を待っている取引が使いうる分は残す
+            bal_wei = max(0, bal_wei - outbox(self.n).wei + next((w for _, w in self.loosened()), 0))      # 結果を待っている取引が使いうる分は残す（この取引が置き換える分は使える）
         cap_gas = 1_200_000 if self.n != "arbitrum" else 2_500_000  # Arbitrum は L1 分もガスに含まれる
         # 12-23 16:00：2 段の道と DODO は 120 万では足りない（12-05 の Polygon の 6 件は 131〜205 万。見積もりなしで送るとガス切れで必ず取り消しになる）
         # 一部だけ返す大きい借金（size が付く）は、直の道でも値が大きく動いてガスが増えるので同じ扱い
@@ -1923,6 +2074,8 @@ class Chain(threading.Thread):
                            None if bal_wei is None else self.for_tip(bal_wei, best["profit_usd"]) if share is None else min(share, bal_wei), None if share is None else 1)      # 1：配られた分は使い切ってよい（配る所が決めている）
         if best.get("gas_used") and share is not None and cap_gas * max_fee > share:
             max_fee = fit_fee(max_fee, floor, cap_gas, native, 1e9, share)      # 使うガスは分かっているので、見積もり直さず（1 往復）値段を合わせる
+        if share and share > 0 and best["profit_usd"] >= BIG_USD:
+            tip = max(tip, max_fee - base)      # 大口は、配られた値段を全部使う（基本料金が上がったときの余裕を残すと、その分だけ入りにくくなる）
         cost_cap = cap_gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
         net = best["profit_usd"] - cost_cap
         ev = {"chain": self.n, "block": head, "user": user, "t": time.time(), "mode": MODE, **best,
@@ -1939,7 +2092,10 @@ class Chain(threading.Thread):
             log_event({"event": "dryrun", **ev})
             return
         if share in (0, -1):      # 残高が届かない・ガス代に合わない（shares）：番号を使わない（入れない 1 本があると、後の人も止まるため）
-            if share == 0:
+            if share == 0 and floor > self.cap_wei():      # 目安が上限を超えていて、上限ちょうどでも入れそうにない
+                self.s["skipped"] += 1
+                log_event({"event": "skip_gas_price_over_cap", **ev, "gas": cap_gas})
+            elif share == 0:
                 self.skip_balance(ev, cap_gas)
             else:
                 self.s["skipped"] += 1
@@ -2013,26 +2169,37 @@ class Chain(threading.Thread):
         box, wei = outbox(self.n), 0 if private else gas * max_fee      # private：同じ番号の取引は 1 本しか入らないので、残高を二重に押さえない
         with box.lock:       # 番号と残高はここで押さえる（同じ番号を使わない）。12-30：署名と送信（約 0.2 秒）は鍵の外で同時にする（前は 1 本ずつで、4 本目が 0.5 秒遅れた）
             pending = self._pending_nonce()
+            old, tip = (None, tip) if private else self.swap(box, max_fee, tip, int((ev.get("base_gwei") or 0) * 1e9), pending)
+            free = None if ev.get("balance_all") is None else ev["balance_all"] - box.wei + (old["wei"] if old else 0)
             # 12-30：同時に試している別の人が先に送っていれば、その分を引いた残高に合わせる（前は 1 人ずつだったので起きなかった）
-            if not private and ev.get("balance_all") is not None and wei > ev["balance_all"] - box.wei:
-                fee = fit_fee(max_fee, int(ev["base_gwei"] * 1.125e9) + min(tip, int(ev["tip_std_gwei"] * 1e9)), gas, native, 1e9, max(0, ev["balance_all"] - box.wei))
-                if gas * fee > ev["balance_all"] - box.wei:
+            if not private and free is not None and wei > free:
+                fee = fit_fee(max_fee, int(ev["base_gwei"] * 1.125e9) + min(tip, int(ev["tip_std_gwei"] * 1e9)), gas, native, 1e9, max(0, free))
+                if gas * fee > free or old and fee * 10 <= old["fee"] * 11:
                     self.skip_balance(ev, gas)
                     return
-                max_fee, tip, wei = fee, min(tip, fee - int(ev["base_gwei"] * 1.125e9)), gas * fee
-            if not self.ledger.hold(cost, self.limits.get("n_daily_loss_usd", 0)):
+                max_fee, tip, wei = fee, min(tip, fee - int(ev["base_gwei"] * 1e9)), gas * fee
+                if old and tip * 10 <= old["tip"] * 11:
+                    self.skip_balance(ev, gas)
+                    return
+            held = cost
+            if old:      # 入るのは、同じ番号のどちらか 1 本だけ：損の枠は、大きい方の分だけ押さえる
+                held, cost = max(0.0, cost - old["cost"]), max(cost, old["cost"])
+            if not self.ledger.hold(held, self.limits.get("n_daily_loss_usd", 0)):
                 self.s["skipped"] += 1
                 log_event({"event": "skip_daily_loss_limit", **ev, "gas": gas})
                 return
-            nonce = box.next_nonce(pending) if private else box.claim(pending)
-            box.wei += wei
+            nonce = old["nonce"] if old else box.next_nonce(pending) if private else box.claim(pending)
+            if old:
+                box.take(old, wei)
+            else:
+                box.wei += wei
         tx = {"chainId": self.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee,
               "gas": gas, "to": self.contract, "value": 0, "data": "0x" + data.hex()}
-        self.inflight[ev["user"]], cur["sent"] = cur["before"], True
+        self.inflight[ev["user"]], self.live[ev["user"]], cur["sent"] = cur["before"], ev, True
         if not private:
             self.sent_calls[ev["user"]] = {"from": OWNER, "to": self.contract, "data": tx["data"], "gas": hex(gas)}
         self.s["inflight_max"] = max(self.s.get("inflight_max", 0), len(self.inflight))
-        args = (tx, ev, cost, wei, max_fee, native, min_profit, cur["before"], getattr(TAG, "v", "latest"), private)
+        args = (tx, ev, cost, wei, max_fee, native, min_profit, cur["before"], getattr(TAG, "v", "latest"), private, old, held)
         if self.batch is not None and self._hands is not None and cur.get("many"):      # 何人も続けて送るとき：署名を待たずに次の人へ
             self._hands.submit(self._fire_quiet, *args)
             return None
@@ -2053,8 +2220,10 @@ class Chain(threading.Thread):
         except Exception as e:  # noqa: BLE001
             self._error(e)
 
-    def _fire(self, tx, ev, cost, wei, max_fee, native, min_profit, before, tag, private=False):
-        """署名して送り、結果を待つスレッドを始める。送れなければ、押さえた番号・残高・損の枠・借り手を戻す。"""
+    def _fire(self, tx, ev, cost, wei, max_fee, native, min_profit, before, tag, private=False, old=None, held=None):
+        """署名して送り、結果を待つスレッドを始める。送れなければ、押さえた番号・残高・損の枠・借り手を戻す。
+        old：同じ番号でこの取引が置き換える、前の取引の控え。held：この取引のために新しく押さえた損の枠（前の取引の分は、受け付けられたら引き継ぐ）"""
+        held = cost if held is None else held
         TAG.v, box, raw, user, again = tag, outbox(self.n), None, ev["user"], False
         try:
             try:
@@ -2066,27 +2235,40 @@ class Chain(threading.Thread):
         except Exception as e:  # noqa: BLE001
             if raw is None or not maybe_sent(e):        # 署名できない・断られた：出ていない
                 with box.lock:
-                    box.wei = max(0, box.wei - wei)
-                    if not private:
-                        box.settle(tx["nonce"], False, str(e))
-                self.ledger.release(cost)
-                self.sent_calls.pop(user, None)
-                self._after(user, False, before)
-                self.inflight.pop(user, None)
+                    if old:                      # 置き換えられなかった：前の取引が、まだその番号で残っている
+                        box.untake(old, wei)
+                    else:
+                        box.wei = max(0, box.wei - wei)
+                        if not private:
+                            box.settle(tx["nonce"], False, str(e))
+                    if raw is not None and not private and used_up(str(e)):      # もう入っていた：後の人が、この番号と、それより前の番号を使わないように
+                        box.mined(tx["nonce"])
+                self.ledger.release(held)
+                self._done(ev, lambda: self._after(user, False, before))
                 raise
             # 返事が来ない・もう受け取っている：届いたかもしれないので、番号と損の枠を押さえたまま、出し直して、ハッシュで結果を見る
             self.s["send_unknown"], again = self.s.get("send_unknown", 0) + 1, not private
             self._error(e)
             h = "0x" + kec(bytes.fromhex(raw.removeprefix("0x"))).hex()
+        now = None
         if not private:                  # 非公開の口では入らないことがある：番号を使ったことにしない（次の送信が同じ番号で置き換える）
+            now = {"nonce": tx["nonce"], "h": h, "fee": max_fee, "tip": tx["maxPriorityFeePerGas"], "wei": wei, "cost": held, "t": time.time(), "ev": ev, "chain": self,
+                   "loose": 0, "taken": False, "dead": 0.0, "over": False, "raw": raw, "old": old, "held": held}
             with box.lock:
-                box.settle(tx["nonce"], True, raw=raw)
-        self.s["sent"] += 1
+                if old:
+                    box.took(old, wei)
+                    old["old"], box.out[tx["nonce"]], old["dead"] = None, (raw, time.time()), time.time()
+                    now["cost"], old["cost"] = held + old["cost"], 0.0      # 前の取引がもう終わっていれば 0（自分で返した）
+                    self.s["swapped"] = self.s.get("swapped", 0) + 1
+                else:
+                    box.settle(tx["nonce"], True, raw=raw)
+                box.recs[tx["nonce"]] = now
+        self.s["cleared" if ev.get("clear") else "sent"] = self.s.get("cleared" if ev.get("clear") else "sent", 0) + 1
         lat = round((time.time() - ev["t_detect"]) * 1000)
         self.s["lat_ms_recent"] = (self.s.get("lat_ms_recent") or [])[-19:] + [lat]   # 気づいてから送るまで（ミリ秒）
-        t = threading.Thread(target=self._finish, args=(h, ev, cost, wei, max_fee, native, tag, private, raw, tx["nonce"], again), daemon=True)
+        t = threading.Thread(target=self._finish, args=(h, ev, cost, wei, max_fee, native, tag, private, raw, tx["nonce"], again, now), daemon=True)
         try:
-            log_event({"event": "sent", **ev, "tx": h, "gas": tx["gas"], "min_profit": min_profit, "lat_ms": lat})
+            log_event({"event": "clear" if ev.get("clear") else "sent", **ev, "tx": h, "gas": tx["gas"], "min_profit": min_profit, "lat_ms": lat, "nonce": tx["nonce"], **({"instead_of": old["h"]} if old else {})})
         finally:
             t.start()
         return t
@@ -2112,7 +2294,7 @@ class Chain(threading.Thread):
         次のブロックより前には出ないので、最初はブロック 0.6 個分待ち、あとは 0.4 個分おき。まとめて試算できるチェーンは nap が新しいブロックで起こすので、最初は長く。"""
         b = self.c["block_sec"]
         fast = [0.2] * 15 if b < 1 else [b * (0.6 if self.batch is None else 1.2)] + [b * 0.4] * 8
-        return fast + [1] * 57 + ([5] * 54 if private else [])      # 非公開の口は 25 ブロック（約 5 分）試して捨てる
+        return fast + [1] * 57 + ([5] * 54 if private else [2] * 270 if self.batch is not None else [])      # 非公開の口は 25 ブロック（約 5 分）試して捨てる。まとめて試算できるチェーンは、番号が入るまで 10 分待つ（_finish）
 
     def nap(self, sec, seen):
         """sec 秒待つ。まとめて試算できるチェーンは、新しいブロックが見えたらそこで起きる（受領書はブロックと同時に出る）。seen：前に見たブロックの数（None なら起こさない）"""
@@ -2122,6 +2304,47 @@ class Chain(threading.Thread):
         while (left := end - time.time()) > 0 and self.s["blocks"] == seen:
             time.sleep(min(0.02, left))
         return None
+
+    def is_in(self, nonce):
+        """この番号の取引が、もうブロックに入ったか。もう入った番号の数を 1 ブロックに 1 回だけ聞き、待っている全員で使う。読めなければ True（受領書を聞いて確かめる）。
+        12-30：前は待っている全員が、新しいブロックのたびに受領書を聞いていた。6〜10 本が入れないまま待つと、いちばん急ぐ見張りの読み取りが遅い口に回り、0.2〜0.4 秒遅れた。"""
+        try:
+            return nonce <= outbox(self.n).done or self.counted().result() > nonce
+        except Exception:  # noqa: BLE001
+            return True
+
+    def receipt(self, h, *lane):
+        """受領書。まだ無いなら None、読めなければ False。"""
+        try:
+            return rpc(self.n, "eth_getTransactionReceipt", [h], *lane)
+        except Exception:  # noqa: BLE001
+            return False
+
+    def in_front(self, nonce):
+        """待っている番号の、小さい方から FRONT 番目までか。"""
+        box = outbox(self.n)
+        with box.lock:
+            return nonce in sorted(box.recs)[:FRONT]
+
+    def counted(self):
+        """もう入った番号の数を聞く仕事（1 ブロックに 1 つ）。"""
+        n = self.s["blocks"]
+        with self._mlock:
+            if self._mined[0] != n:
+                self._mined = (n, submit(self.mined_count))
+            return self._mined[1]
+
+    def mined_count(self):
+        """もう入った番号の数。1 つ前のブロックの状態の答えかもしれないので、待っている番号が 1 つも入っていなければ、少し待ってもう 1 回だけ聞く。
+        12-30：入った番号の控えはここで消す。前は受領書が読めるまで残っていて、混み具合が上がると、もう入った番号を次の人が置き換えようとして断られ続けた。"""
+        box = outbox(self.n)
+        for wait_sec in (BEHIND_WAIT[1], None):
+            n = int(rpc(self.n, "eth_getTransactionCount", [OWNER, "latest"]), 16)
+            with box.lock:
+                if wait_sec is None or n > min(box.recs, default=0):
+                    box.mined(n - 1)
+                    return n
+            time.sleep(wait_sec)
 
     def await_receipts(self):
         """出してある取引の受領書を、このブロックの分まで聞き終わるのを少しだけ待つ：着いた人・取り消された人も、同じブロックのうちにもう一度試せる。
@@ -2137,7 +2360,7 @@ class Chain(threading.Thread):
         with box.lock:
             if box.pushed == head:
                 return
-            box.pushed, late = head, sorted(n for n, (_, t) in box.out.items() if t < old)[:STUCK_MAX]
+            box.pushed, late = head, sorted(n for n, (_, t) in box.out.items() if t < old and not (n in box.recs and box.recs[n]["loose"]))[:STUCK_MAX]      # 値段が足りないと分かっている分は、出し直しても入らない
         for i, n in enumerate(late):
             submit(self._push, n, FAN if i else 0)
 
@@ -2151,33 +2374,142 @@ class Chain(threading.Thread):
         try:
             rpc(self.n, "eth_sendRawTransaction", [raw], fan=fan)
         except Exception as e:  # noqa: BLE001
-            if "too low" in str(e).lower():      # もう入っている
+            if used_up(str(e)):      # もう入っている
                 with box.lock:
                     box.mined(nonce)
 
-    def _finish(self, h, ev, cost, wei, max_fee, native, tag, private=False, raw=None, nonce=None, again=False):
-        """裏で受領書を待ち、損益を帳簿に書き、押さえた枠を返す。何が起きても、枠と借り手は必ず戻す。again：送ったときに返事が無かった（返事が来るまで出し直す）"""
+    def _done(self, ev, fn):
+        """この取引の分だけ、借り手をもう一度試せるように戻す。同じ借り手を別の取引で出し直していれば、そちらの印には触らない。"""
+        user = ev["user"]
+        if self.live.get(user) is not ev:
+            return
+        fn()
+        for d in (self.sent_calls, self.inflight, self.live):
+            d.pop(user, None)
+
+    def ask_soon(self, head):
+        time.sleep(ASK_SOON)
+        self.ask_quotes(head)
+
+    def loosen(self, head):
+        """前のブロックに入れず、いまの混み具合では次にも入れそうにない自分の取引：借り手をもう一度試せるように戻し、番号は、1 割以上高い次の取引で置き換えてよいことにする（swap）。
+        取引は番号の順にしか入らないので、1 本が残ると後ろが全部止まる。前は、同じ値段のまま出し直すだけだった（ガス代の高い日の再現で、5〜10 本・見込み 1,100〜2,900 ドルが止まったままになった）。"""
+        box, limit = outbox(self.n), self.head_at - LATE_SEC
+        if self.n not in SHARED or self.batch is None:
+            return
+        late = lambda r: r["chain"] is self and not r["loose"] and not r["taken"] and r["t"] < limit  # noqa: E731
+        with box.lock:
+            if not any(late(r) for r in box.recs.values()):
+                return
+        self.ask_quotes(head)
+        q, left = self._quotes, lambda: max(0.0, self.head_at + LOOK_SEC - time.time())      # 見張りの本体なので、長くは待たない
+        wait([q["blk"], q["tip"], *self.mids[:1]], timeout=left())
+        blk, tip = self.newest("blk"), self.newest("tip")
+        if blk is None or tip is None:      # 値段が分からない：次のブロックで
+            return
+        base, tip, lo = int(blk["baseFeePerGas"], 16), max(tip, self.mid(0, LOOK_SEC)), self.mid(1, LOOK_SEC)
+        weak = lambda fee: fee * 100 < (base + base // 8 + tip) * 97 or self.odds(fee, base, lo) < ENTER_OK  # noqa: E731
+        pick = lambda: [r for r in box.recs.values() if late(r) and weak(r["fee"]) and r["fee"] * 11 // 10 < self.cap_wei()]  # noqa: E731
+        with box.lock:
+            free = pick()
+        if free:                 # もう入った番号かもしれない（受領書がまだ読めていないだけ）：入った番号の数を先に確かめる（mined_count が控えを消す）
+            wait([self.counted()], timeout=left())
+        with box.lock:
+            free = pick()
+            for r in free:
+                r["loose"] = self.s["blocks"]
+        for r in free:
+            self.asked.pop(r["h"], None)      # 見張りは、この取引の受領書を毎ブロック待たない
+            self._done(r["ev"], lambda: self.tried.pop(r["ev"]["user"], None))  # noqa: B023
+        self.s["loosened"] = self.s.get("loosened", 0) + len(free)
+
+    def clear_way(self, wave):
+        """入れない値段のまま残った番号・送れずに空いた番号の後ろに、入れる値段の取引がある（follow.py の分も）：自分あての 0 円（21,000 ガス）を上限の値段で出して、後ろを通す。
+        wave：これから試す人がいる（先にその人たちが使う）。そのときは、前のブロックから残っている番号だけを空ける（空いた番号は、試した後の 2 回目で）。"""
+        box = outbox(self.n)
+        if self.n not in SHARED or self.batch is None:
+            return
+        with box.lock:
+            last = max([n for n, r in box.recs.items() if not r["loose"]] + [n for n in box.out if n not in box.recs] + list(box.claimed), default=-1)
+            jobs = [(n, r) for n, r in box.turns() if n < last and (r["chain"] is self and (not wave or r["loose"] < self.s["blocks"]) if r else not wave)]
+            for n, r in jobs:
+                if r:
+                    r["taken"] = True
+                else:
+                    box.holes.remove(n)
+                    box.claimed.add(n)
+        for n, r in jobs:
+            submit(self._clear, n, r)
+
+    def _clear(self, nonce, old=None):
+        """番号を 1 つ空ける。送れなければ、前の取引の印（無ければ、空いた番号）を戻す。"""
+        box, wei, sent = outbox(self.n), 0, False
+        try:
+            native, (base, _, tip_std) = self.quotes(self.head_no)
+            fee, was = self.cap_wei(), old or {"fee": 0, "tip": 0, "cost": 0.0}
+            wei, usd = CLEAR_GAS * fee, CLEAR_GAS * fee / 1e18 * native
+            if fee * 10 <= was["fee"] * 11 or (fee - base) * 10 <= was["tip"] * 11:      # 上限の値段でも、ノードが置き換えを受け付けない：基本料金が下がるのを待つ
+                return
+            held, cost = max(0.0, usd - was["cost"]), max(usd, was["cost"])
+            if native <= 0 or preflight(usd, self.limits, self.ledger, self.n, fee, base) or not self.ledger.hold(held, self.limits.get("n_daily_loss_usd", 0)):
+                return
+            tx = {"chainId": self.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": fee - base, "maxFeePerGas": fee, "gas": CLEAR_GAS, "to": OWNER, "value": 0, "data": "0x"}
+            ev = {"chain": self.n, "block": self.head_no, "user": "", "clear": True, "t": time.time(), "t_detect": time.time(), "mode": MODE, "profit_usd": 0.0,
+                  "max_fee_gwei": fee / 1e9, "base_gwei": base / 1e9, "tip_std_gwei": tip_std / 1e9}
+            with box.lock:
+                if old:
+                    box.take(old, wei)
+                else:
+                    box.wei += wei
+            sent = True                          # ここから先の後始末は _fire がする
+            self._fire(tx, ev, cost, wei, fee, native, 0, None, getattr(TAG, "v", "latest"), False, old, held)
+        except Exception as e:  # noqa: BLE001
+            self._error(e)
+        finally:
+            if not sent:
+                with box.lock:
+                    if old:
+                        box.untake(old, 0)
+                    else:
+                        box.settle(nonce, False)
+
+    def _finish(self, h, ev, cost, wei, max_fee, native, tag, private=False, raw=None, nonce=None, again=False, now=None):
+        """裏で受領書を待ち、損益を帳簿に書き、押さえた枠を返す。何が起きても、枠と借り手は必ず戻す。again：送ったときに返事が無かった（返事が来るまで出し直す）。now：この取引の控え（_fire）"""
         TAG.v = tag
-        user, landed, booked, rec, said = ev["user"], False, False, None, []
+        user, landed, booked, rec, said, box = ev["user"], False, False, None, [], outbox(self.n)
         try:
             if again:      # 受領書を聞くのは待たせない（返事だけが無く、もうブロックに入っていることもある）
                 threading.Thread(target=lambda: said.append(send_again(self.n, raw, nonce)), daemon=True).start()
-            null_at, seen = 0.0, self.s["blocks"]
+            null_at, seen, tries = 0.0, self.s["blocks"], 0
+            quick = now is not None and self.batch is not None      # 新しいブロックで起こされるチェーンだけ。ほかは、試算の間は見張りのブロックの数が進まないので、前と同じく毎回受領書を聞く
             if self.batch is not None and not private:
                 self.asked[h] = seen
             for i, gap in enumerate(self.receipt_gaps(private)):
                 self.nap(gap, seen if i < 9 else None)
                 seen = self.s["blocks"]
+                if now and box.by.get(nonce, h) != h:      # 同じ番号の別の取引が入った：これは入らないので、費用は 0
+                    booked = True
+                    log_event({"event": "replaced", "tx": h, "loss_usd": 0.0})
+                    return
                 if said and isinstance(said[0], str):      # 出し直したら、どの口にも断られた：出ていない
                     booked = True
                     log_event({"event": "send_refused", "tx": h, "why": said[0][:160], "loss_usd": 0.0})
                     return
-                try:
-                    rec = rpc(self.n, "eth_getTransactionReceipt", [h])
-                    null_at = time.time()
-                except Exception:  # noqa: BLE001
-                    rec = None
+                small = quick and ev["profit_usd"] < BIG_USD      # 小口は急がない列で聞く（見張りには待たせない）。読めなければ、すぐ本番の列で聞き直す
+                front = quick and not small and self.in_front(nonce)      # 次に入る大口：番号の数の答えを待たずに受領書を聞く（着いた人を、同じブロックのうちにもう一度試せるように）
+                if front:
+                    self.counted()
+                    rec = self.receipt(h)
+                told = not quick or i % 8 == 7 or not rec and self.is_in(nonce)      # まだ入っていなければ聞かない（8 回に 1 回は、数を信じずに受領書を聞く）
+                if small and told and h in self.asked:
+                    self.asked[h] = seen
+                if told and not rec:
+                    rec = small and self.receipt(h, 2, True) or self.receipt(h)
+                    null_at = time.time() if rec is None else null_at
                 if rec:
+                    break
+                tries += quick and told
+                if tries > GIVE_UP:              # 番号は入ったのに、受領書がずっと読めない
                     break
                 if i >= 9:
                     self.asked.pop(h, None)      # ここからは 1 秒おき：見張りは、この取引の答えを毎ブロック待たない
@@ -2189,6 +2521,10 @@ class Chain(threading.Thread):
                 self.s["private_dropped"] = self.s.get("private_dropped", 0) + 1
                 log_event({"event": "private_dropped", "tx": h, "loss_usd": 0.0})
                 return
+            if not rec and now and now["dead"]:      # 置き換えた：最悪の額は、後の取引の方が数える
+                booked = True
+                log_event({"event": "replaced", "tx": h, "loss_usd": 0.0})
+                return
             if not rec:
                 # 届いたか分からない：最悪の場合（ガス上限すべて）を損失として数える
                 booked = True
@@ -2197,7 +2533,11 @@ class Chain(threading.Thread):
                 return
             fee_usd = fee_usd_of(self.n, rec, max_fee, native, self.c["l1_fee_usd"])
             landed = rec["status"] == "0x1"
-            if landed:
+            if ev.get("clear"):      # 番号を空けただけ
+                booked = True
+                self.ledger.add(loss_usd=fee_usd)
+                log_event({"event": "cleared", "tx": h, "fee_usd": fee_usd})
+            elif landed:
                 got = received(rec, ev["debt"], OWNER)
                 more = gas_added(rec, self.contract)      # 利益のうち、ガス（native）で受け取った分
                 self.s["gas_added"] = round(self.s.get("gas_added", 0) + more / 1e18, 3)
@@ -2220,19 +2560,24 @@ class Chain(threading.Thread):
             if not booked:
                 self.ledger.add(loss_usd=cost)
         finally:
-            self.ledger.release(cost)
-            box = outbox(self.n)
             with box.lock:
-                box.wei = max(0, box.wei - wei)
+                if now:                          # 置き換えられた取引：残高と損の枠は、もう次の取引に引き継いである
+                    cost, now["cost"], now["over"] = now["cost"], 0.0, True
+                    if box.recs.get(nonce) is now:
+                        del box.recs[nonce]
+                box.wei = max(0, box.wei - (0 if now and now["taken"] else wei))
                 if rec and nonce is not None:
+                    box.by[nonce] = h
                     box.mined(nonce)
                 elif not private:
                     box.drop(nonce, raw)
-            if not (said and isinstance(said[0], str)):
-                self.note_lost(user, booked and not landed and not private)
-            self._after(user, landed, self.inflight.get(user))
-            self.sent_calls.pop(user, None)
-            self.inflight.pop(user, None)
+            self.ledger.release(cost)
+
+            def back():
+                if rec or not now and not (said and isinstance(said[0], str)):      # 入らなかった・置き換えた取引は、続けて取り消された回数を変えない
+                    self.note_lost(user, booked and not landed and not private)
+                self._after(user, landed, self.inflight.get(user))
+            self._done(ev, back)
             self.asked.pop(h, None)              # 最後：これを見て、見張りがこの人をもう一度試す
 
     def check_contract(self):
@@ -2365,7 +2710,7 @@ class Chain(threading.Thread):
     def _many(self, users, head, tag, cold=False, book=True):
         """users をまとめて試し、決まった人から送る。売り場の帳面が使えれば（book）、だれのどれだけをどこで売るかを手元で決め、全員を続けて入れたとして 1 回で確かめてすぐ送る。
         帳面で決められない人は、前の試算（割れる前に試しておいた分）を同じように確かめる。それも無い人・駄目だった人（cold）は、道と額を探す段から。"""
-        TAG.v, t0, left = tag, time.time(), set(users)
+        TAG.v, t0, left, deaf = tag, time.time(), set(users), set()      # deaf：聞けなかった人。取れる形が無いとは言えないので、待ちを伸ばさずに次のブロックで試す
 
         def send(rows):
             for u, b, wei in self.shares(rows, head):
@@ -2380,7 +2725,7 @@ class Chain(threading.Thread):
                     left.discard(u)
                     self._hands.submit(self._handle_one, u, head, tag)
             if len(good) > 1:                         # 同じ回に何人も決まった：続けて入れたとして確かめてから
-                good = [(u, None) for u in chained([u for u, _ in good])]
+                good = [(u, None) for u in chained([u for u, _ in good]) if u not in deaf]
             send(good + [(u, None) for u, ok, b in out if ok and not b])      # None：いま取れる形が無い
 
         def chained(us, rows=None):
@@ -2390,8 +2735,9 @@ class Chain(threading.Thread):
             for _ in range(3):
                 if not rows:
                     break
-                good, again, none = self.batch.chain(rows)
-                lost += none
+                good, again, none, unheard = self.batch.chain(rows)
+                lost += none + unheard
+                deaf.update(unheard)
                 send(good)
                 rows = [x for x in map(self.batch.ready, again) if x]
                 lost += [u for u in again if u not in {x[1] for x in rows}]
@@ -2409,7 +2755,7 @@ class Chain(threading.Thread):
                     self._hands.submit(self._many, rest, head, tag, not rows, False)      # 帳面で決めた人のほかは、前のやり方で
                 rest = chained(warm, rows or None)
                 if time.time() - self.head_at > COLD_UNTIL * self.c["block_sec"]:      # 道と額を探し直しても次のブロックに間に合わない：新しいブロックの状態で入り直す
-                    send([(u, None) for u in rest])
+                    send([(u, None) for u in rest if u not in deaf])
                     rest = []
             if rest:
                 self.reread(rest)
@@ -2424,9 +2770,9 @@ class Chain(threading.Thread):
         """いまの残高で払えるガスの合計（次のブロックに入れる値段で）。まだ分からなければ None。"""
         q = self._quotes
         try:
-            floor = int(self.answer(q, "blk", 0.3)["baseFeePerGas"], 16) * 9 // 8 + max(self.answer(q, "tip", 0.3), self.mid())
+            floor = min(self.cap_wei(), int(self.answer(q, "blk", 0.3)["baseFeePerGas"], 16) * 9 // 8 + max(self.answer(q, "tip", 0.3), self.mid()))
             bal = self.balance(q)
-            return None if bal is None or floor <= 0 else max(0, bal - outbox(self.n).wei) * 100 // (floor * 107)
+            return None if bal is None or floor <= 0 else max(0, bal - outbox(self.n).wei + sum(w for _, w in self.loosened())) * 100 // (floor * 107)
         except Exception:  # noqa: BLE001
             return None
 
@@ -2473,9 +2819,9 @@ class Chain(threading.Thread):
             self.s["blocks"] += 1
             last, self.head_at, self.head_no = head, time.time(), head
             if self.batch is not None:      # 混み具合は 1 ブロックで何倍にもなるので、前のブロックのうちに聞いたものでは足りない
-                self.mids, self.mids_at = [submit(self.mid_tip)] + self.mids[:1] if watch and self.near() else [], time.time()
-            if self.batch is not None and outbox(self.n).out:
-                self.push_stuck(head)
+                self.mids, self.mids_at = [submit(self.mid_tip)] + self.mids[:1] if watch and self.near() or outbox(self.n).recs else [], time.time()
+            if self.batch is not None and outbox(self.n).recs:      # 前のブロックに入れなかった取引を見直すのに使う（loosen）。見張りの読み取りに、速い口を先に使わせる
+                submit(self.ask_soon, head)
         if TAG.v == "pending":
             self.s["pending_checks"] = self.s.get("pending_checks", 0) + 1
         shelf = self.shelf()
@@ -2489,6 +2835,13 @@ class Chain(threading.Thread):
             res = self.read_watch(watch)
         if new_head and res is not None and self.asked:
             self.await_receipts()
+        if new_head and outbox(self.n).recs:
+            try:
+                self.loosen(head)
+            except Exception as e:  # noqa: BLE001  値段が読めなければ、前と同じ（そのまま待つ）
+                self._error(e)
+        if new_head and self.batch is not None and outbox(self.n).out:      # 見張りの読み取りの後：前は先に出し直していて、その分、読み取りが遅い口に回っていた
+            self.push_stuck(head)
         due = []
         for u, (ok, b) in zip(watch, res or []):
             if not ok:
@@ -2510,9 +2863,13 @@ class Chain(threading.Thread):
             if u not in self.inflight and u not in self.busy and now - self.tried.get(u, 0) > self.wait_of(u) and now >= self.lost.get(u, (0, 0.0))[1]:
                 again = self.tried.get(u, 0) >= self.fell[u]
                 due.append((again, self.tried[u] if again and self.batch is not None else 0, -w[1], u))      # まだ試していない人が先（借金の大きい順）、試した人は前に試したのが古い順
+        if new_head:
+            self.clear_way(bool(due))
         if due:
             self.s["due_max"] = max(self.s.get("due_max", 0), len(due))
             self.work([u for *_, u in sorted(due)][:TRY_MAX if self.batch is None else WAVE_MAX], head)
+            if new_head and self.batch is not None and not self.busy:      # 試し終わっても使われなかった番号が、後ろを止めたままなら空ける
+                self.clear_way(False)
         if new_head and self.batch is not None and self.reserves is not None and not twin:
             try:
                 self.get_ready(head)

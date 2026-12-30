@@ -515,8 +515,8 @@ def test_no_table_no_shelf(monkeypatch, tmp_path):
 class Fake:
     """まとめた試算（batch.py）の代わり。book：帳面の代わり（rows の答えを決めておく）。"""
 
-    def __init__(self, ch, rows=(), none=(), ok=(), ready=()):
-        self.ch, self.ok, self.old, self.calls, self.book, self.s = ch, set(ok), set(ready), [], self, {}
+    def __init__(self, ch, rows=(), none=(), ok=(), ready=(), deaf=()):
+        self.ch, self.ok, self.old, self.deaf, self.calls, self.book, self.s = ch, set(ok), set(ready), set(deaf), [], self, {}
         self.answer = (list(rows), list(none))
 
     def begin(self):
@@ -533,7 +533,7 @@ class Fake:
 
     def chain(self, rows):
         self.calls.append(("chain", tuple((x[1], x[3][0]) for x in rows)))
-        return [(x[1], {"profit_usd": x[0], "how": x[3][0]}) for x in rows if x[1] in self.ok], [], [x[1] for x in rows if x[1] not in self.ok]
+        return [(x[1], {"profit_usd": x[0], "how": x[3][0]}) for x in rows if x[1] in self.ok], [], [x[1] for x in rows if x[1] not in {*self.ok, *self.deaf}], [x[1] for x in rows if x[1] in self.deaf]
 
     def wave(self, users, fire):
         self.calls.append(("wave", tuple(users)))
@@ -590,6 +590,17 @@ def test_a_plan_that_fails_the_check_is_searched_again_only_in_time(monkeypatch,
     ch.head_at = time.time() - 5                                                            # 次のブロックに間に合わない：探し直さず、新しいブロックで入り直す
     many(ch, U[:2])
     assert got == [(U[0], "step", 9), (U[1], None, None)] and not any(x[0] == "wave" for x in ch.batch.calls)
+
+
+def test_a_person_whose_question_got_no_answer_is_not_counted_as_hopeless(monkeypatch, tmp_path):
+    """続けて入れた確かめを聞けなかった（急がない列が混んでいた）だけの人：間に合う間は道と額を探す段へ。間に合わなければ何もせず次のブロックで試す（「取れる形が無い」と数えて待ちを倍にしない）。"""
+    ch, got = wired(monkeypatch, tmp_path, rows=[plan_row(U[0], 5.0), plan_row(U[1], 3.0)], ok=[U[0]], deaf=[U[1]])
+    many(ch, U[:2])
+    assert got == [(U[0], "step", 9), (U[1], "wave", 9)]
+    ch, got = wired(monkeypatch, tmp_path, rows=[plan_row(U[0], 5.0), plan_row(U[1], 3.0)], ok=[U[0]], deaf=[U[1]])
+    ch.head_at = time.time() - 5
+    many(ch, U[:2])
+    assert got == [(U[0], "step", 9)] and not ch.busy
 
 
 @pytest.mark.parametrize("how", ["前の契約", "帳面が無い", "帳面が壊れた", "決められない"])

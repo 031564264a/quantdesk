@@ -58,3 +58,29 @@ def test_live_call_marks_the_chain_and_clears_waiting():
     r = Router([p], clock=lambda: t[0], sleep=sleep)
     assert r.call("live", "bsc", "eth_call", [{}, "latest"], lambda q, b: ({"result": "0x1"}, 1.0), fresh=True) == {"result": "0x1"}
     assert set(seen) == {1} and r.live_waiting["bsc"] == 0 and r.live_seen["bsc"] >= 100.0
+
+
+def test_the_first_choice_of_live_is_used_last_by_the_others_only_while_live_is_running():
+    """12-30：清算の本番 bot の急がない試算（paper の列）と、ほかの単位の paper が、本番の第一候補（毎秒 12 回の速い口）を先に使い、
+    新しいブロックの直後の見張りの読み取りが遅い公開ノードに回っていた。"""
+    t = [100.0]
+    main = Provider("polygon_public", ["polygon"], "http://m", 12, 10 ** 9, ["live", "paper", "research"])
+    pub = [Provider("pub_polygon_%d" % i, ["polygon"], "http://%d" % i, 4, 10 ** 9, ["live", "unit", "paper", "research"]) for i in (1, 2)]
+    own = Provider("infura_polygon", ["polygon"], "http://i", 2, 10 ** 9, ["paper", "research"])
+    r = Router([main, *pub, own], clock=lambda: t[0])
+    others = {"pub_polygon_1", "pub_polygon_2", "infura_polygon"}
+    r.live_seen["polygon"] = t[0]
+    for lane in ("paper", "research"):
+        assert r.pick(lane, "polygon").name in others
+        assert r.pick(lane, "polygon", skip=others) is main          # ほかが使えなければ使う
+    for p in (*pub, own):
+        p.window.extend([t[0]] * 4)
+    assert r.pick("paper", "polygon") is main and r.pick("live", "polygon") is main
+    for p in (*pub, own):
+        p.window.clear()
+    assert r.pick("live", "polygon") is main                         # 本番は、今までどおり第一候補から
+    for p in (*pub, own):
+        p.used_month = 10 ** 6
+    assert r.pick("paper", "polygon").name in others
+    t[0] += 60                                                       # 本番が止まっているチェーン：前と同じ（残りの枠が多い所から）
+    assert r.pick("paper", "polygon") is main and r.pick("research", "polygon") is main

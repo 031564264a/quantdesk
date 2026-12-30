@@ -2,6 +2,7 @@
 送る前の守り（最低利益・1 回と 1 日の上限・残高・番号・停止スイッチ）が前のままかも見る。"""
 import importlib.util
 import json
+import random
 import sys
 import threading
 import time
@@ -571,10 +572,16 @@ def test_new_fallers_are_retried_every_block_only_with_batch(monkeypatch, tmp_pa
 
 
 gas_gwei = [100]      # 基本料金（試すごとに変える）
+all_in = [False]       # 出した取引は全部ブロックに入った、と答えるか
+
+
+def crowd(b, tip, low=None):
+    """混み具合を聞く仕事の答え（mid_tip）：（目安のチップ, 下から 10% の線）。gwei で書く。"""
+    return b.submit(lambda: (int(tip * 10 ** 9), int((tip / 1.5 if low is None else low) * 10 ** 9)))
 
 
 def sender(b, monkeypatch, tmp_path, balance, limits=None, base=100):
-    gas_gwei[0] = base
+    gas_gwei[0], all_in[0] = base, False
     limits = limits or {"x_per_tx_usd": 5, "n_daily_loss_usd": 20, "max_gas_gwei": {"polygon": 3000}}
     monkeypatch.setattr(b, "MODE", "send")
     monkeypatch.setattr(b, "HERE", tmp_path)
@@ -589,7 +596,7 @@ def sender(b, monkeypatch, tmp_path, balance, limits=None, base=100):
     def rpc(chain_, method, params, *a, **k):
         asked.append(method)
         if method == "eth_getTransactionCount":
-            return "0x7"
+            return "0x7" if params[1] == "pending" or not all_in[0] else hex(7 + len({t["nonce"] for t in sent}))      # latest：もう入った番号の数。ふだんは、まだ 1 本も入っていない
         if method == "eth_sendRawTransaction":
             sent.append(params[0])
             return "0xh%d" % params[0]["nonce"]
@@ -671,13 +678,13 @@ def test_a_big_liquidation_is_not_priced_below_the_small_ones(monkeypatch, tmp_p
     前は、見込み 2,435 ドル（枠 800 万ガス）が残高の 12 分の 1 を割って 445 gwei、2 ドルの小さい方が 1,338 gwei で、5 本とも入れなかった。"""
     _, _, b = load()
     c, *_ = sender(b, monkeypatch, tmp_path, 44.8)
-    c.mids, c.mids_at = [b.submit(lambda: 948 * 10 ** 9)], time.time()
+    c.mids, c.mids_at = [crowd(b, 948)], time.time()
     one, who = c.simulate(A), ["0x%040x" % i for i in range(1, 6)]
     rows = [(u, {**one, "profit_usd": p, "gas_used": g, "gas_max": 12_000_000}) for u, p, g in zip(who, (1.3, 2435.0, 331.0, 2.1, 37.0), (900_000, 6_100_000, 5_500_000, 1_100_000, 3_000_000))]
     out = [(u, w / (b.gas_room(x, False) * 107 // 100) / 1e9) for u, x, w in c.shares(rows, 1)]
     assert [u for u, _ in out] == [who[1], who[2], who[4], who[3], who[0]]
     gwei = [p for _, p in out]
-    assert all(1.49 < p / (112.5 + 948) < 1.51 for p in gwei[:3]) and gwei[3:] == [0, 0]      # 2 ドルの小口は、次の大きい人の分（3,000 万ガス＝31.8 POL）が残らないので出さない
+    assert 2700 < gwei[1] <= gwei[0] < 2800 and gwei[2:] == [0, 0, 0]      # 見込みのほとんどを占める 2 人に、残高いっぱいまで。37 ドルの 1 人を入れると、2 人の入る割合が下がる分の方が大きい
 
 
 def test_small_ones_leave_the_balance_for_the_next_big_one(monkeypatch, tmp_path):
@@ -685,7 +692,7 @@ def test_small_ones_leave_the_balance_for_the_next_big_one(monkeypatch, tmp_path
     _, _, b = load()
     for fills, least in ((True, 4.5), (False, 13.5)):      # 勝ったら POL が足される契約なら 1,000 万ガス分、足されない契約なら 3,000 万ガス分を残す
         c, *_ = sender(b, monkeypatch, tmp_path, 60.0)
-        c.mids, c.mids_at, c.fills, pol = [b.submit(lambda: 3375 * 10 ** 8)], time.time(), fills, [60.0]
+        c.mids, c.mids_at, c.fills, pol = [crowd(b, 337.5)], time.time(), fills, [60.0]
         monkeypatch.setattr(c, "balance_quote", lambda pol=pol: int(pol[0] * 10 ** 18))
         one, n = c.simulate(A), [0, 0]
 
@@ -714,10 +721,10 @@ def test_a_small_one_never_holds_up_the_numbers_behind_it(monkeypatch, tmp_path)
 
 
 def test_a_price_that_cannot_enter_the_next_block_takes_no_number(monkeypatch, tmp_path):
-    """混んだブロック：直前 2 ブロックの真ん中のチップが 900 gwei。1 POL では入れる値段に届かないので、番号を使わずに見送る（出すと、後の番号の取引も止まる）。"""
+    """混んだブロック：チップの目安が 900 gwei・下から 10% の線が 800。1 POL では入れる値段に届かないので、番号を使わずに見送る（出すと、後の番号の取引も止まる）。"""
     _, _, b = load()
     c, sent, asked, events = sender(b, monkeypatch, tmp_path, 1.0)
-    c.mids, c.mids_at = [b.submit(lambda: 900 * 10 ** 9), b.submit(lambda: 300 * 10 ** 9)], time.time()
+    c.mids, c.mids_at = [crowd(b, 900, 800), crowd(b, 300)], time.time()
     best = c.simulate(A)
     c.handle(A, 1, best=dict(best), asked=True)
     assert not sent and events[-1]["event"] == "skip_balance" and "eth_getTransactionCount" not in asked[1:] and not c.sent_calls
@@ -727,28 +734,110 @@ def test_a_price_that_cannot_enter_the_next_block_takes_no_number(monkeypatch, t
     assert sent[0]["maxPriorityFeePerGas"] >= 900 * 10 ** 9 and sent[0]["maxFeePerGas"] >= (112.5 + 900) * 10 ** 9
 
 
-def test_the_floor_is_the_middle_tip_of_the_last_blocks(monkeypatch, tmp_path):
+def test_the_floor_comes_from_the_tips_of_the_last_block(monkeypatch, tmp_path):
+    """入れる値段の目安＝直前のブロックの「下から 30% の線」の 1.5 倍（満杯のブロック 3,461 で、次に入るのは 97〜98%）。"""
     _, _, b = load()
     c, *_ = sender(b, monkeypatch, tmp_path, 5.0)
-    asked = []
+    asked, block, naps = [], [8], []
 
     def rpc(chain_, method, params, *a, **k):
         asked.append((method, params))
-        return {"reward": [[hex(208 * 10 ** 9)], [hex(469 * 10 ** 9)]]}
+        return {"oldestBlock": hex(block[0]), "reward": [[hex(208 * 10 ** 9), hex(400 * 10 ** 9)]]}
     monkeypatch.setattr(b, "rpc", rpc)
-    assert c.mid_tip() == 469 * 10 ** 9 and asked == [("eth_feeHistory", ["0x2", "latest", [50]])]
+    monkeypatch.setattr(b.time, "sleep", naps.append)
+    assert c.mid_tip() == (600 * 10 ** 9, 208 * 10 ** 9) and asked == [("eth_feeHistory", ["0x1", "latest", [10, 30]])] and not naps
+    c.head_no = 9                                # 1 つ前のブロックの答え：1 回だけ聞き直す
+    assert c.mid_tip() == (600 * 10 ** 9, 208 * 10 ** 9) and len(asked) == 3 and len(naps) == 1
+    monkeypatch.undo()
+    c, *_ = sender(b, monkeypatch, tmp_path, 5.0)
     monkeypatch.setattr(b, "rpc", lambda *a, **k: 1 / 0)
-    assert c.mid_tip() == 0                      # 読めなければ、標準のチップだけで決める
+    assert c.mid_tip() == (0, 0)                 # 読めなければ、標準のチップだけで決める
     monkeypatch.setattr(b, "rpc", lambda n, m, p, *a, **k: {"baseFeePerGas": hex(10 ** 11)} if m == "eth_getBlockByNumber" else "0x7")
-    c.mids = [b.submit(lambda: 0)]
+    c.mids = [crowd(b, 0)]
     assert c.quotes(1)[1] == (10 ** 11, 230 * 10 ** 9, 30 * 10 ** 9)
-    c.mids, c.mids_at = [b.submit(lambda: 469 * 10 ** 9), b.submit(lambda: 980 * 10 ** 9)], time.time()      # いまのブロックで聞いた分と、1 つ前で聞いた分
-    assert c.quotes(1)[1] == (10 ** 11, 1180 * 10 ** 9, 980 * 10 ** 9)
-    c.mids, c.mids_at = [b.submit(b.time.sleep, 2), b.submit(lambda: 700 * 10 ** 9)], time.time()      # いまのブロックの答えが返らない：待たずに、1 つ前で聞いた分で決める
+    c.mids, c.mids_at = [crowd(b, 469, 300), crowd(b, 980, 700)], time.time()      # いまのブロックで聞いた分を使う（その前のブロックは、入れるかどうかとほとんど関係が無い）
+    assert c.quotes(1)[1] == (10 ** 11, 669 * 10 ** 9, 469 * 10 ** 9) and c.mid(1) == 300 * 10 ** 9
+    c.mids, c.mids_at = [crowd(b, 0), crowd(b, 700)], time.time()                  # 読めなかった：1 つ前で聞いた分
+    assert c.quotes(1)[1][2] == 700 * 10 ** 9
+    c.mids, c.mids_at = [b.submit(b.time.sleep, 2), crowd(b, 700)], time.time()    # いまのブロックの答えが返らない：長くは待たずに、1 つ前で聞いた分で決める
     t0 = b.time.time()
     assert c.quotes(1)[1][2] == 700 * 10 ** 9 and b.time.time() - t0 < 1
     c.mids_at, t0 = time.time() - b.MID_WAIT_SEC, b.time.time()      # 待つのは、聞いた時から数えて MID_WAIT_SEC まで（後から来た人が、もう一度最初から待たない）
     assert c.quotes(1)[1][2] == 700 * 10 ** 9 and b.time.time() - t0 < 0.1
+
+
+def crowded(b, monkeypatch, tmp_path, balance, base, tip, low, cap=3000):
+    """混んだブロックの見張り。戻り値：配り方（名前 → 値段の gwei。送らない人は 0 か -1）を返す関数と、送る係一式。"""
+    c, sent, asked, events = sender(b, monkeypatch, tmp_path, balance, {"x_per_tx_usd": 5, "n_daily_loss_usd": 20, "max_gas_gwei": {"polygon": cap}}, base=base)
+    c.mids, c.mids_at = [crowd(b, tip, low)], time.time()
+    one = c.simulate(A)
+
+    def go(*usd, gas=1_500_000):
+        rows = [("0x%040x" % (i + 1), {**one, "profit_usd": float(p), "gas_used": gas}) for i, p in enumerate(usd)]
+        out = {int(u, 16) - 1: (b.gas_room(x, False), w, x) for u, x, w in c.shares(rows, 1)}
+        return [out[i][1] if out[i][1] <= 0 else round(out[i][1] / (out[i][0] * 107 // 100) / 1e9) for i in range(len(usd))], out[0][2]
+    return go, c, sent, asked, events
+
+
+def test_when_the_usual_price_is_over_the_limit_it_goes_at_the_limit_if_that_can_enter(monkeypatch, tmp_path):
+    """02-01 の 82382513 の形：基本料金 1,365。チップの目安は 5,214 gwei（同じ 6,000 gwei の取引が大量）で、値段の上限 3,000 を超える。下から 10% の線は 1,061 で、上限ちょうどなら 8〜9 割入れる。
+    前は、このブロックで見込み 688・238・234 ドルの清算を 1 本も出さなかった。上限そのものは変えない。"""
+    _, _, b = load()
+    go, c, sent, asked, events = crowded(b, monkeypatch, tmp_path, 120.0, 1365, 5214, 1061)
+    prices, first = go(688, 238, 234, 12)
+    assert prices[:3] == [3000, 3000, 3000] and first["pay_in"] == 3000 * 10 ** 9
+    best = {**c.simulate(A), "profit": 688 * 10 ** 6, "profit_usd": 688.0}
+    c.handle(A, 1, best=best, asked=True)
+    assert [t["maxFeePerGas"] for t in sent] == [3000 * 10 ** 9] and sent[0]["maxPriorityFeePerGas"] == (3000 - 1365) * 10 ** 9      # 残りは全部チップに
+    assert events[-1]["event"] == "sent" and events[-1]["pay_in"] == 3000 * 10 ** 9
+
+
+def test_at_the_limit_nothing_is_sent_when_it_would_not_enter(monkeypatch, tmp_path):
+    """10% の線も高い（6,000 gwei）：上限ちょうどでは入れないので、番号を使わずに見送る。小口は、ほぼ入る値段でなければ出さない。混み具合が読めないときは、目安だけで決める（上限を超えるなら、だれも出さない）。"""
+    _, _, b = load()
+    go, c, sent, asked, events = crowded(b, monkeypatch, tmp_path, 60.0, 1287, 9000, 6000)
+    best = {**c.simulate(A), "profit": 688 * 10 ** 6, "profit_usd": 688.0}
+    c.handle(A, 1, best=best, asked=True)
+    assert not sent and not c.sent_calls and events[-1]["event"] == "skip_gas_price_over_cap"
+    go, c, *_ = crowded(b, monkeypatch, tmp_path, 120.0, 1331, 2046, 1500)      # 10% の線の 1.07 倍：8 割弱。大口は出すが、小口は待つ
+    assert go(688, 12)[0] == [3000, 0]
+    go, c, *_ = crowded(b, monkeypatch, tmp_path, 60.0, 1331, 2046, 0)         # 10% の線が読めない
+    prices, first = go(688, 12)
+    assert prices == [0, 0] and "pay_in" not in first
+
+
+def test_the_price_and_the_number_of_people_are_worth_most_together(monkeypatch, tmp_path):
+    """入る割合 × 配れる人の見込みの合計 − ガス代が、いちばん大きい人数と値段。値段は、残高と上限で払える所まで（ガス代 0.1〜0.5 ドルより、入れない 1 割の方がずっと高い）。"""
+    _, _, b = load()
+    gas = (int(1_500_000 * 1.3) + 100_000) * 107 // 100                        # 1 人 219 万
+    pol = lambda n, gwei: n * gas * gwei / 1e9 * 1.0001  # noqa: E731
+    for n, price, usd, want in (                                               # 目安は 400 × 9/8 + 900 ＝ 1,350 gwei。10% の線は 500
+            (3, 3000, (300, 250, 200), [3000] * 3),                            # 残高が多い：上限まで
+            (3, 1350, (300, 250, 200), [1350] * 3),
+            (3, 1100, (300, 250, 200), [1100] * 3),                            # 目安なら 2 人。1,100 まで下げれば 3 人とも入れる（10% の線の 1.36 倍）
+            (3, 1100, (300, 250, 31), [1650, 1650, 0]),                        # 3 人目の見込みが小さい：値段を下げず、2 人に全部
+            (3, 700, (300, 250, 200), [1050, 1050, 0]),                        # 3 人には、入れない値段（10% の線の 0.56 倍）しか払えない
+            (1, 600, (300, 250, 200), [0, 0, 0])):                             # 1 人にも足りない
+        go, *_ = crowded(b, monkeypatch, tmp_path, pol(n, price), 400, 900, 500)
+        got, first = go(*usd)
+        assert got == want and first.get("pay_in") == (pytest.approx(want[0] * 10 ** 9, rel=0.001) if 0 < want[0] < 1350 else None), (n, price, usd)
+
+
+def test_with_balance_to_spare_the_big_ones_are_raised_so_they_do_not_stand_behind_the_others(monkeypatch, tmp_path):
+    """01-30 の 82308597 の形：基本料金 977・目安 1,309・10% の線は 104 で、入るだけなら 1,650 gwei（線の 6 倍）で足りる。その値段だと同じブロックの相手の後ろに並び、
+    見込み 1,038 ドルの 1 本が取り消された（1.5 倍の 1,964 gwei なら勝てた）。次の大きい人の分（1,000 万ガス＝13 POL）を残せるときだけ、大きい人から上げる。"""
+    _, _, b = load()
+    go, *_ = crowded(b, monkeypatch, tmp_path, 45.0, 977, 210, 104)
+    assert go(3300, 1038, 45)[0] == [1964, 1964, 1964]
+    go, *_ = crowded(b, monkeypatch, tmp_path, 23.9, 977, 210, 104)            # 3 人に配ると、残りは 13 POL：上げない
+    assert go(3300, 1038, 45)[0] == [1650, 1650, 1650]
+
+
+def test_the_chance_to_enter_grows_with_the_tip():
+    _, _, b = load()
+    xs = [b.enter_odds(x / 100) for x in range(0, 701)]
+    assert xs[0] == 0 and xs == sorted(xs) and xs[-1] == b.ENTER[-1][1] and b.enter_odds(1.0) == 0.69 and abs(b.enter_odds(0.875) - 0.41125) < 1e-9
+    assert b.ENTER_MIN < b.enter_odds(1.0) < b.ENTER_OK < b.enter_odds(1.5)
 
 
 def test_the_middle_tip_is_asked_at_every_block_only_when_someone_is_near(monkeypatch, tmp_path):
@@ -757,7 +846,7 @@ def test_the_middle_tip_is_asked_at_every_block_only_when_someone_is_near(monkey
     ticking(b, c, monkeypatch, {A: (100, 1.5)})
     n, h = [], [5]
     monkeypatch.setattr(b, "head_of", lambda x: h[0])
-    monkeypatch.setattr(c, "mid_tip", lambda: n.append(1) or 7)
+    monkeypatch.setattr(c, "mid_tip", lambda: n.append(1) or (7, 5))
     c.tick(4)
     assert c.hf[A] == 1.5 and not n and not c.mids      # 静かな日は聞かない
     c.hf[A] = 1.001
@@ -805,7 +894,7 @@ def test_price_is_lowered_to_the_share_without_an_estimate(monkeypatch, tmp_path
     c.handle(A, 1)
     assert len(sent) == 1 and "eth_estimateGas" not in asked
     t = sent[0]
-    assert t["gas"] * t["maxFeePerGas"] <= 2.5e18 and 946 * 10 ** 9 > t["maxFeePerGas"] >= 930 * 10 ** 9 and t["maxPriorityFeePerGas"] < 46 * 10 ** 9      # 残高が少ない：上げない
+    assert t["gas"] * t["maxFeePerGas"] <= 2.5e18 and 946 * 10 ** 9 > t["maxFeePerGas"] >= 930 * 10 ** 9 and t["maxPriorityFeePerGas"] == t["maxFeePerGas"] - 800 * 10 ** 9      # 残高が少ない：上げない
     c.handle(B_, 1)      # 残り 2.06 POL：一番安い値段（2.04 POL）で、もう 1 人出せる
     c.handle(C_, 1)      # 残り 0.1 POL：入れない
     assert len(sent) == 2 and c.s["skip_balance"] == 1 and "eth_estimateGas" not in asked
@@ -997,7 +1086,7 @@ def test_people_who_share_a_pool_are_checked_in_the_order_they_are_sent(monkeypa
     before(A, {500: 100, 3000: 50})
     before(B_, {500: 90, 3000: 70})
     rows = [c.batch.ready(u) for u in (B_, A)]
-    good, again, none = c.batch.chain(rows)
+    good, again, none, _ = c.batch.chain(rows)
     assert [(u, x["fee"], x["profit"]) for u, x in good] == [(A, "direct:500", 100 * 10 ** 6), (B_, "direct:3000", 70 * 10 ** 6)] and not again and not none
     assert len(m.asked) == 1 and not c.sent_calls      # 1 往復だけ。確かめただけで、まだ送っていない
     # 別の売り場が良くなければ（6 割未満）、1 人目が売った後の値段で確かめた同じ売り場のまま
@@ -1008,16 +1097,15 @@ def test_people_who_share_a_pool_are_checked_in_the_order_they_are_sent(monkeypa
     before(A, {500: 100, 3000: 55})
     before(B_, {500: 20, 3000: 80})
     now[A][j[500][4]] = None
-    good, again, none = c.batch.chain([c.batch.ready(u) for u in (B_, A)])
+    good, again, none, _ = c.batch.chain([c.batch.ready(u) for u in (B_, A)])
     assert [(u, x["fee"]) for u, x in good] == [(A, "direct:3000")] and again == [B_] and not none
     # どの組も通らない人
     now[B_] = {}
-    good, again, none = c.batch.chain([c.batch.ready(B_)])
-    assert (good, again, none) == ([], [], [B_])
-    # 聞けなかった：道と額を探す段に回す
+    assert c.batch.chain([c.batch.ready(B_)]) == ([], [], [B_], [])
+    # 聞けなかった人は、「取れる形が無い」と分ける
     before(A, {500: 100})
     monkeypatch.setattr(b, "rpc", lambda *a, **k: 1 / 0)
-    assert c.batch.chain([c.batch.ready(A)]) == ([], [], [A]) and c.batch.fails == 1
+    assert c.batch.chain([c.batch.ready(A)]) == ([], [], [], [A]) and c.batch.fails == 1
 
 
 def test_an_old_or_changed_rehearsal_is_not_used(monkeypatch, tmp_path):
@@ -1372,13 +1460,13 @@ def test_a_number_that_was_too_big_is_forgotten_after_a_while(monkeypatch):
 def test_a_cancelled_receipt_makes_the_person_wait_and_a_good_one_does_not(monkeypatch, tmp_path):
     _, _, b = load()
     c, sent, _, _ = sender(b, monkeypatch, tmp_path, 100.0)
-    real, ok = b.rpc, ["0x0"]
+    real, ok, all_in[0] = b.rpc, ["0x0"], True
     monkeypatch.setattr(b, "rpc", lambda n, m, p, *a, **k: {"status": ok[0], "gasUsed": hex(10 ** 6), "effectiveGasPrice": hex(10 ** 11), "logs": []}
                         if m == "eth_getTransactionReceipt" else real(n, m, p, *a, **k))
     monkeypatch.setattr(c, "receipt_gaps", lambda private=False: [0.0] * 3)
     c.handle(A, 1, best=c.simulate(A), asked=True)
     assert soon(lambda: A not in c.inflight) and c.lost[A][0] == 1 and c.s["reverted"] == 1
-    ok[0] = "0x1"
+    ok[0], c.s["blocks"] = "0x1", c.s["blocks"] + 1
     c.handle(A, 1, best=c.simulate(A), asked=True)
     assert soon(lambda: A not in c.inflight) and A not in c.lost and c.s["landed"] == 1
 
@@ -1720,3 +1808,607 @@ def test_the_near_list_survives_a_full_look_over(monkeypatch, tmp_path):
             return dict.get(self, k, d)
     c.watch, c.hf = [A], Swapped({A: 1.001})
     assert c.near() == [A] and c.hf == {}
+
+
+class Node:
+    """作り物のノード：番号ごとにいちばん新しい取引を持つ。同じ番号は、値段もチップも 1 割以上高くないと断る。待っている分の費用の合計が残高を超えても断る。"""
+    def __init__(self, b, c, monkeypatch, balance):
+        self.pool, self.all, self.rec, self.balance, self.refuse = {}, [], {}, int(balance * 1e18), None
+        before = b.rpc
+
+        def rpc(chain_, method, params, *a, **k):
+            if method == "eth_sendRawTransaction":
+                return self.take(params[0])
+            if method == "eth_getTransactionReceipt":
+                return self.rec.get(params[0])
+            if method == "eth_getTransactionCount":
+                n = max((int(h[3:].split("_")[0]) for h in self.rec), default=6) + 1
+                while params[1] == "pending" and n in self.pool:      # 続いている番号の次（途中が空いていれば、そこ）
+                    n += 1
+                return hex(n)
+            return before(chain_, method, params, *a, **k)
+        monkeypatch.setattr(b, "rpc", rpc)
+        monkeypatch.setattr(c, "receipt_gaps", lambda private=False: [0.02] * 400)
+        monkeypatch.setattr(c, "nap", lambda sec, seen: time.sleep(sec))
+
+    def take(self, t):
+        if self.refuse:
+            raise RuntimeError(self.refuse)
+        old = self.pool.get(t["nonce"])
+        if old == t:
+            raise RuntimeError("already known")
+        if old and (t["maxFeePerGas"] * 10 < old["maxFeePerGas"] * 11 or t["maxPriorityFeePerGas"] * 10 < old["maxPriorityFeePerGas"] * 11):
+            raise RuntimeError("replacement transaction underpriced")
+        if sum(x["gas"] * x["maxFeePerGas"] for n, x in self.pool.items() if n != t["nonce"]) + t["gas"] * t["maxFeePerGas"] > self.balance:
+            raise RuntimeError("insufficient funds for gas * price + value")
+        assert t["maxPriorityFeePerGas"] <= t["maxFeePerGas"]
+        self.pool[t["nonce"]] = t
+        self.all.append(t)
+        return "0xh%d_%d" % (t["nonce"], len(self.all))
+
+    def mine(self, h, ok=True, gas=1_500_000):
+        self.rec[h] = {"status": "0x1" if ok else "0x0", "gasUsed": hex(gas), "effectiveGasPrice": hex(self.all[int(h.split("_")[1]) - 1]["maxFeePerGas"]), "logs": []}
+
+
+def stuck(b, monkeypatch, tmp_path, tip=300, now=900, balance=9.05, users=(A, B_), cap=3000, late=1.5):
+    """users の清算を、チップの目安 tip（gwei）で出した後、新しいブロックが来て、目安が now になった。まだ 1 本も入っていない。残高 9.05 POL：値段は目安のまま（余りで上げない）。"""
+    c, _, asked, events = sender(b, monkeypatch, tmp_path, balance, {"x_per_tx_usd": 5, "n_daily_loss_usd": 20, "max_gas_gwei": {"polygon": cap}}, base=400)
+    node = Node(b, c, monkeypatch, balance)
+    c.mids, c.mids_at = [crowd(b, tip, 0)], time.time()      # 10% の線が読めない：目安の値段ちょうどで出す
+    for u in users:
+        c.handle(u, 1)
+    c._quotes, c.head_no, c.head_at, c.s["blocks"] = {}, 2, time.time() + late, c.s["blocks"] + 1
+    c.mids, c.mids_at = [crowd(b, now)], time.time()
+    return c, node, asked, events
+
+
+def test_a_number_that_did_not_enter_is_taken_over_by_a_dearer_transaction(monkeypatch, tmp_path):
+    """番号 7・8 が、混み具合が上がって入れない：次に出す人がその番号を 1 割以上高い値段で使う。前は後ろに並ぶだけで、先頭が入るまで全部止まっていた。残高・損の枠は、番号ごとに 1 本分だけ。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, balance=9.4, cap=1500)
+    box, low = b.outbox("polygon"), [node.pool[n]["maxFeePerGas"] for n in (7, 8)]
+    assert set(c.inflight) == {A, B_} and box.wei == sum(t["gas"] * t["maxFeePerGas"] for t in node.pool.values())
+    c.loosen(2)
+    assert not c.inflight and not c.sent_calls and c.s["loosened"] == 2 and not c.asked      # 借り手は、もう一度試せる
+    assert len(node.all) == 2                                                               # ここでは何も送らない
+    for u in (C_, A, B_):
+        c.handle(u, 2)
+    assert [t["nonce"] for t in node.all] == [7, 8, 7, 8, 9] and all(node.pool[n]["maxFeePerGas"] * 10 >= x * 11 for n, x in zip((7, 8), low))
+    assert all(t["maxFeePerGas"] >= (450 + 900) * 10 ** 9 for t in node.all[2:])            # いまの混み具合で入れる値段
+    assert box.wei == sum(t["gas"] * t["maxFeePerGas"] for t in node.pool.values()) <= node.balance
+    assert set(c.inflight) == set(c.live) == {A, B_, C_} and c.s["swapped"] == 2
+    assert c.ledger.held == pytest.approx(sum(t["gas"] * t["maxFeePerGas"] / 1e18 * 0.05 for t in node.pool.values()), rel=0.01)
+    assert soon(lambda: sum(e["event"] == "replaced" for e in events) == 0)                 # 前の 2 本は、しばらく受領書を見続ける
+    for i in (3, 4, 5):
+        node.mine("0xh%d_%d" % (node.all[i - 1]["nonce"], i))
+    assert soon(lambda: not c.inflight and c.ledger.held == 0 and box.wei == 0 and not box.recs and not box.out)
+    assert sum(e["event"] == "landed" for e in events) == 3 and soon(lambda: sum(e["event"] == "replaced" and e["loss_usd"] == 0 for e in events) == 2)
+    assert not any(e["event"] == "no_receipt" for e in events) and box.next_nonce(10) == 10
+
+
+def test_numbers_are_left_alone_when_the_price_is_enough_or_cannot_be_raised(monkeypatch, tmp_path):
+    _, _, b = load()
+    c, node, *_ = stuck(b, monkeypatch, tmp_path, tip=900, now=880)           # いまの値段で足りる：次のブロックを待つ
+    c.loosen(2)
+    assert set(c.inflight) == {A, B_} and not c.s.get("loosened")
+    c, node, *_ = stuck(b, monkeypatch, tmp_path, late=0.1)                   # 新しいブロックが見える直前に出した：まだ入るはずがない
+    c.loosen(2)
+    assert set(c.inflight) == {A, B_}
+    c, node, *_ = stuck(b, monkeypatch, tmp_path, tip=2400, now=4000, balance=60.0)         # もう上限の近く：1 割上げられない
+    c.loosen(2)
+    assert set(c.inflight) == {A, B_}
+    c, node, *_ = stuck(b, monkeypatch, tmp_path)                             # 表に無いチェーン・まとめた試算が使えないとき：前と同じ
+    c.batch = None
+    c.loosen(2)
+    assert set(c.inflight) == {A, B_}
+    c.batch = object()
+    monkeypatch.setattr(b, "SHARED", set())
+    c.loosen(2)
+    assert set(c.inflight) == {A, B_}
+
+
+def test_a_refused_takeover_leaves_the_old_one_in_place(monkeypatch, tmp_path):
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path)
+    box = b.outbox("polygon")
+    wei, held = box.wei, c.ledger.held
+    c.loosen(2)
+    node.refuse = "replacement transaction underpriced"
+    with pytest.raises(RuntimeError):
+        c.handle(C_, 2)
+    assert box.wei == wei and c.ledger.held == pytest.approx(held) and not box.holes and C_ not in c.inflight and C_ not in c.live
+    node.refuse = None
+    c.handle(C_, 2)                               # 次は、同じ番号でもう一度
+    assert [t["nonce"] for t in node.all] == [7, 8, 7] and [r["nonce"] for r in box.loose()] == [8]
+
+
+def test_when_the_old_one_landed_after_all_only_that_one_is_counted(monkeypatch, tmp_path):
+    """置き換えた直後に、前の取引の方がブロックに入った：損益は、その 1 本の分だけ。後の取引は 0 で終わる。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, users=(A,))
+    box = b.outbox("polygon")
+    c.loosen(2)
+    c.handle(A, 2)                                # 同じ借り手を、同じ番号で出し直す
+    assert [t["nonce"] for t in node.all] == [7, 7]
+    node.mine("0xh7_1", ok=False)
+    assert soon(lambda: A not in c.inflight and c.ledger.held == 0)
+    fee = 1_500_000 * node.all[0]["maxFeePerGas"] / 1e18 * 0.05
+    assert [e["event"] for e in events if e["event"] in ("reverted", "replaced", "landed", "no_receipt")] == ["reverted", "replaced"]
+    assert c.ledger.loss_today() == pytest.approx(fee, rel=0.02) and box.wei == 0 and not box.recs
+
+
+def test_the_first_watcher_does_not_touch_the_new_transaction_of_the_same_person(monkeypatch, tmp_path):
+    """B の前の取引（番号 8）が残ったまま、B を番号 7 で出し直した：前の取引が後から終わっても、新しい取引の印は消えない。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path)
+    c.loosen(2)
+    c.handle(B_, 2)
+    assert [t["nonce"] for t in node.all] == [7, 8, 7]
+    node.mine("0xh8_2", ok=False)
+    assert soon(lambda: any(e["event"] == "reverted" for e in events)) and soon(lambda: b.outbox("polygon").recs.keys() <= {7})
+    time.sleep(0.1)
+    assert B_ in c.inflight and B_ in c.sent_calls and B_ not in c.lost
+
+
+def test_an_empty_transaction_clears_the_way_only_when_nobody_takes_the_number(monkeypatch, tmp_path):
+    """番号 7 は入れない値段、8 は入れる値段で、7 を使う人がいない：自分あての 0 円（21,000 ガス）で 7 を空ける。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, users=(A,))
+    box = b.outbox("polygon")
+    c.loosen(2)
+    c.clear_way(False)
+    time.sleep(0.05)
+    assert len(node.all) == 1                     # 後ろに何も無い：空けない
+    c.tried[A] = time.time()
+    box.recs[7]["loose"] = 0                      # A が 7 で待っている間に、B を高い値段で 8 に出した
+    c.handle(B_, 2)
+    c.loosen(2)
+    c.clear_way(True)
+    time.sleep(0.05)
+    assert len(node.all) == 2 and not box.recs[7]["taken"]       # これから試す人がいる：その人が先に使う
+    c.s["blocks"] += 1
+    (tmp_path / "KILL").write_text("")
+    c.clear_way(True)
+    assert soon(lambda: not box.recs[7]["taken"]) and len(node.all) == 2 and box.wei == sum(t["gas"] * t["maxFeePerGas"] for t in node.pool.values())
+    (tmp_path / "KILL").unlink()
+    c.clear_way(True)
+    assert soon(lambda: len(node.all) == 3)
+    t = node.all[-1]
+    assert (t["nonce"], t["gas"], t["to"], t["value"], t["data"], t["maxFeePerGas"]) == (7, 21_000, b.OWNER, 0, "0x", 3000 * 10 ** 9)
+    assert soon(lambda: c.s.get("cleared") == 1) and c.s["sent"] == 2
+    node.mine("0xh7_3", gas=21_000)
+    node.mine("0xh8_2")
+    assert soon(lambda: not c.inflight and c.ledger.held == 0 and box.wei == 0 and not box.recs)
+    done = [e for e in events if e["event"] == "cleared"]
+    assert len(done) == 1 and done[0]["fee_usd"] == pytest.approx(21_000 * 3e12 / 1e18 * 0.05, rel=0.01) and done[0]["fee_usd"] < 0.004 and sum(e["event"] == "landed" for e in events) == 1
+
+
+def test_the_balance_held_by_stuck_numbers_is_used_again(monkeypatch, tmp_path):
+    """残高は 2 人分だけ。前は、入れない 2 本が押さえたままで、次の人は「残高不足」だった。"""
+    _, _, b = load()
+    gas = int(1_500_000 * 1.3) + 100_000
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, balance=2 * gas * 1450 / 1e9 * 1.08)
+    people = [(u, c.simulate(u)) for u in (C_, A, B_)]
+    assert [x[2] > 0 for x in c.shares(people, 2)] == [True, False, False]      # 押さえたまま：残りは 1 人分
+    c.loosen(2)
+    rows = c.shares(people, 2)
+    assert [x[2] > 0 for x in rows] == [True, True, False]
+    for u, x, wei in rows:
+        c.handle(u, 2, best=x, asked=True, share=wei)
+    assert [t["nonce"] for t in node.all] == [7, 8, 7, 8] and sum(t["gas"] * t["maxFeePerGas"] for t in node.pool.values()) <= node.balance
+    assert b.outbox("polygon").wei == sum(t["gas"] * t["maxFeePerGas"] for t in node.pool.values())
+
+
+def test_the_watch_frees_stuck_people_and_tries_them_in_the_same_block(monkeypatch, tmp_path):
+    """見張りの 1 周の中で：新しいブロックが見えたら、入れなかった人を同じ周でもう一度試す。値段が読めなくても、見張りは止まらない。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, users=(A,), late=0.0)
+    got = []
+    monkeypatch.setattr(c, "work", lambda users, head: got.append((head, users)))
+    monkeypatch.setattr(b, "live_twin", lambda n: False)
+    monkeypatch.setattr(b, "head_of", lambda n: 2)
+    monkeypatch.setattr(c, "read_watch", lambda watch: [(True, b"".join(x.to_bytes(32, "big") for x in (10 ** 11, 9 * 10 ** 10, 0, 0, 0, 98 * 10 ** 16))) for _ in watch])
+    monkeypatch.setattr(c, "mid_tip", lambda: (900 * 10 ** 9, 600 * 10 ** 9))
+    monkeypatch.setattr(c, "push_stuck", lambda head: None)
+    monkeypatch.setattr(c, "get_ready", lambda head: None)
+    c.watch, c.last_full, c.hf = [A], time.time() + 1e6, {A: 0.99}
+    c._bal = (time.time(), node.balance)
+    box = b.outbox("polygon")
+    box.recs[7]["t"] -= 1.4
+    c.tick(1)
+    assert got == [(2, [A])] and c.s["loosened"] == 1
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, users=(A,), late=0.0)
+    monkeypatch.setattr(c, "loosen", lambda head: 1 / 0)
+    monkeypatch.setattr(c, "get_ready", lambda head: None)
+    monkeypatch.setattr(c, "read_watch", lambda watch: [(True, bytes(192)) for _ in watch])
+    c.watch, c.last_full = [A], time.time() + 1e6
+    n = c.s["errors"]
+    assert c.tick(1) == 2 and c.s["errors"] == n + 1, c.s.get("last_error")
+
+
+def test_receipts_are_not_asked_before_the_number_is_in(monkeypatch, tmp_path):
+    """入れないまま待つ取引が何本あっても、1 ブロックに聞くのは「もう入った番号の数」1 回（1 つも入っていなければ、1 つ前のブロックの答えかもしれないので 2 回）と、次に入る大口 3 本の受領書だけ。
+    前は、待っている全員が新しいブロックのたびに受領書を聞き、いちばん急ぐ見張りの読み取りが遅い口に回っていた。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, balance=90.0, users=())
+    seen, before = [], b.rpc
+
+    def rpc(chain_, method, params, *a, **k):
+        if method in ("eth_getTransactionReceipt", "eth_getTransactionCount"):
+            seen.append((method[7:], params[0] if method.endswith("Receipt") else params[1], bool(a[1:] and a[1])))
+        return before(chain_, method, params, *a, **k)
+    monkeypatch.setattr(b, "rpc", rpc)
+    monkeypatch.setattr(b, "BEHIND_WAIT", (0.0, 0.0, 0.0))
+    monkeypatch.setattr(c, "receipt_gaps", lambda private=False: [30.0] * 7)      # 新しいブロックが見えるまで待つ
+    monkeypatch.setattr(c, "nap", b.Chain.nap.__get__(c))
+    small = {**c.simulate(C_), "profit": 5 * 10 ** 6, "profit_usd": 5.0}
+    big = ["0x%040x" % (i + 1) for i in range(4)]
+    for u, best in [(u, c.simulate(u)) for u in big] + [(C_, small)]:
+        c.handle(u, 2, best=best, asked=True)
+    assert [t["nonce"] for t in node.all] == [7, 8, 9, 10, 11]
+    count, first = ("TransactionCount", "latest", False), [("TransactionReceipt", h, False) for h in ("0xh7_1", "0xh8_2", "0xh9_3")]
+    seen.clear()
+    c.s["blocks"] += 1                            # 1 本も入らなかった：10 番と、小口の 11 番の受領書は聞かない
+    assert soon(lambda: len(seen) == 5)
+    time.sleep(0.1)
+    assert sorted(seen) == [count] * 2 + first and len(c.inflight) == 5
+    seen.clear()
+    node.mine("0xh7_1")
+    node.mine("0xh8_2")
+    c.s["blocks"] += 1                            # 7 と 8 が入った
+    assert soon(lambda: not c.inflight.keys() & set(big[:2]))
+    time.sleep(0.1)
+    assert sorted(x for x in seen if "0xh9_3" not in x and "0xh10_4" not in x) == [count] + first[:2] and not any("0xh11_5" in x for x in seen)
+    seen.clear()
+    for h in ("0xh9_3", "0xh10_4", "0xh11_5"):
+        node.mine(h)
+    c.s["blocks"] += 1
+    assert soon(lambda: not c.inflight) and seen.count(("TransactionReceipt", "0xh11_5", True)) == 1      # 小口の受領書は、急がない列で
+    assert c.s["landed"] == 5 and c.s["errors"] == 0
+
+
+def test_a_broken_count_falls_back_to_the_receipt(monkeypatch, tmp_path):
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, users=())
+    before = b.rpc
+    monkeypatch.setattr(b, "rpc", lambda ch, m, p, *a, **k: 1 / 0 if m == "eth_getTransactionCount" and p[1] == "latest" else before(ch, m, p, *a, **k))
+    c.handle(A, 2)
+    node.mine("0xh7_1")
+    assert soon(lambda: not c.inflight) and c.s["landed"] == 1
+
+
+def test_questions_that_can_wait_use_the_other_lane(monkeypatch, tmp_path):
+    """新しいブロックの直後に速い口の枠を空けておく：もう次のブロックに間に合わない時刻の小口・前に取れる形が無かった人の試し直しは、急がない列で聞く。大口かもしれない人は、いつも急ぐ列。"""
+    f, bt, b = load()
+    c, m = chain(f, bt, b, monkeypatch, tmp_path, lambda *a: 5 * 10 ** 6, [row(U, 400)], [row(W, 600)])
+    out = []
+
+    def go(late, *users):
+        m.bulk.clear()
+        c.head_at = time.time() - late
+        c.batch.good.clear()
+        c.batch.prev.clear()
+        c.batch.wave(list(users), lambda done, waiting: out.extend(done))
+        assert m.bulk and len(set(m.bulk)) == 1
+        return m.bulk[0]
+    c.uad = {A: 400.0, B_: 400.0, C_: 9000.0}      # 借金の 6% が 30 ドル以上なら、大口かもしれない
+    assert go(0.1, A, B_) is False                 # ブロックの直後：小口も急ぐ
+    assert go(0.9, A, B_) is True                  # 後半：小口だけなら急がない
+    assert go(0.9, A, C_) is False                 # 大口かもしれない人が 1 人でもいれば急ぐ
+    c.wait = {A: 30.0, B_: 30.0}
+    assert go(0.1, A, B_) is True                  # 前に試して、取れる形が無かった人だけ
+    assert go(0.1, A, C_) is False
+    c.wait[C_] = 30.0
+    assert go(0.1, A, C_) is True
+    assert all(ok and x for _, ok, x in out) and c.batch.urgent([C_], b.BIG_USD) and not c.batch.urgent([C_], b.BIG_USD - 1)
+    n = len(out)
+    c.wait.clear()
+    monkeypatch.setattr(b, "rpc", lambda *a, **k: 1 / 0)
+    c.head_at = time.time() - 0.9
+    for _ in range(bt.OFF_AFTER + 1):              # 急がない列が混んでいて聞けない：その人は次のブロックで。本番の試算は止めない・1 人ずつの試し直しもしない
+        c.batch.fail_at = 0.0
+        c.batch.wave([A], lambda done, waiting: out.extend(done))
+    assert len(out) == n and c.batch.off == 0 and c.batch.fails == 0 and c.batch.s["slow_failed"] == bt.OFF_AFTER + 1
+
+
+def test_a_price_over_the_usual_but_unlikely_to_enter_is_let_go(monkeypatch, tmp_path):
+    """目安の値段は足りていても、10% の線から見て入りそうにない（1.0 倍＝7 割）なら、置き換えてよいことにする。入りそうなら（1.6 倍＝9 割弱）そのまま待つ。"""
+    _, _, b = load()
+    for low, let_go in ((930, True), (580, False)):
+        c, node, *_ = stuck(b, monkeypatch, tmp_path, tip=900, now=880)      # 出した値段は 1,350 gwei
+        c.mids, c.mids_at = [crowd(b, 880, low)], time.time()
+        c.loosen(2)
+        assert bool(c.s.get("loosened")) is let_go and (set(c.inflight) == set()) is let_go
+
+
+def test_each_number_only_uses_the_balance_it_held_itself(monkeypatch, tmp_path):
+    """置き換える番号が押さえている残高は、その番号の人だけが使える。まとめて使うと、ノードが「待っている分の費用の合計が残高を超える」と断る。"""
+    _, _, b = load()
+    gas = int(1_500_000 * 1.3) + 100_000
+    for pol in (4.2, 5.0, 6.5, 8.0, 12.0, 30.0):
+        c, node, asked, events = stuck(b, monkeypatch, tmp_path, balance=pol)
+        assert [t["nonce"] for t in node.all] == [7, 8]
+        c.loosen(2)
+        rows = c.shares([(u, c.simulate(u)) for u in (C_, A, B_)], 2)
+        for u, x, wei in rows:
+            c.handle(u, 2, best=x, asked=True, share=wei)      # 残高が足りなければ、ノードがここで断る
+        now = [t for t in node.all[2:]]
+        assert now and [t["nonce"] for t in now] == list(range(7, 7 + len(now)))
+        assert sum(t["gas"] * t["maxFeePerGas"] for t in node.pool.values()) <= node.balance
+        assert [t["maxFeePerGas"] for t in now] == sorted((t["maxFeePerGas"] for t in now), reverse=True) and now[0]["maxFeePerGas"] <= 3000 * 10 ** 9
+    assert len(now) == 3 and gas == now[0]["gas"]
+
+
+# ---- 12-30：確かめる役の指摘。入れない番号が後ろを止める・番号や残高の控えがずれる道をふさぐ ----
+def rich(b, monkeypatch, tmp_path, pol=60.0, **kw):
+    """入れない値段で 2 本を出した後（stuck）、残高は十分ある：次の人は、いまの混み具合で入れる値段を払える。"""
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, **kw)
+    node.balance = int(pol * 1e18)
+    monkeypatch.setattr(c, "balance_quote", lambda: node.balance)
+    c._bal = (time.time(), node.balance)
+    return c, node, asked, events
+
+
+def test_a_number_that_already_landed_is_not_replaced(monkeypatch, tmp_path):
+    """もうブロックに入った番号（受領書がまだ読めないだけ）は、置き換えない。前は、混み具合が上がるとその番号で出し直し、「番号が古い」と断られ続けて、その間の人を逃していた。"""
+    _, _, b = load()
+    c, node, asked, events = rich(b, monkeypatch, tmp_path)
+    box, before = b.outbox("polygon"), b.rpc
+    monkeypatch.setattr(b, "rpc", lambda ch, m, p, *a, **k: "0x8" if m == "eth_getTransactionCount" and p[1] == "latest" else before(ch, m, p, *a, **k))
+    c.s["blocks"] += 1                            # 7 は入った。受領書はまだ読めない
+    c.loosen(2)
+    assert box.done == 7 and set(box.recs) == set(box.out) == {8} and [r["nonce"] for r in box.loose()] == [8] and A in c.inflight
+    c.handle(C_, 2)
+    c.handle(B_, 2)
+    assert [t["nonce"] for t in node.all] == [7, 8, 8, 9]
+    for h in ("0xh7_1", "0xh8_3", "0xh9_4"):
+        node.mine(h)
+    monkeypatch.setattr(b, "rpc", before)
+    c.s["blocks"] += 1
+    assert soon(lambda: not c.inflight and box.wei == 0 and c.ledger.held == 0 and not box.recs) and c.s["landed"] == 3 and box.next_nonce(7) == 10
+
+
+def test_a_refusal_that_says_too_low_moves_on_to_the_next_number(monkeypatch, tmp_path):
+    """「番号が古い」という断り＝その番号までは、もう入っている。次の人は次の番号で出す（同じ番号で何度も断られない）。残高は、前の取引の受領書が読めるまで押さえておく。"""
+    _, _, b = load()
+    c, node, asked, events = rich(b, monkeypatch, tmp_path)
+    box = b.outbox("polygon")
+    wei, held = box.wei, c.ledger.held
+    c.loosen(2)
+    node.refuse = "nonce too low: next nonce 8, tx nonce 7"
+    with pytest.raises(RuntimeError):
+        c.handle(C_, 2)
+    node.refuse = None
+    assert box.done == 7 and set(box.recs) == {8} and not box.holes and box.wei == wei and c.ledger.held == pytest.approx(held)
+    c.handle(C_, 2)
+    assert [t["nonce"] for t in node.all] == [7, 8, 8]
+
+
+def test_an_empty_number_comes_before_the_ones_that_wait(monkeypatch, tmp_path):
+    """送れずに空いた番号 7 の後ろで、8 が入れないまま待っている：次の人は、8 を置き換えずに 7 を埋める（7 が空いたままでは、8 をいくら高くしても入らない）。"""
+    _, _, b = load()
+    c, node, asked, events = rich(b, monkeypatch, tmp_path)
+    box, D_ = b.outbox("polygon"), "0x" + "d1" * 20
+    with box.lock:
+        box.refused(7, "insufficient funds for gas", box.out[7][0])
+    del node.pool[7]
+    c.loosen(2)
+    assert box.holes == [7] and [n for n, _ in box.turns()] == [7, 8] and [w > 0 for _, w in c.loosened()] == [False, True]
+    c.handle(C_, 2)
+    c.handle(D_, 2)
+    assert [t["nonce"] for t in node.all] == [7, 8, 7, 8] and not box.holes and c.s["swapped"] == 1
+
+
+def test_an_empty_number_is_filled_when_nobody_uses_it(monkeypatch, tmp_path):
+    """空いた番号 7 の後ろに、入れる値段の 8 がある：使う人がいなければ、自分あての 0 円で 7 を埋める。送れなければ、空いた番号のまま残す。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, tip=900, now=880, balance=60.0)
+    box = b.outbox("polygon")
+    with box.lock:
+        box.refused(7, "insufficient funds for gas", box.out[7][0])
+    del node.pool[7]
+    c.clear_way(True)                             # これから試す人がいる：その人が使う
+    time.sleep(0.05)
+    assert len(node.all) == 2 and box.holes == [7]
+    (tmp_path / "KILL").write_text("")
+    c.clear_way(False)
+    assert soon(lambda: box.holes == [7]) and len(node.all) == 2 and not box.claimed
+    (tmp_path / "KILL").unlink()
+    c.clear_way(False)
+    assert soon(lambda: len(node.all) == 3) and (node.all[-1]["nonce"], node.all[-1]["gas"], node.all[-1]["to"], node.all[-1]["value"]) == (7, 21_000, b.OWNER, 0)
+    assert soon(lambda: not box.claimed) and not box.holes and set(box.recs) == {7, 8}
+    c.clear_way(False)                            # もう埋まっている
+    time.sleep(0.05)
+    assert len(node.all) == 3
+
+
+def test_the_way_is_cleared_for_the_follower_too(monkeypatch, tmp_path):
+    """後ろで待っているのが follow.py の取引でも、入れない番号を空ける。"""
+    _, _, b = load()
+    c, node, asked, events = rich(b, monkeypatch, tmp_path)
+    c.loosen(2)
+    c.clear_way(False)
+    time.sleep(0.05)
+    assert len(node.all) == 2                     # 後ろに何も無い
+    b.outbox("polygon").out[9] = ("0xfollow", time.time())
+    c.clear_way(False)
+    assert soon(lambda: len(node.all) == 4) and sorted(t["nonce"] for t in node.all[2:]) == [7, 8] and all(t["gas"] == 21_000 for t in node.all[2:])
+
+
+def test_a_clearing_that_the_node_would_refuse_is_not_sent(monkeypatch, tmp_path):
+    """上限 3,000 gwei で出しても、チップが前の 1.1 倍に届かない（基本料金 400・前のチップ 2,400）：断られるだけなので出さない。基本料金が下がれば出す。"""
+    _, _, b = load()
+    c, node, asked, events = rich(b, monkeypatch, tmp_path)
+    box = b.outbox("polygon")
+    r = box.recs[7]
+    r["loose"], r["taken"], r["fee"], r["tip"] = 1, True, 2_600 * 10 ** 9, 2_400 * 10 ** 9
+    wei = box.wei
+    c._clear(7, r)
+    assert len(node.all) == 2 and not r["taken"] and box.wei == wei
+    r["taken"], r["tip"] = True, 2_300 * 10 ** 9
+    c._clear(7, r)
+    assert len(node.all) == 3 and box.recs[7]["fee"] == 3000 * 10 ** 9
+
+
+def test_the_larger_of_the_two_is_held_until_the_takeover_is_accepted():
+    """置き換えが届くまで、ノードは前の取引の費用を数えている：小さい取引で置き換えるときも、受け付けられるまでは大きい方の残高を押さえておく。"""
+    b = load()[2]
+    box, old = b.Outbox(), {"wei": 100, "taken": False, "over": False}
+    box.wei = 100
+    box.take(old, 40)
+    assert box.wei == 100 and old["taken"]
+    box.took(old, 40)
+    assert box.wei == 40
+    box.wei, old["taken"] = 100, False
+    box.take(old, 150)
+    assert box.wei == 150
+    box.untake(old, 150)
+    assert box.wei == 100 and not old["taken"]
+    box.take(old, 150)
+    old["over"] = True                            # 断られるまでの間に、前の取引の方が終わった：その分も放す
+    box.untake(old, 150)
+    assert box.wei == 0
+
+
+def test_a_takeover_with_no_answer_that_is_refused_later_gives_the_old_one_back(monkeypatch, tmp_path):
+    """置き換えの返事が無く、出し直したら断られた：前の取引がノードに残っているので、前の控え（値段・残高・損の枠）に戻す。前は、その番号に何も無いことになり、空いた番号として使おうとして断られ続けた。"""
+    _, _, b = load()
+    c, node, asked, events = rich(b, monkeypatch, tmp_path)
+    box, before, n = b.outbox("polygon"), b.rpc, [0]
+    wei, held, raw = box.wei, c.ledger.held, box.out[7][0]
+
+    def rpc(ch, m, p, *a, **k):
+        if m != "eth_sendRawTransaction":
+            return before(ch, m, p, *a, **k)
+        n[0] += 1
+        raise TimeoutError("t") if n[0] == 1 else RuntimeError("insufficient funds for gas * price + value")
+    monkeypatch.setattr(b, "rpc", rpc)
+    monkeypatch.setattr(b, "AGAIN_SEC", 0.02)
+    monkeypatch.setattr(b, "sign_tx", lambda tx, s: "0x%064x" % tx["nonce"])
+    c.loosen(2)
+    c.handle(C_, 2)
+    assert soon(lambda: C_ not in c.inflight) and n[0] == 2 and C_ not in c.lost
+    assert soon(lambda: box.wei == wei) and c.ledger.held == pytest.approx(held) == c.ledger.loss_today()      # 損は、まだ待っている前の 2 本の分を押さえているだけ
+    assert box.recs[7]["raw"] == box.out[7][0] == raw and not box.holes and [r["nonce"] for r in box.loose()] == [7, 8]
+    monkeypatch.setattr(b, "rpc", before)
+    monkeypatch.setattr(b, "sign_tx", lambda tx, s: tx)
+    c.handle(C_, 2)                               # 次は、同じ番号をもう一度置き換える
+    assert [t["nonce"] for t in node.all] == [7, 8, 7]
+    # 断りの文が、もう別の取引の番号になった後の古い返事なら、何も変えない
+    with box.lock:
+        box.refused(7, "insufficient funds", raw)
+    assert box.recs[7]["raw"] == node.all[-1] and not box.holes
+
+
+def test_a_number_that_still_waits_is_never_handed_out():
+    """10 秒より長く置き換えだけが続くと、最後に出した番号の覚えが切れる：待っている番号をもう一度配らない。"""
+    b = load()[2]
+    box = b.Outbox()
+    box.last, box.at, box.recs, box.out = 8, time.time() - 60, {7: {}, 8: {}}, {7: ("a", 0), 8: ("b", 0), 9: ("follow", 0)}
+    assert box.next_nonce(7) == 10
+    box.mined(8)
+    assert (box.next_nonce(7), set(box.recs), set(box.out)) == (10, set(), {9})
+    box.mined(9)
+    assert box.next_nonce(7) == 10 and box.claim(7) == 10      # 遅れた口が 7 と答えても、入った番号には戻らない
+
+
+def test_a_replaced_transaction_does_not_change_the_count_of_failures(monkeypatch, tmp_path):
+    """続けて取り消された回数（多い人ほど待つ）：置き換えられて入らなかった取引を、「取れた」「取り消された」のどちらにも数えない。"""
+    _, _, b = load()
+    c, node, asked, events = rich(b, monkeypatch, tmp_path, users=(A,))
+    c.lost[A] = (2, 0.0)
+    c.loosen(2)
+    c.handle(A, 2)
+    node.mine("0xh7_1", ok=False)                 # 置き換えたつもりの前の方が入った
+    assert soon(lambda: sum(e["event"] in ("reverted", "replaced") for e in events) == 2 and A not in c.inflight) and c.lost[A][0] == 2
+
+
+def test_receipts_are_waited_for_about_ten_minutes_only_where_the_block_wakes_us(monkeypatch, tmp_path):
+    """入れない番号の後ろで待つ取引は、何分もたってから入ることがある。前は約 1 分で「届いたか分からない」と最悪の額を損に数え、その番号も忘れていた。"""
+    _, _, b = load()
+    c, *_ = sender(b, monkeypatch, tmp_path, 9.0)
+    assert 590 < sum(c.receipt_gaps()) < 640 and 300 < sum(c.receipt_gaps(True)) < 400
+    c.batch = None
+    assert sum(c.receipt_gaps()) < 70 and 300 < sum(c.receipt_gaps(True)) < 400
+
+
+def test_a_small_receipt_the_slow_lane_cannot_read_is_asked_on_the_fast_one(monkeypatch, tmp_path):
+    """急がない列が混んでいて受領書を読めない：すぐ本番の列で聞き直す（前は、読めないまま 1 分たって最悪の額を損に数えた）。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, balance=60.0, users=())
+    before, lanes = b.rpc, []
+
+    def rpc(ch, m, p, *a, **k):
+        if m == "eth_getTransactionReceipt":
+            lanes.append(bool(a[1:] and a[1]))
+            if lanes[-1]:
+                raise RuntimeError("busy")
+        return before(ch, m, p, *a, **k)
+    monkeypatch.setattr(b, "rpc", rpc)
+    c.handle(A, 2, best={**c.simulate(A), "profit": 5 * 10 ** 6, "profit_usd": 5.0}, asked=True)
+    time.sleep(0.1)
+    assert len(node.all) == 1 and len(lanes) <= 2      # まだ入っていない：聞くのは 8 回に 1 回だけ
+    node.mine("0xh7_1")
+    lanes.clear()
+    c.s["blocks"] += 1
+    assert soon(lambda: not c.inflight) and lanes == [True, False] and c.s["landed"] == 1 and c.ledger.loss_today() < 0.3
+
+
+def test_looking_over_the_stuck_ones_never_holds_the_watch_for_long(monkeypatch, tmp_path):
+    """混み具合や基本料金の答えが遅い：見張りの本体は LOOK_SEC（0.25 秒）までしか待たず、前の値で決めるか、次のブロックに回す。"""
+    _, _, b = load()
+    for slow in ("eth_getBlockByNumber", "mid"):
+        c, node, asked, events = rich(b, monkeypatch, tmp_path)
+        before = b.rpc
+        monkeypatch.setattr(b, "rpc", lambda ch, m, p, *a, **k: (m == slow and time.sleep(0.8), before(ch, m, p, *a, **k))[1])  # noqa: B023
+        if slow == "mid":
+            c.mids = [b.submit(lambda: (time.sleep(0.8), (9 * 10 ** 11, 6 * 10 ** 11))[1])]
+        for r in b.outbox("polygon").recs.values():
+            r["t"] -= 5
+        c._quotes, c.was, c.head_at = {}, {}, time.time()
+        t = time.time()
+        c.loosen(2)
+        assert time.time() - t < 0.55, slow
+        time.sleep(0.7)
+
+
+def test_the_watch_asks_the_price_while_something_waits_and_clears_twice(monkeypatch, tmp_path):
+    """割れそうな人がいなくても、入れないままの番号があれば混み具合を聞く。試した人がその番号を使わなかったら、同じ周の終わりにもう一度空ける。"""
+    _, _, b = load()
+    c, node, asked, events = stuck(b, monkeypatch, tmp_path, users=(A,), late=0.0)
+    calls, seen = [], []
+    monkeypatch.setattr(c, "work", lambda users, head: seen.append(users))
+    monkeypatch.setattr(c, "clear_way", lambda wave: calls.append(wave))
+    monkeypatch.setattr(c, "near", lambda: False)
+    monkeypatch.setattr(c, "mid_tip", lambda: (asked.append("mid"), (900 * 10 ** 9, 600 * 10 ** 9))[1])
+    monkeypatch.setattr(b, "live_twin", lambda n: False)
+    monkeypatch.setattr(b, "head_of", lambda n: 2)
+    monkeypatch.setattr(c, "read_watch", lambda watch: [(True, b"".join(x.to_bytes(32, "big") for x in (10 ** 11, 9 * 10 ** 10, 0, 0, 0, 98 * 10 ** 16))) for _ in watch])
+    monkeypatch.setattr(c, "push_stuck", lambda head: None)
+    monkeypatch.setattr(c, "get_ready", lambda head: None)
+    c.watch, c.last_full, c.hf = [B_], time.time() + 1e6, {B_: 0.99}
+    c._bal = (time.time(), node.balance)
+    c.tick(1)
+    assert "mid" in asked and seen == [[B_]] and calls == [True, False]
+    calls.clear()
+    c.busy.add(B_)                                # まだ試している人がいる：その人が使うかもしれない
+    b.outbox("polygon").recs.clear()
+    monkeypatch.setattr(b, "head_of", lambda n: 3)
+    asked.clear()
+    c.watch = [B_, A]
+    c.inflight.clear()
+    c.tick(2)
+    assert calls == [True] and "mid" not in asked      # 待っている番号が無ければ、混み具合は割れそうな人がいるときだけ
+
+
+def test_the_highest_price_everyone_can_pay_uses_each_number_only_for_its_owner():
+    """top_price：人 i の枠 g・番号の前の取引が押さえている分 h のとき、足りない分 max(0, g × 値段 − h) の合計が free に収まる、いちばん高い値段。"""
+    b, rnd = load()[2], random.Random(5)
+    for _ in range(3000):
+        n = rnd.randint(1, 6)
+        gas = [rnd.randint(1, 30) for _ in range(n)]
+        held = [rnd.randint(0, 400) for _ in range(rnd.randint(0, n))]
+        free = rnd.randint(0, 2000)
+        need = lambda p: sum(max(0, g * p - h) for g, h in zip(gas, held + [0] * n))  # noqa: B023,E731
+        p = b.top_price(free, gas, held)
+        assert need(p) <= free < need(p + 1), (free, gas, held, p)
