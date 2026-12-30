@@ -75,11 +75,11 @@
   "scan_missed": 0,
   "old_pool": false
  },
- "updated": 1798654680,
+ "updated": 1798655580,
  "mode": "send",
  "loss_today_usd": 0.0,
  "polygon": {
-  "blocks": 380157,
+  "blocks": 380758,
   "candidates": 3028,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -93,10 +93,10 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
-  "watching": 147,
+  "watching": 146,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new conn",
-  "seeded_from_dryrun": 146,
-  "borrowers": 2221,
+  "seeded_from_dryrun": 147,
+  "borrowers": 2229,
   "skip_half_dust": 1919,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
@@ -161,17 +161,17 @@
   },
   "skip_no_coll": 1108,
   "backoff_users": 1,
-  "backfill_back": 93073868,
+  "backfill_back": 93007868,
   "last_error_at": 1798213055,
   "zombies_skipped": 2,
   "scan_sec": {
    "p50": 36.4,
    "p90": 168.5,
-   "n": 16
+   "n": 18
   },
   "loop_ms": {
-   "p50": 29.3,
-   "p90": 238.1,
+   "p50": 28.5,
+   "p90": 338.6,
    "n": 300
   },
   "head_gap": {
@@ -180,17 +180,17 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 202.7,
-   "p90": 579.0,
+   "p50": 275.0,
+   "p90": 732.2,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 236124,
-   "aave_updates": 76568,
-   "update_failed": 4858,
+   "updates": 236958,
+   "aave_updates": 76833,
+   "update_failed": 4860,
    "ready": 3,
    "not_positive": 0,
    "not_cash": 0,
@@ -207,42 +207,42 @@
    "best_plans": [
     {
      "user": "0x67d475139070ecdd102a1df00ca55f51047ad0a9",
-     "hf": 1.0002,
-     "est_usd": 31.0682
+     "hf": 1.00019,
+     "est_usd": 31.026
     },
     {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00165,
-     "est_usd": 27.5684
+     "est_usd": 27.5681
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00226,
-     "est_usd": 1.8518
+     "est_usd": 1.8646
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.00248,
-     "est_usd": 8.5419
+     "est_usd": 8.6012
     },
     {
      "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
-     "hf": 1.00414,
-     "est_usd": 7.4636
+     "hf": 1.00413,
+     "est_usd": 7.4634
     }
    ],
    "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to est",
    "min_hf_recent": [
+    1.00019,
+    1.00019,
+    1.00019,
+    1.00019,
     1.0002,
     1.0002,
     1.0002,
-    1.00018,
-    1.00018,
-    1.00018,
-    1.00018,
-    1.00018,
-    1.00018,
-    1.00018
+    1.0002,
+    1.0002,
+    1.0002
    ],
    "ready_ms": {
     "p50": 244,
@@ -287,25 +287,25 @@
    "batch_failed": 134,
    "batch_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)",
    "near_band": 51,
-   "near_max_hf": 1.01394,
+   "near_max_hf": 1.01405,
    "sign_ms": {
-    "p50": 44,
-    "p90": 98,
+    "p50": 22,
+    "p90": 86,
     "n": 50
    },
-   "presigned": 4581,
-   "presigned_today": 247,
-   "presign_cached": 46632,
+   "presigned": 4607,
+   "presigned_today": 273,
+   "presign_cached": 46871,
    "presign_failed": 98,
    "presign_error": "RuntimeError: {\"code\": -32603, \"message\": \"method handler crashed\"}",
-   "prep_sec": 1.61
+   "prep_sec": 3.08
   },
-  "backfill_seen": 93041868,
-  "debt_seen_usd": 25245503,
+  "backfill_seen": 93007868,
+  "debt_seen_usd": 25263101,
   "watch_over": 0,
   "watch_small": 48,
   "warm": 234,
-  "warm_sec": 0.25,
+  "warm_sec": 0.39,
   "first_watch_sec": 2.5,
   "interest_live": {
    "armed": 0,
@@ -434,14 +434,14 @@
    "book": {
     "venues": 71,
     "ticks": 7012,
-    "load_ms": 17393,
+    "load_ms": 14808,
     "load_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)"
    },
-   "rehearse_asked": 270,
-   "rehearsed": 190,
+   "rehearse_asked": 294,
+   "rehearsed": 208,
    "rehearse_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)"
   },
-  "behind": 3703
+  "behind": 4375
  },
  "arbitrum": {
   "blocks": 681646,
