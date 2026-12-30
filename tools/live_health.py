@@ -61,24 +61,34 @@ def relay_restart_blip(de, last_error):
     return de <= 5 and "127.0.0.1" in s and "8545" in s and ("Max retries exceeded" in s or "Failed to establish" in s)
 
 
+def stopped(root):
+    """わざと止めているサービスの名前（deploy/stopped.txt。オーナーが live/owner_start.json で動かした分は除く）。"""
+    try:
+        spec = importlib.util.spec_from_file_location("owner_start", Path(__file__).resolve().parents[1] / "live" / "owner_start.py")      # 12-30：オーナーがスイッチで動かした分は、止めたものに数えない
+        o = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(o)
+        try:
+            return set(o.stop_names(root))
+        except o.Unread:      # git を読めない回：わざと止めたものを「止まっている」と知らせない
+            return {n for n, _ in o.lines(root)}
+    except OSError:
+        return set()
+
+
+def resting(bot_dir):
+    """わざと休ませている市場の名前（liq_flash_l2 の rest_chains.json）。"""
+    return set(load(Path(bot_dir) / "rest_chains.json", {}).get("rest") or {})
+
+
 def check(now=None, prev=None, relay=...):
     """(問題の一覧, 次回に比べる数字) を返す。prev は前回の数字（無ければ差分の項目は調べない）。"""
     now = now or time.time()
     prev = prev or {}
     cur = {}
     probs = []
-    try:      # 12-22：deploy/stopped.txt でわざと止めた本番 bot は「止まっている」と知らせない
-        spec = importlib.util.spec_from_file_location("owner_start", Path(__file__).resolve().parents[1] / "live" / "owner_start.py")      # 12-30：オーナーがスイッチで動かした分は、止めたものに数えない
-        o = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(o)
-        try:
-            stopped = set(o.stop_names(R))
-        except o.Unread:      # git を読めない回：わざと止めたものを「止まっている」と知らせない
-            stopped = {n for n, _ in o.lines(R)}
-    except OSError:
-        stopped = set()
+    off = stopped(R)      # 12-22：deploy/stopped.txt でわざと止めた本番 bot は「止まっている」と知らせない
     for bot in sorted(p for p in LIVE.iterdir() if p.is_dir()):
-        if f"qd-live-{bot.name.replace('_', '-')}.service" in stopped:
+        if f"qd-live-{bot.name.replace('_', '-')}.service" in off:
             continue
         send, dry = load(bot / "stats_send.json", {}), load(bot / "stats_dryrun.json", {})
         if not send:
@@ -93,7 +103,10 @@ def check(now=None, prev=None, relay=...):
         sc, dc = per_chain(send), per_chain(dry)
         if not sc and "watching" in send:
             sc = {"base": send}
+        rest = resting(bot)
         for ch, v in sc.items():
+            if ch in rest:      # 12-31：わざと休ませている 15 市場を「見張りの一覧が古い」と知らせ続けていた
+                continue
             key = f"{bot.name}@{ch}"
             blocks, errors = int(v.get("blocks") or 0), int(v.get("errors") or 0)
             p = prev.get(key)

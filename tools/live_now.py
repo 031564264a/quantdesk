@@ -17,6 +17,7 @@ import requests
 
 R = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/quantdesk")
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else R / "livestatus" / "live_now.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # pnl_watch・live_health を読むため
 OWNER = "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"   # KMS のアドレス（公開情報、live/README.md）
 RELAY = "http://127.0.0.1:8545/research/"
 HDR = {"X-QD-Caller": "live_now"}   # 12-18：中継の記録（relay_stats の callers）で回数を追えるように名乗る
@@ -25,7 +26,8 @@ SLOW_EVERY_SEC = 1800               # 担保の金庫の調査・DEX のプー�
 NATIVE = {"base": "coingecko:ethereum", "arbitrum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token",
           "ethereum": "coingecko:ethereum", "optimism": "coingecko:ethereum", "scroll": "coingecko:ethereum", "ink": "coingecko:ethereum",
           "mantle": "coingecko:mantle", "avalanche": "coingecko:avalanche-2", "bsc": "coingecko:binancecoin",
-          "hyperevm": "coingecko:hyperliquid", "gnosis": "coingecko:xdai", "celo": "coingecko:celo"}
+          "hyperevm": "coingecko:hyperliquid", "gnosis": "coingecko:xdai", "celo": "coingecko:celo",
+          "berachain": "coingecko:berachain-bera", "linea": "coingecko:ethereum"}      # 12-31：本番の bot が動いているのに表に無かった 2 つ
 LAST_BAL = {}   # 読めなかったチェーンは前に読めた値（前回書いた live_now.json）を出す（stale: true）。1 回の断りで「読めず」にしない
 FIELDS = ("watching", "borrowers", "seeded_from_dryrun", "candidates", "sim_ok", "sim_positive", "sim_best_net_usd",
           "sent", "landed", "reverted", "skipped", "errors", "last_error", "contract_outdated")
@@ -66,38 +68,115 @@ def limits_view(text):
     return out
 
 
-def trading_view(books, sent):
-    """画面の損益：取引の利益とガス代だけ。デプロイ費と HIDDEN の bot は入れない。
-    ai_live の帳簿はデプロイ費とガス代が 1 つの数字なので、デプロイのあった日は送信の記録のガス代を使う
-    （記録を残す前の送信は、記録のある送信の平均で補う）。"""
-    today = time.strftime("%Y-%m-%d", time.gmtime())
-    t = {"total": {"profit_usd": 0.0, "loss_usd": 0.0, "sent": 0}, "today": {"profit_usd": 0.0, "loss_usd": 0.0, "sent": 0}}
-    gas = [x["gas_usd"] for x in sent if x.get("gas_usd") is not None]
-    avg = sum(gas) / len(gas) if gas else 0.0
-    for bot, book in books.items():
-        if bot in HIDDEN:
-            continue
-        for day, v in (book or {}).items():
-            if not (isinstance(v, dict) and len(day) == 10 and day[4] == "-"):
-                continue
-            n = v.get("sent") or 0
-            loss = (v.get("loss_usd") or 0) if not v.get("deploys") else min(v.get("loss_usd") or 0, n * avg)
-            for part in ["total"] + (["today"] if day == today else []):
-                t[part]["profit_usd"] += v.get("profit_usd") or 0
-                t[part]["loss_usd"] += loss
-                t[part]["sent"] += n
-    t["avg_gas_usd"] = avg
-    return t
+def switch(name, etc=Path("/etc/quantdesk")):
+    """オーナーのスイッチが有るか（有る・無いを見るだけ）。フォルダを見られないときは None＝「無い」と言わない。"""
+    return (etc / name).exists() if os.access(etc, os.X_OK) else None
 
 
-def shown_events(events, avg):
-    out = []
-    for e in events:
-        if e.get("bot") in HIDDEN or (e.get("deploys") and not e.get("sent")):
+DAY_ZERO = {"profit_usd": 0.0, "loss_usd": 0.0, "sent": 0, "landed": 0, "reverted": 0, "deploy_usd": 0.0, "deploys": 0}
+
+
+def jst_day(t):
+    return time.strftime("%Y-%m-%d", time.gmtime(t + 9 * 3600))
+
+
+def trading_view(pnl, raw, sent, auto, now=None):
+    """画面の損益（日本時間の日ごと）。12-31 オーナー指示「日毎のグラフも作って」「デプロイ代は損失に入れないで。別で表示して」。
+    profit_usd＝成功した取引の手取り、loss_usd＝失敗した取引のガス代、deploy_usd＝契約を置いた費用（損益には入れない）。HIDDEN の bot は入れない。
+    元は tools/pnl_watch.py が 15 分ごとに残す表（days）。それより後の分は、いまの帳簿との差をその場で足す。
+    前（12-22 から）は、デプロイのあった日の損を「本数 × 平均のガス代」で出していて、実際の約 3.1 ドルが約 1.4 ドルに見えていた。"""
+    import copy
+    import pnl_watch as pw
+    now = now or time.time()
+    days = copy.deepcopy(pnl.get("days")) or pw.fold(copy.deepcopy(pw.START), pnl.get("events") or [])
+    if isinstance(pnl.get("totals"), dict):
+        cur = {b: pw.totals(v) for b, v in raw.items() if v}      # 読めなかった帳簿（空）は比べない
+        pw.fold(days, pw.diff(pnl["totals"], cur, now, pw.new_rows(sent, pnl.get("last_tx"))))
+    rows = {}
+    for day, books in days.items():
+        r = rows.setdefault(day, dict(DAY_ZERO))
+        for b, v in books.items():
+            if b not in HIDDEN:
+                for k, src in (("profit_usd", "win_usd"), ("loss_usd", "lose_usd"), *((k, k) for k in list(DAY_ZERO)[2:])):
+                    r[k] = round(r[k] + (v.get(src) or 0), 6)
+    for day, v in auto.items():      # liq_flash_l2 の契約（live/auto_release.py）。記録しているのは置く前の見積もりだけ
+        r = rows.setdefault(day, dict(DAY_ZERO))
+        r["deploy_usd"], r["deploys"] = round(r["deploy_usd"] + v["loss_usd"], 6), r["deploys"] + v["deploys"]
+    out = [{"day": d, **r} for d, r in sorted(rows.items()) if any(r.values())]
+    total = {k: round(sum(r[k] for r in out), 6) for k in DAY_ZERO}
+    return {"total": total, "today": next((r for r in out if r["day"] == jst_day(now)), {"day": jst_day(now), **DAY_ZERO}), "days": out,
+            "deploy_est_usd": round(sum(v["loss_usd"] for v in auto.values()), 6)}
+
+
+# 送信の履歴を残し始める前の 1 件（値はチェーンの受領書と、帳簿の受け取り額）
+FIRST_TRADE = {"at": "2026-12-19 23:59 JST", "bot": "fb_liq_moonwell_split_base", "chain": "base", "ok": True, "net_usd": 0.010504, "gas_usd": 0.012215, "n": 1,
+               "tx": "0x192cbfe2f72ad1718a938198808f056ac270a494816df8e1d7a2ffe21ec8a901"}
+
+
+def trades_view():
+    """送った取引の一覧（新しい順）。1 行＝1 件。同じ取引を時刻に合わせて続けて出した分は 1 行にまとめ、n に本数。
+    ok＝成功（True）・取り消し（False）・結果を読めていない（None）、net_usd＝手取り（失敗はガス代のマイナス、受け取りを読めない成功は None）。"""
+    st, out = R / "wiki" / "status", [dict(FIRST_TRADE)]
+
+    def add(at, bot, chain, txs, why=""):
+        oks = [x.get("status") == "0x1" if x.get("status") else None for x in txs]
+        gas, net = sum(x.get("gas_usd") or 0 for x in txs), 0.0
+        for x, ok in zip(txs, oks):
+            m = re.search(r"純益\s*([0-9.]+)\s*ドル", why) if ok and x.get("profit_is") == "estimate_before_send" else None      # 12-22 までは、帳簿も試算の額
+            got = x.get("received_usd") if x.get("received_usd") is not None else float(m.group(1)) + (x.get("gas_usd") or 0) if m else 0.0 if not ok else None
+            net = None if net is None or got is None else net + got - (x.get("gas_usd") or 0)
+        out.append({"at": at, "bot": bot, "chain": chain, "ok": True if any(oks) else None if None in oks else False, "net_usd": net if net is None else round(net, 6),
+                    "gas_usd": round(gas, 6), "n": len(txs), "tx": next((x["tx"] for x, ok in zip(txs, oks) if ok), txs[0]["tx"])})
+    for x in load(st / "ai_live_sent.json", {}).get("sent") or []:
+        add(x.get("at"), x.get("unit"), x.get("chain"), [x], str(x.get("why")))
+    for f in ("ai_live_early.json", "ai_live_burst.json", "ai_live_feed.json", "ai_live_moon.json"):
+        for r in load(st / f, {}).get("rows") or []:
+            txs = [x for x in r.get("txs") or [r] if x.get("tx")] if isinstance(r, dict) else []
+            if txs:
+                add(r.get("at"), r.get("unit"), r.get("chain") or "base", txs)
+    try:
+        with open(R / "live" / "bots" / "liq_flash_l2" / "send.jsonl", "rb") as f:      # 後ろの 2 MB だけ
+            f.seek(max(0, f.seek(0, 2) - 2_000_000))
+            lines = f.read().decode("utf-8", "ignore").splitlines()
+    except OSError:
+        lines = []
+    sent = {}
+    for ln in lines:
+        try:
+            e = json.loads(ln)
+        except ValueError:
             continue
-        if e.get("deploys"):
-            e = {**e, "loss_usd": round(min(e.get("loss_usd") or 0, e["sent"] * avg), 6)}
-        out.append({k: v for k, v in e.items() if k != "deploys"})
+        k, h = e.get("event"), e.get("tx")
+        if k in ("sent", "clear"):
+            sent[h] = e
+        elif k in ("landed", "reverted", "cleared", "no_receipt"):
+            s = sent.get(h) or {}
+            add(time.strftime("%Y-%m-%d %H:%M JST", time.gmtime((s.get("at") or 0) + 9 * 3600)) if s.get("at") else None, "liq_flash_l2", s.get("chain"),
+                [{"tx": h, "status": {"landed": "0x1", "no_receipt": None}.get(k, "0x0"), "gas_usd": e.get("fee_usd") or e.get("loss_assumed_usd"), "received_usd": e.get("received_usd")}])
+    return sorted(out, key=lambda x: str(x["at"] or ""), reverse=True)
+
+
+def units_view(deployed, bots_rows, seen, trades):
+    """画面の bot の一覧。state：live（本番で動いている）・paper（試算だけ）・deposit（ガス代の入金待ち）・off（停止中）。1 つの bot は 1 行（liq_flash_l2 は市場ごと）。"""
+    import live_health as lh
+    out, tot = [], {}
+    for x in trades:
+        t = tot.setdefault((x["bot"], x["chain"]) if x["bot"] == "liq_flash_l2" else x["bot"], {"n": 0, "ok": 0, "net_usd": 0.0})
+        t["n"], t["ok"], t["net_usd"] = t["n"] + x["n"], t["ok"] + bool(x["ok"]), round(t["net_usd"] + (x["net_usd"] or 0), 6)
+    names, paper = only_units(), only_units(paper=True)
+    wait = {u: [c for c, w in v.items() if "deposit_needed" in str(w)] for u, v in (load(R / "wiki" / "status" / "ai_live.json", {}).get("units") or {}).items() if isinstance(v, dict)}
+    for u in sorted(set(deployed) | set(names)):
+        chains = list(deployed.get(u) or {}) or wait.get(u) or [c for c in [_man(u, "chain")] if c]
+        state = "off" if names and u not in names else "paper" if u in paper else "live" if deployed.get(u) else "deposit" if wait.get(u) else "paper"
+        s = seen.get(u) or {}
+        out.append({"id": u, "chains": chains, "state": state, "seen": s.get("updated"), "watching": s.get("watching"), **tot.get(u, {})})
+    off, rest = lh.stopped(R), lh.resting(R / "live" / "bots" / "liq_flash_l2")
+    for r in bots_rows:
+        if r["bot"] in HIDDEN:
+            continue
+        stop = f"qd-live-{r['bot'].replace('_', '-')}.service" in off or (r["bot"] == "liq_flash_l2" and r["chain"] in rest)
+        out.append({"id": r["bot"], "chains": [r["chain"]], "state": "off" if stop else "live", "seen": r.get("updated"), "watching": r.get("watching"),
+                    **tot.get((r["bot"], r["chain"]) if r["bot"] == "liq_flash_l2" else r["bot"], {})})
     return out
 
 
@@ -146,13 +225,14 @@ def balances():
         return dict(ex.map(one, NATIVE.items()))
 
 
-def only_units():
-    """live/only_units.txt の名前（無ければ空＝全部動かす）。runner・送る係と同じ読み方。"""
+def only_units(paper=False):
+    """live/only_units.txt の名前（無ければ空＝全部動かす）。runner・送る係と同じ読み方。paper=True なら「paper:」の付いた、試算だけのもの。"""
     try:
         t = (R / "live" / "only_units.txt").read_text(encoding="utf-8")
     except OSError:
         return []
-    return sorted({ln.split("#")[0].strip().removeprefix("paper:").strip() for ln in t.splitlines()} - {""})
+    names = {ln.split("#")[0].strip() for ln in t.splitlines()} - {""}
+    return sorted(n.removeprefix("paper:").strip() for n in names if not paper or n.startswith("paper:"))
 
 
 def ai_paper(deployed):
@@ -271,7 +351,6 @@ def diag():
 def health_now():
     """12-17 02:30：健康診断を 1 分ごとに（RPC の詰まりをすぐ見つける）。結果は live/health_now.json（通知係が読む）と wiki にも書く。"""
     try:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
         import live_health as lh
         lh.R, lh.LIVE, lh.OUT = R, R / "live" / "bots", R / "wiki" / "status" / "live_health.json"
         rep = lh.run()
@@ -493,7 +572,6 @@ def main():
     raw["ai_live"] = load(R / "live" / "ai_ledger.json", {})
     books = {k: ledger_totals(v) for k, v in raw.items()}
     sent_all = load(R / "wiki" / "status" / "ai_live_sent.json", {}).get("sent") or []
-    trading = trading_view(raw, sent_all)
     try:
         lim = limits_view((R / "live" / "limits.yaml").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -503,6 +581,10 @@ def main():
     ar = {d: {"loss_usd": v.get("spent_est_usd") or 0, "deploys": v.get("deploys") or 0}
           for d, v in (load(R / "live" / "auto_release_state.json", {}).get("days") or {}).items() if isinstance(v, dict)}
     books["auto_release"] = ledger_totals(ar)
+    old = load(OUT, {})
+    pnl = load(R / "wiki" / "status" / "pnl.json", {})
+    trading = trading_view(pnl, raw, sent_all, ar, now) if pnl.get("events") else old.get("trading")      # 読めない回は前の値のまま（0 と出さない）
+    trades = trades_view()
     ex = load(R / "wiki" / "status" / "ai_live_exec.json", {})
     bots_rows = _bounded("bots", bots, 5, took)
     bal = _bounded("balances", balances, 10, took) or {}
@@ -529,24 +611,27 @@ def main():
         "owner": OWNER,
         "bots": bots_rows if isinstance(bots_rows, list) else [],
         "ledgers": books,
-        "trading": trading,   # 12-22：画面の損益はこれを使う（デプロイ費と sUSDX の bot を除く）
+        "trading": trading,   # 画面の損益はこれを使う（日ごと。デプロイ代は別の項目、sUSDX の bot は除く）
+        "trades": trades[:120],
+        "switch": {"auto": switch("AUTO_RELEASE"), "kill": switch("KILL")},
         "limits": lim,
         "gate": {u: v["gate"] for u, v in (load(R / "wiki" / "status" / "ai_live.json", {}).get("units") or {}).items() if isinstance(v, dict) and v.get("gate")},
         "relay": {k: rh.get(k) for k in ("updated", "ok", "calls", "waits", "denied", "over_2s", "clogged", "actions", "excluded_nodes")} if rh else None,
         "ai_exec": {"sent": (ex.get("sent") or [])[-10:], "skipped": ex.get("skipped") or {}, "updated": ex.get("updated")},
         "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
         "only": only_units(),      # 12-26：いま動かしている単位（空なら全部）。画面で止めた bot を「停止中」と出す
-        # 12-20 オーナー「ーになってるところ、記載できるなら全てして」：AI の単位の行に paper の成績（runner の scoreboard）を出す
-        "ai_paper": ai_paper(load(R / "live" / "ai_deployed.json", {})),
         # 12-20：送った取引の履歴（live/ai_live.py が wiki に足していく。利益は送る直前の試算）
         "ai_sent": sent_all[-20:],
         "health": health,
-        "pnl_events": shown_events(load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [], trading["avg_gas_usd"])[-20:],
         "balances": bal,
         "holdings": hold,
         "diag": dg,
     }
-    before = load(OUT, {}).get("paper")
+    # 12-20 オーナー「ーになってるところ、記載できるなら全てして」：AI の単位の行に paper の成績（runner の scoreboard）を出す
+    rep["ai_paper"] = ai_paper(sorted(set(rep["ai_deployed"]) | set(rep["only"])))
+    un = _bounded("units", lambda: units_view(rep["ai_deployed"], rep["bots"], rep["ai_paper"], trades), 8, took)
+    rep["units"] = un if isinstance(un, list) else old.get("units") or []
+    before = old.get("paper")
     pv = _bounded("paper", lambda: paper_view(before, rep["ai_deployed"], now), 5, took)
     rep["paper"] = pv if isinstance(pv, dict) and "units" in pv else before     # 失敗・時間切れの回は前の値（今日の足し算を失わない）
     dry = _bounded("paper_dryrun", lambda: bots("dryrun"), 3, took)
