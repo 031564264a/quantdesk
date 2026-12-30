@@ -1,9 +1,8 @@
-更新: 2026-12-31 06:58 JST
+更新: 2026-12-31 07:04 JST
 qd-ai-exec.service active
 qd-bot-liq-flash-dryrun.service active
 qd-live-liq-flash-l2.service active
 qd-notify.service active
-qd-observe.service activating
 qd-relay.service active
 qd-runner-ds.service active
 qd-runner-fast.service active
@@ -16,16 +15,16 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:           15827        2774        1947           2       11460       13053
+Mem:           15827        3007        1713           2       11461       12820
 mem qd-ai-exec.service 77MB
-mem qd-bot-liq-flash-dryrun.service 80MB
-mem qd-live-liq-flash-l2.service 133MB
+mem qd-bot-liq-flash-dryrun.service 81MB
+mem qd-live-liq-flash-l2.service 134MB
 mem qd-notify.service 17MB
-mem qd-relay.service 588MB
-mem qd-runner-ds.service 57MB
-mem qd-runner-fast.service 69MB
-mem qd-runner-fast2.service 628MB
-loadavg 4.11 3.54 3.76 3/787 4044921 nproc 4
+mem qd-relay.service 597MB
+mem qd-runner-ds.service 56MB
+mem qd-runner-fast.service 73MB
+mem qd-runner-fast2.service 830MB
+loadavg 3.75 3.82 3.82 2/779 4064645 nproc 4
 weight qd-ai-exec.service 1000
 weight qd-bot-liq-flash-dryrun.service 30
 weight qd-live-liq-flash-l2.service 1000
@@ -33,31 +32,31 @@ weight qd-relay.service 1000
 weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner-fast2.service 500
-cpu qd-ai-exec.service 1188s since Wed 2026-12-30 19:17:16 UTC
-cpu qd-bot-liq-flash-dryrun.service 455s since Wed 2026-12-30 15:34:16 UTC
-cpu qd-live-liq-flash-l2.service 2852s since Wed 2026-12-30 15:37:27 UTC
+cpu qd-ai-exec.service 1239s since Wed 2026-12-30 19:17:16 UTC
+cpu qd-bot-liq-flash-dryrun.service 462s since Wed 2026-12-30 15:34:16 UTC
+cpu qd-live-liq-flash-l2.service 2906s since Wed 2026-12-30 15:37:27 UTC
 cpu qd-notify.service 3s since Wed 2026-12-30 18:13:16 UTC
-cpu qd-relay.service 732s since Wed 2026-12-30 21:36:09 UTC
-cpu qd-runner-ds.service 8s since Wed 2026-12-30 21:54:23 UTC
-cpu qd-runner-fast.service 72s since Wed 2026-12-30 21:54:23 UTC
-cpu qd-runner-fast2.service 117s since Wed 2026-12-30 21:54:23 UTC
-cpu_pressure some avg10=15.63 avg60=15.23 avg300=13.69 total=135728452135
-proc_stat cpu  74829687 9687566 16555423 136617519 514319 0 3335997 4538983 0 0
-io_pressure some avg10=0.00 avg60=0.13 avg300=0.09 total=3349041759
-mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2511610302
+cpu qd-relay.service 955s since Wed 2026-12-30 21:36:09 UTC
+cpu qd-runner-ds.service 21s since Wed 2026-12-30 21:54:23 UTC
+cpu qd-runner-fast.service 211s since Wed 2026-12-30 21:54:23 UTC
+cpu qd-runner-fast2.service 341s since Wed 2026-12-30 21:54:23 UTC
+cpu_pressure some avg10=22.59 avg60=23.37 avg300=17.04 total=135791860070
+proc_stat cpu  74885993 9688757 16567131 136680540 514408 0 3338739 4553131 0 0
+io_pressure some avg10=0.00 avg60=0.00 avg300=0.01 total=3349422008
+mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2511610305
 vmstat pswpin 628262 pswpout 648023 pgmajfault 280838 pgscan_direct 21076 oom_kill 0 
 swap SwapTotal:2097148 SwapFree:2096920 
-ctxt ctxt=5671864545 processes=33402065 procs_running=2 procs_blocked=0 
-disk nvme0n1 reads=17410357 read_sectors=180351719 writes=52248658 write_sectors=3902030268 io_ms=23185579
-cg qd-ai-exec.service threads=19 cpu_wait_usec=39547569 io_wait_usec=95829 
-cg qd-bot-liq-flash-dryrun.service threads=4 cpu_wait_usec=32008658 io_wait_usec=879232 
-cg qd-live-liq-flash-l2.service threads=47 cpu_wait_usec=288077684 io_wait_usec=12563 
-cg qd-notify.service threads=1 cpu_wait_usec=800589 io_wait_usec=10093 
-cg qd-relay.service threads=391 cpu_wait_usec=70754386 io_wait_usec=7495 
-cg qd-runner-ds.service threads=8 cpu_wait_usec=1248498 io_wait_usec=623 
-cg qd-runner-fast.service threads=40 cpu_wait_usec=5965176 io_wait_usec=390 
-cg qd-runner-fast2.service threads=75 cpu_wait_usec=8092803 io_wait_usec=124487 
-runnable 7 python
+ctxt ctxt=5674638630 processes=33421781 procs_running=2 procs_blocked=0 
+disk nvme0n1 reads=17410357 read_sectors=180351719 writes=52289025 write_sectors=3906167804 io_ms=23197176
+cg qd-ai-exec.service threads=19 cpu_wait_usec=42039969 io_wait_usec=142967 
+cg qd-bot-liq-flash-dryrun.service threads=5 cpu_wait_usec=33086262 io_wait_usec=886141 
+cg qd-live-liq-flash-l2.service threads=45 cpu_wait_usec=294687560 io_wait_usec=12609 
+cg qd-notify.service threads=1 cpu_wait_usec=830396 io_wait_usec=10093 
+cg qd-relay.service threads=388 cpu_wait_usec=97593483 io_wait_usec=7495 
+cg qd-runner-ds.service threads=8 cpu_wait_usec=4182259 io_wait_usec=623 
+cg qd-runner-fast.service threads=37 cpu_wait_usec=20847145 io_wait_usec=1774 
+cg qd-runner-fast2.service threads=75 cpu_wait_usec=28825507 io_wait_usec=361433 
+runnable 2 python
 runnable 1 ps
 bots_running 1
 -- No entries --
@@ -80,9 +79,9 @@ Dec 30 21:54:23 ip-172-31-22-67 start_relay.sh[3981181]: -----------------------
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-bot-liq-flash-dryrun.service qd-runner-ds.service qd-runner-fast.service qd-runner-fast2.service 
-Dec 30 21:48:00 ip-172-31-22-67 sudo[3995494]:     root : PWD=/ ; USER=ubuntu ; COMMAND=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/owner_start.py stopped
 Dec 30 21:53:03 ip-172-31-22-67 sudo[4014115]:     root : PWD=/ ; USER=ubuntu ; COMMAND=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/owner_start.py stopped
 Dec 30 21:54:23 ip-172-31-22-67 bash[4014091]: restarted qd-runner-ds
 Dec 30 21:54:23 ip-172-31-22-67 bash[4014091]: restarted qd-runner-fast
 Dec 30 21:54:23 ip-172-31-22-67 bash[4014091]: restarted qd-runner-fast2
 Dec 30 21:57:00 ip-172-31-22-67 sudo[4032003]:     root : PWD=/ ; USER=ubuntu ; COMMAND=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/owner_start.py stopped
+Dec 30 22:03:00 ip-172-31-22-67 sudo[4051539]:     root : PWD=/ ; USER=ubuntu ; COMMAND=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/owner_start.py stopped
