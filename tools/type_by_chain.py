@@ -150,7 +150,7 @@ def main():
              "12-24 オーナー指示「同じチェーン同じ市場ではなく、まねた全 bot はすべて全チェーンに適用して」。",
              "出どころは DefiLlama の公開の一覧（本家とフォーク）。金額は借入の残高（無ければ預かり）で、**推定の目安**。「単位」は bots/ の名前に型の語とチェーンの語が両方あるかの粗い突き合わせ。",
              "「見た」＝単位は無いが、type_by_chain_skip.md に理由を書いた行（取り直さない。理由が古くなったら読み直す）。",
-             "稼ぎ手は「単位 無し」の行を、金額の大きい順に 1 行ずつ埋める（同じプロトコルの別のチェーンは同じ unit.py の設定を変えるだけで足りることが多い）。", ""]
+             "稼ぎ手は「単位 無し」の行を、金額の大きい順に 1 行ずつ測り、見込みの票（kind は port、tools/prospect.py）が通るものだけ作る（12-31 オーナー決定「はい、変えていいです」。前は通るかを測らずに埋めていた）。通らない行は、数字と見直す条件を type_by_chain_skip.md に書く。", ""]
     total = gaps = looked = stopped = 0
     for fam, (roots, words) in FAMILIES.items():
         rows = []
@@ -183,7 +183,7 @@ def main():
             stopped += dead
             lines.append(f"| {pn} | {ch} | {usd:,.0f}{'' if borrowed else '（預かり）'} | {('止めた単位だけ：' if dead else '') + '、'.join(sorted(have, key=lambda u: u in off)[:3]) if have else f'見た（{old[0]} {old[1]}）' if old else '**無し**'} |")
         lines.append("")
-    lines.insert(6, f"合計 {total} 行、うち単位が無くまだ見ていないのは **{gaps} 行**（見て作らないと決めた・保留は {looked} 行）。ほかに、止めた単位しか無い行が {stopped} 行（止めた理由が今も正しいかを、大きい順に読み直す）。")
+    lines.insert(6, f"合計 {total} 行、うち単位が無くまだ見ていないのは **{gaps} 行**（見て作らないと決めた・保留は {looked} 行）。ほかに、止めた単位しか無い行が {stopped} 行（止めた理由が今も正しいかを、大きい順に読み直す。戻すときは、見込みの票が要る）。")
     out = ROOT / "notes" / "coverage" / "type_by_chain.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

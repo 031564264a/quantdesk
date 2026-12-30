@@ -5,17 +5,19 @@
   - AI の単位（bots/cx_*/ など、qdbot で動き AWS に届かない）は、本番用の契約のソース live/Contract.sol と live/live.yaml を持ち、
     step の戻り値に intents（依頼：{"chain", "data", "why"}）を書くだけ。宛先（to）は書けない。
   - このプログラム（Opus が書いた固定のもの）が：
-      gate     … デプロイ前の機械の関門（ソースの静的検査・サーバーでのコンパイル・paper の試算のプラス・guarantor）
-      deploy   … 関門を通った単位の契約を、limits.yaml にあるチェーンにデプロイ（KMS で署名。1 日 3 回まで）
+      gate     … 機械の関門（ソースの静的検査・サーバーでのコンパイル・審査済みか paper の試算のプラス・guarantor）。置く時も送る時も通る
+      deploy   … 関門を通った単位の契約をデプロイ（KMS で署名。12-19・12-22 オーナー指示で、回数とチェーンの一覧では絞らない）。
+                  試算のプラスがまだ無いのに置くのは、見込みの票が通った単位と、いま動いている単位だけ（12-31 オーナー決定。no_ticket）
       execute  … 依頼を調べて送る（宛先は自分がデプロイした契約だけ・value 0・選べる関数は live.yaml の entry だけ・
                   直前の eth_call が成功・ガス代が x_per_tx_usd 以下・1 日の損失 n_daily_loss_usd 以下・停止スイッチ）
   - 入口のスイッチ /etc/quantdesk/AUTO_RELEASE（オーナー）が無ければ何もしない。limits.yaml・入金・KILL はオーナーのまま。
-失っても上限は limits.yaml の範囲（合計 10 ドル）。契約は資金を持たない形（フラッシュローン、利益はその取引の中で owner へ）を関門で求める。
+失っても上限は limits.yaml の範囲（1 回・1 日・合計の額はその表）。契約は資金を持たない形（フラッシュローン、利益はその取引の中で owner へ）を関門で求める。
 """
 import contextlib
 import copy
 import functools
 import hashlib
+import importlib.util
 import itertools
 import json
 import math
@@ -484,6 +486,33 @@ def _reviewed():
         return _by_file(ROOT / "live" / "ai_reviewed.json", _read_json)
     except Exception:  # noqa: BLE001
         return {}
+
+
+def _name_list(p):
+    """1 行 1 つの名前の一覧 → {名前: 後ろに書いたチェーン}（# の後ろは説明）。"""
+    rows = [ln.split("#")[0].split() for ln in p.read_text(encoding="utf-8").splitlines()]
+    return {r[0]: r[1:] for r in rows if r}
+
+
+def no_ticket(unit, chain):
+    """見込みの票が通っていない理由（通っているか、いま動いている単位なら None）。12-31 オーナー決定「はい、変えていいです」：「審査が通れば利益が出ていなくても置く」は、
+    自分の遅れ・上限・残高でいくら取れるかを測った票（bots/<単位>/prospect.json）が tools/prospect.py を通り、decision が build の単位だけに当てる。
+    見るのは deploy だけで、試算のプラスがまだ無いのに契約を置く・共有の契約につなぐとき。試算でプラスが出た単位（12-16 決定 A・12-22）と、もう置いた契約の送信は変えない。
+    12-30 の精査で選んで動かしている単位（agents/running_baseline.txt。「paper:」は試算だけなので含まない）は、一覧に書いたチェーンでは今までどおり。
+    測った日の古さは、作る前と審査の前に見る。確かめられないときは置かない（次の回にまた見る）。"""
+    try:
+        if chain in _name_list(ROOT / "agents" / "running_baseline.txt").get(unit, []):
+            return None
+        s = importlib.util.spec_from_file_location("qd_prospect", Path(__file__).resolve().parents[1] / "tools" / "prospect.py")
+        tool = importlib.util.module_from_spec(s)
+        s.loader.exec_module(tool)
+        p, bad = tool.load(ROOT / "bots" / unit)
+        bad = bad or next(iter(tool.check(p, has_live=True, known=unit in _name_list(ROOT / "agents" / "prospect_grandfathered.txt"))), None)
+        if not bad and chain not in tool.chains(p):
+            bad = f"票のチェーン（{p['chain'][:60]}）に {chain} が無い"
+    except Exception as e:  # noqa: BLE001
+        bad = f"確かめられない（{str(e)[:80]}）"
+    return bad and "票が無いか通らない：" + bad
 
 
 def gate(unit, b=None):
@@ -1705,6 +1734,11 @@ def plus_seen(unit, chain, v):
     初めて出た時に置く。前は載せるとすぐ置き、本番の損 9.02 ドルのうち 8.48 ドルがデプロイ代だった（notes/proposals/2026-12-23-deploy-cost.md）。"""
     if unit in DEPLOY_FIRST or unit in PLACE_AHEAD or unit in BURST or unit in PRE_OPEN or unit in early.UNITS or time.time() < PRE_OPEN_ONCE.get(unit, {}).get("until", 0):
         return True
+    return trial_plus(chain, v)
+
+
+def trial_plus(chain, v):
+    """試算で確かめたプラスが 1 回以上あるか、このチェーンの依頼が 1 回出たか。"""
     if ((v.get("totals") or {}).get("positive_verified") or 0) >= 1:
         return True
     return any(isinstance(i, dict) and i.get("chain") == chain and not i.get("due_at") for i in (v.get("latest") or {}).get("intents") or [])
@@ -1744,17 +1778,23 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                 if changed_after_review(unit, _read_src(ROOT / "bots" / unit / "unit.py")):
                     report["units"].setdefault(unit, {})[chain] = "unit.py が審査の後に変わった（審査がもう一度要る）"
                     continue
-                if shared_reg.get(chain):      # そのチェーンにもう置いてある：つなぐだけ（費用 0）
-                    reg.setdefault(unit, {})[chain] = shared_reg[chain]
-                    report["units"].setdefault(unit, {})[chain] = f"shared {shared_reg[chain]}（置いてある共有の契約を使う。費用 0）"
-                    continue
             elif changed_after_review(unit, cfg["src"]):
                 report["units"].setdefault(unit, {})[chain] = "契約が審査の後に変わった（審査がもう一度要る）"
                 continue
             # 12-24 オーナー指示（「審査が通ったら、paper で利益が出なくてもデプロイしてください」）：審査済みの共有の単位は、プラスを待たずに
             # そのチェーンの共有の契約を置く（チェーンごとに 1 回だけ。2 本目からはつなぐだけ）。未審査の単位は今までどおり待つ
-            if not (cfg.get("shared") and unit in _reviewed()) and not plus_seen(unit, chain, b.get(unit) or {}):
+            v = b.get(unit) or {}
+            if not (cfg.get("shared") and unit in _reviewed()) and not plus_seen(unit, chain, v):
                 report["units"].setdefault(unit, {})[chain] = "plus_waiting（審査済み。試算のプラスか依頼が 1 回出たら置く）"
+                continue
+            # 12-31 オーナー決定：プラスがまだ無いのに置く・つなぐのは、見込みの票が通った単位と、いま動いている単位（一覧に書いたチェーン）だけ
+            why = None if trial_plus(chain, v) else no_ticket(unit, chain)
+            if why:
+                report["units"].setdefault(unit, {})[chain] = why
+                continue
+            if cfg.get("shared") and shared_reg.get(chain):      # そのチェーンにもう置いてある：つなぐだけ（費用 0）
+                reg.setdefault(unit, {})[chain] = shared_reg[chain]
+                report["units"].setdefault(unit, {})[chain] = f"shared {shared_reg[chain]}（置いてある共有の契約を使う。費用 0）"
                 continue
             if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
                 report["units"].setdefault(unit, {})[chain] = "daily_cap"

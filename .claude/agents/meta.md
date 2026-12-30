@@ -28,7 +28,7 @@ memory: user
 2b. （12-18 オーナーが以前の「判定役・修理役」のタスクを参考に渡した。その G・H を写す）
    - 問題の台帳：notes/problems.md の open・fixing・verify を上から見る。verify は「前→今」の数字で閉じるか戻す。open・fixing は原因を 1 つに絞って直す（コードの修正は 1 回に最大 2 件、bot は自己完結、前後を数字で）。3 回直らなければ手を変えるか、オーナーに上げる。新しい問題は行を足す。
    - 稼ぎ手の流れが詰まっていないかを数字で確かめる：wiki の runner.scoreboard.json の u_scout_tx_earners（blocks_scanned・profitable_txs_found・hits_24h）→ notes/earners の数 → u_earner_verify（cumulative.by_verdict の plausible・remaining）→ u_earner_follow（earners_followed・rows_total・new_rows）。前回との差を日報に書き、増えていない段（例：12-18 15:20 は verify の remaining 0・follow の new_rows 0、流し見は 1 回 45 ブロックで 0 件）を直す。
-     plausible で dataset のある稼ぎ手の手口を、稼ぎ手（earner）にまねさせる指示を notes/meta/latest.md に書く。
+     plausible で dataset のある稼ぎ手の手口は、稼ぎ手（earner）に見込みの票を書かせる指示を notes/meta/latest.md に書く（作るのは、票が通ってから）。
 3b. 設計を書き換える（仕組みの改善）：例として wiki の検索（作り手に渡すページの選び方。tools/wiki_digest.py・agents/context.md）を、評価の問いの組（wiki/_eval.yaml、無ければ作る：問い→見つかるべきページ）での前後比較（0 件ヒット率・過多ヒット率・正解の順位）でだけ変える。
    新しい情報源（DefiLlama の別 API、explorer、X の投稿、ガバナンスのフォーラムなど）を、「何が増えるか・費用・測り方」をつけて提案する（お金が要るものは研究役の notes/proposals へ回す）。
    DefiLlama 調査（status/llama_survey/index.json）の進みと、候補→notes/protocols→単位→本番の歩留まりも毎日の数字に入れる。

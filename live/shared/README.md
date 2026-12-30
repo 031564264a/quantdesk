@@ -2,6 +2,7 @@
 12-24 オーナー指示「1 市場＝1 bot＝1 契約でなくてよい。複数掛け持つように」「2 で」。bot ごとのデプロイ代（1 本 平均 0.17 ドル）を無くすための形。
 
 ## 使い方（作り手）
+0. 試算のプラスがまだ無い単位は、見込みの票（`bots/<単位>/prospect.json`）が `python tools/prospect.py bots/<単位>` を通ったものだけがつながる・置かれる（12-31 オーナー決定。`live/ai_live.py` の no_ticket）。試算でプラスが出た単位は、票が無くてもつながる。
 1. `bots/<単位>/live/live.yaml` に次の 4 行だけを書く（Contract.sol は置かない）。
    ```
    guarantor: atomic_revert

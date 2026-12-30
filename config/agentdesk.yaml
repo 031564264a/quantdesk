@@ -61,22 +61,33 @@ rpc:
     # 12-26：毎秒 10 → 20。見張り 3 本（約 15 回）があふれ、3 割が 1〜4 ブロック古い base_flashblocks へ回っていた。429 が続けば 12 に戻す
     # 12-26 11:55：20 → 30（15 分で 約 7,500 回・429 は 0。PC から毎秒 約 30 回も断り 0）。月の数は中継が自分で決めた目安なので、合わせて 3,000 万 → 6,000 万。429 が出たら 20 に戻す
     # 12-26 12:10：30 で 9 分に 429 が 4 回（中継が 24.6 に下げた）→ 20 に戻した
-    - {name: base_public, chains: [base], url: "https://base-rpc.publicnode.com", rps: 20, monthly: 60000000, lanes: [live, paper, research], spare: true}  # 12-22 オーナー指示：本番にも使う
+    # 12-31：20 → 9。base_public・polygon_public・gnosis_public は同じ提供元（publicnode）で、断りが毎回 3 つ同時に出る（12-31 の 23 版すべて）。
+    # base＋polygon の枠の合計が 27.2〜28.4 に戻るたびに、3 つとも 約 23〜63 秒断られた（9 回。その 1 分前の 24.0〜25.2 では 0 回）。gnosis も数に入る：
+    # 12-25 は base 10・polygon 12 でも、tx_skim が Gnosis を毎秒 1 回以上読んでいた 4.5 時間は 11 版のうち 10 版で断られた（1 回未満の 19.0 時間は 46 版のうち 2 版）。
+    # 12-26 に 20 へ上げた時は、本番の Polygon が止まっていて見えなかった。12-31 00:37 に動き出してからは 6〜7 分ごとに断られ、Polygon の見張りの 90% が
+    # 303（12-25 の断りがほぼ無い 8 時間）→ 681 ms、live:base の平均が 30 → 69 ms に延びた。決まり：3 つの rps の合計を 24 までに保つ（9＋13＋2）。どれかを上げる時は、ほかを同じだけ下げる。
+    # base の 10 本目は、単位の列のために 3 割を空ける計算（端数切り捨て）で見張りに渡らない（9 でも 10 でも 1 秒 7 本）ので、polygon に渡した
+    # 戻す線：unit:base の平均が 140 ms（前 126）か 0.5 秒超えが 4.5%（前 3.2%）を 2 回の点検で続けて超えたら、base 11・polygon 12・gnosis 1 にする（合計 24 のまま。base は 20 に戻さない）。
+    # この線は、見張りが 1 ブロック古い base_flashblocks へ回った分を映さない（12-26 に 20 で直した分は戻る）。読む速さで変わる Moonwell の清算は 3 日で 0.57 ドルなので、それだけでは上げ直さない
+    - {name: base_public, chains: [base], url: "https://base-rpc.publicnode.com", rps: 9, monthly: 60000000, lanes: [live, paper, research], spare: true}  # 12-22 オーナー指示：本番にも使う
     # 12-20（要因 1）：Base 公式の Flashblocks の窓口。「pending」で 200ms ごとの途中の状態（確定して並んだ取引）を返す。
     # pending を指す呼び出しだけ中継がここへ回す（rpc_relay.py の pending_skip）。本番の清算 bot が同じブロックで送るため
     # 12-20 14:05：rps 10 では 14 分で 4,375 回あふれた（6,141 回中、平均 48ms・エラー 0）→ 20 に。試し打ち（paper）は外して本番に空ける
     - {name: base_flashblocks, chains: [base], url: "https://mainnet-preconf.base.org", rps: 30, monthly: 60000000, lanes: [live], pending: true}  # 12-26：20 → 30（約 9,000 回で断り 0。Moonwell の 3 単位の見張りが毎秒 約 30 本。断られたら自動で下がる）
     - {name: op_public, chains: [optimism], url: "https://optimism-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策
     # 12-25 01:05 meta（P214）：毎秒 10 → 12（avax_public の 12 が 5 時間、断り 0 で落ち着いたため）。56,519 回で 429 は 0。
-    # 戻す線：429 が 2 回の点検で続けて増える、または live:polygon の平均が 85 ms（前 58〜78）か 0.5 秒超えが 2.2%（前 0.7〜2.1）を 2 回続けて超えたら 10 に戻す
+    # 12-31：12 → 13（base_public の注。急落の日の模擬で、1.0 秒以内に送れた割合 83.5 → 85.1%、本番の列の平均 121 → 112 ms）
+    # 戻す線（12-31 に変更）：429 が 2 回の点検で続けて増えたら、先に gnosis を 1、それでも続けば base を 1 ずつ下げる（3 つは合わせて数えられる）。polygon は最後で、12 より下げない。
+    # 前の線（平均 85 ms・0.5 秒超え 2.2% で 10 に戻す）は使わない：急落の日は断りが無くても超える見込みで、その日に減らすと 1.0 秒以内に送れる割合が 83.5 → 77.9% に落ちる（模擬）
     # 12-24：10:00 に 20 へ広げたら、断り 0 → 10 回（8 分）、中継が枠を 5.25 まで下げ、
     # live:polygon の平均が 94.7 → 181.5 ms に悪化したので戻した（notes/2026-12-24-0730-relay-shards.md）
-    - {name: polygon_public, chains: [polygon], url: "https://polygon-bor-rpc.publicnode.com", rps: 12, monthly: 30000000, lanes: [live, paper, research]}  # 12-18 05:30 Opus P65 live:polygon の断り対策
+    - {name: polygon_public, chains: [polygon], url: "https://polygon-bor-rpc.publicnode.com", rps: 13, monthly: 30000000, lanes: [live, paper, research]}  # 12-18 05:30 Opus P65 live:polygon の断り対策
     # 12-24 20:00 meta（P214）：毎秒 10 → 12。70,239 回で 429 は 0 なのに、unit:avalanche の 17〜27% が 0.5 秒を超えていた。polygon_public は 12-25 01:05 に 12 へ
     # 戻す線：avax_public の 429 が 2 回の点検で続けて増える、または live:avalanche の平均が 45 ms（前 30〜37）か 0.5 秒超えが 0.6%（前 0.07〜0.44）を 2 回続けて超えたら 10 に戻す（20 にした polygon は悪化した）
     - {name: avax_public, chains: [avalanche], url: "https://avalanche-c-chain-rpc.publicnode.com", rps: 12, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
     - {name: bsc_public, chains: [bsc], url: "https://bsc-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
-    - {name: gnosis_public, chains: [gnosis], url: "https://gnosis-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策
+    # 12-31：10 → 2（上の base_public の注。使うのは平均 毎秒 約 1 回で、あふれた分は公開ノード 5 口が受ける）。unit:gnosis の平均が 150 ms（前 116）を超えても、この枠では変わらない（枠 2・3・10 の模擬で 111・109・111 ms）ので、公開ノードの方を見る
+    - {name: gnosis_public, chains: [gnosis], url: "https://gnosis-rpc.publicnode.com", rps: 2, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策
     - {name: scroll_public, chains: [scroll], url: "https://scroll-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策
     # dRPC（無料枠は eth_getLogs 100ブロックまで → paper の読み取りだけに使う）
     - {name: drpc_ethereum, chains: [ethereum], url: "${DRPC_ETHEREUM_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}

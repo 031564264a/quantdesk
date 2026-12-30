@@ -1,35 +1,39 @@
-# 12-30 に 30 日の精査で選んで動かしている単位（notes/2026-12-30-0010-which-bots-run.md）。tools/prospect.py が読む。
-# ここに無い単位を live/only_units.txt に足す（戻す）ときは、通る見込みの票が要る。このファイルに名前を足して票を避けない。
-fb_arb_ussd_par_sonic
-fb_auction_comet_multi
-fb_auction_folio_base
-fb_liq_aave2_curve_avax
-fb_liq_aave2_curve_poly
-fb_liq_aave2v3_avax
-fb_liq_aave3_avax
-fb_liq_aave3_linea
-fb_liq_aave3_scroll
-fb_liq_aave3_sei
-fb_liq_aave4_avax
-fb_liq_aave4_op
-fb_liq_aavefork_bsc_cb06
-fb_liq_aavefork_sake_soneium
-fb_liq_benqi_avax
-fb_liq_dolomite_arb
-fb_liq_dolomite_bera
-fb_liq_fluid_arb
-fb_liq_fluid_poly
-fb_liq_impermax_op
-fb_liq_mendi_linea
-fb_liq_moonwell_base
-fb_liq_moonwell_early_base
-fb_liq_moonwell_split_base
-fb_liq_morpho_bera
-fb_liq_morphopre_base
-fb_liq_qidao_avax
-fb_liq_qidao_base
-fb_liq_qidao_op
-fb_liq_qidao_poly
-fb_liq_rmm_gnosis
-fb_liq_silo3_xdc
-fb_lp_kitten_hyperevm
+# 12-30 に 30 日の精査で選んで動かしている単位（notes/2026-12-30-0010-which-bots-run.md）。tools/prospect.py と live/ai_live.py（契約を置く係）が読む。
+# ここにある単位は、見込みの票が無くてよい。ここに無い単位を live/only_units.txt に足す（戻す）ときは、通る票か、試算のプラス（行の後ろに「# plus 日付」）が要る。
+# このファイルに名前を足して票を避けない。
+# 「paper:」は試算だけで動かしている単位。本番に出す（「paper:」を外す）ときも、票か試算のプラスが要る。
+# 名前の後ろは、12-31 に動いていたチェーン。同じ単位でも、試算のプラスがまだ無いほかのチェーンに契約を置くときは、そのチェーンの票が要る。
+paper:fb_arb_ussd_par_sonic
+fb_auction_comet_multi optimism arbitrum base polygon ethereum linea
+fb_auction_folio_base base
+fb_liq_aave2_curve_avax avalanche
+fb_liq_aave2_curve_poly polygon
+fb_liq_aave2v3_avax avalanche
+fb_liq_aave3_avax avalanche
+fb_liq_aave3_linea linea
+fb_liq_aave3_scroll scroll
+fb_liq_aave3_sei sei
+fb_liq_aave4_avax avalanche
+fb_liq_aave4_op optimism
+fb_liq_aavefork_bsc_cb06 bsc
+fb_liq_aavefork_sake_soneium soneium
+fb_liq_benqi_avax avalanche
+fb_liq_dolomite_arb arbitrum
+fb_liq_dolomite_bera berachain
+fb_liq_fluid_arb arbitrum
+fb_liq_fluid_poly polygon
+fb_liq_impermax_op optimism
+fb_liq_mendi_linea linea
+fb_liq_moonwell_base base
+fb_liq_moonwell_early_base base
+fb_liq_moonwell_split_base base
+fb_liq_moonwell_timed_base base   # 値段の更新の直前から送る専用の契約（依頼は fb_liq_moonwell_early_base が出す。unit.py は無い）
+fb_liq_morpho_bera berachain
+fb_liq_morphopre_base base
+fb_liq_qidao_avax avalanche
+fb_liq_qidao_base base
+fb_liq_qidao_op optimism
+fb_liq_qidao_poly polygon
+fb_liq_rmm_gnosis gnosis
+fb_liq_silo3_xdc xdc
+paper:fb_lp_kitten_hyperevm

@@ -9,7 +9,7 @@
   1. `agentdesk wiki recent` と `agentdesk wiki search "<問い>"` で直近の手がかりを拾う（上位10件まで）。
   2. 台帳で「その手口で稼いでいる主体」を特定し、利益の出どころを説明する。
   3. 対象を `agentdesk claim <target>` で押さえる（他セッションとの重複防止）。
-  4. bot を `bots/<name>/` に自己完結で作り、`manifest.yaml` に期待値・良い印・悪い印・待っている出来事・最大損失と保証者を書く。
+  4. 見込みの票（`bots/<name>/prospect.json`）が `tools/prospect.py` を通ったら、bot を `bots/<name>/` に自己完結で作り、`manifest.yaml` に期待値・良い印・悪い印・待っている出来事・最大損失と保証者を書く。
   5. `agentdesk bot submit <name>` で paper へ。
   6. 結果（取れる／取れない／infra不足）を wiki に書く。何も無かった場合も書く。
 - 禁止：自作のトレード理論、他人の取引への割り込み（速さ勝負は可。勝敗を測る）。

@@ -75,6 +75,89 @@ def test_a_new_unit_needs_a_ticket_that_passes(tmp_path):
         assert r["result"] == "rejected" and "fb_n" in r["reason"][0] and why in r["reason"][0], r
 
 
+def test_a_contract_folder_added_to_an_old_unit_needs_a_ticket_too(tmp_path):
+    """12-31 オーナー決定：票が通った単位だけを置く。前からある単位に契約（live/）を新しく付けるときも、live/ だけの新しいフォルダにも票が要る。
+    もう live/ がある単位の中にファイルを足すだけなら要らない。"""
+    P = load("agents_fable/publish.py", "publish_live")
+    origin, src, pub = setup(tmp_path)
+    commit(src, {"bots/fb_old/unit.py": "A = 1\n", "bots/fb_had/unit.py": "A = 1\n", "bots/fb_had/live/live.yaml": "chain: base\n"})
+    g(src, "push", "-q", "origin", "HEAD:main")
+    g(src, "fetch", "-q", "origin")
+    for sub, files, bad in (("a", {"bots/fb_old/live/live.yaml": "chain: base\n"}, "fb_old"), ("b", {"bots/fb_only/live/live.yaml": "chain: base\n"}, "fb_only"),
+                            ("c", {"bots/fb_had/live/Contract.sol": "// x\n", "bots/fb_had/unit.py": "A = 2\n"}, None)):
+        g(src, "reset", "-q", "--hard", "origin/main")
+        commit(src, files)
+        (tmp_path / sub).mkdir()
+        r = P.publish(pub, patches(src, tmp_path / sub))
+        assert (r["result"] == "pushed") if bad is None else (r["result"] == "rejected" and bad in r["reason"][0] and "が無い" in r["reason"][0]), (sub, r)
+
+
+def test_the_line_is_30_dollars_for_a_new_unit_and_1_dollar_for_an_old_one(tmp_path, monkeypatch):
+    """12-31：新しい単位の線は月 30 ドル。前からある単位（agents/prospect_grandfathered.txt）に契約を付ける線は月 1 ドル。古い票・おかしい票では出さない。"""
+    sys.path.insert(0, str(ROOT / "tests"))
+    from test_prospect_gate_1230 import good
+    P = load("agents_fable/publish.py", "publish_lines")
+    day = lambda ago: time.strftime("%Y-%m-%d", time.gmtime(time.time() + 9 * 3600 - ago * 86400))  # noqa: E731
+    put = lambda ago: json.dumps(good(chain="base", measured_at=day(ago), source={**good()["source"], "checked_at": day(ago)}, catchable_usd=6.0, catchable_max_day_usd=4.0, deploy_usd=0.0))  # noqa: E731
+    old = "fb_liq_moonwell_op"                                   # 名簿にある、いまは止めている単位
+    origin, src, pub = setup(tmp_path)
+    commit(src, {f"bots/{old}/unit.py": "A = 1\n"})
+    g(src, "push", "-q", "origin", "HEAD:main")
+    g(src, "fetch", "-q", "origin")
+    live, ticket = {f"bots/{old}/live/live.yaml": "chain: base\n"}, f"bots/{old}/prospect.json"
+    for sub, files, why in (("a", {"bots/fb_n/unit.py": "A = 1\n", "bots/fb_n/prospect.json": put(0)}, "線 30 ドル"), ("b", {**live, ticket: put(15)}, "14 日より古い"),
+                            ("c", {**live, ticket: put(0)}, None), ("d", {ticket: "{"}, "オブジェクトではない"), ("e", {ticket: put(15)}, None)):      # d・e：票だけを足すとき（書き方だけを見る）
+        g(src, "reset", "-q", "--hard", "origin/main")
+        commit(src, files)
+        (tmp_path / sub).mkdir()
+        g(pub, "fetch", "-q", "origin")
+        r = P.publish(pub, patches(src, tmp_path / sub))
+        assert (r["result"] == "pushed") if why is None else (r["result"] == "rejected" and why in r["reason"][0]), (sub, r)
+        g(src, "fetch", "-q", "origin")
+        if why is None and sub == "c":                          # 次の例のために、契約を付ける前の形に戻す
+            g(src, "reset", "-q", "--hard", "origin/main")
+            g(src, "rm", "-qr", f"bots/{old}/live", ticket)
+            g(src, "commit", "-qm", "back")
+            g(src, "push", "-q", "origin", "HEAD:main")
+            g(src, "fetch", "-q", "origin")
+
+
+def test_a_unit_that_showed_a_profit_may_get_its_contract_without_a_ticket(tmp_path, monkeypatch):
+    """12-16 の決定 A・12-22「利益が出た時点で本番デプロイして」：動かす一覧の行に「# plus 日付」がある単位は、票が無くても契約を付けてよい。"""
+    P = load("agents_fable/publish.py", "publish_plus")
+    real = P.importlib.util.module_from_spec
+    run = tmp_path / "only.txt"
+    run.write_text("fb_old   # plus 2026-12-31 14:05 試算 +0.42 ドル\nfb_more\n", encoding="utf-8")
+
+    def module(spec):
+        m = real(spec)
+        ex = spec.loader.exec_module
+        monkeypatch.setattr(spec.loader, "exec_module", lambda x: (ex(x), setattr(x, "RUNNING", run))[0])
+        return m
+    monkeypatch.setattr(P.importlib.util, "module_from_spec", module)
+    origin, src, pub = setup(tmp_path)
+    commit(src, {"bots/fb_old/unit.py": "A = 1\n", "bots/fb_more/unit.py": "A = 1\n"})
+    g(src, "push", "-q", "origin", "HEAD:main")
+    g(src, "fetch", "-q", "origin")
+    for unit, ok in (("fb_more", False), ("fb_old", True)):
+        g(src, "reset", "-q", "--hard", "origin/main")
+        commit(src, {f"bots/{unit}/live/live.yaml": "chain: base\n"})
+        (tmp_path / unit).mkdir()
+        r = P.publish(pub, patches(src, tmp_path / unit))
+        assert r["result"] == ("pushed" if ok else "rejected"), (unit, r)
+
+
+def test_the_gate_tests_are_not_rewritten_by_the_earner(tmp_path):
+    """12-31：作る側が書き換えてよいテストは、単位のテスト（test_fb_*）だけ。票・関門・送る係のテストは出さない。"""
+    m = load("agents_fable/publish.py", "fable_publish_gates")
+    for f in (ROOT / "tests").glob("test_*.py"):
+        assert bool(m.ALLOW.match(f"tests/{f.name}")) == f.name.startswith("test_fb_"), f.name
+    origin, src, push = setup(tmp_path)
+    commit(src, {"tests/test_ticket_gate_1231.py": "x = 1\n"})
+    r = m.publish(push, patches(src, tmp_path))
+    assert r["result"] == "rejected" and "触れない場所" in r["reason"][0], r
+
+
 def test_good_commits_are_pushed_and_not_twice(tmp_path):
     m = load("agents_fable/publish.py", "fable_publish1")
     origin, src, push = setup(tmp_path)

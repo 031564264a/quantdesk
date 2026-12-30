@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REF = "refs/remotes/origin/livestatus"
 SETTLE_SEC = 20      # 入れ直してから、この秒数たっても動いていれば「落ちていない」とみる
-DEPLOY = re.compile(r"bots/[^/]+/live/|live/(ai_reviewed\.json|only_units\.txt|ai_live\.py|shared/)")      # 契約のデプロイに関わるファイル
+DEPLOY = re.compile(r"bots/[^/]+/(live/|prospect\.json)|live/(ai_reviewed\.json|only_units\.txt|ai_live\.py|shared/|prospects/)|tools/prospect\.py")      # 契約のデプロイに関わるファイル（12-31：票が通ると置かれる）
 
 
 def git(*a):

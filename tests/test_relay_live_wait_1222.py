@@ -26,6 +26,12 @@ def test_live_has_solid_nodes_on_every_live_chain(monkeypatch):
     assert "live" in lanes["drpc_zksync"]            # 12-22 オーナー指示：表に無いチェーンも本番に使う（0 と書いたチェーンだけ使わない）
 
 
+def test_the_three_nodes_that_are_counted_together_stay_under_the_limit():
+    """12-31：polygon・base・gnosis の publicnode の口は、断りが毎回 3 つ同時に出る（合わせて毎秒 約 27〜28 回）。合計を 24 までに保つ。"""
+    ps = {p["name"]: p for p in yaml.safe_load((ROOT / "config/agentdesk.yaml").read_text(encoding="utf-8"))["rpc"]["providers"]}
+    assert sum(ps[n]["rps"] for n in ("polygon_public", "base_public", "gnosis_public")) <= 24
+
+
 def _wait(lane):
     t, slept = [100.0], []
     p = Provider("n", ["polygon"], "http://x", 1, 10**9, ["live", "paper"])

@@ -5,7 +5,7 @@ description: paper で見込みのある bot を本番（実資金）に出す�
 
 # paper → 本番の手順
 
-（2026-12-22 オーナー指示）ai_live の経路（bots/<単位>/live/、失敗しても損がガス代だけ）は、paper 判定役がオーナーの許可を待たずに `live/ai_reviewed.json` に載せて本番に出してよい（手順は .claude/agents/paper-judge.md の 4）。下の手順は、それ以外の専用 bot（live/bots/）を出すとき。
+（2026-12-22 オーナー指示）ai_live の経路（bots/<単位>/live/、失敗しても損がガス代だけ）は、paper 判定役がオーナーの許可を待たずに `live/ai_reviewed.json` に載せて本番に出してよい（手順は .claude/agents/paper-judge.md の 4。12-31 オーナー決定：試算のプラスがまだ無い単位を審査して載せるのは、見込みの票が通ったものだけ）。下の手順は、それ以外の専用 bot（live/bots/）を出すとき。
 
 AI（Claude・DeepSeek）が行うのは 1〜5 まで。6 以降はオーナーだけが行う。CLAUDE.md の「お金と鍵」が最優先。
 
@@ -17,7 +17,7 @@ AI（Claude・DeepSeek）が行うのは 1〜5 まで。6 以降はオーナー�
 | リバートで守れない | 在庫を持つ裁定、価格差の解消待ち | 下の 1B のまま（5 回・別の日） | 数日 |
 - 推定（`positive`）だけでは候補にしない。12-15 の推定プラス 92 単位のうち、同じ取引の試算でもプラスは 0 だった（notes/2026-12-15-2320-deploy-all-triage.md）。
 - いちばん時間がかかるのは bot ごとのデプロイと承認。カードの型（agents/templates/code/registry.json）は、既にデプロイ済みの契約に市場を足すだけで済む形にする
-  （例：liq_flash_l2 の targets.json。新しいチェーンでは契約のデプロイと limits.yaml の max_gas_gwei がオーナーの作業）。
+  （例：liq_flash_l2 の targets.json。市場を足すのも見込みの票が先：`live/prospects/<市場>.json`。新しいチェーンでは契約のデプロイと limits.yaml の max_gas_gwei がオーナーの作業）。
 
 ## 1. 候補の条件（2026-12-14 12:44 オーナー指示で改定：一時的なエッジも本番に出せるように）
 どちらか一方を満たすこと。

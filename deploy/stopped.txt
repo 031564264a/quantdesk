@@ -13,7 +13,7 @@ qd-bot-liq-morpho-dryrun.service    # 2026-12-22 オーナー指示「本番と�
 qd-bot-fast-morpho-base.service     # 同上：Morpho（Base）を本番が見ている。成績：won 2・lost 0・見張り外 389、推定純益 0
 qd-bot-arb-cycle-dryrun.service   # 2026-12-22 オーナー「paper を使わなくてもいいか含めて判断して」：Polygon の循環裁定の試し打ち。約 1,578 万回の試算でプラス 0、本番も動いていない
 # 2026-12-26 オーナー指示「paperと本番このbot以外一旦全部止めて良いよ。他のタスクも全部止めていい。」：fb_liq_moonwell_split_base だけを残す（live/only_units.txt）。
-# 戻すとき：この行から下を消し、live/only_units.txt を消す（サービスは次の同期で有効になる。本番の qd-live-* はオーナーが起動する）
+# 戻すとき：この行から下のうち、戻すサービスの行だけを消す（次の同期で有効になる。本番の qd-live-* はオーナーが起動する）。live/only_units.txt は消さない。送る単位は、見込みの票が通ったものか、試算でプラスが出たものだけを 1 行ずつ足す（試算だけの「paper:」は票なしでよい）
 # 「owner_start」と書いた行は、オーナーが GitHub の画面で live/owner_start.json を作ると外れて動き、消すとまた止まる（live/owner_start.py）。AI が止め直すときは、その字を消す
 qd-live-liq-flash-l2.service      # owner_start
 qd-live-liq-morpho-base.service

@@ -183,7 +183,7 @@ def context():
     tname, ttext = template_text()
     if tname:
         parts.append(f"# 今回の型（試験中：{tname}。期限 2026-12-15 20:00、notes/sources/nomipoyo.md）\n"
-                     "新しく作るなら、この型の手順で「実際に稼いでいる相手」を探す scout か、この型の機会を測る単位を作ってよい"
+                     "新しく作るなら、この型の手順で「実際に稼いでいる相手」を探す scout か、この型の機会を測る単位を、見込みの票が通るものだけ作ってよい"
                      "（型の出典が実在の稼ぎ手の記事なので 0→1 にはあたらない）。manifest に template: " + tname + " を書く。"
                      "署名・送金・割り込み（フロントラン・サンドイッチ）はしない。\n" + ttext)
     return "\n\n".join(parts)
@@ -370,7 +370,7 @@ def main():
     locked = [d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir() and fixed_recently(d.name)]
     lock_text = ("今は直せない単位（直したばかりで成績表にまだ出ていない。選ぶと弾かれる）：" + ", ".join(locked) + "。") if locked else ""
     body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"}, "max_tokens": MAX_TOKENS,   # 19:40 に 16000 にしたら 19:51〜20:14 の 11 回すべて考える部分（reasoning_tokens）だけで 16000 を使い切り本文が空（JSON でない）→ 20:20 Opus 48000 に
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + lock_text + ("この起動ではもう1つ直したので、この周は new_unit か new_scout を作る（fix_unit は弾かれる）。" if fixed_this_run and slot else "") + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めていなければ、本物と確認済みの稼ぎ手か、まねるデータ（u_earner_follow）で取引10件以上・プラス7割以上の稼ぎ手の手口で new_unit を作る（同じ手口の単位が既にあれば、別のチェーン・別のプールへ広げる）。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + lock_text + ("この起動ではもう1つ直したので、この周は new_unit か new_scout を作る（fix_unit は弾かれる。票の通る候補が無ければ skip）。" if fixed_this_run and slot else "") + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めていなければ、本物と確認済みの稼ぎ手か、まねるデータ（u_earner_follow）で取引10件以上・プラス7割以上の稼ぎ手の手口で、見込みの票が通るものだけ new_unit を作る（同じ手口の単位が既にあれば、別のチェーン・別のプールへ広げる。これも票が通るものだけ）。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
     if "anthropic.com" in API:
         r = anthropic_post(SYSTEM, body["messages"][1]["content"], min(MAX_TOKENS, 32000))
     elif API.endswith("/api/chat"):
@@ -440,6 +440,9 @@ def main():
     # 12-15 19:35 オーナー指示で P38（清算の新規の禁止）を解除。代わりに、実際に稼いでいる相手（取引）の根拠を必須にする
     if out["kind"] == "new_unit" and not re.search(r"0x[0-9a-fA-F]{40}", str(out.get("earner_evidence", ""))):
         log({**rec, "result": "rejected", "reason": "まねる相手（実際に稼いでいる bot のアドレス・取引）が無い（12-15 19:35 オーナー指示）"})
+        return
+    if out["kind"] == "fix_unit" and not (ROOT / "bots" / name / "unit.py").exists():
+        log({**rec, "result": "rejected", "reason": "直す単位が無い（新しい単位は new_unit で、見込みの票を付けて出す）"})
         return
     if out["kind"] == "fix_unit" and slot and recent_fix_pushed(480):
         log({**rec, "result": "rejected", "reason": "この起動で既に1つ直した（残りの周は新規に使う）"})
@@ -591,7 +594,7 @@ def card_note(c):
 
 
 def run_rounds():
-    """1回の起動で複数の bot を作る（オーナー指示 2026-12-14：もっと増やす）。
+    """1回の起動で複数の bot を作る（オーナー指示 2026-12-14：もっと増やす。12-31 オーナー決定：見込みの票が通るものだけ）。
     上限：DS_ROUNDS 回（既定 4）、ds_ の単位は DS_MAX_UNITS 個まで（既定 400、t3.micro のメモリ保護）。"""
     # 12-16 06:30 Opus（オーナー指示「0 から作らない」）：既定は機会カードを型に当てはめるだけ（agents/cardfill.py）。
     # カードが無ければ LLM を呼ばない。scout の取り込み（harvest）は続ける。以前の作り方は BUILDER_LEGACY=1 のときだけ。
@@ -616,7 +619,7 @@ def run_rounds():
                 os.environ["DS_CARD"] = c["id"]
                 log({"card": c["id"], "stage": "card"})   # "at" を書かない：run_builder.sh は "at" のある行を呼び出し回数に数える
                 os.environ["DS_ROUND"] = ("1/1 機会カード（型がまだ無い）：" + json.dumps(c, ensure_ascii=False)
-                                          + "。このカードの相手の手口をまねる new_unit を 1 つ作る。step は sim_positive_step（本番と同じ取引の eth_call がガス後プラスだった回数）と"
+                                          + "。このカードの相手の手口をまねる new_unit を、見込みの票が通るなら 1 つ作る（通らなければ skip）。step は sim_positive_step（本番と同じ取引の eth_call がガス後プラスだった回数）と"
                                           " fail_kind（agents/failure_codes.md のコード）を必ず返す。片側だけの見積もりは est_net_usd に入れない。"
                                           + card_note(c))
                 main()

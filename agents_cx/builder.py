@@ -218,17 +218,17 @@ def context():
         "# 検証済みの稼ぎ手（u_earner_verify。plausible を最優先でまねる）\n" + json.dumps(
             [{k: e.get(k) for k in ("note", "chain", "claim_24h", "verified_24h_usd", "verdict")} for e in ver], ensure_ascii=False),
         "# plausible なノート\n" + (", ".join(plaus) or "なし"),
-        "# 本物と確認済みの稼ぎ手のノート全文（最優先。同じ手口の単位が既にあれば、別のチェーン・別のプール・別のトークンへ広げてよい）\n" + plausible_notes(),
+        "# 本物と確認済みの稼ぎ手のノート全文（最優先。同じ手口の単位が既にあれば、別のチェーン・別のプール・別のトークンへ広げてよい。どれも、見込みの票が通るものだけ）\n" + plausible_notes(),
         "# 稼いでいる相手の記録（notes/earners、新しい順に最大15件）\n" +
         "\n\n".join(f"## {f.name}\n{f.read_text()[:1500]}" for f in reversed(earners)),
         "# 既にある単位（同じ手口・同じ名前は作らない）\n" + ", ".join(units),
         "# 清算で稼いでいる bot（u_liq_missed の 24 時間。根拠 (c)）\n" + json.dumps(liq_earners(), ensure_ascii=False)[:3000],
-        "# 市場の表（清算者が少ない・遅くても取れた割合が高い順。routes＝相手の換金ルート：借りた元・スワップのプールと量。最優先でここから作る）\n" + market_table(),
+        "# 市場の表（清算者が少ない・遅くても取れた割合が高い順。routes＝相手の換金ルート：借りた元・スワップのプールと量。最優先でここから候補を選ぶ。作るのは、見込みの票が通るものだけ）\n" + market_table(),
         "# 稼ぎ手ごとのまねるデータ（u_earner_follow：取引数・純益の中央値・プラスの割合・よく使うトークン・相手・関数・時間帯）\n" + follow_data(),
         "# wiki の要点（あいかわ原則・問題の台帳・取れなかった記録・目次）\n" + wiki_digest(),
         "# 判定役の最新の判定（notes/judge/latest.md）\n" + read(ROOT / "notes" / "judge" / "latest.md", 3000),
     ] + ([f"# 今回の型（試験中：{template_text()[0]}。期限 2026-12-15 20:00、notes/sources/nomipoyo.md）\n"
-          "新しく作るなら、この型の手順で「実際に稼いでいる相手」を探す scout か、この型の機会を測る単位を作ってよい"
+          "新しく作るなら、この型の手順で「実際に稼いでいる相手」を探す scout か、この型の機会を測る単位を、見込みの票が通るものだけ作ってよい"
           "（型の出典が実在の稼ぎ手の記事なので 0→1 にはあたらない）。manifest に template: " + template_text()[0] + " を書く。"
           "署名・送金・割り込み（フロントラン・サンドイッチ）はしない。\n" + template_text()[1]] if template_text()[0] else []))
 
@@ -263,7 +263,7 @@ SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）で
    - unit.py の step は、本番で送る取引を eth_call で試算してプラスだったときだけ、戻り値に
      "intents": [{"chain": "<チェーン>", "data": "0x<entry の calldata>", "why": "<一言>"}] と "sim_positive_step": 1 を入れる。
      宛先は書かない（送る係がデプロイした契約に送る）。試算は state override で契約を仮のアドレスに置いて行う。
-   本番に出るのは機械の関門（live/ai_live.py：静的検査・コンパイル・paper のプラス・limits.yaml）を通ったものだけ。
+   本番に出るのは機械の関門（live/ai_live.py：静的検査・コンパイル・審査か paper のプラス・金額の上限。プラスがまだ無ければ見込みの票も）を通ったものだけ。
 3a. コードとコメントに「private key」「秘密鍵」「mnemonic」「seed」などの鍵の言葉を書かない（検査で落ちる。20:32 に 1 体落ちた）。
 3. bot は自己完結。他の bot や quantdesk を import しない。使える import は json, time, math, re, decimal, collections, itertools, functools, statistics, hashlib, typing, dataclasses, datetime, requests, eth_abi, Crypto.Hash だけ。
 4. チェーンは中継 http://127.0.0.1:8545/<paper|research>/<chain> だけで読む（ヘッダ X-QD-Caller に単位名）。取引の送信・署名・鍵・ファイル操作・OS 操作はしない。外部 API は api.morpho.org・*.llama.fi・api.geckoterminal.com・api.dexscreener.com だけ。
@@ -315,7 +315,7 @@ def main():
             return
         # 12-16 23:10：カードを処理した回（skip を含む）も、そのまま新しい単位を作る回へ進む（22:31 以降、カードの skip で毎回抜けていた疑い）
         # 12-16 19:30 オーナー指示「あいかわさんと全く同じに」：あいかわさんは AI に bot を大量に作らせる（同時に約 450 体）。
-        # 型に当てはまるカードが無いときも止まらず、市場の表・稼ぎ手から新しい単位を作る（下の作る回へ進む）。
+        # 型に当てはまるカードが無いときも、市場の表・稼ぎ手から候補を選ぶ（下の作る回へ進む。作るのは、見込みの票が通る単位だけ。無ければ skip）。
         if os.environ.get("BUILDER_CARD_ONLY") == "1":
             return
     ok, why = slot()
@@ -324,7 +324,7 @@ def main():
         return
     DS.git("pull", "-q", "--rebase", "origin", "main")
     try:
-        text, meta = GPT.ask_codex(SYSTEM + "\n\n" + context() + f"\n\n# この回\n{jst()}。新しい単位を1つ。")
+        text, meta = GPT.ask_codex(SYSTEM + "\n\n" + context() + f"\n\n# この回\n{jst()}。見込みの票が通る新しい単位を 1 つ（通る候補が無ければ skip）。")
         out = GPT.parse_json(text)
     except Exception as e:  # noqa: BLE001
         log({"at": jst(), "error": f"{type(e).__name__}: {str(e)[:300]}"})

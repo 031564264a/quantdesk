@@ -211,8 +211,8 @@ hold
 stopped qd-live-liq-flash-l2.service || timeout 900 /home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
 # 12-17 15:06 オーナー指示：承認ファイル /etc/quantdesk/live-approved/morpho_hold_base.json を置いて qd-live-morpho-hold-base を 1 回だけ起動する
 # （live/start_request.json。値は live/requests/morpho_hold_base.md と同じ。起動前に live/gate.py の関門を通る）。
-# AUTO_RELEASE があり停止スイッチが無いときだけ。同じ id は二度と行わない（/var/lib/quantdesk/start_done_<id>）。結果は wiki status/live_start.txt。
-if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R/live/start_request.json ]; then
+# AUTO_RELEASE があり停止スイッチが無いときだけ。止める一覧（deploy/stopped.txt）にある間は起動しない（12-31）。同じ id は二度と行わない（/var/lib/quantdesk/start_done_<id>）。結果は wiki status/live_start.txt。
+if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R/live/start_request.json ] && ! stopped qd-live-morpho-hold-base.service; then
   ST_ID=$(/home/ubuntu/qd/bin/python -c "import json;print(json.load(open('$R/live/start_request.json'))['id'])" 2>/dev/null)
   mkdir -p /var/lib/quantdesk /etc/quantdesk/live-approved
   if [ -n "$ST_ID" ] && [ ! -f /var/lib/quantdesk/start_done_$ST_ID ] && [ -f $R/live/bots/morpho_hold_base/qd-live-morpho-hold-base.service ]; then

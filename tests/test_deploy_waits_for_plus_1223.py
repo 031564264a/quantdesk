@@ -8,7 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load(tmp_path, monkeypatch, unit, board):
+def load(tmp_path, monkeypatch, unit, board, ticket=None):
     s = importlib.util.spec_from_file_location("ail_plus", ROOT / "live" / "ai_live.py")
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
@@ -23,6 +23,8 @@ def load(tmp_path, monkeypatch, unit, board):
                  "send_tx": lambda c, *a: sent.append(c) or "0xh",
                  "wait_receipt": lambda c, h: {"status": "0x1", "contractAddress": "0x" + "22" * 20}}.items():
         monkeypatch.setattr(m, k, v)
+    if ticket:
+        monkeypatch.setattr(m, "no_ticket", ticket)
     rep = m.deploy(compile_fn=lambda *a: ("60", []), signer_cls=lambda k: "s")["units"][unit]
     return m, sent, rep
 
@@ -45,8 +47,13 @@ def test_verified_plus_deploys(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("unit", ["fb_keeper_rain_poly", "fb_keeper_vlcvx_kick_eth", "fb_liq_midnight_eth", "fb_liq_aave2_avax"])
-def test_timed_units_go_first(tmp_path, monkeypatch, unit):
-    assert load(tmp_path, monkeypatch, unit, {})[1] == ["base", "celo"]
+def test_timed_units_go_first_where_the_ticket_passes(tmp_path, monkeypatch, unit):
+    """12-31 オーナー決定：先に置いてよい単位も、置くのは見込みの票が通ったチェーンだけ（票が読めないときは置かない）。票の中身は tests/test_ticket_gate_1231.py で見る。"""
+    m, sent, rep = load(tmp_path / "a", monkeypatch, unit, {}, ticket=lambda u, c: None if c == "celo" else "見込みの票が無い")
+    assert sent == ["celo"] and rep["base"] == "見込みの票が無い"
+    assert load(tmp_path / "b", monkeypatch, unit, {}, ticket=lambda u, c: None)[1] == ["base", "celo"]
+    m, sent, rep = load(tmp_path / "c", monkeypatch, unit, {})      # 票の道具が無い（読めない）
+    assert sent == [] and all("票" in v for v in rep.values()) and not m.REG.exists()
 
 
 def test_already_deployed_units_keep_sending():

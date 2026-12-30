@@ -20,7 +20,7 @@ Claude には `.claude/hooks/guard.py` が機械で止めるが、**Codex には
 - main への force push をしない。
 
 ## 2. 作り方（CLAUDE.md の 4・5 の要点）
-- 自分で手法を発明しない。新しい bot には、まねた相手（notes/earners のノート・アドレス・関数）を必ず書く。
+- 自分で手法を発明しない。新しい bot には、まねた相手（notes/earners のノート・アドレス・関数）を必ず書く。作るのも審査するのも、見込みの票（`bots/<単位>/prospect.json`）が `python tools/prospect.py bots/<単位>` を通り、decision が build の単位だけ（試算でプラスが出た単位の審査は今までどおり。CLAUDE.md 6）。
 - bot は自己完結（他の bot や quantdesk を import しない）。小さな bot は `bots/<name>/unit.py`（`runner/README.md`）。Codex が作る単位は `bots/cx_*`。
 - RPC は中継 `http://127.0.0.1:8545/<paper|research>/<chain>` だけ。`live` レーンは使わない。
 - 本番用（`live/`）に出すのは `.claude/skills/live-release/SKILL.md` の手順だけ。AI ができるのは本番用コード・テスト・申請書の用意まで。

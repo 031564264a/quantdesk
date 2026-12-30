@@ -211,3 +211,35 @@ def test_sync_really_starts_and_stops(tmp_path):
     assert sync() == [] and "停止スイッチがある" in said()
     (etc / "KILL").unlink()
     assert sync() == [LIVE]
+
+
+@pytest.mark.skipif(not shutil.which("bash"), reason="bash が無い")
+def test_a_stopped_bot_is_not_woken_by_an_old_start_request(tmp_path):
+    """12-31：止める一覧にある間は、起動の依頼（live/start_request.json）の id が新しくなっても、承認ファイルを置かず、起動もしない。一覧に無ければ、前と同じに 1 回だけ起動する。"""
+    import sys
+    name = "qd-live-morpho-hold-base"
+    r, s, etc = tmp_path / "srv", tmp_path / "state", tmp_path / "etc"
+    for d in (r / "live/bots/morpho_hold_base", r / "wiki/status", s, etc):
+        d.mkdir(parents=True)
+    (r / "live/start_request.json").write_text(json.dumps({"id": "new-id", "approval": {"X_total_at_risk_usd": 10}}), encoding="utf-8")
+    (r / f"live/bots/morpho_hold_base/{name}.service").write_text("[Service]\n", encoding="utf-8")
+    (etc / "AUTO_RELEASE").write_text("")
+    a = SH.index("if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R/live/start_request.json ]")
+    block, log = SH[a:SH.index("\nfi\n", a) + 4], s / "log"
+
+    def sync(stopped):
+        py = Path(sys.executable).as_posix()
+        fake = f'''systemctl() {{ echo "$*" >> "{log.as_posix()}"; }}; journalctl() {{ :; }}; sleep() {{ :; }}; chown() {{ :; }}; cp() {{ :; }}
+        py() {{ "{py}" "$@" | tr -d '\\r'; }}
+        STOPPED="{stopped}"; stopped() {{ echo "$STOPPED" | grep -qx "$1"; }}
+'''
+        assert 'stopped() { echo "$STOPPED" | grep -qx "$1"; }' in SH[:a]      # 本物の関数も、この行より前にある
+        body = f'set -u; R="{r.as_posix()}"\n{fake}{block}'.replace("/home/ubuntu/qd/bin/python", "py").replace("/etc/quantdesk", etc.as_posix()).replace("/var/lib/quantdesk", s.as_posix())
+        f = tmp_path / "t.sh"
+        f.write_text(body, encoding="utf-8", newline="\n")
+        out = subprocess.run(["bash", f.as_posix()], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        assert out.stderr == "", out.stderr
+        return log.read_text().count(f"enable --now {name}") if log.exists() else 0
+    assert sync(f"{name}.service") == 0 and not (etc / "live-approved").exists() and not list(s.glob("start_done_*"))
+    assert sync("qd-tx-skim.service") == 1 and (etc / "live-approved/morpho_hold_base.json").exists()
+    assert sync("qd-tx-skim.service") == 1      # 同じ id は 1 回だけ

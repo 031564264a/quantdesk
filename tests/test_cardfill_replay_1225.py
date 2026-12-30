@@ -29,6 +29,8 @@ def m(tmp_path, monkeypatch):
     mod.calls = []
     monkeypatch.setattr(mod, "git", lambda *a: (mod.calls.append(a), types.SimpleNamespace(returncode=0))[1])
     (tmp_path / "targets.json").write_text("{}")
+    (tmp_path / "live" / "prospects").mkdir(parents=True)
+    (tmp_path / "live" / "prospects" / "base@x.json").write_text("{}")      # 見込みの票がある市場
     return mod
 
 
@@ -40,6 +42,15 @@ def test_only_a_positive_replay_is_pushed(m, tmp_path, monkeypatch, results, wan
     assert json.loads((tmp_path / "log.jsonl").read_text(encoding="utf-8").splitlines()[-1])["result"] == want
     pushed = any("push" in c for c in m.calls)
     assert pushed == (want == "pushed") == ("base@x" in json.loads((tmp_path / "targets.json").read_text()))
+
+
+def test_a_market_without_a_prospect_ticket_is_not_added(m, tmp_path, monkeypatch):
+    """12-31 オーナー決定：再現がプラスでも、見込みの票が無い市場は本番 bot の表に足さない（rejected にはしない＝票が付いたら試せる）。"""
+    monkeypatch.setitem(m.CHECKS, "liq_aave_fork", (lambda *a: ([], {"pool": "0xp"}), lambda *a: [{"tx": "0x1", "result": "positive"}]))
+    assert m._apply(CARD, TPL, {"kind": "fill", "key": "base@noticket", "entry": {}}, "auto") is True
+    last = json.loads((tmp_path / "log.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+    assert last["result"] == "unconfirmed" and "見込みの票" in last["reason"][0]
+    assert json.loads((tmp_path / "targets.json").read_text()) == {} and not any("push" in c for c in m.calls)
 
 
 def test_card_without_evidence_waits(m, tmp_path):

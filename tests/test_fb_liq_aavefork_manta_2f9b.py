@@ -102,7 +102,7 @@ def test_gate_and_manifest():
     assert u.WNATIVE == u.ZERO and u.STABLES == () and u.MIDS == () and u.NATIVE_SYMBOLS == ("WETH",)
     assert u.EVIDENCE_V2_POOLS == () and all(x == x.lower() for x in u.ALL_EVIDENCE_POOLS + u.SEED_USERS + u.EARNERS)
     assert u.MIN_DEBT_USD <= 5 and u.MAX_SCREEN > u.MAX_CANDIDATES          # 相手の例（返済 約 11 ドル）を塵として捨てない
-    used = {load_other(d.name).DRY_ADDR for d in (ROOT / "bots").glob("fb_liq_aave*") if d.name != UNIT}
+    used = {load_other(d.name).DRY_ADDR for d in (ROOT / "bots").glob("fb_liq_aave*") if d.name != UNIT and (d / "unit.py").exists()}      # 票だけ（まだ作らない）のフォルダは飛ばす
     assert u.DRY_ADDR not in used
     # 書いてあるアドレスは、どれも wiki の市場の表（この市場と Manta の別の市場の証拠）にあるものだけ
     import re

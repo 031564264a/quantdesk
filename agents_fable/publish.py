@@ -3,10 +3,10 @@
 
 稼ぎ手（qdbot）は自分の clone にコミットするだけで、push はできない。この係が、そのコミットを 1 件ずつのパッチで受け取り、
 自分の clone（origin/main の上）に当て、次を満たすときだけ push する。稼ぎ手のコードは実行しない（読むだけ）。
-- 触ってよい場所だけ：bots/fb_*、notes/、requests/rpc/、tests/test_*。それ以外（live/・deploy/・runner/・.claude/・CLAUDE.md など）が 1 つでもあれば全部出さない。
+- 触ってよい場所だけ：bots/fb_*、notes/、requests/rpc/、tests/test_fb_*（単位のテスト）。それ以外（live/・deploy/・runner/・.claude/・CLAUDE.md など）が 1 つでもあれば全部出さない。
 - リンク（symlink）・submodule は出さない。
 - bots/ に足した行に、鍵の言葉（private_key・secret・mnemonic）や本番のレーン（8545/live）が無い。
-- 新しい単位には、見込みの票（prospect.json）があり、tools/prospect.py を通る（12-31。ほかの作り手と同じ関門）。
+- 新しい単位と、契約（live/）を新しく付けた単位には、見込みの票（prospect.json）があり、tools/prospect.py を通る（12-31。ほかの作り手と同じ関門）。
 - もう main に入っているパッチ（patch-id が同じ）は飛ばす。
 - main とぶつかるパッチは、それと、それに頼るコードだけを残し、ほかは出す（残したものは結果の left）。
 使い方：publish.py <push 用の clone> <パッチのフォルダ（git format-patch の出力）>   → 結果を JSON で 1 行出す。
@@ -19,7 +19,7 @@ import sys
 from email.header import decode_header, make_header
 from pathlib import Path
 
-ALLOW = re.compile(r"^(bots/fb_[A-Za-z0-9_]+/.+|notes/.+|requests/rpc/[A-Za-z0-9_.\-]+\.json|tests/test_[A-Za-z0-9_]+\.py)$")
+ALLOW = re.compile(r"^(bots/fb_[A-Za-z0-9_]+/.+|notes/.+|requests/rpc/[A-Za-z0-9_.\-]+\.json|tests/test_fb_[A-Za-z0-9_]+\.py)$")      # 票・関門・送る係のテストは、作る側に書き換えさせない（12-31。これまでの 99 コミットが触ったテストは test_fb_* だけ）
 BAD_WORDS = re.compile(r"private_key|secret|mnemonic|8545/live", re.I)
 
 
@@ -38,23 +38,37 @@ def patch_ids(repo, text):
 
 
 def tickets(repo):
-    """新しく足した単位の、見込みの票のだめな点。票は JSON として読むだけで、稼ぎ手のコードは実行しない（確かめる道具は、この係と同じ版のもの）。"""
+    """新しく足した単位と、契約（live/）を新しく付けた単位の、見込みの票のだめな点。票は JSON として読むだけで、稼ぎ手のコードは実行しない（確かめる道具は、この係と同じ版のもの）。"""
     s = importlib.util.spec_from_file_location("prospect", Path(__file__).resolve().parent.parent / "tools" / "prospect.py")
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
-    out = []
+    out, seen, old = [], set(), m.grandfathered()
+    plus = set(m.names(m.RUNNING)) - set(m.names(m.RUNNING, plus=False))      # 試算でプラスが出た単位（一覧の行に「# plus 日付」）は、票が無くても契約を付けてよい
+    has = lambda path: bool(git(repo, "ls-tree", "--name-only", "HEAD", path).stdout.strip())  # noqa: E731
+
+    def ticket(u):
+        r = git(repo, "show", f"HEAD:bots/{u}/prospect.json")
+        try:
+            return json.loads(r.stdout) if r.returncode == 0 else None
+        except ValueError:
+            return "読めない"
     for path in git(repo, "diff", "--name-only", "--diff-filter=A", "--no-renames", "origin/main", "HEAD", "--", "bots").stdout.splitlines():
         f = path.split("/")
-        if len(f) != 3 or f[2] != "unit.py":
+        made = len(f) == 3 and f[2] == "unit.py"
+        if len(f) < 3 or f[1] in seen or not (made or f[2] == "live"):
             continue
-        r = git(repo, "show", f"HEAD:bots/{f[1]}/prospect.json")
-        try:
-            p = json.loads(r.stdout) if r.returncode == 0 else None
-        except ValueError:
-            p = "読めない"
-        live = bool(git(repo, "ls-tree", "--name-only", "HEAD", f"bots/{f[1]}/live/").stdout.strip())
-        bad = ["見込みの票（prospect.json）が無い"] if p is None else m.check(p, has_live=live, fresh=True)
+        if not made and git(repo, "ls-tree", "--name-only", "origin/main", f"bots/{f[1]}/live/").stdout.strip():
+            continue                                  # live/ は前からある（中のファイルを足しただけ）
+        seen.add(f[1])
+        p = ticket(f[1])
+        if p is None and not made and f[1] in plus:
+            continue
+        bad = ["見込みの票（prospect.json）が無い"] if p is None else m.check(p, has_live=has(f"bots/{f[1]}/live/"), fresh=True, known=f[1] in old, made=made)
         out += [f"{f[1]}：{b}" for b in bad[:3]]
+    for path in git(repo, "diff", "--name-only", "--diff-filter=AM", "--no-renames", "origin/main", "HEAD", "--", "bots/*/prospect.json").stdout.splitlines():
+        u = path.split("/")[1]                        # 票だけを足した・直したとき：書き方がおかしい票は出さない（全部の単位を見るテストが落ちて、ほかの役の push も止まるため）
+        if u not in seen:
+            out += [f"{u}：{b}" for b in m.check(ticket(u), known=u in old)[:3]]
     return out
 
 

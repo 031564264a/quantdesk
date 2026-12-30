@@ -331,6 +331,10 @@ def _apply(card, tpl, out, llm_name):
         # rejected にすると 2 回で blocked になり、後で証拠が付いても試さなくなるので、名前を分ける
         log({"card": card["id"], "llm": llm_name, "result": "unconfirmed", "reason": ["再現で確かめられない（証拠なし・古い状態が読めない）"], "replay": rp})
         return True
+    if card["template"] == "liq_aave_fork" and not (ROOT / "live" / "prospects" / f"{key}.json").exists():
+        # 12-31 オーナー決定：常駐の清算 bot に市場を足すのも、見込みの票が先（票が通るかは tools/prospect.py と live/auto_release.py が見る）
+        log({"card": card["id"], "llm": llm_name, "result": "unconfirmed", "reason": [f"見込みの票（live/prospects/{key}.json）が無い"], "replay": rp})
+        return True
     git("pull", "-q", "--rebase", "origin", "main")
     cur = load(tf, {}) or {}
     cur[key] = entry

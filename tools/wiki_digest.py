@@ -383,7 +383,7 @@ def status_md(mrows, cds, cal):
     for c in cds:
         cnt[c["status"]] = cnt.get(c["status"], 0) + 1
     word = {"ready": "作れる", "covered": "清算 bot が見ている", "has_unit": "もう単位がある", "stale": "数字が古い（1 日より前）", "no_profit": "純益が無い", "needs_template": "型が無い", "blocked": "2 回見送った"}
-    lines += ["", "## 機会カード（cards.json）", "- 作れる " + str(cnt.pop("ready", 0)) + "".join(f"・{word.get(k, k)} {v}" for k, v in sorted(cnt.items()))]
+    lines += ["", "## 機会カード（cards.json）", "- 型に当てはまる（作るのは、見込みの票が通ってから） " + str(cnt.pop("ready", 0)) + "".join(f"・{word.get(k, k)} {v}" for k, v in sorted(cnt.items()))]
     lines += ["", "## 作り手（直近）", *[f"- {x}" for x in builders], *[f"- {x}" for x in last_builder()]]
     lines += ["", "## 未解決の問題（notes/problems.md の新しい 5 件）", *[f"- {x}" for x in problems_top()]]
     lines += ["", "## wiki の使われ方（直近 24 時間、作り手に渡したページ）", f"- {wiki_usage()}"]

@@ -23,6 +23,7 @@ def m(tmp_path, monkeypatch):
     m.SWITCH.write_text("")
     m.ENV.write_text("KMS_KEY_ID=k\n")
     monkeypatch.setattr(m, "markets", lambda: ["base"])
+    monkeypatch.setattr(m, "no_ticket", lambda x: None)      # 見込みの票の関門は test_auto_release_markets.py で見る
     monkeypatch.setattr(m, "resting", lambda: set())      # 休ませる市場の表は test_auto_release_markets.py で見る
     monkeypatch.setattr(m, "load_limits", lambda p: {"max_gas_gwei": {"base": 1}})
     monkeypatch.setattr(m.subprocess, "run", lambda *a, **k: None)

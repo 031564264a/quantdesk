@@ -40,10 +40,34 @@ def test_resting_markets_are_not_deployed(tmp_path, monkeypatch):
     (tmp_path / "SWITCH").write_text("")
     (tmp_path / "ENV").write_text("KMS_KEY_ID=x\n")
     no = lambda *a, **k: False  # noqa: E731
+    monkeypatch.setattr(ar, "no_ticket", lambda m: "票が無い")      # 本物の live/prospects/ に頼らない（票の中身は test_a_new_market_needs_a_ticket で見る）
     rep = ar.main(deploy=lambda m, k, go: asked.append(m) or (1, "x"), morpho=no, split=no)
-    assert set(asked) == set(ar.markets()) - rest and all(rep["markets"][m].startswith("resting") for m in rest)
+    awake = set(ar.markets()) - rest
+    assert not asked and all("no_ticket" in rep["markets"][m] for m in awake) and all(rep["markets"][m].startswith("resting") for m in rest)      # 12-31：票の無い市場にも置かない
+    monkeypatch.setattr(ar, "no_ticket", lambda m: None)
+    ar.main(deploy=lambda m, k, go: asked.append(m) or (1, "x"), morpho=no, split=no)
+    assert set(asked) == awake
     monkeypatch.setattr(ar, "BOT_DIR", tmp_path / "none")
     monkeypatch.setattr(ar, "markets", lambda: ["polygon", "base"])
     asked.clear()
     ar.main(deploy=lambda m, k, go: asked.append(m) or (1, "x"), morpho=no, split=no)
     assert not asked
+
+
+def test_a_new_market_needs_a_ticket(tmp_path, monkeypatch):
+    """12-31 オーナー決定：新しく契約を置くのは、見込みの票（live/prospects/<市場>.json）が tools/prospect.py を通り、decision が build の市場だけ。"""
+    import json
+    import sys
+    sys.path.insert(0, str(ROOT / "tests"))
+    from test_prospect_gate_1230 import REV, good
+    ar = _load()
+    monkeypatch.setattr(ar, "ROOT", tmp_path)
+    assert "が無い" in ar.no_ticket("base@x")
+    d = tmp_path / "live" / "prospects"
+    d.mkdir(parents=True)
+    put = lambda t: (d / "base@x.json").write_text(t if isinstance(t, str) else json.dumps(t), encoding="utf-8")  # noqa: E731
+    put(good(chain="base"))
+    assert ar.no_ticket("base@x") is None
+    for t, why in ((good(chain="optimism", our_delay_sec=9.0), "チェーン"), (good(chain="base", decision="watch", revisit=REV), "build"), (good(chain="base", evidence_txs=[]), "evidence_txs"), ("{", "確かめられない"), ("[]", "票が JSON")):
+        put(t)
+        assert why in (ar.no_ticket("base@x") or ""), (why, ar.no_ticket("base@x"))

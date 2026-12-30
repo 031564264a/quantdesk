@@ -36,6 +36,6 @@ memory: user
 - 最後に日本語で 10 行以内の報告。
 
 ## 12-18 全部読んで分かった注意（オーナー指示「修正の必要があればエージェントの指示は修正して」）
-- wiki status/auto_release.json で live になった市場（例：base@aave_auto_base_0x8f44fd）が、本番 bot の stats_send.json に出てこなければ異常（デプロイ代だけ払って動いていない）。12-18 に「@」の市場名でガス上限が 0 になるバグを直した（P67）。
+- wiki status/auto_release.json で live になった市場（例：base@aave_auto_base_0x8f44fd）のうち、`live/bots/liq_flash_l2/rest_chains.json` で休ませていないもの（休みの市場も live と出る）が、本番 bot の stats_send.json に出てこなければ異常（デプロイ代だけ払って動いていない）。12-18 に「@」の市場名でガス上限が 0 になるバグを直した（P67）。
 - morpho_hold_base の not_enough_eth（元手の ETH 不足で送れなかった）は、送金の案として notes/proposals に書く（送金はしない）。
 - pnl.json の利益は、売っていない担保の時価を含む。実現した利益と分けて報告する。

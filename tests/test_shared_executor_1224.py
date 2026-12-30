@@ -18,6 +18,7 @@ def mod():
     s = importlib.util.spec_from_file_location("ail_shared", ROOT / "live" / "ai_live.py")
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
+    m.no_ticket = lambda u, chain: None      # 見込みの票の関門は tests/test_ticket_gate_1231.py で見る
     return m
 
 

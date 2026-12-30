@@ -6,6 +6,7 @@ quantdesk ではこれまでデプロイ・起動はオーナーだけだった�
 
   対象：liq_flash_l2（Aave 系のフラッシュローン清算。失敗しても損はガス代だけ＝flashloan_revert。承認ファイル・関門は既にある）の
         市場（bot.CHAINS と targets.json。targets.json には作り手がオンチェーンの確認と直前ブロックの再現を通した市場だけが入る）。
+        12-31 オーナー決定：新しく置くのは、見込みの票（live/prospects/<市場>.json）が tools/prospect.py を通った市場だけ。
   すること：契約がまだ無い市場に FlashLiquidator をデプロイし、/etc/quantdesk/liq_flash_l2.env に CONTRACT_<市場>= を書き、本番 bot を再起動する。
 
 オーナーの手に残すもの（このプログラムは触らない・変えない）：
@@ -109,6 +110,23 @@ def resting():
         return set(json.loads((BOT_DIR / "rest_chains.json").read_text(encoding="utf-8"))["rest"])
     except Exception:  # noqa: BLE001
         return set(markets())
+
+
+def no_ticket(m):
+    """新しい市場に契約を置く前の、見込みの票の関門（置いてよければ None）。12-31 オーナー決定「はい、変えていいです」：まねた型を別の市場に当てるのは、
+    自分ならいくら取れるかを測った票が tools/prospect.py を通り、decision が build のものだけ。この bot の市場の票は live/prospects/<市場>.json。
+    bot はもうあって作る費用が要らないので、線は止めた単位を戻すときと同じ月 1 ドル（known）。確かめられないときは置かない。
+    もう契約のある市場は、main がここより前で飛ばす（いま動いている Polygon は変わらない）。"""
+    try:
+        s = importlib.util.spec_from_file_location("qd_prospect", Path(__file__).resolve().parents[1] / "tools" / "prospect.py")
+        p = importlib.util.module_from_spec(s)
+        s.loader.exec_module(p)
+        t = json.loads((ROOT / "live" / "prospects" / f"{m}.json").read_text(encoding="utf-8"))
+        return next(iter(p.check(t, has_live=True, known=True)), None) or (None if m.split("@")[0] in p.chains(t) else "票のチェーンが違う")
+    except FileNotFoundError:
+        return f"live/prospects/{m}.json が無い"
+    except Exception as e:  # noqa: BLE001
+        return f"確かめられない（{str(e)[:80]}）"
 
 
 def env_key(m):
@@ -424,6 +442,10 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy, split=split_redepl
             continue
         if gwei.get(chain, 1) <= 0:      # 表に無いチェーンも出す（12-22 オーナー指示）。0 と書いたチェーンだけ出さない
             report["markets"][m] = "chain_off（limits.yaml の max_gas_gwei が 0）"
+            continue
+        why = no_ticket(m)
+        if why:
+            report["markets"][m] = f"no_ticket（見込みの票：{why}）"
             continue
         if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
             report["markets"][m] = "daily_cap（今日のデプロイ上限）"
