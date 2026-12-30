@@ -97,6 +97,9 @@ def diff(prev, cur, now, rows=()):
             won = [x.get("gas_usd") or 0 for x in rows if x.get("status") == "0x1"]
             if bot == "ai_live" and d.get("landed") and len(won) == d["landed"]:
                 d["won_gas_usd"] = round(sum(won), 6)      # 成功した分のガス代（失敗と同じ行に入ったときに分けるため）
+            day = {str(x.get("at") or "")[:10] for x in rows}
+            if bot == "ai_live" and len(rows) == d["sent"] and len(day) == 1 and "" not in day:
+                d["day"] = day.pop()      # 送った日（日付が変わってから気づいた分を、次の日に数えない）
             ev.append({"t": now, "at": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "bot": bot, **d})
     return ev
 
@@ -122,7 +125,7 @@ def parts(e):
 def fold(days, events):
     """出来事を日ごと（日本時間）・帳簿ごとの表に足す。"""
     for e in events:
-        day = (OLD.get((e.get("bot"), e.get("at"))) or {}).get("day") or str(e.get("at"))[:10]
+        day = (OLD.get((e.get("bot"), e.get("at"))) or {}).get("day") or e.get("day") or str(e.get("at"))[:10]
         d = days.setdefault(day, {}).setdefault(e.get("bot"), dict.fromkeys(DAY_KEYS, 0))
         for k, v in parts(e).items():
             d[k] = round(d[k] + (v or 0), 6)

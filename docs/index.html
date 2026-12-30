@@ -12,6 +12,7 @@
   --up:#257de0;--dn:#ec4647;--dep:#8a8a8a;--good:#0aac23;--warn:#fbb315;--bad:#dc3c3d}
 @media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--mut:#9c9c9c;--grid:#303030;--base:#474747;--line:rgba(255,255,255,.1);--hl:rgba(255,255,255,.09);--up:#338ced;--dn:#eb6263}}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
 main{max-width:1120px;margin:0 auto;padding:12px 12px 40px}
 h1,h2,h3,p,dl,dd,ul,ol{margin:0;padding:0}
@@ -33,6 +34,7 @@ header{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;alig
 .seg{display:inline-flex;background:var(--hl);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;border-radius:8px;min-height:34px;padding:0 14px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;max-width:480px;margin-bottom:12px}.tabs button{min-height:40px;font-size:15px}
 
 .hero{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:48px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
 .tag{font-size:13px;font-weight:600;letter-spacing:0;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
@@ -58,6 +60,7 @@ header{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;alig
 .plot .lb{font-weight:600;color:var(--ink);font-size:12px}
 .plot .over{position:absolute;left:40px;right:0;top:0;bottom:0;pointer-events:none}
 .plot .none{position:absolute;inset:0 0 20px 40px;display:grid;place-items:center;font-size:13px}.plot .none span{background:var(--card);padding:0 10px}
+.wait{background:var(--hl);border-radius:10px;padding:14px 16px;font-size:14px}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:14px}
 .pick b{font-weight:600}.pick b:nth-child(2){text-align:right}.pick small{grid-column:1/-1}
 
@@ -85,7 +88,6 @@ summary.row::after{display:none}
 .num{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;background:var(--hl);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 .num span{display:block;font-size:12px;color:var(--mut)}
 .more{display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:none;font-size:14px}
-.more[hidden]{display:none}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:6px 4px;border-top:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600;border:0}
@@ -99,12 +101,13 @@ code{font-size:12px;overflow-wrap:anywhere}
 <body>
 <main>
 <header><h1>quantdesk 本番ダッシュボード</h1><p class="mut" id="age">読み込み中…</p></header>
+<div class="seg tabs" id="tabs" role="group" aria-label="画面"><button type="button" data-v="day">今日</button><button type="button" data-v="all">全体</button></div>
 <details class="state" id="state"><summary><i class="ic" id="state-i"></i><span id="state-t">確認しています</span></summary><ul id="state-b"></ul></details>
 
-<div class="grid">
+<div class="grid" id="v-all">
 <section class="card">
   <div class="head"><h2>損益</h2>
-    <div class="seg" role="group" aria-label="期間"><button type="button" data-p="7">7 日</button><button type="button" data-p="30">30 日</button><button type="button" data-p="0">全部</button></div></div>
+    <div class="seg" id="period" role="group" aria-label="期間"><button type="button" data-p="7">7 日</button><button type="button" data-p="30">30 日</button><button type="button" data-p="0">全部</button></div></div>
   <p class="mut" id="range">差し引き</p>
   <p class="hero"><span id="net">—</span><span class="tag" id="net-t" hidden></span></p>
   <dl class="three">
@@ -185,6 +188,42 @@ code{font-size:12px;overflow-wrap:anywhere}
   </details>
 </section>
 </div>
+
+<div class="grid" id="v-day" hidden>
+<section class="card">
+  <div class="head"><h2>今日の損益</h2><span class="tag" id="d-date"></span></div>
+  <p class="mut">差し引き（0 時からいままで）</p>
+  <p class="hero"><span id="d-net">—</span><span class="tag" id="d-net-t" hidden></span></p>
+  <dl class="three">
+    <div><dt><i class="sw up"></i>利益</dt><dd id="d-win">—</dd><dd class="mut" id="d-win-n"></dd></div>
+    <div><dt><i class="sw dn"></i>損失</dt><dd id="d-lose">—</dd><dd class="mut" id="d-lose-n"></dd></div>
+    <div><dt>きのう</dt><dd id="d-prev">—</dd><dd class="mut" id="d-prev-n"></dd></div>
+  </dl>
+  <p class="mut" style="margin-bottom:16px">損失は失敗した取引のガス代（デプロイ代は別）</p>
+  <p class="wait" id="d-wait"></p>
+  <div id="d-graph" hidden>
+    <p class="pick" id="k-hr" aria-live="polite"></p>
+    <div class="plot" id="p-hr" data-h="150" tabindex="0" role="group" aria-label="時間ごとの利益と損失のグラフ。左右の矢印キーで時間を選べます"></div>
+  </div>
+</section>
+<div class="side">
+<section class="card" id="d-trades" hidden>
+  <h2>今日の取引 <span id="d-n"></span></h2>
+  <ul class="rows" id="dt"></ul>
+  <button class="more" type="button" id="dt-more" hidden></button>
+  <p class="mut" id="d-miss"></p>
+</section>
+<section class="card" id="d-bots" hidden>
+  <h2>bot ごと</h2>
+  <ul class="rows" id="db"></ul>
+</section>
+<section class="card">
+  <div class="head"><h2>デプロイ代</h2><span class="tag">損益とは別</span></div>
+  <p class="big"><span id="d-dep">—</span> <small id="d-dep-n"></small></p>
+  <p class="mut">bot の契約をチェーンに置いた日だけかかる費用です。</p>
+</section>
+</div>
+</div>
 <p class="mut" style="padding:16px 4px 0">1 分ごとに新しくなります。日付は日本時間です。</p>
 </main>
 <script>
@@ -233,10 +272,11 @@ const SCAN = { base: "basescan.org", arbitrum: "arbiscan.io", polygon: "polygons
 const KEYS = ["profit_usd", "loss_usd", "sent", "landed", "reverted", "deploy_usd", "deploys"], DAY = 864e5;
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-let D = null, S = [], period = +(read("qd-period") ?? 30), pinned = null;
+const iso = (t) => new Date(t).toISOString().slice(0, 10), week = (s) => `${md(s)}（${"日月火水木金土"[new Date(s).getUTCDay()]}）`;
+let D = null, S = [], period = +(read("qd-period") ?? 30);
 
 function series(tr) {      // 取引の無い日も 0 で並べる。長い期間は 7 日・30 日ずつまとめる
-  const by = new Map(tr.days.map((r) => [r.day, r])), end = Date.parse(tr.today.day), first = Date.parse((tr.days[0] || tr.today).day), iso = (t) => new Date(t).toISOString().slice(0, 10);
+  const by = new Map(tr.days.map((r) => [r.day, r])), end = Date.parse(tr.today.day), first = Date.parse((tr.days[0] || tr.today).day);
   const from = Math.min(end - 6 * DAY, period ? Math.max(first, end - (period - 1) * DAY) : first), out = [];
   for (let t = from; t <= end; t += DAY) { const r = by.get(iso(t)) || {}; out.push({ day: iso(t), to: iso(t), ...Object.fromEntries(KEYS.map((k) => [k, r[k] || 0])) }); }
   const step = out.length > 400 ? 30 : out.length > 62 ? 7 : 1, g = [];
@@ -247,49 +287,61 @@ function series(tr) {      // 取引の無い日も 0 で並べる。長い期�
 // ---- 棒グラフ（up は基準線の上、down は下。目盛りは上下で同じ） ----
 const nice = (x) => { const p = 10 ** Math.floor(Math.log10(x)); return [1, 2, 5, 10].map((m) => m * p).find((s) => s >= x * .999); };
 const tick = (v) => (v < 0 ? "−$" : "$") + Math.abs(+v.toPrecision(2)).toLocaleString("en-US");
-function draw(id, up, down, cls) {
-  const el = $(id), H = +el.dataset.h, n = S.length, val = (r, k) => Math.max(0, k ? r[k] : 0), mU = Math.max(...S.map((r) => val(r, up))), mD = Math.max(...S.map((r) => val(r, down))), span = mU + mD;
+function draw(id, R, up, down, cls, lab) {
+  const el = $(id), H = +el.dataset.h, n = R.length, val = (r, k) => Math.max(0, k ? r[k] : 0), mU = Math.max(...R.map((r) => val(r, up))), mD = Math.max(...R.map((r) => val(r, down))), span = mU + mD;
   const top = 20, bot = down ? 20 : 1, px = span ? (H - top - bot) / span : 0, y0 = span ? top + mU * px : H / 2, step = span ? nice(span / (H > 120 ? 3 : 2)) : 1, tk = [];
   for (let i = -Math.floor(mD / step); i <= Math.floor(mU / step); i++) tk.push(i * step);
   const bar = (v, c, edge, y) => v > 0 ? `<i class="${c}" style="${edge}:${y}px;height:${Math.max(2, v * px).toFixed(1)}px"></i>` : "";
   const pos = (i, m) => `left:clamp(${m}px,${((i + .5) / n * 100).toFixed(2)}%,calc(100% - ${m}px))`, k = Math.max(1, Math.ceil(46 / ((el.clientWidth - 40) / n)));
-  const big = (key, v, y, s) => v > 0 ? `<b class="lb" style="${pos(S.findIndex((r) => r[key] === v), 24)};top:${y.toFixed(1)}px">${usd(v * s, down)}</b>` : "";
+  const big = (key, v, y, s) => v > 0 ? `<b class="lb" style="${pos(R.findIndex((r) => r[key] === v), 24)};top:${y.toFixed(1)}px">${usd(v * s, down)}</b>` : "";
   el.style.height = H + 20 + "px";
   el.innerHTML = tk.map((v) => `<div class="tk${v ? "" : " z"}" style="top:${(y0 - v * px).toFixed(1)}px"><span>${tick(v)}</span></div>`).join("")
-    + `<div class="cols">${S.map((r) => `<span>${bar(val(r, up), cls, "bottom", (H - y0).toFixed(1))}${bar(val(r, down), "dn", "top", (y0 + 1).toFixed(1))}</span>`).join("")}</div>`
-    + `<div class="over">${big(up, mU, y0 - mU * px - 18, 1)}${down ? big(down, mD, y0 + mD * px + 3, -1) : ""}${S.map((r, i) => (n - 1 - i) % k ? "" : `<span class="x" style="${pos(i, 14)};bottom:0">${i === n - 1 && r.day === r.to ? "今日" : md(r.day)}</span>`).join("")}</div>`
+    + `<div class="cols">${R.map((r) => `<span>${bar(val(r, up), cls, "bottom", (H - y0).toFixed(1))}${bar(val(r, down), "dn", "top", (y0 + 1).toFixed(1))}</span>`).join("")}</div>`
+    + `<div class="over">${big(up, mU, y0 - mU * px - 18, 1)}${down ? big(down, mD, y0 + mD * px + 3, -1) : ""}${R.map((r, i) => { const s = lab(r, i, k); return s && `<span class="x" style="${pos(i, 14)};bottom:0">${s}</span>`; }).join("")}</div>`
     + (span ? "" : `<div class="none"><span>${down ? "この期間の取引はありません" : "この期間はありません"}</span></div>`);
 }
-const pinAt = () => S.findIndex((r) => r.day === pinned);      // 選んでいなければ -1
+const dayLab = (r, i, k) => (S.length - 1 - i) % k ? "" : i === S.length - 1 && r.day === r.to ? "今日" : md(r.day), hourLab = (r) => r.h % 6 ? "" : `${r.h} 時`;
+const drawDays = () => { draw("p-pnl", S, "profit_usd", "loss_usd", "up", dayLab); draw("p-dep", S, "deploy_usd", null, "dep", dayLab); show(C.day, onAt(C.day)); };
+const drawHours = () => { draw("p-hr", C.hour.rows, "profit_usd", "loss_usd", "up", hourLab); show(C.hour, onAt(C.hour)); };
+
+// ---- 棒を選ぶ。rows＝棒、key＝選んだ棒の名前、tell＝グラフの上の行に内訳を出す、on＝選んでいる棒（無ければ null） ----
+const C = { day: { ids: ["p-pnl", "p-dep"], rows: [], key: (r) => r.day, tell: tellDay, on: null }, hour: { ids: ["p-hr"], rows: [], key: (r) => r.h, tell: tellHour, on: null } };
+const parts = (r) => r.sent ? `利益 ${usd(r.profit_usd, true)}・損失 ${usd(-r.loss_usd)}・成功 ${num(r.landed)}・失敗 ${num(r.reverted)}` : "取引なし";
 const every = () => { const r = S.at(-1), n = Math.round((Date.parse(r.to) - Date.parse(r.day)) / DAY) + 1; return n === 1 ? "日" : `${n} 日`; };
-function show(i) {      // グラフの上の行に、選んだ日の内訳を出す
-  const r = S[i];
-  document.querySelectorAll(".plot .cols").forEach((c) => [...c.children].forEach((x, j) => x.classList.toggle("on", j === i)));
+function tellDay(r, i) {
   if (!r) { $("k-pnl").innerHTML = `<b>${every()}ごとの損益</b><small>棒を押すと、内訳が出ます</small>`; $("k-dep").innerHTML = `<b>${every()}ごとのデプロイ代</b>`; return; }
-  const when = r.day === r.to ? `${md(r.day)}（${"日月火水木金土"[new Date(r.day).getUTCDay()]}）${i === S.length - 1 ? "今日" : ""}` : `${md(r.day)}〜${md(r.to)}`;
-  $("k-pnl").innerHTML = `<b>${when}</b><b>${usd(r.profit_usd - r.loss_usd, true)}</b><small>${r.sent ? `利益 ${usd(r.profit_usd, true)}・損失 ${usd(-r.loss_usd)}・成功 ${num(r.landed)}・失敗 ${num(r.reverted)}` : "取引なし"}</small>`;
+  const when = r.day === r.to ? week(r.day) + (i === S.length - 1 ? "今日" : "") : `${md(r.day)}〜${md(r.to)}`;
+  $("k-pnl").innerHTML = `<b>${when}</b><b>${usd(r.profit_usd - r.loss_usd, true)}</b><small>${parts(r)}</small>`;
   $("k-dep").innerHTML = `<b>${when}</b><b>${usd(r.deploy_usd)}${r.deploys ? `（${num(r.deploys)} 回）` : ""}</b>`;
 }
-function pin(i, again) {      // 同じ日をもう一度押すと元に戻る
-  const day = S[Math.min(S.length - 1, Math.max(0, i))].day;
-  pinned = again && day === pinned ? null : day;
-  show(pinAt());
+function tellHour(r) {
+  $("k-hr").innerHTML = r ? `<b>${r.h} 時台</b><b>${usd(r.profit_usd - r.loss_usd, true)}</b><small>${parts(r)}</small>` : "<b>時間ごとの損益</b><small>棒を押すと、内訳が出ます</small>";
 }
-for (const id of ["p-pnl", "p-dep"]) {
-  const el = $(id), idx = (e) => { const b = el.querySelector(".cols").getBoundingClientRect(); return Math.min(S.length - 1, Math.max(0, Math.floor((e.clientX - b.left) / b.width * S.length))); };
-  el.addEventListener("pointermove", (e) => { if (S.length) e.pointerType === "mouse" ? show(idx(e)) : e.buttons && pin(idx(e)); });
-  el.addEventListener("pointerdown", (e) => { if (S.length) pin(idx(e), true); });
-  el.addEventListener("pointerleave", () => { if (S.length) show(pinAt()); });
+const near = (c, i) => Math.min(c.rows.length - 1, Math.max(0, i)), onAt = (c) => c.rows.findIndex((r) => c.key(r) === c.on);
+function show(c, i) {
+  for (const id of c.ids) [...$(id).querySelector(".cols").children].forEach((x, j) => x.classList.toggle("on", j === i));
+  c.tell(c.rows[i], i);
+}
+function pin(c, i, again) {      // 同じ棒をもう一度押すと元に戻る
+  const k = c.key(c.rows[near(c, i)]);
+  c.on = again && k === c.on ? null : k;
+  show(c, onAt(c));
+}
+for (const c of Object.values(C)) for (const id of c.ids) {
+  const el = $(id), idx = (e) => { const b = el.querySelector(".cols").getBoundingClientRect(); return near(c, Math.floor((e.clientX - b.left) / b.width * c.rows.length)); };
+  el.addEventListener("pointermove", (e) => { if (c.rows.length) e.pointerType === "mouse" ? show(c, idx(e)) : e.buttons && pin(c, idx(e)); });
+  el.addEventListener("pointerdown", (e) => { if (c.rows.length) pin(c, idx(e), true); });
+  el.addEventListener("pointerleave", () => { if (c.rows.length) show(c, onAt(c)); });
   el.addEventListener("keydown", (e) => {
-    const i = pinned ? pinAt() : S.length, to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: S.length - 1 }[e.key];
-    if (to !== undefined && S.length) { e.preventDefault(); pin(to); }
+    const n = c.rows.length, i = c.on === null ? n : onAt(c), to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: n - 1 }[e.key];
+    if (to !== undefined && n) { e.preventDefault(); pin(c, to); }
   });
 }
 
 function renderPnl(tr) {
-  document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.p === period));
+  document.querySelectorAll("#period button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.p === period));
   if (!tr || !Array.isArray(tr.days)) { $("range").textContent = "集計の準備中です（サーバーの更新まで 15 分ほど）"; return; }
-  S = series(tr);
+  S = C.day.rows = series(tr);
   const t = Object.fromEntries(KEYS.map((k) => [k, S.reduce((a, r) => a + r[k], 0)])), net = t.profit_usd - t.loss_usd, d = tr.today, dn = d.profit_usd - d.loss_usd;
   $("range").textContent = `差し引き（${md(S[0].day)}〜${md(S.at(-1).to)}）`;
   $("net").textContent = usd(net, true);
@@ -302,11 +354,11 @@ function renderPnl(tr) {
   const line = (h, r) => `<tr><td>${h}</td><td>${usd(r.profit_usd, true)}</td><td>${usd(-r.loss_usd)}</td><td>${usd(r.profit_usd - r.loss_usd, true)}</td><td>${usd(r.deploy_usd)}</td></tr>`;
   $("t-days").tBodies[0].innerHTML = S.filter((r) => r.sent || r.deploys).reverse().map((r) => line(md(r.day), r)).join("") || '<tr><td colspan="5">ありません</td></tr>';
   $("t-days").tFoot.innerHTML = line("合計", t);
-  draw("p-pnl", "profit_usd", "loss_usd", "up"); draw("p-dep", "deploy_usd", null, "dep");
-  show(pinAt());
+  drawDays();
 }
-document.querySelector(".seg").addEventListener("click", (e) => { const p = e.target.dataset?.p; if (p === undefined) return; period = +p; save("qd-period", p); pinned = null; if (D) renderPnl(D.trading); });
-new ResizeObserver(() => { if (S.length) { draw("p-pnl", "profit_usd", "loss_usd", "up"); draw("p-dep", "deploy_usd", null, "dep"); show(pinAt()); } }).observe($("p-pnl"));
+$("period").addEventListener("click", (e) => { const p = e.target.dataset?.p; if (p === undefined) return; period = +p; save("qd-period", p); C.day.on = null; if (D) renderPnl(D.trading); });
+new ResizeObserver(() => { if (S.length) drawDays(); }).observe($("p-pnl"));
+new ResizeObserver(() => { if (C.hour.rows.length) drawHours(); }).observe($("p-hr"));
 
 // ---- 一覧（先に少しだけ、残りはボタンで） ----
 const LISTS = {}, OPEN = {};
@@ -321,17 +373,59 @@ function list(id, items, lim, html, none = "まだありません") {
 document.querySelectorAll(".more").forEach((b) => b.addEventListener("click", () => { const id = b.id.replace("-more", ""); OPEN[id] = !OPEN[id]; list(id, ...LISTS[id]); }));
 const nums = (o) => `<div class="num">${o.filter(([, v]) => v != null).map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("")}</div>`;
 
+const trade = (x, today) => {
+  const body = row(name(x.bot), usd(x.net_usd, true), `${x.ok ? ic("good") + "成功" : x.ok === false ? ic("bad") + "失敗" : ic("warn") + "結果待ち"}${x.n > 1 ? `（${num(x.n)} 本）` : ""}・${chain(x.chain)}・${today ? at(x.at).slice(6) : at(x.at)}`);
+  const h = SCAN[x.chain];
+  return h && /^0x[0-9a-f]{64}$/.test(x.tx) ? `<a class="row" href="https://${h}/tx/${x.tx}" target="_blank" rel="noopener">${body}</a>` : `<div class="row">${body}</div>`;
+};
+
+// ---- 今日だけの画面（日本時間の 0 時から） ----
+function renderDay(d) {
+  const tr = d.trading, live = (d.units || []).filter((u) => u.state === "live").length;
+  if (!tr || !Array.isArray(tr.days)) { $("d-wait").textContent = "集計の準備中です（サーバーの更新まで 15 分ほど）"; return; }
+  const t = tr.today, net = t.profit_usd - t.loss_usd, p = tr.days.find((r) => r.day === iso(Date.parse(t.day) - DAY)), mine = (d.trades || []).filter((x) => String(x.at).startsWith(t.day));
+  const zero = () => ({ profit_usd: 0, loss_usd: 0, sent: 0, landed: 0, reverted: 0 }), hours = Array.from({ length: 24 }, (_, h) => ({ h, ...zero() })), bots = new Map();
+  for (const x of mine) {
+    const k = `${x.bot}|${x.chain}`, n = x.n || 1;
+    if (!bots.has(k)) bots.set(k, { bot: x.bot, chain: x.chain, ...zero() });
+    for (const r of [hours[+x.at.slice(11, 13)], bots.get(k)]) { r.sent += n; if (x.ok) { r.profit_usd += x.net_usd || 0; r.landed += n; } else if (x.ok === false) { r.loss_usd += x.gas_usd || 0; r.reverted += n; } }
+  }
+  $("d-date").textContent = week(t.day);
+  $("d-net").textContent = usd(net, true);
+  $("d-net-t").hidden = !t.sent; $("d-net-t").className = "tag " + (net < 0 ? "bad" : "good"); $("d-net-t").textContent = net < 0 ? "赤字" : "黒字";
+  $("d-win").textContent = usd(t.profit_usd, true); $("d-win-n").textContent = `成功 ${num(t.landed)} 件`;
+  $("d-lose").textContent = usd(-t.loss_usd); $("d-lose-n").textContent = `失敗 ${num(t.reverted)} 件`;
+  $("d-prev").textContent = usd(p ? p.profit_usd - p.loss_usd : 0, true); $("d-prev-n").textContent = p && p.sent ? `成功 ${num(p.landed)}・失敗 ${num(p.reverted)}` : "取引なし";
+  $("d-dep").textContent = usd(t.deploy_usd); $("d-dep-n").textContent = `${num(t.deploys)} 回`;
+  $("d-wait").hidden = t.sent > 0 || mine.length > 0; $("d-graph").hidden = !mine.length; $("d-trades").hidden = $("d-wait").hidden === false; $("d-bots").hidden = bots.size < 2;
+  $("d-wait").textContent = `今日の取引は、まだありません。${live ? `${num(live)} 本の bot が機会を待っています。` : ""}`;
+  $("d-n").textContent = `${num(Math.max(t.sent, mine.reduce((a, x) => a + (x.n || 1), 0)))} 件`;
+  list("dt", mine, 10, (x) => trade(x, true), "明細を読み込んでいます");
+  const miss = t.sent - mine.reduce((a, x) => a + (x.n || 1), 0);
+  $("d-miss").textContent = miss > 0 && mine.length ? `ほかに ${num(miss)} 件あります（明細がまだ届いていないか、多くて省いた分）。` : "";
+  list("db", [...bots.values()].sort((a, b) => b.profit_usd - b.loss_usd - a.profit_usd + a.loss_usd), 0, (r) => `<div class="row">${row(name(r.bot), usd(r.profit_usd - r.loss_usd, true), `${chain(r.chain)}・成功 ${num(r.landed)}・失敗 ${num(r.reverted)}`)}</div>`);
+  C.hour.rows = hours;
+  if (mine.length) drawHours();
+}
+
+// ---- 画面の切り替え。アドレスの最後に #today を付けると、今日の画面から開く ----
+function turn(v) {
+  document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+  $("v-day").hidden = v !== "day"; $("v-all").hidden = v === "day";
+  save("qd-view", v);
+}
+$("tabs").addEventListener("click", (e) => { const v = e.target.dataset?.v; if (!v) return; turn(v); history.replaceState(null, "", v === "day" ? "#today" : location.pathname + location.search); });
+addEventListener("hashchange", () => turn(location.hash === "#today" ? "day" : "all"));
+turn(location.hash === "#today" || (!location.hash && read("qd-view") === "day") ? "day" : "all");
+
 function render(d) {
   D = d;
   renderPnl(d.trading);
+  renderDay(d);
   const now = Date.now() / 1000, units = d.units || [], of = (s) => units.filter((u) => u.state === s), stat = (u) => (d.ai_paper || {})[u.id] || (d.bots || []).find((r) => r.bot === u.id && r.chain === u.chains[0]) || {};
 
   // 取引
-  list("trades", d.trades || [], 3, (x) => {
-    const body = row(name(x.bot), usd(x.net_usd, true), `${x.ok ? ic("good") + "成功" : x.ok === false ? ic("bad") + "失敗" : ic("warn") + "結果待ち"}${x.n > 1 ? `（${num(x.n)} 本）` : ""}・${chain(x.chain)}・${at(x.at)}`);
-    const h = SCAN[x.chain];
-    return h && /^0x[0-9a-f]{64}$/.test(x.tx) ? `<a class="row" href="https://${h}/tx/${x.tx}" target="_blank" rel="noopener">${body}</a>` : `<div class="row">${body}</div>`;
-  });
+  list("trades", d.trades || [], 3, (x) => trade(x));
 
   // bot
   const bot = (u) => {
@@ -405,18 +499,28 @@ let failed = false, last = 0;
 function age() {
   if (!D) return;
   const s = Date.now() / 1000 - D.t;
-  $("age").innerHTML = (s > 300 ? ic("warn") + " 更新が止まっています・" : failed ? "読み直せませんでした・" : "") + `${ago(s)}に更新`;
+  $("age").innerHTML = (s > 420 ? ic("warn") + " 更新が止まっています・" : failed ? "読み直せませんでした・" : "") + `${ago(s)}に更新`;
+}
+// 配信側は同じ名前のファイルを最長 5 分使い回すので、1 分ごとに名前が変わる写し（now/<分>.json）を先に読む。無ければ live_now.json
+async function fetchNow() {
+  const k = Math.floor((Date.now() - 55000) / 60000);
+  for (const p of [`now/${k}.json`, `now/${k - 1}.json`, `now/${k - 2}.json`, "live_now.json"]) {
+    const r = await fetch(RAW("livestatus", p), { cache: "no-store" });
+    if (r.ok) return r.json();
+  }
+  throw 0;
 }
 async function load() {
   last = Date.now();
   try {
-    const r = await fetch(RAW("livestatus", "live_now.json"), { cache: "no-store" });
-    if (!r.ok) throw 0;
-    const d = await r.json(); failed = false; render(d);
+    const d = await fetchNow(); failed = false; render(d);
   } catch (e) { failed = true; if (D) age(); else $("age").textContent = "読み込めませんでした。1 分後にもう一度読みます"; if (e) console.error(e); }
 }
 load();
-setInterval(() => { if (!document.hidden) load(); }, 60000);
+(function next() {      // サーバーは毎分 30 秒に作り始め、50 秒ごろまでに出す → 57 秒に読む
+  const w = 60000 - (Date.now() - 57000) % 60000;
+  setTimeout(() => { if (!document.hidden) load(); next(); }, w < 5000 ? w + 60000 : w);
+})();
 setInterval(age, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > 20000) load(); });
 }

@@ -114,6 +114,16 @@ def test_flash_bot_profit_is_already_net(watch):
     assert (d["win_usd"], d["lose_usd"], d["landed"], d["reverted"]) == (120.0, 0.6, 1, 2)
 
 
+def test_trade_sent_before_midnight_stays_on_the_day_it_was_sent(watch):
+    """15 分ごとの見張りが日付の変わった後に気づいても、送った日に数える。"""
+    night = T + 12 * 3600 + 300      # 2027-01-06 00:05 JST
+    watch(night - 900, Z, {**tx("0xa", True, 0.1), "at": "2027-01-05 23:40 JST"})
+    r = watch(night, {**Z, "loss_usd": 0.2, "sent": 1, "reverted": 1}, {**tx("0xb", False, 0.2), "at": "2027-01-05 23:58 JST"})
+    assert r["days"]["2027-01-05"]["ai_live"]["reverted"] == 1 and "2027-01-06" not in r["days"]
+    r = watch(night + 900, {**Z, "loss_usd": 0.5, "sent": 2, "reverted": 2}, {**tx("0xc", False, 0.3), "at": "2027-01-06 00:12 JST"})
+    assert (r["days"]["2027-01-05"]["ai_live"]["lose_usd"], r["days"]["2027-01-06"]["ai_live"]["lose_usd"]) == pytest.approx((0.2, 0.3))
+
+
 def test_days_survive_when_events_fall_off_the_list(watch, monkeypatch):
     monkeypatch.setattr(pw, "KEEP", 3)
     watch(T, Z)
@@ -157,6 +167,13 @@ def test_trading_view_adds_what_happened_after_the_last_15_minute_record(ln):
     raw = {"ai_live": {"2027-01-05": {**Z, "profit_usd": 5.0, "loss_usd": 0.6, "sent": 2, "landed": 1, "reverted": 1}}, "liq_flash_l2": {}}      # 空＝読めなかった帳簿は比べない
     v = ln.trading_view(pnl, raw, [tx("0xa", True, 9), tx("0xb", True, 0.2), tx("0xc", False, 0.4)], {}, T)
     assert v["today"] == pytest.approx({"day": "2027-01-05", "profit_usd": 4.8, "loss_usd": 0.4, "sent": 2, "landed": 1, "reverted": 1, "deploy_usd": 0, "deploys": 0})
+
+
+def test_all_of_todays_trades_are_handed_to_the_page(ln):
+    row = lambda day, i: {"at": f"{day} 12:{i % 60:02d} JST"}  # noqa: E731
+    old, new = [row("2027-01-04", i) for i in range(200)], [row("2027-01-05", i) for i in range(300)]
+    assert len(ln.shown(old, T)) == 120 and len(ln.shown(new[:5] + old, T)) == 120
+    assert ln.shown(new + old, T) == new and len(ln.shown(new * 2, T)) == 400
 
 
 def test_trades_view_shows_net_and_groups_one_attempt(ln):

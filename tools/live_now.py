@@ -113,6 +113,11 @@ FIRST_TRADE = {"at": "2026-12-19 23:59 JST", "bot": "fb_liq_moonwell_split_base"
                "tx": "0x192cbfe2f72ad1718a938198808f056ac270a494816df8e1d7a2ffe21ec8a901"}
 
 
+def shown(trades, now):
+    """画面に渡す取引：新しい 120 件。「今日」の画面のため、今日の分は 400 件まで全部渡す。"""
+    return trades[:max(120, min(400, sum(str(x["at"]).startswith(jst_day(now)) for x in trades)))]
+
+
 def trades_view():
     """送った取引の一覧（新しい順）。1 行＝1 件。同じ取引を時刻に合わせて続けて出した分は 1 行にまとめ、n に本数。
     ok＝成功（True）・取り消し（False）・結果を読めていない（None）、net_usd＝手取り（失敗はガス代のマイナス、受け取りを読めない成功は None）。"""
@@ -612,7 +617,7 @@ def main():
         "bots": bots_rows if isinstance(bots_rows, list) else [],
         "ledgers": books,
         "trading": trading,   # 画面の損益はこれを使う（日ごと。デプロイ代は別の項目、sUSDX の bot は除く）
-        "trades": trades[:120],
+        "trades": shown(trades, time.time()),
         "switch": {"auto": switch("AUTO_RELEASE"), "kill": switch("KILL")},
         "limits": lim,
         "gate": {u: v["gate"] for u, v in (load(R / "wiki" / "status" / "ai_live.json", {}).get("units") or {}).items() if isinstance(v, dict) and v.get("gate")},

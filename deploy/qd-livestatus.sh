@@ -22,7 +22,9 @@ if [ $RC -ne 0 ]; then
   tail -n 200 $L/run.log > $L/run.log.tmp && mv $L/run.log.tmp $L/run.log
   exit 0
 fi
-git add live_now.json
+# 12-31：GitHub の配信側は、同じ名前のファイルを最長 5 分使い回す。1 分ごとに名前が変わる写し（now/<1970 年からの分>.json）を新しい 10 個だけ置き、画面はそれを先に読む
+mkdir -p now && cp live_now.json now/$((T0 / 60)).json && ls now | sort -n | head -n -10 | sed 's|^|now/|' | xargs -r rm -f --
+git add -A live_now.json now
 if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend -m "live $(date -u +%FT%TZ)"; else git commit -q -m "live $(date -u +%FT%TZ)"; fi
 timeout 30 git push -q -f origin HEAD:livestatus > $L/push_err.txt 2>&1
 PRC=$?
