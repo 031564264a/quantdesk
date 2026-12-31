@@ -1,22 +1,22 @@
-12:33:00 0s 始め（SLOT=1）
-12:33:45 45s 記録を写した
-12:33:52 52s 契約のデプロイ（ai_live）
-12:33:52 52s 清算の契約（auto_release）・起動と移動の依頼
-12:34:03 63s まとめと計測
-12:34:13 73s wiki へ送った
-12:34:14 74s 取り込みと入れ直し
-12:34:21 81s 終わり
+12:48:00 0s 始め（SLOT=1）
+12:48:45 45s 記録を写した
+12:48:51 51s 契約のデプロイ（ai_live）
+12:48:52 52s 清算の契約（auto_release）・起動と移動の依頼
+12:49:03 63s まとめと計測
+12:49:13 73s wiki へ送った
+12:49:14 74s 取り込みと入れ直し
+12:49:20 80s 終わり
 --- qd-pull
-{"head": "2994cff80db7754d45ad982bfd313a6aede17685", "from": "dcdd740e3adacc9091eb6b7a886e1ee0c3107023", "pulled": 1798678935, "restarted_at": 1798678936, "restarted": ["qd-ai-exec.service"], "units": ["fb_auction_comet_multi","fb_sweep_comet"]}
-2026-12-31T00:22:15+00:00 ip-172-31-22-67 sudo[174497]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
-2026-12-31T00:22:15+00:00 ip-172-31-22-67 sudo[174500]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor ba5de4451ff41c1650ac6a193af8af0e5445aeb5 dcdd740e3adacc9091eb6b7a886e1ee0c3107023
-2026-12-31T00:22:15+00:00 ip-172-31-22-67 sudo[174503]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard dcdd740e3adacc9091eb6b7a886e1ee0c3107023
-2026-12-31T00:22:16+00:00 ip-172-31-22-67 sudo[174523]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only ba5de4451ff41c1650ac6a193af8af0e5445aeb5 dcdd740e3adacc9091eb6b7a886e1ee0c3107023
-2026-12-31T00:22:16+00:00 ip-172-31-22-67 bash[174463]: took in dcdd740e3a restarted: qd-relay.service
-2026-12-31T01:02:15+00:00 ip-172-31-22-67 sudo[272499]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse HEAD
-2026-12-31T01:02:15+00:00 ip-172-31-22-67 sudo[272503]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git fetch -q origin main
+{"head": "049ee6edb18d84bb62610bbd1ca22399143d6d35", "from": "2994cff80db7754d45ad982bfd313a6aede17685", "pulled": 1798689570, "restarted_at": 1798689571, "restarted": [], "units": ["u_liq_missed"]}
 2026-12-31T01:02:15+00:00 ip-172-31-22-67 sudo[272518]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
 2026-12-31T01:02:15+00:00 ip-172-31-22-67 sudo[272520]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor dcdd740e3adacc9091eb6b7a886e1ee0c3107023 2994cff80db7754d45ad982bfd313a6aede17685
 2026-12-31T01:02:15+00:00 ip-172-31-22-67 sudo[272524]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard 2994cff80db7754d45ad982bfd313a6aede17685
 2026-12-31T01:02:16+00:00 ip-172-31-22-67 sudo[272550]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only dcdd740e3adacc9091eb6b7a886e1ee0c3107023 2994cff80db7754d45ad982bfd313a6aede17685
 2026-12-31T01:02:16+00:00 ip-172-31-22-67 bash[272482]: took in 2994cff80d restarted: qd-ai-exec.service
+2026-12-31T03:59:30+00:00 ip-172-31-22-67 sudo[658873]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse HEAD
+2026-12-31T03:59:30+00:00 ip-172-31-22-67 sudo[658876]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git fetch -q origin main
+2026-12-31T03:59:30+00:00 ip-172-31-22-67 sudo[658927]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
+2026-12-31T03:59:30+00:00 ip-172-31-22-67 sudo[658929]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor 2994cff80db7754d45ad982bfd313a6aede17685 049ee6edb18d84bb62610bbd1ca22399143d6d35
+2026-12-31T03:59:30+00:00 ip-172-31-22-67 sudo[658934]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard 049ee6edb18d84bb62610bbd1ca22399143d6d35
+2026-12-31T03:59:31+00:00 ip-172-31-22-67 sudo[658959]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only 2994cff80db7754d45ad982bfd313a6aede17685 049ee6edb18d84bb62610bbd1ca22399143d6d35
+2026-12-31T03:59:31+00:00 ip-172-31-22-67 bash[658854]: took in 049ee6edb1 restarted: none
