@@ -899,15 +899,26 @@ def discover(state, t0, cache, events, cnt, seen):
             # 12-16 15:50：署名を OR でまとめた 1 回の問い合わせは、Base（Morpho が 1 日 63 件）で 6,781 ブロック見ても 0 件だった
             # （決め打ちの市場の分 known も 0）。提供元が OR の topics を正しく扱わないとみて、署名ごとに分けて問い合わせる。
             # 範囲が大きすぎると断られたら半分に分ける（get_logs）。
-            logs = []
-            if to >= frm:
-                for tp in FAMILY:
-                    logs += get_logs(chain, None, tp, frm, to)
-            dcur[chain] = max(frm, to + 1)                       # 読んだ所より前へは戻さない（同じ時間を 2 回数えてしまう）
+            logs, end, to = [], to, frm - 1
         except Exception as e:  # noqa: BLE001
             cnt["errors"] += 1
             cnt["errs"][f"discover:{chain}"] = str(e)[:160]
             continue
+        # 12-31：30 分ずつ（多くても 10,000 ブロック）読み、読めた所まで進める。前は最大 3 時間を 1 回で聞いていて、0.2 秒ごとのブロックの Base では
+        # 25 秒で返らず、次の回も同じ幅で聞くので、いちど遅れると二度と追いつけなかった（この日は 10 時間読めていなかった）。
+        wide = max(500, min(10000, int(1800 / bs)))
+        try:
+            while to < end and (to < frm or time.time() - t0 < STEP_BUDGET_SEC):
+                hi, part = min(end, to + wide), []
+                for tp in FAMILY:
+                    part += get_logs(chain, None, tp, to + 1, hi)
+                logs, to = logs + part, hi
+        except Exception as e:  # noqa: BLE001  途中まで読めた分は数えて、続きは次の回に読む
+            cnt["errors"] += 1
+            cnt["errs"][f"discover:{chain}"] = str(e)[:160]
+            if to < frm:
+                continue
+        dcur[chain] = max(frm, to + 1)                           # 読んだ所より前へは戻さない（同じ時間を 2 回数えてしまう）
         d = dst.setdefault(chain, {"scans": 0, "blocks": 0, "logs": 0, "known": 0})
         d["sec"] = round(d.get("sec", 0) + max(0, to - frm + 1) * bs)
         d.update({"scans": d["scans"] + 1, "blocks": d["blocks"] + max(0, to - frm + 1), "logs": d["logs"] + len(logs), "last": int(time.time())})

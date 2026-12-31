@@ -366,3 +366,76 @@ def test_an_old_head_is_not_read_as_today(m, monkeypatch):
         errs.append(c["errs"].get("discover:okb", ""))
     assert "止まった口" in errs[1] and errs[0] == errs[2] == ""
     assert sorted(set(logs)) == [(48_200, 49_997), (49_998, 50_057)] and st["dstats"]["okb"]["sec"] == 1798 + 60   # 同じ時間を 2 回数えない
+
+
+def test_a_wide_gap_is_read_in_pieces_and_what_was_read_is_kept(m, monkeypatch):
+    """Base は 0.2 秒ごとのブロック。3 時間の遅れを 1 回で聞くと時間切れになり、次の回も同じ幅なので、二度と追いつけなかった（12-31 は 10 時間の穴）。"""
+    head, asked, done, stop = 1_000_000, [], [], [None]
+    tp = next(iter(m.FAMILY))
+
+    def rpc(chain, method, params):
+        if method == "eth_blockNumber":
+            return hex(head)
+        assert method == "eth_getLogs"
+        f = params[0]
+        a, b = int(f["fromBlock"], 16), int(f["toBlock"], 16)
+        if b - a > 10_000 or (stop[0] and a >= stop[0]):
+            raise OSError("Read timed out. (read timeout=25)")
+        asked.append((f["topics"][0], a, b))
+        return [{"address": "0x" + "ab" * 20, "topics": [tp], "transactionHash": hex(a)}] if f["topics"][0] == tp else []
+
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "block_sec", lambda chain, cache: 0.2)
+    monkeypatch.setattr(m, "process", lambda src, lgs, *a: done.append((src["id"], len(lgs))))
+    monkeypatch.setattr(m, "DISCOVER_CHAINS", ["base"])
+    monkeypatch.setattr(m, "DISCOVER_PER_STEP", 1)
+    st = {"dcursor": {"base": head - 200_000}}
+    frm, end = m.span(dict(st["dcursor"]), "base", head, 0.2, 3 * 3600)
+    assert end - frm > 50_000                                            # 前はこの幅を 1 回で聞いていた
+
+    stop[0], c = frm + 18_000, cnt()                                     # 2 つ読んだ所で口が返さなくなる
+    m.discover(st, time.time(), {}, [], c, set())
+    assert st["dcursor"]["base"] == frm + 18_000 and c["errors"] == 1 and "timed out" in c["errs"]["discover:base"]
+    assert done == [("aave_auto_base_0xababab", 2)]                      # 読めた分は数える
+    assert st["dstats"]["base"]["blocks"] == 18_000 and st["dstats"]["base"]["sec"] == 3600
+
+    stop[0], c = None, cnt()                                             # 次の回は続きから、先頭の手前まで
+    m.discover(st, time.time(), {}, [], c, set())
+    assert st["dcursor"]["base"] == end + 1 and c["errors"] == 0
+    got = sorted((a, b) for t, a, b in asked if t == tp)
+    assert got[0][0] == frm and got[-1][1] == end and all(x[1] + 1 == y[0] for x, y in zip(got, got[1:]))      # 抜けも重なりも無い
+
+
+def test_nothing_read_leaves_the_place_where_it_was(m, monkeypatch):
+    def rpc(chain, method, params):
+        if method == "eth_blockNumber":
+            return hex(1_000_000)
+        raise OSError("Read timed out. (read timeout=25)")
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "block_sec", lambda chain, cache: 2)
+    monkeypatch.setattr(m, "DISCOVER_CHAINS", ["base"])
+    monkeypatch.setattr(m, "DISCOVER_PER_STEP", 1)
+    st, c = {"dcursor": {"base": 999_000}}, cnt()
+    m.discover(st, time.time(), {}, [], c, set())
+    assert st["dcursor"]["base"] == 999_000 and c["errors"] == 1 and not st["dstats"].get("base")
+
+
+def test_the_budget_stops_between_pieces(m, monkeypatch):
+    clock = [1000.0]
+
+    def rpc(chain, method, params):
+        if method == "eth_blockNumber":
+            return hex(1_000_000)
+        clock[0] += 30
+        return []
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m.time, "time", lambda: clock[0])
+    monkeypatch.setattr(m, "block_sec", lambda chain, cache: 0.2)
+    monkeypatch.setattr(m, "DISCOVER_CHAINS", ["base"])
+    monkeypatch.setattr(m, "DISCOVER_PER_STEP", 1)
+    st, c = {"dcursor": {}}, cnt()
+    st["dcursor"]["base"] = 1_000_000 - 54_000
+    m.discover(st, 1000.0, {}, [], c, set())
+    k = len(m.FAMILY) * 30
+    pieces = -(-m.STEP_BUDGET_SEC // k)                                  # 1 つ読むたびに時間を見る（読みかけの 1 つは最後まで読む）
+    assert st["dcursor"]["base"] == 1_000_000 - 54_000 + 9_000 * pieces and c["errors"] == 0
