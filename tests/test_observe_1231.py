@@ -358,7 +358,7 @@ def test_an_old_head_is_not_read_as_today(m, monkeypatch):
     heads, logs = [50_000, 45_000, 50_060], []
     monkeypatch.setattr(m, "block_sec", lambda c, k: 1.0)
     monkeypatch.setattr(m, "rpc", lambda c, method, p: hex(heads.pop(0)))
-    monkeypatch.setattr(m, "get_logs", lambda c, a, tp, f, t: logs.append((f, t)) or [])
+    monkeypatch.setattr(m, "get_logs", lambda c, a, tp, f, t, **k: logs.append((f, t)) or [])
     st, errs = {}, []
     for _ in range(3):
         c = {"errors": 0, "opps": 0, "net": 0.0, "pos": 0, "errs": {}}
@@ -439,3 +439,87 @@ def test_the_budget_stops_between_pieces(m, monkeypatch):
     k = len(m.FAMILY) * 30
     pieces = -(-m.STEP_BUDGET_SEC // k)                                  # 1 つ読むたびに時間を見る（読みかけの 1 つは最後まで読む）
     assert st["dcursor"]["base"] == 1_000_000 - 54_000 + 9_000 * pieces and c["errors"] == 0
+
+
+def test_when_the_old_part_is_refused_the_newest_part_is_read(m, monkeypatch):
+    """鍵なしの口の多くは最新の 10,000 ブロックしか持たない。古い所だけを頼み続けて、Base の穴が時計と同じ速さで増えていた（12-31 の夕方）。"""
+    head, asked = 1_000_000, []
+
+    def rpc(chain, method, params):
+        if method == "eth_blockNumber":
+            return hex(head)
+        a, b = int(params[0]["fromBlock"], 16), int(params[0]["toBlock"], 16)
+        if a < head - 10_000:
+            raise RuntimeError("{'code': -32005, 'message': 'pruned history unavailable'}")
+        asked.append((a, b))
+        return []
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "block_sec", lambda chain, cache: 0.2)
+    monkeypatch.setattr(m, "DISCOVER_CHAINS", ["base"])
+    monkeypatch.setattr(m, "DISCOVER_PER_STEP", 1)
+    st, c = {"dcursor": {"base": head - 54_000}}, cnt()
+    m.discover(st, time.time(), {}, [], c, set())
+    end = m.span({}, "base", head, 0.2, 3 * 3600)[1]
+    assert st["dcursor"]["base"] == end + 1 and min(a for a, _ in asked) == end - m.RECENT + 1 and max(b for _, b in asked) == end
+    assert st["dstats"]["base"]["sec"] == m.RECENT * 0.2                 # 飛ばした分は読んだことにしない（「読めていない時間」に残る）
+    assert c["errors"] == 1 and "pruned" in c["errs"]["discover:base"]   # 読めなかった理由は最初のもの
+
+    asked.clear()                                                        # 次の回は、続きだけを普通に読む
+    head += 4_500
+    c = cnt()
+    m.discover(st, time.time(), {}, [], c, set())
+    assert min(a for a, _ in asked) == end + 1 and c["errors"] == 0
+
+
+def test_a_full_lane_is_asked_once_more_and_the_time_limit_ends_the_search(m, monkeypatch):
+    calls, slept = [], []
+
+    def rpc(chain, method, params):
+        calls.append(params)
+        if len(calls) == 1:
+            raise RuntimeError("{'code': -32005, 'message': 'no capacity for lane research'}")
+        return ["log"]
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m.time, "sleep", slept.append)
+    assert m.get_logs("base", None, "0x1", 1, 10, until=time.time() + 60) == ["log"] and slept == [2] and len(calls) == 2
+    calls.clear()
+    with pytest.raises(RuntimeError, match="no capacity"):               # 探索のほか（決め打ちの市場）は前と同じで、聞き直さない
+        m.get_logs("base", "0xabc", "0x1", 1, 10)
+    calls.clear()
+    with pytest.raises(RuntimeError, match="時間切れ"):
+        m.get_logs("base", None, "0x1", 1, 10, until=time.time() - 1)
+    assert not calls
+    calls.clear()                                                        # 残りが 2 秒より短ければ、聞き直さない
+    with pytest.raises(RuntimeError, match="no capacity"):
+        m.get_logs("base", None, "0x1", 1, 10, until=time.time() + 1)
+    assert len(calls) == 1 and slept == [2]
+
+
+def test_the_search_ends_before_the_server_kills_the_round(m, monkeypatch):
+    """1 回は 330 秒で打ち切られ、その回に読んだ分は全部消える。探索は、最後の 1 つの返事（最大 25 秒）を待っても、それより前に終わる。"""
+    kill = int(re.search(r"TimeoutStartSec=(\d+)", (ROOT / "deploy" / "qd-observe.service").read_text(encoding="utf-8")).group(1))
+    limits = []
+    monkeypatch.setattr(m, "rpc", lambda c, method, p: hex(1_000_000))
+    monkeypatch.setattr(m, "block_sec", lambda c, k: 0.2)
+    monkeypatch.setattr(m, "get_logs", lambda c, a, tp, f, t, until=None: limits.append(until) or [])
+    t0 = time.time()
+    m.discover({}, t0, {}, [], cnt(), set())
+    assert limits and max(limits) - t0 + 25 < kill
+
+
+def test_a_chain_that_was_not_reached_is_first_next_time(m, monkeypatch):
+    seen = []
+    monkeypatch.setattr(m, "DISCOVER_CHAINS", ["a", "b", "c", "d", "e"])
+    monkeypatch.setattr(m, "DISCOVER_PER_STEP", 3)
+    monkeypatch.setattr(m, "block_sec", lambda c, k: seen.append(c) or 1.0)
+    monkeypatch.setattr(m, "rpc", lambda c, method, p: hex(1_000_000))
+    monkeypatch.setattr(m, "get_logs", lambda *a, **k: [])
+    st, now = {}, [0.0]
+    monkeypatch.setattr(m.time, "time", lambda: now[0])
+    real = m.span
+    monkeypatch.setattr(m, "span", lambda cur, key, *a: (now.__setitem__(0, now[0] + 0.6 * m.STEP_BUDGET_SEC), real(cur, key, *a))[1])
+    m.discover(st, 0.0, {}, [], cnt(), set())
+    assert seen == ["a", "b"] and st["drr"] == 2                         # 3 つ目に行く前に時間が来た
+    now[0] = 0.0
+    m.discover(st, 0.0, {}, [], cnt(), set())
+    assert seen[2:] == ["c", "d"]

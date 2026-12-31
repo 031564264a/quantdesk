@@ -109,6 +109,7 @@ DISCOVER_CHAINS = ["ethereum", "arbitrum", "hyperevm", "base", "optimism", "poly
                    "arc", "stable", "okb", "anubi", "pharos", "cro", "morph", "pls", "mezo", "plume-mainnet", "etlk", "kaia-mainnet",
                    "citrea", "xdc"]
 DISCOVER_PER_STEP = 4            # 1 回に見るチェーンの数（順番に回す）
+RECENT = 9000                    # 古い所が読めない時に読む、いちばん新しいブロックの数（鍵なしの口の多くは最新の 10,000 ブロックだけ）
 NATIVE_CG = {"ethereum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin",
              "avalanche": "coingecko:avalanche-2", "gnosis": "coingecko:xdai", "celo": "coingecko:celo", "mantle": "coingecko:mantle",
              "sonic": "coingecko:sonic-3", "fantom": "coingecko:fantom", "hyperevm": "coingecko:hyperliquid", "metis": "coingecko:metis-token",
@@ -162,16 +163,25 @@ def block_sec(chain, cache):
     return v
 
 
-def get_logs(chain, addr, topic, frm, to, depth=0):
+def get_logs(chain, addr, topic, frm, to, depth=0, until=None):
+    """until（時刻）を過ぎたら、続きは聞かずにあきらめる（12-31：探索の 1 回が 330 秒を超えて殺され、その回に読んだ分が全部消えていた）。"""
     f = {"topics": [topic], "fromBlock": hex(frm), "toBlock": hex(to)}
     if addr:
         f["address"] = addr          # addr が None なら、その署名のイベントをチェーンの全契約から（12-16 署名での探索）
+    if until and time.time() > until:
+        raise RuntimeError("時間切れ（続きは次の回に読む）")
     try:
-        return rpc(chain, "eth_getLogs", [f])
+        try:
+            return rpc(chain, "eth_getLogs", [f])
+        except RuntimeError as e:    # 12-31：中継の研究用の列が一時いっぱい → 2 秒待って 1 回だけ聞き直す
+            if not until or "no capacity" not in str(e) or time.time() + 2 > until:
+                raise
+            time.sleep(2)
+            return rpc(chain, "eth_getLogs", [f])
     except RuntimeError as e:
         if to - frm >= 20 and depth < 7 and any(w in str(e).lower() for w in ("range", "limit", "too many", "block", "large")):
             mid = (frm + to) // 2
-            return get_logs(chain, addr, topic, frm, mid, depth + 1) + get_logs(chain, addr, topic, mid + 1, to, depth + 1)
+            return get_logs(chain, addr, topic, frm, mid, depth + 1, until) + get_logs(chain, addr, topic, mid + 1, to, depth + 1, until)
         raise
 
 
@@ -888,10 +898,10 @@ def discover(state, t0, cache, events, cnt, seen):
     known = {(x["chain"], x["addr"].lower()) for x in SOURCES}
     start = state.get("drr", 0) % len(DISCOVER_CHAINS)
     chains = (DISCOVER_CHAINS[start:] + DISCOVER_CHAINS[:start])[:DISCOVER_PER_STEP]
-    state["drr"] = (start + DISCOVER_PER_STEP) % len(DISCOVER_CHAINS)
-    for chain in chains:
+    for i, chain in enumerate(chains):
         if time.time() - t0 > STEP_BUDGET_SEC:
-            break
+            break                                        # 見られなかったチェーンから、次の回を始める（12-31：前は、飛ばしたチェーンが次に見られるのは 1 周した後だった）
+        state["drr"] = (start + i + 1) % len(DISCOVER_CHAINS)
         try:
             bs = block_sec(chain, cache)
             latest = int(rpc(chain, "eth_blockNumber", []), 16)
@@ -899,25 +909,32 @@ def discover(state, t0, cache, events, cnt, seen):
             # 12-16 15:50：署名を OR でまとめた 1 回の問い合わせは、Base（Morpho が 1 日 63 件）で 6,781 ブロック見ても 0 件だった
             # （決め打ちの市場の分 known も 0）。提供元が OR の topics を正しく扱わないとみて、署名ごとに分けて問い合わせる。
             # 範囲が大きすぎると断られたら半分に分ける（get_logs）。
-            logs, end, to = [], to, frm - 1
+            end = to
         except Exception as e:  # noqa: BLE001
             cnt["errors"] += 1
             cnt["errs"][f"discover:{chain}"] = str(e)[:160]
             continue
         # 12-31：30 分ずつ（多くても 10,000 ブロック）読み、読めた所まで進める。前は最大 3 時間を 1 回で聞いていて、0.2 秒ごとのブロックの Base では
         # 25 秒で返らず、次の回も同じ幅で聞くので、いちど遅れると二度と追いつけなかった（この日は 10 時間読めていなかった）。
-        wide = max(500, min(10000, int(1800 / bs)))
-        try:
-            while to < end and (to < frm or time.time() - t0 < STEP_BUDGET_SEC):
-                hi, part = min(end, to + wide), []
-                for tp in FAMILY:
-                    part += get_logs(chain, None, tp, to + 1, hi)
-                logs, to = logs + part, hi
-        except Exception as e:  # noqa: BLE001  途中まで読めた分は数えて、続きは次の回に読む
-            cnt["errors"] += 1
-            cnt["errs"][f"discover:{chain}"] = str(e)[:160]
-            if to < frm:
-                continue
+        # 古い所が 1 つも読めない時は、いちばん新しい RECENT ブロックだけを読む：鍵なしの口の多くは最新の 10,000 ブロックしか持たず、古い所を頼み続けると
+        # ずっと進まない（この直しの前の版で、Base の穴が 9.9 → 11.2 時間と、時計と同じ速さで増え続けた）。飛ばした分は「読めていない時間」に残る。
+        wide, until = max(500, min(10000, int(1800 / bs))), t0 + STEP_BUDGET_SEC + 40
+        for frm in [frm] + [end - RECENT + 1] * (end - frm >= RECENT):
+            logs, to = [], frm - 1
+            try:
+                while to < end and (to < frm or time.time() - t0 < STEP_BUDGET_SEC):
+                    hi, part = min(end, to + wide), []
+                    for tp in FAMILY:
+                        part += get_logs(chain, None, tp, to + 1, hi, until=until)
+                    logs, to = logs + part, hi
+                break
+            except Exception as e:  # noqa: BLE001  途中まで読めた分は数えて、続きは次の回に読む
+                cnt["errors"] += 1
+                cnt["errs"].setdefault(f"discover:{chain}", str(e)[:160])
+                if to >= frm:
+                    break
+        else:
+            continue
         dcur[chain] = max(frm, to + 1)                           # 読んだ所より前へは戻さない（同じ時間を 2 回数えてしまう）
         d = dst.setdefault(chain, {"scans": 0, "blocks": 0, "logs": 0, "known": 0})
         d["sec"] = round(d.get("sec", 0) + max(0, to - frm + 1) * bs)
