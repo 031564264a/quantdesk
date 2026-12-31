@@ -1,10 +1,15 @@
 {
- "updated": "2027-01-01 02:19 JST",
+ "updated": "2027-01-01 02:34 JST",
  "mode": "execute",
  "sent": [],
  "skipped": {},
- "pickup_ms": null,
- "execute_ms": 14,
+ "pickup_ms": {
+  "p50": 28,
+  "p95": 28,
+  "p99": 28,
+  "n": 1
+ },
+ "execute_ms": 15,
  "last_skips": [
   {
    "unit": "fb_liq_moonwell_base@base",
@@ -162,6 +167,23 @@
    "head": 104535186,
    "first": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
    "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}"
+  },
+  {
+   "unit": "fb_liq_benqi_avax@avalanche",
+   "run": 1798738198.514,
+   "at": "2027-01-01 02:29 JST",
+   "age_ms": 90,
+   "stage_ms": {
+    "start_ms": 10,
+    "step_ms": 4240,
+    "pickup_ms": 28,
+    "r_call_ms": 46,
+    "checked_ms": 47
+   },
+   "intent": "0xe4f7be45 純益 316602951650588563764420601224591859295338562362954345349120.0000 ドル",
+   "head": 104548398,
+   "first": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted: liquidateBorrow failed (03)\", \"data\": \"0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000",
+   "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted: liquidateBorrow failed (03)\", \"data\": \"0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000"
   }
  ]
 }
