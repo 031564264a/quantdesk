@@ -139,7 +139,7 @@ def trades_view():
             won, gas = r.get("landed") or 0, r.get("gas_usd") or 0.0
             out.append({"at": r.get("at"), "bot": r.get("unit"), "chain": r.get("chain") or "base", "ok": True if won else None if r.get("unknown") else False,
                         "net_usd": round((r.get("received_usd") or 0.0) - gas, 6), "gas_usd": round(gas, 6), "n": len(r["txs"]), "won": won, "tx": None})
-    for f in ("ai_live_early.json", "ai_live_burst.json", "ai_live_feed.json"):
+    for f in ("ai_live_early.json", "ai_live_burst.json", "ai_live_feed.json", "ai_live_wait.json"):      # 最後は予約（入ったものだけ。入らずに切れたものは費用 0 なので出さない）
         for r in load(st / f, {}).get("rows") or []:
             txs = [x for x in r.get("txs") or [r] if x.get("tx")] if isinstance(r, dict) else []
             if txs:

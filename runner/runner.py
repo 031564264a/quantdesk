@@ -463,8 +463,8 @@ def _num(res, k):
 
 
 def gain(res):
-    """この回に、プラスの試算か依頼が出たか。"""
-    return bool(res.get("intents")) or _num(res, "sim_positive_step") > 0 or _num(res, "sim_positive_now") > 0
+    """この回に、プラスの試算か依頼が出たか。予約（wait の印：値段が線を越えたら入る依頼。live/comet_wait.py）は、まだプラスではないので数えない。"""
+    return any(not (isinstance(i, dict) and i.get("wait")) for i in res.get("intents") or []) or _num(res, "sim_positive_step") > 0 or _num(res, "sim_positive_now") > 0
 
 
 def found(res):

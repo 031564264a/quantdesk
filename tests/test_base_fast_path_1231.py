@@ -825,8 +825,9 @@ def test_practice_measures_the_way_of_the_head(world, monkeypatch):
 
 def test_the_way_back_is_one_line_each():
     """戻し方：HEAD_ON・HEAD_FEE・HOT_CHAINS を空に、BAL_FRESH を 0 にすると、それぞれ前の形。"""
-    from live import ai_live
-    assert u.HEAD_ON == ai_live.HEAD_FEE == rr.HOT_CHAINS == {B} and u.OWN[-7:] == ("HOT", "GAPS", "HAVE", "WIDE", "HELD", "SHOT", "FEE_JOB")
+    from live import ai_live, comet_wait
+    assert u.HEAD_ON == ai_live.HEAD_FEE == rr.HOT_CHAINS == {B} and u.OWN[-10:] == ("HOT", "GAPS", "HAVE", "WIDE", "HELD", "SHOT", "FEE_JOB", "WAIT", "WAIT_SEEN", "WAIT_SCORE")
+    assert u.WAIT_ON == set(comet_wait.WAITS.values()) == {B} and set(comet_wait.WAITS) == {u.NAME}      # 01-01 の予約：どちらかを空にすれば止まる
     text = (Path(__file__).resolve().parents[1] / "config" / "agentdesk.yaml").read_text(encoding="utf-8")
     assert "{chain: base, heads: true" in text                        # 知らせは、もう中継にある
 

@@ -58,8 +58,9 @@ REAL_PLACED, u.PLACED = u.PLACED, Everywhere()
 
 @pytest.fixture(autouse=True)
 def clean():
-    for d in (u.NET, u.WALKS, u.FEES, u.BOOK, u.JOBS, u.NEXT, u.ROWS, u.SEEN, u.FEED, u.WAKE, u.HOT, u.GAPS, u.HELD, u.SHOT, u.FEE_JOB):
+    for d in (u.NET, u.WALKS, u.FEES, u.BOOK, u.JOBS, u.NEXT, u.ROWS, u.SEEN, u.FEED, u.WAKE, u.HOT, u.GAPS, u.HELD, u.SHOT, u.FEE_JOB, u.WAIT, u.WAIT_SEEN, u.WAIT_SCORE, u.SLOTS, u.PRICE_AT):
         d.clear()
+    u.WAIT_AFTER["at"] = 0.0
 
 
 @lru_cache(None)

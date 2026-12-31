@@ -28,7 +28,7 @@ workdir() { systemctl show -p WorkingDirectory --value "$1" | sed "s#^$R/##"; }
 files_of() {
   case "$1" in
     qd-relay.service) echo 'quantdesk/agentdesk/(rpc_relay|pending_feed)\.py|config/agentdesk\.yaml|start_relay\.sh' ;;
-    qd-ai-exec.service) [ "$LIVE" = 1 ] && echo 'live/(ai_live|feed_burst|early|moon_timed)\.py' ;;
+    qd-ai-exec.service) [ "$LIVE" = 1 ] && echo 'live/(ai_live|feed_burst|early|moon_timed|comet_wait)\.py' ;;
     qd-live-*.service) [ "$LIVE" = 1 ] && echo "$(workdir "$1")/.*|live/limits\.yaml" ;;
     qd-bot-*.service) echo "$(workdir "$1")/.*|deploy/$1" ;;
     qd-runner*.service) echo "runner/.*|deploy/$1" ;;

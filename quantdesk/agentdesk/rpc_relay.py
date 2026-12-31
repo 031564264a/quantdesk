@@ -304,7 +304,10 @@ PEND_LIVE_ROOM = 0.15
 # 速さ・新しさが要る要求（live・unit の列、X-QD-Fresh）は、先の 1 本が出てから 0.05 秒以内のときだけ一緒にする＝ほぼ同時だけ。
 # 送信・番号（nonce）・ガスの見積もり・送る直前の試算は一緒にしない（1 本ずつ提供元に聞く）
 JOIN_MAX_AGE_FRESH = 0.05
-NO_JOIN = {"eth_sendRawTransaction", "eth_sendTransaction", "eth_getTransactionCount", "eth_estimateGas", "eth_simulateV1", "debug_traceCall"}
+# 2027-01-01：Base の公式の「条件つきの送信」（署名した取引を、売り場の値段などの条件がそろったブロックでだけ入れてもらう。live/comet_wait.py が使う）。
+# live の列からだけ、公式の送信の口 1 つだけに出す（_wait_send）
+WAIT_SEND, WAIT_REST = "base_sendRawTransactionValidity", 60.0      # WAIT_REST：続けて SEND_DOOR_TRIES 回返事が無い時に、この送り方だけを休ませる秒数（いつもの送信の口は休ませない）
+NO_JOIN = {"eth_sendRawTransaction", WAIT_SEND, "eth_sendTransaction", "eth_getTransactionCount", "eth_estimateGas", "eth_simulateV1", "debug_traceCall"}
 JOIN_ON = os.environ.get("QD_RELAY_JOIN", "1") != "0"
 JOIN_WAIT_SEC = 12.0
 # 12-24（同「安全に共有可能な情報をキャッシュする」）：番号で指定した古いブロック（最新より PINNED_MIN_DEPTH 以上前）の読み取りは、
@@ -344,7 +347,7 @@ def deployed_units(now=None) -> frozenset:
 
 # 12-31：契約を置く前に、置いた後と同じ列で速さを測る単位。paper の列は見張りに譲るので、Base では読み取り 1 本に平均 1.4 秒かかり（unit の列は 0.1 秒）、
 # 練習が 4 回とも最後まで行かず、見込みの票に書く「自分の遅れ」を測れなかった。契約を置けば deployed_units() に入るので、ここからは消す
-MEASURE_UNITS = frozenset({"fb_sweep_comet"})
+MEASURE_UNITS = frozenset()      # 2027-01-01 空に：fb_sweep_comet は契約を置いたので、deployed_units() に入る
 
 
 def effective_lane(lane: str, caller: str, method: str) -> str:
@@ -667,6 +670,7 @@ class Router:
         self.send_n = defaultdict(lambda: {"broadcasts": 0, "targets": 0, "ok": 0, "first_ms_sum": 0.0, "first": defaultdict(int), "door_only": 0})   # チェーン -> …
         self.fan_last = {}               # チェーン -> (続けて送った時刻, 使った口の名前)
         self.send_by = defaultdict(lambda: {"sent": 0, "ok": 0, "ok_ms_sum": 0.0, "refused": 0})                                      # (チェーン, 口) -> …
+        self.wait_rest = {}              # チェーン -> [条件つきの送信（_wait_send）に続けて返事が無い回数, 休む期限]。いつもの送信の数え方（口の streak・cooldown_until）とは混ぜない
         self.send_doors = {}             # チェーン -> 公式の送信の口（SEND_DOOR の説明）。providers には入れない＝読み取りの行き先には決して選ばれない
         self.door_pools, self.door_warm = {}, {}      # (チェーン, 用) -> その口だけの小さい置き場（door_pool）、チェーン -> 送る前に開けている途中の接続（warm）
 
@@ -1064,6 +1068,8 @@ class Router:
             out = self._broadcast(chain, params, send, fan)
             if out is not None:
                 return out
+        if method == WAIT_SEND:
+            return self._wait_send(chain, params, send) if lane == "live" else {"jsonrpc": "2.0", "id": 1, "error": {"code": -32601, "message": "live only"}}
         key, ttl = self._cache_key(chain, method, params, pk)
         with self.lock:
             self.callers_live(lane, chain)
@@ -1455,6 +1461,37 @@ class Router:
             if f.done():                          # 口の側の時間切れ（中の TimeoutError）か、ちょうど今終わった
                 return f.result()
             raise
+
+    def _wait_send(self, chain, params, send):
+        """条件つきの送信（WAIT_SEND）を、公式の送信の口 1 つだけに出し、答えも断りもそのまま返す。ほかの口には出さない（この命令を知らない口が、条件を外して流すことが無いように）。
+        口が無い・休ませている・つながらなかった：1 本も出ていないので、ふつうの断り。出した後に返事が無い・読めない：no_answer（届いているかもしれない）。"""
+        no = lambda text, **k: {"jsonrpc": "2.0", "id": 1, "error": {"code": -32000, "message": text, **k}}  # noqa: E731
+        door = self.send_doors.get(chain)
+        with self.lock:
+            rest = self.wait_rest.setdefault(chain, [0, 0.0])
+            if door is None or self.clock() < rest[1] or not door.ping["up"]:
+                return no("official door: none")
+            door.calls += 1
+            self.usage[("live", door.name)] += 1
+        res, why = None, None
+        try:
+            res, ms = self._door_send(chain, door, send, {"jsonrpc": "2.0", "id": 1, "method": WAIT_SEND, "params": params})
+            if not isinstance(res, dict) or not (isinstance(res.get("result"), str) or isinstance(res.get("error"), dict)):
+                raise ValueError("odd answer")
+        except Exception as e:  # noqa: BLE001
+            why = no(f"official door: {type(e).__name__}", **({} if never_left(e) else {"data": "no_answer"}))
+        with self.lock:
+            b = self.send_by[(chain, door.name + "_wait")]      # 口ごとの数。いつもの送信と混ぜない
+            b["sent"] += 1
+            b["ok" if not why and "error" not in res else "refused"] += 1
+            if why:
+                rest[0] += 1
+                if rest[0] >= SEND_DOOR_TRIES:
+                    rest[:] = [0, self.clock() + WAIT_REST]
+            else:
+                rest[0], door.latency_ms_sum = 0, door.latency_ms_sum + ms
+                b["ok_ms_sum"] += 0.0 if "error" in res else ms
+        return why or res
 
     def _broadcast(self, chain, params, send, fan=0, official=True):
         """12-23（速さ）：署名済みの取引を、本番用の提供元の全部に同時に出し、最初の成功を返す。

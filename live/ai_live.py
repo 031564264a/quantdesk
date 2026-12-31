@@ -40,8 +40,9 @@ try:
 except ImportError:                          # 手元の Windows（テスト）には無い
     fcntl = None
 try:
-    from live import early, feed_burst, moon_timed
+    from live import comet_wait, early, feed_burst, moon_timed
 except ImportError:                          # python live/ai_live.py として動くとき
+    import comet_wait
     import early
     import feed_burst
     import moon_timed
@@ -1899,7 +1900,7 @@ def trial_plus(chain, v):
     """試算で確かめたプラスが 1 回以上あるか、このチェーンの依頼が 1 回出たか。"""
     if ((v.get("totals") or {}).get("positive_verified") or 0) >= 1:
         return True
-    return any(isinstance(i, dict) and i.get("chain") == chain and not i.get("due_at") for i in (v.get("latest") or {}).get("intents") or [])
+    return any(isinstance(i, dict) and i.get("chain") == chain and not i.get("due_at") and not i.get("wait") for i in (v.get("latest") or {}).get("intents") or [])
 
 
 def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
@@ -3342,11 +3343,17 @@ def moon_practice_start():
         _MOON["th"].start()
 
 
+def wait_practice():
+    """予約（comet_wait）の練習と、公式の口の確かめ。間隔と休む条件は向こうが見る。"""
+    key = ready({})
+    return comet_wait.tick(sys.modules[__name__], lambda: cached_signer(KmsSigner, key)) if key else None
+
+
 def _practice_loop():
     practice_load()
     while True:                        # Moonwell の練習は今までどおり PRACTICE_SEC ごと。割引買いの分は、そのちょうど間で（続けて流すと、後の方が読み取りの枠を待って遅く出る）。直前から送る道の分は、Moonwell の練習の後に別の糸で
         t = time.time()
-        for sec, fn in ((PRACTICE_SEC / 2, practice_stock_once), (PRACTICE_SEC, practice_once), (PRACTICE_SEC, moon_practice_start)):
+        for sec, fn in ((PRACTICE_SEC / 2, practice_stock_once), (PRACTICE_SEC, practice_once), (PRACTICE_SEC, moon_practice_start), (PRACTICE_SEC, wait_practice)):
             time.sleep(max(0.0, t + sec - time.time()))
             try:
                 if not burst_quiet("base") and not KILL.exists():
@@ -3430,7 +3437,17 @@ def execute(signer_cls=KmsSigner, now=None):
             report["signer_warm"] = str(e)[:120]
     reg = jload_strict(REG)
     led, today = ledger()
-    before = copy.deepcopy(led)
+    before, loss0 = copy.deepcopy(led), today["loss_usd"]
+
+    def day_row():
+        """いまの 1 日の行。回の始めの写し（today）に無い分＝回の途中に、予約・直前から送る形が帳簿に書いた押さえと損も入れる（2027-01-01 の審査の指摘。前は写しだけで 1 日の上限を見た）。読めなければ例外＝送らない"""
+        row = ledger()[1]
+        return {**row, "loss_usd": row["loss_usd"] + today["loss_usd"] - loss0}
+
+    def day_loss():
+        """いまの 1 日の損。デプロイ代を除き、ほかの本番 bot と、結果を待っている送信の最悪の額を含む。"""
+        row = day_row()
+        return others_loss() + row["loss_usd"] - row.get("deploy_usd", 0.0)
     state = led.setdefault("_last_send", {})
     seen = led.setdefault("_sent_hashes", [])           # 同じ依頼を 2 度送らない
     settled = take_done()                               # 12-24：別のスレッドで待っていた受領書の結果を、この回の帳簿に入れる（書くのは回の終わり）
@@ -3490,12 +3507,24 @@ def execute(signer_cls=KmsSigner, now=None):
                         why = "専用の契約が関門を通らない：" + "; ".join(cprobs[:2] or ["審査の後に変わった"])
                     elif not re.fullmatch(r"0x[0-9a-fA-F]+", data) or data[:10].lower() != selector_of(ccfg["src"], ccfg["entry"]):
                         why = "関数が live.yaml の entry でない"
+                    elif comet_wait.waiting(str(it.get("chain", ""))):      # 2027-01-01：予約の 1 本が同じ番号で待っている（1 本は最長 5 秒。割引の在庫が残る急落の間は、次の 1 本がほぼ続けて待つ）。依頼は次の回にもう一度見る
+                        why = "予約の 1 本が待っている"
                     else:
                         why = moon_timed.arm(sys.modules[__name__], unit, (reg.get(cu) or {}).get(str(it.get("chain", ""))), it, lambda: cached_signer(signer_cls, key), limits, time.time(), _reviewed())
                 except Exception as e:  # noqa: BLE001  ここの失敗で、いつもの送信を止めない
                     why = f"受け取れない：{str(e)[:120]}"
                 report.setdefault("moon", {})[unit] = why
-        its = [i for i in its if not i.get("timed")]      # 印の付いた依頼は、いつもの道では送らない（まだ起きていない状態の試算が前提のため）
+        for it in [i for i in its if i.get("wait")] if unit in comet_wait.WAITS else []:      # 値段が線を越えるのを、公式の「条件つきの送信」で前もって待つ依頼。2027-01-01 オーナー許可、Base の割引買いだけ
+            to, data = chains.get(str(it.get("chain", ""))), str(it.get("data", ""))
+            try:
+                if changed_after_review(unit, cfg["src"]) or not re.fullmatch(r"0x[0-9a-fA-F]+", data) or data[:10].lower() != selector_of(cfg["src"], cfg["entry"]):
+                    why = "予約：契約が審査の後に変わったか、関数が live.yaml の entry でない"
+                else:
+                    why = comet_wait.arm(sys.modules[__name__], unit, to, it, lambda: cached_signer(signer_cls, key), float(v.get("last_ok") or 0), _reviewed())
+            except Exception as e:  # noqa: BLE001  ここの失敗で、いつもの送信を止めない
+                why = f"受け取れない：{str(e)[:120]}"
+            report.setdefault("wait", {})[unit] = why
+        its = [i for i in its if not i.get("timed") and not i.get("wait")]      # 印の付いた依頼は、いつもの道では送らない（まだ起きていない状態の試算が前提のため）
         gap = SEND_GAP_OK.get(unit, SEND_GAP_LIQ if unit.startswith("fb_liq_") else SEND_GAP)
         rows = wait_take(unit, its, v, now)        # 12-30：前の回に見送った依頼（最大 30 秒）も一緒に、純益の見込みの大きい順に見る
         if now - last_send(unit, state) < gap:     # 休みの間。取り消しの後の休みだけは、見込みが取り消しのガス代よりずっと大きい依頼を通す
@@ -3540,6 +3569,7 @@ def execute(signer_cls=KmsSigner, now=None):
                 wait_keep(unit, it, ok_at, head, now)
                 continue
             going = False                          # 送る命令を出したか（出した後の失敗は、入っているかもしれないので取っておかない）
+            comet_wait.hold_off(chain, True)       # この確認の間は、新しい予約を出さない（いま待っている 1 本は、下で置き換えられる値段にする）
             try:
                 t_seen = time.time()
                 stage = stage_before(v, chain, t_seen)
@@ -3547,7 +3577,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     stage["waited_ms"] = _ms(float(ok_at or 0), t_seen)
                 f_nonce = f_logs = pre_sig = None
                 _PRESIGN.pop(chain, None)
-                room_of = lambda: min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999  # noqa: E731
+                room_of = lambda: min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - day_loss()) * 0.999  # noqa: E731
                 pre = pre_open(chain, unit, to, data, it["opens_at"], limits) if it.get("opens_at") else None
                 if pre and pre[0]:
                     report["skipped"][f"{unit}@{chain}"] = "開く前：" + pre[0]
@@ -3588,7 +3618,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     why = "kill・ガスの上限・価格"
                 elif cost > limits.get("x_per_tx_usd", 0):
                     why = f"ガス代の上限 ${cost:.4f}"
-                elif others_loss() + today["loss_usd"] - today.get("deploy_usd", 0.0) + cost > limits.get("n_daily_loss_usd", 0):
+                elif day_loss() + cost > limits.get("n_daily_loss_usd", 0):
                     why = "1 日の損失の上限"
                 if not why and pre:                    # 閉じ込めと純益は pre_open が時刻を進めた試算で確かめた
                     why = "開く前：間に合わない" if time.time() > deadline else None
@@ -3613,11 +3643,13 @@ def execute(signer_cls=KmsSigner, now=None):
                         stage["big_bid_gwei"] = round(max_fee / 1e9, 3)
                     if not why and adopt_fee(pre_sig, gas, max_fee, tip, floor):      # 先に署名した値段（決まった値段以下）をそのまま使う
                         max_fee, tip = pre_sig["max_fee"], pre_sig["tip"]
+                    if not why and comet_wait.waiting(chain):      # 予約の 1 本が同じ番号で待っている：置き換えられる値段まで上げる。上げると赤字・上限を超えるなら送らない
+                        max_fee, tip, why = comet_wait.over(chain, max_fee, tip, cap, lambda mf: gas * mf / 1e18 * npx + l1 < min(room_of(), 0.0 if got_usd is None else got_usd + l1))
                     cost = gas * max_fee / 1e18 * npx + l1
                     if not why:                        # 12-30：小口がガスを使い切らない（手取り 1 ドル以上はいつも送る）
                         why = gas_keep_check(chain, bal, gas * max_fee, None if got_usd is None else got_usd - (cost - l1))
                     if not why and got_usd is not None:
-                        why = small_share(got_usd - (cost - l1), cost, today, limits)
+                        why = small_share(got_usd - (cost - l1), cost, day_row(), limits)
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
                     _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}
@@ -3639,7 +3671,7 @@ def execute(signer_cls=KmsSigner, now=None):
                 if ASYNC_RECEIPT:
                     try:
                         hold_add(job)              # 送る前に、最悪の額を 1 日の上限から押さえてファイルに残す。書けなければ送らない
-                        if others_loss() + today["loss_usd"] - today.get("deploy_usd", 0.0) > limits.get("n_daily_loss_usd", 0):      # 押さえた後にもう一度（自分の分を含む）：同時に押さえたほかの bot と一緒に超えないように
+                        if day_loss() > limits.get("n_daily_loss_usd", 0):      # 押さえた後にもう一度（自分の分を含む）：同時に押さえたほかの bot と一緒に超えないように
                             hold_drop(job)
                             done()
                             report["skipped"][f"{unit}@{chain}"] = "1 日の損失の上限（ほかの bot の結果待ちを含む）"
@@ -3694,6 +3726,8 @@ def execute(signer_cls=KmsSigner, now=None):
                 _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}
                 if not going and not re.search(r"revert|取り消し", str(e), re.I):      # 時間切れなどの読み取りの失敗だけ。取り消しは機会が無い
                     wait_keep(unit, it, ok_at, head, now, WAIT_AGAIN)
+            finally:
+                comet_wait.hold_off(chain, False)
     save_ledger(led, before)
     drop_done(settled)                          # 帳簿に入った後で、押さえた額と結果待ちのファイルの行を外す
     _PICK["warm"] = True

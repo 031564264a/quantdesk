@@ -587,7 +587,7 @@ def test_the_two_practices_keep_apart(s, monkeypatch):
         @staticmethod
         def sleep(x):
             stop["n"] += 1
-            if stop["n"] > 12:                                    # 1 回りで 3 つ × 4 回り
+            if stop["n"] > 16:                                    # 1 回りで 4 つ × 4 回り
                 raise SystemExit
             now[0] += x
     monkeypatch.setattr(m, "time", Clock)
@@ -600,9 +600,10 @@ def test_the_two_practices_keep_apart(s, monkeypatch):
         raise RuntimeError("x")                                   # 失敗しても続く
     monkeypatch.setattr(m, "practice_stock_once", stock)
     monkeypatch.setattr(m, "moon_practice_start", lambda: log.append(("直前から", now[0])))
+    monkeypatch.setattr(m, "wait_practice", lambda: log.append(("予約", now[0])))      # 01-01：Base の予約の練習も、Moonwell の後に始めるだけ
     with pytest.raises(SystemExit):
         m._practice_loop()
-    want = [("stock", 22.5), ("moonwell", 45.0), ("直前から", 45.0)]      # 2 回り目の終わり（1100〜1150）は休む
+    want = [("stock", 22.5), ("moonwell", 45.0), ("直前から", 45.0), ("予約", 45.0)]      # 2 回り目の終わり（1100〜1150）は休む
     assert log == [(k, 1000 + t) for t0 in (0, 45, 135) for k, t in ((k, t0 + t) for k, t in want)]
     log.clear()
     stop["n"] = 0

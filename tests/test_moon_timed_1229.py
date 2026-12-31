@@ -556,7 +556,7 @@ def test_ordinary_sends_wait_while_quiet_and_timed_intents_never_take_the_ordina
     monkeypatch.setattr(mt, "_ARM", {"th": None, "quiet": {"base": 100.0}, "done": {}})
     assert ai_live.burst_quiet("base", 99.0) and not ai_live.burst_quiet("optimism", 99.0) and not ai_live.burst_quiet("base", 101.0)
     src = (ROOT / "live/ai_live.py").read_text(encoding="utf-8")
-    assert 'its = [i for i in its if not i.get("timed")]' in src and src.index("moon_timed.arm(") < src.index('its = [i for i in its if not i.get("timed")]')
+    assert 'its = [i for i in its if not i.get("timed") and not i.get("wait")]' in src and src.index("moon_timed.arm(") < src.index('its = [i for i in its if not i.get("timed") and not i.get("wait")]')
 
 
 def test_the_contract_is_placed_with_the_unit_that_asks(tmp_path, monkeypatch):
