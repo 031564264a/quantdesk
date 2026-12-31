@@ -110,6 +110,13 @@ DISCOVER_CHAINS = ["ethereum", "arbitrum", "hyperevm", "base", "optimism", "poly
                    "citrea", "xdc"]
 DISCOVER_PER_STEP = 4            # 1 回に見るチェーンの数（順番に回す）
 RECENT = 9000                    # 古い所が読めない時に読む、いちばん新しいブロックの数（鍵なしの口の多くは最新の 10,000 ブロックだけ）
+# 12-31：番地で読むチェーン。Base は、番地なしのログを答える鍵なしの口が 2 つ（幅 2,000 と 1,024）だけで、本番の見張りと取り合って「返事なし」になり、穴が 1 日 12 時間を
+# 超えた。契約の番地をつければ、速くて幅の広い口が 1 回で答える（1 回 10 個まで・45,000 ブロックまで通ると確かめた）。
+# comet は Compound v3 の市場、comp2 は Moonwell の Comptroller（getAllMarkets を 1 日 1 回読む）。ほかは、前に見つけた契約（state["auto"]）を足す。
+BY_ADDR = {"base": {"comet": ["0xb125e6687d4313864e53df431d5425969c15eb2f", "0x46e6b214b524310239732d51387075e0e70970bf", "0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf",
+                              "0x784efeb622244d2348d4f2522f8860b96fbece89", "0x2c776041ccfe903071af44aa147368a9c8eea518"],
+                    "comp2": "0xfbb21d0380bee3312b33c4353c8936a0f13ef26c"}}
+ADDR_EACH, ADDR_WIDE, NEW_BLOCKS, NEW_SEC = 10, 45000, 1000, 20      # NEW_*：新しい契約を探す、番地なしの読み（ブロック数・かけてよい秒）
 NATIVE_CG = {"ethereum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin",
              "avalanche": "coingecko:avalanche-2", "gnosis": "coingecko:xdai", "celo": "coingecko:celo", "mantle": "coingecko:mantle",
              "sonic": "coingecko:sonic-3", "fantom": "coingecko:fantom", "hyperevm": "coingecko:hyperliquid", "metis": "coingecko:metis-token",
@@ -171,13 +178,13 @@ def get_logs(chain, addr, topic, frm, to, depth=0, until=None):
     if until and time.time() > until:
         raise RuntimeError("時間切れ（続きは次の回に読む）")
     try:
-        try:
-            return rpc(chain, "eth_getLogs", [f])
-        except RuntimeError as e:    # 12-31：中継の研究用の列が一時いっぱい → 2 秒待って 1 回だけ聞き直す
-            if not until or "no capacity" not in str(e) or time.time() + 2 > until:
-                raise
-            time.sleep(2)
-            return rpc(chain, "eth_getLogs", [f])
+        for k in range(4):
+            try:
+                return rpc(chain, "eth_getLogs", [f])
+            except RuntimeError as e:    # 12-31：中継の研究用の列が一時いっぱい → 2 秒待って聞き直す（3 回まで）
+                if k == 3 or not until or "no capacity" not in str(e) or time.time() + 2 > until:
+                    raise
+                time.sleep(2)
     except RuntimeError as e:
         if to - frm >= 20 and depth < 7 and any(w in str(e).lower() for w in ("range", "limit", "too many", "block", "large")):
             mid = (frm + to) // 2
@@ -890,6 +897,34 @@ def later(state, t0, cache, events, cnt):
             put_off(ev, lg)
 
 
+def known_addrs(chain, auto, cache):
+    """種類 → その清算を出す、知っている契約の番地。番地で読むチェーン（BY_ADDR）でなければ None。"""
+    fixed = BY_ADDR.get(chain)
+    if fixed is None:
+        return None
+    out = {k: [m["addr"] for m in auto.values() if m["chain"] == chain and m["kind"] == k] for k in FAMILY.values()}
+    k = f"markets:{chain}"
+    if time.time() - (cache.get(k) or [0, 0])[1] > 86400:
+        try:
+            raw = call(chain, fixed["comp2"], sel("getAllMarkets()"))
+            n = int.from_bytes(raw[32:64], "big")
+            cache[k] = (["0x" + raw[76 + 32 * i:96 + 32 * i].hex() for i in range(n)], time.time())
+        except Exception:  # noqa: BLE001  読めなければ、前の一覧か、見つけた分だけで読む（次の回にまた聞く）
+            pass
+    out["comp2"] += (cache.get(k) or [[]])[0]
+    out["comet"] += fixed["comet"]
+    return {k: sorted(set(v)) for k, v in out.items()}
+
+
+def read_part(chain, frm, to, until, addrs=None):
+    """この範囲の、清算の署名の記録を全部。addrs（種類 → 番地）があれば、その契約だけを ADDR_EACH 個ずつ。"""
+    out = []
+    for tp, kind in FAMILY.items():
+        for some in [None] if addrs is None else [addrs[kind][i:i + ADDR_EACH] for i in range(0, len(addrs[kind]), ADDR_EACH)]:
+            out += get_logs(chain, some, tp, frm, to, until=until)
+    return out
+
+
 def discover(state, t0, cache, events, cnt, seen):
     """清算イベントの署名だけで、チェーンの全契約の清算を拾う（12-16 14:20）。見つかった契約は state["auto"] に市場として残る。"""
     auto = state.setdefault("auto", {})
@@ -918,15 +953,14 @@ def discover(state, t0, cache, events, cnt, seen):
         # 25 秒で返らず、次の回も同じ幅で聞くので、いちど遅れると二度と追いつけなかった（この日は 10 時間読めていなかった）。
         # 古い所が 1 つも読めない時は、いちばん新しい RECENT ブロックだけを読む：鍵なしの口の多くは最新の 10,000 ブロックしか持たず、古い所を頼み続けると
         # ずっと進まない（この直しの前の版で、Base の穴が 9.9 → 11.2 時間と、時計と同じ速さで増え続けた）。飛ばした分は「読めていない時間」に残る。
-        wide, until = max(500, min(10000, int(1800 / bs))), t0 + STEP_BUDGET_SEC + 40
+        addrs = known_addrs(chain, auto, cache)
+        wide, until = ADDR_WIDE if addrs else max(500, min(10000, int(1800 / bs))), t0 + STEP_BUDGET_SEC + 40
         for frm in [frm] + [end - RECENT + 1] * (end - frm >= RECENT):
             logs, to = [], frm - 1
             try:
                 while to < end and (to < frm or time.time() - t0 < STEP_BUDGET_SEC):
-                    hi, part = min(end, to + wide), []
-                    for tp in FAMILY:
-                        part += get_logs(chain, None, tp, to + 1, hi, until=until)
-                    logs, to = logs + part, hi
+                    hi = min(end, to + wide)
+                    logs, to = logs + read_part(chain, to + 1, hi, until, addrs), hi
                 break
             except Exception as e:  # noqa: BLE001  途中まで読めた分は数えて、続きは次の回に読む
                 cnt["errors"] += 1
@@ -935,6 +969,12 @@ def discover(state, t0, cache, events, cnt, seen):
                     break
         else:
             continue
+        if addrs and time.time() - t0 < STEP_BUDGET_SEC:         # 知らない契約は、番地なしで少しだけ読んで見つける。読めなくても穴には数えない
+            have = {a for v in addrs.values() for a in v}
+            try:
+                logs += [x for x in read_part(chain, max(frm, to - NEW_BLOCKS + 1), to, min(until, time.time() + NEW_SEC)) if x["address"].lower() not in have]
+            except Exception:  # noqa: BLE001
+                pass
         dcur[chain] = max(frm, to + 1)                           # 読んだ所より前へは戻さない（同じ時間を 2 回数えてしまう）
         d = dst.setdefault(chain, {"scans": 0, "blocks": 0, "logs": 0, "known": 0})
         d["sec"] = round(d.get("sec", 0) + max(0, to - frm + 1) * bs)

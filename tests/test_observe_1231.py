@@ -372,6 +372,7 @@ def test_a_wide_gap_is_read_in_pieces_and_what_was_read_is_kept(m, monkeypatch):
     """Base は 0.2 秒ごとのブロック。3 時間の遅れを 1 回で聞くと時間切れになり、次の回も同じ幅なので、二度と追いつけなかった（12-31 は 10 時間の穴）。"""
     head, asked, done, stop = 1_000_000, [], [], [None]
     tp = next(iter(m.FAMILY))
+    monkeypatch.setattr(m, "BY_ADDR", {})                                # 番地なしで読む道（Base は 12-31 夜から番地で読む。下の test_base_is_read_by_address）
 
     def rpc(chain, method, params):
         if method == "eth_blockNumber":
@@ -422,6 +423,7 @@ def test_nothing_read_leaves_the_place_where_it_was(m, monkeypatch):
 
 def test_the_budget_stops_between_pieces(m, monkeypatch):
     clock = [1000.0]
+    monkeypatch.setattr(m, "BY_ADDR", {})
 
     def rpc(chain, method, params):
         if method == "eth_blockNumber":
@@ -523,3 +525,84 @@ def test_a_chain_that_was_not_reached_is_first_next_time(m, monkeypatch):
     now[0] = 0.0
     m.discover(st, 0.0, {}, [], cnt(), set())
     assert seen[2:] == ["c", "d"]
+
+
+MOON = ["0x" + "%040x" % (0xaa00 + i) for i in range(21)]
+
+
+def by_addr(m, monkeypatch, bare=None, moon=None):
+    """Base の口のまね：番地なしは断り（bare があればその記録を返す）、番地は 10 個まで。→ 聞かれた (署名, 番地, 始め, 終わり)"""
+    asked, done = [], []
+
+    def rpc(chain, method, params):
+        if method == "eth_blockNumber":
+            return hex(1_000_000)
+        if method == "eth_call":
+            if moon is not None:
+                raise RuntimeError(moon)
+            return "0x" + "%064x%064x" % (32, len(MOON)) + "".join(a[2:].rjust(64, "0") for a in MOON)
+        f = params[0]
+        a, b, adr = int(f["fromBlock"], 16), int(f["toBlock"], 16), f.get("address")
+        asked.append((f["topics"][0], adr, a, b))
+        if adr is None:
+            if bare is None:
+                raise RuntimeError("{'code': -32701, 'message': 'Please specify an address in your request'}")
+            return [x for x in bare if x["topics"] == f["topics"]]
+        assert len(adr) <= 10 and b - a <= 45_000
+        return [{"address": x, "topics": f["topics"], "transactionHash": x} for x in adr if x == MOON[20] and f["topics"][0] == m.T_COMP2]
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "block_sec", lambda chain, cache: 0.2)
+    monkeypatch.setattr(m, "process", lambda src, lgs, *a: done.append((src["id"], len(lgs))))
+    monkeypatch.setattr(m, "DISCOVER_CHAINS", ["base"])
+    monkeypatch.setattr(m, "DISCOVER_PER_STEP", 1)
+    return asked, done
+
+
+def test_base_is_read_by_address(m, monkeypatch):
+    """番地なしを断る口しか空いていなくても、知っている契約の分は全部読め、「読めていない時間」にならない。"""
+    asked, done = by_addr(m, monkeypatch)
+    known = {"id": "x", "chain": "base", "kind": "euler", "addr": "0x" + "ee" * 20, "first_seen": 1, "seen": 1}
+    other = {**known, "id": "y", "chain": "arbitrum", "addr": "0x" + "dd" * 20}
+    st, c, cache = {"dcursor": {"base": 1_000_000 - 200_000}, "auto": {"x": known, "y": other}}, cnt(), {}
+    frm, end = m.span(dict(st["dcursor"]), "base", 1_000_000, 0.2, 3 * 3600)
+    m.discover(st, time.time(), cache, [], c, set())
+    assert c["errors"] == 0 and st["dcursor"]["base"] == end + 1 and st["dstats"]["base"]["sec"] == round((end - frm + 1) * 0.2)
+    named = [x for x in asked if x[1]]
+    got = {t: {a for tt, adr, _, _ in named if tt == t for a in adr} for t in m.FAMILY}
+    assert got[m.T_COMP2] == set(MOON) and got[m.T_COMET_BUY] == set(m.BY_ADDR["base"]["comet"]) and got[m.T_EULER] == {known["addr"]}
+    assert not got[m.T_AAVE] and not got[m.T_MORPHO]                     # 番地を知らない種類は聞かない（決め打ちの市場は step が別に読む）
+    for t, adr in {(t, tuple(adr)) for t, adr, _, _ in named}:           # どの番地も、抜けも重なりも無く、始めから終わりまで
+        r = sorted((a, b) for tt, x, a, b in named if tt == t and tuple(x) == adr)
+        assert r[0][0] == frm and r[-1][1] == end and all(x[1] + 1 == y[0] for x, y in zip(r, r[1:]))
+    assert done == [("comp2_base_0x000000", 2)] and len(named) == 2 * 5  # 54,000 ブロックを 2 つに分けて、1 つにつき 5 回（前は 1 つの署名を 27 個に分けて聞く幅だった）
+    assert all(b - a < m.NEW_BLOCKS for _, adr, a, b in asked if adr is None)
+    n = len(asked)
+    m.discover(st, time.time(), cache, [], c, set())
+    assert len(asked) - n <= 6 and c["errors"] == 0                      # 次の回は続きだけ。市場の一覧は 1 日 1 回しか聞かない
+
+
+def test_base_still_finds_new_contracts(m, monkeypatch):
+    new = {"address": "0x" + "cc" * 20, "topics": [m.T_EULER], "transactionHash": "0x1"}
+    old = {"address": m.BY_ADDR["base"]["comet"][0].upper().replace("0X", "0x"), "topics": [m.T_COMET_BUY], "transactionHash": "0x2"}
+    _, done = by_addr(m, monkeypatch, bare=[new, old], moon="execution reverted")      # Moonwell の一覧が読めなくても、ほかは読む
+    st, c = {"dcursor": {"base": 999_000}}, cnt()
+    m.discover(st, time.time(), {}, [], c, set())
+    assert done == [("euler_base_0xcccccc", 1)] and c["errors"] == 0     # 知っている契約の記録を 2 回数えない
+    assert {x["addr"] for x in st["auto"].values()} == {new["address"]}
+
+
+def test_a_full_lane_is_asked_again(m, monkeypatch):
+    n, naps = [0], []
+
+    def rpc(chain, method, params):
+        n[0] += 1
+        if n[0] < 4:
+            raise RuntimeError("no capacity for lane research")
+        return ["ok"]
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m.time, "sleep", naps.append)
+    assert m.get_logs("base", None, "0x1", 1, 9, until=time.time() + 60) == ["ok"] and naps == [2, 2, 2]
+    n[0] = -9
+    with pytest.raises(RuntimeError, match="no capacity"):
+        m.get_logs("base", None, "0x1", 1, 9, until=time.time() + 60)
+    assert n[0] == -5                                                    # 4 回であきらめる
