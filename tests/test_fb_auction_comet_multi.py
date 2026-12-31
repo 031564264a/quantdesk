@@ -32,6 +32,7 @@ def load():
     spec = importlib.util.spec_from_file_location(UNIT + "_unit", UNITDIR / "unit.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
+    m.CHAINS.update(m.MOVED)      # 12-31 に fb_sweep_comet へ移した Base の分も、戻した時に動くように確かめておく
     return m
 
 

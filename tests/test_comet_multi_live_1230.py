@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _s = importlib.util.spec_from_file_location("comet_multi_live_unit", ROOT / "bots" / "fb_auction_comet_multi" / "unit.py")
 u = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(u)
+u.CHAINS.update(u.MOVED)      # Base の分は 12-31 に fb_sweep_comet へ移した。動きは同じなので、ここでは一緒に確かめる
 USDC, G = 10 ** 6, 10 ** 9
 A, B = "0x" + "a1" * 20, "0x" + "b2" * 20
 # 02-05 の Arbitrum（Comet USDT の WBTC、ブロック 429006680）の本物の値：買う額 → 利益（ドル）

@@ -1881,7 +1881,10 @@ PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
                "fb_liq_fluid_poly", "fb_liq_rmm_gnosis", "fb_liq_mendi_linea",
                # 12-30 オーナー指示「利益が出ない要因を…全て修正」。契約が無い単位は 30 秒おきにしか動かず（契約があればブロックごと）、相手は 4〜8 秒で取る。
                # 置く費用は約 0.2〜0.37 ドル（L1 の費用が大半。前に 0.0008 ドルと書いたのは誤り）。30 日の見込みは notes/2026-12-30-0010-which-bots-run.md
-               "fb_liq_aave3_scroll"}
+               "fb_liq_aave3_scroll",
+               # 12-31：Compound の割引買いの新しい契約（Base）。約 0.02 ドル。在庫が溜まるのは 1 年に 5〜6 回の急落の時だけで、取れるのは最初の 1 秒なので、依頼が出てから置くと間に合わない
+               # 見込みの票：bots/fb_sweep_comet/prospect.json、理由と数字：notes/2026-12-31-2355-comet-sweeper-base.md
+               "fb_sweep_comet"}
 
 
 def plus_seen(unit, chain, v):
@@ -3228,9 +3231,18 @@ def practice_save():
 # ---- 割引買い（Compound v3 の在庫）の練習。12-31：Arbitrum・Optimism は本番の送信が 0 件で、送る道が最後まで通るか・何 ms かかるかを、急落の日の前に確かめておく。notes/2026-12-31-0930-arb-practice.md ----
 # 単位が静かな時に作った依頼（作り物の在庫で、本番と同じ見つけ方・決め方をしたもの）を成績表の practice に置く。ここではそれを、在庫があることにして署名の直前まで通す。
 # 署名の係・送信・番号の取り置き・帳簿には触れない（Moonwell の練習と同じ）。1 つの入力は 1 回だけ（live の口を使うと、同じチェーンのほかの口の枠が 10 秒減るため）
-PRACTICE_STOCK = ("fb_auction_comet_multi",)
+PRACTICE_STOCK = ("fb_sweep_comet", "fb_auction_comet_multi")
 PRACTICE_OLD_SEC = 900                 # これより前に作られた入力は使わない（値段が動いたための取り消しを、道の故障と見分ける）
 _PRACTICE_SEEN, _PRACTICE_REST = {}, {}      # 「単位@チェーン」→ 通した入力の時刻・まだ通していない理由
+
+
+def yaml_chains(unit):
+    """live.yaml に書いてある、契約を置くチェーン。読めない時は空。"""
+    try:
+        got = _by_file(ROOT / "bots" / unit / "live" / "live.yaml", load_yaml_flat).get("chains")
+    except (OSError, ValueError):
+        return []
+    return got if isinstance(got, list) else [got]
 
 
 def practice_stock_once():
@@ -3241,7 +3253,7 @@ def practice_stock_once():
         for pr in [x for x in prs if isinstance(x, dict)] if isinstance(prs, list) else []:
             chain, data, t = str(pr.get("chain")), str(pr.get("data") or ""), float(pr.get("t") or 0)
             key, to = f"{unit}@{chain}", (reg.get(unit) or {}).get(chain)
-            if _PRACTICE_SEEN.get(key) == t:
+            if _PRACTICE_SEEN.get(key) == t or not to and chain not in yaml_chains(unit):      # 置かないと決めてあるチェーンの分は、単位が速さを測っているだけ
                 continue
             rest = ("動かす一覧に無い" if pick and unit not in pick else "入力が古い" if now - t > PRACTICE_OLD_SEC else "本物の依頼がある" if any(_hot(b, u, now) for u in reg)
                     else "同じチェーンの結果待ち・番号を使っている" if chain_busy(chain) or burst_quiet(chain, now) else "直前から送る道の練習の最中" if moon_running(now) else None)

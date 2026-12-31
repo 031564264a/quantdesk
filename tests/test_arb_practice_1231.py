@@ -1,6 +1,7 @@
 """12-31：Arbitrum・Optimism の練習（作り物の在庫で、ブロックが見えてから署名の直前まで）。ネットワークなし。
 送らない・署名しない・本物の依頼や成績に混ざらない・書き換えは残高だけ・警報の間は休む・通らなかった理由が残る（notes/2026-12-31-0930-arb-practice.md）。"""
 import copy
+import hashlib
 import importlib.util
 import json
 import re
@@ -42,6 +43,8 @@ def load(name, tag):
     s = importlib.util.spec_from_file_location(f"{name}_{tag}", ROOT / "bots" / name / "unit.py")
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
+    if hasattr(m, "PLACED"):      # 動きは全部のチェーンで確かめる（本物の範囲は test_fb_sweep_comet.py）
+        m.PLACED = frozenset(m.CHAINS)
     return m
 
 
@@ -313,24 +316,26 @@ def runner():
     return r
 
 
-def test_new_unit_is_measure_only(tmp_path, monkeypatch):
-    d = ROOT / "bots" / "fb_sweep_comet"
+def test_new_unit_goes_live_on_base_only(tmp_path, monkeypatch):
+    """12-31：見込みの票が通ったので、fb_sweep_comet を本番に（契約を置くのも依頼を出すのも Base だけ。前からの単位は Base から外した）。"""
+    u, d = "fb_sweep_comet", ROOT / "bots" / "fb_sweep_comet"
     t = json.loads((d / "prospect.json").read_text(encoding="utf-8"))
-    assert t["kind"] == "research" and t["decision"] == "watch" and not (d / "live").exists()
+    assert t["kind"] == "crash" and t["decision"] == "build" and t["chain"] == "base"
     s = importlib.util.spec_from_file_location("prospect_arb_practice", ROOT / "tools" / "prospect.py")
     P = importlib.util.module_from_spec(s)
     s.loader.exec_module(P)
-    assert "fb_sweep_comet" not in P.problems()
+    assert u not in P.problems()
     lines = [ln.split("#")[0].strip() for ln in (ROOT / "live" / "only_units.txt").read_text(encoding="utf-8").splitlines()]
-    assert lines.count("paper:fb_sweep_comet") == 1 and "fb_sweep_comet" not in lines
+    assert lines.count(u) == 1 and "paper:" + u not in lines
     m = T._load(tmp_path, monkeypatch)
     shutil.copy(ROOT / "live" / "only_units.txt", tmp_path / "live" / "only_units.txt")
-    assert "fb_sweep_comet" not in m.only_units() and LIVE in m.only_units()      # 送る係は触れない
-    assert "fb_sweep_comet" not in m.PRACTICE_STOCK
-    r = runner()
-    assert r.is_exploration("fb_sweep_comet", d)
-    out = r.sanitize("fb_sweep_comet", d, {"opportunities": 1, "positive": 1, "est_net_usd": 5.0, "practice_ms": {"since": 1}, "practice": []})
-    assert not out.get("positive") and not out.get("opportunities") and out["practice_ms"] == {"since": 1}
+    assert {u, LIVE} <= m.only_units() and u in m.PLACE_AHEAD and set(m.PRACTICE_STOCK) == {u, LIVE}
+    y = m.load_yaml_flat(d / "live" / "live.yaml")
+    sha = hashlib.sha256((d / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    assert y["chains"] == ["base"] and f"sha256:{sha}" in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))[u]
+    assert "base" not in MODS[LIVE].CHAINS and set(MODS[LIVE].MOVED) == {"base"}      # 同じチェーンで両方は送らない
+    split = json.loads((ROOT / "runner" / "fast_split.json").read_text(encoding="utf-8"))
+    assert {u, LIVE} <= set(split["units2"]) and not runner().is_exploration(u, d)
 
 
 # ---------- 送る係の側 ----------
@@ -435,6 +440,22 @@ def test_from_the_unit_through_the_board_to_the_sender(s, monkeypatch):
     assert v["safe"] == 1, v["last"]
     call = next(p for _, me, p in s.asked if me == "eth_call" and p[0]["data"].startswith(s.sel))
     assert call[0]["to"] == CTR and call[0]["data"] == sb["latest"]["practice"][0]["data"] and call[2] == {WETH: {"stateDiff": {KEY: "0x%064x" % (HAVE + ADD)}}}
+
+
+def test_chains_where_no_contract_is_planned_are_skipped(s):
+    """契約を置くのは live.yaml に書いたチェーンだけ。ほかのチェーンの練習は単位が速さを測っているだけなので、送る係は順番を使わず、失敗にも数えない。"""
+    u, d = "fb_sweep_comet", s.tmp / "bots" / "fb_sweep_comet" / "live"
+    d.mkdir(parents=True)
+    for f in ("Contract.sol", "live.yaml"):
+        shutil.copy(ROOT / "bots" / u / "live" / f, d / f)
+    (s.tmp / "live" / "ai_reviewed.json").write_text(json.dumps({LIVE: "ok", u: "ok"}))
+    s.m.REG.write_text(json.dumps({LIVE: {C: CTR}, u: {"base": CTR}}))
+    data = s.m.selector_of((d / "Contract.sol").read_text(encoding="utf-8"), "sweep") + "00" * 256
+    s.put([])
+    s.put([s.input(data=data), s.input("optimism", data=data), s.input("base", data=data)], unit=u)
+    assert s.m.yaml_chains(u) == ["base"] and s.m.yaml_chains("fb_none") == []
+    assert s.m.practice_stock_once() == 1 and s.m.practice_stock_once() == 0 and {c for c, _, _ in s.asked} == {"base"}
+    assert set(s.saved()["units"]) == {f"{u}@base"} and "rest" not in s.saved()
 
 
 def test_each_input_is_used_once(s):

@@ -135,9 +135,11 @@ WAKE_LOOKS, WAKE_SEC, WAKE_GAP = 16, 2.0, 0.01  # 起きた後、その取引の
 WAKE_MAX = 120                                  # 1 分に起きる回数の上限（番地が出てくるだけの関係の無い取引が続いても、読み取りを使い切らない）。12-05 のいちばん混んだ 1 分は、引き取りと他人の買いで 122 件
 AT_TRIES, AT_GAP = 4, 0.03                      # 起きた時の試算で、まだそのブロックを持たない口に当たったら聞き直す回数・間の秒数
 FEED, WAKE = {}, {}                             # 配信への問い合わせの控え・起きている間の目印（どちらもチェーンごと）
-# 12-31：Base は 0.2 秒ごとのブロックで、割引が開いてから入るまで 0.4 秒なら 19,566 ドル、0.6 秒なら 10,502、0.8 秒なら 2,234、1.2 秒なら 1,821（12-03〜05 の再現。
+# 12-31：Base は 0.2 秒ごとのブロックで、割引が開いてから入るまで 0.4 秒なら 11,027 ドル、0.6 秒なら 2,978、0.8 秒なら 2,163、1.2 秒なら 192（12-03〜05 の再現。同じブロックで手数料の高い相手に負ける分は引いた。
 # notes/2026-12-31-1900-base-validity-tx.md）。値段が動いている間と、黒字の線の近くに大きい在庫がある間は、決めた間隔ではなく、新しいブロックの知らせ（中継の qd_newHead）ごとに見る。
 # 大きい在庫があれば、その売り場の値段も 1 回の読み取りで一緒に読み、もうけの見込みは手元で計算して、見込みがある時だけ試す（毎ブロック見ても、試すまでの往復は 1 回）
+# 契約を置くチェーン（live/live.yaml の chains と同じ。テストが確かめる）。ほかのチェーンは、見つけて練習で測るだけで、依頼は出さない（fb_auction_comet_multi が出す）
+PLACED = frozenset({"base"})
 HEAD_ON = frozenset({"base"})                   # 空にすると、前の形（決まった間隔だけ）に戻る
 HOT_USD, HOT_GAP, HOT_KEEP = 1000.0, -0.02, 5.0      # 急ぐ在庫：この額以上で、いちばん良い道の値段が割引の値段の 2% 下より上。最後にそう見えてから、この秒数の間は急ぐ
 HEAD_WAIT_MS, HEAD_LOOKS, HEAD_SEC, HEAD_LATE = 1000, 3, 0.4, 3.0      # 知らせを待つ長さ、知らせのブロックの状態がまだ読めない時に見直す回数と秒数の上限、ブロックの時刻からこの秒数より遅れて届いた知らせの料金は使わない
@@ -1240,7 +1242,7 @@ def private_copy(chain, ask):
             g[k] = type(f)(f.__code__, g, k, f.__defaults__, f.__closure__)
             g[k].__kwdefaults__ = f.__kwdefaults__
     g.update({k: {} for k in OWN})
-    g.update(CHAINS={chain: CHAINS[chain]}, FEED_ON=frozenset(), HEAD_ON=frozenset(), RUNNER_CTX={"alert": True}, MARKET_TTL=1e12, POOL=TRY_POOL, rpc=ask, practice_tick=lambda *a: None, NET=dict(NET))
+    g.update(CHAINS={chain: CHAINS[chain]}, PLACED=frozenset({chain}), FEED_ON=frozenset(), HEAD_ON=frozenset(), RUNNER_CTX={"alert": True}, MARKET_TTL=1e12, POOL=TRY_POOL, rpc=ask, practice_tick=lambda *a: None, NET=dict(NET))
     return g
 
 
@@ -1470,7 +1472,7 @@ def step(state: dict) -> dict:
     if offers and live_ctx() is not None:      # ほかのチェーンで少し前に出した依頼も、一緒に渡す
         have = {f"{c}|{k}": int(v) for c, s in state["stock"].items() for k, v in (s.get("s") or {}).items()}
         offers += [o for o in again(have, {k for _, ks, _ in offers for k in ks})]
-    offers = sorted(offers, key=lambda x: -x[0])[:MAX_INTENTS]
+    offers = sorted((o for o in offers if o[2]["chain"] in PLACED), key=lambda x: -x[0])[:MAX_INTENTS]
     if offers:
         if live_ctx() is None:    # 本番の回し方では、試した時に付けてある
             state["asked"].update({k: clock() for _, ks, _ in offers for k in ks})

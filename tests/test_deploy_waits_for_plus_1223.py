@@ -74,7 +74,8 @@ def test_place_ahead_is_only_reviewed_units_and_keeps_the_rest_waiting():
     12-26 オーナー指示「専用の入り口は本番でいいです」「本番にデプロイさせといて」で fb_liq_moonwell_early_base を足した（別の役の審査済み）。
     12-29 オーナー「はい」（値段の更新の直前から送る）で、その専用の契約 fb_liq_moonwell_timed_base を足した（別の役の審査を通ってから載る）。
     12-30 オーナー「利益が1ドルでも出るなら本番に出すことに優先してほしい」で、30 日の見込みが 1 ドル以上・審査済み・未設置の 3 つを足した。
-    12-30 オーナー「現状で利益が出ない要因を…全て修正」で fb_liq_aave3_scroll を足した（契約が無いと 30 秒おきにしか動かない。置く費用は L1 の分だけで約 0.37 ドル）。"""
+    12-30 オーナー「現状で利益が出ない要因を…全て修正」で fb_liq_aave3_scroll を足した（契約が無いと 30 秒おきにしか動かない。置く費用は L1 の分だけで約 0.37 ドル）。
+    01-01 見込みの票が通った fb_sweep_comet を足した（別の役の審査済み。取れるのは急落の日の最初の 1 秒で、依頼が出てから置くと間に合わない。Base だけ、約 0.02 ドル）。"""
     import json
     from pathlib import Path
     import live.ai_live as al
@@ -84,7 +85,7 @@ def test_place_ahead_is_only_reviewed_units_and_keeps_the_rest_waiting():
                               "fb_liq_morpho_plume", "fb_liq_aave3_sei",
                               "fb_liq_moonwell_early_base", "fb_liq_moonwell_timed_base",
                               "fb_liq_fluid_poly", "fb_liq_rmm_gnosis", "fb_liq_mendi_linea",
-                              "fb_liq_aave3_scroll"} and all(u in reviewed for u in al.PLACE_AHEAD)
+                              "fb_liq_aave3_scroll", "fb_sweep_comet"} and all(u in reviewed for u in al.PLACE_AHEAD)
     assert al.plus_seen("fb_liq_revert_base", "base", none) and al.plus_seen("fb_liq_revert_arb", "arbitrum", none)
     assert al.plus_seen("fb_liq_rmm_gnosis", "gnosis", none) and not al.plus_seen("fb_keeper_mento_cdp_celo", "celo", none)
 

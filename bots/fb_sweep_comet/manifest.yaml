@@ -1,27 +1,35 @@
 name: fb_sweep_comet
 author: earner
-type: auction                # Compound v3 が引き取った担保の割引売り（プールから先に受け取り、同じ取引で Comet に払う）
+type: auction                # Compound v3 が引き取った担保の割引売り（プールから先に受け取り、同じ取引で Comet に払う。利益不足は取り消し）
 template: none
-chain: arbitrum              # ほかに optimism・base も見る。測る（練習）のは arbitrum と optimism
+chain: base                  # 契約を置いて依頼を出すのは base だけ（unit.py の PLACED・live/live.yaml の chains）。arbitrum・optimism は見て、練習で速さを測るだけ
 runner_unit: true
 interval_sec: 30
 enabled: true
-exploration_only: true       # 12-31：測るだけ。送信・鍵なし。live/ は付けない（見込みの票は research）
-balance_usd: 0
-guarantor: none_paper_only
+exploration_only: false
+balance_usd: 0               # 元手なし。この単位は署名の鍵を持たず、依頼を書くだけ。送るのは live/ai_live.py（送る前の試算・1 回と 1 日の上限つき）
+guarantor: atomic_revert     # 値打ちの合計が minValue 未満なら全体を取り消し（失うのはガス代だけ）
 earner_evidence: >
   0xf000042d2b48921c234f15d167e7874f594f303e（Arbitrum の取引 0x4f897179d36f79970c33f92cdc8bf5698f4dfd55d09403062f7e5995096b3833）と
   0x48daab9f7ed6e3184c26d9ddaccc356d52d6237f（同 0x2200ace6676ee084c1212d4503c33216eef6e6b020959270217d41714c75a9e2）。
-  担保を先に受け取って売り、その base で Comet.buyCollateral し、担保で返す（notes/earners/2026-12-23-comet-buycollateral-crash-day.md）。
+  担保を先に受け取って売り、その base で Comet.buyCollateral し、担保で返す。
 not_duplicate: >
-  bots/fb_auction_comet_multi は、買う額を送る前に決める契約（CometBuyer）。こちらは着いた時の値段と在庫から量を決める契約（CometSweeper）で、道の決め方が違うので所要も違う。
+  bots/fb_auction_comet_multi は、買う額を送る前に決める契約（CometBuyer）。12-05 の外れの多くは、着いた時に在庫や値段が動いていたことによる取り消しだった。
+  こちらは着いた時の値段と在庫から量を決める契約（CometSweeper）で、置き換えるためのもの。両方を同じチェーンで同時に送らない（12-31：base はこちら、arbitrum・optimism はまだ向こう）。
 simulates: >
-  CometSweeper.sweep(lots, minValue, minGas, fill) を state override で仮の番地に置いて eth_call する。練習では、Comet の担保トークンの残高も書き換えて在庫があることにする。
+  CometSweeper.sweep(lots, minValue, minGas, fill)（live/Contract.sol と同じ中身）を state override で仮の番地に置いて eth_call する。
 unverified: >
-  急落の日に、相手より先に出せるか。送ってからブロックに入るまで（本番の送信が 0 件）。
+  急落の日に、相手より先に出せるか。過去の急落の再現（notes/2026-12-31-2100-base-fast-path.md）は読むだけの試算で、実現した額ではない。送ってからブロックに入るまでの長さも、この単位ではまだ測れていない（送信 0 件）。
 expectation:
-  expected: "practice_ms.arbitrum.plan_ms の p50 が 200〜600 ms、rounds が 2（手元の再現は p50 189・p95 402 ms。サーバーの paper の口は遅く、この単位は CPU も後回しなので、大きく出る見込み）"
-  good_signs: ["practice_ms の arbitrum・optimism とも done が n に近い", "rounds が 2 のまま"]
-  bad_signs: ["fails に同じ理由が続く", "practice_rest の「警報」「在庫」ばかりが増えて n が増えない"]
-  waiting_for: "arbitrum の n が 100 以上（約半日）"
-  compare: ["practice_ms.arbitrum の plan_ms・own_ms・rounds（fb_auction_comet_multi の同じ項目と、ref_ms の比で換算して比べる）"]
+  expected: "ふだんは no_opportunity（在庫は塵だけ）。値下がりの日に、1 件 数十〜数千ドルの機会が、数秒〜30 秒開く。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "chains に 3 チェーンとも stock_usd が出て、errors が 0 に近い。静かな間に routes（調べた組 / 全部の組）が同じ数になる"
+    - "在庫が出た日に sim_positive_step が 1 以上"
+  bad_signs:
+    - "market_config_bad、または rpc_denied が毎回"
+    - "revert_detail に NotEnoughProfit 以外（LowGas など）が続く"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "over_limit_now（送る係の 1 回の上限に収まらなかった在庫の数）と candidates の send_usd"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "practice_ms の base の feed_all_ms（新しいブロックが見えてから依頼まで）が、票に書いた遅れより短いまま"

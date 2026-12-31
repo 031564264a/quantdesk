@@ -1,0 +1,11 @@
+# 2026-12-31 earner。契約：CometSweeper（Compound v3 の割引売りを、着いた時の値段で量を決めて、いくつもの売り場に分けて買って売る）。
+# bots/fb_auction_comet_multi の CometBuyer（買う額を送る前に決める）を作り直したもの。審査の記録は live/ai_reviewed.json（載せるのは別の役）。
+# 利益は base（USDC・USDT・WETH）で残り、その取引の中で owner へ渡る。担保は全部売る。数字は notes/2026-12-30-2330-comet-discount.md。
+guarantor: atomic_revert
+entry: sweep
+contract: CometSweeper
+chains: [base]      # 12-31：まず Base だけ。1 つのチェーンで試算のプラスが出ると、ここに書いた全部に置かれる。Arbitrum・Optimism は、それぞれの見込みの票が通ってから足す（unit.py の PLACED も一緒に）
+# constructor(owner, weth) の 2 番目以降
+args_arbitrum: ["0x82af49447d8a07e3bd95bd0d56f35241523fbab1"]
+args_optimism: ["0x4200000000000000000000000000000000000006"]
+args_base: ["0x4200000000000000000000000000000000000006"]
