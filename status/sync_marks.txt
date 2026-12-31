@@ -1,22 +1,22 @@
-00:59:32 0s 始め（SLOT=0）
-01:00:19 47s 記録を写した
-01:00:27 55s 契約のデプロイ（ai_live）
-01:00:28 56s 清算の契約（auto_release）・起動と移動の依頼
-01:00:39 67s まとめと計測
-01:00:50 78s wiki へ送った
-01:00:51 79s 取り込みと入れ直し
-01:00:58 86s 終わり
+01:03:00 0s 始め（SLOT=1）
+01:03:47 47s 記録を写した
+01:03:53 53s 契約のデプロイ（ai_live）
+01:03:54 54s 清算の契約（auto_release）・起動と移動の依頼
+01:04:05 65s まとめと計測
+01:04:16 76s wiki へ送った
+01:04:18 78s 取り込みと入れ直し
+01:04:25 85s 終わり
 --- qd-pull
-{"head": "9b1ad64a1e2b2c7a86f91db27a95064222553fc9", "from": "131f15f8772ce32d2fd0b2134673bdf98efada65", "pulled": 1798732770, "restarted_at": 1798732772, "restarted": ["qd-ai-exec.service", "qd-runner-ds.service", "qd-runner-fast.service", "qd-runner-fast2.service"], "units": ["fb_auction_comet_multi","fb_sweep_comet"]}
-2026-12-31T14:57:45+00:00 ip-172-31-22-67 sudo[2241442]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
-2026-12-31T14:57:45+00:00 ip-172-31-22-67 sudo[2241444]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor dc388c4d8549a551a78e92cdf435060088871402 131f15f8772ce32d2fd0b2134673bdf98efada65
-2026-12-31T14:57:45+00:00 ip-172-31-22-67 sudo[2241448]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard 131f15f8772ce32d2fd0b2134673bdf98efada65
-2026-12-31T14:57:46+00:00 ip-172-31-22-67 sudo[2241468]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only dc388c4d8549a551a78e92cdf435060088871402 131f15f8772ce32d2fd0b2134673bdf98efada65
-2026-12-31T14:57:46+00:00 ip-172-31-22-67 bash[2241411]: took in 131f15f877 restarted: qd-relay.service
-2026-12-31T15:59:30+00:00 ip-172-31-22-67 sudo[2394146]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse HEAD
-2026-12-31T15:59:30+00:00 ip-172-31-22-67 sudo[2394150]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git fetch -q origin main
+{"head": "c8cfed87dc154537210d74ff8b38d5b4e614356a", "from": "9b1ad64a1e2b2c7a86f91db27a95064222553fc9", "pulled": 1798733835, "restarted_at": 1798733836, "restarted": ["qd-bot-liq-flash-dryrun.service", "qd-live-liq-flash-l2.service"], "units": []}
 2026-12-31T15:59:30+00:00 ip-172-31-22-67 sudo[2394219]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
 2026-12-31T15:59:30+00:00 ip-172-31-22-67 sudo[2394221]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor 131f15f8772ce32d2fd0b2134673bdf98efada65 9b1ad64a1e2b2c7a86f91db27a95064222553fc9
 2026-12-31T15:59:30+00:00 ip-172-31-22-67 sudo[2394224]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard 9b1ad64a1e2b2c7a86f91db27a95064222553fc9
 2026-12-31T15:59:31+00:00 ip-172-31-22-67 sudo[2394245]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only 131f15f8772ce32d2fd0b2134673bdf98efada65 9b1ad64a1e2b2c7a86f91db27a95064222553fc9
 2026-12-31T15:59:32+00:00 ip-172-31-22-67 bash[2394123]: took in 9b1ad64a1e restarted: qd-ai-exec.service qd-runner-ds.service qd-runner-fast.service qd-runner-fast2.service
+2026-12-31T16:17:15+00:00 ip-172-31-22-67 sudo[2439857]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse HEAD
+2026-12-31T16:17:15+00:00 ip-172-31-22-67 sudo[2439862]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git fetch -q origin main
+2026-12-31T16:17:15+00:00 ip-172-31-22-67 sudo[2439873]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git rev-parse origin/main
+2026-12-31T16:17:15+00:00 ip-172-31-22-67 sudo[2439875]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git merge-base --is-ancestor 9b1ad64a1e2b2c7a86f91db27a95064222553fc9 c8cfed87dc154537210d74ff8b38d5b4e614356a
+2026-12-31T16:17:15+00:00 ip-172-31-22-67 sudo[2439878]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git reset -q --hard c8cfed87dc154537210d74ff8b38d5b4e614356a
+2026-12-31T16:17:16+00:00 ip-172-31-22-67 sudo[2439892]:     root : PWD=/home/ubuntu/quantdesk ; USER=ubuntu ; COMMAND=/usr/bin/git diff --name-only 9b1ad64a1e2b2c7a86f91db27a95064222553fc9 c8cfed87dc154537210d74ff8b38d5b4e614356a
+2026-12-31T16:17:16+00:00 ip-172-31-22-67 bash[2439841]: took in c8cfed87dc restarted: qd-bot-liq-flash-dryrun.service qd-live-liq-flash-l2.service
