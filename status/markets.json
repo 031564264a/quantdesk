@@ -388,7 +388,7 @@
   "price_suspect": 0,
   "score": 27.305,
   "target": true,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "morpho_auto_hyperevm_0x68e37d",
@@ -548,179 +548,7 @@
   "price_suspect": 0,
   "score": 16.561,
   "target": true,
-  "observed_at": 1798748846
- },
- {
-  "market": "aave_base",
-  "chain": "base",
-  "kind": "aave",
-  "addr": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
-  "native": "0x4200000000000000000000000000000000000006",
-  "count_24h": 2,
-  "net_pos_usd": 273.52,
-  "max_net_usd": 273.52,
-  "n_liquidators": 2,
-  "slow_share": 0.0,
-  "slow_catchable_net_usd": 0.0,
-  "open12": 0,
-  "open12_net_usd": 0.0,
-  "detailed": 2,
-  "slow_self_funded_net_usd": null,
-  "slow_unrealized_net_usd": null,
-  "bad_debt": 0,
-  "top_liquidators": [
-   "0x43146de1ff1b9b107a4ba514c25fb4a946546736",
-   "0x2330e16d44caf24f64cc26b5556ac1fdf1736478"
-  ],
-  "evidence": [
-   {
-    "tx": "0xcfc9146a4a6b5391614c8d6b1ba2bf2c0fba8ac27c34fa8f1d926aab1f120eb9",
-    "block": 77363312,
-    "liquidator": "0x43146de1ff1b9b107a4ba514c25fb4a946546736",
-    "sender": "0x6159e0ab35170e5df0b02d81af2d6f985f2b4746",
-    "user": "0xd1a992417a0abffa632cbde4da9f5dcf85caa858",
-    "coll": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
-    "debt": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-    "debt_amt": "120679320704",
-    "net_usd": 273.5232,
-    "bucket": "same_block",
-    "market_id": null,
-    "c_coll": null,
-    "route": {
-     "contract": "0x583dcfef0d240dc80753f0f0b26513fee27d9b77",
-     "flash": [
-      {
-       "by": "morpho",
-       "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
-      }
-     ],
-     "swaps": [
-      {
-       "pool": "0x7279c08a36333e12c3fc81747963264c100d66fb",
-       "kind": "v3",
-       "in": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
-       "in_amt": "71807859494",
-       "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-       "out_amt": "75894240744"
-      },
-      {
-       "pool": "0xd0b53d9277642d899df5c87a3966a349a798f224",
-       "kind": "v3",
-       "in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-       "in_amt": "4975871382",
-       "out": "0x4200000000000000000000000000000000000006",
-       "out_amt": "3190391622529915392"
-      }
-     ],
-     "kept": {},
-     "paid": {},
-     "selector": "0x4317ca01"
-    },
-    "self_funded": false,
-    "kept_usd": 0.0,
-    "unrealized": true,
-    "unpriced": false,
-    "builder_pay_usd": null
-   }
-  ],
-  "routes": {
-   "0x43146de1ff1b9b107a4ba514c25fb4a946546736": {
-    "n": 1,
-    "contract": "0x583dcfef0d240dc80753f0f0b26513fee27d9b77",
-    "selector": "0x4317ca01",
-    "flash": {
-     "morpho": 1
-    },
-    "pools": {
-     "v3:0x7279c08a36333e12c3fc81747963264c100d66fb": 1,
-     "v3:0xd0b53d9277642d899df5c87a3966a349a798f224": 1
-    },
-    "examples": [
-     {
-      "tx": "0xcfc9146a4a6b5391614c8d6b1ba2bf2c0fba8ac27c34fa8f1d926aab1f120eb9",
-      "net_usd": 273.5232,
-      "contract": "0x583dcfef0d240dc80753f0f0b26513fee27d9b77",
-      "flash": [
-       {
-        "by": "morpho",
-        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
-       }
-      ],
-      "swaps": [
-       {
-        "pool": "0x7279c08a36333e12c3fc81747963264c100d66fb",
-        "kind": "v3",
-        "in": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
-        "in_amt": "71807859494",
-        "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-        "out_amt": "75894240744"
-       },
-       {
-        "pool": "0xd0b53d9277642d899df5c87a3966a349a798f224",
-        "kind": "v3",
-        "in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-        "in_amt": "4975871382",
-        "out": "0x4200000000000000000000000000000000000006",
-        "out_amt": "3190391622529915392"
-       }
-      ],
-      "kept": {},
-      "paid": {},
-      "selector": "0x4317ca01"
-     }
-    ]
-   },
-   "0x2330e16d44caf24f64cc26b5556ac1fdf1736478": {
-    "n": 1,
-    "contract": "0x2330e16d44caf24f64cc26b5556ac1fdf1736478",
-    "selector": "0x8feb5205",
-    "flash": {
-     "morpho": 1
-    },
-    "pools": {
-     "v2:0x88a43bbdf9d098eec7bceda4e2494615dfd9bb9c": 1,
-     "solidly:0x3548029694fbb241d45fb24ba0cd9c9d4e745f16": 1
-    },
-    "examples": [
-     {
-      "tx": "0x05df1957976d399499a47968d527726f3838ccd57374c52e79aa06ee3aa77bfe",
-      "net_usd": -0.0072,
-      "contract": "0x2330e16d44caf24f64cc26b5556ac1fdf1736478",
-      "flash": [
-       {
-        "by": "morpho",
-        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
-       }
-      ],
-      "swaps": [
-       {
-        "pool": "0x88a43bbdf9d098eec7bceda4e2494615dfd9bb9c",
-        "kind": "v2",
-        "in": "0x4200000000000000000000000000000000000006",
-        "in_amt": "23361165004",
-        "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-        "out_amt": "37"
-       },
-       {
-        "pool": "0x3548029694fbb241d45fb24ba0cd9c9d4e745f16",
-        "kind": "solidly",
-        "in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-        "in_amt": "1",
-        "out": "0x4200000000000000000000000000000000000006",
-        "out_amt": "620824127"
-       }
-      ],
-      "kept": {},
-      "paid": {},
-      "selector": "0x8feb5205"
-     }
-    ]
-   }
-  },
-  "price_suspect": 0,
-  "score": 13.676,
-  "target": true,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_gnosis_0xfb9b49",
@@ -1451,7 +1279,7 @@
   "price_suspect": 0,
   "score": 6.564,
   "target": true,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_avalanche",
@@ -1652,7 +1480,7 @@
   "price_suspect": 0,
   "score": 2.557,
   "target": true,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "morpho_ethereum",
@@ -1660,15 +1488,15 @@
   "kind": "morpho",
   "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
   "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-  "count_24h": 3,
-  "net_pos_usd": 73.7,
+  "count_24h": 4,
+  "net_pos_usd": 80.57,
   "max_net_usd": 71.51,
-  "n_liquidators": 3,
+  "n_liquidators": 4,
   "slow_share": 0.0,
   "slow_catchable_net_usd": 0.0,
   "open12": 0,
   "open12_net_usd": 0.0,
-  "detailed": 3,
+  "detailed": 4,
   "slow_self_funded_net_usd": null,
   "slow_unrealized_net_usd": null,
   "bad_debt": 0,
@@ -1772,6 +1600,44 @@
     },
     "self_funded": false,
     "kept_usd": 5023.2626,
+    "unrealized": false,
+    "unpriced": false,
+    "builder_pay_usd": 0.0
+   },
+   {
+    "tx": "0x5e6a1186af6b946824ee48ef49ff7c8250fdd219ebec79ccd9b30b490e5edb37",
+    "block": 26752716,
+    "liquidator": "0x0cc2694008f3a9034138d195a0588fe6b028e835",
+    "sender": "0xefd516e9653bc000aeee3ba1cce06ad388ff7340",
+    "user": "0x5ee2acb834520cf7d6da14a0c3c5ea7a3a77e290",
+    "coll": null,
+    "debt": null,
+    "debt_amt": null,
+    "net_usd": 6.868,
+    "bucket": "same_block",
+    "market_id": null,
+    "c_coll": null,
+    "route": {
+     "contract": "0x0cc2694008f3a9034138d195a0588fe6b028e835",
+     "flash": [],
+     "swaps": [
+      {
+       "pool": "0x000000000004444c5dc75cb358380d2e3de08a90",
+       "kind": "v4",
+       "in": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+       "in_amt": "498170313278250000387",
+       "out": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+       "out_amt": "497939652"
+      }
+     ],
+     "kept": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "12351283"
+     },
+     "paid": {},
+     "selector": "0x817a50bf"
+    },
+    "self_funded": false,
+    "kept_usd": 12.3501,
     "unrealized": false,
     "unpriced": false,
     "builder_pay_usd": 0.0
@@ -2046,12 +1912,44 @@
       "selector": "0x20582f38"
      }
     ]
+   },
+   "0x0cc2694008f3a9034138d195a0588fe6b028e835": {
+    "n": 1,
+    "contract": "0x0cc2694008f3a9034138d195a0588fe6b028e835",
+    "selector": "0x817a50bf",
+    "flash": {},
+    "pools": {
+     "v4:0x000000000004444c5dc75cb358380d2e3de08a90": 1
+    },
+    "examples": [
+     {
+      "tx": "0x5e6a1186af6b946824ee48ef49ff7c8250fdd219ebec79ccd9b30b490e5edb37",
+      "net_usd": 6.868,
+      "contract": "0x0cc2694008f3a9034138d195a0588fe6b028e835",
+      "flash": [],
+      "swaps": [
+       {
+        "pool": "0x000000000004444c5dc75cb358380d2e3de08a90",
+        "kind": "v4",
+        "in": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+        "in_amt": "498170313278250000387",
+        "out": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "out_amt": "497939652"
+       }
+      ],
+      "kept": {
+       "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "12351283"
+      },
+      "paid": {},
+      "selector": "0x817a50bf"
+     }
+    ]
    }
   },
   "price_suspect": 0,
-  "score": 2.457,
+  "score": 2.014,
   "target": true,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0x14e134",
@@ -2216,8 +2114,8 @@
   },
   "price_suspect": 0,
   "score": 1.502,
-  "target": false,
-  "observed_at": 1798748846
+  "target": true,
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_mantle_0xcfa5ae",
@@ -2836,7 +2734,7 @@
   "price_suspect": 0,
   "score": 1.304,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "spark_ethereum",
@@ -3195,7 +3093,7 @@
   "price_suspect": 0,
   "score": 0.791,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "morpho_base",
@@ -3659,7 +3557,7 @@
   "price_suspect": 0,
   "score": 0.674,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_ethereum",
@@ -3974,7 +3872,7 @@
   "price_suspect": 0,
   "score": 0.55,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_polygon",
@@ -4695,7 +4593,7 @@
   "price_suspect": 0,
   "score": 0.486,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_scroll",
@@ -4703,15 +4601,15 @@
   "kind": "aave",
   "addr": "0x11fCfe756c05AD438e312a7fd934381537D3cFfe",
   "native": "0x5300000000000000000000000000000000000004",
-  "count_24h": 15,
-  "net_pos_usd": 2.05,
+  "count_24h": 14,
+  "net_pos_usd": 2.04,
   "max_net_usd": 0.93,
   "n_liquidators": 4,
-  "slow_share": 0.6,
+  "slow_share": 0.64,
   "slow_catchable_net_usd": 0.02,
   "open12": 8,
   "open12_net_usd": 0.0159,
-  "detailed": 15,
+  "detailed": 14,
   "slow_self_funded_net_usd": null,
   "slow_unrealized_net_usd": null,
   "bad_debt": 0,
@@ -4843,7 +4741,7 @@
   ],
   "routes": {
    "0x826e5d30c4e20214c2478b039a87144bfd4ea71d": {
-    "n": 2,
+    "n": 1,
     "contract": "0x826e5d30c4e20214c2478b039a87144bfd4ea71d",
     "selector": "0x5ec99fa9",
     "flash": {
@@ -4853,18 +4751,6 @@
      "v2:0xc21b7961ff68c94b29cf20e1ab32d18e10701bff": 1
     },
     "examples": [
-     {
-      "tx": "0xc5e2db1bbb52dddaa3376b37928ba6cb5b386951e5505c8417088eae5a2ed451",
-      "net_usd": 0.0092,
-      "contract": "0x826e5d30c4e20214c2478b039a87144bfd4ea71d",
-      "flash": [],
-      "swaps": [],
-      "kept": {
-       "0x5300000000000000000000000000000000000004": "11493934367433"
-      },
-      "paid": {},
-      "selector": "0x5ec99fa9"
-     },
      {
       "tx": "0x6dffa1e27b3676eee5bfc32c8ecfdbb7f7af4fb195bc44debd221c9acf6da497",
       "net_usd": 0.0066,
@@ -5051,9 +4937,9 @@
    }
   },
   "price_suspect": 0,
-  "score": 0.359,
+  "score": 0.377,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_sei_0x4a4d9a",
@@ -5243,7 +5129,7 @@
   "price_suspect": 0,
   "score": 0.352,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0x860df3",
@@ -5415,7 +5301,7 @@
   "price_suspect": 0,
   "score": 0.306,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_manta_0x2f9bb7",
@@ -5616,7 +5502,7 @@
   "price_suspect": 0,
   "score": 0.216,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave2_polygon",
@@ -5889,7 +5775,7 @@
   "price_suspect": 0,
   "score": 0.086,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_soneium",
@@ -6038,7 +5924,7 @@
   "price_suspect": 0,
   "score": 0.073,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_bsc_0xcb0620",
@@ -6254,7 +6140,7 @@
   "price_suspect": 0,
   "score": 0.045,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "euler_ethereum_0x45c3b5",
@@ -6349,7 +6235,7 @@
   "price_suspect": 0,
   "score": 0.034,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_manta_0xe103f8",
@@ -6587,7 +6473,7 @@
   "price_suspect": 0,
   "score": 0.033,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave2_ethereum",
@@ -6812,7 +6698,7 @@
   "price_suspect": 0,
   "score": 0.028,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0x1ffe17",
@@ -7078,7 +6964,7 @@
   "price_suspect": 0,
   "score": 0.022,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0xd83c88",
@@ -7240,7 +7126,7 @@
   "price_suspect": 0,
   "score": 0.022,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_bsc",
@@ -7730,7 +7616,7 @@
   "price_suspect": 0,
   "score": 0.02,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bob_0xfb7199",
@@ -7957,7 +7843,7 @@
   "price_suspect": 0,
   "score": 0.017,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_ink",
@@ -8425,7 +8311,7 @@
   "price_suspect": 0,
   "score": 0.011,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_optimism",
@@ -8656,7 +8542,7 @@
   "price_suspect": 0,
   "score": 0.01,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_plume-mainnet_0x2a8d6a",
@@ -8777,7 +8663,7 @@
   "price_suspect": 0,
   "score": 0.01,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_base_0x628ff6",
@@ -9123,7 +9009,7 @@
   "price_suspect": 0,
   "score": 0.007,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bob_0xfdc94f",
@@ -9493,7 +9379,7 @@
   "price_suspect": 0,
   "score": 0.007,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_base_0xb682c8",
@@ -9756,7 +9642,7 @@
   "price_suspect": 0,
   "score": 0.006,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_soneium_0x3c3987",
@@ -10058,7 +9944,7 @@
   "price_suspect": 0,
   "score": 0.006,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "morpho_auto_plume-mainnet_0x42b187",
@@ -10221,7 +10107,7 @@
   "price_suspect": 0,
   "score": 0.005,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_hyperevm_0xcecce0",
@@ -10362,35 +10248,7 @@
   "price_suspect": 0,
   "score": 0.003,
   "target": false,
-  "observed_at": 1798748846
- },
- {
-  "market": "comp2_bsc_0xc819cc",
-  "chain": "bsc",
-  "kind": "comp2",
-  "addr": "0xc819ccfa453c4b5d2b9c9ff7cf8017ade99cb9b1",
-  "native": null,
-  "count_24h": 2,
-  "net_pos_usd": 0.0,
-  "max_net_usd": 0.0,
-  "n_liquidators": 1,
-  "slow_share": null,
-  "slow_catchable_net_usd": 0.0,
-  "open12": 0,
-  "open12_net_usd": 0.0,
-  "detailed": 0,
-  "slow_self_funded_net_usd": null,
-  "slow_unrealized_net_usd": null,
-  "bad_debt": 0,
-  "top_liquidators": [
-   "?"
-  ],
-  "evidence": [],
-  "routes": {},
-  "price_suspect": 0,
-  "score": 0.0,
-  "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comet_ethereum_0x3afdc9",
@@ -10589,7 +10447,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "morpho_auto_katana_0xd50f2d",
@@ -10658,7 +10516,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0xb0568d",
@@ -10809,7 +10667,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_arbitrum_0x7d4377",
@@ -10837,7 +10695,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_core_0xdd80dd",
@@ -10865,7 +10723,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_core_0xcbe44f",
@@ -10893,7 +10751,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_core_0x4fb6d6",
@@ -11107,7 +10965,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_core_0x96ea65",
@@ -11236,7 +11094,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_core_0xe14eeb",
@@ -11353,7 +11211,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_core_0x831854",
@@ -11466,7 +11324,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_monad_0x80f006",
@@ -11564,7 +11422,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "hyperlend_hyperevm",
@@ -11689,7 +11547,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "euler_ethereum_0xd8b27c",
@@ -11809,7 +11667,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_optimism_0x8fd4af",
@@ -11921,7 +11779,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comet_ethereum_0xa17581",
@@ -12061,7 +11919,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_arbitrum_0xc7dec2",
@@ -12089,7 +11947,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_base_0xedc817",
@@ -12185,7 +12043,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_pls_0xfacece",
@@ -12193,7 +12051,7 @@
   "kind": "comp2",
   "addr": "0xfacece87e14b50eafc85c44c01702f5f485ca460",
   "native": null,
-  "count_24h": 30,
+  "count_24h": 32,
   "net_pos_usd": 0.0,
   "max_net_usd": 0.0,
   "n_liquidators": 1,
@@ -12213,7 +12071,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_optimism_0x8e0861",
@@ -12446,7 +12304,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_optimism_0xa3a538",
@@ -12597,7 +12455,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_optimism_0x811cd5",
@@ -12755,7 +12613,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_frax_0xd76c82",
@@ -12816,7 +12674,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_ethereum_0x9affb6",
@@ -12928,7 +12786,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_ethereum_0xf8e5b9",
@@ -13007,7 +12865,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_optimism_0x48a532",
@@ -13103,7 +12961,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_pls_0xdb2c92",
@@ -13153,7 +13011,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_linea_0x9e9aec",
@@ -13181,7 +13039,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_unichain_0xb953f9",
@@ -13209,7 +13067,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "euler_unichain_0x7650d7",
@@ -13271,7 +13129,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_core_0xc7ffea",
@@ -13299,7 +13157,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_core_0x45f7a8",
@@ -13327,7 +13185,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave2_avalanche",
@@ -13377,7 +13235,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "morpho_auto_bsc_0x8f73b6",
@@ -13405,7 +13263,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_cro_0xa683fd",
@@ -13433,7 +13291,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_pls_0x5d3a53",
@@ -13461,7 +13319,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_pls_0x87870b",
@@ -13539,7 +13397,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_pls_0x39aa39",
@@ -13567,7 +13425,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0xa07c5b",
@@ -13595,7 +13453,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0xeca881",
@@ -13674,7 +13532,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "morpho_arbitrum",
@@ -13744,7 +13602,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0x1af8c1",
@@ -13839,7 +13697,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0x2bc4eb",
@@ -14002,7 +13860,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bob_0x83493a",
@@ -14030,7 +13888,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bob_0x6265c0",
@@ -14096,7 +13954,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0xe69271",
@@ -14162,7 +14020,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_pls_0xd55b0b",
@@ -14190,7 +14048,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_ethereum_0xe65579",
@@ -14294,7 +14152,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "euler_polygon_0xabaa6b",
@@ -14322,7 +14180,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_avalanche_0x89a415",
@@ -14350,7 +14208,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "morpho_auto_monad_0xd5d960",
@@ -14452,7 +14310,82 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
+ },
+ {
+  "market": "aave_base",
+  "chain": "base",
+  "kind": "aave",
+  "addr": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+  "native": "0x4200000000000000000000000000000000000006",
+  "count_24h": 1,
+  "net_pos_usd": 0.0,
+  "max_net_usd": 0.0,
+  "n_liquidators": 1,
+  "slow_share": 0.0,
+  "slow_catchable_net_usd": 0.0,
+  "open12": 0,
+  "open12_net_usd": 0.0,
+  "detailed": 1,
+  "slow_self_funded_net_usd": null,
+  "slow_unrealized_net_usd": null,
+  "bad_debt": 0,
+  "top_liquidators": [
+   "0x2330e16d44caf24f64cc26b5556ac1fdf1736478"
+  ],
+  "evidence": [],
+  "routes": {
+   "0x2330e16d44caf24f64cc26b5556ac1fdf1736478": {
+    "n": 1,
+    "contract": "0x2330e16d44caf24f64cc26b5556ac1fdf1736478",
+    "selector": "0x8feb5205",
+    "flash": {
+     "morpho": 1
+    },
+    "pools": {
+     "v2:0x88a43bbdf9d098eec7bceda4e2494615dfd9bb9c": 1,
+     "solidly:0x3548029694fbb241d45fb24ba0cd9c9d4e745f16": 1
+    },
+    "examples": [
+     {
+      "tx": "0x05df1957976d399499a47968d527726f3838ccd57374c52e79aa06ee3aa77bfe",
+      "net_usd": -0.0072,
+      "contract": "0x2330e16d44caf24f64cc26b5556ac1fdf1736478",
+      "flash": [
+       {
+        "by": "morpho",
+        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+       }
+      ],
+      "swaps": [
+       {
+        "pool": "0x88a43bbdf9d098eec7bceda4e2494615dfd9bb9c",
+        "kind": "v2",
+        "in": "0x4200000000000000000000000000000000000006",
+        "in_amt": "23361165004",
+        "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "out_amt": "37"
+       },
+       {
+        "pool": "0x3548029694fbb241d45fb24ba0cd9c9d4e745f16",
+        "kind": "solidly",
+        "in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "in_amt": "1",
+        "out": "0x4200000000000000000000000000000000000006",
+        "out_amt": "620824127"
+       }
+      ],
+      "kept": {},
+      "paid": {},
+      "selector": "0x8feb5205"
+     }
+    ]
+   }
+  },
+  "price_suspect": 0,
+  "score": 0.0,
+  "target": false,
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0x0096b6",
@@ -14480,7 +14413,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0x34878f",
@@ -14508,7 +14441,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_kaia-mainnet_0xcf1af0",
@@ -14604,7 +14537,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0xf77df3",
@@ -14632,7 +14565,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0xdcf60e",
@@ -14734,7 +14667,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_ethereum_0x8e4e02",
@@ -14838,7 +14771,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "aave_auto_polygon_0x67dc80",
@@ -14918,7 +14851,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0xef40fd",
@@ -15115,7 +15048,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_ethereum_0xf650c3",
@@ -15212,7 +15145,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_manta_0x033f5e",
@@ -15304,7 +15237,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bob_0xc34400",
@@ -15332,7 +15265,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bob_0xd7c6cc",
@@ -15424,7 +15357,7 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  },
  {
   "market": "comp2_bsc_0x7140a6",
@@ -15452,6 +15385,6 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false,
-  "observed_at": 1798748846
+  "observed_at": 1798749995
  }
 ]
