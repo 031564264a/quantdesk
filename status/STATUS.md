@@ -1,4 +1,4 @@
-# STATUS（12-31 18:33 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-31 18:48 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md。要点の 1 枚は agents/rules.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -22,7 +22,7 @@
 - 判断：取れる額そのものが小さい：本番の手取り -12.38 ドル、paper で後のブロックでも残ったプラスは合計 0.98 ドル（2 本）。数を増やす・速くする前に、見込みの票（agents/process.md 2）で取れる額を測る
 - 型×チェーンで機会 0（止める候補）：arb:ink, liq:polygon, liq:linea, keeper:base, keeper:scroll, liq:gnosis, liq:ink, scout:multi, scout:base, scout:arbitrum, scout:optimism, scout:polygon
 
-## 狙う清算市場（markets.md。測ったのは 12-31 18:29 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
+## 狙う清算市場（markets.md。測ったのは 12-31 18:41 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - morpho_auto_hyperevm_0x68e37d：点数 16.561・24h 2 件・純益 331.21 ドル・清算者 2・遅い割合 0.0
 - aave_auto_gnosis_0xfb9b49：点数 6.564・24h 10 件・純益 13.26 ドル・清算者 2・遅い割合 0.89
 - comp2_bsc_0x14e134：点数 1.502・24h 3 件・純益 1.95 ドル・清算者 1・遅い割合 0.67
@@ -30,7 +30,7 @@
 - aave_polygon：点数 0.438・24h 43 件・純益 30.65 ドル・清算者 7・遅い割合 0.0
 
 ## 機会カード（cards.json）
-- 型に当てはまる（作るのは、見込みの票が通ってから） 1・清算 bot が見ている 10・もう単位がある 11・型が無い 29・純益が無い 2
+- 型に当てはまる（作るのは、見込みの票が通ってから） 1・清算 bot が見ている 10・もう単位がある 12・型が無い 29・純益が無い 2
 
 ## 作り手（直近）
 - card 12-26 02:08 openrouter:google error liq_aave_fork:hyperlend_hyperevm
