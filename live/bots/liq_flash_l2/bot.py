@@ -135,7 +135,6 @@ REVERT_NAMES = {"0x2075cc10": "InvalidBurnAmount", "0xb629b0e4": "MustNotLeaveDu
                 "0x9e3e6060": "LiquidationGraceSentinelCheckFailed", "0x91037009": "PriceOracleSentinelCheckFailed"}
 FEES = (500, 3000, 100, 10000)  # Uniswap v3 の手数料の段階。試算で一番よいものを使う
 GAS_LIMIT_MAX = 3_000_000
-TIP_KEEP_WEI, TIP_KEEP_UNDER_USD = {"polygon": 8 * 10 ** 18}, 20.0      # 12-23：ガス価格の上限を 3000 gwei に上げたので、小さい利益で POL を減らさない
 BAL_AGE_SEC = 1.5        # 見張りと一緒に読んだ残高を使ってよい時間（1 ブロック）
 # 割れそうな人（HF が READY_HF 未満）は、持ち高の量・値段・番号を先に読み、試算も済ませておく。過去 3 回の急落（12-03・12-05）で新しく割れた 49 人は、
 # 全員が割れる 6 ブロック（9 秒）以上前から HF 1.01 未満だった
@@ -329,12 +328,15 @@ class Ledger:
             return sum(float(j.get("cost") or 0.0) for j in (h.get("jobs") or {}).values())
         return max(0.0, float(h.get("usd") or 0.0)) if h.get("day") == self.today() else 0.0
 
-    def add(self, loss_usd=0.0, profit_usd=0.0):
+    def add(self, loss_usd=0.0, profit_usd=0.0, landed=0, reverted=0):
+        """終わった 1 本を今日の分に足す。12-31：成功（landed）・取り消し（reverted）の本数も残す。番号を空けただけの取引と、結果が読めない取引は、どちらにも数えない（昔の日の行には無い）。"""
         with self.lock:
             day = self.d.setdefault(self.today(), {"loss_usd": 0.0, "profit_usd": 0.0, "sent": 0})
             day["loss_usd"] = round(day["loss_usd"] + loss_usd, 6)
             day["profit_usd"] = round(day["profit_usd"] + profit_usd, 6)
             day["sent"] += 1
+            for k, n in (("landed", landed), ("reverted", reverted)):
+                day[k] = day.get(k, 0) + n
             self._write(self.path, self.d)
 
 
@@ -486,6 +488,7 @@ class KmsSigner:
                                 config=Config(connect_timeout=2, read_timeout=3, retries={"max_attempts": 2}, tcp_keepalive=True, max_pool_connections=32))
         self.key_id, self.address = key_id, address
         self.fast, self.learning = None, threading.Lock()      # 署名の v を速く決める表（fastv.py）。無ければ今までの方法
+        self.pings = []       # 接続を温めた往復の ms（最近 80 回）
 
     def learn(self, pub=None):
         """公開鍵から、署名の v を速く決める表を作る（約 0.05 秒。1 回だけ）。公開鍵が読めなければ、最初の署名で分かった公開鍵から作る。
@@ -513,7 +516,9 @@ class KmsSigner:
     def warm(self):
         """KMS までの接続だけを開けておく。/ping は認証も鍵も要らない生存確認の口で、署名とは関係ない（費用もかからない）。"""
         from botocore.awsrequest import AWSRequest
+        t = time.time()
         self.kms._endpoint.http_session.send(AWSRequest(method="GET", url=self.kms.meta.endpoint_url.rstrip("/") + "/ping").prepare())
+        self.pings = self.pings[-79:] + [round((time.time() - t) * 1000)]
 
     def keep_warm(self, n=8):
         """使われずに切れた接続を、送る前につなぎ直しておく（裏のスレッド）。n：同時に署名する数だけ口を開けておく。"""
@@ -567,7 +572,9 @@ def _session():
 
 
 POOL = ThreadPoolExecutor(32)
-KMS_WARM_SEC = 20         # KMS への接続を温め直す間隔
+# KMS への接続を温め直す間隔。12-31：20 → 3。署名 1 回の中央が 12 ms の時と 73 ms の時があり、15 秒おきに温めている送る係では、温める往復そのものが 中央 55 ms だった
+# （notes/2026-12-26-moonwell-speed-04.md）＝使わない接続は、15 秒より前に切れている（推定）。往復の ms は統計の follow.kms_ping_ms に出る
+KMS_WARM_SEC = 3
 
 # 12-23（notes/fb/2026-12-23-0334-flashl2-async-receipt.md）：送った後の受領書を裏で待つ。前は最大 60 秒、同じチェーンのほかの借り手を試せなかった
 # 12-30（notes/2026-12-30-0800-polygon-crash-day.md）：4 → 8。値下がりの日は同じブロックで何人も割れる。損の上限は、残高・1 回・1 日の押さえ（hold）がそのまま見る
@@ -677,8 +684,12 @@ class Outbox:
             self.note(nonce)
             if raw:
                 self.out[nonce] = (raw, time.time())
-        elif nonce < max(self.last, max(self.claimed, default=-1)) and unused(why):
+        elif nonce < max(self.last + 1, max(self.claimed, default=-1)) and unused(why):
             self.holes.append(nonce)
+        top = max(self.last, max(self.claimed, default=-1))
+        # 後ろに何も残っていない番号は、空きではなく「次の番号」（両方に数えると、同じ番号が 2 人に配られる。12-31 の審査）。
+        # last ちょうどは残す：出したと数えた後で断られた番号（refused）で、next_nonce はその 1 つ後から配る。消すと誰も埋めず、後ろが全部止まる（01-01 の審査）
+        self.holes = [n for n in self.holes if n < top or n == self.last]
 
     def refused(self, nonce, why, raw=None):
         """出したと数えた番号が、後でどの口にも断られた：空いた番号として返す。置き換えのつもりだったなら、前の取引がまだノードに残っているので、前の控えに戻す。"""
@@ -817,10 +828,15 @@ def soon(chain, now):
     return chain in HEAD_SOON and 0 <= dt < HEAD_SOON_SEC
 
 
+RACE_ON = {"eth_simulateV1"}      # 12-31：速い 3 か所に同時に聞いて、最初の答えを使ってよい読み取り（中継の X-QD-Race。live/ai_live.py の _FAST と同じ頼み方）。1 回で 3 つの口の枠を使う
+
+
 def head_lines(chain, method, bulk=False, fan=0):
-    """中継への合図：fan（送信を出す口の数）と、1 つの口を待つ長さの上限。"""
-    cut = CUT_SEC.get(method) if MODE == "send" and not bulk and chain.split("@")[0] in CUT_ON else None
-    return {**HDR, **({"X-QD-Fan": str(fan)} if fan else {}), **({"X-QD-Cut": str(cut)} if cut else {})}
+    """中継への合図：fan（送信を出す口の数）・1 つの口を待つ長さの上限・急ぎの並走（_TL.race を立てたスレッドの読み取りだけ。follow.py が、割れる見込みの人がいるときだけ立てる）。"""
+    live = MODE == "send" and not bulk
+    cut = CUT_SEC.get(method) if live and chain.split("@")[0] in CUT_ON else None
+    race = live and method in RACE_ON and getattr(_TL, "race", False) is True
+    return {**HDR, **({"X-QD-Fan": str(fan)} if fan else {}), **({"X-QD-Cut": str(cut)} if cut else {}), **({"X-QD-Race": "1"} if race else {})}
 
 
 def rpc(chain, method, params, timeout=8, bulk=False, fan=0):
@@ -1937,9 +1953,9 @@ class Chain(threading.Thread):
                 self.back_off(user)
 
     def for_tip(self, bal_wei, profit_usd):
-        """チップに使ってよい残高。Polygon は利益が小さい清算で POL を使い切らない（毎朝の RAIN と、値段の更新の後ろに並ぶ清算の分を残す）。"""
-        keep = TIP_KEEP_WEI.get(self.n, 0) if profit_usd < TIP_KEEP_UNDER_USD else 0
-        return bal_wei if bal_wei is None or not keep else max(0, bal_wei - keep)
+        """チップに使ってよい残高（配る所 shares を通れなかったときだけ使う）。残高を分け合うチェーンの小口（BIG_USD 未満）は 0＝目安の値段のまま出し、次の大きい清算の分を減らさない。
+        12-31：前は「8 POL を残す（毎朝の RAIN の分を含む）」。RAIN は 12-24 にやめた。"""
+        return 0 if bal_wei is not None and self.n in SHARED and profit_usd < BIG_USD else bal_wei
 
     def keep(self, profit_usd, price, native, big=0):
         """この人を出すとき、次の大きい人のために残しておく残高（wei）。price：入れる値段（wei）。big：大きい人のときに残すガスの量（見張りの側は 0、follow.py は KEEP_GAS[0]）。"""
@@ -2577,12 +2593,12 @@ class Chain(threading.Thread):
                     self.s["unpriced"] = self.s.get("unpriced", 0) + 1
                     self.s["profit_est_usd"] = round(self.s.get("profit_est_usd", 0.0) + ev["profit_usd"] - fee_usd, 6)
                 net = -fee_usd if usd is None else usd - fee_usd
-                self.ledger.add(loss_usd=max(-net, 0.0), profit_usd=max(net, 0.0))      # 12-27：受領書の実際の受け取り（前は送る前の試算の額）
+                self.ledger.add(loss_usd=max(-net, 0.0), profit_usd=max(net, 0.0), landed=1)      # 12-27：受領書の実際の受け取り（前は送る前の試算の額）
                 log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": ev["profit_usd"], "received_usd": usd})
             else:
                 booked = True
                 self.s["reverted"] += 1
-                self.ledger.add(loss_usd=fee_usd)
+                self.ledger.add(loss_usd=fee_usd, reverted=1)
                 log_event({"event": "reverted", "tx": h, "fee_usd": fee_usd})
         except Exception as e:  # noqa: BLE001
             self._error(e)
@@ -2984,7 +3000,7 @@ def load_targets(path=HERE / "targets.json"):
 def resting(path=HERE / "rest_chains.json", part="rest"):
     """いま休ませる市場の表（12-30。市場 → 理由・測った額・日付）。書いていない市場は動く。表が読めなければ起動しない。
     送ってよいチェーンの制限ではない：見張りは 1 市場で 1 秒に何回も聞くので、測って取れる額が見えない市場に、1 台のサーバーと無料の口を使わないため。
-    測り直して黒字が見えたら、その行を消すだけで動く。part="rest_interest"：市場は見張るが、時刻に合わせて送る部品（interest.py）だけ休ませる市場。"""
+    行を消すのは、live/prospects/<市場>.json の見込みの票が tools/prospect.py を通ってから。part="rest_interest"：市場は見張るが、時刻に合わせて送る部品（interest.py）だけ休ませる市場。"""
     return set(json.loads(Path(path).read_text(encoding="utf-8"))[part])
 
 

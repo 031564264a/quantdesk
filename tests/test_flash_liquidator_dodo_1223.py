@@ -250,8 +250,9 @@ def test_ethereum_two_step_rebids_with_real_gas(monkeypatch):
 
 
 def test_small_profit_keeps_pol():
+    """配る所（shares）を通れなかったとき：小口はチップを上げない（次の大きい清算の分を減らさない）。大口は残高を全部使ってよい。"""
     ch = bot.Chain.__new__(bot.Chain)
     ch.n = "polygon"
-    assert ch.for_tip(12 * 10 ** 18, 5.0) == 4 * 10 ** 18 and ch.for_tip(12 * 10 ** 18, 500.0) == 12 * 10 ** 18 and ch.for_tip(None, 5.0) is None and ch.for_tip(1, 5.0) == 0
+    assert ch.for_tip(12 * 10 ** 18, 5.0) == ch.for_tip(60 * 10 ** 18, 29.9) == 0 and ch.for_tip(12 * 10 ** 18, 30.0) == 12 * 10 ** 18 and ch.for_tip(None, 5.0) is None
     ch.n = "base"
     assert ch.for_tip(5, 1.0) == 5
