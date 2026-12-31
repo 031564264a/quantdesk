@@ -1,4 +1,4 @@
-# STATUS（01-01 08:03 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（01-01 08:18 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md。要点の 1 枚は agents/rules.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -22,7 +22,7 @@
 - 判断：取れる額そのものが小さい：本番の手取り -12.47 ドル、paper で後のブロックでも残ったプラスは合計 0.99 ドル（2 本）。数を増やす・速くする前に、見込みの票（agents/process.md 2）で取れる額を測る
 - 型×チェーンで機会 0（止める候補）：arb:ink, liq:polygon, keeper:base, keeper:scroll, liq:gnosis, liq:ink, scout:multi, scout:base, scout:arbitrum, scout:optimism, scout:polygon, scout:ethereum
 
-## 狙う清算市場（markets.md。測ったのは 01-01 08:03 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
+## 狙う清算市場（markets.md。測ったのは 01-01 08:10 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - morpho_auto_worldchain_0xe741bc：点数 26.615・24h 67 件・純益 210.12 ドル・清算者 3・遅い割合 0.28
 - morpho_auto_hyperevm_0x68e37d：点数 16.561・24h 2 件・純益 331.21 ドル・清算者 2・遅い割合 0.0
 - aave_auto_gnosis_0xfb9b49：点数 6.564・24h 10 件・純益 13.26 ドル・清算者 2・遅い割合 0.89
