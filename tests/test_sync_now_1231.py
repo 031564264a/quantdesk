@@ -225,6 +225,9 @@ def test_sync_view_shows_the_version_and_the_restarted_services(ln):
     assert "deployed" in v["deploy"]["units"]["fb_n"] and v["deploy"]["at"] > 0
     v = ln.sync_view(1000, _run("x\nTraceback (most recent call last):\n  File y\nrequests.exceptions.ConnectionError: https://node.example/v2/abc だめ\n"))
     assert v["tracebacks"] == 1 and v["errors"] == ["requests.exceptions.ConnectionError: <url> だめ"]
+    head = "Exception occurred during processing of request from ('127.0.0.1', %d)\nTraceback (most recent call last):\n  File y\n"
+    v = ln.sync_view(1000, _run((head % 1) + "KeyError: 'x'\n" + (head % 2) + "KeyError: 'x'\n" + (head % 3) + "ValueError: y\n"))
+    assert v["tracebacks"] == 3 and v["errors"] == ["KeyError: 'x'", "ValueError: y"]      # 前置きの行（番号が毎回違う）で、本当の名前を押し出さない
     assert ln.sync_view(1000, _run(err="No journal files were opened due to insufficient permissions."))["tracebacks"] is None      # 読めないときに 0 件と言わない
     (ln.STATE / "pull.json").write_text(json.dumps({"head": "old", "pulled": 1}))
     assert "pulled" not in ln.sync_view(1000, _run())      # qd-sync が後から取り込んだ：古い記録を今のものとして出さない

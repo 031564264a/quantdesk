@@ -169,10 +169,12 @@ def report(root, st, board, now=None):
     for k, r in sorted(by.items(), key=lambda x: -x[1]["paper"]):
         lines.append(f"| {k} | {r['paper']} | {r['pos']} | {r['verified']} |")
     unl = sum(1 for u in act if u["continuity"] == "未記入")
+    fast = [f"- いちばん速い口（{p['name']}。送る直前の確かめ専用）：" + ("月の無料枠が切れている" if p["daily"].get("out") else "使える") + f"・今日 {p['daily'].get('used', 0):,} 回／上限 {p['daily'].get('max', 0):,} 回"
+            for p in relay.get("providers") or [] if p.get("daily")]      # 12-31
     lines += ["", f"- 継続性（一回きり／常にある）・相手の状態（旧世代・停止／active）・競争相手（いない／いる）・初期資金（フラッシュ／自己資金）："
               f"manifest の labels に書く。未記入 {unl} / {len(act)} 体", "",
               "## RPC",
-              f"- 提供元 {len(relay.get('providers') or [])}・キャッシュ命中 {relay.get('cache_hits', '未計測')}・分割 {relay.get('log_splits', 0)}",
+              f"- 提供元 {len(relay.get('providers') or [])}・キャッシュ命中 {relay.get('cache_hits', '未計測')}・分割 {relay.get('log_splits', 0)}", *fast,
               "", "## 取れなかった理由（稼働中の単位の、これまでの合計。多い順）"]
     for k, c in sorted(fails.items(), key=lambda x: -x[1])[:8]:
         lines.append(f"- {k}：{c}")

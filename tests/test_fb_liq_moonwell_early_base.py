@@ -400,6 +400,58 @@ def test_early_intent_needs_positive_expected_profit_and_survives_errors(chain, 
     assert "intents" not in r and r["errors"] == 0 and "ZeroDivisionError" in r["fore_log"][-1]["err"]      # 外の値段が読めなくても、いつもの見張りは続く
 
 
+def _just_under_the_line(chain, monkeypatch, breaks_at, ratio=0.92):
+    """12-30 02:49 の AERO のまね：取引所のずれは線（WETH は 0.15%）の 0.92 倍で、線をまだ越えていない。
+    にせの入口は本物と同じで、試算に置かれた値段で割れない人の清算を断る。breaks_at：値段がこの割合だけ下がると割れる。"""
+    st, _ = _next(chain, monkeypatch, spot=2000 * (1 - ratio * 0.0015))
+    debt = int(0.8 * 2000 * (1 - breaks_at) * 10 ** 6) + 1
+    chain.snap[chain.bob][chain.mu], st["pos"][chain.bob][chain.mu] = (0, debt), [0, debt]
+    tried, raw = [], chain.rpc
+
+    def rpc(method, params, timeout=20, time_at=None):
+        code = params[2].get(chain.agg) if method == "eth_call" and len(params) > 2 else None
+        if code:
+            tried.append(int.from_bytes(bytes.fromhex(code["code"][2:])[53:85], "big"))      # feed_stub の 2 つ目の数＝値段
+            if 0.8 * tried[-1] / 100 >= debt:
+                raise u.RpcError({"code": 3, "message": "execution reverted: ChainlinkOEVWrapper: liquidation failed", "data": "0x08c379a0"})
+        return raw(method, params, timeout, time_at)
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setattr(u, "rpc_now", rpc)
+    return st, tried
+
+
+def test_near_the_line_is_tried_at_the_price_an_update_would_bring(chain, monkeypatch):
+    """12-30 02:49（ブロック 76880978）：今のずれ（0.46% 安）のまま試して 12 本とも割れず、見送った。更新は線を越えた時しか来ない：実際は 0.51% 安で、166 USDC を取られた。"""
+    st, tried = _just_under_the_line(chain, monkeypatch, breaks_at=0.00151)
+    r = u.step(st)
+    assert r.get("intents"), r["fore_log"][-1]
+    ans = int(2000 * 10 ** 8 * (1 - 0.0015 * u.LINE_OVER))
+    assert set(tried) == {ans} and r["fore_log"][-1]["ratio"] == 0.92 and r["fore_log"][-1]["asked"], (r["fore_log"], tried)
+    assert r["intents"][0]["timed"]["answer"] == ans      # 送る係も、同じ値段で試算する
+    from live import moon_timed as mt
+    assert 1.0 < (1 - ans / (2000 * 10 ** 8)) / 0.0015 < 1.1 and (mt.SCENE_USD, mt.DAY_USD, mt.STOP_USD) == (1.0, 3.0, 3.0)      # 上限は変えない
+
+
+def test_people_an_update_would_not_break_are_still_left_alone(chain, monkeypatch):
+    """線を少し越えただけでは割れない人は、今までどおり試算で断られて、依頼にならない（12-30 03:22〜06:20 の 5 回）。"""
+    st, tried = _just_under_the_line(chain, monkeypatch, breaks_at=0.0030)
+    r = u.step(st)
+    assert tried and "intents" not in r and r["fore_log"][-1]["passed"] == 0 and r["fore_log"][-1]["broken"] == 1, r["fore_log"]
+
+
+@pytest.mark.parametrize("ratio,sims", [(0.89, 0), (0.92, 1), (1.05, 1)])
+def test_the_chance_is_still_read_from_the_real_gap(chain, monkeypatch, ratio, sims):
+    """試算の値段を深くしても、更新が来る見込みは今のずれのまま（0.9 倍未満は調べない・0.9〜1.0 倍は 0.1）。見込みが小さい分、期待純利益の確かめは厳しいまま。"""
+    st, tried = _just_under_the_line(chain, monkeypatch, breaks_at=0.0014, ratio=ratio)
+    now, m = u.read_all(st, u.read_first), chain.mw
+    log, hit = u.foresee(st, now, m, chain.head + 15)
+    assert bool(tried) == bool(sims) and (hit or {}).get("p") == ({0.89: None, 0.92: 0.1, 1.05: 0.4}[ratio])
+    if ratio == 0.92:      # 空振りの費用が、見込み 0.1 では負け・0.4 なら勝ちになるガス価格
+        st["gas_price"] = int(st["gas_price"] * hit["usd"] * u.WIN_PRIOR * 0.2 / log["miss_usd"])
+        log, hit = u.foresee(st, now, m, chain.head + 15)
+        assert log["passed"] and hit is None and "asked" not in log
+
+
 def test_update_logs_are_kept_for_the_prediction(chain):
     st = ready(chain)
     chain.logs += [{"address": chain.agg, "blockNumber": hex(b), "topics": [u.T_ANSWER], "data": "0x"} for b in (4100, 4250, 4400)]

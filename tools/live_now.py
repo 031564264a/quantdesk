@@ -388,7 +388,7 @@ def sync_view(now=None, run=_run):
             lines = text.splitlines()
             out["tracebacks"] = None if not lines and "permission" in err.lower() else sum(x.startswith("Traceback (most recent") for x in lines)
             if out["tracebacks"]:
-                last = [re.sub(r"\w+://\S+", "<url>", x)[:160] for x in lines if ERR_LINE.match(x)]
+                last = [re.sub(r"\w+://\S+", "<url>", x)[:160] for x in lines if ERR_LINE.match(x) and not x.startswith("Exception occurred during processing")]      # 前置きの行（番号が毎回違う）は、本当の名前を押し出すので外す
                 out["errors"] = list(dict.fromkeys(last))[-3:]
     boards = [load(R / "runner" / f, {}).get("board") or {} for f in ("scoreboard_fast.json", "scoreboard_fast2.json", "scoreboard_ds.json")] if p.get("units") else []
     for u in p.get("units") or []:

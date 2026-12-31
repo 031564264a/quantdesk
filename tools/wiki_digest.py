@@ -336,6 +336,18 @@ def wiki_usage():
     return f"渡したページ {len(used)} / notes の全ページ {total}"
 
 
+def health_lines():
+    """12-17 01:25：本番の健康診断（tools/live_health.py）。問題があれば先頭近くに出す。12-31：オーナーの操作が要らないものは、要対応と分けて出す。"""
+    try:
+        rep = json.loads((ST / "live_health.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    hp = rep.get("problems") or []
+    return ["- 健康診断：" + ("問題なし" if not hp else "**要対応** " + "／".join(
+        f"{x.get('bot')}{'@' + x['chain'] if x.get('chain') else ''} {x['kind']}（{x['detail']}）" for x in hp[:6])),
+        *[f"- お知らせ（オーナーの操作は要らない）：{x['detail']}" for x in (rep.get("notes") or [])[:3]]]
+
+
 def status_md(mrows, cds, cal):
     live, builders = services()
     lines = [f"# STATUS（{jst()} JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）", "",
@@ -346,12 +358,7 @@ def status_md(mrows, cds, cal):
              "- 新しい bot は 0 から書かない：機会カード（cards.json）を型（agents/templates/code/registry.json）に当てはめる。",
              "- 狙うチェーン：" + ("・".join(sorted(FOCUS_CHAINS)) + "。カードと新しい bot はここだけ。" if FOCUS_CHAINS else "すべて（12-22 オーナー指示。絞り込み・優先なし）。"), "",
              "## 本番（実資金）", "- サービス：" + (", ".join(live) or "なし")]
-    try:   # 12-17 01:25：本番の健康診断（tools/live_health.py）。問題があれば先頭近くに出す
-        hp = json.loads((ST / "live_health.json").read_text()).get("problems") or []
-        lines.append("- 健康診断：" + ("問題なし" if not hp else "**要対応** " + "／".join(
-            f"{x.get('bot')}{'@' + x['chain'] if x.get('chain') else ''} {x['kind']}（{x['detail']}）" for x in hp[:6])))
-    except (OSError, ValueError):
-        pass
+    lines += health_lines()
     on, off = {x.removeprefix("qd-live-").removesuffix(".service").replace("-", "_") for x in live}, []
     for k, v in cal["live"].items():
         if "send" in k:

@@ -17,6 +17,8 @@ live_now.py（1 分ごと）と qd-sync（15 分ごと）が実行する。前�
   - exec_skip   … 送る係が依頼を「entry でない」「契約が無い」で見送っている
   - relay_down  … 中継（127.0.0.1:8545）が 2 回続けて答えない（再起動中の 1 回は知らせない）
   - quota_low   … 本番（live）で使う提供元の月の枠の残りが 15% 未満
+  - quota_out   … 送る直前の確かめに使う、いちばん速い口（config の daily の付いた口）の月の無料枠が切れた・今日の上限に達した。
+                  オーナーの操作は要らないので、problems（要対応）でなく notes（お知らせ）に出す
   - live_denied … 中継が本番（live）の呼び出しを断った回数が前回から増えた（容量切れ）
   - observe_stale … 市場の観測（tools/observe_liq.py、約 6 分おき）が 90 分以上止まっている（12-31：12-26 から 5 日間、止まったことに誰も気づかなかった）
 """
@@ -82,6 +84,17 @@ def resting(bot_dir):
     return set(load(Path(bot_dir) / "rest_chains.json", {}).get("rest") or {})
 
 
+def quota_out(pv):
+    """送る直前の確かめに使う、いちばん速い口（config の daily の付いた口）が使えないとき、その 1 行。
+    12-31：chainstack_base が 12-27 に枠切れになり、確かめが 2.7 倍遅くなったのに、12-31 までだれも気づかなかった。"""
+    d = pv.get("daily") or {}
+    if not d or not d.get("out") and d.get("used", 0) < d.get("max", 0):
+        return []
+    why = "月の無料枠が切れている" if d.get("out") else f"今日の上限 {d.get('max', 0):,} 回に達した"
+    return [{"bot": "relay", "chain": (pv.get("chains") or [""])[0], "kind": "quota_out", "info": True,
+             "detail": f"いちばん速い口（{pv['name']}）の{why}。送る直前の確かめが遅くなる（戻れば自動でまた使う）"}]
+
+
 def check(now=None, prev=None, relay=...):
     """(問題の一覧, 次回に比べる数字) を返す。prev は前回の数字（無ければ差分の項目は調べない）。"""
     now = now or time.time()
@@ -145,6 +158,9 @@ def check(now=None, prev=None, relay=...):
     if ob and now - ob > OBSERVE_SEC and "qd-observe.timer" not in off:
         probs.append({"bot": "observe", "kind": "observe_stale", "detail": f"市場の観測が {int((now - ob) / 3600)} 時間止まっている（お金には関係しない）"})
     rs = relay_stats() if relay is ... else relay
+    # 中継の入れ直しの間（数十秒。1 日 約 7 回）は前の回のまま（消えてまた出ない）
+    cur["_quota_out"] = (prev.get("_quota_out") or []) if rs is None else [x for pv in rs.get("providers") or [] for x in quota_out(pv)]
+    probs += cur["_quota_out"]
     if rs is None:
         # 12-19 23:40：設定を入れ替えた直後の再起動（鍵付き 96 本の確認で数十秒）で毎回 1 回だけ鳴っていた。2 回続けて答えないときだけ知らせる
         cur["_relay_down"] = int(prev.get("_relay_down") or 0) + 1
@@ -172,7 +188,7 @@ def run(now=None):
     except OSError:
         pass
     return {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime((now or time.time()) + 9 * 3600)),
-            "ok": not probs, "problems": probs}
+            "ok": not any(not p.get("info") for p in probs), "problems": [p for p in probs if not p.get("info")], "notes": [p for p in probs if p.get("info")]}
 
 
 def main():

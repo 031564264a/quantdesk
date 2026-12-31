@@ -585,6 +585,33 @@ def take_builder_pay(e, cache, events=()):
         e["slow"] = bool(e.get("slow")) and e["net_usd"] > 0
 
 
+T_BID = "0x94e79da376f3bc5202c947c2466a329832d3e9af2f4e094a18c160868453273c"      # SolverTxResult(solver, from, control ／ bidToken, bid, executed, success, result)
+
+
+def take_bid(e, cache, events=()):
+    """12-31：値段の更新と清算の権利を一緒に売る競り（Chainlink SVR。受け口は Atlas）の落札額を、見込みの純益から引く（1 件 1 回）。
+    ガス代にも通貨の移動の記録にも出ない。見本：Base の 0xcfc9146a…（12-31 05:37 JST）は、見込み 5,390 ドルのうち 3.19 ETH（約 4,976 ドル）を払っていた。
+    読めなければ引かずに、次の回にもう一度読む（3 回まで）。"""
+    if "bid_usd" in e or (e.get("net_usd") or 0) < 1 or e.get("bid_tries", 0) >= 3:
+        return
+    if any(x.get("bid_usd") is not None for x in same_tx(e, events)):
+        e["bid_usd"] = 0.0      # 落札額は 1 取引に 1 回だけ引く
+        return
+    e["bid_tries"] = e.get("bid_tries", 0) + 1
+    px, wei = native_usd(e["chain"], cache), 0
+    logs = rpc(e["chain"], "eth_getTransactionReceipt", [e["tx"]]).get("logs") or []
+    if not px:
+        return
+    for lg in logs:
+        if (lg.get("topics") or [""])[0] == T_BID:
+            token, bid, _ran, won = (int(lg["data"][2:][i:i + 64] or "0", 16) for i in (0, 64, 128, 192))
+            wei += bid if won and not token else 0      # native で払う落札だけ
+    e["bid_usd"] = round(wei / 1e18 * px, 4)
+    if wei:
+        e["net_usd"] = round(e["net_usd"] - e["bid_usd"], 4)
+        e["slow"] = bool(e.get("slow")) and e["net_usd"] > 0
+
+
 def unrealized(e):
     """12-20（要因 2）：見込みの純益に比べて、清算した側に残った額が 2 割にも満たない（オラクルの値段と実際の値段が違う等）。
     見本：BSC の aave_auto_bsc_0xe29a55 は見込み 10,854 ドルで、残ったのは WBNB 0.0016（約 1 ドル）。"""
@@ -955,6 +982,13 @@ def step(state):
         if time.time() - t0 > STEP_BUDGET_SEC:
             break
         take_builder_pay(e, cache, events)
+    for e in [e for e in events if (e.get("net_usd") or 0) >= 1 and "bid_usd" not in e and e.get("bid_tries", 0) < 3][:20]:
+        if time.time() - t0 > STEP_BUDGET_SEC:
+            break
+        try:
+            take_bid(e, cache, events)
+        except Exception:  # noqa: BLE001  読めなければ、次の回にもう一度
+            pass
     now = int(time.time())
     state["events"] = [e for e in events if now - e["t"] <= KEEP][-MAX_KEEP:]
     return {"opportunities": cnt["opps"], "est_net_usd": round(cnt["net"], 4), "positive": cnt["pos"], "errors": cnt["errors"],

@@ -159,7 +159,10 @@ rpc:
     - {name: ankr_fantom, chains: [fantom], url: "${ANKR_FANTOM_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
     # Chainstack Developer：月 300 万リクエスト・毎秒 25 回・ノード 1 つ → Base（速い bot が一番多いチェーン）
     # 12-20 meta：rps 15→22（研究 live-base-rps-share の 2）。errors.rate_limited が 1 時間 50 回を超えたら 15 に戻す。うち 6 は live 専用（rpc_relay の LIVE_RPS_SHARE）
-    - {name: chainstack_base, chains: [base], url: "${CHAINSTACK_BASE_URL}", rps: 22, monthly: 3000000, lanes: [live, paper], spare: true}
+    # 12-31：月 300 万回を 13 日で使い切り（12-27 20:37 JST）、送る直前の確かめの中央が 48 → 128 ms になった。使ったのは 84% が見張り（unit）・16% が送る直前の確かめ。
+    # race_only＝送る直前の確かめ（X-QD-Race）だけに使う（1 日 約 6.2 万回）。daily＝1 日の上限：300 万 ÷ 31 日 ＝ 96,774 から、入れ直しの数え漏れの分を引いた 9 万回。
+    # 2 つの印を消せば前の使い方に戻る（12-27 と同じ量なら 4〜7 日で使い切る見込み）
+    - {name: chainstack_base, chains: [base], url: "${CHAINSTACK_BASE_URL}", rps: 22, monthly: 3000000, lanes: [live, paper], spare: true, race_only: true, daily: 90000}
     - {name: fantom_pub0, chains: [fantom], url: "https://fantom-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: fantom_pub1, chains: [fantom], url: "https://rpcapi.fantom.network", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_fantom, chains: [fantom], url: "${DRPC_FANTOM_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}

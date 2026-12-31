@@ -44,6 +44,11 @@ PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|meth
                       r"api key (?:is |has been |was )?(?:disabled|deactivated|suspended|revoked|expired)|"
                       r"monthly (?:free )?(?:request |usage |credit )?(?:limit|quota) (?:has been |is |was )?(?:reached|exceeded|exhausted)", re.I)
 PLAN_CODES = {401, 402, 403, 404, -32601}
+# 12-31：月の枠を使い切った断り。Chainstack は混雑と同じ番号（-32005）で「You've reached your monthly quota of Request Units (RUs)…」と返す。前は混雑と数えて 10 秒から
+# 休ませ直し、点検（relay_doctor）にも名前が出ず、Base でいちばん速い口が 12-27 20:37 から止まったことに気づけなかった。番号より先に文で見分け、提供元ごと 1 時間外す
+# （並走の中でも）。1 日の枠（daily …・ARCHIVE_QUOTA_ERR）と毎秒の断りには当てない。文の中の支払いの勧めには従わない（オーナーだけ）
+MONTH_OUT_ERR = re.compile(r"(?:reached|exceeded|exhausted|used up) (?:your |the )?monthly (?:\w+ ){0,3}?(?:quota|limit)\b|"
+                           r"monthly (?:\w+ ){0,3}?(?:quota|limit) (?:has been |is |was )?(?:reached|exceeded|exhausted)", re.I)
 # 要求の形によって一部の提供元だけが断るエラー（allnodes/publicnode の -32701「Please specify an address」）。
 # 提供元を止めず、その要求だけ別の提供元に回す（2026-12-13 16:13Z：arb_paper_ink 51 周回中 26、soneium 27 件がこれで失敗。
 # 同じチェーンの rpc-gel・dRPC は address 無しの eth_getLogs を受け付ける）。どこも受け付けなければ最後のエラーを返す。
@@ -315,6 +320,8 @@ SEND_TIMEOUT = 8.0
 
 def lane_ok(lane: str, p) -> bool:
     """その列が使える提供元か。本番に出た作り手の単位（unit）は、本番用と paper 用の両方を使える。"""
+    if p.race_only or not p.day_ok():         # 送る直前の確かめ（race）だけの口・今日の上限を使い切った口
+        return False
     return ("live" in p.lanes or "paper" in p.lanes) if lane == UNIT_LANE else lane in p.lanes
 
 
@@ -382,6 +389,10 @@ def send_within(lane, cut, send=None):
     return out
 
 
+def utc_day() -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
 @dataclass
 class Provider:
     name: str
@@ -420,6 +431,22 @@ class Provider:
     cuts: int = 0                 # 12-30：答えが 1 つも無いまま、短い時間（X-QD-Cut）で続けて見切った回数
     cut_at: float = -1e18         # 最後に数えた時刻
     slow: dict = field(default_factory=dict)      # メソッド -> この時刻までは後回し（急ぎの呼び出しで、cut を超えてやっと答えた所）
+    # 12-31：月の枠の小さい、いちばん速い口（chainstack_base）を月の途中で使い切らないように。used_month は入れ直しのたびに 0 に戻るので歯止めにならず
+    # （枠切れの直前でも「残り 88.6%」）、84% を見張り（unit）が使って 7.4 日分の速さで減っていた。config の 2 つの印を消せば前の動きに戻る
+    race_only: bool = False       # 送る直前の確かめ（X-QD-Race の並走）だけに使う。署名済みの取引の送信は今までどおり
+    daily: int = 0                # 1 日（UTC）の上限。0 は無し
+    day: str = ""                 # 数えている日
+    day_from: int = 0             # その日の始まりの calls（入れ直す前に使った分だけ、小さくしておく）
+    month_out: bool = False       # 月の枠切れと断られてから、まだ 1 度も答えていない
+
+    def day_used(self) -> int:
+        today = utc_day()
+        if self.day != today:
+            self.day, self.day_from = today, self.calls
+        return self.calls - self.day_from
+
+    def day_ok(self) -> bool:
+        return not self.daily or self.day_used() < self.daily
 
     def resolved_url(self) -> str:
         return re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), self.url)
@@ -466,7 +493,7 @@ class Provider:
                 self.extra, self.grow_hold = 0.0, now + min(GROW_HOLD_SEC, GROW_HOLD_FIRST * 2 ** min(20, self.grow_drops))
                 self.grow_drops += 1
             return
-        self.streak = 0
+        self.streak, self.month_out = 0, False
         self.grow(now)
         if self.rate_now and now - self.rate_at >= RATE_UP_SEC:
             self.rate_now = min(self.rps, self.rate_now + max(0.5, self.rps * 0.1))
@@ -756,6 +783,11 @@ class Router:
             p.cooldown_until = max(p.cooldown_until, now + sec)
         if err is not None:
             note_last_err(p, kind, err, method, self.clock())
+
+    def _month_out(self, p: Provider, err, method):
+        """月の枠切れ：提供元ごと 1 時間外す（毎秒の速さは下げない。戻ったらすぐ元の速さで使う）。"""
+        p.month_out = True
+        self.report_error(p, "plan_limited", err, method)
 
     def report_cut(self, p: Provider, since: float) -> bool:
         """短い時間（X-QD-Cut）で見切った。すぐ同じ所に聞き直してよければ True。
@@ -1133,6 +1165,10 @@ class Router:
                     p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC
                 last_plan_err = res
                 continue
+            if err and is_month_out(err):
+                self._month_out(p, err, method)
+                last_plan_err = res
+                continue
             if err and is_rate_error(err):
                 self.report_error(p, "rate_limited", err, method)
                 continue
@@ -1274,18 +1310,17 @@ class Router:
         with self.lock:
             self.live_seen[chain] = self.live_real[chain] = now
             skip = self._behind(chain, method) | self._stale(chain)
-            ps = [p for p in self.on_chain(chain) if lane in p.lanes and not p.pending and now >= p.cooldown_until and p.name not in skip
+            ps = [p for p in self.on_chain(chain) if lane in p.lanes and p.day_ok() and not p.pending and now >= p.cooldown_until and p.name not in skip
                   and p.bad_methods.get(method, 0) <= now and p.fail_score(now) <= FAIL_DEMOTE and p.rps_ok(now)]
             ps = sorted(ps, key=lambda p: self._race_score(p, method, now))[:RACE_N]
+            if len(ps) < 2 and not (ps and ps[0].race_only):      # 12-31：確かめ専用の口が空いていれば、ほかが埋まっていても、そこに聞く
+                return None
             for p in ps:
                 p.window.append(now)
                 p.used_month += 1
                 p.calls += 1
                 self.usage[(lane, p.name)] += 1
-            if len(ps) >= 2:
-                self.race_n["races"] += 1
-        if len(ps) < 2:
-            return None
+            self.race_n["races"] += 1
 
         def one(p):
             t = self.clock()
@@ -1309,7 +1344,9 @@ class Router:
                 return p, res
             if isinstance(err, dict) and (err.get("code") == 3 or "revert" in str(err.get("message", "")).lower()):
                 return p, res                      # 契約の取り消し：提供元のせいではない
-            if isinstance(err, dict) and is_rate_error(err):
+            if isinstance(err, dict) and is_month_out(err):
+                self._month_out(p, err, method)
+            elif isinstance(err, dict) and is_rate_error(err):
                 self.report_error(p, "rate_limited", err, method)
             else:                                  # そのメソッドに答えない所は、しばらく並走に入れない（ふつうの道の選び方は変えない）
                 with self.lock:
@@ -1461,7 +1498,8 @@ class Router:
                            "log_range": dict(p.log_range), "heads": dict(p.heads), "behind": sorted(p.behind_at), "call_ms": round(p.lat_ew, 1), "age": [p.ages[0], round(p.ages[1] / p.ages[0], 3) if p.ages[0] else None, round(p.age_ew, 3)], "late": [p.lates, round(p.late_ew, 3)], "last_err": dict(p.last_err),
                            "chains": list(p.chains), "rps": p.rps, "rps_now": round(p.eff_rps(), 2), "streak": p.streak,
                            "cooldown_sec": round(max(0.0, p.cooldown_until - self.clock()), 1),
-                           "fail": round(p.fail_score(self.clock()), 3)}
+                           "fail": round(p.fail_score(self.clock()), 3),
+                           **({"daily": {"used": p.day_used(), "day": p.day, "max": p.daily, "out": p.month_out}} if p.daily else {})}      # restore_day が読み戻す
                           for p in self.providers],
             "sent_first": dict(self.sent_first),
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
@@ -1541,6 +1579,12 @@ def is_slow_error(err: dict, method: str) -> bool:
     if method == "eth_simulateV1" and SIM_GAS_ERR.search(msg):
         return True
     return bool(SLOW_ERR.search(msg)) or (method == "eth_getLogs" and bool(SLOW_LOGS_ERR.search(msg) or LOGS_MISSING_ERR.search(msg)))
+
+
+def is_month_out(err: dict) -> bool:
+    """月の枠を使い切った断りか。混雑と同じ番号で来るので、is_rate_error より先に見る。契約の取り消しは False。"""
+    msg = str(err.get("message", ""))
+    return err.get("code") != 3 and "revert" not in msg.lower() and bool(MONTH_OUT_ERR.search(msg))
 
 
 def is_rate_error(err: dict) -> bool:
@@ -2001,11 +2045,30 @@ def probe_keyed(ps: list, send=None, timeout=6.0) -> list:
     return kept
 
 
+DAY_FILE = Path(__file__).resolve().parents[2] / "wiki" / "status" / "relay_stats.json"      # GET / の写し（qd-sync が 3〜15 分ごとに書く）
+
+
+def restore_day(ps: list, path=None) -> None:
+    """1 日の上限のある提供元だけ、入れ直す前に今日使った回数と、枠切れの印を読み戻す。読めない・形が違うときは 0 から数える。"""
+    if not any(p.daily for p in ps):
+        return
+    try:
+        was = {q["name"]: q["daily"] for q in json.loads(Path(path or DAY_FILE).read_text(encoding="utf-8"))["providers"] if q.get("daily")}
+        for p in ps:
+            d = was.get(p.name) if p.daily else None
+            if d:
+                p.month_out = bool(d.get("out"))      # 1 度答えるまでは枠切れのまま（入れ直すたびに消えて、知らせが鳴り直さないように）
+                if d["day"] == utc_day():
+                    p.day, p.day_from = d["day"], p.calls - max(0, int(d["used"]))
+    except Exception as e:  # noqa: BLE001
+        print("[relay] restore_day:", type(e).__name__, flush=True)
+
+
 def build_router(cfg: dict, mine=None) -> Router:
     """mine（チェーン名 → この係の担当か）を渡すと、担当のチェーンの提供元だけで作る（分けた係。Shards の説明）。"""
     rc = cfg["rpc"]
     keep = (lambda ps: ps) if mine is None else (lambda ps: [p for p in ps if any(mine(c) for c in p.chains)])
-    ps = keep([Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")), spare=bool(d.get("spare")))
+    ps = keep([Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")), spare=bool(d.get("spare")), race_only=bool(d.get("race_only")), daily=int(d.get("daily") or 0))
                for d in rc["providers"]])
     ps += keep(providers_from_chains(ps))
     if os.environ.get("QD_RELAY_KEYED", "1") != "0":
@@ -2015,6 +2078,7 @@ def build_router(cfg: dict, mine=None) -> Router:
         if p.name.startswith("drpc_") and "live" not in p.lanes and not set(p.chains) & LIVE_OFF_CHAINS:
             p.lanes = ["live", *p.lanes]
     ps = [p for p in ps if p.resolved_url()]   # 19:15：キーが入っていない提供元（Infura・Ankr・Chainstack など）は使わない
+    restore_day(ps)
     return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])
 
 
@@ -2310,6 +2374,21 @@ class Shards:
         return parts, info
 
 
+class RelayServer(ThreadingHTTPServer):
+    # 12-18 07:15：既定の待ち行列は 5 本。bot が同時に何十本も問い合わせると、あふれた分が「Connection reset by peer」になり、
+    # paper の単位で rpc_denied が 1 日数百回（fb_liq_aave2_polygon 796・fb_hold_comp2_sei 530 など）、本番でも約 4% 出ていた
+    request_queue_size = 512
+    daemon_threads = True
+    gone = 0      # 答えを書く前に、相手（bot）が待ちきれずに切った数
+
+    def handle_error(self, request, client_address):
+        """12-31：相手が先に切っただけのものは、落ちた記録（Traceback）にしない。入れ直した直後の 90 秒に 21 件出て、本物のエラーと見分けられなかった。数は stats の client_gone。"""
+        if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+            type(self).gone += 1
+            return
+        super().handle_error(request, client_address)
+
+
 def serve(cfg: dict):
     rc = cfg["rpc"]
     host, port = rc["listen"].split(":")
@@ -2418,7 +2497,7 @@ def serve(cfg: dict):
             if self.path == "/ping":
                 self._reply(b'{"ok": true}')
                 return
-            st = {**router.stats(), "research_gate": gate.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}, "rss_mb": rss_mb(), "mem": mem_detail()}
+            st = {**router.stats(), "research_gate": gate.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}, "rss_mb": rss_mb(), "mem": mem_detail(), "client_gone": RelayServer.gone}
             if shards is not None:
                 parts, info = shards.stats()
                 st = merge_stats(st, parts, lambda c: shards.owner(c) == 0)
@@ -2429,10 +2508,4 @@ def serve(cfg: dict):
             pass
 
     print(f"rpc relay on http://{host}:{port}/<lane>/<chain>  (GET / for stats)")
-    class Server(ThreadingHTTPServer):
-        # 12-18 07:15：既定の待ち行列は 5 本。bot が同時に何十本も問い合わせると、あふれた分が「Connection reset by peer」になり、
-        # paper の単位で rpc_denied が 1 日数百回（fb_liq_aave2_polygon 796・fb_hold_comp2_sei 530 など）、本番でも約 4% 出ていた
-        request_queue_size = 512
-        daemon_threads = True
-
-    Server((host, int(port)), H).serve_forever()
+    RelayServer((host, int(port)), H).serve_forever()

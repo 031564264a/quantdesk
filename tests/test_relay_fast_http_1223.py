@@ -86,11 +86,11 @@ def test_same_errors_both_ways(up, fast):
 def test_batch_gets_an_answer(monkeypatch):
     box = {}
 
-    class S(ThreadingHTTPServer):
+    class S(rr.RelayServer):
         def __init__(self, *a):
             super().__init__(*a)
             box["s"] = self
-    monkeypatch.setattr(rr, "ThreadingHTTPServer", S)
+    monkeypatch.setattr(rr, "RelayServer", S)
     monkeypatch.setattr(rr, "build_router", lambda cfg: rr.Router([rr.Provider("a", ["base"], "http://x", 9, 9, ["paper"])]))
     monkeypatch.setattr(rr, "start_feeds", lambda *a: {})
     monkeypatch.setattr(rr, "http_send", lambda p, pl, timeout=None: ({"jsonrpc": "2.0", "id": 1, "result": "0x5"}, 1.0))
@@ -104,5 +104,39 @@ def test_batch_gets_an_answer(monkeypatch):
         for bad in ([PL], {"id": 1}, "x"):
             assert requests.post(u, json=bad, timeout=5).json()["error"]["code"] == -32600
         assert requests.post(u, json=PL, timeout=5).json()["result"] == "0x5"
+        assert requests.get(u.rsplit("/", 2)[0], timeout=5).json()["client_gone"] == 0      # 相手が先に切った数も、数字の中に出る
     finally:
         box["s"].shutdown()
+
+
+def test_a_caller_that_hangs_up_is_counted_not_logged_as_a_crash(capfd, monkeypatch):
+    """12-31：入れ直した直後に「Exception occurred during processing of request」が 21 件出て、本物のエラーと見分けられなかった。"""
+    monkeypatch.setattr(rr.RelayServer, "gone", 0)
+    done = threading.Semaphore(0)
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            raise {"/gone": BrokenPipeError(32, "Broken pipe"), "/reset": ConnectionResetError(104, "reset")}.get(self.path) or KeyError("x")
+
+        def log_message(self, *a):
+            pass
+
+    class S(rr.RelayServer):
+        def shutdown_request(self, request):
+            super().shutdown_request(request)
+            done.release()
+
+    s = S(("127.0.0.1", 0), H)
+    s.__class__.gone = 0
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    try:
+        for path in ("/gone", "/reset", "/bug"):
+            with pytest.raises(requests.ConnectionError):
+                requests.post(f"http://127.0.0.1:{s.server_address[1]}{path}", data=b"", timeout=5)
+            assert done.acquire(timeout=5)
+    finally:
+        s.shutdown()
+        s.server_close()
+    err = capfd.readouterr().err
+    assert S.gone == 2 and err.count("Traceback (most recent") == 1 and "KeyError: 'x'" in err      # 本物のエラーは今までどおり記録に残る
+    assert rr.RelayServer.request_queue_size == 512 and rr.RelayServer.daemon_threads

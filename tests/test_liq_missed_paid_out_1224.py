@@ -60,3 +60,35 @@ def test_lenders_pools_and_burns_are_not_profit():
 def test_old_rows_are_read_again_once():
     s = (ROOT / "bots/u_liq_missed/unit.py").read_text(encoding="utf-8")
     assert '"paid" not in e["route"] and unrealized(e)][:5]' in s and 'e["route"].setdefault("paid", {})' in s
+
+
+def test_the_auction_bid_is_taken_from_the_profit(monkeypatch):
+    """12-31：Base の Aave の清算 1 件が「利益 5,390 ドル」と出ていたが、競りの落札額 3.19 ETH（0xcfc9146a… の記録そのまま）を払っていた。"""
+    m = unit()
+    w = lambda *v: "0x" + "".join(hex(x)[2:].rjust(64, "0") for x in v)
+    bid = 3190391622529915392
+    logs = [{"topics": [m.T_TRANSFER], "data": w(5)}, {"topics": [m.T_BID, "0x1", "0x2", "0x3"], "data": w(0, bid, 1, 1, 0)},
+            {"topics": [m.T_BID, "0x1", "0x2", "0x3"], "data": w(0, 9 * bid, 1, 0, 0)}, {"topics": [], "data": "0x"}]      # 落ちた入札は払っていない
+    asked = []
+    monkeypatch.setattr(m, "rpc", lambda c, meth, p: asked.append(p[0]) or {"logs": logs})
+    monkeypatch.setattr(m, "native_usd", lambda c, cache: 1559.7)
+    a, b = ({"chain": "base", "tx": "0xaa", "log_index": i, "net_usd": n, "slow": True} for i, n in ((1, 5389.85), (2, 40.0)))
+    m.take_bid(a, {}, [a, b])
+    m.take_bid(b, {}, [a, b])
+    m.take_bid(a, {}, [a, b])
+    assert a["bid_usd"] == round(bid / 1e18 * 1559.7, 4) and a["net_usd"] == round(5389.85 - a["bid_usd"], 4) == 413.7962 and a["slow"]
+    assert b["bid_usd"] == 0.0 and b["net_usd"] == 40.0 and asked == ["0xaa"]      # 同じ取引では 1 回だけ引き、1 回だけ読む
+    small = {"chain": "base", "tx": "0xbb", "log_index": 1, "net_usd": 0.5}
+    m.take_bid(small, {}, [small])
+    assert "bid_usd" not in small and asked == ["0xaa"]
+
+    def down(*a):
+        raise RuntimeError("読めない")
+    c = {"chain": "base", "tx": "0xcc", "log_index": 1, "net_usd": 9.0}
+    monkeypatch.setattr(m, "rpc", down)
+    for _ in range(5):
+        try:
+            m.take_bid(c, {}, [c])
+        except RuntimeError:
+            pass
+    assert "bid_usd" not in c and c["net_usd"] == 9.0 and c["bid_tries"] == 3

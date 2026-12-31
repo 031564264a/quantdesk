@@ -142,12 +142,16 @@ def examine(st, public, state, now):
         actions.append("本番に出た単位の列が遅い：" + "・".join(f"{c} {v:.0%}（{unit_row[c]} 回続けて）" for c, v in unit_slow.items()))
     if rebuild:
         actions.append("公開ノードの一覧を作り直して中継を再起動")
-    plan = {p["name"]: str(((p.get("last_err") or {}).get("plan_limited") or {}).get("message", ""))
+    # 12-31：月の枠切れを混雑と同じ番号で返す所がある（chainstack_base。12-27 から 12-31 まで名前が出なかった）ので、混雑に数えた文も見る
+    plan = {p["name"]: " / ".join(str(((p.get("last_err") or {}).get(k) or {}).get("message", "")) for k in ("plan_limited", "rate_limited"))
             for p in st.get("providers") or [] if (p.get("cooldown_sec") or 0) > 0}
     dead = sorted(k for k, m in plan.items() if KEY_DEAD.search(m))
     out = sorted(k for k, m in plan.items() if QUOTA_OUT.search(m) and k not in dead)
     if dead:
         actions.append(f"鍵が止められている提供元 {len(dead)}（オーナーの確認が要る）")
+    fast = [p["name"] for p in st.get("providers") or [] if p.get("daily") and p["name"] in out]
+    if fast:
+        actions.append(f"送る直前の確かめに使う、いちばん速い口（{'・'.join(fast)}）の月の無料枠が切れている")
     if out:
         actions.append(f"無料枠の使い切り・支払い待ちの提供元 {len(out)}（{'・'.join(sorted({k.split('_')[0] for k in out}))}）")
     hist = ((state.get("history") or []) + [row])[-HISTORY:]
