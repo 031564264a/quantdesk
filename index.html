@@ -254,7 +254,7 @@ const PROTO = { moonwell: "Moonwell", aave: "Aave v3", aave2: "Aave v2", aave2v3
   frxusd: "frxUSD", tcrow: "TCROW", reth: "rETH", fxb: "FXB" };
 const TYPE = { liq: "の清算", auction: "の競売", arb: "の価格差", keeper: "の作業代行", redeem: "の引き換え", peg: "の価格差", govexec: "の提案の実行", lp: "の預け入れ" };
 const ADD = { split: "分けて売る", early: "早め", timed: "時刻合わせ", curve: "Curve で売る", loop: "ループ", sake: "Sake", major: "大きい市場", old: "古い版", small: "小さい市場", morphopre: "早期" };
-const FIX = { observe: "市場の観測", liq_flash_l2: "Aave v3 の清算", liq_morpho_base: "Morpho の清算", fb_auction_comet_multi: "Compound v3 の割引買い", fb_sweep_comet: "Compound v3 の割引買い（Base）" };
+const FIX = { observe: "市場の観測", liq_flash_l2: "Aave v3 の清算", liq_morpho_base: "Morpho の清算", fb_auction_comet_multi: "Compound v3 の割引買い", fb_sweep_comet: "Compound v3 の割引買い（Base）", fb_sweep_comet_arb: "Compound v3 の割引買い（Arbitrum）" };
 const name = (id) => {
   if (FIX[id]) return FIX[id];
   const p = String(id).split("_").slice(1), t = TYPE[p[0]], who = PROTO[p[1]];

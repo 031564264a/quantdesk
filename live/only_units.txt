@@ -36,6 +36,7 @@ fb_liq_silo3_xdc
 fb_liq_aave3_scroll         # 12-30：送る直前の計算に L1 の費用を足したので本番に
 fb_liq_morphopre_base       # Base の 2 本。送るときは Moonwell の依頼が先（live/ai_live.py の execute の順番）
 fb_liq_qidao_base
-fb_auction_comet_multi      # 12-30：Compound の割引買い（Base を除く 5 チェーン。Base は 12-31 に fb_sweep_comet へ。審査済み・契約は置いてある）。急落の日の数秒の窓に間に合うように直した（notes/2026-12-30-2330-comet-discount.md）
+fb_auction_comet_multi      # 12-30：Compound の割引買い（Optimism・Polygon・Ethereum・Linea。Base は 12-31 に fb_sweep_comet へ、Arbitrum は 01-01 に fb_sweep_comet_arb へ。審査済み・契約は置いてある）。急落の日の数秒の窓に間に合うように直した（notes/2026-12-30-2330-comet-discount.md）
 paper:fb_lp_kitten_hyperevm   # 案 21。元手を持つ型の試算だけ（送信・依頼なし）。2026-12-30 から 14 日測る
-fb_sweep_comet              # 12-31：Compound の割引買いの新しい契約。送るのは Base だけ（arbitrum・optimism は速さを測るだけ）。見込みの票が通ったので本番に（notes/2026-12-31-2355-comet-sweeper-base.md）
+fb_sweep_comet              # 12-31：Compound の割引買いの新しい契約。送るのは Base だけ（optimism は速さを測るだけ）。見込みの票が通ったので本番に（notes/2026-12-31-2355-comet-sweeper-base.md）
+fb_sweep_comet_arb          # 2027-01-01：同じ契約・同じ中身で、Arbitrum だけを見る。オーナー「本番出していいですよ」（notes/2027-01-01-0600-comet-sweeper-arbitrum.md）

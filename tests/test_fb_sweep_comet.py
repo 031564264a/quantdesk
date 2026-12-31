@@ -53,7 +53,8 @@ class Everywhere:
         return True
 
 
-REAL_PLACED, u.PLACED = u.PLACED, Everywhere()
+REAL_PLACED, u.PLACED, REAL_CHAINS = u.PLACED, Everywhere(), frozenset(u.CHAINS)
+u.CHAINS.update(u.MOVED)      # Arbitrum の分は 2027-01-01 に、同じ中身の bots/fb_sweep_comet_arb に分けた。動きは同じなので、ここで一緒に確かめる
 
 
 @pytest.fixture(autouse=True)
@@ -301,6 +302,30 @@ def test_top_up_only_when_the_purse_is_low():
     assert fill(bal=2 * 10 ** 15, pay=weth) == (weth, u.ZERO, pytest.approx(10 ** 16, rel=1e-6), 0, pytest.approx(0.01 * px * 1.03e6, rel=1e-6))      # base が WETH なら、ほどくだけ
     u.NET.clear()
     assert fill(bal=2 * 10 ** 15) == u.NO_FILL                                                          # 売り場を知らない
+
+
+def test_a_small_refill_is_asked_while_the_purse_is_nearly_empty():
+    """2027-01-01：残高がガス代の 20 本分より少ない間は、着くまでに値打ちが大きく減っても通る額だけを頼む（ガス代の 3 倍・利益の 50 分の 1・0.5 ドルの、いちばん大きいもの）。
+    前は「見込みの 3 分の 1」で、12-04 の再現では、約 8 ドル受け取った当たりでも 1 ドルも足されず、残高が尽きた。Base（LOW_GAS に無い）は変えない。"""
+    ch, px = "arbitrum", 1335.8
+    usdc, weth = u.CHAINS[ch]["mids"][1], u.CHAINS[ch]["weth"]
+    u.NET[(ch, *u.pair(usdc, weth))] = (time.time(), [("0x" + "7" * 40, 0, 500)])
+
+    def ask(value, base, bal=2 * 10 ** 15, **k):
+        g = _weigh(base=base, bal=bal, value=value, **k)
+        return g["fill"][2] / 1e18 * px, g["cost"], g["fill"][4]
+    for value in (6.0, 13.0):
+        usd, cost, pay = ask(value, 3 * 10 ** 8)
+        assert usd == pytest.approx(3 * cost, rel=1e-6) and pay == pytest.approx(usd * 1.03e6, abs=2) and u.FLOOR * cost + pay / 1e6 < value      # 値打ちが半分以下に減って着いても足される
+    assert ask(1.6, 10 ** 8)[0] == pytest.approx(0.5, rel=1e-6) and ask(0.9, 10 ** 8)[0] == 0      # 0.5 ドルから。最低の値打ちに届かなくなるなら頼まない
+    assert ask(237.0, 10 ** 8)[0] == pytest.approx(4.74, rel=1e-6)                                  # 大きい見込みは 50 分の 1
+    assert ask(5911.0, 3 * 10 ** 8)[0] == pytest.approx(0.01 * px, rel=1e-6)                        # とても大きければ、前と同じく 0.012 ETH まで
+    assert ask(13.0, 10 ** 7)[0] == pytest.approx(13 / 3, rel=1e-6)                                 # 残高が足りている（20 本分より多い）間は、前と同じ
+    x = {"usd": 50_000.0, "base": u.CHAINS["base"]["mids"][1], "base_usd": 1.0, "scale": 10 ** 6}
+    u.NET[("base", *u.pair(x["base"], u.CHAINS["base"]["weth"]))] = (time.time(), [("0x" + "7" * 40, 0, 500)])
+    fill = u.top_up("base", {"lots": [(x, [])], "value": 13.0, "cost": 0.5}, (10 ** 9, 0, 0, 10 ** 15), px)
+    assert fill[2] / 1e18 * px == pytest.approx(0.003 * px, rel=1e-6) and "base" not in u.LOW_GAS    # Base は前と同じ（min(0.004 ETH まで, 3 分の 1)）
+    u.NET.clear()
 
 
 def test_packed_is_close_to_the_compressed_size():

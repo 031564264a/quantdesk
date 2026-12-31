@@ -269,4 +269,4 @@ def test_the_record_stays_on_the_server():
 
 
 def test_the_new_discount_unit_waits_one_second_after_a_success(m):
-    assert m.SEND_GAP_OK["fb_sweep_comet"] == 1 and m.SEND_GAP_OK["fb_auction_comet_multi"] == 3
+    assert m.SEND_GAP_OK["fb_sweep_comet"] == m.SEND_GAP_OK["fb_sweep_comet_arb"] == 1 and m.SEND_GAP_OK["fb_auction_comet_multi"] == 3

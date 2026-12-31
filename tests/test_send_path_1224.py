@@ -275,6 +275,29 @@ def test_moonwell_goes_before_other_units_with_orders(tmp_path, monkeypatch):
     assert order == ["cx_a", "cx_b"]
 
 
+def test_base_discount_goes_before_a_bigger_order_on_a_slower_chain(tmp_path, monkeypatch):
+    """01-01：Base の割引買いは、入るまで 1.0 秒と 1.2 秒の間で取れる額が崖のように落ちる。ほかのチェーンの、見込みがもっと大きい依頼の確認（0.1〜0.3 秒）を待たせない。"""
+    m, now, sent, _ = _setup(tmp_path, monkeypatch, units=(("cx_a", "arbitrum", CTR), ("cx_b", "base", CTR2)))
+    assert m.FIRST == {"fb_sweep_comet"} and not m.FIRST & m.EV_UNITS
+    b = m.board()
+    b["cx_a"]["latest"]["intents"][0]["why"] = "純益 900.0 ドル"
+    b["cx_b"]["latest"]["intents"][0]["why"] = "純益 5.0 ドル"
+    monkeypatch.setattr(m, "board", lambda: json.loads(json.dumps(b)))
+    order, real_gate = [], m.gate
+    monkeypatch.setattr(m, "gate", lambda unit, bb: order.append(unit) or real_gate(unit, bb))
+    _run(m, now)
+    assert order == ["cx_a", "cx_b"]                                      # 印が無ければ、見込みの大きい順
+    order.clear()
+    monkeypatch.setattr(m, "FIRST", frozenset({"cx_b"}))
+    _run(m, now + 1)
+    assert order == ["cx_b", "cx_a"]
+    order.clear()                                                          # Moonwell は、見込みの字が無い依頼でも、割引買いより先（前と同じ）
+    monkeypatch.setattr(m, "EV_UNITS", frozenset({"cx_a"}))
+    b["cx_a"]["latest"]["intents"][0]["why"] = "次の更新を待つ大口"
+    _run(m, now + 2)
+    assert order == ["cx_a", "cx_b"]
+
+
 def test_intent_files_are_read_once_until_they_change(tmp_path, monkeypatch):
     m = B._load(tmp_path, monkeypatch)
     d = tmp_path / "intents"

@@ -1,18 +1,19 @@
-"""fb_sweep_comet：Compound v3（Comet）が引き取った担保の割引売りを、着いた時の値段で量を決めて、いくつもの売り場に分けて買って売る単位（Arbitrum・Optimism・Base）。
+"""fb_sweep_comet：Compound v3（Comet）が引き取った担保の割引売りを、着いた時の値段で量を決めて、いくつもの売り場に分けて買って売る単位。
 
-12-31 のこの版は測るだけ（見込みの票は research）：契約を置くためのファイル（live/）は無く、送る係は触れない。急落の時に「在庫が見えてから依頼ができるまで」が何 ms かを、
-  作り物の在庫で測って成績表の practice_ms に残す（下の「練習」）。その数字で、置く単位にするかどうかを決める（notes/2026-12-31-0930-arb-practice.md）。
+同じ中身の単位が 2 本ある（NAME の 1 行だけが違う。テストが確かめる）：bots/fb_sweep_comet は Base（Optimism は練習で速さを測るだけ）、bots/fb_sweep_comet_arb は Arbitrum。
+  1 本にまとめないのは、送る係（live/ai_live.py）の「取り消しの後の 60 秒の休み」「1 日の損 3 ドルで止める枠」「1 回の依頼は 3 件まで」が単位ごとだから。まとめると、片方のチェーンの外れが、もう片方の買いまで止める。
+  直すときは 2 本とも直す（チェーンの分担は MINE）。
 
 まねた相手（notes/earners/2026-12-23-comet-buycollateral-crash-day.md、売り場と手取りは notes/2026-12-30-2330-comet-discount.md）：
   0xf000042d2b48921c234f15d167e7874f594f303e・0x48daab9f7ed6e3184c26d9ddaccc356d52d6237f・0x473669bc4006c84b1dccb3f99151b61af49fc02d
   元手なし（プールから先に受け取り、同じ取引で Comet に払う）で、1 つの取引の中で v3 型のいくつもの売り場に分けて売る。
 bots/fb_auction_comet_multi との違い：あちらは「買う額」を送る前に決めるので、着いた時に在庫や値段が動いていると取り消しになる（12-05 の外れの多くがこれ）。
-  こちらの契約（CometSweeper。まだ置いていないので、この単位の中の RUNTIME を仮の番地に置いて試す）は、送るのは道の一覧だけで、量は着いた時の値段と在庫から契約の中で決める。だめな道だけ飛ばし、合計が最低の値打ちに届かなければ全体を取り消す。
+  こちらの契約（CometSweeper。試す時は、この単位の中の RUNTIME を仮の番地に置く）は、送るのは道の一覧だけで、量は着いた時の値段と在庫から契約の中で決める。だめな道だけ飛ばし、合計が最低の値打ちに届かなければ全体を取り消す。
 
 しくみ：在庫（getCollateralReserves）を 1 往復で見る → 売り場の値段・深さ・残高を 1 往復で読み、道を 1 本ずつ選ぶ（選んだ道の分だけ値段を動かしてから次を選ぶ）
   → 道を 1・2・3…本と増やした組を、本番と同じ契約で 1 往復で試す → ガス代の後にいちばん残る組を依頼（intents）に出す。
 自分では引き取り（absorb）を起こさない。割り込み（サンドイッチ・フロントラン）はしない。他人の利益は est_net_usd に数えない。自己完結（他の bot を import しない）。
-Arbitrum では、公式の配信で引き取りが並んだのが見えたら、間隔を待たずにすぐ見に行く（FEED_ON。いまは練習だけ。契約を置くと、本物の見張りでも使う）。
+Arbitrum では、公式の配信で引き取りが並んだのが見えたら、間隔を待たずにすぐ見に行く（FEED_ON）。
 """
 import json
 import math
@@ -63,6 +64,9 @@ CHAINS = {
                  "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca", "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b"),
         "min_usd": 1.0},
 }
+# この単位が見るチェーン（2027-01-01 に Arbitrum を fb_sweep_comet_arb に分けた）。MOVED は、もう 1 本が見る分
+MINE = {"fb_sweep_comet": ("base", "optimism"), "fb_sweep_comet_arb": ("arbitrum",)}[NAME]
+MOVED = {c: CHAINS.pop(c) for c in tuple(CHAINS) if c not in MINE}
 V3_FEES = (100, 500, 2500, 3000, 10000)
 CL_TICKS = (1, 10, 50, 100, 200)
 
@@ -87,6 +91,8 @@ GAS_WEIGHT = 100.0                              # 警報の間、組を選ぶと
 FLOOR = 1.5                                     # 最低の値打ち＝ガス代の何倍か。見込みの割合では決めない（大きい在庫ほど、着くまでに動く）
 GAS_FULL = {"arbitrum": 0.012, "optimism": 0.004, "base": 0.004}      # 送る財布のガスの残高（ETH）がこれより少なければ、利益の一部をガスに替えて足す
 FILL_PART = 3                                   # 足すのは利益の 3 分の 1 まで
+FILL_LOW = (0.5, 3, 50)                         # 残高が少ない間（LOW_GAS の本数分より少ない）に頼むのは、0.5 ドル・ガス代の 3 倍・利益の 50 分の 1 の、いちばん大きいものまで。着くまでに値打ちは何分の 1 にもなり、
+                                                # 頼んだ額に届かないと 1 ドルも足されない（12-04 の再現：約 8 ドル受け取った当たりで補充 0 → 残高が尽きて、次の大口に送れなかった）
 LOW_GAS = {"arbitrum": (20, 20)}                # (本数, 倍)：送る財布のガスが、いまのガス代でこの本数分より少ない間は、値打ちがガス代のこの倍以上の機会だけに使う（足りている時は、小さいものも今までどおり送る）
 TX_WRAP = 130                                   # 署名など、データの外の分のバイト（12-05 の相手の取引 3 件の受領書で合わせた）
 L1_ASK = {"arbitrum": ("0x000000000000000000000000000000000000006c", "getPricesInWei()", (), 1, 1),
@@ -141,7 +147,7 @@ FEED, WAKE = {}, {}                             # 配信への問い合わせの
 # notes/2026-12-31-1900-base-validity-tx.md）。値段が動いている間と、黒字の線の近くに大きい在庫がある間は、決めた間隔ではなく、新しいブロックの知らせ（中継の qd_newHead）ごとに見る。
 # 大きい在庫があれば、その売り場の値段も 1 回の読み取りで一緒に読み、もうけの見込みは手元で計算して、見込みがある時だけ試す（毎ブロック見ても、試すまでの往復は 1 回）
 # 契約を置くチェーン（live/live.yaml の chains と同じ。テストが確かめる）。ほかのチェーンは、見つけて練習で測るだけで、依頼は出さない（fb_auction_comet_multi が出す）
-PLACED = frozenset({"base"})
+PLACED = frozenset({"base", "arbitrum"} & set(MINE))
 HEAD_ON = frozenset({"base"})                   # 空にすると、前の形（決まった間隔だけ）に戻る
 HOT_USD, HOT_GAP, HOT_KEEP = 1000.0, -0.02, 5.0      # 急ぐ在庫：この額以上で、いちばん良い道の値段が割引の値段の 2% 下より上。最後にそう見えてから、この秒数の間は急ぐ
 HEAD_WAIT_MS, HEAD_LOOKS, HEAD_SEC, HEAD_LATE = 1000, 3, 0.4, 3.0      # 知らせを待つ長さ、知らせのブロックの状態がまだ読めない時に見直す回数と秒数の上限、ブロックの時刻からこの秒数より遅れて届いた知らせの料金は使わない
@@ -720,9 +726,14 @@ def top_up(chain, g, fee, px):
     残高が GAS_FULL の半分より多いとき・利益が小さいとき・足すと最低の値打ちに届かなくなるときは何もしない。"""
     full, bal = GAS_FULL.get(chain, 0), fee[3]
     x = max((x for x, _ in g["lots"]), key=lambda x: x["usd"])
-    usd = 0 if bal is None or bal / 1e18 > full / 2 else min((full - bal / 1e18) * px, g["value"] / len(g["lots"]) / FILL_PART)
+    usd, least, each = 0, 1, g["value"] / len(g["lots"])
+    if bal is not None and bal / 1e18 <= full / 2:
+        usd = min((full - bal / 1e18) * px, each / FILL_PART)
+        if bal / 1e18 * px < LOW_GAS.get(chain, (0, 0))[0] * g["cost"]:
+            least = FILL_LOW[0]
+            usd = min(usd, max(least, FILL_LOW[1] * g["cost"], each / FILL_LOW[2]))
     pay = int(usd * 1.03e6) + 1
-    if usd < 1 or g["value"] - pay / 1e6 < FLOOR * g["cost"]:
+    if usd < least or g["value"] - pay / 1e6 < FLOOR * g["cost"]:
         return NO_FILL
     weth, amount = CHAINS[chain]["weth"], int(usd / px * 1e18)
     if x["base"] == weth:
@@ -1656,6 +1667,7 @@ def practice_tick(state, res):
     """本物の step の終わりに 1 回呼ぶ。静かな時だけ練習を裏で始め、終わっていれば結果を成績表に置く。待たない。"""
     practice_log(state)
     now, why, job = clock(), unquiet(res), TRY["job"]
+    turns = [c for c in PRACTICE if c in CHAINS]
     if why:
         TRY.update(stop=True, calm=None)
         TRY["rest"][why] = TRY["rest"].get(why, 0) + 1
@@ -1666,8 +1678,8 @@ def practice_tick(state, res):
         TRY["line"] = out.pop("line_input", TRY["line"])
         practice_note(res, TRY["chain"], out)
         res["practice_wait"] = TRY["line"]
-    elif not job and not why and now - TRY["calm"] >= CALM_SEC and now - TRY["at"] >= (EVERY_SEC if all(len(practice_rows(c)) >= ENOUGH for c in PRACTICE) else FIRST_SEC):
-        chain = list(PRACTICE)[TRY["turn"] % len(PRACTICE)]
+    elif not job and not why and now - TRY["calm"] >= CALM_SEC and now - TRY["at"] >= (EVERY_SEC if all(len(practice_rows(c)) >= ENOUGH for c in turns) else FIRST_SEC):
+        chain = turns[TRY["turn"] % len(turns)]
         TRY["turn"] += 1                        # 道をまだ調べていないチェーンは飛ばす（次の回に、次のチェーン）
         if practice_ready(state, chain):
             seed = {p: {k: v for k, v in state[p].items() if k == chain or k.startswith(chain + "|")} for p in SEED}

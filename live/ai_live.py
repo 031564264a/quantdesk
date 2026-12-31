@@ -111,7 +111,7 @@ SEND_GAP = 60                                 # 同じ単位の送信の間隔�
 SEND_GAP_LIQ = 3
 SEND_GAP_OK = {"fb_liq_midnight_base": 3, "fb_liq_moonwell_base": 3, "fb_liq_moonwell_split_base": 3, "fb_liq_moonwell_early_base": 3,
                "fb_auction_comet_multi": 3,      # 12-30：Compound の割引買い。急落の日は、分けて買う方が多く残る（notes/2026-12-30-2330-comet-discount.md）
-               "fb_sweep_comet": 1}      # 12-31：その作り直し（まだ置いていない）。12-05 の Arbitrum の山の再現で、間隔 3 秒 5,450 ドル・1 秒 6,512 ドル
+               "fb_sweep_comet": 1, "fb_sweep_comet_arb": 1}      # 12-31：その作り直し（Base と、2027-01-01 に分けた Arbitrum）。12-05 の Arbitrum の山の再現で、間隔 3 秒 5,450 ドル・1 秒 6,512 ドル
 # 12-30 オーナー指示「利益が最大化する方法をお願いします」：取り消しの後の休み（SEND_GAP）の間でも、次の依頼の純益の見込みが「その取り消しで払ったガス代 × BAD_MUL」以上なら待たない。
 # 01-31 の Optimism の Compound では、0.003 ドルの取り消し 1 回の後の 60 秒で、約 850 ドルを取り逃していた（再現）。続けて BAD_MAX 回取り消されたら、今までどおり休む。
 # 送る前の確認（試算・閉じ込め・値段）と、1 回・1 日の上限は変わらない。自分の入札を持つ Moonwell（EV_UNITS）と、結果が分からない（受領書なし）ときは、今までどおり休む
@@ -1138,6 +1138,9 @@ def best_share(got_usd, top):
 
 # 12-26 オーナー指示「どちらのbotも期待純利益がマイナスの場合は送信しない」。取り消しになる見込みまで入れて数える単位
 EV_UNITS = frozenset({"fb_liq_moonwell_base", "fb_liq_moonwell_split_base", "fb_liq_moonwell_early_base"})
+# 依頼が重なった時に、上の Moonwell のすぐ次に確かめる単位（2027-01-01）。Base のブロックは 0.2 秒ごとで、割引買いは入るまで 0.8〜1.0 秒なら 3 日で 2,163〜2,838 ドル、1.2 秒なら 192 ドル（12-03〜05 の再現）。
+# ほかの 1 本の確認は 0.1〜0.3 秒かかるので、数秒の窓のほかのチェーンは後にする
+FIRST = frozenset({"fb_sweep_comet"})
 EV_PRIOR = (9, 1)      # 記録が少ない間の見積もり（10 本中 9 本成功）。実際の成功・取り消しをこれに足して割合を出す
 # 実績の無い早い入口は、先に取られることを多めに見込む（30 日の再現で、1 秒の遅れなら 59 件中 19 件の勝ち）
 EV_PRIOR_BY = {"fb_liq_moonwell_early_base": (2, 8)}
@@ -1885,7 +1888,9 @@ PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
                "fb_liq_aave3_scroll",
                # 12-31：Compound の割引買いの新しい契約（Base）。約 0.02 ドル。在庫が溜まるのは 1 年に 5〜6 回の急落の時だけで、取れるのは最初の 1 秒なので、依頼が出てから置くと間に合わない
                # 見込みの票：bots/fb_sweep_comet/prospect.json、理由と数字：notes/2026-12-31-2355-comet-sweeper-base.md
-               "fb_sweep_comet"}
+               "fb_sweep_comet",
+               # 2027-01-01 オーナー「本番出していいですよ」：同じ契約を Arbitrum に。約 0.07 ドル。見込みの票：bots/fb_sweep_comet_arb/prospect.json、数字：notes/2027-01-01-0600-comet-sweeper-arbitrum.md
+               "fb_sweep_comet_arb"}
 
 
 def plus_seen(unit, chain, v):
@@ -3232,7 +3237,7 @@ def practice_save():
 # ---- 割引買い（Compound v3 の在庫）の練習。12-31：Arbitrum・Optimism は本番の送信が 0 件で、送る道が最後まで通るか・何 ms かかるかを、急落の日の前に確かめておく。notes/2026-12-31-0930-arb-practice.md ----
 # 単位が静かな時に作った依頼（作り物の在庫で、本番と同じ見つけ方・決め方をしたもの）を成績表の practice に置く。ここではそれを、在庫があることにして署名の直前まで通す。
 # 署名の係・送信・番号の取り置き・帳簿には触れない（Moonwell の練習と同じ）。1 つの入力は 1 回だけ（live の口を使うと、同じチェーンのほかの口の枠が 10 秒減るため）
-PRACTICE_STOCK = ("fb_sweep_comet", "fb_auction_comet_multi")
+PRACTICE_STOCK = ("fb_sweep_comet", "fb_sweep_comet_arb", "fb_auction_comet_multi")
 PRACTICE_OLD_SEC = 900                 # これより前に作られた入力は使わない（値段が動いたための取り消しを、道の故障と見分ける）
 _PRACTICE_SEEN, _PRACTICE_REST = {}, {}      # 「単位@チェーン」→ 通した入力の時刻・まだ通していない理由
 
@@ -3459,8 +3464,8 @@ def execute(signer_cls=KmsSigner, now=None):
     private_settle(today, report, now)
     # 開く時刻が決まっている単位を先に。12-24：その次に、中身のある依頼がある単位を先に（前は台帳の順で、依頼のある単位が後ろだと前の単位の関門の分だけ待った）
     pick = only_units()
-    # 12-30：依頼のある Moonwell をいちばん先に（0.2〜数秒の勝負。ほかの bot を本番に戻したので、急落で依頼が重なっても、その確認を待たせない）
-    for unit, chains in sorted(reg.items(), key=lambda x: (not (x[0] in EV_UNITS and _hot(b, x[0], now)), x[0] not in PRE_OPEN and x[0] not in PRE_OPEN_ONCE, not _hot(b, x[0], now), -_top_net(b, x[0], now))):
+    # 12-30：依頼のある Moonwell をいちばん先に（0.2〜数秒の勝負。ほかの bot を本番に戻したので、急落で依頼が重なっても、その確認を待たせない）。01-01：その次に、依頼のある Base の割引買い（FIRST）
+    for unit, chains in sorted(reg.items(), key=lambda x: ((0 if x[0] in EV_UNITS else 1 if x[0] in FIRST else 2) if _hot(b, x[0], now) else 2, x[0] not in PRE_OPEN and x[0] not in PRE_OPEN_ONCE, not _hot(b, x[0], now), -_top_net(b, x[0], now))):
         if pick and unit not in pick:
             continue
         v = b.get(unit) or {}

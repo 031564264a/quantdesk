@@ -75,10 +75,13 @@ MIN_EVIDENCE = 3
 MAX_AGE_DAYS = 14      # 12-31 監査：票に期限が無く、源がもう無い古い測定でも通った（12-30 の Avalanche の大口は 25 日前の急落の日に使い切られていた）
 # 自分の遅れの下限（秒）。出来事が起きてから自分の取引がブロックに入るまで。実測のあるチェーンだけ個別に書く。
 # base：値段の更新に気づいてから送るまで 中央 0.14〜0.20 秒・95% 0.35 秒（status/ai_live_practice.json、12-30）＋ブロックに入るまで。
+# arbitrum：サーバーの練習の 95% の和（2027-01-01）。取引の時刻 → 単位の依頼 1.33 秒（125 件）＋ 送る係が気づくまで 0.09 秒（111 件）＋ 送る直前の確かめ 0.18 秒（102 件）
+#   ＋ 署名と送信 0.3 秒 ＋ 着地 0.4 秒（この 2 つは余裕を見た推定。Base で本当に送った 4 本は 0.10〜0.17 秒と 0.26〜0.37 秒）＝ 2.30 秒を切り上げて 3 秒。
+#   Arbitrum で本当に送って測った値ではない（決め方：notes/2026-12-31-0930-arb-practice.md の 3 章、数字：notes/2027-01-01-0600-comet-sweeper-arbitrum.md）
 # ほかのチェーンは実測が無いので、2 ブロック＋2 秒か 4 秒の大きい方。実測が取れたら、その数字に書き換える（小さくするのは実測があるときだけ）。
 BLOCK_SEC = {"ethereum": 12.0, "base": 2.0, "optimism": 2.0, "arbitrum": 0.26, "polygon": 1.5, "avalanche": 1.07, "bsc": 0.45, "gnosis": 5.1,
              "linea": 9.88, "scroll": 2.0, "berachain": 2.0, "sei": 0.47, "soneium": 2.0}
-DELAY_FLOOR = {"base": 1.0}
+DELAY_FLOOR = {"base": 1.0, "arbitrum": 3.0}
 DEFAULT_BLOCK_SEC = 2.0
 TX = re.compile(r"^0x[0-9a-fA-F]{64}$")
 DAY = re.compile(r"^20\d\d-\d\d-\d\d$")

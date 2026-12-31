@@ -88,9 +88,9 @@ CHAINS = {
         "native_src": ("0x8d38a3d6b3c3b7d96d6536da7eef94a9d7dbc991", "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f"),
         "v3": ("0x31fafd4889fa1269f7a13a66ee0fb458f27d72a9", PANCAKE), "cl": ("0xae334f70a7fc44fcc2df9e6a37bc032497cf80f1",), "alg": (), "pools": (), "l1_usd": 0.0, "min_usd": 5.0},
 }
-# 12-31：Base は、着いた時の値段と在庫から買う量を決める新しい契約（bots/fb_sweep_comet）に移した。同じチェーンで両方は送らない。
-# 戻すときは、この行を消し、fb_sweep_comet の PLACED から base を外す（契約は置いたままなので、そのまま動く）
-MOVED = {"base": CHAINS.pop("base")}
+# 12-31 Base（bots/fb_sweep_comet）、2027-01-01 Arbitrum（bots/fb_sweep_comet_arb）：着いた時の値段と在庫から買う量を決める新しい契約の単位に移した。同じチェーンで両方は送らない。
+# 戻すときは、そのチェーンをこの行から消し、移した先を live/only_units.txt から外す（契約は置いたままなので、そのまま動く）
+MOVED = {c: CHAINS.pop(c) for c in ("base", "arbitrum")}
 V3_FEES = (100, 500, 2500, 3000, 10000)
 CL_TICKS = (1, 10, 50, 100, 200)
 
@@ -1271,6 +1271,7 @@ def practice_tick(state, res):
     """本物の step の終わりに 1 回呼ぶ。静かな時だけ練習を裏で始め、終わっていれば結果を成績表に置く。待たない。"""
     practice_log(state)
     now, why, job = clock(), unquiet(res), TRY["job"]
+    turns = [c for c in PRACTICE if c in CHAINS]      # 移したチェーン（MOVED）は、向こうの単位が測る
     if why:
         TRY.update(stop=True, calm=None)
         TRY["rest"][why] = TRY["rest"].get(why, 0) + 1
@@ -1279,8 +1280,8 @@ def practice_tick(state, res):
     if job and job.done():
         TRY["job"] = None
         practice_note(res, TRY["chain"], job.result())
-    elif not job and not why and now - TRY["calm"] >= CALM_SEC and now - TRY["at"] >= (EVERY_SEC if all(len(practice_rows(c)) >= ENOUGH for c in PRACTICE) else FIRST_SEC):
-        chain = list(PRACTICE)[TRY["turn"] % len(PRACTICE)]
+    elif not job and not why and now - TRY["calm"] >= CALM_SEC and now - TRY["at"] >= (EVERY_SEC if all(len(practice_rows(c)) >= ENOUGH for c in turns) else FIRST_SEC):
+        chain = turns[TRY["turn"] % len(turns)]
         TRY["turn"] += 1                        # 道をまだ調べていないチェーンは飛ばす（次の回に、次のチェーン）
         if practice_ready(state, chain):
             seed = {p: {k: v for k, v in state[p].items() if k == chain or k.startswith(chain + "|")} for p in SEED}

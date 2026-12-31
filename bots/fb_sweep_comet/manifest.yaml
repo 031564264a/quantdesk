@@ -2,7 +2,7 @@ name: fb_sweep_comet
 author: earner
 type: auction                # Compound v3 が引き取った担保の割引売り（プールから先に受け取り、同じ取引で Comet に払う。利益不足は取り消し）
 template: none
-chain: base                  # 契約を置いて依頼を出すのは base だけ（unit.py の PLACED・live/live.yaml の chains）。arbitrum・optimism は見て、練習で速さを測るだけ
+chain: base                  # 契約を置いて依頼を出すのは base だけ（unit.py の PLACED・live/live.yaml の chains）。optimism は見て、練習で速さを測るだけ。arbitrum は 2027-01-01 に同じ中身の bots/fb_sweep_comet_arb へ分けた
 runner_unit: true
 interval_sec: 30
 enabled: true
@@ -15,7 +15,7 @@ earner_evidence: >
   担保を先に受け取って売り、その base で Comet.buyCollateral し、担保で返す。
 not_duplicate: >
   bots/fb_auction_comet_multi は、買う額を送る前に決める契約（CometBuyer）。12-05 の外れの多くは、着いた時に在庫や値段が動いていたことによる取り消しだった。
-  こちらは着いた時の値段と在庫から量を決める契約（CometSweeper）で、置き換えるためのもの。両方を同じチェーンで同時に送らない（12-31：base はこちら、arbitrum・optimism はまだ向こう）。
+  こちらは着いた時の値段と在庫から量を決める契約（CometSweeper）で、置き換えるためのもの。両方を同じチェーンで同時に送らない（12-31：base はこちら、01-01：arbitrum は bots/fb_sweep_comet_arb、optimism はまだ向こう）。
 simulates: >
   CometSweeper.sweep(lots, minValue, minGas, fill)（live/Contract.sol と同じ中身）を state override で仮の番地に置いて eth_call する。
 unverified: >
@@ -23,7 +23,7 @@ unverified: >
 expectation:
   expected: "ふだんは no_opportunity（在庫は塵だけ）。値下がりの日に、1 件 数十〜数千ドルの機会が、数秒〜30 秒開く。静かな日の 0 件を理由に止めない。"
   good_signs:
-    - "chains に 3 チェーンとも stock_usd が出て、errors が 0 に近い。静かな間に routes（調べた組 / 全部の組）が同じ数になる"
+    - "chains に 2 チェーンとも stock_usd が出て、errors が 0 に近い。静かな間に routes（調べた組 / 全部の組）が同じ数になる"
     - "在庫が出た日に sim_positive_step が 1 以上"
   bad_signs:
     - "market_config_bad、または rpc_denied が毎回"

@@ -43,7 +43,9 @@ def load(name, tag):
     s = importlib.util.spec_from_file_location(f"{name}_{tag}", ROOT / "bots" / name / "unit.py")
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
-    if hasattr(m, "PLACED"):      # 動きは全部のチェーンで確かめる（本物の範囲は test_fb_sweep_comet.py）
+    m.REAL = frozenset(m.CHAINS)      # 本物が見るチェーン。ほかの単位が見る分（MOVED）も戻して、動きは全部のチェーンで確かめる
+    m.CHAINS.update(m.MOVED)
+    if hasattr(m, "PLACED"):      # 本物の範囲は test_fb_sweep_comet.py
         m.PLACED = frozenset(m.CHAINS)
     return m
 
@@ -316,11 +318,12 @@ def runner():
     return r
 
 
-def test_new_unit_goes_live_on_base_only(tmp_path, monkeypatch):
-    """12-31：見込みの票が通ったので、fb_sweep_comet を本番に（契約を置くのも依頼を出すのも Base だけ。前からの単位は Base から外した）。"""
-    u, d = "fb_sweep_comet", ROOT / "bots" / "fb_sweep_comet"
+@pytest.mark.parametrize("u,chain", [("fb_sweep_comet", "base"), ("fb_sweep_comet_arb", "arbitrum")])
+def test_new_unit_goes_live_on_one_chain(tmp_path, monkeypatch, u, chain):
+    """12-31：見込みの票が通ったので、fb_sweep_comet を本番に（契約を置くのも依頼を出すのも Base だけ。前からの単位は Base から外した）。2027-01-01：Arbitrum は、同じ中身の fb_sweep_comet_arb。"""
+    d = ROOT / "bots" / u
     t = json.loads((d / "prospect.json").read_text(encoding="utf-8"))
-    assert t["kind"] == "crash" and t["decision"] == "build" and t["chain"] == "base"
+    assert t["kind"] == "crash" and t["decision"] == "build" and t["chain"] == chain
     s = importlib.util.spec_from_file_location("prospect_arb_practice", ROOT / "tools" / "prospect.py")
     P = importlib.util.module_from_spec(s)
     s.loader.exec_module(P)
@@ -329,11 +332,11 @@ def test_new_unit_goes_live_on_base_only(tmp_path, monkeypatch):
     assert lines.count(u) == 1 and "paper:" + u not in lines
     m = T._load(tmp_path, monkeypatch)
     shutil.copy(ROOT / "live" / "only_units.txt", tmp_path / "live" / "only_units.txt")
-    assert {u, LIVE} <= m.only_units() and u in m.PLACE_AHEAD and set(m.PRACTICE_STOCK) == {u, LIVE}
+    assert {u, LIVE} <= m.only_units() and u in m.PLACE_AHEAD and set(m.PRACTICE_STOCK) == {"fb_sweep_comet", "fb_sweep_comet_arb", LIVE}
     y = m.load_yaml_flat(d / "live" / "live.yaml")
     sha = hashlib.sha256((d / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-    assert y["chains"] == ["base"] and f"sha256:{sha}" in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))[u]
-    assert "base" not in MODS[LIVE].CHAINS and set(MODS[LIVE].MOVED) == {"base"}      # 同じチェーンで両方は送らない
+    assert y["chains"] == [chain] and f"sha256:{sha}" in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))[u]
+    assert set(MODS[LIVE].MOVED) == {"base", "arbitrum"} and chain not in MODS[LIVE].REAL      # 同じチェーンで両方は送らない
     split = json.loads((ROOT / "runner" / "fast_split.json").read_text(encoding="utf-8"))
     assert {u, LIVE} <= set(split["units2"]) and not runner().is_exploration(u, d)
 
