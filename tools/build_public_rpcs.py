@@ -4,6 +4,8 @@ config/public_rpcs.json に書く。中継（rpc_relay）はこれを読み、�
 
 - 対象：テストネットを除き、TVL の大きい順に上位 MAX_CHAINS チェーン。鍵の要る URL（${...} を含む）と追跡ありのものは除く。
 - 確認：eth_chainId がそのチェーン ID と一致し、eth_blockNumber が返ること（1件ずつ、10秒で打ち切り）。
+- 12-31：先頭のブロックが、同じチェーンのいちばん新しい口より STALE_SEC より古い口は入れない。番号が返るかだけを見ていて、何日も前で止まった口が
+  479 のうち 7 つ入っていた（Mantle 88 日前・Monad 28 日前・Metis 11 日前・Story 142 日前など）。そこに当たった読み取りは、古い値か空の返事になる。
 - 1チェーンにつき最大 MAX_PER_CHAIN 個の動く接続先を残す。順番は (1) ログ（eth_getLogs）を読めるもの (2) いま中継で実績のあるもの (3) 速い順。
   12-24 paper-judge（P200）：前は 1 回の速さだけで決めていて、6 時間ごとの作り直しで、失敗のほぼ無い Base の 2 本がログを読めない口に入れ替わった。
 - チェーン名：中継で使っている名前（arbitrum など）に合わせる。それ以外は chainlist の shortName を小文字にしたもの。
@@ -28,6 +30,7 @@ KNOWN = {1: "ethereum", 42161: "arbitrum", 8453: "base", 10: "optimism", 137: "p
 ALSO = {480, 81457, 1135, 1284, 1923, 21000000}
 
 
+STALE_SEC = 300                          # いちばん新しい口より先頭ブロックの時刻がこれより古い口は入れない（秒）
 LOG_SPAN = 1000                          # ログの読みを確かめる幅（ブロック）
 LOG_ADDR = "0x000000000000000000000000000000000000dead"   # 番地の指定が要る提供元があるので付ける（答えは 0 件でよい）
 PROVEN_CALLS, PROVEN_FAIL = 100, 0.10    # 実績：100 回以上呼ばれて、失敗が 1 割未満
@@ -51,6 +54,13 @@ def pick(found, proven, n=MAX_PER_CHAIN):
     return sorted(found, key=lambda f: (not f[2], f[1] not in proven, f[0]))[:n]
 
 
+def fresh(found):
+    """found = [(ms, url, ログを読めるか, 先頭の古さ〔秒〕)] から、止まっている口を外す。古さが読めなかった口（None）は残す。比べるのは「今」でなく
+    同じチェーンのいちばん新しい口（ブロックがめったに出来ないチェーンを、まるごと落とさないため）。"""
+    ages = [f[3] for f in found if f[3] is not None]
+    return [f[:3] for f in found if f[3] is None or f[3] <= min(ages) + STALE_SEC]
+
+
 def load(p, default):
     try:
         return json.loads(Path(p).read_text(encoding="utf-8"))
@@ -59,7 +69,7 @@ def load(p, default):
 
 
 def probe(url, cid):
-    """(ミリ秒, ログを読めるか)。動かなければ None。"""
+    """(ミリ秒, ログを読めるか, 先頭ブロックの古さ〔秒。読めなければ None〕)。動かなければ None。"""
     t0 = time.monotonic()
     try:
         a = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}, timeout=10).json()
@@ -71,11 +81,16 @@ def probe(url, cid):
     except Exception:  # noqa: BLE001
         return None
     try:
+        h = requests.post(url, json={"jsonrpc": "2.0", "id": 4, "method": "eth_getBlockByNumber", "params": [hex(head), False]}, timeout=10).json()["result"]
+        age = round(time.time() - int(h["timestamp"], 16))
+    except Exception:  # noqa: BLE001
+        age = None
+    try:
         flt = {"fromBlock": hex(max(0, head - LOG_SPAN)), "toBlock": hex(max(0, head - 1)), "address": LOG_ADDR}
         c = requests.post(url, json={"jsonrpc": "2.0", "id": 3, "method": "eth_getLogs", "params": [flt]}, timeout=10).json()
-        return ms, isinstance(c.get("result"), list)
+        return ms, isinstance(c.get("result"), list), age
     except Exception:  # noqa: BLE001
-        return ms, False
+        return ms, False, age
 
 
 def main():
@@ -101,7 +116,8 @@ def main():
     ok = {}
     for (cid, url), m in zip(jobs, ms):
         if m is not None:
-            ok.setdefault(cid, []).append((m[0], url, m[1]))
+            ok.setdefault(cid, []).append((m[0], url, m[1], m[2]))
+    alive, ok = sum(map(len, ok.values())), {cid: fresh(v) for cid, v in ok.items()}
     out = []
     for c in chains:
         eps = pick(ok.get(c["chainId"], []), proven)
@@ -112,6 +128,7 @@ def main():
                     "endpoints": [{"url": u, "ms": m, "logs": lg} for m, u, lg in eps]})
     (ROOT / "config/public_rpcs.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(json.dumps({"chains_tried": len(chains), "endpoints_tried": len(jobs), "chains_ok": len(out),
+                      "stale_dropped": alive - sum(map(len, ok.values())),
                       "endpoints_ok": sum(len(c["endpoints"]) for c in out),
                       "logs_ok": sum(e["logs"] for c in out for e in c["endpoints"]), "proven": len(proven),
                       "proven_kept": sum(e["url"] in proven for c in out for e in c["endpoints"]),

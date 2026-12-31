@@ -300,7 +300,69 @@ def test_small_chains_we_watch_stay_in_the_public_list(monkeypatch, tmp_path):
             (("big", 1001, 9), ("mid", 1002, 5), ("small", 1003, 1), ("World Chain", 480, 0), ("Blast", 81457, 0))]
     monkeypatch.setattr(b, "ROOT", tmp_path)
     monkeypatch.setattr(b, "requests", type("R", (), {"get": staticmethod(lambda u, timeout: type("J", (), {"json": staticmethod(lambda: rows)}))}))
-    monkeypatch.setattr(b, "probe", lambda url, cid: (100, True))
+    monkeypatch.setattr(b, "probe", lambda url, cid: (100, True, 1))
     b.main()
     got = [(x["name"], x["chain_id"]) for x in json.loads((tmp_path / "config" / "public_rpcs.json").read_text())]
     assert got == [("big", 1001), ("mid", 1002), ("worldchain", 480), ("blast", 81457)]              # 上位 2 つ＋見ているチェーン。ほかの小さいチェーンは入らない
+
+
+def test_ports_that_stopped_days_ago_are_not_listed(monkeypatch, tmp_path):
+    """先頭のブロックが古いまま止まった口（12-31：Mantle 88 日前・Story 142 日前など 7 つ）は、番号が返っても一覧に入れない。"""
+    monkeypatch.setattr(sys, "argv", ["x"])
+    b = load("tools/build_public_rpcs.py", "bpr_1231b")
+    assert b.fresh([(1, "a", True, 3), (2, "old", True, 7_600_000), (3, "slow", True, 200), (4, "?", False, None)]) == [(1, "a", True), (3, "slow", True), (4, "?", False)]
+    assert b.fresh([(1, "a", True, 50_000), (2, "b", True, 50_100)]) == [(1, "a", True), (2, "b", True)]      # みんな古い＝ブロックのほとんど出来ないチェーン：落とさない
+    assert b.fresh([(1, "a", True, None)]) == [(1, "a", True)] and b.fresh([]) == []
+    (tmp_path / "config").mkdir()
+    now, old = int(b.time.time()), 88 * 86400
+    head = {"https://good": now - 2, "https://old": now - old, "https://noblock": None}
+
+    def post(url, json, timeout):  # noqa: A002
+        r = {"eth_chainId": hex(5000), "eth_blockNumber": hex(9000), "eth_getLogs": []}.get(json["method"])
+        if json["method"] == "eth_getBlockByNumber":
+            r = head[url] and {"timestamp": hex(head[url])}
+        return type("J", (), {"json": staticmethod(lambda: {"result": r})})
+    rows = [{"name": "Mantle", "shortName": "mantle", "chainId": 5000, "tvl": 1, "rpc": list(head)}]
+    monkeypatch.setattr(b, "ROOT", tmp_path)
+    monkeypatch.setattr(b, "requests", type("R", (), {"get": staticmethod(lambda u, timeout: type("J", (), {"json": staticmethod(lambda: rows)})), "post": staticmethod(post)}))
+    b.main()
+    got = json.loads((tmp_path / "config" / "public_rpcs.json").read_text())[0]["endpoints"]
+    assert {e["url"] for e in got} == {"https://good", "https://noblock"}
+
+
+def test_reading_stops_short_of_the_head_and_never_goes_back(m):
+    assert m.span({}, "x", 100_000, 1.0, 3600) == (98_200, 99_997)                     # 初回は 30 分前から、先頭の 3 秒手前まで
+    assert m.span({"x": 99_998}, "x", 100_000, 1.0, 3600) == (99_998, 99_997)          # 新しい分がまだ無い：読まない
+    assert m.span({"x": 5}, "x", 100_000, 1.0, 3600, 500) == (96_400, 96_900)          # 遅れていたら 1 時間前から、1 回の幅まで
+    assert m.span({"x": 1}, "x", 100_000, 0.2, 3600)[1] == 100_000 - 15 and m.span({"x": 99_990}, "x", 100_000, 12.0, 3600)[1] == 99_998
+    with pytest.raises(RuntimeError, match="止まった口"):
+        m.span({"x": 100_000}, "x", 95_000, 1.0, 3600)
+
+
+def test_a_head_that_another_port_does_not_have_yet(m, monkeypatch):
+    """口ごとに先頭が少しずれる。いちばん新しい番号を、遅れた口に聞くと空の返事（12-31：X Layer・Story が 9 時間読めていなかった）。"""
+    asked = []
+
+    def rpc(chain, method, params):
+        if method == "eth_blockNumber":
+            return hex(10_000)
+        n = int(params[0], 16)
+        asked.append(n)
+        return {"timestamp": hex(1_000_000 + n)} if n <= 9_996 else None
+    monkeypatch.setattr(m, "rpc", rpc)
+    assert m.block_sec("okb", {}) == 1.0 and max(asked) <= 9_996
+
+
+def test_an_old_head_is_not_read_as_today(m, monkeypatch):
+    monkeypatch.setattr(m, "DISCOVER_CHAINS", ["okb"])
+    heads, logs = [50_000, 45_000, 50_060], []
+    monkeypatch.setattr(m, "block_sec", lambda c, k: 1.0)
+    monkeypatch.setattr(m, "rpc", lambda c, method, p: hex(heads.pop(0)))
+    monkeypatch.setattr(m, "get_logs", lambda c, a, tp, f, t: logs.append((f, t)) or [])
+    st, errs = {}, []
+    for _ in range(3):
+        c = {"errors": 0, "opps": 0, "net": 0.0, "pos": 0, "errs": {}}
+        m.discover(st, time.time(), {}, [], c, set())
+        errs.append(c["errs"].get("discover:okb", ""))
+    assert "止まった口" in errs[1] and errs[0] == errs[2] == ""
+    assert sorted(set(logs)) == [(48_200, 49_997), (49_998, 50_057)] and st["dstats"]["okb"]["sec"] == 1798 + 60   # 同じ時間を 2 回数えない

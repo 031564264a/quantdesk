@@ -137,13 +137,24 @@ def call(chain, to, data, block="latest"):
     return bytes.fromhex(ret[2:])
 
 
+def span(cur, key, latest, bs, most, blocks=None):
+    """次に読むログの範囲 (始め, 終わり)。初回は 30 分前から、回りが遅れても most 秒より古い分は飛ばす。
+    終わりは先頭の 3 秒ぶん手前：口ごとに先頭が数秒ずれていて、先頭ちょうどまで聞くと、遅れた口が「まだ無い」と断る（続きは次の回に読む）。
+    先頭が、読み終わった所より 1 分を超えて手前なら、止まった口に当たっている：読まない（何日も前の分を、いまの分として数えてしまう）。"""
+    frm = max(cur.get(key, latest - int(1800 / bs)), latest - int(most / bs))
+    if frm - latest > 60 / bs:
+        raise RuntimeError(f"先頭が、読み終わった所より {frm - latest} ブロック手前（止まった口）")
+    to = latest - max(2, int(3 / bs))
+    return frm, min(to, frm + blocks) if blocks else to
+
+
 def block_sec(chain, cache):
     """チェーンのブロック間隔（秒）を 1 日 1 回、直近 1,000 ブロックの時刻から測る。"""
     k = f"bt:{chain}"
     hit = cache.get(k)
     if hit and time.time() - hit[1] < 86400:
         return hit[0]
-    head = int(rpc(chain, "eth_blockNumber", []), 16)
+    head = int(rpc(chain, "eth_blockNumber", []), 16) - 5       # 口ごとに先頭が少しずれる：いちばん新しい番号は、別の口ではまだ空の返事になる（12-31 X Layer・Story）
     t1 = int(rpc(chain, "eth_getBlockByNumber", [hex(head), False])["timestamp"], 16)
     t0 = int(rpc(chain, "eth_getBlockByNumber", [hex(head - 1000), False])["timestamp"], 16)
     v = max(0.05, (t1 - t0) / 1000)
@@ -884,9 +895,7 @@ def discover(state, t0, cache, events, cnt, seen):
         try:
             bs = block_sec(chain, cache)
             latest = int(rpc(chain, "eth_blockNumber", []), 16)
-            frm = dcur.get(chain, latest - int(1800 / bs))
-            frm = max(frm, latest - int(3 * 3600 / bs))          # 回りが遅れても 3 時間より古い分は飛ばす
-            to = latest
+            frm, to = span(dcur, chain, latest, bs, 3 * 3600)
             # 12-16 15:50：署名を OR でまとめた 1 回の問い合わせは、Base（Morpho が 1 日 63 件）で 6,781 ブロック見ても 0 件だった
             # （決め打ちの市場の分 known も 0）。提供元が OR の topics を正しく扱わないとみて、署名ごとに分けて問い合わせる。
             # 範囲が大きすぎると断られたら半分に分ける（get_logs）。
@@ -894,7 +903,7 @@ def discover(state, t0, cache, events, cnt, seen):
             if to >= frm:
                 for tp in FAMILY:
                     logs += get_logs(chain, None, tp, frm, to)
-            dcur[chain] = to + 1
+            dcur[chain] = max(frm, to + 1)                       # 読んだ所より前へは戻さない（同じ時間を 2 回数えてしまう）
         except Exception as e:  # noqa: BLE001
             cnt["errors"] += 1
             cnt["errs"][f"discover:{chain}"] = str(e)[:160]
@@ -947,11 +956,9 @@ def step(state):
             src = {**src, "block_sec": block_sec(chain, cache)}
             src["chunk"] = max(500, min(10000, int(1800 / src["block_sec"])))   # 1 回 30 分ぶん
             latest = int(rpc(chain, "eth_blockNumber", []), 16)
-            frm = cur.get(src["id"], latest - int(1800 / src["block_sec"]))   # 初回は 30 分前から
-            frm = max(frm, latest - int(3600 / src["block_sec"]))             # 遅れても 1 時間より古い分は飛ばす
-            to = min(latest, frm + src["chunk"] * 3)
+            frm, to = span(cur, src["id"], latest, src["block_sec"], 3600, src["chunk"] * 3)
             logs = get_logs(chain, src["addr"], topic, frm, to) if to >= frm else []
-            cur[src["id"]] = to + 1
+            cur[src["id"]] = max(frm, to + 1)
             cover[src["id"]] = round(cover.get(src["id"], 0) + max(0, to - frm + 1) * src["block_sec"])
         except Exception as e:  # noqa: BLE001
             cnt["errors"] += 1
