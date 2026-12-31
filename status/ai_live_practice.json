@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-31 14:26 JST",
+ "updated": "2026-12-31 14:27 JST",
  "v": 2,
- "recover_ms": 17.9,
+ "recover_ms": 13.6,
  "price_site_ms": {
-  "p50": 240,
-  "p95": 91,
-  "p99": 91,
-  "n": 2
+  "p50": 91,
+  "p95": 119,
+  "p99": 119,
+  "n": 5
  },
  "kms_ping_ms": {
   "p50": 70,
-  "p95": 70,
-  "p99": 70,
-  "n": 4
+  "p95": 75,
+  "p99": 75,
+  "n": 9
  },
- "hot_age_ms": 746,
+ "hot_age_ms": 88,
  "units": {
   "fb_auction_comet_multi@optimism": {
    "n": 1,
@@ -115,7 +115,7 @@
    "fails": []
   },
   "fb_liq_moonwell_base": {
-   "n": 1,
+   "n": 3,
    "done": 0,
    "safe": 0,
    "total_ms": null,
@@ -131,61 +131,147 @@
    "r_sim_ms": null,
    "last": {
     "r_px_ms": 0,
-    "r_nonce_ms": 29,
-    "r_fee_ms": 134,
-    "r_gas_ms": 143,
-    "r_bal_ms": 143,
-    "r_call_ms": 212,
+    "r_nonce_ms": 35,
+    "r_call_ms": 38,
+    "r_gas_ms": 35,
     "why": "RuntimeError: {\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x7f268b0c0000000000000000000000000000000000000000000000000000000000000003\"}",
     "at_stage": "試算",
-    "fail_ms": 213,
-    "r_sim_ms": 365
+    "fail_ms": 39,
+    "r_sim_ms": 88,
+    "r_bal_ms": 89,
+    "r_fee_ms": 96
    }
   },
   "fb_liq_moonwell_split_base": {
-   "n": 1,
-   "done": 1,
-   "safe": 1,
+   "n": 3,
+   "done": 3,
+   "safe": 3,
    "total_ms": {
-    "p50": 416,
-    "p95": 416,
-    "p99": 416,
-    "n": 1
+    "p50": 389,
+    "p95": 389,
+    "p99": 389,
+    "n": 3
    },
    "quote_ms": {
-    "p50": 415,
-    "p95": 415,
-    "p99": 415,
-    "n": 1
+    "p50": 222,
+    "p95": 222,
+    "p99": 222,
+    "n": 3
    },
    "trap_ms": {
     "p50": 0,
     "p95": 0,
     "p99": 0,
-    "n": 1
+    "n": 3
    },
    "build_ms": {
     "p50": 0,
     "p95": 0,
     "p99": 0,
+    "n": 3
+   },
+   "r_call_ms": {
+    "p50": 99,
+    "p95": 99,
+    "p99": 99,
+    "n": 3
+   },
+   "r_gas_ms": {
+    "p50": 216,
+    "p95": 216,
+    "p99": 216,
+    "n": 3
+   },
+   "r_fee_ms": {
+    "p50": 117,
+    "p95": 117,
+    "p99": 117,
+    "n": 3
+   },
+   "r_px_ms": {
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "n": 3
+   },
+   "r_bal_ms": {
+    "p50": 46,
+    "p95": 46,
+    "p99": 46,
+    "n": 3
+   },
+   "r_nonce_ms": {
+    "p50": 38,
+    "p95": 38,
+    "p99": 38,
+    "n": 3
+   },
+   "r_sim_ms": {
+    "p50": 316,
+    "p95": 316,
+    "p99": 316,
+    "n": 3
+   },
+   "last": {
+    "r_px_ms": 0,
+    "r_nonce_ms": 39,
+    "r_sim_ms": 41,
+    "r_bal_ms": 46,
+    "r_fee_ms": 85,
+    "r_call_ms": 127,
+    "r_gas_ms": 216,
+    "quote_ms": 222,
+    "trap_ms": 0,
+    "build_ms": 0,
+    "total_ms": 222,
+    "safe": true,
+    "net_usd": 13.3544
+   }
+  },
+  "fb_auction_comet_multi@arbitrum": {
+   "n": 1,
+   "done": 1,
+   "safe": 1,
+   "total_ms": {
+    "p50": 182,
+    "p95": 182,
+    "p99": 182,
+    "n": 1
+   },
+   "quote_ms": {
+    "p50": 55,
+    "p95": 55,
+    "p99": 55,
+    "n": 1
+   },
+   "trap_ms": {
+    "p50": 120,
+    "p95": 120,
+    "p99": 120,
+    "n": 1
+   },
+   "build_ms": {
+    "p50": 8,
+    "p95": 8,
+    "p99": 8,
     "n": 1
    },
    "r_call_ms": {
-    "p50": 44,
-    "p95": 44,
-    "p99": 44,
+    "p50": 30,
+    "p95": 30,
+    "p99": 30,
     "n": 1
    },
    "r_gas_ms": {
-    "p50": 413,
-    "p95": 413,
-    "p99": 413,
+    "p50": 38,
+    "p95": 38,
+    "p99": 38,
     "n": 1
    },
    "r_fee_ms": {
-    "p50": 130,
-    "p95": 130,
-    "p99": 130,
+    "p50": 47,
+    "p95": 47,
+    "p99": 47,
     "n": 1
    },
    "r_px_ms": {
@@ -195,38 +281,44 @@
     "n": 1
    },
    "r_bal_ms": {
-    "p50": 33,
-    "p95": 33,
-    "p99": 33,
+    "p50": 44,
+    "p95": 44,
+    "p99": 44,
     "n": 1
    },
    "r_nonce_ms": {
-    "p50": 38,
-    "p95": 38,
-    "p99": 38,
+    "p50": 41,
+    "p95": 41,
+    "p99": 41,
     "n": 1
    },
    "r_sim_ms": {
-    "p50": 316,
-    "p95": 316,
-    "p99": 316,
+    "p50": 54,
+    "p95": 54,
+    "p99": 54,
     "n": 1
    },
    "last": {
     "r_px_ms": 0,
-    "r_nonce_ms": 38,
-    "r_bal_ms": 33,
-    "r_call_ms": 44,
-    "r_fee_ms": 130,
-    "r_sim_ms": 316,
-    "r_gas_ms": 413,
-    "quote_ms": 415,
-    "trap_ms": 0,
-    "build_ms": 0,
-    "total_ms": 416,
+    "r_call_ms": 30,
+    "r_gas_ms": 38,
+    "r_bal_ms": 44,
+    "r_nonce_ms": 41,
+    "r_fee_ms": 47,
+    "quote_ms": 55,
+    "r_sim_ms": 54,
+    "trap_ms": 120,
+    "cost_usd": 0.0873,
+    "bal_usd": 2.71,
+    "build_ms": 8,
+    "total_ms": 182,
     "safe": true,
-    "net_usd": 13.3062
-   }
+    "net_usd": 9902.7868,
+    "at": "2026-12-31 14:26 JST",
+    "input_age_sec": 117
+   },
+   "r_crowd_ms": null,
+   "fails": []
   }
  }
 }
