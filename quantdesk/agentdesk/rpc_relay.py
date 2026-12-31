@@ -14,7 +14,7 @@ import sys
 import threading
 import time
 from collections import OrderedDict, defaultdict, deque
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, TimeoutError as JobTimeout, as_completed, wait as wait_jobs      # JobTimeout：Python 3.10 までは TimeoutError と別物
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from quantdesk.agentdesk.pending_feed import answer as feed_answer, start as start_feeds
@@ -351,7 +351,7 @@ def effective_lane(lane: str, caller: str, method: str) -> str:
 
 def send_timeout(lane: str, p) -> float:
     """キー付きの提供元と paper・research は 8 秒のまま。live が公開ノードへ送るときだけ短くする。"""
-    if lane == "live" and str(getattr(p, "name", "")).startswith("pub_"):
+    if lane == "live" and str(getattr(p, "name", "")).startswith(("pub_", "seq_")):
         return LIVE_PUB_TIMEOUT
     return SEND_TIMEOUT
 
@@ -438,6 +438,9 @@ class Provider:
     day: str = ""                 # 数えている日
     day_from: int = 0             # その日の始まりの calls（入れ直す前に使った分だけ、小さくしておく）
     month_out: bool = False       # 月の枠切れと断られてから、まだ 1 度も答えていない
+    lag_ms: float = 0.0           # 12-31：返事は速いのに状態が古い口（arb_public）を、見張りの行き先の順で後ろに回す分（ms）。古さを測れた後は、測った方を使う。送る直前の並走（race）でも最後
+    any_ew: float = 0.0           # 12-31：ログのほかの読み取り全部の往復（ならした値、ms）。計画に添える読み取り（HURRY_CHAINS）の行き先を選ぶ
+    ping: dict = field(default_factory=lambda: {"n": 0, "bad": 0, "up": True, "ms": None})      # 公式の送信の口だけ：接続を開けておく空の GET の数・続けて答えなかった数・最後に答えたか・往復
 
     def day_used(self) -> int:
         today = utc_day()
@@ -536,6 +539,20 @@ BEHIND_BLOCKS = 3000
 # 前：Base の見張りは 24〜34 ms の所があるのに 90〜470 ms の公開ノードへ回り、読み取りの p50 93・p95 340 ms だった
 FAST_READS = frozenset({"eth_call"})
 FAST_QUOTA = 10_000_000      # 月の枠がこれ以上の提供元を先に使う（枠の小さい提供元は、本番の送る前の確認のために残す）
+# 12-31：呼び出し元が X-QD-Fast: 1 を付けた、見張り以外の読み取り（計画に添えるガスの値段・残高）も、このチェーンでは速い口から選ぶ（unit の列だけ。1 本ごとの順は pick の side）。
+# 前：割引買いの計画の 4 本が、残りの枠の多い順＝均等に散り、平均 113〜211 ms の口 5 つのどれかをほぼ毎回待っていた（計画の中央 219 ms。試算だけなら 1 往復 約 80 ms）
+HURRY_CHAINS = frozenset({"arbitrum"})
+# 12-31：単位が X-QD-Hot: 1 を付けた読み取り（割引買いの単位が、値段が動いている間と、黒字の線の近くに大きい在庫がある間だけ付ける）が来ている間は、ほかの単位の読み取りには、
+# いちばん新しい口（spare の印。Base は publicnode）を、ほかに空いた口が無い時だけ、1 秒の枠の HOT_SPARE_ROOM を残して使わせる。公開ノードの枠も HOT_PUB_ROOM 本ずつ残す。急ぎの読み取りと、送る直前の確かめ（並走）が、新しくて速い口を使えるように。
+# 前：Base の見張り 3 本が毎秒 約 45 回読んで枠を使い切り、ほかの単位の 3 回に 1 回は 0.4〜0.7 秒古い口へ、確かめの 7 本のうち後の 2〜3 本は 0.1〜0.24 秒かかる口へ回っていた
+# （割引買いは、入るのが 0.4 秒なら 約 11,000 ドル・0.8 秒なら 約 2,200 ドル。12-03〜05 の再現、notes/2026-12-31-2100-base-fast-path.md）。印が HOT_SEC 来なければ、元の配り方に戻る
+HOT_CHAINS, HOT_SEC, HOT_PUB_ROOM, HOT_SPARE_ROOM = frozenset({"base"}), 3.0, 2, 0.7
+# 12-31：観測（research の列）の eth_getLogs は、本番の見張りが空きを待っている間は順番が来ない。Base で幅の広いログを答えられるのは spare の口だけなので、10 秒待っては断られ、
+# きょうの清算が 13 時間ぶん読めていなかった。このチェーンでは、待っている見張りがいても、この秒数に 1 本だけ通す（3 時間ぶんを読むのに 約 15 本）
+LOG_TRICKLE = {"base": 2.0}
+# 12-31：送る直前の試算（eth_simulateV1）が「中で取り消し」と答えた後、ほかの口の成功を待つ秒数。取り消しも「成功」の形で返るので、状態の古い口が先に答えると、出たばかりの機会を捨ててしまう。
+# 表に無いチェーンは、前と同じく最初の答えをすぐ返す
+SIM_WAIT = {"base": 0.3, "arbitrum": 0.3}
 # 12-26：状態の古さを測れた提供元（この回数以上）は、返事の速さではなく古さの小さい順に選ぶ（古さには返事の時間も入っている）。
 # 前：Base の見張りの 4 割が返事の速い mainnet-preconf（19 ms）へ行っていたが、状態は平均 0.754 秒前で、publicnode（0.324 秒前）より 0.43 秒古かった。
 # 新しいと測れた公開ノード（pub_）は、枠が小さくても先の組に入れる
@@ -549,6 +566,17 @@ def age_rank(p) -> float:
     if p.lates >= AGE_MIN_N:      # 12-26：古い割合を 0.1 刻みで比べると、5% を超えただけで 4 倍遅い所に負けていた
         return p.lat_ew + p.late_ew * LATE_COST_MS
     return round(p.age_ew / 0.25) * 1000 + p.lat_ew
+
+
+def sim_failed(res) -> bool:
+    """eth_simulateV1 の答えの中で、試した取引が取り消しになっているか（答えそのものは「成功」の形で返る）。"""
+    raw = res.get("_raw")
+    if raw is not None:
+        return b'"status":"0x0"' in raw or b'"status": "0x0"' in raw
+    try:
+        return any(c.get("status") == "0x0" for b in res["result"] for c in b["calls"])
+    except (AttributeError, KeyError, TypeError):
+        return False
 
 
 def head_of(v):
@@ -592,6 +620,8 @@ class Router:
         self.clock = clock
         self.sleep = sleep
         self.max_waits = max_waits
+        self.trickle_at = defaultdict(lambda: -1e18)      # チェーン -> 観測のログの読み取りに、いちばん新しい口を最後に使わせた時刻（LOG_TRICKLE）
+        self.hot_seen, self.hot_now = {}, threading.local()      # チェーン -> X-QD-Hot の読み取りを最後に受けた時刻、いまの要求がその印付きか（HOT_CHAINS）
         self.live_short = {}                 # チェーン -> 本番が最後に「空きの提供元が無い」に当たった時刻
         self.live_seen = {}                  # チェーン -> 本番が最後に呼んだ時刻
         self.unit_waiting = defaultdict(int)  # 同じく、本番に出た作り手の単位の待ち
@@ -629,9 +659,11 @@ class Router:
         self.null_rescued = 0                # null の受領書を、別の提供元で読めた回数（P205）
         self.pinned_hits = 0                 # 古いブロックの読み取りを長いキャッシュから返した回数
         # 12-24（送信経路の担当の頼み。数えるだけで、配り方は変えない）：送信の道をチェーンごと・口ごとに比べる
-        self.send_n = defaultdict(lambda: {"broadcasts": 0, "targets": 0, "ok": 0, "first_ms_sum": 0.0, "first": defaultdict(int)})   # チェーン -> …
+        self.send_n = defaultdict(lambda: {"broadcasts": 0, "targets": 0, "ok": 0, "first_ms_sum": 0.0, "first": defaultdict(int), "door_only": 0})   # チェーン -> …
         self.fan_last = {}               # チェーン -> (続けて送った時刻, 使った口の名前)
         self.send_by = defaultdict(lambda: {"sent": 0, "ok": 0, "ok_ms_sum": 0.0, "refused": 0})                                      # (チェーン, 口) -> …
+        self.send_doors = {}             # チェーン -> 公式の送信の口（SEND_DOOR の説明）。providers には入れない＝読み取りの行き先には決して選ばれない
+        self.door_pools, self.door_warm = {}, {}      # (チェーン, 用) -> その口だけの小さい置き場（door_pool）、チェーン -> 送る前に開けている途中の接続（warm）
 
     def on_chain(self, chain) -> list:
         """そのチェーンを持つ提供元だけ。12-22：前は 1 回の選択で全 581 個を何度も見ていた（1 回 0.049 → 0.018 ms）。"""
@@ -657,13 +689,14 @@ class Router:
         return (chain, method, pk), self.cache_ttl  # 短時間だけ共有
 
     def pick(self, lane: str, chain: str, method: str | None = None, skip=(), need_block: int | None = None,
-             span: int | None = None, fast: bool = False, quick: bool = False) -> Provider | None:
+             span: int | None = None, fast: bool = False, quick: bool = False, side: bool = False) -> Provider | None:
         now = self.clock()
         cands = []
         top = lane in ("live", UNIT_LANE)
         live_on = not top and now - self.live_seen.get(chain, -1e18) <= LIVE_ACTIVE_SEC
         aside = lane == UNIT_LANE and now - self.live_short.get(chain, -1e18) <= UNIT_YIELD_SEC
         unit_room = lane == UNIT_LANE and now - self.live_real.get(chain, -1e18) <= LIVE_ACTIVE_SEC   # 本番 bot が動いているチェーンだけ
+        yields = lane == UNIT_LANE and chain in HOT_CHAINS and now - self.hot_seen.get(chain, -1e18) <= HOT_SEC and not getattr(self.hot_now, "on", False)      # 急ぎの読み取り（HOT_CHAINS）に譲る
         for p in self.on_chain(chain):
             if not lane_ok(lane, p) or now < p.cooldown_until:
                 continue
@@ -671,7 +704,14 @@ class Router:
             if lane == UNIT_LANE and self.live_waiting[chain] and "live" in p.lanes:
                 continue                      # 清算の本番 bot が待っていれば先に譲る
             room = int(p.eff_rps() * LIVE_RPS_SHARE) if shared else int(p.eff_rps() * (PEND_LIVE_ROOM if p.pending else UNIT_LIVE_ROOM)) if unit_room and "live" in p.lanes and not p.name.startswith("pub_") else 0
-            if (shared and (self.live_waiting[chain] or self.unit_waiting[chain])) or not p.rps_ok(now, room):
+            if yields and (p.spare or p.name.startswith("pub_")):
+                room = max(room, int(p.eff_rps() * HOT_SPARE_ROOM) if p.spare else min(HOT_PUB_ROOM, int(p.eff_rps() / 2)))
+            trickle = lane == "research" and method == "eth_getLogs" and p.spare and chain in LOG_TRICKLE and now - self.trickle_at[chain] >= LOG_TRICKLE[chain]
+            if trickle:
+                room = 0
+            elif shared and (self.live_waiting[chain] or self.unit_waiting[chain]):
+                continue
+            if not p.rps_ok(now, room):
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
@@ -698,14 +738,18 @@ class Router:
                 rem = -(p.lat_ew or 300.0)    # 呼び出し元が急いでいる：公開ノードの中では、残りの枠ではなく、いつも早く答える所から
             if fast:                              # 見張り：枠の大きい提供元の中で、いちばん速い所（測っていない所は先に 1 回試す）
                 known = max(p.ages[0], p.lates) >= AGE_MIN_N
-                keyed, rem = (1 if p.monthly >= FAST_QUOTA or (known and p.name.startswith("pub_")) else 0), -(age_rank(p) if known else p.lat_ew)
-            cands.append((sound, keyed, rem, p))
+                keyed, rem = (1 if p.monthly >= FAST_QUOTA or (known and p.name.startswith("pub_")) else 0), -(age_rank(p) if known else p.lat_ew + p.lag_ms)
+                if side:                      # 計画に添える読み取り（HURRY_CHAINS）：枠の大きい提供元の 1 秒の枠は在庫と試算に残し、公開ノードの速い所から（まだ測っていない所は後回し）
+                    keyed, rem = 1 if p.name.startswith("pub_") else 0, -((p.any_ew or 300.0) + p.lag_ms)
+            cands.append((not (yields and p.spare), sound, keyed, rem, p))      # 急ぎに譲る間は、いちばん新しい口を最後に
         if not cands:
             self.pick_miss_by[f"{lane}:{chain}"] += 1
             if lane == "live":
                 self.live_short[chain] = now
             return None
-        cands.sort(key=lambda c: c[:3], reverse=True)
+        cands.sort(key=lambda c: c[:4], reverse=True)
+        if lane == "research" and method == "eth_getLogs" and cands[0][-1].spare:
+            self.trickle_at[chain] = now
         return cands[0][-1]
 
     def _only_rps_blocked(self, lane, chain, method=None, skip=()) -> bool:
@@ -954,16 +998,16 @@ class Router:
             self.split_calls += 1
         return {"jsonrpc": "2.0", "id": 1, "result": out}
 
-    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, time_at: int | None = None, head=None, fan: int = 0) -> dict:
+    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, time_at: int | None = None, head=None, fan: int = 0, hurry: bool = False) -> dict:
         """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。
         fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。
         12-24：同じ要求が往復の途中にあれば、その答えを一緒に受け取る（JOIN_MAX_AGE_FRESH・NO_JOIN の説明）。"""
         if _depth or not JOIN_ON or method in NO_JOIN or method.startswith("qd_"):
-            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at, head, fan)
+            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at, head, fan, hurry)
         try:
             pk = json.dumps(params, sort_keys=True)
         except (TypeError, ValueError):
-            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at, head)
+            return self._call(lane, chain, method, params, send, fresh, _depth, None, time_at, head, hurry=hurry)
         jk = (lane, fresh, chain, method, pk)
         strict = fresh or lane in ("live", UNIT_LANE)
         mine = None
@@ -985,9 +1029,9 @@ class Router:
                 return dict(res)              # 先の 1 本が空きを待ちきれなかった：同じだけ待ち直さず、同じ答えを返す
             with self.lock:
                 self.join_miss += 1           # 先の 1 本が失敗・断り・時間切れ：自分で聞く
-            return self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at, head)
+            return self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at, head, hurry=hurry)
         try:
-            res = self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at, head)
+            res = self._call(lane, chain, method, params, send, fresh, _depth, pk, time_at, head, hurry=hurry)
             if mine is not None:
                 mine[2] = res
             return res
@@ -1006,7 +1050,7 @@ class Router:
         if lane == "live":
             self.live_real[chain] = now
 
-    def _call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, pk=None, time_at=None, head=None, fan=0) -> dict:
+    def _call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, pk=None, time_at=None, head=None, fan=0, hurry=False) -> dict:
         if method == "eth_sendRawTransaction" and lane == "live":
             out = self._broadcast(chain, params, send, fan)
             if out is not None:
@@ -1032,7 +1076,8 @@ class Router:
                 tried |= pend_skip
         elif not (fresh and lane == UNIT_LANE and method in FAST_READS):   # pending の窓口の枠は pending の呼び出しに残す（見張りだけは latest でも使う）
             tried |= {q.name for q in self.on_chain(chain) if q.pending}
-        fast = fresh and lane == UNIT_LANE and method in FAST_READS
+        fast = fresh and lane == UNIT_LANE and (method in FAST_READS or hurry)
+        side = fast and method not in FAST_READS
         waits, split = 0, LIVE_WAIT_SPLIT if lane in ("live", UNIT_LANE) else 1
         last_plan_err = None
         need, span = self._block_need(method, params)
@@ -1053,15 +1098,15 @@ class Router:
         quick, cut, again, ask = getattr(send, "quick", False), set(), False, send
         while True:
             with self.lock:
-                p = self.pick(lane, chain, method, tried, need, span, fast, quick)
+                p = self.pick(lane, chain, method, tried, need, span, fast, quick, side)
                 if p is None and pend_skip:   # Flashblocks の提供元が空いていない：待たずにふつうの提供元へ（速さが目的なので）
                     tried = (tried - pend_skip) | refusers      # 12-26：前は遅れている・断ると分かっている提供元まで戻していた
                     pend_skip = set()
                     self.pending_fallback[chain] += 1
-                    p = self.pick(lane, chain, method, tried, need, span, fast, quick)
+                    p = self.pick(lane, chain, method, tried, need, span, fast, quick, side)
                 if p is None and cut and not again:      # 12-30：ほかに答えられる所が無い：見切った所に 1 回だけ聞き直す
                     again, ask, tried = True, send.longer, tried - cut
-                    p = self.pick(lane, chain, method, tried, need, span, fast, quick)
+                    p = self.pick(lane, chain, method, tried, need, span, fast, quick, side)
                 # 12-16 06:40：本番での挙動が確かめきれていないので、QD_RELAY_LOG_SPLIT=0 で分割を止められる（中継の再起動で効く）
                 if p is None and method == "eth_getLogs" and span and _depth < 2 and os.environ.get("QD_RELAY_LOG_SPLIT", "1") != "0":
                     # 幅のせいで誰にも送れない：いまログを読める提供元の、一番広い上限で分ける。
@@ -1148,6 +1193,8 @@ class Router:
             p.latency_ms_sum += ms
             if method in FAST_READS:
                 p.lat_ew = ms if not p.lat_ew else p.lat_ew * 0.9 + ms * 0.1
+            if method != "eth_getLogs":
+                p.any_ew = ms if not p.any_ew else p.any_ew * 0.9 + ms * 0.1
             err = res.get("error") if isinstance(res, dict) else None
             lag = LAG_ERR.search(str(err.get("message", ""))) if isinstance(err, dict) else None
             if lag and self.head_seen.get(chain, 0) - int(lag.group(1)) > LAG_BLOCKS:      # 遅れている：古い残高や状態を「最新」として答えるので外す
@@ -1305,14 +1352,15 @@ class Router:
     def race(self, lane, chain, method, params, send):
         """12-26 オーナー指示「0.4秒になるまで改善」：同じ読み取りを速い順に RACE_N か所へ同時に出し、最初の成功を返す（X-QD-Race: 1、live の列だけ）。
         前は 1 か所にだけ聞き、選び方が「残りの枠の多い順」だったので、遅い所（150〜750 ms）に当たると確認の全部がそれを待っていた。
-        取り消し（revert）などの断りは、ほかの所の成功を待ってから返す。誰も答えなければ None（ふつうの道へ）。"""
+        取り消し（revert）などの断りは、ほかの所の成功を待ってから返す。誰も答えなければ None（ふつうの道へ）。
+        12-31：状態が古いと分かっている口（lag_ms。arb_public）は最後。eth_simulateV1 は、取り消しも「成功」の答えの中に入って返るので、古い口が先に答えると、出たばかりの在庫を「無い」と見て送らずに終わる。"""
         now = self.clock()
         with self.lock:
             self.live_seen[chain] = self.live_real[chain] = now
             skip = self._behind(chain, method) | self._stale(chain)
             ps = [p for p in self.on_chain(chain) if lane in p.lanes and p.day_ok() and not p.pending and now >= p.cooldown_until and p.name not in skip
                   and p.bad_methods.get(method, 0) <= now and p.fail_score(now) <= FAIL_DEMOTE and p.rps_ok(now)]
-            ps = sorted(ps, key=lambda p: self._race_score(p, method, now))[:RACE_N]
+            ps = sorted(ps, key=lambda p: (p.lag_ms > 0, self._race_score(p, method, now)))[:RACE_N]
             if len(ps) < 2 and not (ps and ps[0].race_only):      # 12-31：確かめ専用の口が空いていれば、ほかが埋まっていても、そこに聞く
                 return None
             for p in ps:
@@ -1354,10 +1402,19 @@ class Router:
             with self.lock:
                 self.race_ms[(p.name, method)] = (5000.0, self.clock())
             return p, None
-        said = None
-        for f in as_completed([SEND_POOL.submit(one, p) for p in ps]):
-            p, res = f.result()
+        said, left, until, ready = None, {SEND_POOL.submit(one, p) for p in ps}, None, []
+        while ready or left:
+            if not ready:
+                done, left = wait_jobs(left, None if until is None else max(0.0, until - time.monotonic()), FIRST_COMPLETED)
+                ready = [*done]
+                if not ready:                      # 「中で取り消し」の後に待つのは、ここまで
+                    break
+            p, res = ready.pop().result()
             if res is None:
+                continue
+            if not res.get("error") and method == "eth_simulateV1" and chain in SIM_WAIT and sim_failed(res):
+                said = res if said is None or said.get("error") else said      # 12-31：古い状態の口が先に「取り消し」と答えただけかもしれない。ほかの口の成功を少し待つ
+                until = until or time.monotonic() + SIM_WAIT[chain]
                 continue
             if not res.get("error"):
                 with self.lock:
@@ -1368,7 +1425,27 @@ class Router:
             said = said or res
         return said
 
-    def _broadcast(self, chain, params, send, fan=0):
+    def door_pool(self, chain, use):
+        """公式の送信の口だけが使う小さい置き場（口ごと・用ごと。use は send か ping）。口が固まっても、つかまるのはここの SEND_DOOR_JOBS 本だけで、今までの口と並走が使う SEND_POOL は埋まらない。"""
+        with self.lock:
+            if (chain, use) not in self.door_pools:
+                self.door_pools[(chain, use)] = ThreadPoolExecutor(SEND_DOOR_JOBS[use], f"door-{use}")
+            return self.door_pools[(chain, use)]
+
+    def _door_send(self, chain, door, send, body):
+        """公式の送信の口へ 1 本出し、SEND_DOOR_SEC だけ待つ。HTTP の時間切れは「1 回の受け取りごと」なので、答えを 1 文字ずつ送り続ける口は、それだけでは切れない。
+        待ち切れなければ TimeoutError（返事なし）。置き場が埋まっていて、まだ出ていなかった分は捨てて NotSent（古い取引が後から出ないように）。"""
+        f = self.door_pool(chain, "send").submit(send, door, body)
+        try:
+            return f.result(timeout=SEND_DOOR_SEC)
+        except JobTimeout:
+            if f.cancel():
+                raise NotSent from None
+            if f.done():                          # 口の側の時間切れ（中の TimeoutError）か、ちょうど今終わった
+                return f.result()
+            raise
+
+    def _broadcast(self, chain, params, send, fan=0, official=True):
         """12-23（速さ）：署名済みの取引を、本番用の提供元の全部に同時に出し、最初の成功を返す。
         前は読み取りと同じ「毎秒の上限」の空きを待ち（0.05 秒刻み）、1 つの提供元にだけ出していた。
         同じ取引なので何か所に出しても 1 件にしかならない。提供元が 1 つも無ければ None（ふつうの道へ）。全部が断れば最初のエラー。
@@ -1377,7 +1454,10 @@ class Router:
         FAN_KEEP_SEC 以内の続きは、枠を超えても同じ口に出す：番号の続く取引が別々の口に散ると、前の番号が届くまで、その口は後の番号を隣に配らない（ノードの決まり）。
         12 本続けると、前の番号が全部そろった口は 9 か所のうち 2 か所だけだった。遅れている口・古い状態を答えた口は後回し。
         12-30：いつも答えの遅い口（FAN_SLOW_MS を超える・まだ測っていない）も後回し。枠の空いた順だけで選ぶと、空いているのは遅い口（0.2〜1.5 秒）ばかりで、
-        大きい清算の波の 2 本目からが、届くのに 0.2 秒ほど余計にかかっていた。"""
+        大きい清算の波の 2 本目からが、届くのに 0.2 秒ほど余計にかかっていた。
+        12-31：公式の送信の口（send_doors）があれば、今までの口に足して、いつも一緒に出す（fan で絞る時も）。"""
+        door = self.send_doors.get(chain) if official else None
+        want = raw_hash(params) if door is not None else None
         with self.lock:
             now = self.clock()
             self.live_seen[chain] = now
@@ -1399,6 +1479,12 @@ class Router:
                 p.used_month += 1
                 p.calls += 1
                 self.usage[("live", p.name)] += 1
+            if not ps or want is None or now < door.cooldown_until or not door.ping["up"]:      # 公式の口が無い・休ませている・取引の形をしていない：今までの口だけ
+                door = None
+            else:
+                door.calls += 1
+                self.usage[("live", door.name)] += 1
+                ps = [door, *ps]
         if not ps:
             return None
         body = {"jsonrpc": "2.0", "id": 1, "method": "eth_sendRawTransaction", "params": params}
@@ -1406,11 +1492,22 @@ class Router:
         with self.lock:
             self.send_n[chain]["broadcasts"] += 1
             self.send_n[chain]["targets"] += len(ps)
+        took = []                                    # 答えの出た口ごとに、受けた（もう知っている、も含む）なら口の名前、でなければ None
+
+        def told(p, ok):
+            """（lock の中で）全部の口の答えが出そろった時、受けたのが公式の口だけなら数える：中身を確かめずに受ける口なら、入らない取引まで「送れた」と読んでしまう。"""
+            took.append(p.name if ok else None)
+            if door is not None and len(took) == len(ps) and [n for n in took if n] == [door.name]:
+                self.send_n[chain]["door_only"] += 1
 
         def one(p):
             try:
-                res, ms = send(p, dict(body))
+                res, ms = send(p, dict(body)) if p is not door else self._door_send(chain, door, send, dict(body))
                 p.latency_ms_sum += ms
+                if p is door:
+                    if not isinstance(res, dict) or not (str(res.get("result")).lower() == want or isinstance(res.get("error"), dict)):
+                        raise ValueError("odd answer")      # この取引の番号でも断りでもない答え：送れた証拠にせず、返事が無いのと同じに扱う
+                    p.streak = 0
                 ok = isinstance(res, dict) and isinstance(res.get("result"), str)
                 with self.lock:                      # 最初の 1 本より後に答えた口もここで数える（口ごとの速さを比べるため）
                     b = self.send_by[(chain, p.name)]
@@ -1419,13 +1516,21 @@ class Router:
                     if not ok and chain in self.fan_last and not SEND_KNOWN.search(str(res)):      # 断った口には、この番号が無い：続きを出す先から外す
                         self.fan_last[chain] = (self.fan_last[chain][0], tuple(n for n in self.fan_last[chain][1] if n != p.name))
                     b["ok_ms_sum"] += ms if ok else 0.0
+                    told(p, ok or SEND_KNOWN.search(str(res)))
                 return p, res
             except Exception as e:  # noqa: BLE001
                 with self.lock:
                     self.send_by[(chain, p.name)]["sent"] += 1
                     self.send_by[(chain, p.name)]["refused"] += 1
+                    told(p, False)
+                    if p is door:
+                        p.streak += 1
+                        if p.streak >= SEND_DOOR_TRIES:
+                            p.streak, p.cooldown_until = 0, self.clock() + SEND_DOOR_REST
+                if p is door and never_left(e):      # つながらなかった＝取引は出ていない：「届いたかもしれない」とは言わない（今までの口の答えだけで決まる）
+                    return p, {"error": {"code": -32000, "message": f"official door: {type(e).__name__}"}}
                 return p, {"error": {"code": -32000, "message": f"{type(e).__name__}", "data": "no_answer"}}
-        errs, known = [], False
+        errs, known, last = [], False, []
         for f in as_completed([SEND_POOL.submit(one, p) for p in ps]):
             p, res = f.result()
             if isinstance(res, dict) and isinstance(res.get("result"), str):
@@ -1442,14 +1547,14 @@ class Router:
                 p.errors["send_refused"] += 1
                 note_last_err(p, "send_refused", err if isinstance(err, dict) else {"message": msg}, "eth_sendRawTransaction", self.clock())
             known |= bool(SEND_KNOWN.search(msg))
-            errs.append(err if isinstance(err, dict) else {"code": -32000, "message": msg})
+            (last if p is door else errs).append(err if isinstance(err, dict) else {"code": -32000, "message": msg})
+        errs += last                                # 公式の口の断りは最後に置く：呼び出し元に返す断りの文は、今までの口のもの
         if rest and not known:
-            res = self._broadcast(chain, params, send)
+            res = self._broadcast(chain, params, send, official=False)      # 公式の口には 1 回目に出してある
             lost = next((e for e in errs if e.get("data") == "no_answer"), None)
             return {"jsonrpc": "2.0", "id": 1, "error": lost} if lost and isinstance(res, dict) and res.get("error") else res      # 1 回目に返事の無かった口には届いているかもしれない
         if known:                                   # 別の口から先に届いていた＝送れている
-            from Crypto.Hash import keccak
-            return {"jsonrpc": "2.0", "id": 1, "result": "0x" + keccak.new(digest_bits=256, data=bytes.fromhex(params[0][2:])).hexdigest()}
+            return {"jsonrpc": "2.0", "id": 1, "result": raw_hash(params)}
         # 1 か所でも返事が無ければ、届いているかもしれない：断りよりも先に伝える（送る係が、送れなかったことにしないように）
         return {"jsonrpc": "2.0", "id": 1, "error": next((e for e in errs if e.get("data") == "no_answer"), errs[0])}
 
@@ -1487,6 +1592,9 @@ class Router:
                               "by": {name: {"sent": b["sent"], "ok": b["ok"], "refused": b["refused"],
                                             "ok_ms_avg": round(b["ok_ms_sum"] / b["ok"], 1) if b["ok"] else None}
                                      for (c, name), b in self.send_by.items() if c == chain}}
+                door = self.send_doors.get(chain)
+                if door is not None:      # 公式の送信の口：いま使えるか・ほかの口が 1 つも受けず、ここだけが受けた送信の本数・接続を開けておく空の GET の数と往復
+                    out[chain]["official"] = {"name": door.name, "ready": door.ping["up"] and now >= door.cooldown_until, "only": n.get("door_only", 0), **door.ping}
         return out
 
     def stats(self) -> dict:
@@ -1723,7 +1831,7 @@ class _FastSession:
         self.headers = {"User-Agent": requests.utils.default_user_agent(), "Accept": "*/*", "Accept-Encoding": "gzip, deflate",
                         "Content-Type": "application/json"}
 
-    def post(self, url, json=None, timeout=None):
+    def post(self, url, json=None, timeout=None, allow_redirects=True):
         import requests
         import urllib3
         from urllib3 import exceptions as ue
@@ -1738,7 +1846,7 @@ class _FastSession:
             raise requests.ReadTimeout("read timeout") from e
         except ue.HTTPError as e:
             raise requests.ConnectionError(type(e).__name__) from e
-        if 300 <= r.status < 400:                      # 転送はまれ：前と同じ requests に任せる
+        if 300 <= r.status < 400 and allow_redirects:      # 転送はまれ：前と同じ requests に任せる
             return requests.post(url, json=json, timeout=timeout)
         return _Reply(r.status, r.data)
 
@@ -1789,9 +1897,86 @@ def send_private(chain, params, post=None):
     return {"error": err if isinstance(err, dict) else {"code": -32000, "message": str(err)[:200]}}
 
 
+# 12-31：チェーンの公式の文書に載っている、送信だけを受ける口（config の send_doors。鍵なし・無料）。
+#   Arbitrum https://docs.arbitrum.io/build-decentralized-apps/reference/node-providers ／ Base https://docs.base.org/base-chain/quickstart/connecting-to-base
+#   ／ Optimism https://docs.optimism.io/op-mainnet/network-information/connecting-to-op
+# 今までの口は、受け取った取引をブロックの作り手（sequencer）へ取り次ぐ。公式の口はその作り手に直接つながっている。
+# - 出すのは eth_sendRawTransaction だけ。読み取りには決して使わない（Router.providers に入れない）。
+# - 接続は SEND_DOOR_EVERY 秒ごとの空の GET で SEND_DOOR_LINES 本開けておく（口は 403・405 で断るが、接続は残る。PC の実測：何もしないと 15 秒、
+#   1 回聞いた後は 400 秒で切られる。切れていると、つなぎ直しに Arbitrum 187 ms・Base 184 ms・Optimism 580 ms かかった）。
+# - 返事が無い時は、ほかの口と同じく「届いたかもしれない」と伝える（作り手に直接出しているので、ほかの口が「番号が古い」と断るのは、ここから先に入ったからかもしれない）。
+#   続けて SEND_DOOR_TRIES 回返事が無ければ SEND_DOOR_REST 秒、空の GET に答えなければ次に答えるまで、使わない（前の形のまま送る）。
+# - 送信も空の GET も、口ごとの小さい置き場（SEND_DOOR_JOBS 本）で動かし、壁の時計で SEND_DOOR_SEC・PING_DOOR_SEC だけ待つ。前は今までの口と同じ置き場（SEND_POOL）で動かしていて、
+#   答えを 1 文字ずつ送り続ける口だと時間切れにならず、0.4 秒おきに送るまねの 96 本目で、健康な口への送信が 22 秒止まった。
+# - 転送（301・307 など）は追わない：同じ取引をもう 1 回、しかも別の番地に出すことになる。返事が無いのと同じに扱う。
+# config の send_doors の行を消す・環境変数 QD_RELAY_SEND_DOORS=0 で前の形に戻る（中継の再起動で効く）
+SEND_DOOR_EVERY, SEND_DOOR_LINES, SEND_DOOR_TRIES, SEND_DOOR_REST = 60.0, 2, 3, 600.0
+SEND_DOOR_SEC, PING_DOOR_SEC, SEND_DOOR_JOBS = 2.5, 4.0, {"send": 4, "ping": 6}
+
+
+def raw_hash(params):
+    """署名済みの取引の番号。取引の形をしていなければ None。"""
+    try:
+        from Crypto.Hash import keccak
+        return "0x" + keccak.new(digest_bits=256, data=bytes.fromhex(params[0][2:])).hexdigest()
+    except (ImportError, IndexError, KeyError, TypeError, ValueError):
+        return None
+
+
+class NotSent(Exception):
+    """公式の口の置き場が埋まっていて、出さずに捨てた。"""
+
+
+def never_left(e) -> bool:
+    """取引は 1 バイトも出ていないと言い切れる失敗か（つなぐ所で失敗した・出さずに捨てた）。"""
+    seen = 0
+    while e is not None and seen < 8:
+        if type(e).__name__ in ("NewConnectionError", "NameResolutionError", "ConnectTimeout", "ConnectTimeoutError", "NotSent"):
+            return True
+        e, seen = e.__cause__ or e.__context__, seen + 1
+    return False
+
+
+def ping_door(p, timeout=3.0) -> bool:
+    """公式の送信の口への接続を 1 本開けておく。空の GET だけ（取引も読み取りも送らない）。→ 何か答えたか"""
+    s, t0 = _session(), time.monotonic()
+    if s is None:                      # 接続を使い回さない設定
+        return True
+    try:
+        if isinstance(s, _FastSession):
+            s.pool.request("GET", p.resolved_url(), headers={"User-Agent": s.headers["User-Agent"]}, retries=False, redirect=False, timeout=timeout)
+        else:
+            s.get(p.resolved_url(), timeout=timeout, allow_redirects=False)
+    except Exception:  # noqa: BLE001
+        return False
+    p.ping["ms"] = round((time.monotonic() - t0) * 1000, 1)
+    return True
+
+
+def keep_doors(router, owned, ping=ping_door, sleep=time.sleep, rounds=None):
+    """公式の送信の口への接続を開けたままにし、答えなくなった口を外しておく（裏のスレッド）。owned(チェーン)：このプロセスが送る係か。"""
+    raw_hash(["0x"])                   # 初めての送信が、部品の読み込み（約 60 ms）を待たないように
+    while rounds is None or rounds > 0:
+        rounds = None if rounds is None else rounds - 1
+        for chain, p in list(router.send_doors.items()):
+            try:
+                if owned(chain):
+                    done, late = wait_jobs([router.door_pool(chain, "ping").submit(ping, p) for _ in range(SEND_DOOR_LINES)], timeout=PING_DOOR_SEC)      # 1 つの口が固まっても、ほかの口の見回りは続く
+                    ok = any([f.result() for f in done])
+                    for f in late:
+                        f.cancel()
+                    p.ping.update(n=p.ping["n"] + 1, bad=0 if ok else p.ping["bad"] + 1, up=ok)
+            except Exception as e:  # noqa: BLE001  ここが失敗しても、送信は今までの口で続く
+                print("[relay] send door", chain, type(e).__name__, flush=True)
+        sleep(SEND_DOOR_EVERY)
+
+
 def warm(router, chain, n=1):
-    """そのチェーンの送信の接続を n 本ずつ開いておく（eth_chainId を聞くだけ）。返り値は答えた数。"""
+    """そのチェーンの送信の接続を n 本ずつ開いておく（eth_chainId を聞くだけ）。返り値は答えた数。公式の送信の口は空の GET で開け、答えを待たない・数えない。"""
     ps = [p for p in router.on_chain(chain) if "live" in p.lanes]
+    door = getattr(router, "send_doors", {}).get(chain)
+    if door is not None and door.ping["up"] and all(f.done() for f in router.door_warm.get(chain, ())):      # 前の分にまだ答えていなければ、重ねて聞かない
+        router.door_warm[chain] = [router.door_pool(chain, "ping").submit(ping_door, door) for _ in range(max(1, min(int(n), 6)))]
 
     def one(p):
         try:
@@ -1804,14 +1989,15 @@ def warm(router, chain, n=1):
 def http_send(p: Provider, payload: dict, timeout: float = SEND_TIMEOUT):
     import requests
     t0 = time.monotonic()
+    door = str(getattr(p, "name", "")).startswith("seq_")      # 公式の送信の口：同じ取引を 2 回出さない（転送を追わない・出し直さない）
     try:
         s = _session()
         try:
-            r = (s or requests).post(p.resolved_url(), json=payload, timeout=timeout)
+            r = (s or requests).post(p.resolved_url(), json=payload, timeout=timeout, **({"allow_redirects": False} if door else {}))
         except requests.Timeout:
             raise
         except requests.ConnectionError:
-            if s is None:
+            if s is None or door:      # 1 本目が届いていると、2 本目の「番号が古い」を「送れなかった」と読み違える
                 raise
             # 使い回した接続が相手に切られていた：張り直して 1 回だけ。12-24：前は requests.post で 1 回きりの接続を作って捨てていた
             # （次の要求がまた握手）。置き場（s）でやり直せば、新しい接続がそのまま残る。それも駄目なら前と同じ requests
@@ -1825,6 +2011,8 @@ def http_send(p: Provider, payload: dict, timeout: float = SEND_TIMEOUT):
                 r = requests.post(p.resolved_url(), json=payload, timeout=timeout)
     except requests.Timeout as e:
         raise TimeoutError from e
+    if door and 300 <= r.status_code < 400:
+        raise requests.HTTPError(f"status {r.status_code}")
     if r.status_code == 429:
         return {"error": {"code": 429, "message": "rate limited"}}, (time.monotonic() - t0) * 1000
     if 400 <= r.status_code < 500:   # 範囲が大きすぎる等の要求側の誤り: 提供元を止めずに呼び出し元へ返す
@@ -2068,7 +2256,7 @@ def build_router(cfg: dict, mine=None) -> Router:
     """mine（チェーン名 → この係の担当か）を渡すと、担当のチェーンの提供元だけで作る（分けた係。Shards の説明）。"""
     rc = cfg["rpc"]
     keep = (lambda ps: ps) if mine is None else (lambda ps: [p for p in ps if any(mine(c) for c in p.chains)])
-    ps = keep([Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")), spare=bool(d.get("spare")), race_only=bool(d.get("race_only")), daily=int(d.get("daily") or 0))
+    ps = keep([Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")), spare=bool(d.get("spare")), race_only=bool(d.get("race_only")), daily=int(d.get("daily") or 0), lag_ms=float(d.get("lag_ms") or 0))
                for d in rc["providers"]])
     ps += keep(providers_from_chains(ps))
     if os.environ.get("QD_RELAY_KEYED", "1") != "0":
@@ -2079,7 +2267,10 @@ def build_router(cfg: dict, mine=None) -> Router:
             p.lanes = ["live", *p.lanes]
     ps = [p for p in ps if p.resolved_url()]   # 19:15：キーが入っていない提供元（Infura・Ankr・Chainstack など）は使わない
     restore_day(ps)
-    return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])
+    r = Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])
+    if os.environ.get("QD_RELAY_SEND_DOORS", "1") != "0":
+        r.send_doors = {c: Provider(f"seq_{c}", [c], u, 1000, 10 ** 9, ["live"]) for c, u in (rc.get("send_doors") or {}).items() if mine is None or mine(c)}
+    return r
 
 
 class _Headers(dict):
@@ -2330,7 +2521,7 @@ class Shards:
                 self.fallback[i] += 1
             return None
         h = {"Content-Type": "application/json"}
-        for k in ("X-QD-Caller", "X-QD-Fresh", "X-QD-Race", "X-QD-Time-At", "X-QD-Head", "X-QD-Fan", "X-QD-Cut"):
+        for k in ("X-QD-Caller", "X-QD-Fresh", "X-QD-Race", "X-QD-Time-At", "X-QD-Fast", "X-QD-Hot", "X-QD-Head", "X-QD-Fan", "X-QD-Cut"):
             v = headers.get(k)
             if v:
                 h[k] = v
@@ -2415,6 +2606,8 @@ def serve(cfg: dict):
         if workers > 0:
             shards = Shards(workers, pin, int(port))
             shards.watch()
+    if getattr(router, "send_doors", None):
+        threading.Thread(target=keep_doors, args=(router, lambda c: shards is None or shards.owner(c) == 0), daemon=True, name="send-doors").start()
     gate = LaneGate(rc.get("research_max_rps", 0))
     start_cpu_sampler()
 
@@ -2469,8 +2662,13 @@ def serve(cfg: dict):
                     res = router.race(lane, parts[1], body["method"], body.get("params", []), out_send)
                     res = dict(res) if res is not None else None
                 if res is None:
+                    if parts[1] in HOT_CHAINS and lane == UNIT_LANE:
+                        router.hot_now.on = self.headers.get("X-QD-Hot") == "1"      # 糸ごと。次の要求で必ず書き直す
+                        if router.hot_now.on:
+                            router.hot_seen[parts[1]] = router.clock()
                     res = router.call(lane, parts[1], body["method"], body.get("params", []), out_send, fresh=fresh, time_at=int(at) if (at := self.headers.get("X-QD-Time-At") or "").isdigit() else None,
                                       **({"head": h} if (h := head_of(self.headers.get("X-QD-Head"))) else {}),
+                                      **({"hurry": True} if parts[1] in HURRY_CHAINS and self.headers.get("X-QD-Fast") == "1" else {}),
                                       **({"fan": int(k)} if len(k := self.headers.get("X-QD-Fan") or "") == 1 and k in "123456789" else {}))
                 note_handler_ms(lane, (time.monotonic() - t0) * 1000, parts[1])
             if "_raw" in res and body.get("id", 1) == 1:

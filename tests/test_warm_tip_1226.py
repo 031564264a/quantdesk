@@ -27,7 +27,10 @@ def test_recent_tip_is_reused_but_base_fee_is_always_read(monkeypatch):
     assert m.fees("base", {}, True) == (207, 7, 207)
     calls.clear()
     ans["eth_getBlockByNumber"] = {"baseFeePerGas": hex(500)}
-    assert m.fees("base", {}) == (1007, 7, 1007) and calls == ["eth_getBlockByNumber"]
+    # 12-31：Base の基本料金は、先に中継の知らせ（qd_newHead）に聞く。答えが無ければ、今までどおりブロックを読む
+    assert m.fees("base", {}) == (1007, 7, 1007) and calls == ["qd_newHead", "eth_getBlockByNumber"]
+    calls.clear()
+    assert m.fees("polygon", {}, True) == (1007, 7, 1007) and "qd_newHead" not in calls      # ほかのチェーンは前のまま
     monkeypatch.setattr(m, "chain_cap", lambda limits, chain: 1e-7)      # 上限 100 wei は今までどおり効く
     assert m.fees("base", {}) == (100, 7, 100)
 

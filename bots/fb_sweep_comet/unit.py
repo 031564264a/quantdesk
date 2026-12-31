@@ -12,10 +12,11 @@ bots/fb_auction_comet_multi との違い：あちらは「買う額」を送る�
 しくみ：在庫（getCollateralReserves）を 1 往復で見る → 売り場の値段・深さ・残高を 1 往復で読み、道を 1 本ずつ選ぶ（選んだ道の分だけ値段を動かしてから次を選ぶ）
   → 道を 1・2・3…本と増やした組を、本番と同じ契約で 1 往復で試す → ガス代の後にいちばん残る組を依頼（intents）に出す。
 自分では引き取り（absorb）を起こさない。割り込み（サンドイッチ・フロントラン）はしない。他人の利益は est_net_usd に数えない。自己完結（他の bot を import しない）。
+Arbitrum では、公式の配信で引き取りが並んだのが見えたら、間隔を待たずにすぐ見に行く（FEED_ON。いまは練習だけ。契約を置くと、本物の見張りでも使う）。
 """
 import json
 import time
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 
 import requests
 from Crypto.Hash import keccak
@@ -84,6 +85,7 @@ GAS_WEIGHT = 100.0                              # 警報の間、組を選ぶと
 FLOOR = 1.5                                     # 最低の値打ち＝ガス代の何倍か。見込みの割合では決めない（大きい在庫ほど、着くまでに動く）
 GAS_FULL = {"arbitrum": 0.012, "optimism": 0.004, "base": 0.004}      # 送る財布のガスの残高（ETH）がこれより少なければ、利益の一部をガスに替えて足す
 FILL_PART = 3                                   # 足すのは利益の 3 分の 1 まで
+LOW_GAS = {"arbitrum": (20, 20)}                # (本数, 倍)：送る財布のガスが、いまのガス代でこの本数分より少ない間は、値打ちがガス代のこの倍以上の機会だけに使う（足りている時は、小さいものも今までどおり送る）
 TX_WRAP = 130                                   # 署名など、データの外の分のバイト（12-05 の相手の取引 3 件の受領書で合わせた）
 L1_ASK = {"arbitrum": ("0x000000000000000000000000000000000000006c", "getPricesInWei()", (), 1, 1),
           "optimism": ("0x420000000000000000000000000000000000000f", "getL1FeeUpperBound(uint256)", (1000,), 0, 1000),
@@ -92,6 +94,9 @@ L1_ASK = {"arbitrum": ("0x000000000000000000000000000000000000006c", "getPricesI
 TX_LIMIT_USD = 5.0                              # x_per_tx_usd。これを超える見込みの取引は送られない
 TX_ROOM = 0.999                                 # 送る係が上限に掛ける余り
 GAS_CAP_GWEI = {"arbitrum": 5.0, "base": 2.0, "optimism": 2.0}
+TX_GAS = {"arbitrum": 32_000_000, "optimism": 1 << 24, "base": 1 << 24}      # 取引 1 件のガスの枠の上限（チェーンの決まり）。超えると、見積もりが LowGas で取り消しになるか、送る係の枠が大きすぎて送れない。Arbitrum のデータ代の分は、この外
+EST_OVER = 1.015                                # 見積もり（eth_estimateGas）が、要る量より多めに出る分（ノードの探し方の幅）
+ASK_L1, ASK_SIZE = 1.1 * 8 / 7, (0.7, 250)      # Arbitrum の見積もりに入るデータ代：値段は 1.1 倍 ÷ 基本料金の 7/8、大きさは見込み（packed）× 0.7 ＋ 250 バイト（12-31 に 30 件で比べて、本当の大きさの 1.00〜1.16 倍）
 FEE_HEADROOM = 1.15                             # 見てから送るまでに基本料金が上がる分（12-05 の Arbitrum は 1 秒で 約 7%、送るまで 0.6〜3.4 秒）
 MAX_LOTS = 3                                    # 1 回に 1 チェーンで試算する在庫の数（大きい順）
 SLOW_SEC = 3                                    # これより長くかかって、しかも読めなかったチェーンは、REST_SEC 休ませる
@@ -120,6 +125,29 @@ NET, WALKS = {}, {}                             # 組 "チェーン|a|b" → (�
 JOBS, NEXT, ROWS, FEES = {}, {}, {}, {}         # 本番の回し方だけが使う：走っている仕事・次に見る時刻・最後の成績の行・ガスの値段（チェーンごと）
 POOL = ThreadPoolExecutor(len(CHAINS))
 CALLS = ThreadPoolExecutor(24)                  # 1 往復の中の、まとまりどうしを同時に聞く
+
+
+# 12-31：Arbitrum では、公式の配信（中継の qd_feed。もう順番の決まった取引だけが流れてくる）で引き取り（absorb）が並んだのが見えたら、LOOK の間隔を待たずに在庫を見に行く
+# （前後の数字と戻し方は notes/2026-12-31-1330-arb-fast-path.md）。配信が使えない時は、今までと同じ動きのまま
+FEED_ON = frozenset({"arbitrum"})               # 空にすると、前の形（決まった間隔だけ）に戻る
+FEED_WAIT_MS = 2500                             # 「並んだら知らせて」と中継に頼んで待つ長さ
+WAKE_LOOKS, WAKE_SEC, WAKE_GAP = 16, 2.0, 0.01  # 起きた後、その取引のブロックの状態が読めるまで見直す回数と秒数の上限・見直す間の秒数
+WAKE_MAX = 120                                  # 1 分に起きる回数の上限（番地が出てくるだけの関係の無い取引が続いても、読み取りを使い切らない）。12-05 のいちばん混んだ 1 分は、引き取りと他人の買いで 122 件
+AT_TRIES, AT_GAP = 4, 0.03                      # 起きた時の試算で、まだそのブロックを持たない口に当たったら聞き直す回数・間の秒数
+FEED, WAKE = {}, {}                             # 配信への問い合わせの控え・起きている間の目印（どちらもチェーンごと）
+# 12-31：Base は 0.2 秒ごとのブロックで、割引が開いてから入るまで 0.4 秒なら 19,566 ドル、0.6 秒なら 10,502、0.8 秒なら 2,234、1.2 秒なら 1,821（12-03〜05 の再現。
+# notes/2026-12-31-1900-base-validity-tx.md）。値段が動いている間と、黒字の線の近くに大きい在庫がある間は、決めた間隔ではなく、新しいブロックの知らせ（中継の qd_newHead）ごとに見る。
+# 大きい在庫があれば、その売り場の値段も 1 回の読み取りで一緒に読み、もうけの見込みは手元で計算して、見込みがある時だけ試す（毎ブロック見ても、試すまでの往復は 1 回）
+HEAD_ON = frozenset({"base"})                   # 空にすると、前の形（決まった間隔だけ）に戻る
+HOT_USD, HOT_GAP, HOT_KEEP = 1000.0, -0.02, 5.0      # 急ぐ在庫：この額以上で、いちばん良い道の値段が割引の値段の 2% 下より上。最後にそう見えてから、この秒数の間は急ぐ
+HEAD_WAIT_MS, HEAD_LOOKS, HEAD_SEC, HEAD_LATE = 1000, 3, 0.4, 3.0      # 知らせを待つ長さ、知らせのブロックの状態がまだ読めない時に見直す回数と秒数の上限、ブロックの時刻からこの秒数より遅れて届いた知らせの料金は使わない
+POOL_USD, WIDE_SEC, HAVE, WIDE = 100.0, 1.5, {}, {}      # 売り場も一緒に読む在庫（この額以上）、その大きい読み取りを待つ秒数、チェーン → 前に見た時のその在庫、チェーン → (大きい読み取りが続けて失敗した回数, 休む期限)。売り場を全部足すと 1 回 61 KB を外へ送る（1 秒 5 回で 1 時間に 1.15 GB）
+BAL_KEEP = 10.0                                 # 売り場が持っている額（売れる量の上限にだけ使う）を読み直す間隔
+FEE_HOT = (5.0, 15.0, 1.0)                      # 急ぐ間の、チップ・残高・データの値段を裏で読み直す間隔と、使ってよい古さ、失敗した後に空ける秒数（基本料金は、知らせに付いてくる新しい値を使う）
+HOT_MIN_USD, HOT_GROW, HOT_LOTS = 1.0, 1.1, 8      # 試して黒字でなかった在庫は、手元の見込みがこの額以上で、しかも前のこの倍に増えたら、休みを待たずに試し直す。先に手元で計算する在庫の数（大きい順。見込みのある物が無ければ、残りも）
+HOT, GAPS, HELD, SHOT, FEE_JOB = {}, {}, {}, {}, {}      # チェーン → 急ぐ期限、在庫 → 黒字の線までの差、{売り場: (読んだ時刻, 持っている額 2 つ)}、最後に一緒に読んだ (ブロック, 売り場のいま)、費用の読み直し
+FEED_POOL = ThreadPoolExecutor(max(1, len(FEED_ON | HEAD_ON)))
+FEE_READS = frozenset({"eth_gasPrice", "eth_getBlockByNumber", "eth_maxPriorityFeePerGas", "eth_getBalance"})      # 計画の中で待つ、在庫と試算のほかの読み取り
 
 
 clock = time.time
@@ -154,6 +182,7 @@ S_STOCK, S_QUOTE, S_PRICE = sel("getCollateralReserves(address)"), sel("quoteCol
 S_BALANCE, S_LIQ, S_FEE = sel("balanceOf(address)"), sel("liquidity()"), sel("fee()")
 S_NOW = (sel("slot0()"), sel("globalState()"))       # プールの種類 0・1 の「いまの値段」
 ARBSYS, S_ARBBLOCK = "0x0000000000000000000000000000000000000064", sel("arbBlockNumber()")
+S_ABSORB = sel("absorb(address,address[])")
 S_V3POOL, S_CLPOOL, S_ALGPOOL = sel("getPool(address,address,uint24)"), sel("getPool(address,address,int24)"), sel("poolByPair(address,address)")
 T_BUY = "0x" + kec(b"BuyCollateral(address,address,uint256,uint256)").hex()
 REVERT_KIND = {
@@ -181,33 +210,36 @@ HDR = {"X-QD-Caller": NAME, "X-QD-Fresh": "1"}      # 12-30：中継が 2 秒使
 
 def rpc(chain, method, params, timeout=5):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    hdr = {**HDR, "X-QD-Fast": "1"} if chain in FEED_ON and method in FEE_READS else HDR      # 12-31：ガスの値段などの読み取りも、在庫と同じく速い口から（中継の HURRY_CHAINS）
+    if chain in HEAD_ON and method == "eth_call" and max(HOT.get(chain, 0), TRY["hot"]) > clock():
+        hdr = {**HDR, "X-QD-Hot": "1"}          # 急ぐ間の在庫と試算は、いちばん新しい口を先に使う（中継の HOT_CHAINS）
     try:
-        r = SESSION.post(RELAY + chain, json=body, headers=HDR, timeout=timeout)
+        r = SESSION.post(RELAY + chain, json=body, headers=hdr, timeout=timeout)
     except requests.exceptions.ConnectionError:
         time.sleep(0.2)          # 中継の接続切れは 1 回だけ新しい接続でやり直す
-        r = requests.post(RELAY + chain, json=body, headers=HDR, timeout=timeout)
+        r = requests.post(RELAY + chain, json=body, headers=hdr, timeout=timeout)
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
     return j["result"]
 
 
-def call(chain, to, data, frm=None, override=None, block="latest", gas=None):
+def call(chain, to, data, frm=None, override=None, block="latest", gas=None, sec=None):
     tx = {"to": to, "data": "0x" + data.hex()}
     if gas:
         tx["gas"] = hex(gas)
     if frm:
         tx["from"] = frm
-    # まとめて試すとき（ガスの上限つき）だけ長く待つ
-    return bytes.fromhex(rpc(chain, "eth_call", [tx, block] + ([override] if override else []), timeout=12 if gas else 5)[2:])
+    # まとめて試すとき（ガスの上限つき）だけ長く待つ。sec：待つ秒数を呼ぶ側が決める時
+    return bytes.fromhex(rpc(chain, "eth_call", [tx, block] + ([override] if override else []), timeout=sec or (12 if gas else 5))[2:])
 
 
-def multicall(chain, calls, block="latest", size=150):
+def multicall(chain, calls, block="latest", size=150, sec=None):
     """まとめ読み。size 本ずつに分けて同時に聞く（待つのは 1 往復分）。"""
     parts = [[(c[0], bytes(c[1])) for c in calls[i:i + size]] for i in range(0, len(calls), size)]
 
     def ask(p):
-        return list(decode(["(bool,bytes)[]"], call(chain, MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, p]), block=block))[0])
+        return list(decode(["(bool,bytes)[]"], call(chain, MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, p]), block=block, sec=sec))[0])
     return [x for r in (map(ask, parts) if len(parts) < 2 else CALLS.map(ask, parts)) for x in r]
 
 
@@ -288,8 +320,9 @@ def quote_unit(chain, v):
     return (v["scale"], None) if v["base"] == CHAINS[chain]["weth"] else (v["scale"] * 1000, 1000.0)
 
 
-def read_stock(chain, m, block="latest"):
-    """→ (ブロック, native のドル, WETH のドル, {"comet|資産": 在庫}, {"comet|資産": 値段の答え}, {在庫が読めなかった "comet|資産"})。1 回のまとめ読み。"""
+def read_stock(chain, m, block="latest", pools=None):
+    """→ (ブロック, native のドル, WETH のドル, {"comet|資産": 在庫}, {"comet|資産": 値段の答え}, {在庫が読めなかった "comet|資産"})。1 回のまとめ読み。
+    pools（売り場の一覧）を渡すと、そのいまの値段も同じ読み取りで読み、SHOT に置く（plan が使う）。"""
     src, tok = CHAINS[chain]["native_src"]
     keys = [(c, a) for c, v in m["comets"].items() for a in v["assets"]]
     # WETH の値段：その資産を持つ Comet のうち、ドル建て（base が WETH でない）ものから読む
@@ -298,10 +331,14 @@ def read_stock(chain, m, block="latest"):
     # Arbitrum は契約の中の block.number が Ethereum の番号になる（12-23 に 26,690,938 と返った）ので、Arbitrum の番号を返す窓口に聞く
     calls = [(ARBSYS, S_ARBBLOCK) if CHAINS[chain].get("l1_number") else (MULTICALL3, S_BLOCK), (src, S_PRICE + words(m["comets"][src]["assets"][tok]["feed"]))]
     calls.append((wsrc, S_PRICE + words(m["comets"][wsrc]["assets"][weth]["feed"])) if wsrc else calls[1])
+    more, old = pool_calls(chain, pools) if pools else ([], [])
     r = multicall(chain, calls + [(c, S_STOCK + words(a)) for c, a in keys]
-                  + [(c, S_QUOTE + words(a, quote_unit(chain, m["comets"][c])[0])) for c, a in keys], block)
+                  + [(c, S_QUOTE + words(a, quote_unit(chain, m["comets"][c])[0])) for c, a in keys] + more, block, **({"size": 1000, "sec": WIDE_SEC} if more else {}))
     if not all(good(x) for x in r[:3]):
         raise RpcError({"message": "stock unreadable"})
+    if more:
+        r, tail = r[:-len(more)], r[-len(more):]
+        SHOT[chain] = (word_int(r[0][1]), pool_rows(chain, pools, old, tail))
     return (word_int(r[0][1]), word_int(r[1][1]) / 1e8, word_int(r[2][1]) / 1e8,
             {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3:]) if good(x) and word_int(x[1]) > 0},
             {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3 + len(keys):]) if good(x)},
@@ -379,6 +416,30 @@ def pools_of(chain, lots):
     return {at: (*p, kind, ppm) for p in pairs for at, kind, ppm in NET[(chain, *p)][1]}
 
 
+def known_pools(chain, m, only=None):
+    """もう調べてある売り場（pools_of と同じ形）。only（"comet|資産" の集まり）があれば、その在庫の道に使う分だけ。まだの組は、ここでは調べない（plan が、その在庫の分だけ調べる）。"""
+    pairs = dict.fromkeys(p for c, v in m["comets"].items() for a in v["assets"] if only is None or f"{c}|{a}" in only for p in pairs_of(chain, a, v["base"]))
+    return {at: (*p, kind, ppm) for p in pairs for at, kind, ppm in NET.get((chain, *p), (0, []))[1]}
+
+
+def pool_calls(chain, pools):
+    """売り場のいまを読む呼び出し：値段と流動性は全部、持っている額は BAL_KEEP 秒より前に読んだものだけ。→ (呼び出し, 額を読み直す売り場)"""
+    old = [at for at in pools if clock() - HELD.setdefault(chain, {}).get(at, (-1e18,))[0] > BAL_KEEP]
+    return [q for at, (_, _, kind, _) in pools.items() for q in ((at, S_NOW[kind]), (at, S_LIQ))] + [(t, S_BALANCE + words(at)) for at in old for t in pools[at][:2]], old
+
+
+def pool_rows(chain, pools, old, r):
+    """pool_calls の答え → {番地: (√値段, 流動性, 小さい番地の側の残高, 大きい番地の側の残高, 手数料 ppm)}（read_pools と同じ形）。値段か流動性が無いものは入れない。"""
+    out, n, num = {}, 2 * len(pools), lambda x: word_int(x[1]) if good(x) else 0
+    for i, at in enumerate(old):
+        HELD[chain][at] = (clock(), num(r[n + 2 * i]), num(r[n + 2 * i + 1]))
+    for i, (at, (_, _, kind, ppm)) in enumerate(pools.items()):
+        px, liq, now = num(r[2 * i]), num(r[2 * i + 1]), r[2 * i][1]
+        if px and liq:
+            out[at] = (px / 2 ** 96, liq, *HELD[chain][at][1:], word_int(now, 2) if kind == 1 and len(now) >= 96 else ppm)      # Algebra の手数料は動くので、いまの値を使う
+    return out
+
+
 def read_pools(chain, pools, block="latest"):
     """プールのいま：{番地: (√値段, 流動性, 小さい番地の側の残高, 大きい番地の側の残高, 手数料 ppm)}。1 往復。値段か流動性が無いものは入れない。"""
     ps = list(pools.items())
@@ -417,7 +478,7 @@ def walks(chain, pools, asset, base):
     return out
 
 
-def best_paths(now, ways, asset, cost, stock, most):
+def best_paths(now, ways, asset, cost, stock, most, seen=None):
     """在庫を売る道の組を作る。ways：道の一覧、cost：割引の値段（担保 1 単位あたりの base）。→ [[(hops, pivot, cut, part, share)…]…]（契約に渡す形。どの組が良いかは試算で決める）
     道の値段の差 gain に対して、各段は売った量に比例して値段が悪くなる（和 total）ので、gain ÷ (2 × total) だけ売ると利益が最大になる。プールが実際に持っている額の 9 割までしか売らない。
     1 本選ぶたびに、その道で売った分だけプールの値段と残高を動かしてから、次を選ぶ（同じプールを通る道を、2 回数えない）。
@@ -437,7 +498,7 @@ def best_paths(now, ways, asset, cost, stock, most):
             rate, t = rate * out, b
         gain, total = rate / cost - 1, sum(move)
         if gain <= 0:
-            return 0.0, 0.0, 0, 0
+            return gain, 0.0, 0, 0                                           # もうけは無い（0 以下の数で、黒字の線までの差を返す）
         x, cap = gain / (2 * total), min(room)
         k = room.index(cap) if cap < x else move.index(max(move))
         x = min(x, cap, left)
@@ -475,7 +536,7 @@ def best_paths(now, ways, asset, cost, stock, most):
 
     px = fresh()
     rank = sorted(((value(px, p, stock)[0], -i) for i, p in enumerate(ways)), reverse=True)
-    near, left, out = [ways[-i] for v, i in rank[:NEAR] if v > 0], stock, []
+    near, left, out, gains = [ways[-i] for v, i in rank[:NEAR] if v > 0], stock, [], 0.0
     first = [way(p, value(px, p, stock)) for p in near[:SPARE_WAYS + 1]]
     while near and len(out) < most and left > stock * 1e-9:
         v, i = max((value(px, p, left), -i) for i, p in enumerate(near))
@@ -484,6 +545,9 @@ def best_paths(now, ways, asset, cost, stock, most):
         out.append(way(near[-i], v))
         sell(px, near[-i], v[1])
         left -= v[1]
+        gains += v[0]
+    if seen is not None:
+        seen += [gains, min(rank[0][0], 0.0) if rank else -1.0]              # 手元の見込み（base の最小単位。ガス代の前）と、黒字の線までの差（0 か、マイナスの割合）
     sets = [out[:n] for n in COUNTS if n <= len(out)]
     if len(out) < most and left <= stock * 1e-9:
         sets += [[w] for w in first if [w] not in sets]
@@ -506,10 +570,13 @@ def best_paths(now, ways, asset, cost, stock, most):
 def plan(chain, lots, block="latest"):
     """在庫ごとに、試す道の組。→ [(在庫の行, [[道…]…])]。売り場の値段は、全部の在庫の分を 1 往復で読む。"""
     pools, out = pools_of(chain, lots), []
-    now = read_pools(chain, pools, block)
+    shot = SHOT.get(chain) if lots[0].get("shot") else None      # 在庫と一緒に読んだ売り場のいま（同じブロック）。足りない売り場があれば、いつもどおり読む
+    now = shot[1] if shot and shot[0] == lots[0]["head"] and set(pools) <= lots[0]["shot"] else read_pools(chain, pools, block)
     for x in lots:
-        ways = [p for p in walks(chain, pools, x["asset"], x["base"]) if all(h[0] in now for h in p)]
-        out.append((x, best_paths(now, ways, x["asset"], x["cost"], x["stock"], COUNTS[-1])))
+        ways, seen = [p for p in walks(chain, pools, x["asset"], x["base"]) if all(h[0] in now for h in p)], []
+        out.append((x, best_paths(now, ways, x["asset"], x["cost"], x["stock"], COUNTS[-1], seen)))
+        x["est"], x["gap"] = seen[0] * x["base_usd"] / x["scale"], seen[1]
+        GAPS[f"{chain}|{x['key']}"] = x["gap"]
     return out
 
 
@@ -539,6 +606,21 @@ def packed(d):
     return n
 
 
+def try_at(chain, head, calls, **k):
+    """calls を 1 回の読み取りにまとめて試す。→ [(通ったか, 中身)…]。
+    head（配信で起きて在庫を見た時のブロック）があれば、答えた口の番号も一緒に聞き、まだそのブロックを持たない口に当たったら聞き直す（在庫が無いと答えるので、取れるものを見送ってしまう）。"""
+    ask = ([(ARBSYS, S_ARBBLOCK) if CHAINS[chain].get("l1_number") else (MULTICALL3, S_BLOCK)] if head else []) + calls
+    for left in range(AT_TRIES if head else 0, -1, -1):
+        r = decode(["(bool,bytes)[]"], call(chain, MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, ask]), **k))[0]
+        if not head:
+            return r
+        if not good(r[0]) or word_int(r[0][1]) >= head:
+            return r[1:]
+        if left:
+            time.sleep(AT_GAP)
+    raise RpcError({"message": "state lag"})      # どの口も、まだそのブロックを持たない：黒字でないのではなく、通信の失敗として扱う（すぐ見直す）
+
+
 def probe(chain, jobs, reverts, block="latest"):
     """jobs：[[組…]…]。内側は 1 回の読み取りにまとめ、外側どうしは同時に聞く。組は [(在庫の行, [道…])…]。
     届かない最低の値打ちを渡すので、どれも取り消され（互いに影響しない）、取り消しの中身から値打ちとガスが分かる。owner の欄だけ、読み取りの中で Multicall3 に置き換える。
@@ -547,9 +629,8 @@ def probe(chain, jobs, reverts, block="latest"):
 
     def ask(js):
         ds = [sweep_data(j) for j in js]
-        d = S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(DRY_ADDR, x) for x in ds]])
         try:
-            return list(zip(js, ds, decode(["(bool,bytes)[]"], call(chain, MULTICALL3, d, override=override, block=block, gas=PLAN_GAS))[0]))
+            return list(zip(js, ds, try_at(chain, max(x.get("head", 0) for j in js for x, _ in j), [(DRY_ADDR, x) for x in ds], override=override, block=block, gas=PLAN_GAS)))
         except RpcError as e:
             if len(js) > 1 and ("gas" in str(e).lower() or "timeout" in str(e).lower()):       # 重すぎる → 半分に割る
                 return ask(js[:len(js) // 2]) + ask(js[len(js) // 2:])
@@ -590,6 +671,12 @@ def fits(gas, fee, px, headroom=FEE_HEADROOM):
     return send_cost(gas, (base, tip, fee[2]), px) <= TX_LIMIT_USD
 
 
+def saves(chain, g, fee, px):
+    """送る財布のガスが少ない間、この組を見送って次の機会に残すか。残高が読めない時は見送らない（送る係が直前に残高を確かめる）。"""
+    (sends, times), bal = LOW_GAS.get(chain, (0, 0)), fee[3]
+    return bal is not None and bal / 1e18 * px < sends * g["cost"] and g["value"] < times * g["cost"]
+
+
 def read_fee(chain):
     """→ (基本料金, チップ, 上限, 送る財布の残高, データ 1 バイトの値段)（wei）。基本料金が読めなければガス価格で代える。残高が読めなければ None、データの値段が読めなければ 0。本番の回し方では FEE_KEEP_SEC の間使い回す。"""
     t, v = FEES.get(chain, (0.0, None))
@@ -612,6 +699,14 @@ def read_fee(chain):
     v = int(base, 16), int(tip or "0x0", 16), int(GAS_CAP_GWEI[chain] * 1e9), int(bal, 16) if bal else None, word_int(l1, k) // per
     FEES[chain] = (clock(), v)
     return v
+
+
+def fee_soon(chain, base):
+    """急ぐ間の費用。基本料金は、新しいブロックの知らせに付いてきたもの（base）、ほかは少し前に裏で読んだ値。どちらかが無ければ None（いつもどおり聞く）。古くなってきたら、裏で読み直しておく。"""
+    (t, v), job = FEES.get(chain, (0.0, None)), FEE_JOB.get(chain)
+    if clock() - t >= FEE_HOT[0] and (not job or (job[1].done() and clock() - job[0] >= FEE_HOT[2])):
+        FEE_JOB[chain] = clock(), CALLS.submit(read_fee, chain)
+    return (base, *v[1:]) if v and base and clock() - t < FEE_HOT[1] else None
 
 
 def top_up(chain, g, fee, px):
@@ -638,32 +733,34 @@ def room(fee, px, headroom=FEE_HEADROOM):
 
 
 def weigh(chain, g, fee, px):
-    """試した組 g に、費用・純益・ガスの枠（min_gas）・補充（fill）・送る係の上限に収まるか（fit：2＝基本料金が FEE_HEADROOM 倍になっても、1＝いまの値段なら、0＝収まらない）を足す。
+    """試した組 g に、費用・純益・ガスの枠（min_gas）・補充（fill）・送る係の上限とチェーンの 1 件の上限に収まるか（fit：2＝基本料金が FEE_HEADROOM 倍になっても、1＝いまの値段なら、0＝収まらない）を足す。
     着くまでに売り場の値段が動くと、売る量が増えてガスも増える（12-05 の大口は、着いた時に 2,696 ドル取れたのに、枠が 1.2 倍で足りず全部取り消しになった）。払うのは使った分だけなので、
     枠は上限と残高の許す所まで（GAS_GROW 倍まで）広く取る。売る量には上限を付けない（付けると、同じ場面で 4,197 → 3,607 ドルに減った）。"""
     base, tip, cap, bal, byte = fee
-    wei = byte * g["size"]                                       # データを Ethereum に置く分。Arbitrum ではガスの量として数えられ、Optimism・Base では別に引かれる
-    more, wei = (wei // max(base, 1), 0) if chain == "arbitrum" else (0, wei)
+    wei, more, ask = byte * g["size"], 0, 0                      # データを Ethereum に置く分。Optimism・Base では別に引かれる
+    if chain == "arbitrum":                                      # Arbitrum ではガスの量として数えられる。送る係が枠の元にする見積もりの分（ask）は、払う分（more）の 1.1〜1.8 倍
+        more, ask, wei = wei // max(base, 1), int(byte * ASK_L1 * (g["size"] * ASK_SIZE[0] + ASK_SIZE[1]) / max(base, 1)), 0
     g["gas"] = int(g["used"] * GAS_ROOM) + GAS_BASE + more
     g["cost"] = (g["gas"] * (base + tip) + wei) / 1e18 * px
     g["net"] = g["value"] - g["cost"]
-    have = (base, tip, cap, None if bal is None else bal - wei)
+    have, top = (base, tip, cap, None if bal is None else bal - wei), TX_GAS[chain] / 1.2 / EST_OVER - 100_000      # top：送る係の枠（見積もりの 1.2 倍）が、1 件の上限に収まる量
     for g["fill"] in dict.fromkeys((top_up(chain, g, fee, px), NO_FILL)):      # 補充の分のガスが上限か残高に入らなければ、補充なしで
         rest = KEEP_PAY * (len(g["lots"]) + 1) + KEEP_MORE + (KEEP_ONE if g["fill"] != NO_FILL else 0)
-        grow = min(GAS_GROW, (room(have, px) - GAS_BASE - more - rest) / g["used"])
-        g["fit"] = 2 if grow >= GAS_LEAST else 1 if fits(g["used"] + rest + GAS_BASE + more, have, px, 1) else 0
+        least = g["used"] + rest + GAS_BASE
+        grow = min(GAS_GROW, (min(room(have, px) - ask, top) - GAS_BASE - rest) / g["used"])
+        g["fit"] = 2 if grow >= GAS_LEAST else 1 if least <= top and fits(least + ask, have, px, 1) else 0
         if g["fit"]:
             break
     grow = max(grow, 1.0)
     g["min_gas"] = int(g["used"] * grow) + rest
-    g["limit"] = g["min_gas"] + GAS_BASE + more
+    g["limit"] = g["min_gas"] + GAS_BASE + ask
     return g
 
 
-def simulate(chain, lots, native_usd, fee, reverts, block="latest", weight=1.0):
-    """在庫をまとめて試す。→ ({在庫の鍵: その在庫だけのいちばん良い組}, 全部の中でいちばん良い組 か None)。
+def simulate(chain, lots, native_usd, fee, reverts, block="latest", weight=1.0, plans=None):
+    """在庫をまとめて試す（plans：もう作ってある計画）。→ ({在庫の鍵: その在庫だけのいちばん良い組}, 全部の中でいちばん良い組 か None)。
     いちばん良い＝送る係の上限に（基本料金が FEE_HEADROOM 倍になっても）収まるものの中で、値打ち − ガス代 × weight が最大のもの。ガス代の後に残らないものは選ばない。"""
-    plans = [(x, sets) for x, sets in plan(chain, lots, block) if sets]
+    plans = [(x, sets) for x, sets in plans or plan(chain, lots, block) if sets]
     got, best = probe(chain, [[[(x, ps)] for ps in sets] for x, sets in plans], reverts, block) if plans else [], {}
     fee = fee() if got else None
     rank = lambda g: (g["fit"] if g["net"] > 0 else -1, g["value"] - g["cost"] * weight)  # noqa: E731
@@ -725,7 +822,18 @@ def note_dull(state, ek, lot, now, alert):
     """黒字でなかった在庫を次に試す時刻。0.5 秒から倍々に空ける。大きい在庫は、警報の間は 1 秒より空けない（売り場の値段が戻る窓は 1〜5 秒）。"""
     n = min((state.setdefault("dull", {}).get(ek) or {"n": -1})["n"] + 1, 10)
     top = DULL_BIG if alert and lot["usd"] >= BIG_USD else DULL_MAX
-    state["dull"][ek] = {"n": n, "usd": lot["usd"], "next": round(now + min(DULL_FIRST * 2 ** n, top), 2)}
+    state["dull"][ek] = {"n": n, "usd": lot["usd"], "next": round(now + min(DULL_FIRST * 2 ** n, top), 2), **({"est": lot["est"]} if "est" in lot else {})}
+
+
+def idle(state, ek, lot, sets, now):
+    """知らせごとに見る時：この在庫を、いまは試さなくてよいか（売り場の値段は毎回読んであるので、手元の見込みで決める）。見込みが無い（sets が空）か、黒字でなかった後の休みの間で、見込みがあまり増えていない時。"""
+    d = state.setdefault("dull", {}).get(ek)
+    if not sets:
+        state["episodes"].pop(ek, None)          # 機会は閉じた。次に見込みが出たら、すぐ試す
+        if d:
+            state["dull"][ek] = {**d, "est": 0.0}
+        return True
+    return bool(d) and now < d["next"] and lot["est"] < max(HOT_MIN_USD, d.get("est", 0.0) * HOT_GROW)
 
 
 def repeat_sec(ep, now, live):
@@ -744,12 +852,61 @@ def shaking(chain, now, px):
     return bool(ps) and max(ps) / min(ps) - 1 >= SHAKE
 
 
+def awake(chain):
+    """配信で起きた目印（まだ回数と時間が残っているもの）。無ければ None。"""
+    w = WAKE.get(chain)
+    if w and (w["left"] <= 0 or clock() >= w["until"]):
+        WAKE.pop(chain, None)
+        return None
+    return w
+
+
+def look_stock(chain, m, w, res, pools=None):
+    """在庫を見る（pools を渡すと、売り場のいまも一緒に）。w（起きた目印）があれば、そのブロックの状態が読めるまで、短い間隔で見直す（上限まで来たら、いま読めた分で進む）。
+    1 度でも読めた後の失敗では、読めた在庫を捨てない（少し空けて見直し、だめなら前の答えで進む）。1 回目から読めない時は、前と同じく失敗。
+    売り場も一緒の大きい読み取りが失敗したら、続きと、しばらくの間（WIDE）は、在庫だけを読む（売り場は、要る分だけを plan が読む）。"""
+    r, first, lost, began = None, 0.0, 0.0, clock()
+    while True:
+        gap = WAKE_GAP
+        if w:
+            w["left"] -= 1
+        try:
+            r = read_stock(chain, m, **({"pools": pools} if pools else {}))
+            if pools:
+                WIDE.pop(chain, None)
+        except Exception:  # noqa: BLE001
+            if pools:
+                n = WIDE.get(chain, (0, 0.0))[0] + 1
+                pools, WIDE[chain] = None, (n, clock() + min(2.0 ** (n - 1), 30.0))
+                res["relook"] = lost = 0.0 if first else clock() - began      # 大きい読み取りが待たせた分で、このチェーンを休ませない（job）
+                if r is None and w["left"] > 0 and clock() < w["until"]:
+                    continue                     # すぐ、在庫だけで読み直す
+            if r is None:
+                raise
+            gap = 0.1
+        first = first or clock()                 # はじめて読めた時刻
+        if not w or r[0] >= w["n"] or w["left"] <= 0 or clock() >= w["until"]:
+            break
+        time.sleep(gap)
+    if w:
+        res["relook"] = lost + clock() - first   # 1 度読めた後の見直しの分。休ませるかを決める SLOW_SEC には数えない（job）。配信が無い時と同じ物差しになる
+        if WAKE.get(chain) is w:                 # 見ている間に次の知らせが来ていたら、それは残す
+            WAKE.pop(chain, None)
+        w.update(look_ms=round((clock() - w["t"]) * 1000), tries=(HEAD_LOOKS if "fee" in w else WAKE_LOOKS) - w["left"], read=r[0] >= w["n"])
+    return r
+
+
 def one_chain(state, chain, t0, res):
     ctx = live_ctx()
     live, alert = ctx is not None, bool((ctx or {}).get("alert") or (ctx or {}).get("crash"))
     m = load_market(state, chain, t0)
-    head, native_usd, weth_usd, stock, quotes, miss = read_stock(chain, m)
-    alert = live and (shaking(chain, t0, weth_usd) or alert)
+    w = awake(chain)
+    head_woke, big = bool(w) and "fee" in w, HAVE.get(chain)      # Base：新しいブロックの知らせで起きた。前に見た時に大きい在庫があれば、その売り場のいまも一緒に読む
+    pools = known_pools(chain, m, big) if head_woke and big and clock() >= WIDE.get(chain, (0, 0.0))[1] else None
+    head, native_usd, weth_usd, stock, quotes, miss = look_stock(chain, m, w, res, pools)
+    shook = live and shaking(chain, t0, weth_usd)
+    hot = live and (shook or bool(ctx.get("crash")))              # 急ぐのは、自分が読んだ値動きと急落だけ（runner の警報は、ほかの単位に機会が出ただけの時も 10 分続く）
+    alert = live and (shook or alert or head_woke)
     eps, row = state.setdefault("episodes", {}), {"head": head, "lots": 0, "stock_usd": 0.0}
     last = state.setdefault("stock", {}).get(chain) or {}
     old, at = last.get("s") or {}, last.get("at") or {}      # 在庫が読めなかった売り物（miss）は 0 とみなさず、前の値と、最後に読めたブロック（at）を残す
@@ -761,6 +918,10 @@ def one_chain(state, chain, t0, res):
                              "at": {k: at.get(k, last["b"]) for k in miss if k in old}}
     lots = lots_of(chain, m, stock, weth_usd, quotes)
     row["stock_usd"] = round(sum(x["usd"] for x in lots), 2)
+    if w:
+        w["stock_usd"] = row["stock_usd"]
+        lots = [{**x, "head": head, **({"fee": w["fee"]} if head_woke else {}), **({"shot": set(pools)} if pools and x["key"] in big else {})} for x in lots]      # head：試算が、このブロックより前の状態で答えないように（try_at）
+    HAVE[chain] = {x["key"] for x in lots if x["usd"] >= POOL_USD} if chain in HEAD_ON else None
     res["chains"][chain] = row
     todo = [x for x in lots if x["usd"] >= CHAINS[chain]["min_usd"]]
     row["lots"] = len(todo)
@@ -786,6 +947,12 @@ def one_chain(state, chain, t0, res):
         row["again"] = max(AGAIN_SEC, round(min(repeat_sec(eps[k], t0, live) for k in keys if k in eps) / 3, 2))
     else:                          # 試せていない在庫（通信の失敗・4 つ目以降）は 1 秒後、黒字でなかった在庫は決めた時刻に
         row["again"] = round(max(0.1, min([look] + [state["dull"][k]["next"] - clock() if k in state["dull"] else 1.0 for k in keys])), 2)
+    if chain in HEAD_ON and live and (ctx.get("heads") or {}).get(chain) is not None:      # 契約が置いてある時だけ（ほかの bot の読み取りを、理由なく後回しにしない）
+        if hot or any(x["usd"] >= HOT_USD and GAPS.get(k, 0.0) >= HOT_GAP for k, x in zip(keys, todo)):
+            HOT[chain] = clock() + HOT_KEEP
+            fee_soon(chain, None)      # いつでも試せるように、費用を裏で読んでおく
+        if head_woke:                  # 次は知らせで起きる。間隔は、知らせが来ない時の控え
+            row["again"] = max(row["again"], LOOK[chain][0])
 
 
 def try_lots(state, chain, t0, res, todo, native_usd, live, alert):
@@ -798,16 +965,25 @@ def try_lots(state, chain, t0, res, todo, native_usd, live, alert):
         return bool(ep) and abs(x["stock"] / ep["s"] - 1) < 0.01 and t0 - asked.get(ek(x), 0) < repeat_sec(ep, t0, live)
     known, plus = todo, False
     if live:
-        todo = [x for x in todo if not rests(state, ek(x), x, t0)]
+        todo = [x for x in todo if "shot" in x or not rests(state, ek(x), x, t0)]
         plus, todo = any(map(waits, todo)), [x for x in todo if not waits(x)]
-    lots, reverts = todo[:MAX_LOTS], []
-    res["left"] = len(todo) - len(lots)
+    plans, reverts, shot, todo = None, [], [x for x in todo if "shot" in x], [x for x in todo if "shot" not in x]
+    for part in (shot[:HOT_LOTS], shot[HOT_LOTS:]):      # 売り場のいまは、もう読んである：手元の見込みの大きい順に、試す値打ちのあるものだけ
+        if part and not plans:
+            plans = sorted(((x, sets) for x, sets in plan(chain, part) if not idle(state, ek(x), x, sets, t0)), key=lambda z: -z[0]["est"])[:MAX_LOTS]
+    lots = [x for x, _ in plans] if plans else todo[:MAX_LOTS]      # 無ければ、売り場をまだ読んでいない在庫（出たばかり・小さい）を、いつもどおり
+    res["left"] = len(todo) - (0 if plans else len(lots))
     if not lots:
         return plus
-    pool = ThreadPoolExecutor(1)
-    price = pool.submit(read_fee, chain)      # 試算と同時に聞く
-    pool.shutdown(wait=False)
-    best, pick = simulate(chain, lots, native_usd, price.result, reverts, weight=GAS_WEIGHT if alert else 1.0)
+    soon = fee_soon(chain, lots[0]["fee"]) if "fee" in lots[0] else None
+    if soon:
+        price = Future()
+        price.set_result(soon)
+    else:
+        pool = ThreadPoolExecutor(1)
+        price = pool.submit(read_fee, chain)      # 試算と同時に聞く
+        pool.shutdown(wait=False)
+    best, pick = simulate(chain, lots, native_usd, price.result, reverts, weight=GAS_WEIGHT if alert else 1.0, **({"plans": plans} if plans else {}))
     for _, name in reverts:
         res["revert_detail"][name] = res["revert_detail"].get(name, 0) + 1
     data = None
@@ -839,12 +1015,12 @@ def try_lots(state, chain, t0, res, todo, native_usd, live, alert):
                 eps.pop(k, None)
                 note_dull(state, k, x, t0, alert)
             continue
-        plus = True
+        plus = plus or not (live and saves(chain, g, price.result(), native_usd))      # 残すと決めた在庫は、黒字でない時と同じ間隔で見続ける
         state["dull"].pop(k, None)
         res["sim_positive_now"] += 1
         res["over_limit_now"] += not g["fit"]
         c.update({"result": "sim_ok", "paths": len(g["lots"][0][1]), "profit_usd": round(g["value"], 6), "gas": g["gas"], "gas_usd": round(g["cost"], 6), "net_usd": round(g["net"], 6),
-                  "send_usd": round(send_cost(g["limit"], price.result(), native_usd), 4), "over_limit": not g["fit"]})
+                  "send_usd": round(send_cost(g["limit"], price.result(), native_usd), 4), "over_limit": not g["fit"], "low_gas": saves(chain, g, price.result(), native_usd)})
         ep = eps.get(k)
         if ep and abs(x["stock"] / ep["s"] - 1) >= 0.01:      # 在庫が動いた（自分か他人が買った・新しい引き取り）：また続けて出す
             eps[k] = {**ep, "s": x["stock"], "a": t0}
@@ -854,7 +1030,7 @@ def try_lots(state, chain, t0, res, todo, native_usd, live, alert):
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + g["net"] * together, 6)
-    if pick and pick["net"] > 0 and any(t0 - asked.get(ek(x), 0) >= repeat_sec(eps.get(ek(x)), t0, live) for x, _ in pick["lots"]) and not (live and not pick["fit"]):
+    if pick and pick["net"] > 0 and any(t0 - asked.get(ek(x), 0) >= repeat_sec(eps.get(ek(x)), t0, live) for x, _ in pick["lots"]) and not (live and (not pick["fit"] or saves(chain, pick, price.result(), native_usd))):
         what = "・".join(f"{x['comet'][:8]} の {x['asset'][:8]}（道 {len(ps)} 本）" for x, ps in pick["lots"])
         offer = (pick["net"], [ek(x) for x, _ in pick["lots"]], {"chain": chain, "why": f"Comet {what} 純益 {pick['net']:.4f} ドル", "data": "0x" + data.hex()})
         res["offers"].append(offer)
@@ -895,7 +1071,7 @@ def job(sub, chain, t0):
         fail(res, rpc_kind(e), f"{chain}:{type(e).__name__}:{e}")
     sec, row = clock() - t0, res["chains"].setdefault(chain, {})
     row["sec"] = round(sec, 2)
-    return sub, res, sec > SLOW_SEC and not ok
+    return sub, res, sec - res.pop("relook", 0) > SLOW_SEC and not ok      # 配信で起きた後の見直し（最大 WAKE_SEC）の分で休ませない
 
 
 def begin(state, chain, now):
@@ -948,39 +1124,103 @@ def look_all(state, res, t0):
         absorb_job(state, res, c, f.result())
 
 
+def feed_tick(now):
+    """公式の配信（中継の qd_feed）に「Comet の番地が出てくる取引が並んだら知らせて」と頼んでおき、知らせが来たら、そのチェーンの在庫をすぐ見に行かせる。待たない。
+    Comet あてなら absorb だけ、ほかの契約あてなら、渡すデータの中に Comet の番地があるもの（12-02〜12-06 の引き取り 128 件のうち 117 件がこの形）。見るのは、もう順番の決まった取引だけ。
+    配信が無い・答えない時は、間を空けて頼み直すだけ。頼むのは、runner がそのチェーンのブロックを見ている（契約が置いてある）時だけ。"""
+    for c in FEED_ON & set(CHAINS):
+        f = FEED.setdefault(c, {"job": None, "n": 0, "bad": 0, "off": 0.0, "at": [], "wakes": 0, "last": []})
+        if f["job"] and f["job"].done():
+            job, f["job"] = f["job"], None
+            try:
+                r = job.result()
+                f["n"], f["bad"], hits = int(r["n"]), 0, [{k: h[k] for k in ("n", "t", "ts", "how", "tx")} for h in r["hits"]]
+            except Exception:  # noqa: BLE001
+                hits, f["bad"] = [], f["bad"] + 1
+                f["off"] = now + min(60.0, 2.0 ** min(f["bad"], 6))
+            f["at"] = [t for t in f["at"] if now - t < 60]
+            if hits and len(f["at"]) < WAKE_MAX:
+                f["at"].append(now)
+                WAKE[c] = {**max(hits, key=lambda h: h["n"]), "left": WAKE_LOOKS, "until": now + WAKE_SEC}
+                f["wakes"], f["last"], NEXT[c] = f["wakes"] + 1, [*f["last"], WAKE[c]][-5:], 0
+        if not f["job"] and now >= f["off"] and ((live_ctx() or {}).get("heads") or {}).get(c) is not None:
+            f["job"] = FEED_POOL.submit(rpc, c, "qd_feed", [f["n"], FEED_WAIT_MS, {"addr": list(CHAINS[c]["comets"]), "sel": ["0x" + S_ABSORB.hex()]}])
+
+
+def head_tick(now):
+    """Base：急ぐ間（値段が動いているか、黒字の線の近くに大きい在庫がある間）だけ、中継の qd_newHead に「次のブロックが来たら知らせて」と頼んでおき、来たらすぐ在庫と売り場を見に行かせる。待たない。
+    知らせが無い・答えない時は、間を空けて頼み直すだけ（その間は、決まった間隔で見る）。頼むのは、runner がそのチェーンのブロックを見ている（契約が置いてある）時だけ。"""
+    ctx = live_ctx() or {}
+    for c in HEAD_ON & set(CHAINS):
+        f = FEED.setdefault(c, {"job": None, "n": 0, "bad": 0, "off": 0.0, "at": [], "wakes": 0, "last": []})
+        if f["job"] and f["job"].done():
+            job, f["job"] = f["job"], None
+            try:
+                r = job.result()
+                n, was, f["bad"] = int(r["n"]), f["n"], 0
+                f["n"] = n                       # 中継が返した番号を、そのまま次の「これより後」に使う（中継の入れ直しで 0 に戻った時や、変に大きい番号の後に、待たずに聞き続けない）
+            except Exception:  # noqa: BLE001
+                n, was, f["bad"] = 0, 0, f["bad"] + 1
+                f["off"] = now + min(60.0, 2.0 ** min(f["bad"], 6))
+            if n > was or 0 < n < was - 1000:
+                f["wakes"], NEXT[c] = f["wakes"] + 1, 0
+                late = r.get("ts") and r["now"] - r["ts"] > HEAD_LATE      # 遅れて届いた古い知らせ：料金は使わない
+                WAKE[c] = {"n": n, "t": r["t"], "ts": r.get("ts"), "fee": None if late else r.get("fee"), "left": HEAD_LOOKS, "until": now + HEAD_SEC}
+                f["last"] = [*f["last"], WAKE[c]][-5:]
+        if not f["job"] and now >= f["off"] and (ctx.get("heads") or {}).get(c) is not None and (ctx.get("crash") or HOT.get(c, 0) > now):
+            f["job"] = FEED_POOL.submit(rpc, c, "qd_newHead", [f["n"], HEAD_WAIT_MS])
+
+
 def look_on(state, res, t0):
     """本番の回し方：LOOP_SEC の間、チェーンごとの間隔で見続ける。依頼が出たらすぐ返す。終わっていない仕事は JOBS に残り、次の回で受け取る。"""
     while True:
         now = clock()
+        feed_tick(now)
+        head_tick(now)
         for c in CHAINS:
             if c not in JOBS and now >= max(NEXT.get(c, 0), state["rest"].get(c, 0)):
                 JOBS[c] = begin(state, c, now)
         soon = min([max(NEXT.get(c, 0), state["rest"].get(c, 0)) for c in CHAINS if c not in JOBS] + [t0 + LOOP_SEC])
-        wait(list(JOBS.values()), timeout=max(0.02, min(soon - clock(), 0.5)), return_when=FIRST_COMPLETED) if JOBS else time.sleep(max(0.02, min(soon - now, 0.5)))
+        jobs = [*JOBS.values(), *(f["job"] for f in FEED.values() if f["job"])]
+        wait(jobs, timeout=max(0.02, min(soon - clock(), 0.5)), return_when=FIRST_COMPLETED) if jobs else time.sleep(max(0.02, min(soon - now, 0.5)))
         for c in [c for c, f in JOBS.items() if f.done()]:
             done = JOBS.pop(c).result()
             absorb_job(state, res, c, done)
             row = done[1]["chains"].get(c) or {}
-            NEXT[c] = clock() + row.get("again", LOOK.get(c, LOOK_SLOW)[0])      # 失敗した回は、警報の間の間隔で聞き直す
+            gap = row.get("again", LOOK.get(c, LOOK_SLOW)[0])      # 失敗した回は、警報の間の間隔で聞き直す
+            if awake(c):      # 見ている間に、配信で次の引き取りが見えていた。または、起きて見に行ったのに読めなかった（少しだけ空ける）
+                gap = min(gap, 0.02 if "again" in row else 0.1)
+            NEXT[c] = clock() + gap
             ROWS[c] = row
         if res["offers"] or clock() - t0 >= LOOP_SEC:
             break
     res["chains"] = {**ROWS}
+    if any(f["job"] or f["bad"] for f in FEED.values()):      # wakes：起きた回数、last：最後の 5 回（look_ms：配信で見えてから、そのブロックの在庫が読めるまで）、bad：続けて頼めなかった回数
+        res["feed"] = {c: {"head": f["n"], "wakes": f["wakes"], "bad": f["bad"], "last": [{k: v for k, v in dict(x).items() if k not in ("left", "until")} for x in f["last"]]} for c, f in FEED.items()}
 
 
 # ---------- 練習（12-31。Arbitrum・Optimism は本番の送信が 0 件なので、見えてから依頼ができるまでの時間を、送らずに測る。notes/2026-12-31-0930-arb-practice.md） ----------
 # 静かな時（警報も在庫も無い時が CALM_SEC 続いた後）だけ、EVERY_SEC ごとに 1 チェーンずつ、裏で 1 回：
 #   「Comet に担保の在庫がある」ことにした読み取り（担保トークンの Comet の残高だけを書き換える state override）で、いま動いているのと同じ step を通し、工程ごとの所要を成績表の practice_ms に残す。
 # 覚えるもの（BOOK・FEES・state・成績など）は全部、別の写しを使う。だから、できた依頼が本物の intents に混ざることも、機会の数や次に見る時刻が変わることも無い。
+# 12-31：Arbitrum では続けてもう 1 回、「配信で見えて起きた」時の道（feed_tick の後と同じ look_stock・try_at）を通し、feed_* に残す。前の項目の意味は変えていない。
+# Base の 2 回目は「新しいブロックの知らせで起きた」時の道（head_tick の後。在庫と売り場を 1 回で読む）。
+# 標本（チェーンごとに直近 PRACTICE_KEEP 件の数字）は state の practice_log に置く。このファイルが読み直されても続きから数え、印 LOG_MARK が変わった時だけ空から数える。
 # できた calldata は practice に置く（契約がまだ無いので、送る係の練習はまだ使わない）。
 PRACTICE = {"arbitrum": ("0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf", "0x82af49447d8a07e3bd95bd0d56f35241523fbab1", 51, 200 * 10 ** 18),
-            "optimism": ("0x2e44e174f7d53f0212823acc11c01a11d58c5bcb", "0x4200000000000000000000000000000000000006", 3, 50 * 10 ** 18)}      # (Comet, 担保, 担保の契約の中の残高の表の番号, 在庫として足す量)
+            "optimism": ("0x2e44e174f7d53f0212823acc11c01a11d58c5bcb", "0x4200000000000000000000000000000000000006", 3, 50 * 10 ** 18),
+            "base": ("0xb125e6687d4313864e53df431d5425969c15eb2f", "0x4200000000000000000000000000000000000006", 3, 200 * 10 ** 18)}      # (Comet, 担保, 担保の契約の中の残高の表の番号, 在庫として足す量)
 CALM_SEC, EVERY_SEC, SEE_SEC, PRACTICE_KEEP = 60.0, 150.0, 6.0, 300
+FIRST_SEC, ENOUGH = 50.0, 120                   # どのチェーンも標本が ENOUGH 件たまるまでは、この間隔で（票を数え直すのに要る数を、早くそろえる）
 PRACTICE_MS = ("all_ms", "lag_ms", "poll_ms", "look_ms", "plan_ms", "wait_ms", "own_ms", "ref_ms", "rounds", "calls")
+FEED_MS = ("feed_all_ms", "feed_lag_ms", "feed_look_ms", "feed_plan_ms", "feed_tries")
+LOG_KEYS = PRACTICE_MS + FEED_MS                # 標本 1 件に残す数字の並び
+PRACTICE_VER = 1                                # 測る道（中継の側も）や測り方を変えたら 1 増やす：前の標本を捨てて、0 から数え直す
+LOG_MARK = kec(repr((PRACTICE_VER, PRACTICE, LOG_KEYS)).encode()).hex()[:8]
 S_TIME = sel("getCurrentBlockTimestamp()")
-TRY = {"since": round(clock()), "job": None, "chain": None, "stop": False, "calm": None, "at": 0.0, "turn": 0, "slot_ok": set(), "rows": {}, "input": {}, "rest": {}}      # 練習だけの控え
+TRY = {"since": round(clock()), "job": None, "chain": None, "stop": False, "calm": None, "at": 0.0, "turn": 0, "hot": 0.0, "slot_ok": set(), "rows": {}, "fails": {}, "last": {}, "input": {}, "rest": {}}      # 練習だけの控え（since・rows・fails・last は state の practice_log の中身そのもの）
 TRY_POOL = ThreadPoolExecutor(2)                # 練習の本体と、その中の 1 チェーンの見張り（本物の POOL は使わない）
-OWN = ("SEEN", "BOOK", "JOBS", "NEXT", "ROWS", "FEES", "WALKS")      # 写しでは空から始めるもの（道の一覧も、初めて在庫を見た時と同じく、その場で作る）
+OWN = ("SEEN", "BOOK", "JOBS", "NEXT", "ROWS", "FEES", "WALKS", "FEED", "WAKE", "HOT", "GAPS", "HAVE", "WIDE", "HELD", "SHOT", "FEE_JOB")      # 写しでは空から始めるもの（道の一覧も、初めて在庫を見た時と同じく、その場で作る）
 SEED = ("market",)                              # 写しに渡す state（静かな間に本物が調べた市場。売り場の網 NET は写しを渡す）
 
 
@@ -1000,7 +1240,7 @@ def private_copy(chain, ask):
             g[k] = type(f)(f.__code__, g, k, f.__defaults__, f.__closure__)
             g[k].__kwdefaults__ = f.__kwdefaults__
     g.update({k: {} for k in OWN})
-    g.update(CHAINS={chain: CHAINS[chain]}, RUNNER_CTX={"alert": True}, MARKET_TTL=1e12, POOL=TRY_POOL, rpc=ask, practice_tick=lambda *a: None, NET=dict(NET))
+    g.update(CHAINS={chain: CHAINS[chain]}, FEED_ON=frozenset(), HEAD_ON=frozenset(), RUNNER_CTX={"alert": True}, MARKET_TTL=1e12, POOL=TRY_POOL, rpc=ask, practice_tick=lambda *a: None, NET=dict(NET))
     return g
 
 
@@ -1019,6 +1259,18 @@ def see_block(ask, chain):
     raise RuntimeError("ブロックの時刻が進まない")
 
 
+def see_feed(ask, chain):
+    """公式の配信（Base では、新しいブロックの知らせ）で、時刻の秒が変わった最初のブロックを待つ。→ {"n", "t"（中継に届いた時刻）, "ts"（ブロックの時刻）…}"""
+    what = "qd_newHead" if chain in HEAD_ON else "qd_feed"
+    last, end = ask(chain, what, [0, 1500]), clock() + SEE_SEC
+    while clock() < end:
+        r = ask(chain, what, [last["n"], 1500])
+        if last["n"] and last["ts"] and (r["ts"] or 0) > last["ts"]:
+            return r
+        last = r
+    raise RuntimeError("配信が進まない")
+
+
 def waits_of(log, since):
     """since より後に出した読み取りの [(始め, 終わり)…] → (順番に待った往復の数, どれかを待っていた秒数)。同時に出したものは 1 往復と数える。"""
     n, busy, until = 0, 0.0, since
@@ -1032,7 +1284,9 @@ def waits_of(log, since):
 def practice_run(chain, seed):
     """練習 1 回（裏のスレッド）。→ 工程ごとの ms。依頼ができれば input（送る係の練習に渡すもの）、できなければ why。
     lag_ms：ブロックの時刻 → 見えた時刻。look_ms：在庫を見る 1 回。plan_ms：在庫が見えてから依頼ができるまで（うち wait_ms は返事待ち、own_ms は自分の計算）。
-    all_ms：ブロックの時刻 → 依頼（lag の 1 往復を、実際の見方の 1 回に置き換えた和）。ref_ms：決まった計算の所要（ほかのプロセスとの、CPU の速さの比べ用）。"""
+    all_ms：ブロックの時刻 → 依頼（lag の 1 往復を、実際の見方の 1 回に置き換えた和）。ref_ms：決まった計算の所要（ほかのプロセスとの、CPU の速さの比べ用）。
+    feed_all_ms：配信で起きた時の、ブロックの時刻 → 依頼（all_ms と同じ意味）。うち feed_lag_ms は配信で見えるまで、feed_look_ms は見えてからそのブロックの在庫が読めるまで（feed_tries 回見た）、
+    feed_plan_ms は在庫が見えてから依頼ができるまで。できなければ feed_why だけ。"""
     (comet, token, slot, add), out, log, over, seen = PRACTICE[chain], {}, [], {}, []
 
     def ask(ch, method, params, timeout=5):
@@ -1045,6 +1299,17 @@ def practice_run(chain, seed):
             return rpc(ch, method, params, timeout)
         finally:
             log.append((a, clock()))
+
+    def timed_copy():      # 在庫を見終わった時刻を seen に残す写し
+        g = private_copy(chain, ask)
+        real = g["read_stock"]
+
+        def look(*x, **k):
+            r = real(*x, **k)
+            seen.append(clock())
+            return r
+        g["read_stock"] = look
+        return g
     try:
         a = clock()
         for i in range(300):
@@ -1058,14 +1323,7 @@ def practice_run(chain, seed):
                 raise RuntimeError("残高の番地が合わない")
             TRY["slot_ok"].add(chain)
         over[token] = {"stateDiff": {key: "0x%064x" % (have + add)}}
-        g = private_copy(chain, ask)
-        real = g["read_stock"]
-
-        def look(*x, **k):
-            r = real(*x, **k)
-            seen.append(clock())
-            return r
-        g["read_stock"] = look
+        g, seed2 = timed_copy(), {p: dict(d) for p, d in seed.items()}      # seed2：2 回目に渡す分（1 回目が書き足す前のもの）
         log.clear()
         a = clock()
         r = g["step"](seed)
@@ -1082,6 +1340,8 @@ def practice_run(chain, seed):
         if its:
             out["all_ms"] = out["lag_ms"] - out["poll_ms"] + out["look_ms"] + out["plan_ms"]
             out["input"] = {"chain": chain, "data": its[0]["data"], "stock": {"token": token, "holder": comet, "slot": slot, "add": str(add)}, "t": round(b, 1)}
+            if chain in FEED_ON | HEAD_ON:
+                out.update(practice_feed(chain, seed2, ask, timed_copy(), seen))
         else:
             out["why"] = ("依頼ができない " + json.dumps({"result": cand.get("result"), "over_limit": cand.get("over_limit"), "fail": r.get("fail_kind"),
                                                  "revert": r.get("revert_detail"), "error": err}, ensure_ascii=False))[:300]
@@ -1090,6 +1350,31 @@ def practice_run(chain, seed):
     if TRY["stop"] and "why" in out:
         out["stopped"] = True
     return out
+
+
+def practice_feed(chain, seed, ask, g, seen):
+    """練習の 2 回目：配信でその秒の最初のブロックが見えた所から、同じ作り物の在庫で依頼まで。→ feed_* の ms か、できなかった理由（feed_why）。途中で止めたら空。"""
+    try:
+        if chain in HEAD_ON:      # 急ぐ間は、費用は裏で読んであり、読み取りに急ぎの印が付く
+            TRY["hot"] = clock() + SEE_SEC + LOOP_SEC
+            g["read_fee"](chain)
+        f = see_feed(ask, chain)
+        seen.clear()
+        g["WAKE"][chain] = {"n": f["n"], "t": f["t"], "left": WAKE_LOOKS, "until": clock() + WAKE_SEC}
+        if chain in HEAD_ON:      # 本番と同じ見直しの上限。在庫は前からあって、売り場の値段が戻った時の形（12-03〜05 の 37 場面のうち 33）
+            g["WAKE"][chain].update(left=HEAD_LOOKS, until=clock() + HEAD_SEC, fee=f["fee"])
+            g["HAVE"][chain] = {"%s|%s" % PRACTICE[chain][:2]}
+        r = g["step"](seed)
+        end = clock()
+        if r.get("intents") and seen:
+            return {"feed_all_ms": round((end - f["ts"]) * 1000), "feed_lag_ms": round((f["t"] - f["ts"]) * 1000), "feed_look_ms": round((seen[-1] - f["t"]) * 1000),
+                    "feed_plan_ms": round((end - seen[-1]) * 1000), "feed_tries": len(seen)}
+        why = "依頼ができない " + json.dumps({"fail": r.get("fail_kind"), "error": (r.get("error_detail") or [None])[-1]}, ensure_ascii=False)
+    except Exception as e:  # noqa: BLE001
+        why = f"{type(e).__name__}: {e}"
+    finally:
+        TRY["hot"] = 0.0
+    return {} if TRY["stop"] else {"feed_why": why[:200]}
 
 
 def unquiet(res):
@@ -1109,6 +1394,26 @@ def pct(xs):
     return {"p50": x[len(x) // 2], "p95": x[int((len(x) - 1) * 0.95)], "n": len(x)} if x else None
 
 
+def practice_log(state):
+    """練習の標本を state の practice_log に置く（保存は runner）。無い・印が違う・形がおかしい時は、空から。
+    rows：チェーン → 標本（1 件は LOG_KEYS の順の数字。できなかった回は空の並び）の JSON の文字。runner は毎回 state を全部読み書きするので、文字 1 本で持つ（600 件で 0.2 ms。並びのままだと 2 ms）。
+    fails・last：成績表に出す、できなかった回（3 件まで）と最後の 1 回。"""
+    new = {"v": LOG_MARK, "since": round(clock()), "rows": {}, "fails": {}, "last": {}}
+    log = state.get("practice_log")
+    if not isinstance(log, dict) or log.get("v") != LOG_MARK or any(type(log.get(k)) is not type(x) for k, x in new.items()):
+        log = state["practice_log"] = new
+    TRY.update({k: log[k] for k in ("since", "rows", "fails", "last")})
+
+
+def practice_rows(chain):
+    """控えに残した標本。読めなければ空から。"""
+    try:
+        rows = json.loads(TRY["rows"].get(chain) or "[]")
+        return rows if {type(x) for r in rows for x in r} <= {int, float, type(None)} else []
+    except (TypeError, ValueError):
+        return []
+
+
 def practice_note(res, chain, out):
     """練習 1 回の結果を控えに足し、成績表に置く（失敗の理由も残す）。途中で止めたものは、道の故障ではないので数だけ。"""
     if out.pop("stopped", False):
@@ -1116,17 +1421,22 @@ def practice_note(res, chain, out):
         return
     if "input" in out:
         TRY["input"][chain] = out.pop("input")
-    rows = TRY["rows"].setdefault(chain, [])
-    rows.append({"at": time.strftime("%m-%d %H:%M", time.gmtime(clock() + 9 * 3600)), **out})
-    del rows[:-PRACTICE_KEEP]
+    last = TRY["last"][chain] = {"at": time.strftime("%m-%d %H:%M", time.gmtime(clock() + 9 * 3600)), **out}
+    rows = {c: practice_rows(c) for c in {**TRY["rows"], chain: ""}}
+    rows[chain] = [*rows[chain], [] if "why" in out else [out.get(k) for k in (LOG_KEYS if FEED_MS[0] in out else PRACTICE_MS)]][-PRACTICE_KEEP:]
+    TRY["rows"][chain] = json.dumps(rows[chain], separators=(",", ":"))
+    fails = [*TRY["fails"].get(chain, []), *([last] if "why" in out else [])]
+    TRY["fails"][chain] = fails[max(0, len(fails) - min(3, sum(not r for r in rows[chain]))):]      # 直近 PRACTICE_KEEP 件の中の、最後の 3 つまで
     res["practice"] = list(TRY["input"].values())
-    res["practice_ms"] = {"since": TRY["since"], **{c: {
-        "n": len(rs), "done": sum("why" not in x for x in rs), **{k: pct([x[k] for x in rs if k in x and "why" not in x]) for k in PRACTICE_MS},
-        "fails": [x for x in rs if "why" in x][-3:], "last": rs[-1]} for c, rs in TRY["rows"].items()}}
+    res["practice_ms"] = {"since": TRY["since"]}
+    for c, rs in rows.items():
+        ms = {k: pct([r[i] for r in rs if len(r) > i and r[i] is not None]) for i, k in enumerate(LOG_KEYS)}
+        res["practice_ms"][c] = {"n": len(rs), "done": sum(map(bool, rs)), **{k: v for k, v in ms.items() if v or k in PRACTICE_MS}, "fails": TRY["fails"].get(c, []), "last": TRY["last"].get(c)}
 
 
 def practice_tick(state, res):
     """本物の step の終わりに 1 回呼ぶ。静かな時だけ練習を裏で始め、終わっていれば結果を成績表に置く。待たない。"""
+    practice_log(state)
     now, why, job = clock(), unquiet(res), TRY["job"]
     if why:
         TRY.update(stop=True, calm=None)
@@ -1136,7 +1446,7 @@ def practice_tick(state, res):
     if job and job.done():
         TRY["job"] = None
         practice_note(res, TRY["chain"], job.result())
-    elif not job and not why and now - TRY["calm"] >= CALM_SEC and now - TRY["at"] >= EVERY_SEC:
+    elif not job and not why and now - TRY["calm"] >= CALM_SEC and now - TRY["at"] >= (EVERY_SEC if all(len(practice_rows(c)) >= ENOUGH for c in PRACTICE) else FIRST_SEC):
         chain = list(PRACTICE)[TRY["turn"] % len(PRACTICE)]
         TRY["turn"] += 1                        # 道をまだ調べていないチェーンは飛ばす（次の回に、次のチェーン）
         if practice_ready(state, chain):

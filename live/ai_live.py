@@ -794,6 +794,7 @@ def send_tx(chain, signer, to, data, gas, max_fee, tip):
     v, r, s = sig or signer.sign_digest(digest)
     t2 = time.time()
     raw = b"\x02" + rlp.encode(f + [v, r, s])
+    _SENT[chain] = time.time()
     try:
         h = rpc(chain, "eth_sendRawTransaction", ["0x" + raw.hex()])
     except Exception as e:
@@ -913,11 +914,39 @@ HOT_SEC, HOT_KEEP = 2.0, 6.0
 _HOT = {}      # チェーン → {"t", "fee": fees() の答え, "nonce", "bal"}。依頼を見た瞬間に署名を始めるための下書き用。送るかの判断と、最後の番号・値段には使わない
 
 
+# 12-31：Base だけ、送る直前の確かめが遅かった（中央 0.25〜0.30 秒。Arbitrum は 0.06 秒）。7 つの読み取りを 3 か所ずつ同時に出すので、速い口の 1 秒の枠を自分で使い切り、
+# 後に出した分が 0.1〜0.24 秒かかる口に回っていた。手元で分かる 2 つは、外に聞かない：基本料金は、新しいブロックの知らせ（中継の qd_newHead）に付いてくる値。残高は、裏で 2 秒ごとに
+# 読んでいる値（warm_hot）で、この BAL_QUIET 秒の間に何も送っていない時だけ。無い・古い時は、今までどおり聞く。試算（eth_call・simulateV1）・ガスの見積もり・番号は、毎回聞く
+HEAD_FEE, HEAD_FRESH, HEAD_LATE = frozenset({"base"}), 1.0, 3.0      # HEAD_FEE を空にすると、基本料金は前の聞き方に戻る。使うのは、届いてから HEAD_FRESH 秒・ブロックの時刻から HEAD_LATE 秒までの知らせだけ
+BAL_FRESH, BAL_QUIET = 4.0, 8.0                      # BAL_FRESH を 0 にすると、残高は前の聞き方に戻る
+_SENT = {}                                           # チェーン → 最後に取引を出した時刻
+
+
+def head_fee(chain):
+    """新しいブロックの知らせに付いてきた基本料金（wei）。手元の中継に聞くだけ。表に無いチェーン・知らせが無い・古い・読めない時は None。"""
+    if chain not in HEAD_FEE:
+        return None
+    try:
+        r = rpc(chain, "qd_newHead", [0, 0], timeout=1)
+        return int(r["fee"]) if r.get("fee") and 0 <= r["now"] - r["t"] <= HEAD_FRESH and r["now"] - r["ts"] <= HEAD_LATE else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def balance(chain):
+    """送る財布の残高（eth_getBalance と同じ形）。裏で読んだばかりで、その前後に何も送っていなければ、その値。"""
+    h, now = _HOT.get(chain) or {}, time.time()
+    if 0 <= now - h.get("at", 0.0) <= BAL_FRESH and now - _SENT.get(chain, 0.0) > BAL_QUIET:
+        return hex(h["bal"])
+    return rpc(chain, "eth_getBalance", [OWNER, "latest"])
+
+
 def warm_hot(chain, limits):
     f_fee = AUX_POOL.submit(fees, chain, limits, True)
     f_n = AUX_POOL.submit(rpc, chain, "eth_getTransactionCount", [OWNER, "pending"])
+    at = time.time()
     bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16)
-    _HOT[chain] = {"t": time.time(), "fee": f_fee.result(), "nonce": f_n.result(), "bal": bal}
+    _HOT[chain] = {"t": time.time(), "at": at, "fee": f_fee.result(), "nonce": f_n.result(), "bal": bal}
 
 
 def _warm_loop():
@@ -1000,9 +1029,9 @@ def fees(chain, limits, warm=False):
     f_tip = None
     if warm or not 0 <= time.time() - at <= TIP_KEEP:
         f_tip = AUX_POOL.submit(timed, {}, "tip", rpc, chain, "eth_maxPriorityFeePerGas", [])      # 12-24：最新ブロックと同時に聞く（前は順番＝往復 2 回）
-    t = time.time()
-    blk = rpc(chain, "eth_getBlockByNumber", ["latest", False])
-    base = int(blk.get("baseFeePerGas") or "0x0", 16)
+    t, base = time.time(), head_fee(chain)
+    if base is None:
+        base = int(rpc(chain, "eth_getBlockByNumber", ["latest", False]).get("baseFeePerGas") or "0x0", 16)
     if f_tip is not None:
         try:
             tip = int(f_tip.result(), 16)
@@ -1715,6 +1744,7 @@ def nonce_pick(chain, read):
 
 def nonce_note(chain, nonce):
     """ノードが受け取った取引の番号を覚える（受け取りが確かなときだけ呼ぶ。出せなかった番号を覚えると、次の取引が詰まる）。"""
+    _SENT[chain] = time.time()
     with _NONCE_LOCK:
         last, at = _NONCE.get(chain, (-1, 0.0))
         if nonce >= last or time.time() - at >= NONCE_KEEP_SEC:
@@ -3041,7 +3071,7 @@ def ask_all(chain, to, data, limits, stage, over=None, tag="latest"):
     f_call = POOL.submit(timed, stage, "r_call_ms", rpc, chain, "eth_call", [call, tag, *ex])   # 利益が無ければ契約が取り消す
     f_gas = POOL.submit(timed, stage, "r_gas_ms", rpc, chain, "eth_estimateGas", [call, tag, *ex] if over or tag != "latest" else [call])
     f_fee, f_px = POOL.submit(timed, stage, "r_fee_ms", fees, chain, limits), POOL.submit(timed, stage, "r_px_ms", native_usd, chain)
-    f_bal = BAL_POOL.submit(timed, stage, "r_bal_ms", rpc, chain, "eth_getBalance", [OWNER, "latest"])
+    f_bal = BAL_POOL.submit(timed, stage, "r_bal_ms", balance, chain)
     f_nonce = AUX_POOL.submit(timed, stage, "r_nonce_ms", rpc, chain, "eth_getTransactionCount", [OWNER, "pending"])
     return f_call, f_gas, f_fee, f_px, f_bal, f_nonce, sim_early(chain, to, data, stage, over, tag)
 
@@ -3055,7 +3085,7 @@ PRACTICE_GAP_SEC = 3      # 単位と単位の間。続けて流すと、1 本�
 _PRACTICE = {}
 # 12-31：入れ直すたびに数え直しになり、「100 回そろったら遅れの線を決める」がいつまでもそろわなかった。1 回ごとの数字をファイルに残し、起動の時に読み戻す。
 # 送る道（ask_all・no_trap_check・fee_plan・send_tx）の速さが変わる直しを入れた時は PRACTICE_VER を変える（前の道の数字と混ぜない）
-PRACTICE_VER = "1231-1"
+PRACTICE_VER = "1231-2"
 
 
 def practice_file():

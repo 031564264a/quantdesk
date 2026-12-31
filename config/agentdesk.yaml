@@ -50,9 +50,17 @@ rpc:
     # 12-26 オーナー指示「ブロックに入るまでを0.4にして」：Base の新しいブロックの知らせ（中身は番号だけ。1 秒 5 件）。Moonwell の 3 本の見張りが、届いた瞬間に読む。
     # PC の実測（40 秒・200 ブロック）：状態が手に入るまで 0.1 秒ごと 中央 0.088 秒 → 知らせで 0.061 秒。切れても見張りは今までどおり 0.1 秒ごとに読む
     - {chain: base, heads: true, urls: ["wss://base-rpc.publicnode.com", "wss://base.gateway.tenderly.co"]}
+    # 12-31：Arbitrum の公式の配信（順番の決まった取引だけが、ブロックごとに流れてくる。鍵なし。1 秒 約 3.3 通・約 10 KB）。割引買いの単位が、引き取り（absorb）が並んだ瞬間に在庫を見に行く（qd_feed）。
+    # 番地は https://docs.arbitrum.io/build-decentralized-apps/reference/node-providers 、番号の足し算（first_block）は https://docs.arbitrum.io/run-arbitrum-node/sequencer/read-sequencer-feed
+    # PC の実測：公開の口（publicnode）が状態を持つのと、ほぼ同時に届く。得は、早く分かることではなく、並んだ瞬間に起こしてもらえること（見る間隔の 0〜0.3 秒・ふだん 0〜2.5 秒を待たない）。
+    # この 1 行を消すと、単位は前と同じ決まった間隔だけで見る（notes/2026-12-31-1330-arb-fast-path.md）
+    - {chain: arbitrum, sequencer: true, urls: ["wss://arb1-feed.arbitrum.io/feed"], first_block: 22207817}
+  # 12-31：チェーンの公式の「送信だけを受ける口」（鍵なし）。署名済みの取引を、今までの口に足して、ここにも同時に出す。読み取りには使わない（rpc_relay.py の SEND_DOOR の説明に文書の番地）。
+  # この 1 行を消すと前の形に戻る
+  send_doors: {arbitrum: "https://arb1-sequencer.arbitrum.io/rpc", base: "https://mainnet-sequencer.base.org", optimism: "https://mainnet-sequencer.optimism.io"}
   providers:                # 鍵はURLごと環境変数で渡す（Secrets Manager → ALCHEMY_ARB_URL）
     - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper]}
-    - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [live, paper, research]}  # 12-22 同じ
+    - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [live, paper, research], lag_ms: 550}  # 12-22 同じ。12-31 lag_ms：返事は速いが状態が古い（PC の実測で publicnode より 中央 約 0.54 秒遅れ）ので、見張りと送る直前の確かめでは後回し
     - {name: arb_publicnode, chains: [arbitrum], url: "https://arbitrum-one-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-22 オーナー指示：本番の Arbitrum は混む公開ノードだけだった。4 割は本番に残す
     # Ethereum / Base: Alchemy は同じキー（URLのホストだけ違う）。過去ログの検索（research）は公開RPCだけに回す
     - {name: alchemy_eth, chains: [ethereum], url: "${ALCHEMY_ETH_URL}", rps: 5, monthly: 300000, lanes: [live, paper]}
