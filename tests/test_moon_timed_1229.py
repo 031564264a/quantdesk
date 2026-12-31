@@ -139,7 +139,8 @@ class Api:
 
 
 def tick(d=None, **kw):
-    return {"chain": "base", "data": d or data(), "why": "x", "timed": {"kind": "tick", "proxy": PF, "block": H0 + 20, "answer": int(39 * 10 ** 6 * 0.9945), "after_round": RID & (2 ** 64 - 1), **kw}}
+    """単位の依頼。値段は線の 1.1 倍のすぐ手前（送る係の計算では 0.4）で、単位の見込み p も 0.4。"""
+    return {"chain": "base", "data": d or data(), "why": "x", "timed": {"kind": "tick", "proxy": PF, "block": H0 + 20, "answer": int(39 * 10 ** 6 * 0.9945), "after_round": RID & (2 ** 64 - 1), "p": 0.4, **kw}}
 
 
 @pytest.fixture
@@ -229,6 +230,43 @@ def test_refuses_before_sending(world):
         assert a.sent == [] and why in row["skipped"] and ai_live.ledger()[1]["sent"] == 0 and ai_live.ledger()[1]["loss_usd"] == 0, (why, row)
     a, row = world(E, tick(), lim={**LIM, "max_gas_gwei": {"base": 0}})
     assert a.sent == [] and "ガスの上限" in row["skipped"]
+
+
+STRANGE = [None, "0.4", "", "高い", -0.1, -1, 1.0001, 2, 10 ** 30, float("nan"), float("inf"), float("-inf"), True, False, [0.4], {"p": 0.4}]
+
+
+@pytest.mark.parametrize("p", STRANGE)
+def test_a_chance_that_is_missing_or_strange_is_never_read_as_more_than_a_tenth(p):
+    assert [mt.likely({"p": p}, own) for own in (0.0, 0.1, 0.4, 0.7)] == [0.0, 0.1, 0.1, 0.1] == [mt.likely({}, own) for own in (0.0, 0.1, 0.4, 0.7)]
+
+
+def test_the_smaller_of_the_two_chances_is_used():
+    for own in (0.0, 0.1, 0.4, 0.7):
+        for p in (0, 0.0, 0.05, 0.1, 0.4, 0.7, 1, 1.0):
+            assert mt.likely({"p": p}, own) == min(own, p)      # 単位が高く言っても、ここの計算より上にはならない
+
+
+NEAR = int(39 * 10 ** 6 * (1 - 0.005 * 1.02))      # 単位は、取引所の値段がまだ線の手前でも、来た時の値段（線の 1.02 倍）で試す
+
+
+def test_a_scene_the_unit_calls_a_tenth_is_not_counted_as_four_tenths(world):
+    """12-31 の審査が見つけた：値段がいつも線の 1.02 倍以上なので、ここの計算は必ず 0.4 以上。期待純利益の確かめが、単位の見込み 0.1 の場面で 4 倍ゆるかった。"""
+    assert mt.p_move((1 - NEAR / (39 * 10 ** 6)) / 0.005) == 0.4
+    a, row = world(E, tick(answer=NEAR, p=0.1))      # 受け取り 7.5 ドル：0.1 で数えてもプラス
+    f = json.loads(a.OUT.with_name("ai_live_moon.json").read_text(encoding="utf-8"))
+    assert len(a.sent) == 26 and row["p"] == f["rows"][-1]["p"] == 0.1      # 記録に残るのは、使った方
+    lose = lambda p: ((DUD + 17_000) * 26 + HIT * p) * 7_400_000 / 1e18 * 1575 + 26 * 10 ** 10 / 1e18 * 1575  # noqa: E731
+    assert lose(0.4) / (0.4 * mt.WIN) < 1.0 < lose(0.1) / (0.1 * mt.WIN)      # 受け取り 1 ドルは、0.4 ならプラス・0.1 ならマイナス
+    for p, sent in [(0.4, 26), (1, 26), (0.1, 0), (0.05, 0), (0, 0)] + [(x, 0) for x in STRANGE]:
+        a, row = world(E, json.loads(json.dumps(tick(answer=NEAR, p=p))), usd=1.0)      # 依頼は、JSON のファイルを通って届く
+        assert len(a.sent) == sent and (row.get("p") == 0.4 if sent else "期待純利益" in row["skipped"]), (p, row)
+        assert sent or ai_live.ledger()[1]["loss_usd"] == 0
+    it = tick(answer=NEAR)
+    del it["timed"]["p"]                             # 前の版の単位の依頼
+    a, row = world(E, it, usd=1.0)
+    assert a.sent == [] and "起きる見込み 0.10" in row["skipped"]
+    a, row = world(E, it)
+    assert len(a.sent) == 26 and row["p"] == 0.1
 
 
 def test_scene_limit_holds_for_any_base_fee():
@@ -501,11 +539,17 @@ def test_arm_needs_a_review_of_this_version_and_one_scene_at_a_time(monkeypatch)
     assert ran == [H0 + 20, H0 + 170]
 
 
-def test_only_the_permitted_unit_and_limits():
-    assert mt.MOON_TIMED == {E: {"chain": "base", "kind": "tick", "contract": C}} and (mt.SCENE_USD, mt.DAY_USD) == (1.0, 3.0)
-    rev = json.loads((ROOT / "live/ai_reviewed.json").read_text(encoding="utf-8"))
-    if "_moon_timed" in rev:
-        assert "sha256:" + mt.VERSION in rev["_moon_timed"]
+def test_only_the_permitted_unit_and_limits(monkeypatch):
+    """許可の範囲と上限。今の版の審査の印（sha256）が live/ai_reviewed.json に無い間は、依頼が来ても始めない。
+    印が今の版かは tests/test_reviewed_versions_1223.py が見る（前はここでも同じことを見ていて、部品を直してから審査が書かれるまで、許可の範囲のほうが守れているかが見えなかった）。"""
+    assert mt.MOON_TIMED == {E: {"chain": "base", "kind": "tick", "contract": C}} and (mt.SCENE_USD, mt.DAY_USD, mt.STOP_USD) == (1.0, 3.0, 3.0)
+    rev, ran = json.loads((ROOT / "live/ai_reviewed.json").read_text(encoding="utf-8")), []
+    monkeypatch.setattr(mt, "fire", lambda *a: ran.append(1))
+    monkeypatch.setattr(mt, "_ARM", {"th": None, "quiet": {}, "done": {}})
+    said = mt.arm(None, E, BOT, tick(), lambda: "s", LIM, T0, rev)
+    if mt._ARM["th"]:
+        mt._ARM["th"].join(5)
+    assert (said, ran) == (("直前から送る：受けた", [1]) if "sha256:" + mt.VERSION in str(rev.get("_moon_timed")) else ("直前から送る：まだ審査されていない", []))
 
 
 def test_ordinary_sends_wait_while_quiet_and_timed_intents_never_take_the_ordinary_road(monkeypatch):

@@ -12,11 +12,16 @@
 送る前の守り（1 つでも外れたら送らない）：
   - 契約（MOON_TIMED の contract）が live/ai_reviewed.json に載っていて、審査の後に変わっていない時だけ。関数は live.yaml の entry だけ（呼ぶ側の execute と、ここの jobs_of が見る）
   - 起きた後の状態を仮に置いた試算が通り、残るのが換金できるお金だけ（閉じ込めの確認）
-  - 期待純利益がプラス：受け取り × 起きる見込み × 先に取れる見込み が、全部空振りした時のガス代と、清算に失敗した時のガス代より大きい
+  - 期待純利益がプラス：受け取り × 起きる見込み（likely：単位の見込みと、ここの計算の小さい方）× 先に取れる見込み が、全部空振りした時のガス代と、清算に失敗した時のガス代より大きい
   - 送る前に最悪の額を帳簿に書く（書けなければ送らない）。結果が出たら差額だけ戻す。途中で止まっても、損は多めのまま残る
   - 続けて送る途中で 1 本でも断られたら、残りを出さない。通算の赤字が STOP_USD になったら、もう送らない
   - 最悪の額には、毎回読んだ L1 の費用も本数分入れる（読めなければ送らない）。遅れたブロックの分は出さない
   - 1 回の場面 SCENE_USD・この送り方の 1 日 DAY_USD・通算の赤字の残り・1 回 x_per_tx_usd・全体の 1 日 n_daily_loss_usd・ガス価格の上限・残高・停止スイッチ・AUTO_RELEASE
+
+12-31：署名の前の 9 回の読み取りを、順番ではなく同時に聞く（reads。往復 9 回分 → 3 回分：値段の口など → 試算 → 番号）。見る中身・断る順番・ブロックの時計を見る所（確かめの後）・
+  番号を読む所（いつもの送信を止めた後）は前と同じで、答えは全部見る：1 つでも読めなければ送らない。
+12-31：起きる見込みは、単位の見込みと、ここの計算の小さい方（likely）。
+12-31：練習（practice）。作り物の場面を、本物と同じ関数で署名の直前まで通して、工程ごとの時間を ai_live_moon.json の practice に残す。署名・送信・帳簿・番号の取り置きはできない（Dry）。
 """
 import copy
 import hashlib
@@ -39,6 +44,7 @@ GAS_ORACLE, S_L1 = "0x420000000000000000000000000000000000000f", "0x49948e0e"   
 LATE_SEC = 0.2                     # 予定よりこれだけ遅れたら出さない（1 ブロック分）
 SIGN_SEC, FEE_SEC = 0.15, 0.1       # 送る何秒前に署名を始めるか・その何秒前から手数料の履歴を聞くか（2 回）
 BLOCK_SEC, LAND = 0.2, 2           # Base のブロックの間隔。ブロック h が見えた時に送ると h + LAND に入る（12-26〜12-29 の実測 約 0.4 秒）
+P_UNSAID = 0.1                     # 単位の見込み（依頼の p）が無い・読めない時に、起きる見込みとして信じる上限
 WIN = 0.2                          # 先に取れる見込み（bots/fb_liq_moonwell_early_base の WIN_PRIOR と同じ）。この送り方では未測定：最初の数十場面で測り直す
 JOBS_MAX, JOB_GAS_MAX = 4, 2_500_000      # 1 本に入れる人数と、1 人分のガスの上限（実例は 122 万〜147 万）
 JOB_KEEP = 60_000                  # 契約の KEEP_GAS と同じ：1 人分の後に残しておくガス
@@ -68,9 +74,11 @@ TIP_K = {0: 1, 1: 24, 2: 35, 3: 22, 4: 18, 5: 28, 6: 36, 7: 29, 8: 29, 9: 36, 10
 TIP_N, TIP_PCT = 10, 60
 WAITING = 16                       # 同時に待つ本数の上限（送ってから入るまで約 2 ブロック。3 ブロック分でいちばん多い所が 18 本、2 ブロック分なら 13 本）
 TIP_LOW, TIP_MAX = 1_200_000, 20_000_000      # 計算できない時の値（更新のチップの 96% より低い）と、払う上限（wei）
+REST_SEC, SCENE_OLD_SEC, CACHE_SEC = 60, 1800, 2.2      # 練習：本物の場面からこの秒数は休む・これより古い作り物の場面は使わない・中継が同じ答えを使い回す秒数（2 秒）の少し上
 _ARM = {"th": None, "quiet": {}, "done": {}}
-_LOCK = threading.Lock()
+_LOCK, _FILE = threading.Lock(), threading.Lock()      # _FILE：記録のファイルは、本物の場面と練習の 2 つの糸が読んで書く
 POOL = ThreadPoolExecutor(max_workers=32)      # 署名・送信・履歴を聞くのが重なる（真ん中の 3 ブロックで 18 本）。ほかの送り方の席を使わない
+DRY_POOL = ThreadPoolExecutor(max_workers=8)      # 練習だけの席（本物の場面の席を使わない）。同時に聞く 8 つ分
 VERSION = hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
@@ -83,6 +91,13 @@ def p_move(ratio):
     """値段のずれ ÷ 更新の線 → 次の刻みで更新が来る見込み。12-28〜12-29 の AERO と cbXRP の刻みを、3 秒前の取引所の値段と比べて数えた値
     （2 つの合計で 12/114・24/53・41/55。cbXRP だけなら 0/38・4/11・6/6 で、低い方は表より悪い）。"""
     return 0.0 if ratio < 0.9 else 0.1 if ratio < 1.0 else 0.4 if ratio < 1.1 else 0.7
+
+
+def likely(t, own):
+    """起きる見込み：単位が依頼に書いた p と、ここの計算 own（試す値段から）の小さい方。p が無い・数でない・0〜1 の外なら、own と P_UNSAID の小さい方。
+    12-31 から単位は、取引所の値段が線の手前でも、来た時の値段（線の 1.02 倍か、それより安い値段）で試す。ここの計算だけだと、単位が 0.1 と見る場面も必ず 0.4 以上に見えて、期待純利益の確かめが 4 倍ゆるかった。"""
+    p = t.get("p")
+    return min(own, p if type(p) in (int, float) and 0 <= p <= 1 else P_UNSAID)      # NaN は大小の比べが必ず外れるので、P_UNSAID になる
 
 
 def feed_stub(rid, answer, at, dec):
@@ -101,21 +116,43 @@ def _call(api, chain, to, data):
     return api.rpc(chain, "eth_call", [{"to": to, "data": data}, "latest"], timeout=3)
 
 
-def ahead(api, chain, t):
-    """更新の後の状態の置き方。→ (試算の 1 ブロックの中身, 更新が来る見込み, いまの番号)。表と合わなければ例外（送らない）。"""
-    pf = str(t.get("proxy", "")).lower()
-    line = FEEDS.get(pf)
-    if not line:
-        raise RuntimeError("表に無い値段の口")
-    full, now, _, _, _ = _words(_call(api, chain, pf, "0xfeaf968c"))[:5]
-    agg = "0x" + _call(api, chain, pf, "0x245a7bfc")[-40:]
-    dec = int(_call(api, chain, pf, "0x313ce567"), 16)
+def start(api, ms, name, fn, *a):
+    """fn(*a) を別の糸で始める。→ Future（答えは result()。読めなければ、そこで例外＝送らない）。かかった時間を ms[name] に残す。
+    中継への印「速い所へ同時に聞く」（X-QD-Race）は、ai_live.timed がその糸の中だけで付けて外す（ai_live.ask_all と同じ形）。ほかの糸の署名・送信・読み取りには移らない。"""
+    timed, pool = getattr(api, "timed", None), getattr(api, "pool", None) or POOL
+    return pool.submit(timed, ms, name, fn, *a) if timed else pool.submit(fn, *a)
+
+
+def reads(api, ms, chain, pf, data):
+    """互いの答えを待たなくてよい読み取りを、全部同時に始める。→ {名前: Future}。前は 1 つずつ順に聞いていた。
+    ここで読まないもの：番号（いつもの送信を止めた後に読む）と、ブロックの時計（plan の後に見る。先に見ると、確かめの間に知らせが止まっても気づけない）。"""
+    ask = lambda name, method, params: start(api, ms, name, api.rpc, chain, method, params, 3)  # noqa: E731
+    call = lambda name, to, d: ask(name, "eth_call", [{"to": to, "data": d}, "latest"])  # noqa: E731
+    return {"round": call("r_round_ms", pf, "0xfeaf968c"), "agg": call("r_agg_ms", pf, "0x245a7bfc"), "dec": call("r_dec_ms", pf, "0x313ce567"),
+            "base": ask("r_base_ms", "eth_getBlockByNumber", ["latest", False]), "l1": call("r_l1_ms", GAS_ORACLE, l1_data(data)),
+            "bal": ask("r_bal_ms", "eth_getBalance", [api.OWNER, "latest"])}
+
+
+def numbers(api, ms, chain):
+    """→ (次に使う番号, チェーンの番号)。2 つを同時に聞く。本物の場面では、いつもの送信を止めた（quiet）後にだけ呼ぶ：止める前に読んだ番号は、間に入った送信とずれる。
+    読むだけで、どこにも残さない（番号を覚えるのは replies）。"""
+    cid = start(api, ms, "r_cid_ms", api.rpc, chain, "eth_chainId", [], 3)
+    nonce = start(api, ms, "r_nonce_ms", api.rpc, chain, "eth_getTransactionCount", [api.OWNER, "pending"], 3)
+    return api.nonce_pick(chain, int(nonce.result(), 16)), int(cid.result(), 16)
+
+
+def ahead(t, f):
+    """更新の後の状態の置き方。f は reads の返り値。→ (試算の 1 ブロックの中身, 更新が来る見込み, いまの番号)。表と合わなければ例外（送らない）。"""
+    line = FEEDS[str(t["proxy"]).lower()]
+    full, now, _, _, _ = _words(f["round"].result())[:5]
+    agg = "0x" + f["agg"].result()[-40:]
+    dec = int(f["dec"].result(), 16)
     new, rid = int(t["answer"]), full & (2 ** 64 - 1)
     if rid != int(t["after_round"]):
         raise RuntimeError("もう新しい更新が来た")
     if not 0.9 * now < new < now:
         raise RuntimeError("予想の値段が、今より安くないか離れすぎている")
-    return {"stateOverrides": {agg: {"code": feed_stub(rid + 1, new, int(time.time()), dec)}}}, p_move((1 - new / now) / line), full
+    return {"stateOverrides": {agg: {"code": feed_stub(rid + 1, new, int(time.time()), dec)}}}, likely(t, p_move((1 - new / now) / line)), full
 
 
 def jobs_of(data, t, full_round):
@@ -130,11 +167,11 @@ def jobs_of(data, t, full_round):
     return [(j[3], j[1], j[8]) for j in jobs]
 
 
-def simulate(api, chain, to, data, state):
+def simulate(api, ms, chain, to, data, state):
     """本番と同じ取引を 3 回続けて試す：更新の前 → 更新の後 → もう一度。→ (更新の後のログ, そのガス, 空振りのガス)。
     更新の前と 2 度目が安く終わらない・更新の後に 1 人も取れない時は例外（送らない）。"""
     call = {"from": api.OWNER, "to": to, "data": data, "gas": hex(JOBS_MAX * JOB_GAS_MAX)}
-    r = api.rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{"calls": [call]}, {**state, "calls": [call, call]}], "traceTransfers": True}, "latest"], timeout=4)
+    r = start(api, ms, "r_sim_ms", api.rpc, chain, "eth_simulateV1", [{"blockStateCalls": [{"calls": [call]}, {**state, "calls": [call, call]}], "traceTransfers": True}, "latest"], 4).result()
     c = [x for b in r for x in b["calls"]]
     if len(c) != 3 or any(x.get("status") != "0x1" for x in c):
         raise RuntimeError(f"起きた後の試算で取り消し：{str([x.get('error') for x in c])[:160]}")
@@ -145,10 +182,13 @@ def simulate(api, chain, to, data, state):
     return c[1].get("logs") or [], int(c[1]["gasUsed"], 16), max(int(c[0]["gasUsed"], 16), int(c[2]["gasUsed"], 16))
 
 
-def l1_usd(api, chain, data, npx):
-    """1 本の L1 の費用（ドル、いまの値）。送る中身に、署名などの約 150 バイト（縮まない文字）を足して読む。読めなければ例外（送らない）。"""
-    raw = bytes.fromhex(data[2:]) + b"".join(hashlib.sha256(bytes([i])).digest() for i in range(5))
-    r = api.rpc(chain, "eth_call", [{"to": GAS_ORACLE, "data": S_L1 + encode(["bytes"], [raw]).hex()}, "latest"], timeout=3)
+def l1_data(data):
+    """L1 の費用を聞く中身：送る中身に、署名などの約 150 バイト（縮まない文字）を足す。"""
+    return S_L1 + encode(["bytes"], [bytes.fromhex(data[2:]) + b"".join(hashlib.sha256(bytes([i])).digest() for i in range(5))]).hex()
+
+
+def l1_usd(r, npx):
+    """1 本の L1 の費用（ドル、いまの値）。読めなければ例外（送らない）。"""
     if len(r) < 66:
         raise RuntimeError("L1 の費用が読めない")
     return int(r[2:66], 16) / 1e18 * npx
@@ -199,12 +239,15 @@ def deficit(led):
     return sum(float(r.get(DAY_KEY, 0.0)) - float(r.get(WON_KEY, 0.0)) for r in led.values() if isinstance(r, dict))
 
 
-def plan(api, unit, to, t, data, limits):
-    """送る前の確認。→ dict。だめなら例外（送らない）。"""
-    chain = MOON_TIMED[unit]["chain"]
-    state, p, full_round = ahead(api, chain, t)
+def plan(api, unit, to, t, data, limits, ms=None):
+    """送る前の確認。→ dict。だめなら例外（送らない）。ms には、読み取りごとの所要を残す（計測だけ）。"""
+    chain, ms, pf = MOON_TIMED[unit]["chain"], {} if ms is None else ms, str(t.get("proxy", "")).lower()
+    if pf not in FEEDS:
+        raise RuntimeError("表に無い値段の口")
+    f = reads(api, ms, chain, pf, data)
+    state, p, full_round = ahead(t, f)
     jobs = jobs_of(data, t, full_round)
-    logs, used, dud = simulate(api, chain, to, data, state)
+    logs, used, dud = simulate(api, ms, chain, to, data, state)
     ok, why, usd = api.cash_delta(chain, to, logs, api.CASH.get(chain) or {})
     if not ok:
         raise RuntimeError(why)
@@ -220,8 +263,8 @@ def plan(api, unit, to, t, data, limits):
                limits.get("n_daily_loss_usd", 0) - api.others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
     if room <= 0:
         raise RuntimeError(f"1 日の損の上限（この送り方で {lost:.2f} ドル使った）")
-    base = int(api.rpc(chain, "eth_getBlockByNumber", ["latest", False], timeout=3)["baseFeePerGas"], 16)
-    l1_now = l1_usd(api, chain, data, npx)
+    base = int(f["base"].result()["baseFeePerGas"], 16)
+    l1_now = l1_usd(f["l1"].result(), npx)
     l1 = max(L1_USD, l1_now * L1_ROOM)
     dud += GONE_GAS * len(jobs)
     miss = int(dud * MISS_ROOM)
@@ -230,9 +273,9 @@ def plan(api, unit, to, t, data, limits):
     n, gas = sum(layout.values()), miss + full + JOB_KEEP
     lose = (dud * n + used * p) * (base + 2 * TIP_LOW) / 1e18 * npx + n * l1_now      # 更新のチップの真ん中は 0.0025 gwei
     if usd * p * WIN <= lose:
-        raise RuntimeError(f"期待純利益がマイナス（受け取り {usd:.2f}・見込み {p * WIN:.2f}・ガス代 {lose:.3f} ドル）")
+        raise RuntimeError(f"期待純利益がマイナス（受け取り {usd:.2f}・起きる見込み {p:.2f} × 先に取れる見込み {WIN:.2f}・ガス代 {lose:.3f} ドル）")
     top = base * 3 // 2 + TIP_MAX
-    if int(api.rpc(chain, "eth_getBalance", [api.OWNER, "latest"], timeout=3), 16) < min(n, WAITING) * gas * top:      # 受け付ける側は、待っている全部の「ガスの上限 × 値段」が残高にあるかを見る
+    if int(f["bal"].result(), 16) < min(n, WAITING) * gas * top:      # 受け付ける側は、待っている全部の「ガスの上限 × 値段」が残高にあるかを見る
         raise RuntimeError("残高不足")
     return {"n": n, "shots": layout, "gas": gas, "top": top, "npx": npx, "usd": usd, "p": p, "worst": worst, "lose": lose, "jobs": jobs,
             "l1": l1, "miss_usd": miss * top / 1e18 * npx + l1, "full_usd": full * top / 1e18 * npx}
@@ -240,6 +283,13 @@ def plan(api, unit, to, t, data, limits):
 
 def report_path(api):
     return api.OUT.with_name("ai_live_moon.json")
+
+
+def keep(api, make):
+    """記録のファイルの、make(前の中身) が返す項目だけを入れ替える。ほかの項目（本物の場面なら practice、練習なら total と rows）は残す。"""
+    with _FILE:
+        old = api.jload(report_path(api), {}) or {}
+        api.jsave(report_path(api), {**old, "updated": api.jst(), **make(old)})
 
 
 def book(api, day, add):
@@ -333,13 +383,15 @@ def clock(api, chain):
 def fire(api, unit, to, it, signer, limits):
     """確かめて、狙うブロックごとに決めた本数を送る。1 つの場面に 1 度だけ。
     チップは、そのブロックの直前まで待って計算する（使うのは更新の 1〜13 個前のブロックまでの値）。署名は送る SIGN_SEC 前に、別の糸で同時に。"""
-    t, chain = it["timed"], MOON_TIMED[unit]["chain"]
+    t, chain, ms = it["timed"], MOON_TIMED[unit]["chain"], {}
     row = {"unit": unit, "kind": t["kind"], "at": api.jst(), "why": str(it.get("why", ""))[:120], "txs": []}
     t0 = time.time()
     try:
-        p = plan(api, unit, to, t, it["data"], limits)
+        if t.get("practice"):
+            raise RuntimeError("練習の場面は送らない")
+        p = plan(api, unit, to, t, it["data"], limits, ms)
         row.update(expected_usd=round(p["usd"], 3), p=p["p"], people=len(p["jobs"]), gas=p["gas"], worst_usd=round(p["worst"], 4), l1_usd=round(p["l1"], 6), plan_ms=round((time.time() - t0) * 1000))
-        head, seen = clock(api, chain)
+        head, seen = start(api, ms, "clock_ms", clock, api, chain).result()
         block = int(t["block"])
         due = {k: seen + (block + k - LAND - head) * BLOCK_SEC for k in sorted(p["shots"])}      # ブロック h が見えた時に送ると h + LAND に入る
         row.update(block=block, head=head)
@@ -351,8 +403,7 @@ def fire(api, unit, to, it, signer, limits):
         _ARM["quiet"][chain] = max(due.values()) + 20      # 返事を集めて番号を覚えたら外す
         if api.chain_busy(chain):
             raise RuntimeError("いつもの送信の結果を待っている")
-        nonce = api.nonce_pick(chain, int(api.rpc(chain, "eth_getTransactionCount", [api.OWNER, "pending"], timeout=3), 16))
-        cid = int(api.rpc(chain, "eth_chainId", [], timeout=3), 16)
+        nonce, cid = numbers(api, ms, chain)      # 番号は、いつもの送信を止めた後に読み始める
         day, held = datetime.now(timezone.utc).strftime("%Y-%m-%d"), p["worst"]
         now = book(api, day, {"loss_usd": held, DAY_KEY: held})      # 送る前に最悪の額を数える。書けなければ、ここで止まる（送らない）
         row.update(held_usd=round(held, 6), after_hold_usd=now[DAY_KEY])
@@ -361,8 +412,9 @@ def fire(api, unit, to, it, signer, limits):
             book(api, day, {"loss_usd": -held, DAY_KEY: -held})
             raise RuntimeError("1 日の損の上限か、いつもの送信と重なったか、間に合わない")
         jobs = []
+        row["ready_ms"] = round((time.time() - t0) * 1000)      # 依頼を受けてから、署名を始められるまで
         try:
-            volley(api, chain, to, it["data"], signer, p, block, {k: due[k] for k in ks}, nonce, cid, row, jobs)
+            volley(api, chain, to, it["data"], signer, p, block, {k: due[k] for k in ks}, nonce, cid, row, jobs, ms)
         except Exception as e:  # noqa: BLE001  途中で止まっても、もう送った分の番号と費用は必ず数える
             row["broke"] = str(e)[:160]
         replies(api, chain, jobs)
@@ -374,9 +426,9 @@ def fire(api, unit, to, it, signer, limits):
         row["skipped"] = str(e)[:260]
     finally:
         _ARM["quiet"].pop(chain, None)
-    try:
-        f = report_path(api)
-        old = api.jload(f, {}) or {}
+    row["ms"] = dict(ms)
+
+    def add(old):
         tot = {"scenes": 0, "sent": 0, "landed": 0, "gas_usd": 0.0, "received_usd": 0.0, "skipped": 0, **(old.get("total") or {})}
         tot["skipped" if "skipped" in row and not row["txs"] else "scenes"] += 1
         tot["sent"] += len(row["txs"])
@@ -385,29 +437,41 @@ def fire(api, unit, to, it, signer, limits):
         tot["received_usd"] = round(tot["received_usd"] + row.get("received_usd", 0.0), 4)
         # 1 場面 26 本なので、1 本は [狙ったブロックの差, チップ, 遅れ ms, 入ったブロックの差, 順番, ガス, 受け取り か 誤り] だけにして残す
         lite = [[x["offset"], x["tip"], x["late_ms"], x["block"] - row["block"] if "block" in x else None, x.get("index"), x.get("gas_used"), x.get("received_usd") or x.get("error", "")[:60]] for x in row["txs"]]
-        api.jsave(f, {"updated": api.jst(), "total": tot, "rows": ((old.get("rows") or []) + [{**row, "txs": lite}])[-60:]})
+        return {"total": tot, "rows": ((old.get("rows") or []) + [{**row, "txs": lite}])[-60:]}
+    try:
+        keep(api, add)
     except Exception:  # noqa: BLE001
         pass
     print("moon_timed", json.dumps(row, ensure_ascii=False)[:900], flush=True)
     return row
 
 
-def volley(api, chain, to, data, signer, p, block, due, nonce, cid, row, jobs):
+def ask_tips(api, ms, chain, i):
+    """手数料の履歴を聞き始める。長さを毎回変えて、中継が前の答えを使い回さないようにする。"""
+    return start(api, ms, f"r_tips{i}_ms", api.rpc, chain, "eth_feeHistory", [hex(max(TIP_K) + TIP_N + 2 + i), "latest", [TIP_PCT]], 1)
+
+
+def take_tips(asks, rw):
+    """もう届いている履歴を rw に足して、asks から外す。読めない・形が違う答えは使わない（計算できなければ固定の値になる）。"""
+    for a in [a for a in asks if a.done()]:
+        asks.remove(a)
+        try:
+            rw.update(rewards(a.result()))
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def volley(api, chain, to, data, signer, p, block, due, nonce, cid, row, jobs, ms):
     """時刻の順に、手数料の履歴を聞く → 署名する → 送る。送った分を jobs に（1 本の記録, 送った返事）で足す。
     止める合図・断られた 1 本・署名の失敗・大きな遅れがあれば、残りは出さない。"""
     todo = sorted([(d - SIGN_SEC - FEE_SEC * i, 0, k) for k, d in due.items() for i in (1, 2)] + [(d - SIGN_SEC, 1, k) for k, d in due.items()] + [(d, 2, k) for k, d in due.items()])
     asks, rw, signed, base_top = [], {}, {}, p["top"] - TIP_MAX
     for i, (at, what, k) in enumerate(todo):
         time.sleep(max(0.0, at - time.time()))
-        if what == 0:      # 長さを毎回変えて、中継が前の答えを使い回さないようにする
-            asks.append(POOL.submit(api.rpc, chain, "eth_feeHistory", [hex(max(TIP_K) + TIP_N + 2 + i), "latest", [TIP_PCT]], timeout=1))
+        if what == 0:
+            asks.append(ask_tips(api, ms, chain, i))
         elif what == 1:
-            for a in [a for a in asks if a.done()]:
-                asks.remove(a)
-                try:
-                    rw.update(rewards(a.result()))
-                except Exception:  # noqa: BLE001  読めない・形が違う答えは使わない（計算できなければ固定の値になる）
-                    pass
+            take_tips(asks, rw)
             if time.time() - at > LATE_SEC:      # 署名の前なら、番号を使わずに 1 ブロック分だけ飛ばせる
                 row["late"] = row.get("late", 0) + 1
                 continue
@@ -443,7 +507,7 @@ def arm(api, unit, to, it, signer_fn, limits, now, reviewed):
     c, t = MOON_TIMED[unit], it.get("timed")
     if unit not in reviewed or c["contract"] not in reviewed or "sha256:" + VERSION not in str(reviewed.get("_moon_timed", "")):      # この部品も、別の役が今の版を審査するまで動かない
         return "直前から送る：まだ審査されていない"
-    if not isinstance(t, dict) or t.get("kind") != c["kind"] or it.get("chain") != c["chain"] or not to:
+    if not isinstance(t, dict) or t.get("practice") or t.get("kind") != c["kind"] or it.get("chain") != c["chain"] or not to:
         return "直前から送る：許していない単位・チェーン・場面"
     try:
         key = (unit, str(t["proxy"]).lower(), int(t["block"]))
@@ -460,3 +524,107 @@ def arm(api, unit, to, it, signer_fn, limits, now, reviewed):
         th = _ARM["th"] = threading.Thread(target=lambda: fire(api, unit, to, it, signer_fn(), limits), daemon=True)
         th.start()
     return "直前から送る：受けた"
+
+
+# ---------------- 練習（12-31）：送らずに、署名の直前まで通す ----------------
+class Dry:
+    """練習に渡す ai_live。読むだけの名前とメソッドのほかは、呼んだ瞬間に例外になる：署名（raw_tx）・送信・帳簿の書き込み（save_ledger）・番号の取り置き（nonce_note）には届かない。"""
+    NAMES = frozenset({"OWNER", "CASH", "cash_delta", "native_usd", "chain_cap", "ledger", "others_loss", "nonce_pick", "timed"})
+    METHODS = frozenset({"eth_call", "eth_simulateV1", "eth_getBlockByNumber", "eth_getBalance", "eth_getTransactionCount", "eth_chainId", "eth_feeHistory", "qd_newHead"})
+    pool = property(lambda self: DRY_POOL)
+
+    def __init__(self, api):
+        self._api = api
+
+    def __getattr__(self, name):
+        if name not in self.NAMES:
+            raise RuntimeError(f"練習では使えない：{name}")
+        return getattr(self._api, name)
+
+    def rpc(self, chain, method, params, timeout=15):
+        if method not in self.METHODS:
+            raise RuntimeError(f"練習では使えない：{method}")
+        return self._api.rpc(chain, method, params, timeout)
+
+
+def scene_near(chain, now):
+    """本物の場面の最中か、受けてから REST_SEC 秒以内か（練習を休むため。_ARM は読むだけ）。"""
+    th = _ARM["th"]
+    return (th is not None and th.is_alive()) or quiet(chain, now) or any(now - v < REST_SEC for v in list(_ARM["done"].values()))
+
+
+def staged(api, chain, src, now):
+    """単位が成績表に置いた作り物の場面を、いまの番号に合わせて組み直す（番号は数分で変わる）。→ (印, 中身)。使えない時は例外（理由を記録に残す）。"""
+    if not src.get("data"):
+        raise RuntimeError(str(src.get("none") or "単位が、まだ場面を置いていない"))
+    if not 0 <= now - float(src["at"]) < SCENE_OLD_SEC:
+        raise RuntimeError("置いてある場面が古い")
+    pf = str(src["proxy"]).lower()
+    full, jobs = _words(_call(api, chain, pf, "0xfeaf968c"))[0], decode(["address", "uint256", JOBS], bytes.fromhex(src["data"][10:]))[2]
+    return {"kind": "tick", "proxy": pf, "answer": int(src["answer"]), "after_round": full & (2 ** 64 - 1), "p": src.get("p"), "practice": True}, ENTRY + encode(["address", "uint256", JOBS], [pf, full, jobs]).hex()
+
+
+def need_blocks(ready):
+    """準備に ready 秒かかる時、更新の何ブロック前に依頼が届いていれば間に合ったか（予想のブロックを狙う分）。
+    ブロック h が見えた時に送ると h + LAND に入り、その SIGN_SEC 前に署名を始める。＋2 は、端数の切り上げと、届いた時にもうブロックの途中だった分（最大 1 つ）。"""
+    return LAND + int((ready + SIGN_SEC) / BLOCK_SEC) + 2
+
+
+def practice(api, unit, to, src, limits):
+    """作り物の場面（いまの借り手と市場のまま、値段の下がり方だけを深くしたもの。単位が成績表に置く）を、依頼を受けてから署名の直前まで、本物と同じ関数で通す。→ 記録 1 行。
+    plan → numbers → 手数料の履歴を 2 回 → ladder。断られても、理由を why に残して残りの工程を測る。使える場面が無い時（no_scene）は、試算のほかの読み取りだけを測る。
+    署名する人（signer）は受け取らない。本物の場面のうち、ここに入らないのは帳簿の書き込み（手元のファイル、数 ms）だけ。quiet は立てず、_ARM も書かない。本物の場面が来たら途中でやめる。"""
+    dry, chain, ms, src = Dry(api), MOON_TIMED[unit]["chain"], {}, src if isinstance(src, dict) else {}
+    row = {"at": api.jst(), "unit": unit, "ok": False, **{k: src[k] for k in ("sym", "drop", "people") if k in src}}
+
+    def go_on():
+        if scene_near(chain, time.time()) or api.chain_busy(chain):
+            raise RuntimeError("本物の場面か送信が来たので、途中でやめた")
+    try:
+        try:
+            if not to:
+                raise RuntimeError("専用の契約が、まだ置かれていない")
+            t, data = staged(dry, chain, src, time.time())
+        except Exception as e:  # noqa: BLE001
+            t, data, row["no_scene"] = None, ENTRY + "00" * 640, str(e)[:120]
+        time.sleep(CACHE_SEC)      # いま読んだ答えを、中継が使い回さなくなるまで待つ（本物の場面は、いつも新しく聞く）
+        go_on()
+        t0, p = time.time(), None
+        if t:
+            try:
+                p = plan(dry, unit, to, t, data, limits, ms)
+                row.update(expected_usd=round(p["usd"], 3), p=p["p"], worst_usd=round(p["worst"], 4), n=p["n"])
+                start(dry, ms, "clock_ms", clock, dry, chain).result()
+            except Exception as e:  # noqa: BLE001
+                p, row["why"] = None, str(e)[:200]
+        else:
+            for f in reads(dry, ms, chain, next(iter(FEEDS)), data).values():
+                f.result()
+            start(dry, ms, "clock_ms", clock, dry, chain).result()
+        row["plan_ms"] = round((time.time() - t0) * 1000)
+        go_on()
+        numbers(dry, ms, chain)      # 本物の場面では、この前に quiet を立てる
+        ready = time.time() - t0
+        row["ready_ms"] = round(ready * 1000)
+        if "r_sim_ms" in ms:
+            row["need_blocks"], row["need_blocks_all"] = need_blocks(ready), need_blocks(ready) - min(SHOTS[0])      # all：いちばん早く出す分（3 ブロック前を狙う 1 本）まで全部
+        asks, rw = [], {}
+        for i in (41, 42):      # 間隔は本物と同じ。長さは、本物の場面が使わない値（中継に残った答えを、本物の場面に使わせない）
+            go_on()
+            asks.append(ask_tips(dry, ms, chain, i))
+            time.sleep(FEE_SEC)
+        head, _ = clock(dry, chain)
+        target = head + LAND + 1      # 本物が署名を始める時は、狙うブロックの LAND + 1 個前までが見えている
+        take_tips(asks, rw)
+        row["known"] = max(rw) - target if rw else None      # 署名の時に、どこまでの履歴が届いていたか（-3 が最新。null は間に合わず、本物なら固定のチップになる）
+        for a in asks:      # 遅れて届く分も待って、計算が通るかまで見る
+            a.exception()
+        take_tips(asks, rw)
+        t1 = time.time()
+        tips = ladder(rw, target, max(SHOTS[0].values()))
+        row.update(ladder_ms=round((time.time() - t1) * 1000, 1), tips=len(tips), ok=p is not None)
+    except Exception as e:  # noqa: BLE001
+        row.setdefault("why", str(e)[:200])
+    row["ms"] = dict(ms)
+    keep(api, lambda old: {"practice": ((old.get("practice") or []) + [row])[-60:]})
+    return row

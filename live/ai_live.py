@@ -3010,11 +3010,11 @@ def stock_over(chain, s):
     return practice_over({**s, "amount": have + int(s["add"])}, book=False)
 
 
-def practice_input_of(unit):
+def practice_input_of(unit, key="practice"):
     """単位が成績表に置いた練習の入力。成績表は 2 つあり（SB）、止まった古いほうにも同じ単位の行が残っているので、新しいほうを読む（12-26）。"""
     rows = [x for x in (_board_file(f).get(unit) for f in SB) if isinstance(x, dict)]
     v = max(rows, key=lambda x: float(x.get("last_ok") or 0), default={})
-    return (v.get("latest") or {}).get("practice") or {}
+    return (v.get("latest") or {}).get(key) or {}
 
 
 def practice_once():
@@ -3072,7 +3072,7 @@ def practice_stock_once():
             if _PRACTICE_SEEN.get(key) == t:
                 continue
             rest = ("動かす一覧に無い" if pick and unit not in pick else "入力が古い" if now - t > PRACTICE_OLD_SEC else "本物の依頼がある" if any(_hot(b, u, now) for u in reg)
-                    else "同じチェーンの結果待ち・番号を使っている" if chain_busy(chain) or burst_quiet(chain, now) else None)
+                    else "同じチェーンの結果待ち・番号を使っている" if chain_busy(chain) or burst_quiet(chain, now) else "直前から送る道の練習の最中" if moon_running(now) else None)
             if rest:
                 _PRACTICE_REST[key] = f"{jst(now)} {rest}"
                 continue
@@ -3096,10 +3096,72 @@ def practice_stock_once():
     return 0
 
 
+# 12-31：値段の更新の直前から送る道（moon_timed）の練習。本物の場面は月に数回しか無く、12-29 に入れてから、最後まで動く所を一度も見られていなかった。
+# 10 分に 1 回、署名の直前まで通して時間を測る（送らない。守りは moon_timed.Dry）。ほかの 2 単位の練習が終わって間をあけてから別の糸で動かすので、その練習も見張りも待たせない
+MOON_PRACTICE_SEC = 600
+ALARM_FILES = [ROOT / "runner" / f for f in ("scoreboard_fast.json", "scoreboard_fast2.json", "scoreboard_ds.json")]
+ALARM_OLD_SEC = 300
+_MOON = {"th": None, "go": 0.0, "at": 0.0, "why": "", "why_at": 0.0}      # go：糸を始めた時刻、at：前に練習した時刻
+
+
+def moon_running(now):
+    """直前から送る道の練習が、いま動いているか。始めてからふつうは約 6 秒で終わり、22.5 秒後の割引買いの練習とは重ならない。口も値段のサイトも遅い時（最大 約 41 秒）だけ重なりうるので、
+    割引買いの方がその回を休む（同じ入力は次の回にまた見る）。止まったままの糸がほかの練習まで止めないよう、PRACTICE_SEC より前に始めたものは数えない。"""
+    return bool(_MOON["th"] and _MOON["th"].is_alive()) and now - _MOON["go"] < PRACTICE_SEC
+
+
+def alarm(chain, now):
+    """runner が成績表に書く警報（急落・このチェーンの大きな値動きや機会）。→ 理由（無ければ None）。新しい成績表が 1 つも読めない時は、分からないので「ある」とみなす。"""
+    got = [d for d in (jload(f, None) for f in ALARM_FILES) if isinstance(d, dict) and 0 <= now - float(d.get("updated") or 0) < ALARM_OLD_SEC]
+    for a in [d.get("alert") or {} for d in got]:
+        if a.get("crash") or chain in (a.get("chains") or {}):
+            return "警報：" + str(a.get("why") if a.get("crash") else a["chains"][chain])[:80]
+    return None if got else "警報が読めない"
+
+
+def moon_rest(chain, now):
+    """直前から送る道の練習を、いま休む理由（無ければ None）。"""
+    b = board()
+    if KILL.exists():
+        return "停止スイッチ"
+    if burst_quiet(chain, now) or chain_busy(chain) or any(_hot(b, u, now) for u in EV_UNITS):
+        return "いつもの送信か、Moonwell の依頼がある"
+    return "本物の場面の最中か直後" if moon_timed.scene_near(chain, now) else alarm(chain, now)
+
+
+def moon_practice(now=None):
+    """直前から送る道を 1 回練習する。休む時は、理由を残して何もしない（45 秒後にまた見る）。→ 練習したか"""
+    now, api = time.time() if now is None else now, sys.modules[__name__]
+    for unit, c in moon_timed.MOON_TIMED.items():
+        why = moon_rest(c["chain"], now)
+        if not why:
+            _MOON.update(at=now, why="")
+            moon_timed.practice(api, unit, (jload(REG, {}).get(c["contract"]) or {}).get(c["chain"]), practice_input_of(unit, "practice_timed"), load_limits())
+        elif why != _MOON["why"] or now - _MOON["why_at"] >= MOON_PRACTICE_SEC:
+            _MOON.update(why=why, why_at=now)
+            moon_timed.keep(api, lambda old: {"practice_rest": {"at": jst(now), "why": why}})
+    return _MOON["at"] == now
+
+
+def _moon_practice_bg():
+    time.sleep(PRACTICE_GAP_SEC)
+    try:
+        moon_practice()
+    except Exception as e:  # noqa: BLE001
+        print("moon_practice", str(e)[:200], flush=True)
+
+
+def moon_practice_start():
+    """前の練習から MOON_PRACTICE_SEC たっていれば、別の糸で始める（待たない）。"""
+    if time.time() - _MOON["at"] >= MOON_PRACTICE_SEC and not (_MOON["th"] and _MOON["th"].is_alive()):
+        _MOON.update(th=threading.Thread(target=_moon_practice_bg, daemon=True), go=time.time())
+        _MOON["th"].start()
+
+
 def _practice_loop():
-    while True:                        # Moonwell の練習は今までどおり PRACTICE_SEC ごと。割引買いの分は、そのちょうど間で（続けて流すと、後の方が読み取りの枠を待って遅く出る）
+    while True:                        # Moonwell の練習は今までどおり PRACTICE_SEC ごと。割引買いの分は、そのちょうど間で（続けて流すと、後の方が読み取りの枠を待って遅く出る）。直前から送る道の分は、Moonwell の練習の後に別の糸で
         t = time.time()
-        for sec, fn in ((PRACTICE_SEC / 2, practice_stock_once), (PRACTICE_SEC, practice_once)):
+        for sec, fn in ((PRACTICE_SEC / 2, practice_stock_once), (PRACTICE_SEC, practice_once), (PRACTICE_SEC, moon_practice_start)):
             time.sleep(max(0.0, t + sec - time.time()))
             try:
                 if not burst_quiet("base") and not KILL.exists():

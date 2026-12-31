@@ -368,7 +368,7 @@ def test_intent_is_made_before_the_update_and_not_counted(chain, monkeypatch):
     r = u.step(st)
     assert asked == ["WETH"] and len(r["intents"]) == 1, r
     it = r["intents"][0]
-    assert it["timed"] == {"kind": "tick", "proxy": chain.pw, "block": it["timed"]["block"], "answer": 1930 * 10 ** 8, "after_round": chain.rid[chain.pw]}
+    assert it["timed"] == {"kind": "tick", "proxy": chain.pw, "block": it["timed"]["block"], "answer": 1930 * 10 ** 8, "after_round": chain.rid[chain.pw], "p": 0.7}      # 線（0.15%）の 23 倍
     assert abs(it["timed"]["block"] - chain.head - 15) <= 1
     pf, after, jobs = decode(["address", "uint256", u.JOBS], bytes.fromhex(it["data"][10:]))
     assert it["data"][:10] == "0x8e846e23" and (pf, after, len(jobs)) == (chain.pw, chain.rid[chain.pw], 1)
@@ -427,7 +427,7 @@ def test_near_the_line_is_tried_at_the_price_an_update_would_bring(chain, monkey
     assert r.get("intents"), r["fore_log"][-1]
     ans = int(2000 * 10 ** 8 * (1 - 0.0015 * u.LINE_OVER))
     assert set(tried) == {ans} and r["fore_log"][-1]["ratio"] == 0.92 and r["fore_log"][-1]["asked"], (r["fore_log"], tried)
-    assert r["intents"][0]["timed"]["answer"] == ans      # 送る係も、同じ値段で試算する
+    assert r["intents"][0]["timed"]["answer"] == ans and r["intents"][0]["timed"]["p"] == 0.1      # 送る係も、同じ値段で試算する。見込みは今のずれ（0.92 倍）のもの
     from live import moon_timed as mt
     assert 1.0 < (1 - ans / (2000 * 10 ** 8)) / 0.0015 < 1.1 and (mt.SCENE_USD, mt.DAY_USD, mt.STOP_USD) == (1.0, 3.0, 3.0)      # 上限は変えない
 
@@ -445,7 +445,7 @@ def test_the_chance_is_still_read_from_the_real_gap(chain, monkeypatch, ratio, s
     st, tried = _just_under_the_line(chain, monkeypatch, breaks_at=0.0014, ratio=ratio)
     now, m = u.read_all(st, u.read_first), chain.mw
     log, hit = u.foresee(st, now, m, chain.head + 15)
-    assert bool(tried) == bool(sims) and (hit or {}).get("p") == ({0.89: None, 0.92: 0.1, 1.05: 0.4}[ratio])
+    assert bool(tried) == bool(sims) and (hit or {}).get("p") == ({0.89: None, 0.92: 0.1, 1.05: 0.4}[ratio]) and (not hit or hit["timed"]["p"] == hit["p"])
     if ratio == 0.92:      # 空振りの費用が、見込み 0.1 では負け・0.4 なら勝ちになるガス価格
         st["gas_price"] = int(st["gas_price"] * hit["usd"] * u.WIN_PRIOR * 0.2 / log["miss_usd"])
         log, hit = u.foresee(st, now, m, chain.head + 15)

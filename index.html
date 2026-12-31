@@ -389,7 +389,7 @@ function renderDay(d) {
   for (const x of mine) {
     const k = `${x.bot}|${x.chain}`, n = x.n || 1;
     if (!bots.has(k)) bots.set(k, { bot: x.bot, chain: x.chain, ...zero() });
-    for (const r of [hours[+x.at.slice(11, 13)], bots.get(k)]) { r.sent += n; if (x.ok) { r.profit_usd += x.net_usd || 0; r.landed += n; } else if (x.ok === false) { r.loss_usd += x.gas_usd || 0; r.reverted += n; } }
+    for (const r of [hours[+x.at.slice(11, 13)], bots.get(k)]) { const w = x.won ?? (x.ok ? n : 0); r.sent += n; if (x.ok != null) { r.landed += w; r.reverted += n - w; } if (x.ok) r.profit_usd += x.net_usd || 0; else if (x.ok === false) r.loss_usd += x.gas_usd || 0; }
   }
   $("d-date").textContent = week(t.day);
   $("d-net").textContent = usd(net, true);

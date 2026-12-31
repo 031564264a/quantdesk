@@ -131,10 +131,15 @@ def trades_view():
             got = x.get("received_usd") if x.get("received_usd") is not None else float(m.group(1)) + (x.get("gas_usd") or 0) if m else 0.0 if not ok else None
             net = None if net is None or got is None else net + got - (x.get("gas_usd") or 0)
         out.append({"at": at, "bot": bot, "chain": chain, "ok": True if any(oks) else None if None in oks else False, "net_usd": net if net is None else round(net, 6),
-                    "gas_usd": round(gas, 6), "n": len(txs), "tx": next((x["tx"] for x, ok in zip(txs, oks) if ok), txs[0]["tx"])})
+                    "gas_usd": round(gas, 6), "n": len(txs), "won": sum(ok is True for ok in oks), "tx": next((x["tx"] for x, ok in zip(txs, oks) if ok), txs[0]["tx"])})
     for x in load(st / "ai_live_sent.json", {}).get("sent") or []:
         add(x.get("at"), x.get("unit"), x.get("chain"), [x], str(x.get("why")))
-    for f in ("ai_live_early.json", "ai_live_burst.json", "ai_live_feed.json", "ai_live_moon.json"):
+    for r in load(st / "ai_live_moon.json", {}).get("rows") or []:      # 値段の更新の直前から並べる分：1 場面＝1 行（約 26 本。1 本ごとの番号は残していないので、合計だけ）
+        if isinstance(r, dict) and r.get("txs"):
+            won, gas = r.get("landed") or 0, r.get("gas_usd") or 0.0
+            out.append({"at": r.get("at"), "bot": r.get("unit"), "chain": r.get("chain") or "base", "ok": True if won else None if r.get("unknown") else False,
+                        "net_usd": round((r.get("received_usd") or 0.0) - gas, 6), "gas_usd": round(gas, 6), "n": len(r["txs"]), "won": won, "tx": None})
+    for f in ("ai_live_early.json", "ai_live_burst.json", "ai_live_feed.json"):
         for r in load(st / f, {}).get("rows") or []:
             txs = [x for x in r.get("txs") or [r] if x.get("tx")] if isinstance(r, dict) else []
             if txs:
@@ -152,7 +157,10 @@ def trades_view():
         except ValueError:
             continue
         k, h = e.get("event"), e.get("tx")
-        if k in ("sent", "clear"):
+        if k == "follow" and h:      # 値段の更新のすぐ後ろに並べた分（follow.py）：1 行に、送った時刻も結果も入っている。tx の無い行は、送らずに測っただけ
+            add(time.strftime("%Y-%m-%d %H:%M JST", time.gmtime((e.get("t") or 0) + 9 * 3600)), "liq_flash_l2", e.get("chain"),
+                [{"tx": h, "status": {"landed": "0x1", "reverted": "0x0"}.get(e.get("result")), "gas_usd": e.get("fee_usd") if e.get("fee_usd") is not None else e.get("gas_cost_usd"), "received_usd": e.get("received_usd")}])
+        elif k in ("sent", "clear"):
             sent[h] = e
         elif k in ("landed", "reverted", "cleared", "no_receipt"):
             s = sent.get(h) or {}

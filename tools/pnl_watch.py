@@ -139,7 +139,7 @@ def parts(e):
     if dep is None:      # 12-31 より前の行：送信かデプロイのどちらか片方だけ（混ざった 2 行は OLD）
         dep = 0.0 if not e.get("deploys") else loss - (OLD.get((e.get("bot"), e.get("at"))) or {}).get("gas_usd", 0.0) if n else loss
     gas, ok, bad = loss - dep, e.get("landed"), e.get("reverted")
-    if ok is None:      # 12-31 より前の行：受け取りのある行は、どれも成功 1 件だけ
+    if ok is None or e.get("bot") != "ai_live" and not ok and not bad:      # 12-31 より前の行と、成功・取り消しの数を書かない帳簿（清算 bot）：受け取りのある行は成功、無い行は取り消しと数える
         ok, bad = (n, 0) if got > 0 else (0, n)
     if e.get("bot") != "ai_live" or not ok:      # 送る係のほかの帳簿は、profit_usd がもう手取り。成功の無い行はそのまま（多めに数えた損を戻した行はマイナス）
         win, lose = got, gas

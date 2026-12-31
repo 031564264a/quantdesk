@@ -197,6 +197,45 @@ def test_trades_view_shows_net_and_groups_one_attempt(ln):
     assert ats == sorted(ats, reverse=True)
 
 
+def test_a_scene_of_the_ahead_of_update_sender_is_one_row_and_never_breaks_the_page(ln):
+    """12-31 審査の指摘：直前から並べる分の記録は、1 本が一覧の形（[差, チップ, 遅れ, …]）。前はここで落ちて、最初の場面の後、画面の更新が止まる所だった。"""
+    lite = [[k, 2500000, 3, 0, 5, 60000, 1.2 if k == 0 else ""] for k in range(-3, 4)]
+    rows = [{"at": "2027-01-05 09:00 JST", "unit": "fb_liq_moonwell_early_base", "txs": lite, "gas_usd": 0.2, "received_usd": 1.2, "landed": 1, "unknown": 0},
+            {"at": "2027-01-05 09:10 JST", "unit": "fb_liq_moonwell_early_base", "txs": lite, "gas_usd": 0.3, "received_usd": 0.0, "landed": 0, "unknown": 0},
+            {"at": "2027-01-05 09:20 JST", "unit": "fb_liq_moonwell_early_base", "txs": lite, "gas_usd": 0.4, "landed": 0, "unknown": 2},
+            {"at": "2027-01-05 09:30 JST", "unit": "fb_liq_moonwell_early_base", "txs": [], "skipped": "期待純利益がマイナス"}]
+    (ln.R / "wiki/status/ai_live_moon.json").write_text(json.dumps({"rows": rows, "practice": [{"at": "x", "ok": True}], "total": {"scenes": 3}}))
+    v = {x["at"]: x for x in ln.trades_view() if x["bot"] == "fb_liq_moonwell_early_base"}
+    assert sorted(v) == ["2027-01-05 09:00 JST", "2027-01-05 09:10 JST", "2027-01-05 09:20 JST"]      # 送らなかった場面は出さない
+    a, b, c = (v[k] for k in sorted(v))
+    assert (a["ok"], a["n"], a["won"], a["net_usd"], a["chain"], a["tx"]) == (True, 7, 1, pytest.approx(1.0), "base", None)
+    assert (b["ok"], b["won"], b["net_usd"]) == (False, 0, pytest.approx(-0.3)) and c["ok"] is None
+    u = {x["id"]: x for x in ln.units_view({"fb_liq_moonwell_early_base": {"base": "0x1"}}, [], {}, list(v.values()))}["fb_liq_moonwell_early_base"]
+    assert (u["n"], u["ok"], u["net_usd"]) == (21, 1, pytest.approx(0.3))
+
+
+def test_a_send_right_behind_the_price_update_is_shown(ln):
+    """12-31 12:50 の Polygon の最初の送信が、取引の一覧に出ていなかった（follow.py の記録は、送信と結果が 1 行）。送らずに測っただけの行は出さない。"""
+    base = {"event": "follow", "chain": "polygon", "t": 1798689028.3, "gas_cost_usd": 0.027}
+    (ln.R / "live/bots/liq_flash_l2/send.jsonl").write_text("\n".join(json.dumps(x) for x in (
+        {**base, "race": "won_race", "profit_usd": 40.1}, {**base, "tx": "0xf1", "result": "reverted", "fee_usd": 0.009025, "received_usd": None},
+        {**base, "tx": "0xf2", "result": "landed", "fee_usd": 0.02, "received_usd": 28.02}, {**base, "tx": "0xf3", "result": "no_receipt"}, {**base, "tx": "0xf4", "result": "landed", "fee_usd": 0.02, "received_usd": None})))
+    v = {x["tx"]: x for x in ln.trades_view() if x["bot"] == "liq_flash_l2"}
+    assert sorted(v) == ["0xf1", "0xf2", "0xf3", "0xf4"] and all(x["at"] == "2026-12-31 12:50 JST" and x["chain"] == "polygon" for x in v.values())
+    assert (v["0xf1"]["ok"], v["0xf1"]["net_usd"]) == (False, pytest.approx(-0.009025)) and (v["0xf2"]["ok"], v["0xf2"]["net_usd"]) == (True, pytest.approx(28.0))
+    assert (v["0xf3"]["ok"], v["0xf3"]["gas_usd"]) == (None, pytest.approx(0.027)) and v["0xf4"]["net_usd"] is None      # 受け取りを読めない成功は、推測しない
+
+
+def test_a_book_without_success_counts_is_counted_by_what_came_in(ln):
+    """清算 bot の帳簿は、成功・取り消しの数を書かない。前は 12-31 の 1 件が、送信 1・成功 0・失敗 0 と出ていた。"""
+    import pnl_watch as pw
+    row = {"at": "2026-12-31 13:00 JST", "bot": "liq_flash_l2", "deploys": 0, "deploy_usd": 0, "landed": 0, "reverted": 0}
+    assert {k: pw.parts({**row, "sent": 1, "profit_usd": 0, "loss_usd": 0.009025})[k] for k in ("landed", "reverted", "lose_usd")} == {"landed": 0, "reverted": 1, "lose_usd": 0.009025}
+    assert {k: pw.parts({**row, "sent": 1, "profit_usd": 28.0, "loss_usd": 0})[k] for k in ("landed", "reverted", "win_usd")} == {"landed": 1, "reverted": 0, "win_usd": 28.0}
+    x = pw.parts({**row, "bot": "ai_live", "sent": 1, "profit_usd": 0, "loss_usd": 0.5})      # 送る係は自分で数えている：受領書を読めていない分を、失敗と言わない
+    assert (x["landed"], x["reverted"]) == (0, 0)
+
+
 def test_units_view_says_live_only_for_bots_that_can_really_send(ln):
     (ln.R / "live" / "only_units.txt").write_text("fb_a\npaper:fb_p\nfb_w  # 残高待ち\n", encoding="utf-8")
     (ln.R / "wiki/status/ai_live.json").write_text(json.dumps({"units": {"fb_w": {"sei": "deposit_needed 0.1"}}}))

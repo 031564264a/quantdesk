@@ -554,7 +554,7 @@ def test_moonwell_practice_and_its_record_are_unchanged(s, monkeypatch):
 
 
 def test_the_two_practices_keep_apart(s, monkeypatch):
-    """Moonwell は 45 秒ごとのまま。割引買いは、そのちょうど間。停止スイッチ・番号を使っている間は、どちらも休む。"""
+    """Moonwell は 45 秒ごとのまま。割引買いは、そのちょうど間。直前から送る道の練習は、Moonwell の後に始めるだけ。停止スイッチ・番号を使っている間は、どれも休む。"""
     m = s.m
     now, log, stop = [1000.0], [], {"n": 0}
 
@@ -566,7 +566,7 @@ def test_the_two_practices_keep_apart(s, monkeypatch):
         @staticmethod
         def sleep(x):
             stop["n"] += 1
-            if stop["n"] > 8:
+            if stop["n"] > 12:                                    # 1 回りで 3 つ × 4 回り
                 raise SystemExit
             now[0] += x
     monkeypatch.setattr(m, "time", Clock)
@@ -578,15 +578,36 @@ def test_the_two_practices_keep_apart(s, monkeypatch):
         now[0] += 1.5                                             # 割引買いの練習にかかった時間は、Moonwell の間隔に足されない
         raise RuntimeError("x")                                   # 失敗しても続く
     monkeypatch.setattr(m, "practice_stock_once", stock)
+    monkeypatch.setattr(m, "moon_practice_start", lambda: log.append(("直前から", now[0])))
     with pytest.raises(SystemExit):
         m._practice_loop()
-    assert log == [("stock", 1022.5), ("moonwell", 1045.0), ("stock", 1067.5), ("moonwell", 1090.0), ("stock", 1157.5), ("moonwell", 1180.0)]
+    want = [("stock", 22.5), ("moonwell", 45.0), ("直前から", 45.0)]      # 2 回り目の終わり（1100〜1150）は休む
+    assert log == [(k, 1000 + t) for t0 in (0, 45, 135) for k, t in ((k, t0 + t) for k, t in want)]
     log.clear()
     stop["n"] = 0
     m.KILL.write_text("")
     with pytest.raises(SystemExit):
         m._practice_loop()
     assert log == []
+
+
+def test_it_rests_while_the_moonwell_volley_practice_is_still_running(s, monkeypatch):
+    """直前から送る道の練習は別の糸で動く。口が遅くて 22.5 秒後もまだ動いていれば、割引買いはその回だけ休む（同じ時に読むと、読み取りの枠を取り合って両方が遅く出る）。"""
+    m, key, go = s.m, f"{LIVE}@{C}", threading.Event()
+    th = threading.Thread(target=go.wait, args=(20,), daemon=True)
+    th.start()
+    monkeypatch.setattr(m, "_MOON", {"th": th, "go": time.time() - m.PRACTICE_SEC / 2, "at": 0.0, "why": "", "why_at": 0.0})
+    s.put([s.input()])
+    assert m.practice_stock_once() == 0 and "直前から送る道の練習" in m._PRACTICE_REST[key] and not s.asked and s.saved() == {}
+    m._MOON["go"] = time.time() - m.PRACTICE_SEC - 1              # 止まったままの糸は、いつまでも待たない
+    assert m.practice_stock_once() == 1 and key not in m._PRACTICE_REST
+    s.t += 5
+    s.put([s.input()])
+    m._MOON["go"] = time.time()
+    assert m.practice_stock_once() == 0
+    go.set()
+    th.join(5)
+    assert m.practice_stock_once() == 1 and s.saved()["units"][key]["safe"] == 2 and "rest" not in s.saved()      # 休んだ入力は、終わった後に通す
 
 
 def test_landing_for_arbitrum_and_optimism(s, monkeypatch):

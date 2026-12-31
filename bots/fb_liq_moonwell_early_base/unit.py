@@ -1293,7 +1293,7 @@ def foresee(st, now, m, block):
         return log, None
     log["asked"] = True
     return log, {**hit, "usd": total, "data": timed_data(st, mk["pf"], x["rid"], who, hit["cost"]), "people": len(who),
-                 "timed": {"kind": "tick", "proxy": mk["pf"], "block": block, "answer": ans, "after_round": rid}, "p": p, "sym": sym}
+                 "timed": {"kind": "tick", "proxy": mk["pf"], "block": block, "answer": ans, "after_round": rid, "p": p}, "p": p, "sym": sym}      # timed の p：送る係は、自分の計算とこの値の小さい方を使う（answer は線を越えた値段なので、answer からは今のずれが分からない）
 
 
 def timed_data(st, proxy, after, who, cost):
@@ -1333,6 +1333,74 @@ def ahead(st, now, box):
 
 FORE = {"jobs": [], "seen": {}}
 FORE_POOL = ThreadPoolExecutor(3)
+
+
+# ---------- 送る係の練習の入力（12-31）。依頼ではない：成績表の practice_timed に置くだけで、intents には入れない ----------
+REHEARSE_SEC = 300             # 作り直す間隔（秒）。送る係（live/moon_timed.py の practice）が使うのは 10 分に 1 回
+REHEARSE_DROPS = (0.01, 0.02, 0.03, 0.05, 0.07, 0.09)      # 値段を今よりどれだけ下げて探すか（浅い順）。送る係の確かめは 10% までしか許さない（使われるまでの数分に 1% 上がっても収まるようにする）
+REHEARSE_USD = 1.0             # 受け取りの見込みがこれより小さい場面は使わない（送る係の期待純利益の確かめを通らない）
+REHEARSE_ROUTES = 4            # 見張りがまだ道を読んでいない組（限度から遠い人）を、1 回に何組まで読むか
+REHEARSE_POOL = ThreadPoolExecutor(1)
+REHEARSE = {"job": None, "routes": {}}
+
+
+def rehearse(st):
+    """作り物の場面を 1 つ作る：いまの借り手と市場のまま、どれか 1 つの値段の下がり方だけを、だれかが割れて試算が通るまで深くする。→ 成績表に置く形（いなければ none に理由）。
+    見張りと先回りの試算を待たせないよう、試算は 1 本ずつ、TRY_MAX 本まで。取れる額は、下げた値段の分だけ本当より大きく出る（時間を測るための場面）。"""
+    out, now, left, more, bad = {"at": round(time.time(), 1), "chain": CHAIN}, read_all(st, rpc), TRY_MAX, REHEARSE_ROUTES, []
+    seen, inc, ways = st.get("seen", {}), max(st["inc"], E18) / E18 - 1, {**REHEARSE["routes"], **{k: x["r"] for k, x in st.get("routes", {}).items()}}
+    few = {b: p for b, p in st.get("pos", {}).items() if b in seen and MIN_REPAY_USD <= seen[b][2] <= seen[b][1] * 1.01 <= seen[b][2] * 1.13}      # いちばん深く下げても割れない人は、先に外す
+    st = {**st, "pos": few, "sent": {}}
+    eth = next((now["px"][k] / 1e18 for k, x in st["markets"].items() if x["u"] == WETH.lower()), 0)
+    cost = GAS_EST * (st.get("gas_price") or 10 ** 8) / 1e18 * eth + L1_FEE_USD
+    for drop in REHEARSE_DROPS:
+        scenes = []
+        for m, x in now["in"].items():
+            mk = st["markets"][m]
+            if mk["sym"] not in SPOT or not mk.get("agg") or x["new"] != now["px"].get(m):      # 新しい値がもう出ていて反映待ちの市場は使わない
+                continue
+            scale = 10 ** (36 - mk["fdec"] - mk["dec"])
+            ans = int(x["new"] // scale * (1 - drop))
+            then = shifted(st, now, m, ans * scale)
+            who = broken(st, then)[:JOBS_MAX]
+            scenes.append((sum(c[0] for c in who) * (inc * mk["bps"] / 10_000 + drop), m, ans, then, who))
+        for est, m, ans, then, who in sorted(scenes, key=lambda y: -y[0]):
+            if est < REHEARSE_USD or left <= 0:
+                break
+            mk, rid, px, each = st["markets"][m], now["in"][m]["rid"], early_px(st, then, m), []
+            stub = {mk["agg"]: {"code": feed_stub((rid & (2 ** 64 - 1)) + 1, ans, now["t"], mk["fdec"])}}
+            for cap, b, _m, d, repay, key in who:
+                k, amt = pair_key(st, m, d), repay * 995 // 1000
+                if k not in ways and more > 0:      # ここで読んだ道は、ここだけで覚える（見張りの状態には入れない）
+                    more -= 1
+                    ways[k] = REHEARSE["routes"][k] = find_routes(*k.split("|"))
+                for route in ways.get(k, [])[:min(3, left)]:
+                    left -= 1
+                    g, e = live_now(liq_data(0, d, m, b, amt, route), sec=QUICK_MAX, extra=stub)
+                    if g and usd(g, px[d]) > 1.5 * cost:      # 入れる人の決め方は foresee と同じ
+                        each.append((usd(g, px[d]), g, (cap, b, m, d, amt, route, key)))
+                        break
+                    bad.append("利益が少ない" if g else classify_revert(e)[1] if e is not None else "利益 0")
+            if each:
+                each.sort(key=lambda y: -y[0])
+                return {**out, "sym": mk["sym"], "drop": drop, "people": len(each), "usd": round(sum(y[0] for y in each), 4), "p": p_move(drop / SPOT[mk["sym"]][1]), "proxy": mk["pf"], "answer": ans,
+                        "data": "0x" + timed_data(st, mk["pf"], rid, each, cost).hex()}
+    return {**out, "none": f"割れる人の試算が 1 つも通らない（{len(bad)} 本：{'・'.join(sorted(set(map(str, bad)))[:4])}）" if bad else f"どの値段を {REHEARSE_DROPS[-1] * 100:.0f}% まで下げても、割れて取れる人がいない"}
+
+
+def practice_scene(state, res):
+    """練習の場面を REHEARSE_SEC ごとに別の糸で作り直し、できたものを成績表に置く。先回りの試算をしている間と、警報の間は始めない。"""
+    t, job = time.time(), REHEARSE["job"]
+    if job is not None and job.done():
+        REHEARSE["job"] = None
+        try:
+            res["practice_timed"] = job.result()      # 出さなかった回も、前の値が成績表に残る
+        except Exception as e:  # noqa: BLE001
+            res["practice_timed"] = {"at": round(t, 1), "none": "場面を作れない：" + type(e).__name__ + " " + str(e)[:80]}
+    state.setdefault("practice_t", t - REHEARSE_SEC + 60)      # 始めは 1 分後から
+    if REHEARSE["job"] is None and t - state["practice_t"] >= REHEARSE_SEC and not FORE["jobs"] and not (globals().get("RUNNER_CTX") or {}).get("alert"):
+        state["practice_t"] = t
+        REHEARSE["job"] = REHEARSE_POOL.submit(rehearse, {k: dict(v) if isinstance(v, dict) else v for k, v in state.items()})
 
 
 def look(st, box):
@@ -1498,6 +1566,8 @@ def step(state: dict) -> dict:
                       "gap_p50": pctl(box["gap"], 0.5), "gap_p95": pctl(box["gap"], 0.95), "gap_max": max(box["gap"], default=None), "err_n": box["err_n"],
                       "age_p50": pctl(box["age"], 0.5), "age_max": max(box["age"], default=None), "stale": sum(1 for a in box["age"] if a > STALE_SEC)},
         })
+        if not hit:
+            practice_scene(state, res)
     except Exception as e:  # noqa: BLE001
         fail(res, "market_config_bad" if "market_config_bad" in str(e) else rpc_kind(e))
         if not res["errors"]:
