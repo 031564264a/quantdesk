@@ -224,6 +224,7 @@ def test_kms_warm_only_touches_the_ping_door(tmp_path, monkeypatch):
     class Http:
         def send(self, r):
             got.append((r.method, r.url))
+            return type("R", (), {"content": b""})()
 
     class Kms:
         meta = type("M", (), {"endpoint_url": "https://kms.us-east-1.amazonaws.com"})

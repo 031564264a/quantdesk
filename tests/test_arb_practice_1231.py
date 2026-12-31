@@ -546,7 +546,7 @@ def test_moonwell_practice_and_its_record_are_unchanged(s, monkeypatch):
     monkeypatch.setattr(m, "sim_early", lambda *a: None)
     assert m.practice_once() == 1
     d = s.saved()
-    assert set(d) == {"updated", "v", "recover_ms", "price_site_ms", "kms_ping_ms", "hot_age_ms", "units"} and set(d["units"]) == {u}
+    assert set(d) == {"updated", "v", "recover_ms", "price_site_ms", "kms_ping_ms", "fast_v", "hot_age_ms", "units"} and set(d["units"]) == {u}
     assert set(d["units"][u]) == {"n", "done", "safe", "total_ms", "quote_ms", "trap_ms", "build_ms", "r_call_ms", "r_gas_ms", "r_fee_ms", "r_px_ms", "r_bal_ms", "r_nonce_ms", "r_sim_ms", "last"}
     assert set(d["units"][u]["last"]) == {"r_call_ms", "r_gas_ms", "r_fee_ms", "r_px_ms", "r_bal_ms", "r_nonce_ms", "quote_ms", "trap_ms", "build_ms", "total_ms", "safe", "net_usd"}
     s.put([])                                                     # 割引買いの入力が無ければ、Moonwell のほうには何も足されない

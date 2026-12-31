@@ -109,7 +109,8 @@ SEND_GAP = 60                                 # 同じ単位の送信の間隔�
 # 取り消し・受領書なしの後は、今までどおり SEND_GAP だけ休む（apply_result）。同じチェーンは結果が出るまで 1 本ずつなのも変わらない
 SEND_GAP_LIQ = 3
 SEND_GAP_OK = {"fb_liq_midnight_base": 3, "fb_liq_moonwell_base": 3, "fb_liq_moonwell_split_base": 3, "fb_liq_moonwell_early_base": 3,
-               "fb_auction_comet_multi": 3}      # 12-30：Compound の割引買い。急落の日は、分けて買う方が多く残る（notes/2026-12-30-2330-comet-discount.md）
+               "fb_auction_comet_multi": 3,      # 12-30：Compound の割引買い。急落の日は、分けて買う方が多く残る（notes/2026-12-30-2330-comet-discount.md）
+               "fb_sweep_comet": 1}      # 12-31：その作り直し（まだ置いていない）。12-05 の Arbitrum の山の再現で、間隔 3 秒 5,450 ドル・1 秒 6,512 ドル
 # 12-30 オーナー指示「利益が最大化する方法をお願いします」：取り消しの後の休み（SEND_GAP）の間でも、次の依頼の純益の見込みが「その取り消しで払ったガス代 × BAD_MUL」以上なら待たない。
 # 01-31 の Optimism の Compound では、0.003 ドルの取り消し 1 回の後の 60 秒で、約 850 ドルを取り逃していた（再現）。続けて BAD_MAX 回取り消されたら、今までどおり休む。
 # 送る前の確認（試算・閉じ込め・値段）と、1 回・1 日の上限は変わらない。自分の入札を持つ Moonwell（EV_UNITS）と、結果が分からない（受領書なし）ときは、今までどおり休む
@@ -579,7 +580,71 @@ def der_to_rs(der):
     return r, (SECP_N - s if s > SECP_N // 2 else s)
 
 
+class FastV:
+    """KMS の署名 (r, s) に付ける v（曲線の点 R の y の奇偶）を、公開鍵の表から速く決める。鍵や秘密は扱わない（公開鍵だけ）。中身は live/bots/liq_flash_l2/fastv.py と同じ（Polygon の本番 bot で 12-31 から動いている）。
+    R ＝ (z/s)·G ＋ (r/s)·Q を計算し、x が r と一致したときだけ y の奇偶を返す。一致しなければ ValueError（呼ぶ側が今までの方法に戻る）。
+    12-31：今までの復元は 1 回 約 13 ms（サーバーの recover_ms）で、最大 2 回。確認の読み取りと同時に走ると、もっとかかる。これは 1 本 約 1 ms（表を作るのは 1 回だけ 約 0.1 秒）。"""
+    P = 2 ** 256 - 2 ** 32 - 977
+    G = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798, 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8)
+
+    def __init__(self, pub):
+        self.tables = self.table(self.G), self.table((int.from_bytes(pub[:32], "big"), int.from_bytes(pub[32:64], "big")))
+
+    @classmethod
+    def table(cls, pt):
+        """pt × 1〜15 × 16 の 0〜63 乗（ふつうの座標）。"""
+        P = cls.P
+
+        def line(a, b, m):
+            x = (m * m - a[0] - b[0]) % P
+            return x, (m * (a[0] - x) - a[1]) % P
+
+        def twice(a):
+            return line(a, a, 3 * a[0] * a[0] * pow(2 * a[1], -1, P) % P)
+        out = []
+        for _ in range(64):
+            row = [pt, twice(pt)]
+            while len(row) < 15:
+                row.append(line(row[-1], pt, (pt[1] - row[-1][1]) * pow(pt[0] - row[-1][0], -1, P) % P))
+            out.append(row)
+            pt = twice(row[7])
+        return out
+
+    @classmethod
+    def add(cls, p, q):
+        """p（ヤコビ座標。None は無限遠点）＋ q（ふつうの座標）。同じ x になったら ValueError（表と署名の値からは、まず起きない）。"""
+        P = cls.P
+        if p is None:
+            return (*q, 1)
+        x, y, z = p
+        zz = z * z % P
+        h = (q[0] * zz - x) % P
+        if h == 0:
+            raise ValueError("同じ点")
+        r, hh = (q[1] * zz * z - y) % P, h * h % P
+        hhh, v = h * hh % P, x * hh % P
+        a = (r * r - hhh - 2 * v) % P
+        return a, (r * (v - a) - y * hhh) % P, z * h % P
+
+    def __call__(self, digest, r, s):
+        P, w, p = self.P, pow(s, -1, SECP_N), None
+        for rows, k in zip(self.tables, (int.from_bytes(digest, "big") * w % SECP_N, r * w % SECP_N)):
+            for row in rows:
+                if k & 15:
+                    p = self.add(p, row[(k & 15) - 1])
+                k >>= 4
+        zi = pow(p[2], -1, P)
+        if p[0] * zi * zi % P != r:
+            raise ValueError("署名が公開鍵と合わない")
+        return p[1] * zi * zi * zi % P & 1
+
+
+USE_FAST_V = True      # False にすると、署名の v は今までの方法だけで決める（表を作らない）
+
+
 class KmsSigner:
+    fast, asked, learning = None, False, threading.Lock()      # 署名の v を速く決める表（FastV。作れるまでは今までの方法）・公開鍵を聞いたか・表を作るのは同時に 1 枚だけ
+
     def __init__(self, key_id):
         import boto3
         from botocore.config import Config
@@ -588,25 +653,63 @@ class KmsSigner:
                                 config=Config(connect_timeout=2, read_timeout=3, retries={"max_attempts": 2}, tcp_keepalive=True, max_pool_connections=32))      # 12-24：つないだ口を保つ（使い回しは cached_signer）
         self.key_id = key_id
 
-    def warm(self):
+    def warm(self, n=1):
         """KMS までの接続だけを開けておく（12-26）。前は送るたびに、使われずに切れた接続をつなぎ直していた。
-        /ping は認証も鍵も要らない生存確認の口で、署名とは関係ない（費用もかからない）。→ 往復の ms"""
+        /ping は認証も鍵も要らない生存確認の口で、署名とは関係ない（費用もかからない）。
+        n：同時に署名する数だけ開けておく。中身を読むまで接続は返らないので、続けて出すと n 本が別々の接続になる。→ いちばん遅かった往復の ms"""
         from botocore.awsrequest import AWSRequest
-        t = time.time()
-        self.kms._endpoint.http_session.send(AWSRequest(method="GET", url=self.kms.meta.endpoint_url.rstrip("/") + "/ping").prepare())
-        return _ms(t, time.time())
+        held, worst = [], 0
+        try:
+            for _ in range(n):
+                t = time.time()
+                held.append(self.kms._endpoint.http_session.send(AWSRequest(method="GET", url=self.kms.meta.endpoint_url.rstrip("/") + "/ping", stream_output=True).prepare()))
+                worst = max(worst, _ms(t, time.time()))
+        finally:
+            for r in held:
+                r.content      # 読み終えると、接続が使い回しの列に戻る
+        return worst
 
-    def sign_digest(self, digest):
+    def learn(self, pub=None):
+        """公開鍵（鍵の値ではない）から FastV の表を作る。番地が OWNER と合う公開鍵だけ。読めなければ（権限が無いなど）、最初の署名で分かった公開鍵から作る。失敗しても、速くならないだけ。"""
+        self.asked = True
+        if not USE_FAST_V or self.fast is not None or not self.learning.acquire(blocking=False):
+            return
+        try:
+            pub = pub or self.kms.get_public_key(KeyId=self.key_id)["PublicKey"][-64:]
+            if "0x" + kec(pub)[-20:].hex() == OWNER.lower():
+                self.fast = FastV(pub)
+        except Exception as e:  # noqa: BLE001
+            print("kms learn", type(e).__name__, flush=True)
+        finally:
+            self.learning.release()
+
+    def parity(self, digest, r, s):
+        """署名の v。表で決まらなければ（まだ無い・合わない）、今までの方法で確かめる。"""
+        if self.fast is not None:
+            try:
+                return self.fast(digest, r, s)
+            except Exception:  # noqa: BLE001
+                pass
         from eth_keys import keys
-        der = self.kms.sign(KeyId=self.key_id, Message=digest, MessageType="DIGEST", SigningAlgorithm="ECDSA_SHA_256")["Signature"]
-        r, s = der_to_rs(der)
         for v in (0, 1):
             try:
-                if keys.Signature(vrs=(v, r, s)).recover_public_key_from_msg_hash(digest).to_checksum_address().lower() == OWNER.lower():
-                    return v, r, s
+                pub = keys.Signature(vrs=(v, r, s)).recover_public_key_from_msg_hash(digest)
+                if pub.to_checksum_address().lower() == OWNER.lower():
+                    break
             except Exception:  # noqa: BLE001
                 continue
-        raise ValueError("署名が KMS のアドレスと合わない")
+        else:
+            raise ValueError("署名が KMS のアドレスと合わない")
+        if USE_FAST_V and self.fast is None:
+            t = threading.Timer(LEARN_WAIT_SEC, self.learn, (pub.to_bytes(),))      # 表を作る 約 0.1 秒の計算は、いまの 1 本を送り終えてから
+            t.daemon = True
+            t.start()
+        return v
+
+    def sign_digest(self, digest):
+        der = self.kms.sign(KeyId=self.key_id, Message=digest, MessageType="DIGEST", SigningAlgorithm="ECDSA_SHA_256")["Signature"]
+        r, s = der_to_rs(der)
+        return self.parity(digest, r, s), r, s
 
 
 def burst_quiet(chain, now=None):
@@ -767,6 +870,9 @@ def _llama_usd(key):
 
 WARM_SEC = 15
 _WARM_MS, _KMS_MS = [], []
+# 12-31：KMS の口は、使わない接続を 約 6 秒で切る（PC から鍵の要らない /ping で測った。5.5 秒あけは使い回せ、6.0〜6.5 秒で切れた）。前は値段と同じ 15〜16 秒ごとに温めていたので、
+# 署名の時の 6 割ほどは切れた後で、つなぎ直していた見込み（/ping 1 回が 中央 63 ms、本物の署名が 77〜101 ms。notes/2026-12-31-1830-send-sign-faster.md）
+KMS_PING_SEC, KMS_LINES, LEARN_WAIT_SEC = 4.0, 8, 5.0      # KMS_LINES：開けておく接続の数。直前から送る道（live/moon_timed.py）が、最大 8 本を同時に署名する
 
 
 def warm_prices(chains=("base",)):
@@ -823,15 +929,30 @@ def _warm_loop():
                 warm_prices()
                 warm_decimals()
                 chain_id("base")
-            for sg in list(_SIGNERS.values()):
-                if hasattr(sg, "warm") and time.time() - last < HOT_SEC:      # 値段と同じ WARM_SEC ごと
-                    _KMS_MS.append(sg.warm())
-                    del _KMS_MS[:-300]
             if not chain_busy("base"):
                 warm_hot("base", load_limits())
         except Exception as e:  # noqa: BLE001
             print("warm", str(e)[:160], flush=True)
         time.sleep(HOT_SEC)
+
+
+def warm_kms():
+    """署名の係の口への接続を、切れる前に使っておく（/ping だけ。署名はしない）。公開鍵は、起動の後に 1 回だけ聞く。"""
+    for sg in list(_SIGNERS.values()):
+        if hasattr(sg, "warm"):
+            try:
+                if not sg.asked:
+                    sg.learn()
+                _KMS_MS.append(sg.warm(KMS_LINES))
+                del _KMS_MS[:-300]
+            except Exception as e:  # noqa: BLE001  温められなくても署名はできる
+                print("warm kms", type(e).__name__, flush=True)
+
+
+def _kms_loop():
+    while True:
+        warm_kms()
+        time.sleep(KMS_PING_SEC)
 
 
 class _Ready:
@@ -2932,6 +3053,19 @@ PRACTICE_SEC = 45
 PRACTICE_KEEP = 300
 PRACTICE_GAP_SEC = 3      # 単位と単位の間。続けて流すと、1 本目が同じ 1 秒の読み取りの枠を使い、2 本目だけが空きを待つ（12-26：p95 が 70 ms と 613 ms）。本番は 1 本ずつ送る
 _PRACTICE = {}
+# 12-31：入れ直すたびに数え直しになり、「100 回そろったら遅れの線を決める」がいつまでもそろわなかった。1 回ごとの数字をファイルに残し、起動の時に読み戻す。
+# 送る道（ask_all・no_trap_check・fee_plan・send_tx）の速さが変わる直しを入れた時は PRACTICE_VER を変える（前の道の数字と混ぜない）
+PRACTICE_VER = "1231-1"
+
+
+def practice_file():
+    return REG.with_name("ai_practice.json")      # サーバーだけに置く（.gitignore）
+
+
+def practice_load():
+    d = jload(practice_file(), {})
+    if isinstance(d, dict) and d.get("ver") == PRACTICE_VER and isinstance(d.get("rows"), dict):
+        _PRACTICE.update({k: v[-PRACTICE_KEEP:] for k, v in d["rows"].items() if v and isinstance(v, list) and all(isinstance(x, dict) for x in v)})
 
 
 def practice(unit, chain, to, data, over, limits):
@@ -3040,6 +3174,14 @@ def practice_keep(key, st):
     rows = _PRACTICE.setdefault(key, [])
     rows.append(st)
     del rows[:-PRACTICE_KEEP]
+    if "@" not in key:                         # Moonwell の分は 4 時間で 300 回そろうので残さない
+        return
+    try:
+        tmp = practice_file().with_suffix(".tmp")
+        tmp.write_text(json.dumps({"ver": PRACTICE_VER, "rows": {k: v for k, v in _PRACTICE.items() if "@" in k}}))
+        os.replace(tmp, practice_file())
+    except OSError as e:                       # 残せなくても、練習も送信も続ける
+        print("practice rows", type(e).__name__, flush=True)
 
 
 def practice_save():
@@ -3047,7 +3189,7 @@ def practice_save():
     keys_ = ("total_ms", "quote_ms", "trap_ms", "build_ms", "r_call_ms", "r_gas_ms", "r_fee_ms", "r_px_ms", "r_bal_ms", "r_nonce_ms", "r_sim_ms")
     more = lambda u, rs: {} if u in EV_UNITS else {"r_crowd_ms": pct([x["r_crowd_ms"] for x in rs if "r_crowd_ms" in x and "total_ms" in x]), "fails": [x for x in rs if not x.get("safe")][-5:]}  # noqa: E731
     jsave(OUT.with_name("ai_live_practice.json"), {
-        "updated": jst(), "v": 2, "recover_ms": recover_ms(), "price_site_ms": pct(_WARM_MS), "kms_ping_ms": pct(_KMS_MS), "hot_age_ms": _ms((_HOT.get("base") or {}).get("t") or time.time(), time.time()),
+        "updated": jst(), "v": 2, "recover_ms": recover_ms(), "price_site_ms": pct(_WARM_MS), "kms_ping_ms": pct(_KMS_MS), "fast_v": any(getattr(sg, "fast", None) is not None for sg in list(_SIGNERS.values())), "hot_age_ms": _ms((_HOT.get("base") or {}).get("t") or time.time(), time.time()),
         "units": {u: {"n": len(rs), "done": sum(1 for x in rs if "total_ms" in x), "safe": sum(1 for x in rs if x.get("safe")),
                       **{k: pct([x[k] for x in rs if k in x and "total_ms" in x]) for k in keys_}, "last": rs[-1], **more(u, rs)} for u, rs in _PRACTICE.items()},
         **({"rest": dict(_PRACTICE_REST)} if _PRACTICE_REST else {})})
@@ -3159,6 +3301,7 @@ def moon_practice_start():
 
 
 def _practice_loop():
+    practice_load()
     while True:                        # Moonwell の練習は今までどおり PRACTICE_SEC ごと。割引買いの分は、そのちょうど間で（続けて流すと、後の方が読み取りの枠を待って遅く出る）。直前から送る道の分は、Moonwell の練習の後に別の糸で
         t = time.time()
         for sec, fn in ((PRACTICE_SEC / 2, practice_stock_once), (PRACTICE_SEC, practice_once), (PRACTICE_SEC, moon_practice_start)):
@@ -3537,6 +3680,7 @@ if __name__ == "__main__":
         threading.Thread(target=_burst_check_loop, daemon=True).start()
         threading.Thread(target=_burst_timing_loop, daemon=True).start()
         threading.Thread(target=_warm_loop, daemon=True).start()
+        threading.Thread(target=_kms_loop, daemon=True).start()
         threading.Thread(target=_practice_loop, daemon=True).start()
         # 12-24：受領書を別のスレッドで待つ（QD_AI_EXEC_ASYNC=0 で前の形に戻せる）。前の起動が残した結果待ちを引き継げるまで、execute は始めない
         ASYNC_RECEIPT = os.environ.get("QD_AI_EXEC_ASYNC", "1") != "0"
