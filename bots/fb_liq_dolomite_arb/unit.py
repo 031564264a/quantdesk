@@ -55,6 +55,9 @@ MIN_NET_USD = 0.05
 MIN_DEBT_USD = 5.0
 MIN_HELD_USD = 1.0                                          # 受け取る担保がこれより小さければ試さない（割引 5〜9% では MIN_NET_USD に届くかどうか）
 HOT_RATIO, WARM_SEC, HOT_MAX = 1.5, 120, 150               # 担保 ÷ 借金（市場ごとの割引の後）がこれより低い口座をブロックごとに試す。残りは WARM_SEC おき
+# 借金の無い口座（約 21.6 万）の念のための読み直しは、番地の先頭 2 桁の 256 組に分けて、WARM_SEC ごとに 1 組ずつ（1 周 約 8.5 時間）。新しく借りた口座は、ログですぐ見つかる。
+# 前は 6 時間ごとに全部を一度に読み、その 15 分だけ Arbitrum の読み取りの平均が 約 70 → 184〜347 ミリ秒になっていた（同じチェーンの割引買いが遅れる。2027-01-01）
+COLD_SETS = 256
 # 12-24 meta（P209。1 分 約 270 回で unit の arbitrum の約 4 割）：毎ブロック試すのはこの比より低い口座だけ。上の口座は 1 回の最初のブロックで必ず試す。
 # Berachain の fb_liq_dolomite_bera と同じ値（割れるのは約 1.15 から。向こうの getMarginRatio は 0.15。Arbitrum の値は依頼 meta-20261224-1815-dolomite-arb-margin の答え待ち）
 EACH_RATIO = 1.25
@@ -533,15 +536,23 @@ def split(k):
 
 
 def warm(state, res):
-    """借金のある口座を全部読み直し、近いもの（hot）と、その借金・担保の組を選ぶ。"""
-    now = time.time()
-    keys = [k for k, t in state["accts"].items() if t <= now]                     # 借金の無い口座は 6 時間に 1 回だけ
+    """借金のある口座（印 0）を全部と、借金の無い口座（印 1）の 1 組を読み直し、近いもの（hot）と、その借金・担保の組を選ぶ。"""
+    now, accts = time.time(), state["accts"]
+    turn, last = int(now // WARM_SEC), state.get("cold_turn")
+    if last is None:                                       # 前の版の状態：印は「次に読む時刻」。過ぎているものは借金があるかもしれないので、1 回だけ全部読む
+        late = [k for k, t in accts.items() if 0 < t <= now]
+        accts.update(dict.fromkeys(late, 0))
+        state["accts_new"], last = 1, turn - 1
+    want = {f"{i % COLD_SETS:02x}" for i in range(max(last + 1, turn - 3), turn + 1)}      # 間が空いたら、4 組まで追いつく
+    state["cold_turn"] = turn
+    keys = [k for k, t in accts.items() if not t or k[2:4] in want]
     lows, total = [], 0.0
     for k, v in zip(keys, values([split(k) for k in keys])):
         if v is None:
             continue
+        if (v[1] < MIN_DEBT_USD) != bool(accts[k]):        # 借金の有り無しが変わった口座だけ、印を書き直す（一覧の文字列を作り直すのは、その時だけ）
+            accts[k], state["accts_new"] = int(v[1] < MIN_DEBT_USD), 1
         if v[1] < MIN_DEBT_USD:
-            state["accts"][k], state["accts_new"] = int(now) + 6 * 3600, 1
             continue
         total += v[1]
         if v[0] / v[1] < HOT_RATIO:
@@ -557,7 +568,7 @@ def warm(state, res):
     state["hot"] = [[list(a), o, h, ratio[a[0] + ":" + a[1]]] for a, o, h, usd in pairs if usd >= 0.9 * MIN_HELD_USD or not px.get(h)]
     res["hot_dust"] = len(pairs) - len(state["hot"])
     state["warm_t"] = now
-    res.update({"debt_usd": round(total), "borrowers": sum(1 for t in state["accts"].values() if t <= now), "low": len(lows),
+    res.update({"debt_usd": round(total), "borrowers": sum(1 for t in accts.values() if not t), "low": len(lows),
                 "nearest": [{"account": k[:10], "ratio": round(r, 4), "debt_usd": round(d, 1)} for r, k, d in lows[:4]]})
 
 
