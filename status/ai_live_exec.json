@@ -1,10 +1,15 @@
 {
- "updated": "2026-12-31 09:25 JST",
+ "updated": "2026-12-31 09:34 JST",
  "mode": "execute",
  "sent": [],
  "skipped": {},
- "pickup_ms": null,
- "execute_ms": 40,
+ "pickup_ms": {
+  "p50": 19,
+  "p95": 19,
+  "p99": 19,
+  "n": 3
+ },
+ "execute_ms": 10,
  "last_skips": [
   {
    "unit": "fb_liq_moonwell_base@base",
@@ -47,6 +52,81 @@
    "head": 77196825,
    "first": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xeeddaac5000000000000000000000000000000000000000000000000000000000000000e\"}",
    "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xeeddaac5000000000000000000000000000000000000000000000000000000000000000e\"}"
+  },
+  {
+   "unit": "fb_liq_moonwell_split_base@base",
+   "run": 1798677179.179,
+   "at": "2026-12-31 09:32 JST",
+   "age_ms": 324,
+   "stage_ms": {
+    "start_ms": 208,
+    "step_ms": 6332,
+    "pickup_ms": 16,
+    "r_px_ms": 0,
+    "r_nonce_ms": 23,
+    "r_bal_ms": 50,
+    "r_sim_ms": 48,
+    "r_fee_ms": 231,
+    "r_gas_ms": 239,
+    "r_call_ms": 285,
+    "quote_ms": 293,
+    "trap_ms": 2,
+    "checked_ms": 300
+   },
+   "intent": "0xbf65b647 純益 0.0036 ドル",
+   "head": 77434017,
+   "first": "dry run の純益がガス代以下（受け取り 0.0183 − ガス 0.0358 ドル）",
+   "why": "dry run の純益がガス代以下（受け取り 0.0183 − ガス 0.0359 ドル）"
+  },
+  {
+   "unit": "fb_liq_moonwell_split_base@base",
+   "run": 1798677190.822,
+   "at": "2026-12-31 09:33 JST",
+   "age_ms": 563,
+   "stage_ms": {
+    "start_ms": 154,
+    "step_ms": 11597,
+    "pickup_ms": 20,
+    "r_px_ms": 0,
+    "r_nonce_ms": 36,
+    "r_gas_ms": 148,
+    "r_call_ms": 333,
+    "r_bal_ms": 324,
+    "r_sim_ms": 446,
+    "r_fee_ms": 508,
+    "quote_ms": 528,
+    "trap_ms": 1,
+    "checked_ms": 535
+   },
+   "intent": "0xbf65b647 純益 0.0020 ドル",
+   "head": 77434076,
+   "first": "dry run の純益がガス代以下（受け取り 0.0178 − ガス 0.0378 ドル）",
+   "why": "dry run の純益がガス代以下（受け取り 0.0178 − ガス 0.0377 ドル）"
+  },
+  {
+   "unit": "fb_liq_moonwell_split_base@base",
+   "run": 1798677196.745,
+   "at": "2026-12-31 09:33 JST",
+   "age_ms": 239,
+   "stage_ms": {
+    "start_ms": 56,
+    "step_ms": 5912,
+    "pickup_ms": 31,
+    "r_px_ms": 0,
+    "r_nonce_ms": 28,
+    "r_fee_ms": 38,
+    "r_sim_ms": 104,
+    "r_bal_ms": 153,
+    "r_gas_ms": 163,
+    "r_call_ms": 193,
+    "quote_ms": 194,
+    "trap_ms": 2,
+    "checked_ms": 200
+   },
+   "intent": "0xfe6e5a14 純益 0.0024 ドル",
+   "head": 77434101,
+   "first": "dry run の純益がガス代以下（受け取り 0.0179 − ガス 0.0369 ドル）",
+   "why": "dry run の純益がガス代以下（受け取り 0.0179 − ガス 0.0365 ドル）"
   }
  ]
 }
