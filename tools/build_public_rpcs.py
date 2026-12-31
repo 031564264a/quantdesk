@@ -22,7 +22,10 @@ MAX_PER_CHAIN = 10   # 16:40 オーナー「RPC を増やせるなら増やし�
 KNOWN = {1: "ethereum", 42161: "arbitrum", 8453: "base", 10: "optimism", 137: "polygon", 43114: "avalanche", 56: "bsc",
          100: "gnosis", 534352: "scroll", 324: "zksync", 146: "sonic", 42220: "celo", 59144: "linea", 5000: "mantle",
          1088: "metis", 1868: "soneium", 9745: "plasma", 57073: "ink", 250: "fantom", 130: "unichain", 80094: "berachain",
-         999: "hyperevm", 747474: "katana", 480: "worldchain", 143: "monad", 4326: "megaeth", 1301: "unichain-sepolia"}
+         999: "hyperevm", 747474: "katana", 480: "worldchain", 143: "monad", 4326: "megaeth", 1301: "unichain-sepolia",
+         81457: "blast", 1284: "moonbeam"}
+# 12-31：chainlist の預かり資産が 0 と出て上位から落ちるが、清算の市場を見ているチェーン（観測の道具 tools/observe_liq.py が使う）
+ALSO = {480, 81457, 1135, 1284, 1923, 21000000}
 
 
 LOG_SPAN = 1000                          # ログの読みを確かめる幅（ブロック）
@@ -80,7 +83,7 @@ def main():
     chains = [c for c in data if not c.get("isTestnet") and "test" not in c.get("name", "").lower()
               and c.get("chainId") and c.get("rpc")]
     chains.sort(key=lambda c: -(c.get("tvl") or 0))
-    chains = chains[:MAX_CHAINS]
+    chains = chains[:MAX_CHAINS] + [c for c in chains[MAX_CHAINS:] if c["chainId"] in ALSO]
     try:   # 12-22：点検（tools/relay_doctor.py）が外した公開ノードは、期限まで入れない（代わりに次に速いノードが入る）
         bad = {u for u, t in json.loads((ROOT / "config/rpc_bad.json").read_text()).items() if t > time.time()}
     except (OSError, ValueError):

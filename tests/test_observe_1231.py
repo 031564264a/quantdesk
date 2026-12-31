@@ -260,3 +260,47 @@ def test_page_shows_what_was_left():
     t = (ROOT / "index.html").read_text(encoding="utf-8")
     assert t == (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     assert 'id="mk-t"' in t and "x.open12_net_usd ?? x.slow_catchable_net_usd" in t and "12 秒以上取られずに残っていた分" in t
+
+
+# ---- 読めていない所の理由と、チェーンの名前（12-31：名前の書き違いで 4 チェーンが一度も読めていなかった） ----
+
+def test_the_reason_a_place_was_not_read_is_kept(ob, m, tmp_path):
+    u = Unit(m, [])
+    real = u.step
+    u.step = lambda state: {**real(state), "errors_detail": {"discover:base": "no capacity " + "x" * 300, "aave_ok": "一度だけの失敗"}}
+    ob.run(u, tmp_path, now=D31 + 360)
+    u.step = real
+    ob.run(u, tmp_path, now=D31 + 86000)
+    d = json.loads((tmp_path / "days.json").read_text(encoding="utf-8"))["2026-12-31"]
+    assert set(d["gaps_h"]) == {"aave_x", "chain:base"}
+    assert d["gaps_why"] == {"chain:base": ("no capacity " + "x" * 300)[:120]}                       # 読めていない所の分だけ。長さは切る
+
+
+def test_chain_names_are_the_ones_the_relay_knows(m):
+    src = (ROOT / "tools" / "build_public_rpcs.py").read_text(encoding="utf-8")
+    assert not {"flare", "fraxtal", "taiko", "story"} & set(m.DISCOVER_CHAINS)                        # 公開の口の一覧での名前は flr・frax・tko-mainnet・data
+    assert {"flr", "frax", "tko-mainnet", "data", "okb", "arc", "stable"} <= set(m.DISCOVER_CHAINS)
+    assert len(set(m.DISCOVER_CHAINS)) == len(m.DISCOVER_CHAINS)
+    assert set(m.LLAMA_CHAIN) - {"hyperevm"} <= set(m.DISCOVER_CHAINS)
+    for c in ("blast", "moonbeam", "worldchain"):
+        assert f'"{c}"' in src and c in m.DISCOVER_CHAINS
+
+
+def test_gas_is_not_counted_at_the_price_of_eth_where_it_is_not_eth(m):
+    eth = {"ethereum", "arbitrum", "base", "optimism", "scroll", "linea", "zksync", "ink", "unichain", "soneium", "mode", "blast", "katana", "worldchain", "robinhood",
+           "tko-mainnet", "manta", "zircuit-mainnet", "megaeth", "abstract", "hemi", "bob", "lisk", "swellchain", "morph"}
+    assert set(m.DISCOVER_CHAINS) - eth - set(m.NATIVE_CG) == set()                                  # ガスの通貨が ETH でないチェーンは、値段の引き先が要る
+
+
+def test_small_chains_we_watch_stay_in_the_public_list(monkeypatch, tmp_path):
+    monkeypatch.setattr(sys, "argv", ["x", "2"])
+    b = load("tools/build_public_rpcs.py", "bpr_1231")
+    (tmp_path / "config").mkdir()
+    rows = [{"name": n, "shortName": n, "chainId": i, "tvl": t, "rpc": [{"url": f"https://{n}"}]} for n, i, t in
+            (("big", 1001, 9), ("mid", 1002, 5), ("small", 1003, 1), ("World Chain", 480, 0), ("Blast", 81457, 0))]
+    monkeypatch.setattr(b, "ROOT", tmp_path)
+    monkeypatch.setattr(b, "requests", type("R", (), {"get": staticmethod(lambda u, timeout: type("J", (), {"json": staticmethod(lambda: rows)}))}))
+    monkeypatch.setattr(b, "probe", lambda url, cid: (100, True))
+    b.main()
+    got = [(x["name"], x["chain_id"]) for x in json.loads((tmp_path / "config" / "public_rpcs.json").read_text())]
+    assert got == [("big", 1001), ("mid", 1002), ("worldchain", 480), ("blast", 81457)]              # 上位 2 つ＋見ているチェーン。ほかの小さいチェーンは入らない

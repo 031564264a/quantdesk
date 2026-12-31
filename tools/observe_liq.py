@@ -7,6 +7,7 @@
 - 権限の無い qdbot・低い優先度・CPU は 1 つの 3 割まで。中継は research の列（混んだら先に断られる列）だけ＝本番の読み取りを遅らせない
 - 前は 24 時間の窓だけで、過ぎた日の数字が残らなかった。日ごと・市場ごとの記録（days.json、日本時間の日付）を残す
 - 「0 件」と「測れていない」を分ける：読めなかった時間（gaps_h）と、詳しく見られていない件の上乗せ（unseen_usd）を別に出す
+- 読めなかった理由（gaps_why。最後のエラー）も出す：口が無い・番地なしのログを断る、を分けて直せるように
 - 「残っていた分」は 12 秒以上取れる状態が続いた分（left12_usd）と 60 秒以上（left60_usd）。いまの bot は気づいてから 1〜8 秒でブロックに入る
 出す物（data/observe/）：state.json（続きから読むための控え）、latest.json（24 時間のまとめ。tools/wiki_digest.py が市場の表にする）、days.json
 """
@@ -110,6 +111,8 @@ def run(m, out=None, now=None):
     since = state.setdefault("since", int(now or t0))
     was = covered(state)
     r = m.step(state)
+    why = state.setdefault("why", {})
+    why.update({k.replace("discover:", "chain:", 1): str(v)[:120] for k, v in (r.get("errors_detail") or {}).items()})
     now = now or time.time()
     today = day_of(now)
     reads = state.setdefault("day_read", {})
@@ -118,7 +121,9 @@ def run(m, out=None, now=None):
         got[k] = got.get(k, 0) + max(0, v - was.get(k, 0))
     for d in (day_of(now - 86400), today):
         if day_start(d) + 86400 > since:                                 # 観測を始める前の日は書かない（0 件に見えてしまう）
-            days[d] = {**table(m, state["events"], d), "gaps_h": gaps(m, reads.get(d, {}), d, since, now), "from": int(max(since, day_start(d))), "at": int(now)}
+            gap = gaps(m, reads.get(d, {}), d, since, now)
+            days[d] = {**table(m, state["events"], d), "gaps_h": gap, "gaps_why": {n: why[n] for n in gap if n in why},
+                       "from": int(max(since, day_start(d))), "at": int(now)}
     state["day_read"] = {d: v for d, v in reads.items() if d >= day_of(now - 2 * 86400)}
     days = {d: days[d] for d in sorted(days)[-DAYS:]}
     write(out / "state.json", state)

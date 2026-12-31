@@ -102,15 +102,24 @@ T_EULER = "0x" + kec("Liquidate(address,address,address,uint256,uint256)").hex()
 FAMILY = {T_AAVE: "aave_auto", T_MORPHO: "morpho_auto", T_COMP2: "comp2", T_COMET_BUY: "comet", T_EULER: "euler"}
 DISCOVER_CHAINS = ["ethereum", "arbitrum", "hyperevm", "base", "optimism", "polygon", "bsc", "avalanche", "gnosis", "scroll", "linea",
                    "mantle", "sonic", "celo", "zksync", "ink", "unichain", "soneium", "plasma", "berachain", "mode", "blast", "metis",
-                   "fantom", "sei", "katana", "worldchain", "flare", "robinhood", "taiko", "manta", "moonbeam", "kava", "core",
-                   "fraxtal", "zircuit-mainnet", "megaeth", "monad", "abstract", "corn", "hemi", "bob", "lisk", "swellchain", "story"]
+                   "fantom", "sei", "katana", "worldchain", "flr", "robinhood", "tko-mainnet", "manta", "moonbeam", "kava", "core",
+                   "frax", "zircuit-mainnet", "megaeth", "monad", "abstract", "corn", "hemi", "bob", "lisk", "swellchain", "data",
+                   # 12-31：上の flr・frax・tko-mainnet・data（Story）は中継の名前。前は flare・fraxtal・taiko・story と書いていて、口があるのに一度も読めていなかった。
+                   # 下は、預かり資産が大きいのに一覧に無かったチェーン（中継の口の一覧 config/public_rpcs.json にあり、値段が引けるもの）
+                   "arc", "stable", "okb", "anubi", "pharos", "cro", "morph", "pls", "mezo", "plume-mainnet", "etlk", "kaia-mainnet",
+                   "citrea", "xdc"]
 DISCOVER_PER_STEP = 4            # 1 回に見るチェーンの数（順番に回す）
 NATIVE_CG = {"ethereum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin",
              "avalanche": "coingecko:avalanche-2", "gnosis": "coingecko:xdai", "celo": "coingecko:celo", "mantle": "coingecko:mantle",
              "sonic": "coingecko:sonic-3", "fantom": "coingecko:fantom", "hyperevm": "coingecko:hyperliquid", "metis": "coingecko:metis-token",
-             "berachain": "coingecko:berachain-bera", "sei": "coingecko:sei-network", "flare": "coingecko:flare-networks",
-             "moonbeam": "coingecko:moonbeam", "kava": "coingecko:kava", "core": "coingecko:coredaoorg", "story": "coingecko:story-2",
-             "plasma": "coingecko:plasma", "monad": "coingecko:monad"}
+             "berachain": "coingecko:berachain-bera", "sei": "coingecko:sei-network", "flr": "coingecko:flare-networks",
+             "moonbeam": "coingecko:moonbeam", "kava": "coingecko:kava", "core": "coingecko:coredaoorg", "data": "coingecko:story-2",
+             "plasma": "coingecko:plasma", "monad": "coingecko:monad",
+             # 12-31：無いと ETH の値段でガス代を数え、利益がマイナスに見える
+             "frax": "coingecko:frax-share", "arc": "coingecko:usd-coin", "stable": "coingecko:tether", "okb": "coingecko:okb",
+             "anubi": "coingecko:dai", "pharos": "coingecko:pharos-network", "cro": "coingecko:crypto-com-chain", "pls": "coingecko:pulsechain",
+             "mezo": "coingecko:bitcoin", "corn": "coingecko:bitcoin", "citrea": "coingecko:bitcoin", "plume-mainnet": "coingecko:plume",
+             "etlk": "coingecko:tezos", "kaia-mainnet": "coingecko:kaia", "xdc": "coingecko:xdce-crowd-sale"}
 BONUS_SANE = 0.5   # 受け取った担保が返済の 1.5 倍を超える清算は価格の誤り（12-16 Ethereum の純益 263 万ドルなど）として利益に数えない
 
 
@@ -176,7 +185,8 @@ def aave_price(chain, oracle, asset, block):
     return decode(["uint256"], call(chain, oracle, sel("getAssetPrice(address)") + encode(["address"], [asset]), block))[0] / 1e8
 
 
-LLAMA_CHAIN = {"hyperevm": "hyperliquid"}   # DefiLlama のチェーン名が中継と違うもの
+LLAMA_CHAIN = {"hyperevm": "hyperliquid", "flr": "flare", "tko-mainnet": "taiko", "data": "story", "plume-mainnet": "plume_mainnet",
+               "zircuit-mainnet": "zircuit"}   # DefiLlama のチェーン名が中継と違うもの（ほかは中継の名前のままで引ける。12-31 に 1 つずつ確かめた）
 
 
 def llama_usd(chain, token, cache):
