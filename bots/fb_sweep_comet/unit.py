@@ -1,0 +1,1181 @@
+"""fb_sweep_comet：Compound v3（Comet）が引き取った担保の割引売りを、着いた時の値段で量を決めて、いくつもの売り場に分けて買って売る単位（Arbitrum・Optimism・Base）。
+
+12-31 のこの版は測るだけ（見込みの票は research）：契約を置くためのファイル（live/）は無く、送る係は触れない。急落の時に「在庫が見えてから依頼ができるまで」が何 ms かを、
+  作り物の在庫で測って成績表の practice_ms に残す（下の「練習」）。その数字で、置く単位にするかどうかを決める（notes/2026-12-31-0930-arb-practice.md）。
+
+まねた相手（notes/earners/2026-12-23-comet-buycollateral-crash-day.md、売り場と手取りは notes/2026-12-30-2330-comet-discount.md）：
+  0xf000042d2b48921c234f15d167e7874f594f303e・0x48daab9f7ed6e3184c26d9ddaccc356d52d6237f・0x473669bc4006c84b1dccb3f99151b61af49fc02d
+  元手なし（プールから先に受け取り、同じ取引で Comet に払う）で、1 つの取引の中で v3 型のいくつもの売り場に分けて売る。
+bots/fb_auction_comet_multi との違い：あちらは「買う額」を送る前に決めるので、着いた時に在庫や値段が動いていると取り消しになる（12-05 の外れの多くがこれ）。
+  こちらの契約（CometSweeper。まだ置いていないので、この単位の中の RUNTIME を仮の番地に置いて試す）は、送るのは道の一覧だけで、量は着いた時の値段と在庫から契約の中で決める。だめな道だけ飛ばし、合計が最低の値打ちに届かなければ全体を取り消す。
+
+しくみ：在庫（getCollateralReserves）を 1 往復で見る → 売り場の値段・深さ・残高を 1 往復で読み、道を 1 本ずつ選ぶ（選んだ道の分だけ値段を動かしてから次を選ぶ）
+  → 道を 1・2・3…本と増やした組を、本番と同じ契約で 1 往復で試す → ガス代の後にいちばん残る組を依頼（intents）に出す。
+自分では引き取り（absorb）を起こさない。割り込み（サンドイッチ・フロントラン）はしない。他人の利益は est_net_usd に数えない。自己完結（他の bot を import しない）。
+"""
+import json
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+
+import requests
+from Crypto.Hash import keccak
+from eth_abi import decode, encode
+
+INTERVAL_SEC = 30          # 契約が無いとき（試算だけ）の間隔。契約があれば runner が続けて呼び、見る間隔は LOOK が決める
+NO_COOL = True             # runner の側では間を空けない（チェーンごとの間隔は LOOK）
+ENABLED = True
+NAME = "fb_sweep_comet"
+RELAY = "http://127.0.0.1:8545/paper/"
+EARNERS = ("0xf000042d2b48921c234f15d167e7874f594f303e", "0x48daab9f7ed6e3184c26d9ddaccc356d52d6237f", "0x473669bc4006c84b1dccb3f99151b61af49fc02d")
+
+ZERO = "0x" + "0" * 40
+MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
+UNI = "0x1f98431c8ad98523631ae4a59f267346ea31f984"
+PANCAKE = "0x0bfbcf9fa4f9c56b0f40a671ad40e0805a091865"
+# comets：base が換金できるお金（USDC・USDT・WETH）のものだけ。native_src：native の値段を読む (Comet, 資産)。mids：道の途中に使うトークン
+# v3＝getPool(a,b,uint24)、cl＝getPool(a,b,int24)、alg＝poolByPair(a,b)。どれも集中流動性（契約が扱える形）だけ
+CHAINS = {
+    "arbitrum": {
+        "comets": ("0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf", "0xa5edbdd9646f8dff606d7448e414884c7d905dca",
+                   "0x6f7d514bbd4aff3bcd1140b7344b32f063dee486", "0xd98be00b5d27fc98112bde293e487f8d4ca57d07"),
+        "weth": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "native_src": ("0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf", "0x82af49447d8a07e3bd95bd0d56f35241523fbab1"),
+        "v3": (UNI, PANCAKE, "0x1af415a1eba07a4986a52b6f2e7de7003d82231e"), "cl": ("0x88a60ee77392577c355c0acb2a8d476d5a4ec03a",), "alg": ("0x1a3c9b1d2f0529d97f2afc5136cc23e58f1fd35b",),
+        "mids": ("0x82af49447d8a07e3bd95bd0d56f35241523fbab1", "0xaf88d065e77c8cc2239327c5edb3a432268e5831", "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+                 "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8", "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f"),
+        "min_usd": 1.0, "l1_number": True},
+    "optimism": {
+        "comets": ("0x2e44e174f7d53f0212823acc11c01a11d58c5bcb", "0x995e394b8b2437ac8ce61ee0bc610d617962b214", "0xe36a30d249f7761327fd973001a32010b521b6fd"),
+        "weth": "0x4200000000000000000000000000000000000006",
+        "native_src": ("0x2e44e174f7d53f0212823acc11c01a11d58c5bcb", "0x4200000000000000000000000000000000000006"),
+        "v3": (UNI, "0x9c6522117e2ed1fe5bdb72bb0ed5e3f2bde7dbe0"), "cl": ("0xcc0bddb707055e04e497ab22a59c2af4391cd12f", "0xfeab42d90055db3a0616249f76b6002d72266778"), "alg": (),
+        "mids": ("0x4200000000000000000000000000000000000006", "0x0b2c639c533813f4aa9d7837caf62653d097ff85", "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58",
+                 "0x7f5c764cbc14f9669b88837ca1490cca17c31607", "0x68f180fcce6836688e9084f035309e29bf0a2095"),
+        "min_usd": 1.0},
+    "base": {
+        "comets": ("0xb125e6687d4313864e53df431d5425969c15eb2f", "0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf", "0x46e6b214b524310239732d51387075e0e70970bf"),
+        "weth": "0x4200000000000000000000000000000000000006",
+        "native_src": ("0xb125e6687d4313864e53df431d5425969c15eb2f", "0x4200000000000000000000000000000000000006"),
+        "v3": ("0x33128a8fc17869897dce68ed026d694621f6fdfd", PANCAKE), "cl": ("0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a", "0x9cb220581b91b0c83223012fe69688b92ad07a76"), "alg": (),
+        "mids": ("0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+                 "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca", "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b"),
+        "min_usd": 1.0},
+}
+V3_FEES = (100, 500, 2500, 3000, 10000)
+CL_TICKS = (1, 10, 50, 100, 200)
+
+DRY_ADDR = "0x00000000000000000000000000000000000fc0e7"    # 試算で契約を仮に置く場所
+DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
+MARKET_TTL, NET_TTL = 6 * 3600, 6 * 3600
+WARM_SEC, WARM_PAIRS = 10, 6                    # 静かな間に、1 チェーンにつきこの秒数ごとに、この数の組の売り場を調べておく（在庫が出てから探すと最初の数秒を失う）
+KEEP_POOLS, POOL_SHARE = 7, 200                 # 組ごとに残すプールの数と、いちばん深いプールの何分の 1 まで残すか
+MAX_HOPS, NEAR = 3, 60                          # 道の段の数。値段を動かしながら選び直す道の数（見込みの大きい順）
+COUNTS = (1, 2, 3, 4, 5, 6, 8)                  # 試す「道の本数」
+SPREADS, PIECES, SPARE_WAYS = (8, 4, 2), 16, 2  # 在庫が売り場より小さい時：分けて配る道の本数、在庫を分ける数、1 本だけで試す「次に良い道」の数
+WHOLE, WHOLE_HOPS = 0.99999, 0.985              # 1 本の道で買う割合の上限（値段を止める段が 1 段目の道・手前に別の段がある道）
+PLAN_GAS = 45_000_000                           # まとめて試すときのガス
+NO_PROFIT = 2 ** 255                            # 届かない最低の値打ち（まとめて試すとき）
+GAS_ROOM, GAS_BASE = 1.05, 60_000               # 試算で契約が使ったガス → 取引全体のガス（始めの 21,000 と渡すデータの分）
+KEEP_PAY, KEEP_ONE, KEEP_MORE = 60_000, 200_000, 30_000      # 契約がしめくくりのために残すガス（live/Contract.sol の PAY・ONE と同じ）と、ゆとり
+GAS_GROW, GAS_LEAST = 3.0, 1.3          # ガスの枠：試算の何倍まで取るか・何倍取れれば「収まる」と言うか（払うのは使った分だけ。12-05 の同じ場面で、枠 1.2 倍 2,684 → 3 倍 4,197 ドル）
+GAS_WEIGHT = 100.0                              # 警報の間、組を選ぶときのガス代 1 ドルの重さ。1 日の損の上限（成功のガス代も数える）で送れる本数が決まる日は、少しの上乗せのために道を足さず、次の機会に残す。
+#                                                 12-05 の大口の 5 つの窓の再現では、重さ 1 と 100 で利益はほぼ同じ（7,187 → 7,179 ドル、見る時刻をずらした組で 7,182 → 7,171 ドル）、ガスは 5〜14% 減った。
+#                                                 当たり 1 本ごとの、ガス 1 ドルあたりの利益は 0.7〜7,900 ドル（中央 30〜110 ドル）、5 つの窓の全体では 450〜530 ドル
+FLOOR = 1.5                                     # 最低の値打ち＝ガス代の何倍か。見込みの割合では決めない（大きい在庫ほど、着くまでに動く）
+GAS_FULL = {"arbitrum": 0.012, "optimism": 0.004, "base": 0.004}      # 送る財布のガスの残高（ETH）がこれより少なければ、利益の一部をガスに替えて足す
+FILL_PART = 3                                   # 足すのは利益の 3 分の 1 まで
+TX_WRAP = 130                                   # 署名など、データの外の分のバイト（12-05 の相手の取引 3 件の受領書で合わせた）
+L1_ASK = {"arbitrum": ("0x000000000000000000000000000000000000006c", "getPricesInWei()", (), 1, 1),
+          "optimism": ("0x420000000000000000000000000000000000000f", "getL1FeeUpperBound(uint256)", (1000,), 0, 1000),
+          "base": ("0x420000000000000000000000000000000000000f", "getL1FeeUpperBound(uint256)", (1000,), 0, 1000)}      # データ 1 バイトの値段の窓口：(番地, 関数, 渡す値, 答えの何番目, 何バイト分か)
+# 送る係（live/ai_live.py の execute・fees・fit_fee）が 1 回の費用をどう見込むか。値は live/limits.yaml の写し。上げ下げはここではしない
+TX_LIMIT_USD = 5.0                              # x_per_tx_usd。これを超える見込みの取引は送られない
+TX_ROOM = 0.999                                 # 送る係が上限に掛ける余り
+GAS_CAP_GWEI = {"arbitrum": 5.0, "base": 2.0, "optimism": 2.0}
+FEE_HEADROOM = 1.15                             # 見てから送るまでに基本料金が上がる分（12-05 の Arbitrum は 1 秒で 約 7%、送るまで 0.6〜3.4 秒）
+MAX_LOTS = 3                                    # 1 回に 1 チェーンで試算する在庫の数（大きい順）
+SLOW_SEC = 3                                    # これより長くかかって、しかも読めなかったチェーンは、REST_SEC 休ませる
+REST_SEC = 30
+INTENT_REPEAT_SEC = 45                          # 同じ在庫がまだ黒字なら、この秒数ごとに依頼を出し直す（本番の回し方では REPEAT）
+MAX_INTENTS = 3
+RACE_BLOCKS = 5000                              # 在庫が減ったときに買い取りのログを見る幅の上限
+
+SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"      # 送る財布の公開アドレス。ガスの残高を読むだけ（鍵は持たない）
+LOOP_SEC = 3.0                                  # 本番の 1 回の長さ。依頼が出たらその場で返す
+LOOK = {"arbitrum": (0.3, 2.5), "base": (0.5, 3.0), "optimism": (0.7, 3.0)}      # 在庫を見る間隔の秒数（警報の間, 静かな時）
+LOOK_SLOW = (10.0, 30.0)
+SHAKE, SHAKE_SEC = 0.006, 600.0                 # 自分が読んだ native・WETH の値段が、この秒数の間にこの割合以上動いたら、runner の警報を待たずに「警報の間」の間隔で見る
+SEEN = {}                                       # チェーン → [(時刻, 値段)]（5 秒に 1 つ）
+AGAIN_SEC = 0.15                                # 黒字の在庫がある間の、次に見るまでの秒数（送る係が 1 本出すのに 0.4 秒以上かかる）
+REPEAT = ((60, 1.0), (600, 3.0), (1e18, 30.0))  # 最後に在庫が動いてからの秒数 → 依頼を出し直す間隔。送る係は 1 本ずつ、直前に同じ取引を試してから送る
+DULL_FIRST, DULL_BIG, DULL_MAX = 0.5, 1.0, 30.0      # 黒字でない在庫を次に試すまで：0.5 秒から倍々に。大きい在庫（BIG_USD 以上）は警報の間 1 秒まで、ほかは 30 秒まで
+BIG_USD = 5000.0
+FEE_KEEP_SEC = 1.0
+
+SESSION = requests.Session()
+SESSION.mount(RELAY, requests.adapters.HTTPAdapter(pool_connections=4, pool_maxsize=48))
+BOOK_SEC = 3.0                                  # 在庫が動いていなければ、この秒数の間に出した依頼は、ほかの在庫の依頼と一緒にもう一度渡す
+BOOK = {}                                       # 在庫の組 → (出した時刻, {在庫: その時の量}, 依頼)
+NET, WALKS = {}, {}                             # 組 "チェーン|a|b" → (調べた時刻, [(プール, 種類, 手数料 ppm)])、道の一覧（組の中身が同じ間は使い回す）
+JOBS, NEXT, ROWS, FEES = {}, {}, {}, {}         # 本番の回し方だけが使う：走っている仕事・次に見る時刻・最後の成績の行・ガスの値段（チェーンごと）
+POOL = ThreadPoolExecutor(len(CHAINS))
+CALLS = ThreadPoolExecutor(24)                  # 1 往復の中の、まとまりどうしを同時に聞く
+
+
+clock = time.time
+
+
+def live_ctx():
+    """runner が置く読み取り専用の知らせ（警報など）。契約が置いてある単位だけにある。無ければ None＝試算だけの回し方。"""
+    return globals().get("RUNNER_CTX")
+
+
+def kec(b):
+    h = keccak.new(digest_bits=256)
+    h.update(b)
+    return h.digest()
+
+
+def sel(sig):
+    return kec(sig.encode())[:4]
+
+
+HOPS = "(address,uint8,address)[]"
+LOT = "(address,address,uint256,uint256,(" + HOPS + ",uint8,uint32,uint32,uint32)[])[]"
+FILL = "(address,address,uint256,uint256,uint256)"
+SWEEP_T = [LOT, "uint256", "uint256", FILL]
+S_SWEEP = sel("sweep(" + ",".join(SWEEP_T) + ")")
+NO_FILL = (ZERO, ZERO, 0, 0, 0)
+S_NEP = sel("NotEnoughProfit(uint256,uint256,uint256)")
+S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
+S_BLOCK = sel("getBlockNumber()")
+S_BASE, S_SCALE, S_NUM, S_INFO = sel("baseToken()"), sel("baseScale()"), sel("numAssets()"), sel("getAssetInfo(uint8)")
+S_STOCK, S_QUOTE, S_PRICE = sel("getCollateralReserves(address)"), sel("quoteCollateral(address,uint256)"), sel("getPrice(address)")
+S_BALANCE, S_LIQ, S_FEE = sel("balanceOf(address)"), sel("liquidity()"), sel("fee()")
+S_NOW = (sel("slot0()"), sel("globalState()"))       # プールの種類 0・1 の「いまの値段」
+ARBSYS, S_ARBBLOCK = "0x0000000000000000000000000000000000000064", sel("arbBlockNumber()")
+S_V3POOL, S_CLPOOL, S_ALGPOOL = sel("getPool(address,address,uint24)"), sel("getPool(address,address,int24)"), sel("poolByPair(address,address)")
+T_BUY = "0x" + kec(b"BuyCollateral(address,address,uint256,uint256)").hex()
+REVERT_KIND = {
+    "0x" + S_NEP.hex(): ("sim_negative", "NotEnoughProfit"),
+    "0x" + sel("LowGas()").hex(): ("sim_revert_protocol", "LowGas"),
+    "0x" + sel("NotOwner()").hex(): ("sim_revert_protocol", "NotOwner"),
+}
+
+
+class RpcError(RuntimeError):
+    def __init__(self, err):
+        self.err = err if isinstance(err, dict) else {"message": str(err)}
+        super().__init__(json.dumps(self.err)[:300])
+
+    @property
+    def data(self):
+        d = self.err.get("data")
+        if isinstance(d, dict):
+            d = d.get("data")
+        return d if isinstance(d, str) and d.startswith("0x") else ""
+
+
+HDR = {"X-QD-Caller": NAME, "X-QD-Fresh": "1"}      # 12-30：中継が 2 秒使い回す答えではなく、いつも新しい答えを読む
+
+
+def rpc(chain, method, params, timeout=5):
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    try:
+        r = SESSION.post(RELAY + chain, json=body, headers=HDR, timeout=timeout)
+    except requests.exceptions.ConnectionError:
+        time.sleep(0.2)          # 中継の接続切れは 1 回だけ新しい接続でやり直す
+        r = requests.post(RELAY + chain, json=body, headers=HDR, timeout=timeout)
+    j = r.json()
+    if "error" in j:
+        raise RpcError(j["error"])
+    return j["result"]
+
+
+def call(chain, to, data, frm=None, override=None, block="latest", gas=None):
+    tx = {"to": to, "data": "0x" + data.hex()}
+    if gas:
+        tx["gas"] = hex(gas)
+    if frm:
+        tx["from"] = frm
+    # まとめて試すとき（ガスの上限つき）だけ長く待つ
+    return bytes.fromhex(rpc(chain, "eth_call", [tx, block] + ([override] if override else []), timeout=12 if gas else 5)[2:])
+
+
+def multicall(chain, calls, block="latest", size=150):
+    """まとめ読み。size 本ずつに分けて同時に聞く（待つのは 1 往復分）。"""
+    parts = [[(c[0], bytes(c[1])) for c in calls[i:i + size]] for i in range(0, len(calls), size)]
+
+    def ask(p):
+        return list(decode(["(bool,bytes)[]"], call(chain, MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, p]), block=block))[0])
+    return [x for r in (map(ask, parts) if len(parts) < 2 else CALLS.map(ask, parts)) for x in r]
+
+
+def words(*a):
+    return b"".join(encode(["address" if isinstance(x, str) else "uint256"], [x]) for x in a)
+
+
+def word_addr(b, i=0):
+    return "0x" + bytes(b)[32 * i + 12:32 * i + 32].hex()
+
+
+def word_int(b, i=0):
+    return int.from_bytes(bytes(b)[32 * i:32 * i + 32], "big")
+
+
+def good(x):
+    return x[0] and len(x[1]) >= 32
+
+
+def rpc_kind(e):
+    m = str(e).lower()
+    if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
+        return "rpc_denied"
+    if "range" in m or "too many results" in m or "response size" in m:
+        return "rpc_range"
+    if "beyond" in m or "above the latest" in m or "lag" in m:
+        return "rpc_lag"
+    return "rpc_denied"
+
+
+def classify_revert(e):
+    d = e.data if isinstance(e, RpcError) else ""
+    if d[:10] in REVERT_KIND:
+        return REVERT_KIND[d[:10]]
+    if "revert" in str(e).lower() or d:
+        return "sim_revert_protocol", (d[:10] or "revert_no_data")
+    return rpc_kind(e), "rpc"
+
+
+def fail(res, kind, detail=None):
+    res["fail_kind"][kind] = res["fail_kind"].get(kind, 0) + 1
+    if kind.startswith("rpc_"):
+        res["errors"] += 1
+    if detail:
+        res["error_detail"] = (res.get("error_detail", []) + [detail[:160]])[-6:]
+
+
+# ---------- 市場・在庫 ----------
+
+def load_market(state, chain, now):
+    """Comet ごとの base と、売り物になりうる資産（値段の窓口つき）を読む。"""
+    m = state.setdefault("market", {}).get(chain)
+    if m and now - m["t"] < MARKET_TTL:
+        return m
+    comets, calls = CHAINS[chain]["comets"], []
+    for c in comets:
+        calls += [(c, S_BASE), (c, S_SCALE), (c, S_NUM)]
+    head = multicall(chain, calls)
+    if not all(good(x) for x in head):
+        raise ValueError("market_config_bad")
+    out, todo = {}, []
+    for k, c in enumerate(comets):
+        out[c] = {"base": word_addr(head[3 * k][1]), "scale": word_int(head[3 * k + 1][1]), "assets": {}}
+        todo += [(c, i) for i in range(min(word_int(head[3 * k + 2][1]), 30))]
+    for (c, _), x in zip(todo, multicall(chain, [(c, S_INFO + words(i)) for c, i in todo])):
+        if x[0] and len(x[1]) >= 128:                    # (番号, 資産, 値段の窓口, 桁, …)
+            out[c]["assets"][word_addr(x[1], 1)] = {"feed": word_addr(x[1], 2), "scale": word_int(x[1], 3)}
+    src, tok = CHAINS[chain]["native_src"]
+    if tok not in out[src]["assets"]:
+        raise ValueError("market_config_bad")
+    m = {"t": now, "comets": out}
+    state["market"][chain] = m
+    return m
+
+
+def quote_unit(chain, v):
+    """値段を聞くときの base の量と、そのドル（WETH 建ては None＝WETH の値段）。"""
+    return (v["scale"], None) if v["base"] == CHAINS[chain]["weth"] else (v["scale"] * 1000, 1000.0)
+
+
+def read_stock(chain, m, block="latest"):
+    """→ (ブロック, native のドル, WETH のドル, {"comet|資産": 在庫}, {"comet|資産": 値段の答え}, {在庫が読めなかった "comet|資産"})。1 回のまとめ読み。"""
+    src, tok = CHAINS[chain]["native_src"]
+    keys = [(c, a) for c, v in m["comets"].items() for a in v["assets"]]
+    # WETH の値段：その資産を持つ Comet のうち、ドル建て（base が WETH でない）ものから読む
+    weth = CHAINS[chain]["weth"]
+    wsrc = next((c for c, v in m["comets"].items() if v["base"] != weth and weth in v["assets"]), None)
+    # Arbitrum は契約の中の block.number が Ethereum の番号になる（12-23 に 26,690,938 と返った）ので、Arbitrum の番号を返す窓口に聞く
+    calls = [(ARBSYS, S_ARBBLOCK) if CHAINS[chain].get("l1_number") else (MULTICALL3, S_BLOCK), (src, S_PRICE + words(m["comets"][src]["assets"][tok]["feed"]))]
+    calls.append((wsrc, S_PRICE + words(m["comets"][wsrc]["assets"][weth]["feed"])) if wsrc else calls[1])
+    r = multicall(chain, calls + [(c, S_STOCK + words(a)) for c, a in keys]
+                  + [(c, S_QUOTE + words(a, quote_unit(chain, m["comets"][c])[0])) for c, a in keys], block)
+    if not all(good(x) for x in r[:3]):
+        raise RpcError({"message": "stock unreadable"})
+    return (word_int(r[0][1]), word_int(r[1][1]) / 1e8, word_int(r[2][1]) / 1e8,
+            {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3:]) if good(x) and word_int(x[1]) > 0},
+            {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3 + len(keys):]) if good(x)},
+            {f"{c}|{a}" for (c, a), x in zip(keys, r[3:]) if not good(x)})
+
+
+def lots_of(chain, m, stock, weth_usd, quotes):
+    """在庫のドルと、割引の値段 cost（担保の最小単位 1 つを買うのに払う base の最小単位）。大きい順。"""
+    out = []
+    for k, have in stock.items():
+        c, a = k.split("|")
+        v, q = m["comets"][c], quotes.get(k, 0)
+        if q:
+            unit, usd = quote_unit(chain, v)
+            out.append({"key": k, "comet": c, "asset": a, "base": v["base"], "scale": v["scale"], "stock": have, "cost": unit / q,
+                        "usd": (usd or weth_usd) * have / q, "base_usd": 1.0 if usd else weth_usd})
+    return sorted(out, key=lambda x: -x["usd"])
+
+
+# ---------- 売り場の網と道 ----------
+
+def pair(a, b):
+    return tuple(sorted((a, b)))
+
+
+def tokens_of(chain, asset, base):
+    return [asset] + [t for t in CHAINS[chain]["mids"] if t not in (asset, base)] + [base]
+
+
+def pairs_of(chain, asset, base):
+    ts = tokens_of(chain, asset, base)
+    return [pair(a, b) for i, a in enumerate(ts) for b in ts[i + 1:]]
+
+
+def load_pairs(chain, pairs, block="latest"):
+    """組ごとの集中流動性のプールを調べて NET に置く。大きい番地の側の残高がいちばん多いものの 1/POOL_SHARE より多いものを、多い順に KEEP_POOLS 個まで。"""
+    cfg, asks = CHAINS[chain], []
+    for a, b in pairs:
+        qs = [(f, S_V3POOL + words(a, b, x)) for f in cfg["v3"] for x in V3_FEES] + [(f, S_CLPOOL + words(a, b, x)) for f in cfg["cl"] for x in CL_TICKS]
+        asks += [((a, b), q) for q in qs + [(f, S_ALGPOOL + words(a, b)) for f in cfg["alg"]]]
+    found = {p: [] for p in pairs}
+    for (p, _), x in zip(asks, multicall(chain, [q for _, q in asks], block)):
+        at = word_addr(x[1]) if good(x) else ZERO
+        if at != ZERO and at not in found[p]:
+            found[p].append(at)
+    flat = [(p, at) for p, xs in found.items() for at in xs]
+    r = multicall(chain, [q for p, at in flat for q in ((p[1], S_BALANCE + words(at)), (at, S_FEE), (at, S_NOW[1]))], block) if flat else []
+    rows = {p: [] for p in pairs}
+    for i, (p, at) in enumerate(flat):
+        bal, fee, alg = r[3 * i:3 * i + 3]
+        kind, ppm = (1, word_int(alg[1], 2)) if alg[0] and len(alg[1]) >= 96 else (0, word_int(fee[1]) if good(fee) else 3000)
+        rows[p].append((word_int(bal[1]) if good(bal) else 0, (at, kind, ppm)))
+    for p, xs in rows.items():
+        top = max([x for x, _ in xs] + [0])
+        NET[(chain, *p)] = (clock(), [v for x, v in sorted(xs, key=lambda z: -z[0]) if x > top / POOL_SHARE][:KEEP_POOLS])
+
+
+def warm(chain, m, now):
+    """静かな間に、まだ調べていない（か、いちばん古い）組の売り場を調べる。→ (調べた組, 全部の組)"""
+    keys = list(dict.fromkeys(p for v in m["comets"].values() for a in v["assets"] for p in pairs_of(chain, a, v["base"])))
+    old = sorted((NET.get((chain, *p), (0,))[0], p) for p in keys)[:WARM_PAIRS]
+    todo = [p for t, p in old if now - t >= NET_TTL]
+    if todo and now - NET.get((chain, "warm"), (0,))[0] >= WARM_SEC:
+        NET[chain, "warm"] = (now, None)
+        load_pairs(chain, todo)
+    return sum((chain, *p) in NET for p in keys), len(keys)
+
+
+def pools_of(chain, lots):
+    """この在庫たちの道に使うプール：{番地: (小さい番地, 大きい番地, 種類, 手数料)}。まだ調べていない組は、その場で全部調べる。"""
+    pairs = list(dict.fromkeys(p for x in lots for p in pairs_of(chain, x["asset"], x["base"])))
+    miss = [p for p in pairs if (chain, *p) not in NET]
+    if miss:
+        load_pairs(chain, miss)
+    return {at: (*p, kind, ppm) for p in pairs for at, kind, ppm in NET[(chain, *p)][1]}
+
+
+def read_pools(chain, pools, block="latest"):
+    """プールのいま：{番地: (√値段, 流動性, 小さい番地の側の残高, 大きい番地の側の残高, 手数料 ppm)}。1 往復。値段か流動性が無いものは入れない。"""
+    ps = list(pools.items())
+    r = multicall(chain, [q for at, (a, b, kind, _) in ps for q in ((at, S_NOW[kind]), (at, S_LIQ), (a, S_BALANCE + words(at)), (b, S_BALANCE + words(at)))], block)
+    out = {}
+    for i, (at, (_, _, kind, ppm)) in enumerate(ps):
+        v, now = [word_int(x[1]) if good(x) else 0 for x in r[4 * i:4 * i + 4]], r[4 * i][1]
+        if v[0] and v[1]:
+            out[at] = (v[0] / 2 ** 96, v[1], v[2], v[3], word_int(now, 2) if kind == 1 and len(now) >= 96 else ppm)      # Algebra の手数料は動くので、いまの値を使う
+    return out
+
+
+def walks(chain, pools, asset, base):
+    """asset → base の道の一覧 [[(プール, 種類, 次のトークン)…]…]（MAX_HOPS 段まで）。"""
+    ts, edge = tokens_of(chain, asset, base), {}
+    for at, (a, b, kind, _) in pools.items():
+        if a in ts and b in ts:
+            edge.setdefault((a, b), []).append((at, kind, b))
+            edge.setdefault((b, a), []).append((at, kind, a))
+    key, had = (chain, asset, base), WALKS.get((chain, asset, base))
+    if had and had[0] == edge:
+        return had[1]
+    out = []
+
+    def go(t, path):
+        if path and t == base:
+            out.append(path)
+            return
+        for b in ts:
+            if b in (t, asset) or any(h[2] == b for h in path) or (len(path) == MAX_HOPS - 1 and b != base):
+                continue
+            for h in edge.get((t, b), []):
+                go(b, path + [h])
+    go(asset, [])
+    WALKS[key] = (edge, out)
+    return out
+
+
+def best_paths(now, ways, asset, cost, stock, most):
+    """在庫を売る道の組を作る。ways：道の一覧、cost：割引の値段（担保 1 単位あたりの base）。→ [[(hops, pivot, cut, part, share)…]…]（契約に渡す形。どの組が良いかは試算で決める）
+    道の値段の差 gain に対して、各段は売った量に比例して値段が悪くなる（和 total）ので、gain ÷ (2 × total) だけ売ると利益が最大になる。プールが実際に持っている額の 9 割までしか売らない。
+    1 本選ぶたびに、その道で売った分だけプールの値段と残高を動かしてから、次を選ぶ（同じプールを通る道を、2 回数えない）。
+    在庫が売り場より小さい（道を選びきる前に在庫が無くなる）時は、在庫を細かく分け、1 つずつ、その時いちばん高く売れる道に足した組も作る。1 本目が通らない時のために、次に良い道だけの組も作る。"""
+    keep = {at: 1 - v[4] / 1e6 for at, v in now.items()}
+    fresh = lambda: {at: list(v[:4]) for at, v in now.items()}  # noqa: E731
+
+    def value(px, path, left):
+        """→ (見込みの利益, 売る量, 値段の上限を掛ける段, 進める割合 ppm)"""
+        rate, t, move, room = 1.0, asset, [], []
+        for at, _, b in path:
+            s, liq, low, high = px[at]
+            up = t < b
+            out = (s * s if up else 1 / (s * s)) * keep[at]                  # この段で 1 渡すと受け取れる量（手数料の後）
+            move.append(rate * keep[at] / (liq / s if up else liq * s))      # 担保 1 単位あたりの値動き
+            room.append((high if up else low) * 0.9 / out / rate)            # この段が持っている額で受けられる担保の量
+            rate, t = rate * out, b
+        gain, total = rate / cost - 1, sum(move)
+        if gain <= 0:
+            return 0.0, 0.0, 0, 0
+        x, cap = gain / (2 * total), min(room)
+        k = room.index(cap) if cap < x else move.index(max(move))
+        x = min(x, cap, left)
+        return x * cost * (gain - total * x), x, k, max(1, min(1_000_000, int(1e6 * move[k] / total)))
+
+    def sell(px, path, x):
+        t = asset
+        for at, _, b in path:
+            v, d = px[at], x * keep[at]
+            s, liq = v[0], v[1]
+            if t < b:
+                v[0] = 1 / (1 / s + d / liq)
+                out = liq * (s - v[0])
+                v[2], v[3] = v[2] + x, v[3] - out
+            else:
+                v[0] = s + d / liq
+                out = liq * (1 / s - 1 / v[0])
+                v[3], v[2] = v[3] + x, v[2] - out
+            x, t = out, b
+
+    def way(path, v, share=1.0):
+        """契約に渡す形。share はその番に残っている在庫のうちの割合。契約は払う額を切り上げるので全部は買えず、値段を止める段の手前に別の段があると、その手数料の分だけ余計に要る。"""
+        return [tuple(h) for h in path], v[2], round(sum(1e6 * (1 - keep[h[0]]) for h in path)), v[3], int(1e6 * min(share, WHOLE_HOPS if v[2] else WHOLE))
+
+    def spread(paths, n):
+        """在庫を PIECES に分け、その時いちばん高く売れる道に 1 つずつ足す（道は n 本まで）。→ [(道, 量)]（多い順）"""
+        px, got, one = fresh(), {}, stock / PIECES
+        for _ in range(PIECES):
+            v, i = max((value(px, p, one)[:2], -i) for i, p in enumerate(paths) if len(got) < n or i in got)
+            if v[0] <= 0:
+                break
+            got[-i] = got.get(-i, 0.0) + v[1]
+            sell(px, paths[-i], v[1])
+        return sorted(((paths[i], x) for i, x in got.items()), key=lambda r: -r[1])
+
+    px = fresh()
+    rank = sorted(((value(px, p, stock)[0], -i) for i, p in enumerate(ways)), reverse=True)
+    near, left, out = [ways[-i] for v, i in rank[:NEAR] if v > 0], stock, []
+    first = [way(p, value(px, p, stock)) for p in near[:SPARE_WAYS + 1]]
+    while near and len(out) < most and left > stock * 1e-9:
+        v, i = max((value(px, p, left), -i) for i, p in enumerate(near))
+        if v[0] <= 0:
+            break
+        out.append(way(near[-i], v))
+        sell(px, near[-i], v[1])
+        left -= v[1]
+    sets = [out[:n] for n in COUNTS if n <= len(out)]
+    if len(out) < most and left <= stock * 1e-9:
+        sets += [[w] for w in first if [w] not in sets]
+        paths = near
+        for n in SPREADS:
+            got, px, rest, row = spread(paths, n), fresh(), stock, []
+            for i, (p, x) in enumerate(got):
+                v = value(px, p, x)
+                row.append(way(p, v, x / rest if i < len(got) - 1 else 1.0))      # 最後の道は、残り全部
+                sell(px, p, v[1])
+                rest -= x
+            if len(row) > 1 and row not in sets:
+                sets.append(row)
+            paths = [p for p, _ in got]                                      # 少ない本数の組は、選ばれた道の中から作る（計算を軽くするため）
+            if len(paths) < 2:
+                break
+    return sets
+
+
+def plan(chain, lots, block="latest"):
+    """在庫ごとに、試す道の組。→ [(在庫の行, [[道…]…])]。売り場の値段は、全部の在庫の分を 1 往復で読む。"""
+    pools, out = pools_of(chain, lots), []
+    now = read_pools(chain, pools, block)
+    for x in lots:
+        ways = [p for p in walks(chain, pools, x["asset"], x["base"]) if all(h[0] in now for h in p)]
+        out.append((x, best_paths(now, ways, x["asset"], x["cost"], x["stock"], COUNTS[-1])))
+    return out
+
+
+# ---------- 試算 ----------
+
+def dry_override(chain, owner=None):
+    """契約を仮のアドレスに置く state override（owner・weth は slot 0・1）。"""
+    word = lambda a: "0x" + a[2:].lower().rjust(64, "0")  # noqa: E731
+    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {word("0x0"): word(owner or DRY_OWNER), word("0x1"): word(CHAINS[chain]["weth"])}}}
+
+
+def sweep_data(lots, need=NO_PROFIT, min_gas=0, fill=NO_FILL):
+    """本番で送るのと同じ calldata。lots：[(在庫の行, [道…])]。値打ちは 100 万分の 1 ドルで数える。
+    fill の最後（補充で払う分の上限）は、契約には need を足して渡す：owner に渡る額が、補充の後も need を下回らない時だけ補充する。"""
+    rows = [(x["comet"], x["asset"], x["scale"] * 10 ** 6, int(x["base_usd"] * 1e24 / x["scale"]), ps) for x, ps in lots]
+    return S_SWEEP + encode(SWEEP_T, [rows, need, min_gas, (*fill[:4], need + fill[4]) if fill[2] else NO_FILL])
+
+
+def packed(d):
+    """圧縮した後の、データのだいたいの大きさ（バイト）。32 バイトの語ごとに、初めて出た語は 0 でない部分＋4、前に出た語は 3 と数える。
+    zlib より大きめに出る（plan が作る形の 1,042 件で 1.18〜1.57 倍、中央 約 1.35 倍）＝データの費用を多めに見る側。"""
+    seen, n = set(), 4
+    for i in range(4, len(d), 32):
+        w = d[i:i + 32]
+        n += 3 if w in seen else len(w.lstrip(b"\0")) + 4
+        seen.add(w)
+    return n
+
+
+def probe(chain, jobs, reverts, block="latest"):
+    """jobs：[[組…]…]。内側は 1 回の読み取りにまとめ、外側どうしは同時に聞く。組は [(在庫の行, [道…])…]。
+    届かない最低の値打ちを渡すので、どれも取り消され（互いに影響しない）、取り消しの中身から値打ちとガスが分かる。owner の欄だけ、読み取りの中で Multicall3 に置き換える。
+    → [{"lots", "value"（ドル）, "used"（契約が使ったガス）, "size"（圧縮した後のデータの大きさ、バイト）}]"""
+    override = dry_override(chain, MULTICALL3)
+
+    def ask(js):
+        ds = [sweep_data(j) for j in js]
+        d = S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(DRY_ADDR, x) for x in ds]])
+        try:
+            return list(zip(js, ds, decode(["(bool,bytes)[]"], call(chain, MULTICALL3, d, override=override, block=block, gas=PLAN_GAS))[0]))
+        except RpcError as e:
+            if len(js) > 1 and ("gas" in str(e).lower() or "timeout" in str(e).lower()):       # 重すぎる → 半分に割る
+                return ask(js[:len(js) // 2]) + ask(js[len(js) // 2:])
+            reverts.append(classify_revert(e))
+            return []
+    out = []
+    for j, d, (_, r) in (z for part in (map(ask, jobs) if len(jobs) < 2 else CALLS.map(ask, jobs)) for z in part):
+        if bytes(r[:4]) == S_NEP and len(r) >= 100:
+            out.append({"lots": j, "value": word_int(r[4:]) / 1e6, "used": word_int(r[4:], 2), "size": packed(d) + TX_WRAP})
+        else:
+            reverts.append(classify_revert(RpcError({"message": "execution reverted", "data": "0x" + bytes(r).hex()})))
+    return out
+
+
+def send_cost(gas, fee, px):
+    """送る係が見込む 1 回の費用（ドル）。gas は見積もり、fee は (基本料金, チップ, ガス価格の上限か None)（wei）。live/ai_live.py と同じ式：
+    ガスは 1.2 倍。1 ガスの値段は 基本料金 × 2 + チップ。上限の額に入らなければ、基本料金 × 1.125 + チップ まで下げてよい。"""
+    base, tip, cap = fee[:3]
+    gas, cap = int(gas * 1.2), base * 2 + tip if cap is None else cap
+    top_fee, tip = min(base * 2 + tip, cap), min(tip, cap)
+    if top_fee < cap:                               # 上限の表に無いチェーンは、送る係も下げない（基本料金の 2 倍のまま）
+        room = int(TX_LIMIT_USD * TX_ROOM / px * 1e18 / gas)
+        if room >= (top_fee - tip) * 9 // 16 + tip:
+            top_fee = min(top_fee, room)
+    return gas * top_fee / 1e18 * px
+
+
+def least_price(base, tip, cap):
+    """送る係が下げられる、いちばん安い 1 ガスの値段（wei）。基本料金 × 1.125 ＋ チップ。基本料金 × 2 ＋ チップ が gwei の上限に当たる時は、上限の値段のまま下げない。"""
+    return cap if cap is not None and base * 2 + tip >= cap else base * 9 // 8 + tip
+
+
+def fits(gas, fee, px, headroom=FEE_HEADROOM):
+    """基本料金が headroom 倍に上がっても、送る係の見込みが 1 回の上限に収まるか。fee の 4 つ目（送る財布の残高、wei）があれば、残高にも収まるか。"""
+    base, tip = int(fee[0] * headroom), fee[1]
+    if len(fee) > 3 and fee[3] is not None and int(gas * 1.2) * least_price(base, tip, fee[2]) > fee[3]:
+        return False
+    return send_cost(gas, (base, tip, fee[2]), px) <= TX_LIMIT_USD
+
+
+def read_fee(chain):
+    """→ (基本料金, チップ, 上限, 送る財布の残高, データ 1 バイトの値段)（wei）。基本料金が読めなければガス価格で代える。残高が読めなければ None、データの値段が読めなければ 0。本番の回し方では FEE_KEEP_SEC の間使い回す。"""
+    t, v = FEES.get(chain, (0.0, None))
+    if v and live_ctx() and clock() - t < FEE_KEEP_SEC:
+        return v
+    to, name, args, k, per = L1_ASK[chain]
+
+    def ask(method, *params):
+        try:
+            return rpc(chain, method, list(params))
+        except Exception:  # noqa: BLE001
+            return None
+    with ThreadPoolExecutor(5) as ex:
+        price, blk, tip, bal, l1 = (ex.submit(ask, *q) for q in (("eth_gasPrice",), ("eth_getBlockByNumber", "latest", False), ("eth_maxPriorityFeePerGas",), ("eth_getBalance", SENDER, "latest"),
+                                                                 ("eth_call", {"to": to, "data": "0x" + (sel(name) + words(*args)).hex()}, "latest")))
+        price, blk, tip, bal, l1 = price.result(), blk.result(), tip.result(), bal.result(), bytes.fromhex((l1.result() or "0x")[2:])
+    base = (blk or {}).get("baseFeePerGas") or price
+    if not base:
+        raise RpcError({"message": "timed out: gas price"})
+    v = int(base, 16), int(tip or "0x0", 16), int(GAS_CAP_GWEI[chain] * 1e9), int(bal, 16) if bal else None, word_int(l1, k) // per
+    FEES[chain] = (clock(), v)
+    return v
+
+
+def top_up(chain, g, fee, px):
+    """利益の一部をガスに替えて足す分（契約の Fill。最後は、払う分の上限を 100 万分の 1 ドルで数えたもの）。
+    残高が GAS_FULL の半分より多いとき・利益が小さいとき・足すと最低の値打ちに届かなくなるときは何もしない。"""
+    full, bal = GAS_FULL.get(chain, 0), fee[3]
+    x = max((x for x, _ in g["lots"]), key=lambda x: x["usd"])
+    usd = 0 if bal is None or bal / 1e18 > full / 2 else min((full - bal / 1e18) * px, g["value"] / len(g["lots"]) / FILL_PART)
+    pay = int(usd * 1.03e6) + 1
+    if usd < 1 or g["value"] - pay / 1e6 < FLOOR * g["cost"]:
+        return NO_FILL
+    weth, amount = CHAINS[chain]["weth"], int(usd / px * 1e18)
+    if x["base"] == weth:
+        return weth, ZERO, amount, 0, pay
+    ps = NET.get((chain, *pair(x["base"], weth)), (0, []))[1]
+    return (x["base"], ps[0][0], amount, int(usd * 1.03 / x["base_usd"] * x["scale"]), pay) if ps else NO_FILL
+
+
+def room(fee, px, headroom=FEE_HEADROOM):
+    """送る係の 1 回の上限と、送る財布の残高に収まる、いちばん大きいガス（見積もりの量。送る係はその 1.2 倍を枠にする）。基本料金が headroom 倍に上がっても収まる量。"""
+    base, tip, cap, bal = fee[:4]
+    wei = TX_LIMIT_USD * TX_ROOM / px * 1e18
+    return int(min(wei, wei if bal is None else bal) / least_price(int(base * headroom), tip, cap) / 1.2)
+
+
+def weigh(chain, g, fee, px):
+    """試した組 g に、費用・純益・ガスの枠（min_gas）・補充（fill）・送る係の上限に収まるか（fit：2＝基本料金が FEE_HEADROOM 倍になっても、1＝いまの値段なら、0＝収まらない）を足す。
+    着くまでに売り場の値段が動くと、売る量が増えてガスも増える（12-05 の大口は、着いた時に 2,696 ドル取れたのに、枠が 1.2 倍で足りず全部取り消しになった）。払うのは使った分だけなので、
+    枠は上限と残高の許す所まで（GAS_GROW 倍まで）広く取る。売る量には上限を付けない（付けると、同じ場面で 4,197 → 3,607 ドルに減った）。"""
+    base, tip, cap, bal, byte = fee
+    wei = byte * g["size"]                                       # データを Ethereum に置く分。Arbitrum ではガスの量として数えられ、Optimism・Base では別に引かれる
+    more, wei = (wei // max(base, 1), 0) if chain == "arbitrum" else (0, wei)
+    g["gas"] = int(g["used"] * GAS_ROOM) + GAS_BASE + more
+    g["cost"] = (g["gas"] * (base + tip) + wei) / 1e18 * px
+    g["net"] = g["value"] - g["cost"]
+    have = (base, tip, cap, None if bal is None else bal - wei)
+    for g["fill"] in dict.fromkeys((top_up(chain, g, fee, px), NO_FILL)):      # 補充の分のガスが上限か残高に入らなければ、補充なしで
+        rest = KEEP_PAY * (len(g["lots"]) + 1) + KEEP_MORE + (KEEP_ONE if g["fill"] != NO_FILL else 0)
+        grow = min(GAS_GROW, (room(have, px) - GAS_BASE - more - rest) / g["used"])
+        g["fit"] = 2 if grow >= GAS_LEAST else 1 if fits(g["used"] + rest + GAS_BASE + more, have, px, 1) else 0
+        if g["fit"]:
+            break
+    grow = max(grow, 1.0)
+    g["min_gas"] = int(g["used"] * grow) + rest
+    g["limit"] = g["min_gas"] + GAS_BASE + more
+    return g
+
+
+def simulate(chain, lots, native_usd, fee, reverts, block="latest", weight=1.0):
+    """在庫をまとめて試す。→ ({在庫の鍵: その在庫だけのいちばん良い組}, 全部の中でいちばん良い組 か None)。
+    いちばん良い＝送る係の上限に（基本料金が FEE_HEADROOM 倍になっても）収まるものの中で、値打ち − ガス代 × weight が最大のもの。ガス代の後に残らないものは選ばない。"""
+    plans = [(x, sets) for x, sets in plan(chain, lots, block) if sets]
+    got, best = probe(chain, [[[(x, ps)] for ps in sets] for x, sets in plans], reverts, block) if plans else [], {}
+    fee = fee() if got else None
+    rank = lambda g: (g["fit"] if g["net"] > 0 else -1, g["value"] - g["cost"] * weight)  # noqa: E731
+    for g in got:
+        k = weigh(chain, g, fee, native_usd)["lots"][0][0]["key"]
+        if g["net"] > 0 and (k not in best or rank(g) > rank(best[k])):
+            best[k] = g
+    top = sorted(best.values(), key=rank, reverse=True)
+    more = [[y for g in top[:n] for y in g["lots"]] for n in range(2, len(top) + 1)]      # いちばん良い組に、ほかの在庫のいちばん良い組を足す（1 本で済めばガスの始めの分が 1 回で済み、番も待たない）
+    top += [weigh(chain, g, fee, native_usd) for g in (probe(chain, [more], reverts, block) if more else [])]
+    return best, max(top, key=rank) if top else None
+
+
+def real_gas(chain, data, block="latest"):
+    """本番と同じ取引のガスの見積もり（Arbitrum では、データを Ethereum に置く分も入る）。→ ガスか、試算が通らなかった理由（RpcError）"""
+    try:
+        return int(rpc(chain, "eth_estimateGas", [{"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex()}, block, dry_override(chain)]), 16)
+    except RpcError as e:
+        return e
+
+
+# ---------- 1 回 ----------
+
+def judge_races(state, chain, gone, hi, res):
+    """在庫が減った売り物（gone：{鍵: [数え始めるブロック, その時に開いていた機会 か None]}）を、買い取りのログと見比べる。
+    先にガス後プラスの試算ができていた → won_race、できていなかった → lost_race。"""
+    lo = min(x[0] for x in gone.values())
+    try:
+        logs = rpc(chain, "eth_getLogs", [{"address": sorted({k.split("|")[0] for k in gone}), "topics": [T_BUY],
+                                           "fromBlock": hex(max(lo, hi - RACE_BLOCKS)), "toBlock": hex(hi)}]) or []
+    except Exception as e:  # noqa: BLE001
+        fail(res, rpc_kind(e), f"{chain}:logs:{e}")
+        return
+    cum, by = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0}), state.setdefault("buyers", {})
+    for lg in logs:
+        t = lg.get("topics") or []
+        if len(t) < 3:
+            continue
+        who, key, blk = "0x" + t[1][-40:].lower(), f"{lg['address'].lower()}|0x{t[2][-40:].lower()}", int(lg["blockNumber"], 16)
+        if key not in gone or blk < gone[key][0]:
+            continue
+        by[who] = by.get(who, 0) + 1
+        ep = gone[key][1]
+        kind = "won_race" if ep and blk > ep["block"] else "lost_race"
+        cum[kind] += 1
+        base = int((lg.get("data") or "0x0")[2:66] or "0", 16)
+        state["races"] = (state.get("races", []) + [{"chain": chain, "key": key[:10] + "|" + key[43:53], "tx": lg.get("transactionHash"), "block": blk, "who": who,
+                                                     "base": str(base), "kind": kind, "our_block": ep and ep["block"], "our_net": ep and ep["net_usd"]}])[-20:]
+    state["buyers"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:30])
+
+
+def rests(state, ek, lot, now):
+    """黒字でなかった在庫を、まだ試し直さなくてよいか。在庫か値段が 0.2% 以上動いたら、すぐ試し直す。"""
+    d = state.setdefault("dull", {}).get(ek)
+    return bool(d) and now < d["next"] and abs(lot["usd"] / d["usd"] - 1) < 0.002
+
+
+def note_dull(state, ek, lot, now, alert):
+    """黒字でなかった在庫を次に試す時刻。0.5 秒から倍々に空ける。大きい在庫は、警報の間は 1 秒より空けない（売り場の値段が戻る窓は 1〜5 秒）。"""
+    n = min((state.setdefault("dull", {}).get(ek) or {"n": -1})["n"] + 1, 10)
+    top = DULL_BIG if alert and lot["usd"] >= BIG_USD else DULL_MAX
+    state["dull"][ek] = {"n": n, "usd": lot["usd"], "next": round(now + min(DULL_FIRST * 2 ** n, top), 2)}
+
+
+def repeat_sec(ep, now, live):
+    """同じ在庫の依頼を出し直す間隔。本番の回し方では、在庫が動いている間は短く、黒字のまま動かないもの（上限・残高で送れない等）は長く。"""
+    return next(x for a, x in REPEAT if now - (ep or {}).get("a", now) < a) if live else INTENT_REPEAT_SEC
+
+
+def shaking(chain, now, px):
+    """このチェーンで自分が読んだ値段が、SHAKE_SEC の間に SHAKE 以上動いたか。"""
+    q = SEEN.setdefault(chain, [])
+    if px > 0 and (not q or now - q[-1][0] >= 5):
+        q.append((now, px))
+        while now - q[0][0] > SHAKE_SEC:
+            q.pop(0)
+    ps = [p for _, p in q] + ([px] if px > 0 else [])
+    return bool(ps) and max(ps) / min(ps) - 1 >= SHAKE
+
+
+def one_chain(state, chain, t0, res):
+    ctx = live_ctx()
+    live, alert = ctx is not None, bool((ctx or {}).get("alert") or (ctx or {}).get("crash"))
+    m = load_market(state, chain, t0)
+    head, native_usd, weth_usd, stock, quotes, miss = read_stock(chain, m)
+    alert = live and (shaking(chain, t0, weth_usd) or alert)
+    eps, row = state.setdefault("episodes", {}), {"head": head, "lots": 0, "stock_usd": 0.0}
+    last = state.setdefault("stock", {}).get(chain) or {}
+    old, at = last.get("s") or {}, last.get("at") or {}      # 在庫が読めなかった売り物（miss）は 0 とみなさず、前の値と、最後に読めたブロック（at）を残す
+    gone = dict(state.setdefault("gone", {}).get(chain) or {})      # 減った在庫のうち、まだ買い取りのログを読んでいないもの
+    for k, v in old.items():
+        if k not in miss and int(v) > stock.get(k, 0):
+            gone.setdefault(k, [at.get(k, last["b"]) + 1, eps.get(f"{chain}|{k}")])
+    state["stock"][chain] = {"b": head, "s": {k: str(v) for k, v in {**{k: old[k] for k in miss if k in old}, **stock}.items()},
+                             "at": {k: at.get(k, last["b"]) for k in miss if k in old}}
+    lots = lots_of(chain, m, stock, weth_usd, quotes)
+    row["stock_usd"] = round(sum(x["usd"] for x in lots), 2)
+    res["chains"][chain] = row
+    todo = [x for x in lots if x["usd"] >= CHAINS[chain]["min_usd"]]
+    row["lots"] = len(todo)
+    unread = miss | {k for k in stock if k not in quotes}      # 在庫か値段が読めなかっただけのものは、機会を消さない（次に読めたときに、もう 1 回数えてしまう）
+    for d in (eps, state.setdefault("dull", {})):
+        for k in [k for k in d if k.startswith(chain + "|") and k.split("|", 1)[1] not in {x["key"] for x in todo} | unread]:
+            d.pop(k)
+    state["gone"][chain] = gone
+    if todo and not (0.01 < native_usd < 100000 and 0.01 < weth_usd < 100000):
+        fail(res, "price_unreliable", chain)
+        return
+    plus = try_lots(state, chain, t0, res, todo, native_usd, live, alert) if todo else False
+    if gone and (not live or not plus):      # 買い取りのログは、本番では急ぎの在庫が無い時に読む（依頼の道に往復を足さない。先に試算できていたかは gone に覚えてある）
+        judge_races(state, chain, gone, head, res)
+        gone = {}
+    state["gone"][chain] = gone
+    if not todo or (live and not plus and not alert):
+        row["routes"] = "%d/%d" % warm(chain, m, t0)
+    look, keys = LOOK.get(chain, LOOK_SLOW)[0 if alert else 1], [f"{chain}|{x['key']}" for x in todo]
+    if live and res.get("left"):   # まだ試していない在庫がある：すぐ続ける
+        row["again"] = 0.02
+    elif plus:                     # 黒字の在庫がある：在庫が動いている間は続けて見る
+        row["again"] = max(AGAIN_SEC, round(min(repeat_sec(eps[k], t0, live) for k in keys if k in eps) / 3, 2))
+    else:                          # 試せていない在庫（通信の失敗・4 つ目以降）は 1 秒後、黒字でなかった在庫は決めた時刻に
+        row["again"] = round(max(0.1, min([look] + [state["dull"][k]["next"] - clock() if k in state["dull"] else 1.0 for k in keys])), 2)
+
+
+def try_lots(state, chain, t0, res, todo, native_usd, live, alert):
+    """在庫を大きい順に MAX_LOTS つまで、まとめて試す。黒字なら依頼を出す。→ 黒字のものがあったか。頼んだばかりの在庫（repeat_sec の間）は試し直さない。"""
+    eps, asked, seen = state["episodes"], state.setdefault("asked", {}), state.setdefault("seen_lots", {})
+    ek = lambda x: f"{chain}|{x['key']}"  # noqa: E731
+
+    def waits(x):      # 頼んだばかりで、在庫も動いていない：答えは変わらない
+        ep = eps.get(ek(x))
+        return bool(ep) and abs(x["stock"] / ep["s"] - 1) < 0.01 and t0 - asked.get(ek(x), 0) < repeat_sec(ep, t0, live)
+    known, plus = todo, False
+    if live:
+        todo = [x for x in todo if not rests(state, ek(x), x, t0)]
+        plus, todo = any(map(waits, todo)), [x for x in todo if not waits(x)]
+    lots, reverts = todo[:MAX_LOTS], []
+    res["left"] = len(todo) - len(lots)
+    if not lots:
+        return plus
+    pool = ThreadPoolExecutor(1)
+    price = pool.submit(read_fee, chain)      # 試算と同時に聞く
+    pool.shutdown(wait=False)
+    best, pick = simulate(chain, lots, native_usd, price.result, reverts, weight=GAS_WEIGHT if alert else 1.0)
+    for _, name in reverts:
+        res["revert_detail"][name] = res["revert_detail"].get(name, 0) + 1
+    data = None
+    if pick:
+        data = sweep_data(pick["lots"], min(int(pick["value"] * 1e6), int(FLOOR * pick["cost"] * 1e6) + 1), pick["min_gas"], pick["fill"])
+        if not (live and alert):      # 急がない時は、本番と同じ取引でガスを見積もり直す（急ぐ時は、送る係が直前に同じことをする）
+            gas = real_gas(chain, data)
+            if isinstance(gas, RpcError):
+                reverts, best, pick = [classify_revert(gas)], {}, None
+            else:
+                pick["cost"] = max(pick["cost"], (gas - pick["min_gas"] + pick["used"]) * sum(price.result()[:2]) / 1e18 * native_usd)
+                pick["net"] = pick["value"] - pick["cost"]
+                if pick["net"] <= 0:
+                    best = {}
+    broken = any(k.startswith("rpc_") for k, _ in reverts)
+    # 同じ売り場を使う在庫を 1 回で送ると、別々に試した利益の足し算より小さくなる（例：619 ドルが 536 ドル）。見込みの合計には、1 回で送る時の割合を掛ける
+    together = min(1.0, max(0.0, pick["net"]) / sum(best[x["key"]]["net"] for x, _ in pick["lots"])) if pick and all(x["key"] in best for x, _ in pick["lots"]) else 1.0
+    for x in lots:
+        k, g = ek(x), best.get(x["key"])
+        res["opportunities"] += k not in eps and k not in seen
+        seen[k] = int(t0)
+        c = {"chain": chain, "comet": x["comet"], "asset": x["asset"], "stock_usd": round(x["usd"], 2), "block": state["stock"][chain]["b"]}
+        res["candidates"] = (res["candidates"] + [c])[-8:]
+        if g is None:
+            kinds = [kd for kd, _ in reverts] or ["sim_negative"]
+            c["result"] = max(set(kinds), key=kinds.count)
+            fail(res, c["result"])
+            if not broken:             # 通信の失敗が混ざる回は、黒字でなくなったとは言えない
+                eps.pop(k, None)
+                note_dull(state, k, x, t0, alert)
+            continue
+        plus = True
+        state["dull"].pop(k, None)
+        res["sim_positive_now"] += 1
+        res["over_limit_now"] += not g["fit"]
+        c.update({"result": "sim_ok", "paths": len(g["lots"][0][1]), "profit_usd": round(g["value"], 6), "gas": g["gas"], "gas_usd": round(g["cost"], 6), "net_usd": round(g["net"], 6),
+                  "send_usd": round(send_cost(g["limit"], price.result(), native_usd), 4), "over_limit": not g["fit"]})
+        ep = eps.get(k)
+        if ep and abs(x["stock"] / ep["s"] - 1) >= 0.01:      # 在庫が動いた（自分か他人が買った・新しい引き取り）：また続けて出す
+            eps[k] = {**ep, "s": x["stock"], "a": t0}
+            asked.pop(k, None)
+        if k not in eps:             # 同じ在庫の同じ機会は 1 回だけ数える
+            eps[k] = {"block": c["block"], "t": int(t0), "net_usd": round(g["net"], 6), "s": x["stock"], "a": t0}
+            res["sim_positive_step"] += 1
+            res["positive"] += 1
+            res["est_net_usd"] = round(res["est_net_usd"] + g["net"] * together, 6)
+    if pick and pick["net"] > 0 and any(t0 - asked.get(ek(x), 0) >= repeat_sec(eps.get(ek(x)), t0, live) for x, _ in pick["lots"]) and not (live and not pick["fit"]):
+        what = "・".join(f"{x['comet'][:8]} の {x['asset'][:8]}（道 {len(ps)} 本）" for x, ps in pick["lots"])
+        offer = (pick["net"], [ek(x) for x, _ in pick["lots"]], {"chain": chain, "why": f"Comet {what} 純益 {pick['net']:.4f} ドル", "data": "0x" + data.hex()})
+        res["offers"].append(offer)
+        BOOK[tuple(offer[1])] = (t0, {ek(x): x["stock"] for x, _ in pick["lots"]}, offer)
+        if live:
+            asked.update({k: clock() for k in offer[1]})
+            res["offers"] += again({ek(x): x["stock"] for x in known}, picked_keys=set(offer[1]))
+    return plus
+
+
+def again(stock, picked_keys, now=None):
+    """少し前（BOOK_SEC 以内）に出した依頼のうち、在庫が動いていないもの。送る係は、手が空いた時に見込みの大きい順に 1 本ずつ出す（依頼のファイルは毎回書き直される）。"""
+    now = clock() if now is None else now
+    for k in [k for k, (t, _, _) in BOOK.items() if now - t >= BOOK_SEC]:
+        BOOK.pop(k, None)
+    return [o for ks, (_, s, o) in list(BOOK.items()) if not picked_keys & set(ks) and all(abs(stock.get(k, 0) / v - 1) < 0.01 for k, v in s.items())]
+
+
+# state のうち、チェーンごとに分かれているもの（鍵が「チェーン」か「チェーン|…」）。中の値は、その場で書き換えずに置き換える（裏の仕事と保存が重ならないように）
+PARTS = ("market", "stock", "episodes", "seen_lots", "asked", "dull", "gone")
+
+
+def blank():
+    return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}, "chains": {}, "candidates": [],
+            "revert_detail": {}, "sim_positive_now": 0, "over_limit_now": 0, "offers": []}
+
+
+def job(sub, chain, t0):
+    """1 チェーンを 1 回見る（別のスレッド）。sub はそのチェーンの分だけの state の写し。→ (sub, 成績, 休ませるか)"""
+    res, ok = blank(), False
+    try:
+        one_chain(sub, chain, t0, res)
+        ok = True
+    except ValueError as e:
+        fail(res, "market_config_bad" if "market_config_bad" in str(e) else "rpc_denied", f"{chain}:{e}")
+        res["errors"] += "market_config_bad" in str(e)
+    except Exception as e:  # noqa: BLE001
+        fail(res, rpc_kind(e), f"{chain}:{type(e).__name__}:{e}")
+    sec, row = clock() - t0, res["chains"].setdefault(chain, {})
+    row["sec"] = round(sec, 2)
+    return sub, res, sec > SLOW_SEC and not ok
+
+
+def begin(state, chain, now):
+    """そのチェーンの分の写しを渡して、裏で見始める。"""
+    mine = lambda k: k == chain or k.startswith(chain + "|")  # noqa: E731
+    return POOL.submit(job, {p: {k: v for k, v in (state.get(p) or {}).items() if mine(k)} for p in PARTS}, chain, now)
+
+
+def absorb_job(state, res, chain, done):
+    """終わった仕事の state と成績を合わせる。"""
+    sub, r, slow = done
+    for p in PARTS:
+        d = state.setdefault(p, {})
+        for k in [k for k in d if (k == chain or k.startswith(chain + "|")) and k not in sub.get(p, {})]:
+            d.pop(k)
+        d.update(sub.get(p, {}))
+    if sub.get("race_cum"):
+        cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
+        for k, n in sub["race_cum"].items():
+            cum[k] = cum.get(k, 0) + n
+        by = state.get("buyers", {})
+        for k, n in sub.get("buyers", {}).items():
+            by[k] = by.get(k, 0) + n
+        state["buyers"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:30])
+        state["races"] = (state.get("races", []) + sub.get("races", []))[-20:]
+    for k in ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step", "sim_positive_now", "over_limit_now", "budget_cut"):
+        if k in r:
+            res[k] = round(res.get(k, 0) + r[k], 6)
+    for k in ("fail_kind", "revert_detail"):
+        for x, n in r[k].items():
+            res[k][x] = res[k].get(x, 0) + n
+    res["candidates"] = (res["candidates"] + r["candidates"])[-8:]
+    res["offers"] += r["offers"]
+    res["chains"].update(r["chains"])
+    if r.get("error_detail"):
+        res["error_detail"] = (res.get("error_detail", []) + r["error_detail"])[-6:]
+    if slow:
+        state["rest"][chain] = clock() + REST_SEC
+
+
+def look_all(state, res, t0):
+    """試算だけの回し方：休んでいないチェーンを 1 回ずつ、同時に見る。遅い 1 つのチェーンが、ほかを待たせない。"""
+    todo = {}
+    for c in CHAINS:
+        if t0 < state["rest"].get(c, 0):
+            res["chains"][c] = {"rest": True}
+        else:
+            todo[c] = begin(state, c, t0)
+    for c, f in todo.items():
+        absorb_job(state, res, c, f.result())
+
+
+def look_on(state, res, t0):
+    """本番の回し方：LOOP_SEC の間、チェーンごとの間隔で見続ける。依頼が出たらすぐ返す。終わっていない仕事は JOBS に残り、次の回で受け取る。"""
+    while True:
+        now = clock()
+        for c in CHAINS:
+            if c not in JOBS and now >= max(NEXT.get(c, 0), state["rest"].get(c, 0)):
+                JOBS[c] = begin(state, c, now)
+        soon = min([max(NEXT.get(c, 0), state["rest"].get(c, 0)) for c in CHAINS if c not in JOBS] + [t0 + LOOP_SEC])
+        wait(list(JOBS.values()), timeout=max(0.02, min(soon - clock(), 0.5)), return_when=FIRST_COMPLETED) if JOBS else time.sleep(max(0.02, min(soon - now, 0.5)))
+        for c in [c for c, f in JOBS.items() if f.done()]:
+            done = JOBS.pop(c).result()
+            absorb_job(state, res, c, done)
+            row = done[1]["chains"].get(c) or {}
+            NEXT[c] = clock() + row.get("again", LOOK.get(c, LOOK_SLOW)[0])      # 失敗した回は、警報の間の間隔で聞き直す
+            ROWS[c] = row
+        if res["offers"] or clock() - t0 >= LOOP_SEC:
+            break
+    res["chains"] = {**ROWS}
+
+
+# ---------- 練習（12-31。Arbitrum・Optimism は本番の送信が 0 件なので、見えてから依頼ができるまでの時間を、送らずに測る。notes/2026-12-31-0930-arb-practice.md） ----------
+# 静かな時（警報も在庫も無い時が CALM_SEC 続いた後）だけ、EVERY_SEC ごとに 1 チェーンずつ、裏で 1 回：
+#   「Comet に担保の在庫がある」ことにした読み取り（担保トークンの Comet の残高だけを書き換える state override）で、いま動いているのと同じ step を通し、工程ごとの所要を成績表の practice_ms に残す。
+# 覚えるもの（BOOK・FEES・state・成績など）は全部、別の写しを使う。だから、できた依頼が本物の intents に混ざることも、機会の数や次に見る時刻が変わることも無い。
+# できた calldata は practice に置く（契約がまだ無いので、送る係の練習はまだ使わない）。
+PRACTICE = {"arbitrum": ("0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf", "0x82af49447d8a07e3bd95bd0d56f35241523fbab1", 51, 200 * 10 ** 18),
+            "optimism": ("0x2e44e174f7d53f0212823acc11c01a11d58c5bcb", "0x4200000000000000000000000000000000000006", 3, 50 * 10 ** 18)}      # (Comet, 担保, 担保の契約の中の残高の表の番号, 在庫として足す量)
+CALM_SEC, EVERY_SEC, SEE_SEC, PRACTICE_KEEP = 60.0, 150.0, 6.0, 300
+PRACTICE_MS = ("all_ms", "lag_ms", "poll_ms", "look_ms", "plan_ms", "wait_ms", "own_ms", "ref_ms", "rounds", "calls")
+S_TIME = sel("getCurrentBlockTimestamp()")
+TRY = {"since": round(clock()), "job": None, "chain": None, "stop": False, "calm": None, "at": 0.0, "turn": 0, "slot_ok": set(), "rows": {}, "input": {}, "rest": {}}      # 練習だけの控え
+TRY_POOL = ThreadPoolExecutor(2)                # 練習の本体と、その中の 1 チェーンの見張り（本物の POOL は使わない）
+OWN = ("SEEN", "BOOK", "JOBS", "NEXT", "ROWS", "FEES", "WALKS")      # 写しでは空から始めるもの（道の一覧も、初めて在庫を見た時と同じく、その場で作る）
+SEED = ("market",)                              # 写しに渡す state（静かな間に本物が調べた市場。売り場の網 NET は写しを渡す）
+
+
+def practice_ready(state, chain):
+    """この在庫の道に使う売り場が、もう調べてあるか（本物の急落の時と同じ条件で測るため）。"""
+    comet, token, _, _ = PRACTICE[chain]
+    m = (state["market"].get(chain) or {}).get("comets") or {}
+    return comet in m and all((chain, *p) in NET for p in pairs_of(chain, token, m[comet]["base"]))
+
+
+def private_copy(chain, ask):
+    """いま動いているこの単位の関数の写し（名前 → 中身）。コードは同じ。見に行く先（覚えるもの・rpc）だけを別のものに替える。"""
+    mine = globals()
+    g = dict(mine)
+    for k, f in mine.copy().items():
+        if type(f) is type(kec) and f.__globals__ is mine:
+            g[k] = type(f)(f.__code__, g, k, f.__defaults__, f.__closure__)
+            g[k].__kwdefaults__ = f.__kwdefaults__
+    g.update({k: {} for k in OWN})
+    g.update(CHAINS={chain: CHAINS[chain]}, RUNNER_CTX={"alert": True}, MARKET_TTL=1e12, POOL=TRY_POOL, rpc=ask, practice_tick=lambda *a: None, NET=dict(NET))
+    return g
+
+
+def see_block(ask, chain):
+    """ブロックの時刻 → それが見えた時刻 の差。警報の間と同じ間隔で聞き、時刻が進んだのを初めて見た所で測る。→ (差 ms, その 1 往復 ms)
+    時刻は秒までしか無い。Arbitrum は 1 秒に約 4 ブロックなので、その秒の最初のブロックができるまで（0〜0.25 秒）の分だけ大きく出る。"""
+    last, end = None, clock() + SEE_SEC
+    while clock() < end:
+        a = clock()
+        ts = int(ask(chain, "eth_call", [{"to": MULTICALL3, "data": "0x" + S_TIME.hex()}, "latest"]), 16)
+        b = clock()
+        if last is not None and ts > last:
+            return round((b - ts) * 1000), round((b - a) * 1000)
+        last = max(ts, last or 0)
+        time.sleep(LOOK[chain][0])
+    raise RuntimeError("ブロックの時刻が進まない")
+
+
+def waits_of(log, since):
+    """since より後に出した読み取りの [(始め, 終わり)…] → (順番に待った往復の数, どれかを待っていた秒数)。同時に出したものは 1 往復と数える。"""
+    n, busy, until = 0, 0.0, since
+    for a, b in sorted(x for x in log if x[0] >= since):
+        n += a >= until
+        busy += max(0.0, b - max(a, until))
+        until = max(until, b)
+    return n, busy
+
+
+def practice_run(chain, seed):
+    """練習 1 回（裏のスレッド）。→ 工程ごとの ms。依頼ができれば input（送る係の練習に渡すもの）、できなければ why。
+    lag_ms：ブロックの時刻 → 見えた時刻。look_ms：在庫を見る 1 回。plan_ms：在庫が見えてから依頼ができるまで（うち wait_ms は返事待ち、own_ms は自分の計算）。
+    all_ms：ブロックの時刻 → 依頼（lag の 1 往復を、実際の見方の 1 回に置き換えた和）。ref_ms：決まった計算の所要（ほかのプロセスとの、CPU の速さの比べ用）。"""
+    (comet, token, slot, add), out, log, over, seen = PRACTICE[chain], {}, [], {}, []
+
+    def ask(ch, method, params, timeout=5):
+        if TRY["stop"]:                         # 警報か在庫が出た：続きは聞かない
+            raise RpcError({"message": "practice stopped"})
+        if over and method in ("eth_call", "eth_estimateGas"):
+            params = [*params[:2], {**over, **(params[2] if len(params) > 2 else {})}]
+        a = clock()
+        try:
+            return rpc(ch, method, params, timeout)
+        finally:
+            log.append((a, clock()))
+    try:
+        a = clock()
+        for i in range(300):
+            kec(b"%d" % i)
+        out["ref_ms"] = round((clock() - a) * 1000, 1)
+        out["lag_ms"], out["poll_ms"] = see_block(ask, chain)
+        key = "0x" + kec(words(comet, slot)).hex()
+        have = int(ask(chain, "eth_call", [{"to": token, "data": "0x" + (S_BALANCE + words(comet)).hex()}, "latest"]), 16)
+        if chain not in TRY["slot_ok"]:         # 書き換える番地が、本当に Comet の残高の場所か（1 回だけ確かめる）
+            if int(ask(chain, "eth_getStorageAt", [token, key, "latest"]), 16) != have:
+                raise RuntimeError("残高の番地が合わない")
+            TRY["slot_ok"].add(chain)
+        over[token] = {"stateDiff": {key: "0x%064x" % (have + add)}}
+        g = private_copy(chain, ask)
+        real = g["read_stock"]
+
+        def look(*x, **k):
+            r = real(*x, **k)
+            seen.append(clock())
+            return r
+        g["read_stock"] = look
+        log.clear()
+        a = clock()
+        r = g["step"](seed)
+        b = clock()
+        err = (r.get("error_detail") or [None])[-1]
+        if not seen:
+            raise RuntimeError(f"在庫が読めない {err}")
+        n, busy = waits_of(list(log), seen[0])
+        out.update(look_ms=round((seen[0] - a) * 1000), plan_ms=round((b - seen[0]) * 1000), wait_ms=round(busy * 1000),
+                   rounds=n, calls=sum(x >= seen[0] for x, _ in list(log)), looks=len(seen))
+        out["own_ms"] = out["plan_ms"] - out["wait_ms"]
+        cand, its = (r.get("candidates") or [{}])[-1], r.get("intents") or []
+        out.update({k: cand[k] for k in ("stock_usd", "net_usd", "hops", "paths", "gas_src", "send_usd") if k in cand})
+        if its:
+            out["all_ms"] = out["lag_ms"] - out["poll_ms"] + out["look_ms"] + out["plan_ms"]
+            out["input"] = {"chain": chain, "data": its[0]["data"], "stock": {"token": token, "holder": comet, "slot": slot, "add": str(add)}, "t": round(b, 1)}
+        else:
+            out["why"] = ("依頼ができない " + json.dumps({"result": cand.get("result"), "over_limit": cand.get("over_limit"), "fail": r.get("fail_kind"),
+                                                 "revert": r.get("revert_detail"), "error": err}, ensure_ascii=False))[:300]
+    except Exception as e:  # noqa: BLE001
+        out["why"] = f"{type(e).__name__}: {str(e)[:200]}"
+    if TRY["stop"] and "why" in out:
+        out["stopped"] = True
+    return out
+
+
+def unquiet(res):
+    """練習を休む理由。無ければ None。"""
+    ctx, rows = live_ctx() or {}, res["chains"]
+    if ctx.get("alert") or ctx.get("crash"):
+        return "警報"
+    if res.get("intents") or any(r.get("lots") for r in rows.values()):
+        return "在庫"
+    if any((rows.get(c) or {}).get("again", 99) <= fast for c, (fast, _) in LOOK.items()):      # 自分が読んだ値段が動いて、「警報の間」の間隔で見ている
+        return "値動き"
+    return None
+
+
+def pct(xs):
+    x = sorted(xs)
+    return {"p50": x[len(x) // 2], "p95": x[int((len(x) - 1) * 0.95)], "n": len(x)} if x else None
+
+
+def practice_note(res, chain, out):
+    """練習 1 回の結果を控えに足し、成績表に置く（失敗の理由も残す）。途中で止めたものは、道の故障ではないので数だけ。"""
+    if out.pop("stopped", False):
+        TRY["rest"]["途中で止めた"] = TRY["rest"].get("途中で止めた", 0) + 1
+        return
+    if "input" in out:
+        TRY["input"][chain] = out.pop("input")
+    rows = TRY["rows"].setdefault(chain, [])
+    rows.append({"at": time.strftime("%m-%d %H:%M", time.gmtime(clock() + 9 * 3600)), **out})
+    del rows[:-PRACTICE_KEEP]
+    res["practice"] = list(TRY["input"].values())
+    res["practice_ms"] = {"since": TRY["since"], **{c: {
+        "n": len(rs), "done": sum("why" not in x for x in rs), **{k: pct([x[k] for x in rs if k in x and "why" not in x]) for k in PRACTICE_MS},
+        "fails": [x for x in rs if "why" in x][-3:], "last": rs[-1]} for c, rs in TRY["rows"].items()}}
+
+
+def practice_tick(state, res):
+    """本物の step の終わりに 1 回呼ぶ。静かな時だけ練習を裏で始め、終わっていれば結果を成績表に置く。待たない。"""
+    now, why, job = clock(), unquiet(res), TRY["job"]
+    if why:
+        TRY.update(stop=True, calm=None)
+        TRY["rest"][why] = TRY["rest"].get(why, 0) + 1
+    elif TRY["calm"] is None:
+        TRY["calm"] = now
+    if job and job.done():
+        TRY["job"] = None
+        practice_note(res, TRY["chain"], job.result())
+    elif not job and not why and now - TRY["calm"] >= CALM_SEC and now - TRY["at"] >= EVERY_SEC:
+        chain = list(PRACTICE)[TRY["turn"] % len(PRACTICE)]
+        TRY["turn"] += 1                        # 道をまだ調べていないチェーンは飛ばす（次の回に、次のチェーン）
+        if practice_ready(state, chain):
+            seed = {p: {k: v for k, v in state[p].items() if k == chain or k.startswith(chain + "|")} for p in SEED}
+            TRY.update(stop=False, at=now, chain=chain, job=TRY_POOL.submit(practice_run, chain, seed))
+    if why:                                     # 古い入力で、送る係の練習が続かないように
+        TRY["input"].clear()
+        res["practice"] = []
+    res["practice_rest"] = dict(TRY["rest"])
+
+
+def step(state: dict) -> dict:
+    t0 = clock()
+    res = blank()
+    state["seen_lots"] = {k: t for k, t in state.get("seen_lots", {}).items() if t0 - t < 3600}      # 1 時間見えなかった在庫は、次に出たら新しい機会
+    state["asked"] = {k: t for k, t in state.get("asked", {}).items() if t0 - t < 3600}
+    for k in PARTS + ("rest",):
+        state.setdefault(k, {})
+    (look_on if live_ctx() is not None else look_all)(state, res, t0)
+    offers = res.pop("offers")
+    if offers and live_ctx() is not None:      # ほかのチェーンで少し前に出した依頼も、一緒に渡す
+        have = {f"{c}|{k}": int(v) for c, s in state["stock"].items() for k, v in (s.get("s") or {}).items()}
+        offers += [o for o in again(have, {k for _, ks, _ in offers for k in ks})]
+    offers = sorted(offers, key=lambda x: -x[0])[:MAX_INTENTS]
+    if offers:
+        if live_ctx() is None:    # 本番の回し方では、試した時に付けてある
+            state["asked"].update({k: clock() for _, ks, _ in offers for k in ks})
+        res["intents"] = [x for _, _, x in offers]
+    if not res["candidates"]:
+        fail(res, "no_opportunity")
+    by = state.get("buyers", {})
+    res.update({"race_cum": state.get("race_cum"), "races_last": state.get("races", [])[-3:], "open_episodes": len(state["episodes"]),
+                "top_buyers": list(by.items())[:5], "earner_seen": sum(by.get(e, 0) for e in EARNERS), "sec": round(clock() - t0, 2)})
+    try:
+        practice_tick(state, res)
+    except Exception as e:  # noqa: BLE001  練習の失敗で、本物の見張りを止めない
+        res["practice_err"] = str(e)[:160]
+    return res
+
+
+# CometSweeper の実行後バイトコード（solc 0.8.24・optimizer 200。源は、置く版を出す時に live/Contract.sol として一緒に入れる）。
+RUNTIME = "0x608060405260043610610071575f3560e01c80637a4e4ecf1161004c5780637a4e4ecf146100d95780638da5cb5b146100f8578063cebf408f14610116578063fa461e331461007c575f80fd5b806323a69e751461007c5780632c8958f61461007c5780633fc8cef31461009d575f80fd5b3661007857005b5f80fd5b348015610087575f80fd5b5061009b610096366004611c67565b610143565b005b3480156100a8575f80fd5b506001546100bc906001600160a01b031681565b6040516001600160a01b0390911681526020015b60405180910390f35b3480156100e4575f80fd5b5061009b6100f3366004611cf7565b610180565b348015610103575f80fd5b505f546100bc906001600160a01b031681565b348015610121575f80fd5b50610135610130366004611d21565b61024a565b6040519081526020016100d0565b6003546001600160a01b0316331461016e57604051630d84beff60e31b815260040160405180910390fd5b61017a84848484610666565b50505050565b5f546001600160a01b031633146101aa576040516330cd747160e01b815260040160405180910390fd5b6001600160a01b038216156101d4575f546101d09083906001600160a01b031683610a19565b5050565b5f80546040516001600160a01b039091169083908381818185875af1925050503d805f811461021e576040519150601f19603f3d011682016040523d82523d5f602084013e610223565b606091505b505090508061024557604051631fa04fcd60e11b815260040160405180910390fd5b505050565b5f805a5f549091506001600160a01b0316331461027a576040516330cd747160e01b815260040160405180910390fd5b8381101561029b57604051634a48966d60e01b815260040160405180910390fd5b600254156102bc57604051633ef3337560e01b815260040160405180910390fd5b600160028190555f906102d0908890611dcf565b6102dc9061ea60611de2565b90505f8767ffffffffffffffff8111156102f8576102f8611df9565b604051908082528060200260200182016040528015610321578160200160208202803683370190505b5090505f5b888110156104695789898281811061034057610340611e0d565b90506020028101906103529190611e21565b610360906020810190611e3f565b6001600160a01b031663c55dae636040518163ffffffff1660e01b8152600401602060405180830381865afa15801561039b573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906103bf9190611e5a565b8282815181106103d1576103d1611e0d565b60200260200101906001600160a01b031690816001600160a01b0316815250506104558a8a8381811061040657610406611e0d565b90506020028101906104189190611e21565b83838151811061042a5761042a611e0d565b602002602001015188604001355f1461044f5761044a62030d4087611dcf565b610b0e565b85610b0e565b61045f9086611dcf565b9450600101610326565b50868410156104ad5783875a61047f9086611e75565b60405163e226708160e01b815260048101939093526024830191909152604482015260640160405180910390fd5b6040850135158015906104c4575084608001358410155b156104d3576104d38583610e84565b600380546001600160a01b03191690555f60048190556002819055805b89811015610610575f83828151811061050b5761050b611e0d565b60209081029190910101516040516370a0823160e01b81523060048201526001600160a01b03909116906370a0823190602401602060405180830381865afa158015610559573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061057d9190611e88565b905080156105b6576105b684838151811061059a5761059a611e0d565b60209081029190910101515f546001600160a01b031683610a19565b670de0b6b3a76400008c8c848181106105d1576105d1611e0d565b90506020028101906105e39190611e21565b6105f1906060013583611de2565b6105fb9190611eb3565b6106059084611dcf565b9250506001016104f0565b50878110156106265780885a61047f9087611e75565b6040518581527f7f221332ee403570bf4d61630b58189ea566ff1635269001e9df6a890f413dd89060200160405180910390a15050505095945050505050565b6003546001600160a01b0316331415806106835750600254600114155b806106a75750600454828260405161069c929190611ec6565b604051809103902014155b156106c557604051630d84beff60e31b815260040160405180910390fd5b60016004555f8085136106d857836106da565b845b9050604082900361072b575f806106f384860186611cf7565b91509150808311156107185760405163d887771b60e01b815260040160405180910390fd5b610723823385610a19565b50505061017a565b5f80808061073b86880188612029565b9350935093509350805f036107d5575f89136107575788610759565b875b610762906120d9565b90505f610770836001611dcf565b90505b83518110156107d3576107c984828151811061079157610791611e0d565b6020026020010151856001846107a79190611e75565b815181106107b7576107b7611e0d565b60200260200101516040015184611183565b9150600101610773565b505b815f036108b2575f84608001518560600151876107f29190611de2565b6107fc9190611eb3565b610807906002611dcf565b90508181106108295760405163d887771b60e01b815260040160405180910390fd5b61083b8560400151865f0151836112b5565b8451602086015160405163e4e6e77960e01b81526001600160a01b039182166004820152602481018990526044810184905233606482015291169063e4e6e779906084015f604051808303815f87803b158015610896575f80fd5b505af11580156108a8573d5f803e3d5ffd5b5050505050610a0e565b5f836108bf600185611e75565b815181106108cf576108cf611e0d565b602002602001015190505f81604001516001600160a01b03168460011461091d57856108fc600287611e75565b8151811061090c5761090c611e0d565b602002602001015160400151610923565b86602001515b6001600160a01b03161090505f868661093d600188611e75565b866040516020016109519493929190612130565b60408051808303601f190181529190528351600380546001600160a01b0319166001600160a01b0390921691821790558151602083012060045590915063128acb08338461099e8c6120d9565b6109a888886112e4565b866040518663ffffffff1660e01b81526004016109c99594939291906121d7565b60408051808303815f875af11580156109e4573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610a089190612233565b50505050505b505050505050505050565b6040516001600160a01b038381166024830152604482018390525f91829186169063a9059cbb906064015b6040516020818303038152906040529060e01b6020820180516001600160e01b038381831617835250505050604051610a7d9190612255565b5f604051808303815f865af19150503d805f8114610ab6576040519150601f19603f3d011682016040523d82523d5f602084013e610abb565b606091505b5091509150811580610ae95750805115801590610ae9575080806020019051810190610ae79190612266565b155b15610b0757604051631fa04fcd60e11b815260040160405180910390fd5b5050505050565b5f610b1c62030d4083611dcf565b5a1015610b2a57505f610e7d565b610b376020850185611e3f565b6001600160a01b0316639ff567f8610b556040870160208801611e3f565b6040516001600160e01b031960e084901b1681526001600160a01b039091166004820152602401602060405180830381865afa158015610b97573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610bbb9190611e88565b5f03610bc857505f610e7d565b6040805160a081019091525f9080610be36020880188611e3f565b6001600160a01b03168152602001866020016020810190610c049190611e3f565b6001600160a01b03168152602001856001600160a01b03168152602001866040013581526020015f8152509050845f016020810190610c439190611e3f565b6001600160a01b0316637ac88ed1610c616040880160208901611e3f565b604080516001600160e01b031960e085901b1681526001600160a01b0390921660048301528801356024820152604401602060405180830381865afa925050508015610cca575060408051601f3d908101601f19168201909252610cc791810190611e88565b60015b610cd7575f915050610e7d565b608082018190525f03610ced575f915050610e7d565b60408082015190516370a0823160e01b81523060048201525f916001600160a01b0316906370a0823190602401602060405180830381865afa158015610d35573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610d599190611e88565b90505f6020610d7e846080015160808a60400135901b610d799190611eb3565b61133b565b901b90505f5b610d916080890189612285565b9050811015610ddc57610dd48483610dac60808c018c612285565b85818110610dbc57610dbc611e0d565b9050602002810190610dce9190611e21565b89611430565b600101610d84565b5060408084015190516370a0823160e01b8152306004820152670de0b6b3a76400009160608a01359185916001600160a01b0316906370a0823190602401602060405180830381865afa158015610e35573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610e599190611e88565b610e639190611e75565b610e6d9190611de2565b610e779190611eb3565b93505050505b9392505050565b6001546001600160a01b031680610e9e6020850185611e3f565b6001600160a01b03161461103357610eba600262030d40611eb3565b610ec49083611dcf565b5a1080610ef45750610ef2610edf6040850160208601611e3f565b610eec6020860186611e3f565b83611596565b155b15610efe57505050565b5f6001600160a01b038216610f166020860186611e3f565b6001600160a01b03161090505f610f306020860186611e3f565b604080516001600160a01b039092166020830152606080880135918301919091520160408051601f19818403018152918152909150610f7490860160208701611e3f565b600380546001600160a01b0319166001600160a01b0392909216919091179055805160208083019190912060045561103090610fb69060408801908801611e3f565b853085610fc660408b01356120d9565b87610fe55773fffd8963efd1fc6a506488495d951d5263988d25610fec565b6401000276a45b876040516024016110019594939291906121d7565b60408051601f198184030181529190526020810180516001600160e01b0316630251596160e31b179052611747565b50505b6040516370a0823160e01b81523060048201525f906001600160a01b038316906370a0823190602401602060405180830381865afa158015611077573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061109b9190611e88565b905083604001358111156110b0575060408301355b805f036110bd5750505050565b604051632e1a7d4d60e01b8152600481018290526001600160a01b03831690632e1a7d4d906024015f604051808303815f87803b1580156110fc575f80fd5b505af115801561110e573d5f803e3d5ffd5b50505f80546040519193506001600160a01b0316915083908381818185875af1925050503d805f811461115c576040519150601f19603f3d011682016040523d82523d5f602084013e611161565b606091505b5050905080610b0757604051631fa04fcd60e11b815260040160405180910390fd5b60408084015181516001600160a01b03858116602083018190529382018590525f93921690911090829060600160408051808303601f190181529190528651600380546001600160a01b0319166001600160a01b039092169182179055815160208301206004559091505f90819063128acb083086896112038d836112e4565b886040518663ffffffff1660e01b81526004016112249594939291906121d7565b60408051808303815f875af115801561123f573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906112639190612233565b9150915085846112735781611275565b825b1461129357604051637504f48160e01b815260040160405180910390fd5b8361129e57816112a0565b805b6112a9906120d9565b98975050505050505050565b6040516001600160a01b038381166024830152604482018390525f91829186169063095ea7b390606401610a44565b5f806112f7845f015185602001516117b4565b90508261131a57605f61130b826064611de2565b6113159190611eb3565b611331565b606461132782605f611de2565b6113319190611eb3565b9150505b92915050565b5f815f0361134a57505f919050565b50600181608081901c156113635760409190911b9060801c5b604081901c156113785760209190911b9060401c5b602081901c1561138d5760109190911b9060201c5b601081901c156113a25760089190911b9060101c5b600881901c156113b75760049190911b9060081c5b600481901c156113cc5760029190911b9060041c5b600281901c156113de57600182901b91505b5f5b600781101561140b5760016113f58486611eb3565b6113ff9085611dcf565b901c92506001016113e0565b506114168284611eb3565b82111561142a576114278284611eb3565b91505b50919050565b61143d62030d4082611dcf565b5a1061017a575f805f611451878787611892565b925092509250825f1480611463575081155b156114705750505061017a565b3661147b86806122d2565b61148b6040890160208a01612317565b60ff1681811061149d5761149d611e0d565b90506060020190505f8160400160208101906114b99190611e3f565b6001600160a01b039081169084161090505f896114d689806122d2565b6114e660408c0160208d01612317565b5f6040516020016114fb959493929190612330565b60408051601f19818403018152919052905061151a6020840184611e3f565b600380546001600160a01b0319166001600160a01b0392909216919091179055805160208083019190912060045561158a9061155890850185611e3f565b8830858a876115745761156f8b600160c01b611eb3565b610fec565b8a876040516024016110019594939291906121d7565b50505050505050505050565b60408051600481526024810182526020810180516001600160e01b0316630dfe168160e01b17905290515f91829182916001600160a01b038816916115db9190612255565b5f60405180830381855afa9150503d805f8114611613576040519150601f19603f3d011682016040523d82523d5f602084013e611618565b606091505b5060408051600481526024810182526020810180516001600160e01b031663d21220a760e01b17905290519294509092505f9182916001600160a01b038a16916116629190612255565b5f60405180830381855afa9150503d805f811461169a576040519150601f19603f3d011682016040523d82523d5f602084013e61169f565b606091505b50915091508315806116af575081155b806116bb575060208351105b806116c7575060208151105b156116d8575f945050505050610e7d565b856001600160a01b0316876001600160a01b031611156116f6579495945b866001600160a01b0316838060200190518101906117149190611e88565b1480156112a95750856001600160a01b03168180602001905181019061173a9190611e88565b1498975050505050505050565b5f836001600160a01b0316835a61175e9190611e75565b8360405161176c9190612255565b5f604051808303815f8787f1925050503d805f81146117a6576040519150601f19603f3d011682016040523d82523d5f602084013e6117ab565b606091505b50505050505050565b5f805f846001600160a01b03168460ff166001146117d957633850c7bd60e01b6117e2565b6339db007960e21b5b60408051600481526024810182526020810180516001600160e01b03166001600160e01b0319909416939093179092525161181d9190612255565b5f60405180830381855afa9150503d805f8114611855576040519150601f19603f3d011682016040523d82523d5f602084013e61185a565b606091505b509150915081801561186e57506020815110155b1561188a57808060200190518101906118879190611e88565b92505b505092915050565b5f8080620f42406118a960608601604087016123d0565b63ffffffff161015806118d35750620f42406118cb60808601606087016123d0565b63ffffffff16115b156118e3575f8092509250611bc3565b602086015186516040516313feacff60e31b81526001600160a01b0380841660048301525f93921690639ff567f890602401602060405180830381865afa158015611930573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906119549190611e88565b94505f8860800151866119679190611eb3565b60608a015160808b015161197c906003611de2565b6119869190611eb3565b6119909190611dcf565b61199b906002611dcf565b90508086116119aa575f6119b4565b6119b48187611e75565b95505f5b6119c288806122d2565b9050811015611aae575f6119f56119d98a806122d2565b848181106119e9576119e9611e0d565b90506060020185611bcc565b9050805f03611a11575f80859750975097505050505050611bc3565b611a2160408a0160208b01612317565b60ff16821015611a3957968702606090811c8802901c965b611a4960408a0160208b01612317565b60ff168203611a6057929450919250839183611a71565b611a6e8160608c901b611eb3565b99505b611a7b89806122d2565b83818110611a8b57611a8b611e0d565b9050606002016040016020810190611aa39190611e3f565b9350506001016119b8565b5088604001516001600160a01b0316826001600160a01b031614611adc57505f94508493509150611bc39050565b620f4240611af060a0890160808a016123d0565b611b009063ffffffff1688611de2565b611b0a9190611eb3565b9550633b9aca00611b5c611b2460608a0160408b016123d0565b611b3190620f42406123f3565b611b4b9063ffffffff1669d3c21bcecceda1000000612417565b69ffffffffffffffffffff1661133b565b611b66908a611de2565b611b709190611eb3565b975087831115611bbf57620f4240611b8e6080890160608a016123d0565b63ffffffff16611b9e8a86611e75565b611ba89190611de2565b611bb29190611eb3565b611bbc9084611e75565b94505b5050505b93509350939050565b5f611bf3611bdd6020850185611e3f565b83611bee6060870160408801611e3f565b611596565b611bfe57505f611335565b611c23611c0e6020850185611e3f565b611c1e6040860160208701612317565b6117b4565b90508015801590611c545750611c3f6060840160408501611e3f565b6001600160a01b0316826001600160a01b0316115b1561133557610e7d81600160c01b611eb3565b5f805f8060608587031215611c7a575f80fd5b8435935060208501359250604085013567ffffffffffffffff80821115611c9f575f80fd5b818701915087601f830112611cb2575f80fd5b813581811115611cc0575f80fd5b886020828501011115611cd1575f80fd5b95989497505060200194505050565b6001600160a01b0381168114611cf4575f80fd5b50565b5f8060408385031215611d08575f80fd5b8235611d1381611ce0565b946020939093013593505050565b5f805f805f858703610100811215611d37575f80fd5b863567ffffffffffffffff80821115611d4e575f80fd5b818901915089601f830112611d61575f80fd5b813581811115611d6f575f80fd5b8a60208260051b8501011115611d83575f80fd5b6020928301985096505087013593506040870135925060a0605f1982011215611daa575f80fd5b506060860190509295509295909350565b634e487b7160e01b5f52601160045260245ffd5b8082018082111561133557611335611dbb565b808202811582820484141761133557611335611dbb565b634e487b7160e01b5f52604160045260245ffd5b634e487b7160e01b5f52603260045260245ffd5b5f8235609e19833603018112611e35575f80fd5b9190910192915050565b5f60208284031215611e4f575f80fd5b8135610e7d81611ce0565b5f60208284031215611e6a575f80fd5b8151610e7d81611ce0565b8181038181111561133557611335611dbb565b5f60208284031215611e98575f80fd5b5051919050565b634e487b7160e01b5f52601260045260245ffd5b5f82611ec157611ec1611e9f565b500490565b818382375f9101908152919050565b6040516060810167ffffffffffffffff81118282101715611ef857611ef8611df9565b60405290565b60405160a0810167ffffffffffffffff81118282101715611ef857611ef8611df9565b604051601f8201601f1916810167ffffffffffffffff81118282101715611f4a57611f4a611df9565b604052919050565b803560ff81168114611f62575f80fd5b919050565b5f82601f830112611f76575f80fd5b8135602067ffffffffffffffff821115611f9257611f92611df9565b611fa0818360051b01611f21565b82815260609283028501820192828201919087851115611fbe575f80fd5b8387015b8581101561201c5781818a031215611fd8575f80fd5b611fe0611ed5565b8135611feb81611ce0565b8152611ff8828701611f52565b8682015260408083013561200b81611ce0565b908201528452928401928101611fc2565b5090979650505050505050565b5f805f8084860361010081121561203e575f80fd5b60a081121561204b575f80fd5b50612054611efe565b853561205f81611ce0565b8152602086013561206f81611ce0565b6020820152604086013561208281611ce0565b60408201526060868101359082015260808087013590820152935060a085013567ffffffffffffffff8111156120b6575f80fd5b6120c287828801611f67565b949794965050505060c08301359260e00135919050565b5f600160ff1b82016120ed576120ed611dbb565b505f0390565b80516001600160a01b0390811683526020808301518216908401526040808301519091169083015260608082015190830152608090810151910152565b5f61010080830161214184896120f3565b60a08401919091528551908190526101208301906020908188015f5b8281101561219e57815180516001600160a01b0390811687528582015160ff168688015260409182015116908601526060909401939083019060010161215d565b5050505060c08301949094525060e0015292915050565b5f5b838110156121cf5781810151838201526020016121b7565b50505f910152565b5f60018060a01b038088168352861515602084015285604084015280851660608401525060a0608083015282518060a084015261221b8160c08501602087016121b5565b601f01601f19169190910160c0019695505050505050565b5f8060408385031215612244575f80fd5b505080516020909101519092909150565b5f8251611e358184602087016121b5565b5f60208284031215612276575f80fd5b81518015158114610e7d575f80fd5b5f808335601e1984360301811261229a575f80fd5b83018035915067ffffffffffffffff8211156122b4575f80fd5b6020019150600581901b36038213156122cb575f80fd5b9250929050565b5f808335601e198436030181126122e7575f80fd5b83018035915067ffffffffffffffff821115612301575f80fd5b60200191506060810236038213156122cb575f80fd5b5f60208284031215612327575f80fd5b610e7d82611f52565b5f610100808301612341848a6120f3565b60a08401919091528590526101208201865f5b878110156123b257813561236781611ce0565b6001600160a01b03908116845260209060ff612384858401611f52565b1682860152604091508184013561239a81611ce0565b16908401526060928301929190910190600101612354565b505060ff94851660c08401529290931660e090910152949350505050565b5f602082840312156123e0575f80fd5b813563ffffffff81168114610e7d575f80fd5b63ffffffff82811682821603908082111561241057612410611dbb565b5092915050565b5f69ffffffffffffffffffff8084168061243357612433611e9f565b9216919091049291505056fea2646970667358221220e49f725bda7c7a4cf751270fe62c5f6f028b6e25975fed6c34aba9919aaa4bac64736f6c63430008180033"

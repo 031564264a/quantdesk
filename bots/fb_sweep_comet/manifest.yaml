@@ -1,0 +1,27 @@
+name: fb_sweep_comet
+author: earner
+type: auction                # Compound v3 が引き取った担保の割引売り（プールから先に受け取り、同じ取引で Comet に払う）
+template: none
+chain: arbitrum              # ほかに optimism・base も見る。測る（練習）のは arbitrum と optimism
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: true       # 12-31：測るだけ。送信・鍵なし。live/ は付けない（見込みの票は research）
+balance_usd: 0
+guarantor: none_paper_only
+earner_evidence: >
+  0xf000042d2b48921c234f15d167e7874f594f303e（Arbitrum の取引 0x4f897179d36f79970c33f92cdc8bf5698f4dfd55d09403062f7e5995096b3833）と
+  0x48daab9f7ed6e3184c26d9ddaccc356d52d6237f（同 0x2200ace6676ee084c1212d4503c33216eef6e6b020959270217d41714c75a9e2）。
+  担保を先に受け取って売り、その base で Comet.buyCollateral し、担保で返す（notes/earners/2026-12-23-comet-buycollateral-crash-day.md）。
+not_duplicate: >
+  bots/fb_auction_comet_multi は、買う額を送る前に決める契約（CometBuyer）。こちらは着いた時の値段と在庫から量を決める契約（CometSweeper）で、道の決め方が違うので所要も違う。
+simulates: >
+  CometSweeper.sweep(lots, minValue, minGas, fill) を state override で仮の番地に置いて eth_call する。練習では、Comet の担保トークンの残高も書き換えて在庫があることにする。
+unverified: >
+  急落の日に、相手より先に出せるか。送ってからブロックに入るまで（本番の送信が 0 件）。
+expectation:
+  expected: "practice_ms.arbitrum.plan_ms の p50 が 200〜600 ms、rounds が 2（手元の再現は p50 189・p95 402 ms。サーバーの paper の口は遅く、この単位は CPU も後回しなので、大きく出る見込み）"
+  good_signs: ["practice_ms の arbitrum・optimism とも done が n に近い", "rounds が 2 のまま"]
+  bad_signs: ["fails に同じ理由が続く", "practice_rest の「警報」「在庫」ばかりが増えて n が増えない"]
+  waiting_for: "arbitrum の n が 100 以上（約半日）"
+  compare: ["practice_ms.arbitrum の plan_ms・own_ms・rounds（fb_auction_comet_multi の同じ項目と、ref_ms の比で換算して比べる）"]

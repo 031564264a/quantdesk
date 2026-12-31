@@ -942,6 +942,186 @@ def look_on(state, res, t0):
     res["chains"] = {**ROWS}
 
 
+# ---------- 練習（12-31。Arbitrum・Optimism は本番の送信が 0 件なので、見えてから依頼ができるまでの時間を、送らずに測る。notes/2026-12-31-0930-arb-practice.md） ----------
+# 静かな時（警報も在庫も無い時が CALM_SEC 続いた後）だけ、EVERY_SEC ごとに 1 チェーンずつ、裏で 1 回：
+#   「Comet に担保の在庫がある」ことにした読み取り（担保トークンの Comet の残高だけを書き換える state override）で、いま動いているのと同じ step を通し、工程ごとの所要を成績表の practice_ms に残す。
+# 覚えるもの（BOOK・FEES・state・成績など）は全部、別の写しを使う。だから、できた依頼が本物の intents に混ざることも、機会の数や次に見る時刻が変わることも無い。
+# できた calldata は practice に置く。送る係（live/ai_live.py の practice_stock_once）が、署名の直前までを通して続きを測る。
+PRACTICE = {"arbitrum": ("0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf", "0x82af49447d8a07e3bd95bd0d56f35241523fbab1", 51, 200 * 10 ** 18),
+            "optimism": ("0x2e44e174f7d53f0212823acc11c01a11d58c5bcb", "0x4200000000000000000000000000000000000006", 3, 50 * 10 ** 18)}      # (Comet, 担保, 担保の契約の中の残高の表の番号, 在庫として足す量)
+CALM_SEC, EVERY_SEC, SEE_SEC, PRACTICE_KEEP = 60.0, 150.0, 6.0, 300
+PRACTICE_MS = ("all_ms", "lag_ms", "poll_ms", "look_ms", "plan_ms", "wait_ms", "own_ms", "ref_ms", "rounds", "calls")
+S_TIME = sel("getCurrentBlockTimestamp()")
+TRY = {"since": round(clock()), "job": None, "chain": None, "stop": False, "calm": None, "at": 0.0, "turn": 0, "slot_ok": set(), "rows": {}, "input": {}, "rest": {}}      # 練習だけの控え
+TRY_POOL = ThreadPoolExecutor(2)                # 練習の本体と、その中の 1 チェーンの見張り（本物の POOL は使わない）
+OWN = ("SEEN", "BOOK", "JOBS", "NEXT", "ROWS", "GASES", "FEES")      # 写しでは空から始めるもの
+SEED = ("market", "routes", "good")             # 写しに渡す state（静かな間に本物が調べた市場と道）
+
+
+def practice_ready(state, chain):
+    """この在庫の道が、もう調べてあるか（本物の急落の時と同じ条件で測るため）。"""
+    comet, token, _, _ = PRACTICE[chain]
+    m = (state["market"].get(chain) or {}).get("comets") or {}
+    return comet in m and f"{chain}|{token}|{m[comet]['base']}" in state["routes"]
+
+
+def private_copy(chain, ask):
+    """いま動いているこの単位の関数の写し（名前 → 中身）。コードは同じ。見に行く先（覚えるもの・rpc）だけを別のものに替える。"""
+    mine = globals()
+    g = dict(mine)
+    for k, f in mine.copy().items():
+        if type(f) is type(kec) and f.__globals__ is mine:
+            g[k] = type(f)(f.__code__, g, k, f.__defaults__, f.__closure__)
+            g[k].__kwdefaults__ = f.__kwdefaults__
+    g.update({k: {} for k in OWN})
+    g.update(CHAINS={chain: CHAINS[chain]}, RUNNER_CTX={"alert": True}, MARKET_TTL=1e12, POOL=TRY_POOL, rpc=ask, practice_tick=lambda *a: None)
+    return g
+
+
+def see_block(ask, chain):
+    """ブロックの時刻 → それが見えた時刻 の差。警報の間と同じ間隔で聞き、時刻が進んだのを初めて見た所で測る。→ (差 ms, その 1 往復 ms)
+    時刻は秒までしか無い。Arbitrum は 1 秒に約 4 ブロックなので、その秒の最初のブロックができるまで（0〜0.25 秒）の分だけ大きく出る。"""
+    last, end = None, clock() + SEE_SEC
+    while clock() < end:
+        a = clock()
+        ts = int(ask(chain, "eth_call", [{"to": MULTICALL3, "data": "0x" + S_TIME.hex()}, "latest"]), 16)
+        b = clock()
+        if last is not None and ts > last:
+            return round((b - ts) * 1000), round((b - a) * 1000)
+        last = max(ts, last or 0)
+        time.sleep(LOOK[chain][0])
+    raise RuntimeError("ブロックの時刻が進まない")
+
+
+def waits_of(log, since):
+    """since より後に出した読み取りの [(始め, 終わり)…] → (順番に待った往復の数, どれかを待っていた秒数)。同時に出したものは 1 往復と数える。"""
+    n, busy, until = 0, 0.0, since
+    for a, b in sorted(x for x in log if x[0] >= since):
+        n += a >= until
+        busy += max(0.0, b - max(a, until))
+        until = max(until, b)
+    return n, busy
+
+
+def practice_run(chain, seed):
+    """練習 1 回（裏のスレッド）。→ 工程ごとの ms。依頼ができれば input（送る係の練習に渡すもの）、できなければ why。
+    lag_ms：ブロックの時刻 → 見えた時刻。look_ms：在庫を見る 1 回。plan_ms：在庫が見えてから依頼ができるまで（うち wait_ms は返事待ち、own_ms は自分の計算）。
+    all_ms：ブロックの時刻 → 依頼（lag の 1 往復を、実際の見方の 1 回に置き換えた和）。ref_ms：決まった計算の所要（ほかのプロセスとの、CPU の速さの比べ用）。"""
+    (comet, token, slot, add), out, log, over, seen = PRACTICE[chain], {}, [], {}, []
+
+    def ask(ch, method, params, timeout=5):
+        if TRY["stop"]:                         # 警報か在庫が出た：続きは聞かない
+            raise RpcError({"message": "practice stopped"})
+        if over and method in ("eth_call", "eth_estimateGas"):
+            params = [*params[:2], {**over, **(params[2] if len(params) > 2 else {})}]
+        a = clock()
+        try:
+            return rpc(ch, method, params, timeout)
+        finally:
+            log.append((a, clock()))
+    try:
+        a = clock()
+        for i in range(300):
+            kec(b"%d" % i)
+        out["ref_ms"] = round((clock() - a) * 1000, 1)
+        out["lag_ms"], out["poll_ms"] = see_block(ask, chain)
+        key = "0x" + kec(words(comet, slot)).hex()
+        have = int(ask(chain, "eth_call", [{"to": token, "data": "0x" + (S_BALANCE + words(comet)).hex()}, "latest"]), 16)
+        if chain not in TRY["slot_ok"]:         # 書き換える番地が、本当に Comet の残高の場所か（1 回だけ確かめる）
+            if int(ask(chain, "eth_getStorageAt", [token, key, "latest"]), 16) != have:
+                raise RuntimeError("残高の番地が合わない")
+            TRY["slot_ok"].add(chain)
+        over[token] = {"stateDiff": {key: "0x%064x" % (have + add)}}
+        g = private_copy(chain, ask)
+        real = g["read_stock"]
+
+        def look(*x, **k):
+            r = real(*x, **k)
+            seen.append(clock())
+            return r
+        g["read_stock"] = look
+        log.clear()
+        a = clock()
+        r = g["step"](seed)
+        b = clock()
+        err = (r.get("error_detail") or [None])[-1]
+        if not seen:
+            raise RuntimeError(f"在庫が読めない {err}")
+        n, busy = waits_of(list(log), seen[0])
+        out.update(look_ms=round((seen[0] - a) * 1000), plan_ms=round((b - seen[0]) * 1000), wait_ms=round(busy * 1000),
+                   rounds=n, calls=sum(x >= seen[0] for x, _ in list(log)), looks=len(seen))
+        out["own_ms"] = out["plan_ms"] - out["wait_ms"]
+        cand, its = (r.get("candidates") or [{}])[-1], r.get("intents") or []
+        out.update({k: cand[k] for k in ("stock_usd", "net_usd", "hops", "paths", "gas_src", "send_usd") if k in cand})
+        if its:
+            out["all_ms"] = out["lag_ms"] - out["poll_ms"] + out["look_ms"] + out["plan_ms"]
+            out["input"] = {"chain": chain, "data": its[0]["data"], "stock": {"token": token, "holder": comet, "slot": slot, "add": str(add)}, "t": round(b, 1)}
+        else:
+            out["why"] = ("依頼ができない " + json.dumps({"result": cand.get("result"), "over_limit": cand.get("over_limit"), "fail": r.get("fail_kind"),
+                                                 "revert": r.get("revert_detail"), "error": err}, ensure_ascii=False))[:300]
+    except Exception as e:  # noqa: BLE001
+        out["why"] = f"{type(e).__name__}: {str(e)[:200]}"
+    if TRY["stop"] and "why" in out:
+        out["stopped"] = True
+    return out
+
+
+def unquiet(res):
+    """練習を休む理由。無ければ None。"""
+    ctx, rows = live_ctx() or {}, res["chains"]
+    if ctx.get("alert") or ctx.get("crash"):
+        return "警報"
+    if res.get("intents") or any(r.get("lots") for r in rows.values()):
+        return "在庫"
+    if any((rows.get(c) or {}).get("again", 99) <= fast for c, (fast, _) in LOOK.items()):      # 自分が読んだ値段が動いて、「警報の間」の間隔で見ている
+        return "値動き"
+    return None
+
+
+def pct(xs):
+    x = sorted(xs)
+    return {"p50": x[len(x) // 2], "p95": x[int((len(x) - 1) * 0.95)], "n": len(x)} if x else None
+
+
+def practice_note(res, chain, out):
+    """練習 1 回の結果を控えに足し、成績表に置く（失敗の理由も残す）。途中で止めたものは、道の故障ではないので数だけ。"""
+    if out.pop("stopped", False):
+        TRY["rest"]["途中で止めた"] = TRY["rest"].get("途中で止めた", 0) + 1
+        return
+    if "input" in out:
+        TRY["input"][chain] = out.pop("input")
+    rows = TRY["rows"].setdefault(chain, [])
+    rows.append({"at": time.strftime("%m-%d %H:%M", time.gmtime(clock() + 9 * 3600)), **out})
+    del rows[:-PRACTICE_KEEP]
+    res["practice"] = list(TRY["input"].values())
+    res["practice_ms"] = {"since": TRY["since"], **{c: {
+        "n": len(rs), "done": sum("why" not in x for x in rs), **{k: pct([x[k] for x in rs if k in x and "why" not in x]) for k in PRACTICE_MS},
+        "fails": [x for x in rs if "why" in x][-3:], "last": rs[-1]} for c, rs in TRY["rows"].items()}}
+
+
+def practice_tick(state, res):
+    """本物の step の終わりに 1 回呼ぶ。静かな時だけ練習を裏で始め、終わっていれば結果を成績表に置く。待たない。"""
+    now, why, job = clock(), unquiet(res), TRY["job"]
+    if why:
+        TRY.update(stop=True, calm=None)
+        TRY["rest"][why] = TRY["rest"].get(why, 0) + 1
+    elif TRY["calm"] is None:
+        TRY["calm"] = now
+    if job and job.done():
+        TRY["job"] = None
+        practice_note(res, TRY["chain"], job.result())
+    elif not job and not why and now - TRY["calm"] >= CALM_SEC and now - TRY["at"] >= EVERY_SEC:
+        chain = list(PRACTICE)[TRY["turn"] % len(PRACTICE)]
+        TRY["turn"] += 1                        # 道をまだ調べていないチェーンは飛ばす（次の回に、次のチェーン）
+        if practice_ready(state, chain):
+            seed = {p: {k: v for k, v in state[p].items() if k == chain or k.startswith(chain + "|")} for p in SEED}
+            TRY.update(stop=False, at=now, chain=chain, job=TRY_POOL.submit(practice_run, chain, seed))
+    if why:                                     # 古い入力で、送る係の練習が続かないように
+        TRY["input"].clear()
+        res["practice"] = []
+    res["practice_rest"] = dict(TRY["rest"])
+
+
 def step(state: dict) -> dict:
     t0 = clock()
     res = blank()
@@ -966,6 +1146,10 @@ def step(state: dict) -> dict:
     by = state.get("buyers", {})
     res.update({"race_cum": state.get("race_cum"), "races_last": state.get("races", [])[-3:], "open_episodes": len(state["episodes"]),
                 "top_buyers": list(by.items())[:5], "earner_seen": sum(by.get(e, 0) for e in EARNERS), "sec": round(clock() - t0, 2)})
+    try:
+        practice_tick(state, res)
+    except Exception as e:  # noqa: BLE001  練習の失敗で、本物の見張りを止めない
+        res["practice_err"] = str(e)[:160]
     return res
 
 

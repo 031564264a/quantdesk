@@ -1182,16 +1182,20 @@ def _wake():
         w.poke()
 
 
+LAND_STEP = {"base": 0.2, "arbitrum": 0.25, "optimism": 2.0}      # ブロックの間隔（秒）。12-31：Arbitrum・Optimism を足した（計測だけ）
+
+
 def landing(chain, rec, last_ok, t_sent):
     """12-26：見つけてから・送ってから、取引の入ったブロックの時刻まで（ms）。Base は 0.2 秒ごとなのに時刻は秒までしか書かれないので、
-    秒が変わった所のブロックから数えて 0.2 秒刻みに直す。計測だけ：読めなければ空。"""
-    if chain != "base" or not rec:
+    秒が変わった所のブロックから数えて 0.2 秒刻みに直す。計測だけ：読めなければ空。
+    12-31：Arbitrum は約 0.25 秒ごと（きっちりではない）なので、最大 0.25 秒ほど短く出る。Optimism は 2 秒ごとで、時刻がそのまま使える。"""
+    if chain not in LAND_STEP or not rec:
         return {}
     try:
         n = int(rec["blockNumber"], 16)
         ts = {k: int(rpc(chain, "eth_getBlockByNumber", [hex(k), False])["timestamp"], 16) for k in range(n - 5, n + 1)}
         edge = max(k for k in ts if k - 1 in ts and ts[k] > ts[k - 1])
-        at = ts[edge] + (n - edge) * 0.2
+        at = ts[edge] + (n - edge) * LAND_STEP[chain]
         return {"land_after_send_ms": _ms(t_sent, at), "land_after_intent_ms": _ms(last_ok, at), "tx_index": int(rec["transactionIndex"], 16)}
     except Exception:  # noqa: BLE001
         return {}
@@ -2931,22 +2935,40 @@ _PRACTICE = {}
 
 
 def practice(unit, chain, to, data, over, limits):
-    """→ 工程ごとの所要（ms）。最後まで通れば total_ms がある。通らなければ why。"""
+    """→ 工程ごとの所要（ms）。最後まで通れば total_ms がある。通らなければ why と、止まった工程（at_stage）・そこまでの ms（fail_ms）。"""
     import rlp
-    stage, t0 = {}, time.time()
+    stage, t0, at = {}, time.time(), "試算"
     try:
         f_call, f_gas, f_fee, f_px, f_bal, f_nonce, f_logs = ask_all(chain, to, data, limits, stage, over, state_tag({"pending": unit in EV_UNITS}, chain))
-        f_call.result()
-        gas = int(int(f_gas.result(), 16) * 1.2)
-        max_fee, tip, _ = f_fee.result()
+        f_crowd = None if chain in NO_CROWD or unit in EV_UNITS else AUX_POOL.submit(timed, stage, "r_crowd_ms", crowd_read, chain)      # 本番と同じ：混み具合を見るチェーンだけ
+        call_hex = f_call.result()
+        at = "ガスの見積もり"
+        est = int(f_gas.result(), 16)
+        gas = int(est * 1.2)
+        at = "手数料・値段・残高"
+        max_fee, tip, cap = f_fee.result()
         npx, bal = f_px.result() or 0, int(f_bal.result(), 16)
         stage["quote_ms"] = _ms(t0, time.time())
-        floor = (max_fee - tip) * 9 // 16 + tip
+        fee0, floor = (max_fee, tip) if max_fee < cap else None, (max_fee - tip) * 9 // 16 + tip
         max_fee = fit_fee(max_fee, floor, gas, npx, limits.get("x_per_tx_usd", 0), bal)
-        t1 = time.time()
-        safe, why, net = no_trap_check(chain, to, data, gas * max_fee / 1e18 * npx, (gas, floor), f_logs)
+        at, t1, cost = "閉じ込めの確認", time.time(), gas * max_fee / 1e18 * npx
+        safe, why, net = no_trap_check(chain, to, data, cost, (gas, floor), f_logs)
         stage["trap_ms"] = _ms(t1, time.time())
-        t2 = time.time()
+        if unit not in EV_UNITS:      # 12-31：Moonwell のほかは、本番が送る直前に見る「上限」と「払う値段」（fee_plan）も同じ順で通す。Moonwell の測り方は前のまま
+            at = "上限と払う値段"
+            stage["cost_usd"], stage["bal_usd"] = round(cost, 4), round(bal / 1e18 * npx, 2)      # この取引に払う上限と、いまの残高（急落の日はガスの値段が上がる。何本分あるかを見る）
+            if not cap or not npx:
+                raise RuntimeError("ガスの上限・価格が無い")
+            if cost > limits.get("x_per_tx_usd", 0):
+                raise RuntimeError(f"ガス代の上限 ${cost:.4f}")
+            try:
+                crowd = f_crowd.result(timeout=1) if f_crowd else None
+            except Exception as e:  # noqa: BLE001  本番と同じ：混み具合が読めなければ、今までの値段のまま
+                crowd, stage["crowd_err"] = None, str(e)[:100]
+            why, max_fee, tip, _ = fee_plan(unit, chain, limits, data, call_hex, None if net is None else net + cost, safe, why, limits.get("x_per_tx_usd", 0) * 0.999,
+                                            gas, max_fee, tip, cap, fee0, floor, npx, bal, 1.0, est, crowd)
+            safe = not why
+        at, t2 = "取引の組み立て", time.time()
         nonce = int(f_nonce.result(3), 16)
         kec(b"\x02" + rlp.encode([chain_id(chain), nonce, tip, max_fee, gas, bytes.fromhex(to[2:]), 0, bytes.fromhex(data[2:]), []]))
         stage["build_ms"] = _ms(t2, time.time())
@@ -2955,7 +2977,7 @@ def practice(unit, chain, to, data, over, limits):
         if not safe:
             stage["why"] = str(why)[:160]
     except Exception as e:  # noqa: BLE001
-        stage["why"] = f"{type(e).__name__}: {str(e)[:160]}"
+        stage.update(why=f"{type(e).__name__}: {str(e)[:160]}", at_stage=at, fail_ms=_ms(t0, time.time()))
     return stage
 
 
@@ -2969,12 +2991,23 @@ def recover_ms():
     return round((time.time() - t) * 1000, 1)
 
 
-def practice_over(cash):
-    """「この市場に現金がある」ことにする状態の書き換え（トークンの残高と、市場の帳簿の現金）。"""
+def practice_over(cash, book=True):
+    """「この市場に現金がある」ことにする状態の書き換え（トークンの残高と、市場の帳簿の現金）。book=False は残高だけ。"""
     key = kec(bytes(12) + bytes.fromhex(cash["holder"][2:]) + int(cash["slot"]).to_bytes(32, "big"))
     val = "0x" + int(cash["amount"]).to_bytes(32, "big").hex()
-    return {cash["token"]: {"stateDiff": {"0x" + bytes(key).hex(): val}},
-            cash["holder"]: {"stateDiff": {"0x" + (20).to_bytes(32, "big").hex(): val}}}      # 市場が自分で数えている現金（getCash は残高とこの値の小さい方）
+    over = {cash["token"]: {"stateDiff": {"0x" + bytes(key).hex(): val}}}
+    if book:
+        over[cash["holder"]] = {"stateDiff": {"0x" + (20).to_bytes(32, "big").hex(): val}}      # 市場が自分で数えている現金（getCash は残高とこの値の小さい方）
+    return over
+
+
+def stock_over(chain, s):
+    """「Comet に担保の在庫がある」ことにする状態の書き換え。割引で買える量は「担保トークンの Comet の残高 − 帳簿の担保の合計」なので、残高だけを、いまの値より add 多くする（帳簿は触らない）。
+    残高は練習の直前に読み直す：単位が入力を作った後に預け入れ・引き出しがあると、作った時の残高のままでは在庫が減って見える。"""
+    if not all(re.fullmatch(r"0x[0-9a-fA-F]{40}", str(s[k])) for k in ("token", "holder")) or not 0 <= int(s["slot"]) < 2 ** 32 or not 0 < int(s["add"]) < 2 ** 128:
+        raise ValueError("在庫の書き方が違う")
+    have = int(rpc(chain, "eth_call", [{"to": s["token"], "data": "0x70a08231" + s["holder"][2:].lower().rjust(64, "0")}, "latest"]), 16)
+    return practice_over({**s, "amount": have + int(s["add"])}, book=False)
 
 
 def practice_input_of(unit):
@@ -2996,28 +3029,83 @@ def practice_once():
             time.sleep(PRACTICE_GAP_SEC)
             if chain_busy(chain) or _hot(b, unit, time.time()):
                 continue
-        st = practice(unit, chain, to, data, practice_over(pr["cash"]), limits)
-        rows = _PRACTICE.setdefault(unit, [])
-        rows.append(st)
-        del rows[:-PRACTICE_KEEP]
+        practice_keep(unit, practice(unit, chain, to, data, practice_over(pr["cash"]), limits))
         n += 1
     if n:
-        keys_ = ("total_ms", "quote_ms", "trap_ms", "build_ms", "r_call_ms", "r_gas_ms", "r_fee_ms", "r_px_ms", "r_bal_ms", "r_nonce_ms", "r_sim_ms")
-        jsave(OUT.with_name("ai_live_practice.json"), {
-            "updated": jst(), "v": 2, "recover_ms": recover_ms(), "price_site_ms": pct(_WARM_MS), "kms_ping_ms": pct(_KMS_MS), "hot_age_ms": _ms((_HOT.get("base") or {}).get("t") or time.time(), time.time()),
-            "units": {u: {"n": len(rs), "done": sum(1 for x in rs if "total_ms" in x), "safe": sum(1 for x in rs if x.get("safe")),
-                          **{k: pct([x[k] for x in rs if k in x and "total_ms" in x]) for k in keys_}, "last": rs[-1]} for u, rs in _PRACTICE.items()}})
+        practice_save()
     return n
 
 
+def practice_keep(key, st):
+    rows = _PRACTICE.setdefault(key, [])
+    rows.append(st)
+    del rows[:-PRACTICE_KEEP]
+
+
+def practice_save():
+    """練習の成績を ai_live_practice.json に書く。割引買いの分（単位@チェーン）は、通らなかった回の理由と工程（fails）、休んでいる理由（rest）も。"""
+    keys_ = ("total_ms", "quote_ms", "trap_ms", "build_ms", "r_call_ms", "r_gas_ms", "r_fee_ms", "r_px_ms", "r_bal_ms", "r_nonce_ms", "r_sim_ms")
+    more = lambda u, rs: {} if u in EV_UNITS else {"r_crowd_ms": pct([x["r_crowd_ms"] for x in rs if "r_crowd_ms" in x and "total_ms" in x]), "fails": [x for x in rs if not x.get("safe")][-5:]}  # noqa: E731
+    jsave(OUT.with_name("ai_live_practice.json"), {
+        "updated": jst(), "v": 2, "recover_ms": recover_ms(), "price_site_ms": pct(_WARM_MS), "kms_ping_ms": pct(_KMS_MS), "hot_age_ms": _ms((_HOT.get("base") or {}).get("t") or time.time(), time.time()),
+        "units": {u: {"n": len(rs), "done": sum(1 for x in rs if "total_ms" in x), "safe": sum(1 for x in rs if x.get("safe")),
+                      **{k: pct([x[k] for x in rs if k in x and "total_ms" in x]) for k in keys_}, "last": rs[-1], **more(u, rs)} for u, rs in _PRACTICE.items()},
+        **({"rest": dict(_PRACTICE_REST)} if _PRACTICE_REST else {})})
+
+
+# ---- 割引買い（Compound v3 の在庫）の練習。12-31：Arbitrum・Optimism は本番の送信が 0 件で、送る道が最後まで通るか・何 ms かかるかを、急落の日の前に確かめておく。notes/2026-12-31-0930-arb-practice.md ----
+# 単位が静かな時に作った依頼（作り物の在庫で、本番と同じ見つけ方・決め方をしたもの）を成績表の practice に置く。ここではそれを、在庫があることにして署名の直前まで通す。
+# 署名の係・送信・番号の取り置き・帳簿には触れない（Moonwell の練習と同じ）。1 つの入力は 1 回だけ（live の口を使うと、同じチェーンのほかの口の枠が 10 秒減るため）
+PRACTICE_STOCK = ("fb_auction_comet_multi",)
+PRACTICE_OLD_SEC = 900                 # これより前に作られた入力は使わない（値段が動いたための取り消しを、道の故障と見分ける）
+_PRACTICE_SEEN, _PRACTICE_REST = {}, {}      # 「単位@チェーン」→ 通した入力の時刻・まだ通していない理由
+
+
+def practice_stock_once():
+    """まだ通していない入力を 1 つだけ通す。→ 通した数（0 か 1）"""
+    reg, b, limits, now, pick = jload(REG, {}), board(), load_limits(), time.time(), only_units()
+    for unit in PRACTICE_STOCK:
+        prs = practice_input_of(unit)
+        for pr in [x for x in prs if isinstance(x, dict)] if isinstance(prs, list) else []:
+            chain, data, t = str(pr.get("chain")), str(pr.get("data") or ""), float(pr.get("t") or 0)
+            key, to = f"{unit}@{chain}", (reg.get(unit) or {}).get(chain)
+            if _PRACTICE_SEEN.get(key) == t:
+                continue
+            rest = ("動かす一覧に無い" if pick and unit not in pick else "入力が古い" if now - t > PRACTICE_OLD_SEC else "本物の依頼がある" if any(_hot(b, u, now) for u in reg)
+                    else "同じチェーンの結果待ち・番号を使っている" if chain_busy(chain) or burst_quiet(chain, now) else None)
+            if rest:
+                _PRACTICE_REST[key] = f"{jst(now)} {rest}"
+                continue
+            _PRACTICE_REST.pop(key, None)
+            _PRACTICE_SEEN[key] = t
+            try:                       # 本番と同じ入口の確かめ（関門・契約の番地・関数）
+                ok, probs, cfg = gate(unit, b)
+                if not ok or not to:
+                    raise RuntimeError("関門：" + "; ".join(probs[:3]) if not ok else "その単位のそのチェーンに契約が無い")
+                if not re.fullmatch(r"0x[0-9a-fA-F]+", data) or data[:10].lower() != selector_of(cfg["src"], cfg["entry"]):
+                    raise RuntimeError("関数が live.yaml の entry でない")
+                over = stock_over(chain, pr["stock"])
+            except Exception as e:  # noqa: BLE001
+                st = {"why": str(e)[:200], "at_stage": "始める前"}
+            else:
+                st = practice(unit, chain, to, data, over, limits)
+            st.update(at=jst(now), input_age_sec=round(now - t))
+            practice_keep(key, st)
+            practice_save()
+            return 1
+    return 0
+
+
 def _practice_loop():
-    while True:
-        time.sleep(PRACTICE_SEC)
-        try:
-            if not burst_quiet("base") and not KILL.exists():
-                practice_once()
-        except Exception as e:  # noqa: BLE001
-            print("practice", str(e)[:200], flush=True)
+    while True:                        # Moonwell の練習は今までどおり PRACTICE_SEC ごと。割引買いの分は、そのちょうど間で（続けて流すと、後の方が読み取りの枠を待って遅く出る）
+        t = time.time()
+        for sec, fn in ((PRACTICE_SEC / 2, practice_stock_once), (PRACTICE_SEC, practice_once)):
+            time.sleep(max(0.0, t + sec - time.time()))
+            try:
+                if not burst_quiet("base") and not KILL.exists():
+                    fn()
+            except Exception as e:  # noqa: BLE001
+                print("practice", str(e)[:200], flush=True)
 
 
 def fee_plan(unit, chain, limits, data, call_hex, got_usd, safe, why, room, gas, max_fee, tip, cap, fee0, floor, npx, bal, p_ok, est=None, crowd=None):
