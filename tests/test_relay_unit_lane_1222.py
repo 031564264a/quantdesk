@@ -18,6 +18,8 @@ def test_only_deployed_units_and_only_reads_move(tmp_path, monkeypatch):
     assert rr.effective_lane("paper", "fb_a", "eth_sendRawTransaction") == "paper"
     assert rr.effective_lane("paper", "fb_gone", "eth_call") == "paper" and rr.effective_lane("paper", "fb_b", "eth_call") == "paper"
     assert rr.effective_lane("research", "fb_a", "eth_call") == "research" and rr.effective_lane("live", "fb_a", "eth_call") == "live"
+    for u in rr.MEASURE_UNITS:                                            # 契約を置く前に、置いた後と同じ列で速さを測る単位。送信の命令と、ほかの列は移さない
+        assert [rr.effective_lane(a, u, b) for a, b in (("paper", "eth_call"), ("paper", "eth_sendRawTransaction"), ("research", "eth_call"), ("live", "eth_call"))] == ["unit", "paper", "research", "live"]
     f.write_text("broken")
     rr._DEPLOYED["at"] = -1e18
     assert rr.effective_lane("paper", "fb_a", "eth_call") == "unit"      # 読めない時は前のまま

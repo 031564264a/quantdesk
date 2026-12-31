@@ -342,9 +342,14 @@ def deployed_units(now=None) -> frozenset:
     return _DEPLOYED["units"]
 
 
+# 12-31：契約を置く前に、置いた後と同じ列で速さを測る単位。paper の列は見張りに譲るので、Base では読み取り 1 本に平均 1.4 秒かかり（unit の列は 0.1 秒）、
+# 練習が 4 回とも最後まで行かず、見込みの票に書く「自分の遅れ」を測れなかった。契約を置けば deployed_units() に入るので、ここからは消す
+MEASURE_UNITS = frozenset({"fb_sweep_comet"})
+
+
 def effective_lane(lane: str, caller: str, method: str) -> str:
-    """paper の列に来た、本番に出ている単位の読み取りだけを unit に移す（送信の命令は移さない）。"""
-    if lane == "paper" and not method.startswith("eth_send") and (caller == "runner_heads" or caller in deployed_units()):
+    """paper の列に来た、本番に出ている単位（と、置く前に速さを測っている単位）の読み取りだけを unit に移す（送信の命令は移さない）。"""
+    if lane == "paper" and not method.startswith("eth_send") and (caller == "runner_heads" or caller in MEASURE_UNITS or caller in deployed_units()):
         return UNIT_LANE
     return lane
 
@@ -818,13 +823,17 @@ class Router:
                 wide = True
         return (max(lims) if lims else None), wide
 
-    def report_error(self, p: Provider, kind: str, err=None, method=None):
+    def report_error(self, p: Provider, kind: str, err=None, method=None, only=None):
+        """失敗した口を休ませる。only に書いたメソッドがあれば、口ごとではなく、そのメソッドだけを休ませる。"""
         p.errors[kind] += 1
         with self.lock:
             now = self.clock()
-            p.note_result(now, True)
-            sec = p.back_off(now, kind) if kind in BACKOFF_FIRST else COOLDOWN.get(kind, 30)
-            p.cooldown_until = max(p.cooldown_until, now + sec)
+            if only:
+                p.bad_methods[only] = max(p.bad_methods.get(only, 0), now + COOLDOWN.get(kind, 30))
+            else:
+                p.note_result(now, True)
+                sec = p.back_off(now, kind) if kind in BACKOFF_FIRST else COOLDOWN.get(kind, 30)
+                p.cooldown_until = max(p.cooldown_until, now + sec)
         if err is not None:
             note_last_err(p, kind, err, method, self.clock())
 
@@ -1171,6 +1180,8 @@ class Router:
                 p.used_month += 1
                 p.calls += 1
                 self.usage[(lane, p.name)] += 1
+            # 観測のログを見張りの口に少しだけ通す所（LOG_TRICKLE）では、重いログ 1 本の失敗で口ごと休ませない（本番の見張りと、送る直前の確かめまで、いちばん新しい口を失う）
+            only = method if lane == "research" and method == "eth_getLogs" and p.spare and chain in LOG_TRICKLE else None
             since, out, ask = self.clock(), ask, send
             if quick and out is send and p.slow.get(method, 0.0) > since:
                 out = send.longer      # いつも遅い所しか空いていない：はじめから長く待つ
@@ -1182,10 +1193,10 @@ class Router:
                     again, ask, tried = True, send.longer, tried - {p.name}
                 continue
             except TimeoutError:
-                self.report_error(p, "timeout")
+                self.report_error(p, "timeout", only=only)
                 continue
             except Exception:
-                self.report_error(p, "server_error")
+                self.report_error(p, "server_error", only=only)
                 continue
             p.cuts = 0
             if quick and out is not send:
@@ -1217,7 +1228,7 @@ class Router:
                 last_plan_err = res
                 continue
             if err and is_rate_error(err):
-                self.report_error(p, "rate_limited", err, method)
+                self.report_error(p, "rate_limited", err, method, only)
                 continue
             if err and is_blocked_page(err):
                 self.report_error(p, "blocked_page", err, method)
@@ -1265,7 +1276,7 @@ class Router:
                 last_plan_err = res
                 continue
             if not isinstance(res, dict) or ("result" not in res and not err):
-                self.report_error(p, "bad_response")
+                self.report_error(p, "bad_response", only=only)
                 continue
             with self.lock:
                 p.note_result(self.clock(), False)

@@ -858,3 +858,30 @@ def test_the_observer_gets_one_wide_log_read_every_two_seconds():
         r.unit_waiting[chain] = 0
         now[0] += 5
         assert ask(r, chain) == "base_public"                         # 見張りが待っていなければ、どのチェーンも前と同じく使える
+
+
+@pytest.mark.parametrize("bad, kind", [(TimeoutError(), "timeout"), (RuntimeError("503"), "server_error"), ({"jsonrpc": "2.0", "id": 1}, "bad_response"),
+                                       ({"jsonrpc": "2.0", "id": 1, "error": {"code": 429, "message": "too many requests"}}, "rate_limited")])
+def test_a_failed_log_read_of_the_observer_does_not_rest_the_freshest_door(bad, kind):
+    """観測の重いログが 1 本失敗しても、休むのはその口のログの読み取りだけ。本番の見張りと送る直前の確かめは、同じ口を使い続ける。ほかの列・ほかのチェーンは前と同じ（口ごと休む）。"""
+    logs = [{"address": "0x" + "1" * 40, "fromBlock": "0x1", "toBlock": hex(45_000)}]
+
+    def send(p, body):
+        if isinstance(bad, Exception):
+            raise bad
+        return bad, 1.0
+
+    for chain, lane, whole in ((B, "research", False), (B, "paper", True), ("optimism", "research", True)):
+        now = [1000.0]
+        r = relay(now, chain)
+        r.sleep, r.providers = lambda s: None, [p for p in r.providers if p.spare]
+        door, = r.providers
+        door.lanes = ["live", "paper", "research"]
+        r.live_real[chain] = r.live_seen[chain] = -1e9
+        assert r.call(lane, chain, "eth_getLogs", logs, send)["error"]["message"].startswith("no capacity") and door.errors[kind] == 1
+        assert (door.cooldown_until > now[0]) is whole and ("eth_getLogs" in door.bad_methods) is not whole
+        assert (r.pick("live", chain, "eth_call", ()) is None) is whole
+        if not whole:                                        # ログの読み取りは、休みの後にまた使う
+            assert r.pick("research", chain, "eth_getLogs", (), span=45_000) is None
+            now[0] += rr.COOLDOWN[kind] + 1
+            assert r.pick("research", chain, "eth_getLogs", (), span=45_000) is door
