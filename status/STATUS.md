@@ -1,4 +1,4 @@
-# STATUS（12-31 09:18 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-31 09:23 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md。要点の 1 枚は agents/rules.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -10,6 +10,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service
 - 健康診断：問題なし
+- お知らせ（オーナーの操作は要らない）：いちばん速い口（chainstack_base）の月の無料枠が切れている。送る直前の確かめが遅くなる（戻れば自動でまた使う）
 - liq_flash_l2：候補 7870・試算プラス 0・送信 3・着地 0（これまでの合計。休ませた市場の分も含む）
 - 止めてある本番 bot：morpho_hold_base, liq_morpho_base
 - 24 時間：売買 +0.00 ドル（利益 0.00・失敗のガス代 0.00・送信 0 回）・デプロイ代 0.06 ドル（1 回）
@@ -21,7 +22,7 @@
 - 判断：取れる額そのものが小さい：本番の手取り -12.37 ドル、paper で後のブロックでも残ったプラスは合計 0.98 ドル（2 本）。数を増やす・速くする前に、見込みの票（agents/process.md 2）で取れる額を測る
 - 型×チェーンで機会 0（止める候補）：arb:ink, liq:polygon, liq:linea, keeper:base, keeper:scroll, liq:gnosis, liq:ink, scout:multi, scout:base, scout:arbitrum, scout:optimism, scout:polygon
 
-## 狙う清算市場（markets.md。測ったのは 12-31 09:16 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
+## 狙う清算市場（markets.md。測ったのは 12-31 09:21 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - comp2_bsc_0x14e134：点数 1.502・24h 3 件・純益 1.95 ドル・清算者 1・遅い割合 0.67
 - aave_auto_mantle_0xcfa5ae：点数 0.084・24h 53 件・純益 0.37 ドル・清算者 4・遅い割合 0.81
 - aave2_polygon：点数 0.046・24h 3 件・純益 0.32 ドル・清算者 3・遅い割合 0.33
