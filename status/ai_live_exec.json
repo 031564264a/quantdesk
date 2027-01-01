@@ -1,10 +1,15 @@
 {
- "updated": "2027-01-01 16:04 JST",
+ "updated": "2027-01-01 16:19 JST",
  "mode": "execute",
  "sent": [],
  "skipped": {},
- "pickup_ms": null,
- "execute_ms": 21,
+ "pickup_ms": {
+  "p50": 10,
+  "p95": 10,
+  "p99": 10,
+  "n": 1
+ },
+ "execute_ms": 17,
  "last_skips": [
   {
    "unit": "fb_liq_moonwell_base@base",
@@ -262,6 +267,28 @@
    "head": 104557515,
    "first": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted: 42\", \"data\": \"0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000",
    "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted: 42\", \"data\": \"0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "unit": "fb_liq_aave3_avax@avalanche",
+   "run": 1798787081.727,
+   "at": "2027-01-01 16:04 JST",
+   "age_ms": 136,
+   "stage_ms": {
+    "start_ms": 20,
+    "step_ms": 5665,
+    "pickup_ms": 11,
+    "r_nonce_ms": 53,
+    "r_px_ms": 80,
+    "r_crowd_ms": 88,
+    "r_bal_ms": 96,
+    "r_fee_ms": 103,
+    "r_call_ms": 117,
+    "checked_ms": 117
+   },
+   "intent": "0x949a87b4 純益 104.3134 ドル",
+   "head": 104585631,
+   "first": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
+   "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}"
   }
  ]
 }
