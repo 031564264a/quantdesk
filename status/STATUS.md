@@ -1,4 +1,4 @@
-# STATUS（01-02 08:03 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（01-02 08:18 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md。要点の 1 枚は agents/rules.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service
-- 健康診断：問題なし
+- 健康診断：**要対応** liq_flash_l2@polygon rpc_errors（ブロック 415 件中エラー 11 件（3%）：Invalid pointer in array at location 768 in payload）
 - お知らせ（オーナーの操作は要らない）：いちばん速い口（chainstack_base）の月の無料枠が切れている。送る直前の確かめが遅くなる（戻れば自動でまた使う）
 - liq_flash_l2：候補 7870・試算プラス 0・送信 6・着地 0（これまでの合計。休ませた市場の分も含む）
 - 止めてある本番 bot：morpho_hold_base, liq_morpho_base
@@ -22,15 +22,15 @@
 - 判断：取れる額そのものが小さい：本番の手取り -12.51 ドル、paper で後のブロックでも残ったプラスは合計 0.99 ドル（2 本）。数を増やす・速くする前に、見込みの票（agents/process.md 2）で取れる額を測る
 - 型×チェーンで機会 0（止める候補）：arb:ink, liq:polygon, keeper:base, keeper:scroll, liq:gnosis, liq:ink, scout:multi, scout:base, scout:arbitrum, scout:optimism, scout:polygon, scout:ethereum
 
-## 狙う清算市場（markets.md。測ったのは 01-02 08:00 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
-- morpho_base：点数 75.2・24h 19 件・純益 3025.04 ドル・清算者 6・遅い割合 0.05
+## 狙う清算市場（markets.md。測ったのは 01-02 08:18 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
+- morpho_base：点数 65.311・24h 22 件・純益 3064.86 ドル・清算者 7・遅い割合 0.05
 - aave_polygon：点数 22.893・24h 8 件・純益 1144.67 ドル・清算者 5・遅い割合 0.0
 - aave_ink：点数 4.255・24h 17 件・純益 297.86 ドル・清算者 7・遅い割合 0.0
 - comp2_base_0xedc817：点数 1.312・24h 3 件・純益 39.35 ドル・清算者 3・遅い割合 0.0
 - aave_arbitrum：点数 1.263・24h 23 件・純益 13.16 ドル・清算者 5・遅い割合 0.38
 
 ## 機会カード（cards.json）
-- 型に当てはまる（作るのは、見込みの票が通ってから） 2・清算 bot が見ている 6・もう単位がある 4・型が無い 28
+- 型に当てはまる（作るのは、見込みの票が通ってから） 2・清算 bot が見ている 6・もう単位がある 5・型が無い 28
 
 ## 作り手（直近）
 - card 12-26 02:08 openrouter:google error liq_aave_fork:hyperlend_hyperevm
