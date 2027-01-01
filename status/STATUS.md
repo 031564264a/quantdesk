@@ -1,4 +1,4 @@
-# STATUS（01-01 23:48 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（01-02 00:03 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md。要点の 1 枚は agents/rules.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -22,9 +22,9 @@
 - 判断：取れる額そのものが小さい：本番の手取り -12.48 ドル、paper で後のブロックでも残ったプラスは合計 0.99 ドル（2 本）。数を増やす・速くする前に、見込みの票（agents/process.md 2）で取れる額を測る
 - 型×チェーンで機会 0（止める候補）：arb:ink, liq:polygon, keeper:base, keeper:scroll, liq:gnosis, liq:ink, scout:multi, scout:base, scout:arbitrum, scout:optimism, scout:polygon, scout:ethereum
 
-## 狙う清算市場（markets.md。測ったのは 01-01 23:46 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
+## 狙う清算市場（markets.md。測ったのは 01-01 23:58 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - aave_auto_xdc_0x70d800：点数 814878244.979・24h 2 件・純益 8148782449.79 ドル・清算者 1・遅い割合 0.0
-- morpho_auto_worldchain_0xe741bc：点数 28.008・24h 64 件・純益 210.06 ドル・清算者 3・遅い割合 0.3
+- morpho_auto_worldchain_0xe741bc：点数 13.303・24h 46 件・純益 210.04 ドル・清算者 3・遅い割合 0.09
 - aave_ethereum：点数 7.453・24h 7 件・純益 70.31 ドル・清算者 5・遅い割合 0.43
 - morpho_ethereum：点数 2.686・24h 3 件・純益 80.57 ドル・清算者 3・遅い割合 0.0
 - comp2_avalanche_0xd8fcda：点数 1.903・24h 2 件・純益 38.06 ドル・清算者 2・遅い割合 0.0
