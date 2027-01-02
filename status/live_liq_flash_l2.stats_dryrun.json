@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 252713,
+  "blocks": 252773,
   "candidates": 2760,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,12 +9,12 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 3800,
+  "errors": 3804,
   "sim_best_net_usd": null,
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
-  "watching": 157,
-  "borrowers": 43087,
-  "last_error": "Invalid pointer in tuple at location 0 in payload",
+  "watching": 151,
+  "borrowers": 43044,
+  "last_error": "{\"code\": -32000, \"message\": \"err: insufficient funds for gas * price + value: address 0x7E57Ab1E0000000000000000000000000000B07A have 100000000000000000000000000 want 350488137400481480666000000000000",
   "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
@@ -81,17 +81,17 @@
   "skip_half_dust": 1764,
   "skip_no_coll": 706,
   "backoff_users": 2,
-  "backfill_back": 79596837,
-  "last_error_at": 1798869597,
-  "zombies_skipped": 208,
+  "backfill_back": 79516837,
+  "last_error_at": 1798871454,
+  "zombies_skipped": 209,
   "lost_liq": {
    "watched": 33,
    "known": 214,
    "unknown": 14
   },
   "loop_ms": {
-   "p50": 85.4,
-   "p90": 146.1,
+   "p50": 80.9,
+   "p90": 145.7,
    "n": 300
   },
   "head_gap": {
@@ -100,8 +100,8 @@
    "n": 300
   },
   "scan_sec": {
-   "p50": 119.0,
-   "p90": 178.6,
+   "p50": 120.1,
+   "p90": 176.4,
    "n": 50
   },
   "watch_mc_ms": {
@@ -143,75 +143,54 @@
     "on": true
    }
   },
-  "backfill_seen": 79596837,
-  "debt_seen_usd": 33911972,
+  "backfill_seen": 79516837,
+  "debt_seen_usd": 33997958,
   "watch_over": 0,
-  "watch_small": 57,
-  "warm": 289,
-  "interest_same": 36,
+  "watch_small": 55,
+  "warm": 291,
+  "interest_same": 25,
   "interest_due": [
    {
     "user": "0x8d2b080b013c2e9c07f4476c4ba6b466d85ab0dc",
     "asset": "0x1bfd67037b42cf73acf2047067bd4f2c47d9bfd6",
-    "debt_usd": 628.64,
-    "hf": 1.00039005,
-    "due_at": 1800576673
+    "debt_usd": 629.23,
+    "hf": 1.0003893,
+    "due_at": 1800583902
    },
    {
     "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
     "asset": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-    "debt_usd": 25.12,
-    "hf": 1.00213075,
-    "due_at": 1802382201
+    "debt_usd": 25.11,
+    "hf": 1.00212999,
+    "due_at": 1802382213
    },
    {
     "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
     "debt_usd": 149.15,
-    "hf": 1.00390413,
-    "due_at": 1802539134
-   },
-   {
-    "user": "0xed6fbe4fd5973ee40012840bf7be1910d857018f",
-    "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 1661.76,
-    "hf": 1.00403819,
-    "due_at": 1802936941
-   },
-   {
-    "user": "0xf610620c4bbbc1634059b5a70601cae79a5167fa",
-    "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 248.83,
-    "hf": 1.00441574,
-    "due_at": 1803315470
+    "hf": 1.00390279,
+    "due_at": 1802539147
    },
    {
     "user": "0x48519686648dd91a74f6f7c96495e365012086e1",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-    "debt_usd": 6541.98,
-    "hf": 1.00507724,
-    "due_at": 1803636004
+    "debt_usd": 6542.03,
+    "hf": 1.0050759,
+    "due_at": 1803636017
    },
    {
     "user": "0xeac812660156c8d41bf825c7be127a7f92849d7c",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
     "debt_usd": 266.29,
-    "hf": 1.00560049,
-    "due_at": 1804124423
+    "hf": 1.00559915,
+    "due_at": 1804124436
    },
    {
     "user": "0x84594e2b268d1eec7604aac35e7d8c47794dd8c5",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
     "debt_usd": 750.8,
-    "hf": 1.00688723,
-    "due_at": 1805323319
-   },
-   {
-    "user": "0x23c2cc27b330f000fbde559ccda5265c4c7f3dcc",
-    "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 224.87,
-    "hf": 1.00687451,
-    "due_at": 1805773760
+    "hf": 1.00688589,
+    "due_at": 1805323329
    }
   ],
   "v2": {
@@ -575,7 +554,7 @@
   "old_pool": false,
   "scan_carried": 0
  },
- "updated": 1798870661,
+ "updated": 1798871562,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
