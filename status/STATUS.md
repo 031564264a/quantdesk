@@ -1,4 +1,4 @@
-# STATUS（01-02 09:18 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（01-02 09:33 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md。要点の 1 枚は agents/rules.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -22,15 +22,15 @@
 - 判断：取れる額そのものが小さい：本番の手取り -12.56 ドル、paper で後のブロックでも残ったプラスは合計 0.99 ドル（2 本）。数を増やす・速くする前に、見込みの票（agents/process.md 2）で取れる額を測る
 - 型×チェーンで機会 0（止める候補）：arb:ink, liq:polygon, keeper:base, keeper:scroll, liq:gnosis, liq:ink, scout:multi, scout:base, scout:arbitrum, scout:optimism, scout:polygon, scout:ethereum
 
-## 狙う清算市場（markets.md。測ったのは 01-02 09:18 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
-- morpho_base：点数 53.337・24h 23 件・純益 3064.86 ドル・清算者 8・遅い割合 0.04
-- aave_arbitrum：点数 33.04・24h 24 件・純益 440.53 ドル・清算者 6・遅い割合 0.35
+## 狙う清算市場（markets.md。測ったのは 01-02 09:30 JST まで。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
+- aave_arbitrum：点数 57.021・24h 25 件・純益 928.25 ドル・清算者 7・遅い割合 0.33
+- morpho_base：点数 56.781・24h 32 件・純益 4821.61 ドル・清算者 11・遅い割合 0.03
 - aave_polygon：点数 23.206・24h 15 件・純益 1392.38 ドル・清算者 6・遅い割合 0.0
-- aave_ink：点数 4.313・24h 23 件・純益 301.93 ドル・清算者 7・遅い割合 0.0
-- aave_ethereum：点数 1.608・24h 10 件・純益 96.49 ドル・清算者 6・遅い割合 0.0
+- aave_ink：点数 4.316・24h 24 件・純益 302.14 ドル・清算者 7・遅い割合 0.0
+- aave_ethereum：点数 1.518・24h 12 件・純益 121.46 ドル・清算者 8・遅い割合 0.0
 
 ## 機会カード（cards.json）
-- 型に当てはまる（作るのは、見込みの票が通ってから） 2・清算 bot が見ている 7・もう単位がある 7・型が無い 28
+- 型に当てはまる（作るのは、見込みの票が通ってから） 2・清算 bot が見ている 8・もう単位がある 7・型が無い 28
 
 ## 作り手（直近）
 - card 12-26 02:08 openrouter:google error liq_aave_fork:hyperlend_hyperevm

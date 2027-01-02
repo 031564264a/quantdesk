@@ -1,15 +1,15 @@
 {
- "updated": "2027-01-02 09:19 JST",
+ "updated": "2027-01-02 09:34 JST",
  "mode": "execute",
  "sent": [],
  "skipped": {},
  "pickup_ms": {
-  "p50": 23,
+  "p50": 20,
   "p95": 38,
   "p99": 38,
-  "n": 12
+  "n": 13
  },
- "execute_ms": 13,
+ "execute_ms": 19,
  "last_skips": [
   {
    "unit": "fb_liq_moonwell_base@base",
@@ -432,6 +432,27 @@
    "head": 78245476,
    "first": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xeeddaac5000000000000000000000000000000000000000000000000000000000000000e\"}",
    "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xeeddaac5000000000000000000000000000000000000000000000000000000000000000e\"}"
+  },
+  {
+   "unit": "fb_liq_moonwell_early_base@base",
+   "run": 1798849540.348,
+   "at": "2027-01-02 09:25 JST",
+   "age_ms": 106,
+   "stage_ms": {
+    "start_ms": 387,
+    "step_ms": 2412,
+    "pickup_ms": 20,
+    "r_bal_ms": 0,
+    "r_px_ms": 0,
+    "r_fee_ms": 10,
+    "r_nonce_ms": 64,
+    "r_call_ms": 78,
+    "checked_ms": 79
+   },
+   "intent": "0x6fd879f5 早い入口 純益 0.1469 ドル",
+   "head": 78295720,
+   "first": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted: ChainlinkOEVWrapper: liquidation failed\", \"data\": \"0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000",
+   "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted: ChainlinkOEVWrapper: liquidation failed\", \"data\": \"0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000"
   }
  ]
 }
