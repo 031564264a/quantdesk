@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 251468,
+  "blocks": 251526,
   "candidates": 2760,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,12 +9,12 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 3765,
+  "errors": 3766,
   "sim_best_net_usd": null,
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
-  "watching": 183,
-  "borrowers": 43345,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+  "watching": 167,
+  "borrowers": 43314,
+  "last_error": "Invalid pointer in tuple at location 0 in payload",
   "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
@@ -81,17 +81,17 @@
   "skip_half_dust": 1764,
   "skip_no_coll": 706,
   "backoff_users": 2,
-  "backfill_back": 80836837,
-  "last_error_at": 1798851466,
-  "zombies_skipped": 173,
+  "backfill_back": 80756837,
+  "last_error_at": 1798852638,
+  "zombies_skipped": 208,
   "lost_liq": {
    "watched": 26,
    "known": 210,
    "unknown": 13
   },
   "loop_ms": {
-   "p50": 84.0,
-   "p90": 143.1,
+   "p50": 81.2,
+   "p90": 142.8,
    "n": 300
   },
   "head_gap": {
@@ -100,8 +100,8 @@
    "n": 300
   },
   "scan_sec": {
-   "p50": 113.2,
-   "p90": 175.1,
+   "p50": 110.3,
+   "p90": 169.8,
    "n": 50
   },
   "watch_mc_ms": {
@@ -143,26 +143,82 @@
     "on": true
    }
   },
-  "backfill_seen": 80836837,
-  "debt_seen_usd": 37319300,
+  "backfill_seen": 80756837,
+  "debt_seen_usd": 34012127,
   "watch_over": 0,
-  "watch_small": 60,
-  "warm": 334,
-  "interest_same": 17,
+  "watch_small": 61,
+  "warm": 284,
+  "interest_same": 38,
   "interest_due": [
+   {
+    "user": "0x8d2b080b013c2e9c07f4476c4ba6b466d85ab0dc",
+    "asset": "0x1bfd67037b42cf73acf2047067bd4f2c47d9bfd6",
+    "debt_usd": 630.56,
+    "hf": 1.00039377,
+    "due_at": 1800584183
+   },
+   {
+    "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
+    "asset": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+    "debt_usd": 25.11,
+    "hf": 1.00214172,
+    "due_at": 1802395078
+   },
+   {
+    "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
+    "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+    "debt_usd": 149.15,
+    "hf": 1.00392358,
+    "due_at": 1802494875
+   },
+   {
+    "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
+    "asset": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+    "debt_usd": 115.78,
+    "hf": 1.00235641,
+    "due_at": 1802749394
+   },
+   {
+    "user": "0xed6fbe4fd5973ee40012840bf7be1910d857018f",
+    "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+    "debt_usd": 1661.78,
+    "hf": 1.00405622,
+    "due_at": 1802923399
+   },
    {
     "user": "0xf610620c4bbbc1634059b5a70601cae79a5167fa",
     "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 248.82,
-    "hf": 1.00443441,
-    "due_at": 1803308456
+    "debt_usd": 248.84,
+    "hf": 1.00443377,
+    "due_at": 1803300701
+   },
+   {
+    "user": "0x48519686648dd91a74f6f7c96495e365012086e1",
+    "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+    "debt_usd": 6541.96,
+    "hf": 1.00509672,
+    "due_at": 1803578473
    },
    {
     "user": "0xeac812660156c8d41bf825c7be127a7f92849d7c",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-    "debt_usd": 266.26,
-    "hf": 1.00562067,
-    "due_at": 1804060995
+    "debt_usd": 266.29,
+    "hf": 1.00561998,
+    "due_at": 1804061007
+   },
+   {
+    "user": "0x84594e2b268d1eec7604aac35e7d8c47794dd8c5",
+    "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+    "debt_usd": 750.79,
+    "hf": 1.00690675,
+    "due_at": 1805245447
+   },
+   {
+    "user": "0x23c2cc27b330f000fbde559ccda5265c4c7f3dcc",
+    "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+    "debt_usd": 224.87,
+    "hf": 1.00689258,
+    "due_at": 1805750808
    }
   ],
   "v2": {
@@ -526,7 +582,7 @@
   "old_pool": false,
   "scan_carried": 0
  },
- "updated": 1798851759,
+ "updated": 1798852659,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {

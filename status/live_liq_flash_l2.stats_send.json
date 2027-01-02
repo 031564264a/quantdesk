@@ -75,11 +75,11 @@
   "scan_missed": 0,
   "old_pool": false
  },
- "updated": 1798851759,
+ "updated": 1798852659,
  "mode": "send",
  "loss_today_usd": 0.041169,
  "polygon": {
-  "blocks": 511486,
+  "blocks": 512085,
   "candidates": 3028,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -88,15 +88,15 @@
   "sent": 5,
   "landed": 0,
   "reverted": 5,
-  "errors": 1572,
+  "errors": 1589,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 168,
-  "last_error": "Invalid pointer in array at location 2976 in payload",
-  "seeded_from_dryrun": 166,
-  "borrowers": 4418,
+  "last_error": "Invalid pointer in tuple at location 64 in payload",
+  "seeded_from_dryrun": 183,
+  "borrowers": 4827,
   "skip_half_dust": 1919,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
@@ -161,17 +161,17 @@
   },
   "skip_no_coll": 1108,
   "backoff_users": 1,
-  "backfill_back": 80871868,
-  "last_error_at": 1798851748,
-  "zombies_skipped": 8,
+  "backfill_back": 80831868,
+  "last_error_at": 1798852540,
+  "zombies_skipped": 9,
   "scan_sec": {
    "p50": 11.2,
    "p90": 13.6,
    "n": 50
   },
   "loop_ms": {
-   "p50": 29.4,
-   "p90": 184.5,
+   "p50": 33.6,
+   "p90": 203.6,
    "n": 300
   },
   "head_gap": {
@@ -180,17 +180,17 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 134.4,
-   "p90": 205.8,
+   "p50": 139.8,
+   "p90": 335.2,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 406894,
-   "aave_updates": 131404,
-   "update_failed": 5304,
+   "updates": 407623,
+   "aave_updates": 131647,
+   "update_failed": 5306,
    "ready": 8,
    "not_positive": 0,
    "not_cash": 0,
@@ -200,38 +200,38 @@
    "won_race": 2,
    "lost_race": 0,
    "unknown": 1,
-   "errors": 652,
+   "errors": 653,
    "feeds": 32,
    "near": 40,
-   "planned": 39,
+   "planned": 37,
    "best_plans": [
     {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00145,
-     "est_usd": 27.5756
+     "est_usd": 27.5768
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00214,
-     "est_usd": 1.7304
+     "est_usd": 1.7282
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.00236,
-     "est_usd": 7.9817
-    },
-    {
-     "user": "0x74d0ac943f8018afadd5777e7ae2b8e5c86496f8",
-     "hf": 1.00291,
-     "est_usd": 13.2277
+     "est_usd": 7.9718
     },
     {
      "user": "0x9d5092fbcaa478034eb8f96c7b95e5c1c9765f5b",
-     "hf": 1.00329,
+     "hf": 1.00337,
      "est_usd": 1.2028
+    },
+    {
+     "user": "0x74d0ac943f8018afadd5777e7ae2b8e5c86496f8",
+     "hf": 1.00344,
+     "est_usd": 13.1747
     }
    ],
-   "last_error": "InvalidPointer: Invalid pointer in tuple at location 0 in payload",
+   "last_error": "RuntimeError: {\"code\": 3, \"message\": \"execution reverted: pay\", \"data\": \"0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000",
    "min_hf_recent": [
     1.00145,
     1.00145,
@@ -364,18 +364,18 @@
    "batch_failed": 151,
    "batch_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=1.5)",
    "near_band": 65,
-   "near_max_hf": 1.01101,
+   "near_max_hf": 1.01102,
    "sign_ms": {
-    "p50": 18,
-    "p90": 22,
+    "p50": 19,
+    "p90": 23,
     "n": 50
    },
-   "presigned": 11751,
-   "presigned_today": 303,
-   "presign_cached": 94294,
+   "presigned": 11785,
+   "presigned_today": 337,
+   "presign_cached": 94503,
    "presign_failed": 104,
    "presign_error": "TimeoutError: ",
-   "prep_sec": 1.2,
+   "prep_sec": 0.55,
    "presign_used": 1,
    "send_timing": [
     {
@@ -388,22 +388,22 @@
     "on": true,
     "ms": {
      "recv": {
-      "p50": 1.51,
-      "p90": 4.55,
+      "p50": 1.57,
+      "p90": 3.78,
       "n": 50
      },
      "guess": {
-      "p50": 1.25,
-      "p90": 1.55,
+      "p50": 1.63,
+      "p90": 2.34,
       "n": 50
      },
      "drill_light": {
-      "p50": 48.15,
+      "p50": 48.6,
       "p90": 105.8,
       "n": 50
      },
      "drill_total_est": {
-      "p50": 50.8,
+      "p50": 52.2,
       "p90": 109.3,
       "n": 50
      },
@@ -429,8 +429,8 @@
     "None": 0
    },
    "kms_ping_ms": {
-    "p50": 7,
-    "p90": 10,
+    "p50": 6,
+    "p90": 13,
     "n": 80
    },
    "fell": {
@@ -449,20 +449,8 @@
      6384.36
     ]
    },
-   "drills": 193,
+   "drills": 194,
    "drill": [
-    {
-     "t": 1798846055.4,
-     "recv_ms": 1.7,
-     "guess_ms": 1.1,
-     "light_ms": 30.9,
-     "sign_ms_est": 17,
-     "total_ms_est": 33.7,
-     "hf_guess": 1.00146,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100093676
-    },
     {
      "t": 1798846669.8,
      "recv_ms": 1.4,
@@ -570,6 +558,18 @@
      "ok": false,
      "why": "HealthFactorNotBelowThreshold",
      "block": 100097311
+    },
+    {
+     "t": 1798852111.3,
+     "recv_ms": 1.7,
+     "guess_ms": 1.1,
+     "light_ms": 79.7,
+     "sign_ms_est": 18,
+     "total_ms_est": 82.5,
+     "hf_guess": 1.00145,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100097714
     }
    ],
    "guess": {
@@ -578,7 +578,7 @@
     "right": 4
    },
    "booked": 8,
-   "book_ms": 13,
+   "book_ms": 44,
    "guess_bps": {
     "n": 3000,
     "p50": 0.0,
@@ -606,12 +606,12 @@
    },
    "again_old": 1
   },
-  "backfill_seen": 80871868,
-  "debt_seen_usd": 27255405,
+  "backfill_seen": 80831868,
+  "debt_seen_usd": 27382613,
   "watch_over": 0,
-  "watch_small": 59,
-  "warm": 294,
-  "warm_sec": 0.27,
+  "watch_small": 60,
+  "warm": 286,
+  "warm_sec": 0.21,
   "first_watch_sec": 3.0,
   "interest_live": {
    "armed": 0,
@@ -739,17 +739,17 @@
   "batch": {
    "book": {
     "venues": 71,
-    "ticks": 7032,
-    "load_ms": 9549,
-    "load_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+    "ticks": 7029,
+    "load_ms": 15392,
+    "load_error": "RuntimeError: {\"code\": -32000, \"message\": \"err: insufficient funds for gas * price + value: address 0x7E57Ab1E0000000000000000000000000000B07A have 100000000000",
     "late": 32,
     "last_error": "TimeoutError: "
    },
-   "rehearse_asked": 6152,
-   "rehearsed": 4288,
+   "rehearse_asked": 6268,
+   "rehearsed": 4359,
    "rehearse_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)"
   },
-  "behind": 66872,
+  "behind": 67178,
   "quote_late": 23,
   "resent": 39
  },
