@@ -75,28 +75,28 @@
   "scan_missed": 0,
   "old_pool": false
  },
- "updated": 1798848159,
+ "updated": 1798849059,
  "mode": "send",
- "loss_today_usd": 0.0,
+ "loss_today_usd": 0.041169,
  "polygon": {
-  "blocks": 509086,
+  "blocks": 509686,
   "candidates": 3028,
   "sim_ok": 0,
   "sim_positive": 0,
   "sim_revert": 30670,
   "skipped": 1108,
-  "sent": 3,
+  "sent": 5,
   "landed": 0,
-  "reverted": 3,
-  "errors": 1549,
+  "reverted": 5,
+  "errors": 1555,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
-  "watching": 164,
+  "watching": 165,
   "last_error": "Invalid pointer in tuple at location 64 in payload",
   "seeded_from_dryrun": 162,
-  "borrowers": 4093,
+  "borrowers": 4039,
   "skip_half_dust": 1919,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
@@ -161,8 +161,8 @@
   },
   "skip_no_coll": 1108,
   "backoff_users": 1,
-  "backfill_back": 81111868,
-  "last_error_at": 1798847923,
+  "backfill_back": 81071868,
+  "last_error_at": 1798849051,
   "zombies_skipped": 5,
   "scan_sec": {
    "p50": 11.2,
@@ -170,8 +170,8 @@
    "n": 50
   },
   "loop_ms": {
-   "p50": 30.4,
-   "p90": 187.7,
+   "p50": 30.6,
+   "p90": 200.7,
    "n": 300
   },
   "head_gap": {
@@ -180,153 +180,76 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 140.9,
-   "p90": 291.9,
+   "p50": 146.9,
+   "p90": 484.0,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 403635,
-   "aave_updates": 130328,
-   "update_failed": 5295,
-   "ready": 6,
+   "updates": 404479,
+   "aave_updates": 130596,
+   "update_failed": 5298,
+   "ready": 8,
    "not_positive": 0,
    "not_cash": 0,
-   "sent": 3,
+   "sent": 5,
    "landed": 0,
-   "reverted": 3,
+   "reverted": 5,
    "won_race": 2,
    "lost_race": 0,
    "unknown": 1,
-   "errors": 651,
+   "errors": 652,
    "feeds": 32,
    "near": 40,
    "planned": 39,
    "best_plans": [
     {
-     "user": "0x93a07fe6d2f26128a7db1d3f8eb23ab1c6cd8bd4",
-     "hf": 1.00087,
-     "est_usd": 166.4933
-    },
-    {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00145,
-     "est_usd": 27.5761
+     "est_usd": 27.5769
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00214,
-     "est_usd": 1.7654
+     "est_usd": 1.7348
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.00236,
-     "est_usd": 8.1433
+     "est_usd": 8.002
     },
     {
-     "user": "0xab4da95ef384e573da75549717adf4531dc90cca",
-     "hf": 1.0034,
-     "est_usd": 8.5676
+     "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
+     "hf": 1.00393,
+     "est_usd": 7.4646
+    },
+    {
+     "user": "0xed6fbe4fd5973ee40012840bf7be1910d857018f",
+     "hf": 1.00406,
+     "est_usd": 83.1693
     }
    ],
-   "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to est",
+   "last_error": "InvalidPointer: Invalid pointer in tuple at location 0 in payload",
    "min_hf_recent": [
     1.00145,
     1.00145,
-    1.00086,
-    1.00086,
-    1.00086,
-    1.00087,
-    1.00087,
-    1.00087,
-    1.00087,
-    1.00048
+    1.00145,
+    1.00145,
+    1.00145,
+    1.00145,
+    1.00145,
+    1.00145,
+    1.00145,
+    1.00145
    ],
    "ready_ms": {
     "p50": 182,
-    "p90": 191,
-    "n": 7
+    "p90": 193,
+    "n": 14
    },
    "recent": [
-    {
-     "t": 1797952797.8462262,
-     "user": "0xe2c0ea29434b11e8afa2a1649831ce53bc975e5d",
-     "profit_usd": 2.843505,
-     "ready_ms": 273,
-     "winner_ms": null,
-     "race": "unknown",
-     "skip": null,
-     "ok": 1,
-     "winner_tx": "0xfc63d0bc0b45ffa12f1dc46837164150b31b69af2220d630b85d8a8d3aff4d6f"
-    },
-    {
-     "t": 1797952830.7437987,
-     "user": "0x0fedd8803b674d5180f679654a6cb7f418062803",
-     "profit_usd": 40.116389,
-     "ready_ms": 244,
-     "winner_ms": 475,
-     "race": "won_race",
-     "skip": null,
-     "ok": 1,
-     "winner_tx": "0xab4b9c0d54950e3a9dfbde2961b5e56d12ae9f2d833b08fc5b9b1c64e52bf28c"
-    },
-    {
-     "t": 1798689028.3472097,
-     "user": "0x67d475139070ecdd102a1df00ca55f51047ad0a9",
-     "profit_usd": 27.948616,
-     "ready_ms": 169,
-     "winner_ms": 23,
-     "race": null,
-     "skip": null,
-     "ok": 3,
-     "winner_tx": "0xa51530f3941bd16c9a6820ae9003108fe895f2f5da7ec3d431d1e2bec1b538ee"
-    },
-    {
-     "t": 1798838344.1360521,
-     "user": "0x572372831a9d6b2e3ee8fa284505599e6125fea9",
-     "profit_usd": 5.217742,
-     "ready_ms": 185,
-     "winner_ms": null,
-     "race": null,
-     "skip": null,
-     "ok": 1,
-     "winner_tx": "0x22cce986b6811aa1792ecd9d56b7e7fc5900259bb4914cd2452eab7e2704f045"
-    },
-    {
-     "t": 1798843388.2219586,
-     "user": "0xa70bc006fe1f8f7a41f323ac50a000b41114b455",
-     "profit_usd": 19.254188,
-     "ready_ms": 145,
-     "winner_ms": 6,
-     "race": null,
-     "skip": "balance",
-     "ok": 2,
-     "winner_tx": "0x611f90a945f8fe77476703d28bc4f29ad3054636c1fa15b247556b08ead1e468"
-    },
-    {
-     "t": 1798843388.2219586,
-     "user": "0x4c8eb3cde147ba8e7b27c61e1ff2f6713bef6c97",
-     "profit_usd": 4.559786,
-     "ready_ms": 191,
-     "winner_ms": null,
-     "race": null,
-     "skip": "balance",
-     "ok": 2,
-     "winner_tx": "0xc2a207aff70762858512c7789b72aa5aebff8e222c9cb0370b0afa3826fb763a"
-    },
-    {
-     "t": 1798843388.2219586,
-     "user": "0xc25e81e715cd4209fa1a4b178878ebad88482678",
-     "profit_usd": 26.481687,
-     "ready_ms": 191,
-     "winner_ms": null,
-     "race": null,
-     "skip": "balance",
-     "ok": 2,
-     "winner_tx": "0xc2a207aff70762858512c7789b72aa5aebff8e222c9cb0370b0afa3826fb763a"
-    },
     {
      "t": 1798843388.2219586,
      "user": "0x956684d9d139edcf54f92f889a5cca426e2b2c98",
@@ -359,23 +282,100 @@
      "skip": "balance",
      "ok": 2,
      "winner_tx": "0x611f90a945f8fe77476703d28bc4f29ad3054636c1fa15b247556b08ead1e468"
+    },
+    {
+     "t": 1798848190.0222533,
+     "user": "0x93a07fe6d2f26128a7db1d3f8eb23ab1c6cd8bd4",
+     "profit_usd": 161.609331,
+     "ready_ms": 79,
+     "winner_ms": null,
+     "race": null,
+     "skip": null,
+     "ok": 1,
+     "winner_tx": "0x31e706dbe07d2ab8a9768c27a3474f34753ddcbb7396e9953bc2804367b95a31"
+    },
+    {
+     "t": 1798848190.4650102,
+     "user": "0x93a07fe6d2f26128a7db1d3f8eb23ab1c6cd8bd4",
+     "profit_usd": 161.609331,
+     "ready_ms": 134,
+     "winner_ms": null,
+     "race": null,
+     "skip": "balance",
+     "ok": 1,
+     "winner_tx": "0x31e706dbe07d2ab8a9768c27a3474f34753ddcbb7396e9953bc2804367b95a31"
+    },
+    {
+     "t": 1798848191.1752584,
+     "user": "0x93a07fe6d2f26128a7db1d3f8eb23ab1c6cd8bd4",
+     "profit_usd": 161.609331,
+     "ready_ms": 68,
+     "winner_ms": null,
+     "race": null,
+     "skip": "balance",
+     "ok": 1,
+     "winner_tx": "0x31e706dbe07d2ab8a9768c27a3474f34753ddcbb7396e9953bc2804367b95a31"
+    },
+    {
+     "t": 1798848785.0298457,
+     "user": "0x6d613e11df35bdbff7efe0a0629855a62b7ba148",
+     "profit_usd": 2.614897,
+     "ready_ms": 198,
+     "winner_ms": null,
+     "race": null,
+     "skip": "balance",
+     "ok": 1,
+     "winner_tx": "0xa99cf1a3f04660aca6f9ab34a964dec962c9c08552b1c7c7b1f61fb962ef5516"
+    },
+    {
+     "t": 1798848785.2394514,
+     "user": "0x6d613e11df35bdbff7efe0a0629855a62b7ba148",
+     "profit_usd": 2.614897,
+     "ready_ms": 68,
+     "winner_ms": null,
+     "race": null,
+     "skip": "balance",
+     "ok": 1,
+     "winner_tx": "0xa99cf1a3f04660aca6f9ab34a964dec962c9c08552b1c7c7b1f61fb962ef5516"
+    },
+    {
+     "t": 1798848839.854746,
+     "user": "0xa9b56f7874d372c1993e63cdc15c1000bc0a55e1",
+     "profit_usd": 96.289001,
+     "ready_ms": 193,
+     "winner_ms": 557,
+     "race": null,
+     "skip": null,
+     "ok": 1,
+     "winner_tx": "0xcf83d0b9ce06fc68f2f9da17b1be793fa8cc1c0de66972a41ee52c9f1094a3a4"
+    },
+    {
+     "t": 1798848839.854746,
+     "user": "0xab4da95ef384e573da75549717adf4531dc90cca",
+     "profit_usd": 3.799282,
+     "ready_ms": 1104,
+     "winner_ms": null,
+     "race": null,
+     "skip": "balance",
+     "ok": 2,
+     "winner_tx": "0x8d974106d5abee3762dd1de8b40f4c8d6cf74f7886a179d92cec33c7d15473f1"
     }
    ],
    "batch_failed": 151,
    "batch_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=1.5)",
-   "near_band": 59,
-   "near_max_hf": 1.01204,
+   "near_band": 61,
+   "near_max_hf": 1.01212,
    "sign_ms": {
-    "p50": 18,
+    "p50": 14,
     "p90": 20,
     "n": 50
    },
-   "presigned": 11469,
-   "presigned_today": 16,
-   "presign_cached": 93498,
+   "presigned": 11587,
+   "presigned_today": 139,
+   "presign_cached": 93650,
    "presign_failed": 104,
    "presign_error": "TimeoutError: ",
-   "prep_sec": 0.23,
+   "prep_sec": 0.61,
    "presign_used": 1,
    "send_timing": [
     {
@@ -388,39 +388,39 @@
     "on": true,
     "ms": {
      "recv": {
-      "p50": 1.54,
-      "p90": 2.66,
+      "p50": 1.64,
+      "p90": 2.8,
       "n": 50
      },
      "guess": {
-      "p50": 1.11,
-      "p90": 1.37,
+      "p50": 1.25,
+      "p90": 1.47,
       "n": 50
      },
      "drill_light": {
-      "p50": 46.65,
-      "p90": 105.8,
+      "p50": 47.91,
+      "p90": 113.03,
       "n": 50
      },
      "drill_total_est": {
-      "p50": 50.7,
-      "p90": 109.3,
+      "p50": 50.8,
+      "p90": 116.1,
       "n": 50
      },
      "light": {
       "p50": 135.45,
-      "p90": 135.45,
-      "n": 2
+      "p90": 178.1,
+      "n": 4
      },
      "sent": {
-      "p50": 189.87,
-      "p90": 189.87,
-      "n": 2
+      "p50": 220.46,
+      "p90": 227.47,
+      "n": 4
      }
     },
-    "tried": 2,
-    "signed_today": 5,
-    "sent": 2
+    "tried": 4,
+    "signed_today": 4,
+    "sent": 4
    },
    "marks": {
     "same": 31,
@@ -429,8 +429,8 @@
     "None": 0
    },
    "kms_ping_ms": {
-    "p50": 6,
-    "p90": 9,
+    "p50": 7,
+    "p90": 21,
     "n": 80
    },
    "fell": {
@@ -441,28 +441,16 @@
    },
    "taken": {
     "looked": [
-     4,
-     10364.95
+     7,
+     14252.65
     ],
     "no_update": [
      1,
      6384.36
     ]
    },
-   "drills": 187,
+   "drills": 188,
    "drill": [
-    {
-     "t": 1798842449.1,
-     "recv_ms": 1.5,
-     "guess_ms": 0.9,
-     "light_ms": 43.6,
-     "sign_ms_est": 18,
-     "total_ms_est": 46.0,
-     "hf_guess": 1.00146,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100091272
-    },
     {
      "t": 1798843051.8,
      "recv_ms": 1.3,
@@ -570,40 +558,59 @@
      "ok": false,
      "why": "HealthFactorNotBelowThreshold",
      "block": 100094898
+    },
+    {
+     "t": 1798848490.6,
+     "recv_ms": 2.6,
+     "guess_ms": 1.4,
+     "light_ms": 118.9,
+     "sign_ms_est": 18,
+     "total_ms_est": 122.9,
+     "hf_guess": 1.00145,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100095299
     }
    ],
    "guess": {
     "broke_not_guessed": 0,
     "guessed_not_broke": 0,
-    "right": 0
+    "right": 4
    },
-   "booked": 5,
-   "book_ms": 21,
+   "booked": 9,
+   "book_ms": 12,
    "guess_bps": {
     "n": 3000,
     "p50": 0.0,
     "p95": 0.0,
-    "max": 1.25
+    "max": 1.79
    },
    "drill_failed": 3,
    "drill_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=0.4)",
-   "split_planned": 1,
-   "balance": 5,
-   "more_presigned": 3,
+   "split_planned": 2,
+   "balance": 10,
+   "more_presigned": 4,
    "by_kind": {
     "jump": {
      "landed": 0,
+     "reverted": 3,
+     "fee_usd": 0.060199,
+     "got_usd": 0.0
+    },
+    "stack": {
+     "landed": 0,
      "reverted": 1,
-     "fee_usd": 0.01903,
+     "fee_usd": 0.017271,
      "got_usd": 0.0
     }
-   }
+   },
+   "again_old": 1
   },
-  "backfill_seen": 81111868,
-  "debt_seen_usd": 27303888,
+  "backfill_seen": 81071868,
+  "debt_seen_usd": 27274390,
   "watch_over": 0,
-  "watch_small": 55,
-  "warm": 255,
+  "watch_small": 54,
+  "warm": 262,
   "warm_sec": 0.23,
   "first_watch_sec": 3.0,
   "interest_live": {
@@ -639,7 +646,7 @@
    "probe_at": 1798217360
   },
   "contract_split": true,
-  "warm_promoted": 186,
+  "warm_promoted": 188,
   "v2": {
    "follow": {
     "send": false,
@@ -731,20 +738,20 @@
   "contract_wide": true,
   "batch": {
    "book": {
-    "venues": 71,
-    "ticks": 7022,
-    "load_ms": 15823,
+    "venues": 69,
+    "ticks": 7029,
+    "load_ms": 18254,
     "load_error": "InvalidPointer: Invalid pointer in tuple at location 0 in payload",
     "late": 26,
     "last_error": "TimeoutError: "
    },
-   "rehearse_asked": 5616,
-   "rehearsed": 3969,
+   "rehearse_asked": 5716,
+   "rehearsed": 4042,
    "rehearse_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)"
   },
-  "behind": 65532,
+  "behind": 66074,
   "quote_late": 19,
-  "resent": 25
+  "resent": 39
  },
  "arbitrum": {
   "blocks": 681646,
