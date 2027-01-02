@@ -75,11 +75,11 @@
   "scan_missed": 0,
   "old_pool": false
  },
- "updated": 1798864362,
+ "updated": 1798865262,
  "mode": "send",
  "loss_today_usd": 0.041169,
  "polygon": {
-  "blocks": 519884,
+  "blocks": 520484,
   "candidates": 3389,
   "sim_ok": 279,
   "sim_positive": 0,
@@ -88,15 +88,15 @@
   "sent": 5,
   "landed": 0,
   "reverted": 5,
-  "errors": 1659,
+  "errors": 1661,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
-  "watching": 167,
-  "last_error": "{\"code\": -32000, \"message\": \"err: insufficient funds for gas * price + value: address 0x7E57Ab1E0000000000000000000000000000B07A have 100000000000000000000000000 want 350488137400481480666000000000000",
+  "watching": 171,
+  "last_error": "Invalid pointer in tuple at location 64 in payload",
   "seeded_from_dryrun": 162,
-  "borrowers": 6216,
+  "borrowers": 6214,
   "skip_half_dust": 1919,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
@@ -161,17 +161,17 @@
   },
   "skip_no_coll": 1108,
   "backoff_users": 1,
-  "backfill_back": 80031868,
-  "last_error_at": 1798864216,
+  "backfill_back": 79991868,
+  "last_error_at": 1798865232,
   "zombies_skipped": 19,
   "scan_sec": {
-   "p50": 11.5,
+   "p50": 11.6,
    "p90": 16.1,
    "n": 50
   },
   "loop_ms": {
-   "p50": 28.2,
-   "p90": 197.4,
+   "p50": 27.5,
+   "p90": 186.9,
    "n": 300
   },
   "head_gap": {
@@ -180,17 +180,17 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 140.6,
-   "p90": 273.5,
+   "p50": 145.3,
+   "p90": 230.2,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 417001,
-   "aave_updates": 134785,
-   "update_failed": 5331,
+   "updates": 417751,
+   "aave_updates": 135033,
+   "update_failed": 5332,
    "ready": 8,
    "not_positive": 0,
    "not_cash": 0,
@@ -208,27 +208,27 @@
     {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00144,
-     "est_usd": 27.5779
+     "est_usd": 27.5771
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00213,
-     "est_usd": 1.7344
+     "est_usd": 1.7274
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.00235,
-     "est_usd": 8.0005
-    },
-    {
-     "user": "0x74d0ac943f8018afadd5777e7ae2b8e5c86496f8",
-     "hf": 1.00344,
-     "est_usd": 13.1839
+     "est_usd": 7.9683
     },
     {
      "user": "0x9d5092fbcaa478034eb8f96c7b95e5c1c9765f5b",
-     "hf": 1.00361,
+     "hf": 1.00273,
      "est_usd": 1.2028
+    },
+    {
+     "user": "0x74d0ac943f8018afadd5777e7ae2b8e5c86496f8",
+     "hf": 1.00318,
+     "est_usd": 13.1235
     }
    ],
    "last_error": "TypeError: string indices must be integers, not 'str'",
@@ -363,19 +363,19 @@
    ],
    "batch_failed": 157,
    "batch_error": "'str' object has no attribute 'get'",
-   "near_band": 64,
-   "near_max_hf": 1.01116,
+   "near_band": 65,
+   "near_max_hf": 1.01094,
    "sign_ms": {
     "p50": 18,
     "p90": 24,
     "n": 50
    },
-   "presigned": 12122,
-   "presigned_today": 674,
-   "presign_cached": 97304,
+   "presigned": 12156,
+   "presigned_today": 708,
+   "presign_cached": 97518,
    "presign_failed": 104,
    "presign_error": "TimeoutError: ",
-   "prep_sec": 3.59,
+   "prep_sec": 0.06,
    "presign_used": 1,
    "send_timing": [
     {
@@ -388,13 +388,13 @@
     "on": true,
     "ms": {
      "recv": {
-      "p50": 1.58,
-      "p90": 3.74,
+      "p50": 1.46,
+      "p90": 3.46,
       "n": 50
      },
      "guess": {
-      "p50": 1.26,
-      "p90": 1.44,
+      "p50": 1.28,
+      "p90": 1.59,
       "n": 50
      },
      "drill_light": {
@@ -430,7 +430,7 @@
    },
    "kms_ping_ms": {
     "p50": 7,
-    "p90": 12,
+    "p90": 14,
     "n": 80
    },
    "fell": {
@@ -449,20 +449,8 @@
      6384.36
     ]
    },
-   "drills": 214,
+   "drills": 215,
    "drill": [
-    {
-     "t": 1798858746.9,
-     "recv_ms": 2.4,
-     "guess_ms": 1.4,
-     "light_ms": 35.2,
-     "sign_ms_est": 18,
-     "total_ms_est": 39.0,
-     "hf_guess": 1.00144,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100102137
-    },
     {
      "t": 1798859350.6,
      "recv_ms": 1.5,
@@ -570,6 +558,18 @@
      "ok": false,
      "why": "HealthFactorNotBelowThreshold",
      "block": 100105755
+    },
+    {
+     "t": 1798864776.7,
+     "recv_ms": 1.4,
+     "guess_ms": 1.9,
+     "light_ms": 95.6,
+     "sign_ms_est": 18,
+     "total_ms_est": 98.9,
+     "hf_guess": 1.00144,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100106157
     }
    ],
    "guess": {
@@ -578,7 +578,7 @@
     "right": 4
    },
    "booked": 8,
-   "book_ms": 44,
+   "book_ms": 84,
    "guess_bps": {
     "n": 3000,
     "p50": 0.0,
@@ -606,12 +606,12 @@
    },
    "again_old": 1
   },
-  "backfill_seen": 80031868,
-  "debt_seen_usd": 27611115,
+  "backfill_seen": 79991868,
+  "debt_seen_usd": 27596990,
   "watch_over": 0,
-  "watch_small": 60,
-  "warm": 273,
-  "warm_sec": 0.21,
+  "watch_small": 62,
+  "warm": 282,
+  "warm_sec": 0.32,
   "first_watch_sec": 3.0,
   "interest_live": {
    "armed": 0,
@@ -740,14 +740,14 @@
    "book": {
     "venues": 71,
     "ticks": 7029,
-    "load_ms": 18068,
+    "load_ms": 12582,
     "load_error": "InvalidPointer: Invalid pointer in tuple at location 0 in payload",
-    "late": 36,
+    "late": 38,
     "last_error": "TimeoutError: ",
     "rows": 0
    },
-   "rehearse_asked": 6924,
-   "rehearsed": 4836,
+   "rehearse_asked": 7003,
+   "rehearsed": 4889,
    "rehearse_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)",
    "halved": 2,
    "asked": 231,
@@ -762,7 +762,7 @@
    "found_split": 0,
    "chain": 109
   },
-  "behind": 70444,
+  "behind": 70621,
   "quote_late": 24,
   "resent": 39,
   "due_max": 4,
