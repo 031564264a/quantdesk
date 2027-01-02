@@ -75,11 +75,11 @@
   "scan_missed": 0,
   "old_pool": false
  },
- "updated": 1798878764,
+ "updated": 1798879665,
  "mode": "send",
  "loss_today_usd": 0.079539,
  "polygon": {
-  "blocks": 529483,
+  "blocks": 530083,
   "candidates": 4600,
   "sim_ok": 1162,
   "sim_positive": 0,
@@ -88,15 +88,15 @@
   "sent": 7,
   "landed": 0,
   "reverted": 7,
-  "errors": 1731,
+  "errors": 1735,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
-  "watching": 169,
-  "last_error": "Invalid pointer in array at location 768 in payload",
+  "watching": 170,
+  "last_error": "Invalid pointer in array at location 136 in payload",
   "seeded_from_dryrun": 161,
-  "borrowers": 6412,
+  "borrowers": 6420,
   "skip_half_dust": 1919,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
@@ -161,8 +161,8 @@
   },
   "skip_no_coll": 1108,
   "backoff_users": 5,
-  "backfill_back": 79071868,
-  "last_error_at": 1798878403,
+  "backfill_back": 79031868,
+  "last_error_at": 1798879570,
   "zombies_skipped": 18,
   "scan_sec": {
    "p50": 13.3,
@@ -170,8 +170,8 @@
    "n": 50
   },
   "loop_ms": {
-   "p50": 30.2,
-   "p90": 203.1,
+   "p50": 27.7,
+   "p90": 208.4,
    "n": 300
   },
   "head_gap": {
@@ -180,17 +180,17 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 151.0,
-   "p90": 359.6,
+   "p50": 148.0,
+   "p90": 343.6,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 428747,
-   "aave_updates": 138669,
-   "update_failed": 5375,
+   "updates": 429464,
+   "aave_updates": 138901,
+   "update_failed": 5379,
    "ready": 10,
    "not_positive": 0,
    "not_cash": 0,
@@ -208,27 +208,27 @@
     {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00142,
-     "est_usd": 27.5781
+     "est_usd": 27.5783
     },
     {
      "user": "0x74d0ac943f8018afadd5777e7ae2b8e5c86496f8",
-     "hf": 1.00174,
-     "est_usd": 13.1953
+     "hf": 1.00198,
+     "est_usd": 13.3289
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00213,
-     "est_usd": 1.7213
+     "est_usd": 1.7189
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.00234,
-     "est_usd": 7.9399
+     "est_usd": 7.9288
     },
     {
      "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
-     "hf": 1.0039,
-     "est_usd": 7.4654
+     "hf": 1.00389,
+     "est_usd": 7.4659
     }
    ],
    "last_error": "InvalidPointer: Invalid pointer in array at location 3232 in payload",
@@ -370,12 +370,12 @@
     "p90": 22,
     "n": 50
    },
-   "presigned": 12555,
-   "presigned_today": 1114,
-   "presign_cached": 100756,
+   "presigned": 12560,
+   "presigned_today": 1119,
+   "presign_cached": 100983,
    "presign_failed": 104,
    "presign_error": "TimeoutError: ",
-   "prep_sec": 0.38,
+   "prep_sec": 0.05,
    "presign_used": 1,
    "send_timing": [
     {
@@ -388,22 +388,22 @@
     "on": true,
     "ms": {
      "recv": {
-      "p50": 1.58,
-      "p90": 3.72,
+      "p50": 1.53,
+      "p90": 1.97,
       "n": 50
      },
      "guess": {
-      "p50": 1.14,
-      "p90": 1.45,
+      "p50": 1.13,
+      "p90": 1.41,
       "n": 50
      },
      "drill_light": {
-      "p50": 50.22,
+      "p50": 45.09,
       "p90": 102.65,
       "n": 50
      },
      "drill_total_est": {
-      "p50": 53.4,
+      "p50": 53.3,
       "p90": 105.1,
       "n": 50
      },
@@ -430,7 +430,7 @@
    },
    "kms_ping_ms": {
     "p50": 7,
-    "p90": 15,
+    "p90": 39,
     "n": 80
    },
    "fell": {
@@ -449,20 +449,8 @@
      6384.36
     ]
    },
-   "drills": 238,
+   "drills": 239,
    "drill": [
-    {
-     "t": 1798873227.1,
-     "recv_ms": 1.6,
-     "guess_ms": 1.2,
-     "light_ms": 92.2,
-     "sign_ms_est": 18,
-     "total_ms_est": 95.0,
-     "hf_guess": 1.00143,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100111791
-    },
     {
      "t": 1798873829.7,
      "recv_ms": 1.3,
@@ -570,6 +558,18 @@
      "ok": false,
      "why": "HealthFactorNotBelowThreshold",
      "block": 100115415
+    },
+    {
+     "t": 1798879273.5,
+     "recv_ms": 1.5,
+     "guess_ms": 1.0,
+     "light_ms": 24.5,
+     "sign_ms_est": 18,
+     "total_ms_est": 27.0,
+     "hf_guess": 1.00142,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100115822
     }
    ],
    "guess": {
@@ -578,7 +578,7 @@
     "right": 9
    },
    "booked": 3,
-   "book_ms": 17,
+   "book_ms": 34,
    "guess_bps": {
     "n": 3000,
     "p50": 0.0,
@@ -606,12 +606,12 @@
    },
    "again_old": 2
   },
-  "backfill_seen": 79071868,
-  "debt_seen_usd": 27866779,
+  "backfill_seen": 79031868,
+  "debt_seen_usd": 27872351,
   "watch_over": 0,
   "watch_small": 61,
   "warm": 294,
-  "warm_sec": 0.3,
+  "warm_sec": 0.17,
   "first_watch_sec": 3.0,
   "interest_live": {
    "armed": 0,
@@ -646,7 +646,7 @@
    "probe_at": 1798217360
   },
   "contract_split": true,
-  "warm_promoted": 216,
+  "warm_promoted": 217,
   "v2": {
    "follow": {
     "send": false,
@@ -739,15 +739,15 @@
   "batch": {
    "book": {
     "venues": 71,
-    "ticks": 6825,
-    "load_ms": 15281,
-    "load_error": "InvalidPointer: Invalid pointer in tuple at location 0 in payload",
+    "ticks": 6824,
+    "load_ms": 11014,
+    "load_error": "RuntimeError: {\"code\": -32000, \"message\": \"err: insufficient funds for gas * price + value: address 0x7E57Ab1E0000000000000000000000000000B07A have 100000000000",
     "late": 44,
     "last_error": "TimeoutError: ",
     "rows": 0
    },
-   "rehearse_asked": 7749,
-   "rehearsed": 5449,
+   "rehearse_asked": 7795,
+   "rehearsed": 5488,
    "rehearse_error": "AttributeError: 'str' object has no attribute 'get'",
    "halved": 2,
    "asked": 539,
@@ -762,7 +762,7 @@
    "found_split": 0,
    "chain": 224
   },
-  "behind": 76925,
+  "behind": 77434,
   "quote_late": 25,
   "resent": 53,
   "due_max": 12,
