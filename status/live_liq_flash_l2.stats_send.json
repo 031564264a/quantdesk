@@ -75,11 +75,11 @@
   "scan_missed": 0,
   "old_pool": false
  },
- "updated": 1798889567,
+ "updated": 1798890467,
  "mode": "send",
  "loss_today_usd": 0.079539,
  "polygon": {
-  "blocks": 536683,
+  "blocks": 537283,
   "candidates": 4691,
   "sim_ok": 1253,
   "sim_positive": 0,
@@ -88,15 +88,15 @@
   "sent": 7,
   "landed": 0,
   "reverted": 7,
-  "errors": 1783,
+  "errors": 1785,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
-  "watching": 169,
-  "last_error": "Invalid pointer in array at location 1312 in payload",
+  "watching": 170,
+  "last_error": "Invalid pointer in tuple at location 64 in payload",
   "seeded_from_dryrun": 161,
-  "borrowers": 6710,
+  "borrowers": 6801,
   "skip_half_dust": 1919,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
@@ -161,17 +161,17 @@
   },
   "skip_no_coll": 1108,
   "backoff_users": 5,
-  "backfill_back": 78351868,
-  "last_error_at": 1798889557,
+  "backfill_back": 78311868,
+  "last_error_at": 1798889573,
   "zombies_skipped": 18,
   "scan_sec": {
-   "p50": 13.9,
+   "p50": 13.7,
    "p90": 15.3,
    "n": 50
   },
   "loop_ms": {
-   "p50": 25.5,
-   "p90": 219.2,
+   "p50": 23.0,
+   "p90": 180.4,
    "n": 300
   },
   "head_gap": {
@@ -180,17 +180,17 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 157.5,
-   "p90": 404.9,
+   "p50": 145.9,
+   "p90": 351.1,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 437570,
-   "aave_updates": 141535,
-   "update_failed": 5405,
+   "updates": 438311,
+   "aave_updates": 141772,
+   "update_failed": 5406,
    "ready": 10,
    "not_positive": 0,
    "not_cash": 0,
@@ -206,40 +206,40 @@
    "planned": 39,
    "best_plans": [
     {
+     "user": "0x74d0ac943f8018afadd5777e7ae2b8e5c86496f8",
+     "hf": 1.0014,
+     "est_usd": 11.9433
+    },
+    {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00141,
-     "est_usd": 27.5803
+     "est_usd": 27.5804
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00212,
-     "est_usd": 1.7199
-    },
-    {
-     "user": "0x74d0ac943f8018afadd5777e7ae2b8e5c86496f8",
-     "hf": 1.00227,
-     "est_usd": 13.3118
+     "est_usd": 1.715
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.00233,
-     "est_usd": 7.9334
+     "est_usd": 7.9109
     },
     {
      "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
      "hf": 1.00388,
-     "est_usd": 7.4661
+     "est_usd": 7.4662
     }
    ],
    "last_error": "InvalidPointer: Invalid pointer in array at location 3232 in payload",
    "min_hf_recent": [
+    1.00137,
     1.00141,
-    1.00141,
-    1.00141,
-    1.00141,
-    1.00141,
-    1.00141,
-    1.00141,
+    1.0014,
+    1.0014,
+    1.0014,
+    1.0014,
+    1.0014,
     1.00141,
     1.00141,
     1.00141
@@ -363,19 +363,19 @@
    ],
    "batch_failed": 162,
    "batch_error": "'str' object has no attribute 'get'",
-   "near_band": 59,
-   "near_max_hf": 1.01208,
+   "near_band": 61,
+   "near_max_hf": 1.01182,
    "sign_ms": {
-    "p50": 18,
-    "p90": 23,
+    "p50": 19,
+    "p90": 22,
     "n": 50
    },
-   "presigned": 12751,
-   "presigned_today": 1310,
-   "presign_cached": 103426,
+   "presigned": 12771,
+   "presigned_today": 1330,
+   "presign_cached": 103643,
    "presign_failed": 104,
    "presign_error": "TimeoutError: ",
-   "prep_sec": 3.02,
+   "prep_sec": 0.4,
    "presign_used": 1,
    "send_timing": [
     {
@@ -388,13 +388,13 @@
     "on": true,
     "ms": {
      "recv": {
-      "p50": 1.52,
-      "p90": 2.32,
+      "p50": 1.57,
+      "p90": 4.09,
       "n": 50
      },
      "guess": {
-      "p50": 1.11,
-      "p90": 1.37,
+      "p50": 1.14,
+      "p90": 1.38,
       "n": 50
      },
      "drill_light": {
@@ -449,20 +449,8 @@
      6384.36
     ]
    },
-   "drills": 256,
+   "drills": 257,
    "drill": [
-    {
-     "t": 1798884107.4,
-     "recv_ms": 1.5,
-     "guess_ms": 1.3,
-     "light_ms": 32.4,
-     "sign_ms_est": 18,
-     "total_ms_est": 35.2,
-     "hf_guess": 1.00142,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100119044
-    },
     {
      "t": 1798884707.9,
      "recv_ms": 1.7,
@@ -570,6 +558,18 @@
      "ok": false,
      "why": "HealthFactorNotBelowThreshold",
      "block": 100122666
+    },
+    {
+     "t": 1798890143.1,
+     "recv_ms": 1.7,
+     "guess_ms": 1.2,
+     "light_ms": 21.4,
+     "sign_ms_est": 18,
+     "total_ms_est": 24.3,
+     "hf_guess": 1.00115,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100123068
     }
    ],
    "guess": {
@@ -578,7 +578,7 @@
     "right": 9
    },
    "booked": 4,
-   "book_ms": 9,
+   "book_ms": 22,
    "guess_bps": {
     "n": 3000,
     "p50": 0.0,
@@ -606,12 +606,12 @@
    },
    "again_old": 2
   },
-  "backfill_seen": 78351868,
-  "debt_seen_usd": 28192947,
+  "backfill_seen": 78311868,
+  "debt_seen_usd": 28243495,
   "watch_over": 0,
-  "watch_small": 63,
-  "warm": 275,
-  "warm_sec": 0.33,
+  "watch_small": 61,
+  "warm": 282,
+  "warm_sec": 0.22,
   "first_watch_sec": 3.0,
   "interest_live": {
    "armed": 0,
@@ -646,7 +646,7 @@
    "probe_at": 1798217360
   },
   "contract_split": true,
-  "warm_promoted": 227,
+  "warm_promoted": 229,
   "v2": {
    "follow": {
     "send": false,
@@ -740,14 +740,14 @@
    "book": {
     "venues": 71,
     "ticks": 6831,
-    "load_ms": 27443,
+    "load_ms": 9170,
     "load_error": "RuntimeError: {\"code\": -32000, \"message\": \"call returned result of length 122144 exceeding limit 100000\"}",
     "late": 48,
     "last_error": "TimeoutError: ",
     "rows": 0
    },
-   "rehearse_asked": 8305,
-   "rehearsed": 5912,
+   "rehearse_asked": 8355,
+   "rehearsed": 5956,
    "rehearse_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)",
    "halved": 2,
    "asked": 630,
@@ -762,7 +762,7 @@
    "found_split": 0,
    "chain": 314
   },
-  "behind": 83239,
+  "behind": 83764,
   "quote_late": 26,
   "resent": 53,
   "due_max": 12,
