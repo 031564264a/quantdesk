@@ -1,9 +1,8 @@
-更新: 2027-01-02 09:34 JST
+更新: 2027-01-02 09:48 JST
 qd-ai-exec.service active
 qd-bot-liq-flash-dryrun.service active
 qd-live-liq-flash-l2.service active
 qd-notify.service active
-qd-observe.service activating
 qd-relay.service active
 qd-runner-ds.service active
 qd-runner-fast.service active
@@ -16,16 +15,16 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:           15827        3933        1175           2       11072       11893
-mem qd-ai-exec.service 162MB
+Mem:           15827        3982        1124           2       11074       11844
+mem qd-ai-exec.service 164MB
 mem qd-bot-liq-flash-dryrun.service 70MB
 mem qd-live-liq-flash-l2.service 143MB
 mem qd-notify.service 17MB
-mem qd-relay.service 744MB
-mem qd-runner-ds.service 78MB
-mem qd-runner-fast.service 126MB
-mem qd-runner-fast2.service 1404MB
-loadavg 4.02 3.01 2.79 6/1080 2591942 nproc 4
+mem qd-relay.service 755MB
+mem qd-runner-ds.service 75MB
+mem qd-runner-fast.service 125MB
+mem qd-runner-fast2.service 1462MB
+loadavg 4.17 2.91 2.82 6/1193 2623966 nproc 4
 weight qd-ai-exec.service 1000
 weight qd-bot-liq-flash-dryrun.service 30
 weight qd-live-liq-flash-l2.service 1000
@@ -33,31 +32,31 @@ weight qd-relay.service 1000
 weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner-fast2.service 500
-cpu qd-ai-exec.service 11674s since Thu 2026-12-31 22:24:46 UTC
-cpu qd-bot-liq-flash-dryrun.service 2152s since Thu 2026-12-31 16:17:16 UTC
-cpu qd-live-liq-flash-l2.service 11732s since Thu 2026-12-31 16:17:16 UTC
-cpu qd-notify.service 44s since Wed 2026-12-30 18:13:16 UTC
-cpu qd-relay.service 4409s since Fri 2027-01-01 22:06:18 UTC
-cpu qd-runner-ds.service 2113s since Fri 2027-01-01 06:21:53 UTC
-cpu qd-runner-fast.service 23520s since Fri 2027-01-01 06:21:53 UTC
-cpu qd-runner-fast2.service 31426s since Fri 2027-01-01 06:21:53 UTC
-cpu_pressure some avg10=19.04 avg60=18.85 avg300=13.74 total=153796058175
-proc_stat cpu  101079669 10301270 21039674 174474889 568243 0 4428303 6023916 0 0
-io_pressure some avg10=0.01 avg60=0.12 avg300=0.05 total=3569907780
-mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2512140957
+cpu qd-ai-exec.service 11787s since Thu 2026-12-31 22:24:46 UTC
+cpu qd-bot-liq-flash-dryrun.service 2163s since Thu 2026-12-31 16:17:16 UTC
+cpu qd-live-liq-flash-l2.service 11827s since Thu 2026-12-31 16:17:16 UTC
+cpu qd-notify.service 45s since Wed 2026-12-30 18:13:16 UTC
+cpu qd-relay.service 4874s since Fri 2027-01-01 22:06:18 UTC
+cpu qd-runner-ds.service 2148s since Fri 2027-01-01 06:21:53 UTC
+cpu qd-runner-fast.service 23859s since Fri 2027-01-01 06:21:53 UTC
+cpu qd-runner-fast2.service 31924s since Fri 2027-01-01 06:21:53 UTC
+cpu_pressure some avg10=16.99 avg60=15.12 avg300=10.34 total=153885656530
+proc_stat cpu  101211920 10304921 21061729 174658920 568496 0 4433655 6029731 0 0
+io_pressure some avg10=0.02 avg60=0.18 avg300=0.06 total=3570880018
+mem_pressure some avg10=0.00 avg60=0.00 avg300=0.00 total=2512140958
 vmstat pswpin 628262 pswpout 648023 pgmajfault 302830 pgscan_direct 21076 oom_kill 0 
 swap SwapTotal:2097148 SwapFree:2096920 
-ctxt ctxt=7057251003 processes=40336866 procs_running=2 procs_blocked=0 
-disk nvme0n1 reads=17438651 read_sectors=181023415 writes=66664671 write_sectors=5911535668 io_ms=28202203
-cg qd-ai-exec.service threads=54 cpu_wait_usec=317381824 io_wait_usec=2129584 
-cg qd-bot-liq-flash-dryrun.service threads=4 cpu_wait_usec=83181953 io_wait_usec=677676 
-cg qd-live-liq-flash-l2.service threads=51 cpu_wait_usec=591031946 io_wait_usec=77437 
-cg qd-notify.service threads=1 cpu_wait_usec=7756334 io_wait_usec=339511 
-cg qd-relay.service threads=569 cpu_wait_usec=337297000 io_wait_usec=16741 
-cg qd-runner-ds.service threads=8 cpu_wait_usec=170297126 io_wait_usec=546307 
-cg qd-runner-fast.service threads=69 cpu_wait_usec=1305516600 io_wait_usec=1769760 
-cg qd-runner-fast2.service threads=119 cpu_wait_usec=1737037022 io_wait_usec=38987003 
-runnable 2 python
+ctxt ctxt=7064506468 processes=40368887 procs_running=5 procs_blocked=0 
+disk nvme0n1 reads=17438662 read_sectors=181023503 writes=66734539 write_sectors=5921870380 io_ms=28227310
+cg qd-ai-exec.service threads=83 cpu_wait_usec=320837825 io_wait_usec=2138970 
+cg qd-bot-liq-flash-dryrun.service threads=5 cpu_wait_usec=83737474 io_wait_usec=678726 
+cg qd-live-liq-flash-l2.service threads=51 cpu_wait_usec=595836293 io_wait_usec=77437 
+cg qd-notify.service threads=1 cpu_wait_usec=7777012 io_wait_usec=339511 
+cg qd-relay.service threads=658 cpu_wait_usec=373428932 io_wait_usec=16741 
+cg qd-runner-ds.service threads=8 cpu_wait_usec=172775512 io_wait_usec=546307 
+cg qd-runner-fast.service threads=69 cpu_wait_usec=1325549184 io_wait_usec=1773126 
+cg qd-runner-fast2.service threads=119 cpu_wait_usec=1766737430 io_wait_usec=39489369 
+runnable 7 python
 runnable 1 ps
 bots_running 1
 -- No entries --
@@ -66,4 +65,4 @@ relay: 0 0 active running
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-bot-liq-flash-dryrun.service qd-runner-ds.service qd-runner-fast.service qd-runner-fast2.service 
-Jan 02 00:33:00 ip-172-31-22-67 sudo[2578862]:     root : PWD=/ ; USER=ubuntu ; COMMAND=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/owner_start.py stopped
+Jan 02 00:48:00 ip-172-31-22-67 sudo[2611203]:     root : PWD=/ ; USER=ubuntu ; COMMAND=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/owner_start.py stopped
