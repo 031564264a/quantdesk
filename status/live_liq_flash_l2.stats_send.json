@@ -75,11 +75,11 @@
   "scan_missed": 0,
   "old_pool": false
  },
- "updated": 1798868862,
+ "updated": 1798869763,
  "mode": "send",
  "loss_today_usd": 0.079539,
  "polygon": {
-  "blocks": 522883,
+  "blocks": 523484,
   "candidates": 3389,
   "sim_ok": 279,
   "sim_positive": 0,
@@ -88,15 +88,15 @@
   "sent": 7,
   "landed": 0,
   "reverted": 7,
-  "errors": 1672,
+  "errors": 1678,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
-  "watching": 171,
-  "last_error": "Invalid pointer in tuple at location 64 in payload",
-  "seeded_from_dryrun": 165,
-  "borrowers": 6320,
+  "watching": 165,
+  "last_error": "{\"code\": -32000, \"message\": \"err: insufficient funds for gas * price + value: address 0x7E57Ab1E0000000000000000000000000000B07A have 100000000000000000000000000 want 350488137400481480666000000000000",
+  "seeded_from_dryrun": 161,
+  "borrowers": 6265,
   "skip_half_dust": 1919,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
@@ -161,17 +161,17 @@
   },
   "skip_no_coll": 1108,
   "backoff_users": 1,
-  "backfill_back": 79751868,
-  "last_error_at": 1798868402,
+  "backfill_back": 79671868,
+  "last_error_at": 1798869647,
   "zombies_skipped": 19,
   "scan_sec": {
-   "p50": 11.9,
+   "p50": 11.8,
    "p90": 16.1,
    "n": 50
   },
   "loop_ms": {
-   "p50": 27.7,
-   "p90": 176.1,
+   "p50": 26.2,
+   "p90": 171.4,
    "n": 300
   },
   "head_gap": {
@@ -180,17 +180,17 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 138.0,
-   "p90": 218.1,
+   "p50": 134.5,
+   "p90": 219.7,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 420765,
-   "aave_updates": 136039,
-   "update_failed": 5344,
+   "updates": 421513,
+   "aave_updates": 136287,
+   "update_failed": 5347,
    "ready": 10,
    "not_positive": 0,
    "not_cash": 0,
@@ -200,7 +200,7 @@
    "won_race": 2,
    "lost_race": 0,
    "unknown": 1,
-   "errors": 655,
+   "errors": 656,
    "feeds": 32,
    "near": 40,
    "planned": 39,
@@ -208,30 +208,30 @@
     {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00143,
-     "est_usd": 27.5773
+     "est_usd": 27.577
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00213,
-     "est_usd": 1.7245
+     "est_usd": 1.7283
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.00235,
-     "est_usd": 7.9549
-    },
-    {
-     "user": "0x74d0ac943f8018afadd5777e7ae2b8e5c86496f8",
-     "hf": 1.00354,
-     "est_usd": 13.2396
+     "est_usd": 7.9721
     },
     {
      "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
-     "hf": 1.00391,
-     "est_usd": 7.4653
+     "hf": 1.0039,
+     "est_usd": 7.4651
+    },
+    {
+     "user": "0xed6fbe4fd5973ee40012840bf7be1910d857018f",
+     "hf": 1.00404,
+     "est_usd": 83.1694
     }
    ],
-   "last_error": "TypeError: string indices must be integers, not 'str'",
+   "last_error": "InvalidPointer: Invalid pointer in array at location 768 in payload",
    "min_hf_recent": [
     1.00143,
     1.00143,
@@ -363,19 +363,19 @@
    ],
    "batch_failed": 157,
    "batch_error": "'str' object has no attribute 'get'",
-   "near_band": 60,
-   "near_max_hf": 1.01257,
+   "near_band": 58,
+   "near_max_hf": 1.01306,
    "sign_ms": {
-    "p50": 18,
-    "p90": 24,
+    "p50": 19,
+    "p90": 21,
     "n": 50
    },
-   "presigned": 12408,
-   "presigned_today": 967,
-   "presign_cached": 98273,
+   "presigned": 12430,
+   "presigned_today": 989,
+   "presign_cached": 98499,
    "presign_failed": 104,
    "presign_error": "TimeoutError: ",
-   "prep_sec": 1.0,
+   "prep_sec": 0.54,
    "presign_used": 1,
    "send_timing": [
     {
@@ -388,22 +388,22 @@
     "on": true,
     "ms": {
      "recv": {
-      "p50": 1.54,
-      "p90": 2.87,
+      "p50": 1.6,
+      "p90": 2.25,
       "n": 50
      },
      "guess": {
-      "p50": 1.2,
-      "p90": 1.54,
+      "p50": 1.17,
+      "p90": 1.36,
       "n": 50
      },
      "drill_light": {
-      "p50": 55.52,
+      "p50": 55.72,
       "p90": 118.93,
       "n": 50
      },
      "drill_total_est": {
-      "p50": 58.4,
+      "p50": 63.6,
       "p90": 122.9,
       "n": 50
      },
@@ -430,7 +430,7 @@
    },
    "kms_ping_ms": {
     "p50": 7,
-    "p90": 13,
+    "p90": 12,
     "n": 80
    },
    "fell": {
@@ -449,32 +449,8 @@
      6384.36
     ]
    },
-   "drills": 221,
+   "drills": 223,
    "drill": [
-    {
-     "t": 1798862964.5,
-     "recv_ms": 1.3,
-     "guess_ms": 1.0,
-     "light_ms": 28.4,
-     "sign_ms_est": 17,
-     "total_ms_est": 30.7,
-     "hf_guess": 1.00144,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100104949
-    },
-    {
-     "t": 1798863567.6,
-     "recv_ms": 1.6,
-     "guess_ms": 1.3,
-     "light_ms": 41.3,
-     "sign_ms_est": 18,
-     "total_ms_est": 44.2,
-     "hf_guess": 1.00144,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100105351
-    },
     {
      "t": 1798864173.9,
      "recv_ms": 1.4,
@@ -570,6 +546,30 @@
      "ok": false,
      "why": "HealthFactorNotBelowThreshold",
      "block": 100108567
+    },
+    {
+     "t": 1798868999.0,
+     "recv_ms": 1.6,
+     "guess_ms": 1.2,
+     "light_ms": 29.7,
+     "sign_ms_est": 18,
+     "total_ms_est": 32.5,
+     "hf_guess": 1.00143,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100108972
+    },
+    {
+     "t": 1798869599.6,
+     "recv_ms": 1.3,
+     "guess_ms": 1.2,
+     "light_ms": 101.2,
+     "sign_ms_est": 19,
+     "total_ms_est": 103.7,
+     "hf_guess": 1.00143,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100109373
     }
    ],
    "guess": {
@@ -606,11 +606,11 @@
    },
    "again_old": 2
   },
-  "backfill_seen": 79751868,
-  "debt_seen_usd": 27626834,
+  "backfill_seen": 79671868,
+  "debt_seen_usd": 27654026,
   "watch_over": 0,
   "watch_small": 61,
-  "warm": 297,
+  "warm": 292,
   "warm_sec": 0.22,
   "first_watch_sec": 3.0,
   "interest_live": {
@@ -739,15 +739,15 @@
   "batch": {
    "book": {
     "venues": 71,
-    "ticks": 6956,
-    "load_ms": 13119,
+    "ticks": 7028,
+    "load_ms": 10638,
     "load_error": "RuntimeError: {\"code\": 3, \"message\": \"execution reverted: pause\", \"data\": \"0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000",
     "late": 41,
     "last_error": "TimeoutError: ",
     "rows": 0
    },
-   "rehearse_asked": 7349,
-   "rehearsed": 5122,
+   "rehearse_asked": 7390,
+   "rehearsed": 5157,
    "rehearse_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)",
    "halved": 2,
    "asked": 231,
@@ -762,7 +762,7 @@
    "found_split": 0,
    "chain": 109
   },
-  "behind": 71699,
+  "behind": 71942,
   "quote_late": 25,
   "resent": 53,
   "due_max": 4,
