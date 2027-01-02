@@ -3,7 +3,7 @@ title: liq_monitor_eth paper 日次記録
 type: result
 author: live_ops/script
 created: '2026-12-14T00:10:15+00:00'
-updated: '2027-01-01T00:10:07+00:00'
+updated: '2027-01-02T00:10:06+00:00'
 tags:
 - daily
 - liq_monitor_eth
@@ -300,6 +300,22 @@ bot `liq_monitor_eth` の paper 成績を毎日追記するページ。
 
 ## 2027-01-01T00:10:07+00:00 — live_ops/script
 ### 2027-01-01
+- updated: "2026-12-13T13:01:05.893398+00:00"
+- head_block: 26621501
+- lookback_done: true
+- scanned_days: 1.1
+- reserves: 68
+- known_borrowers: 342
+- active_borrowers: 329
+- near_liquidation_hf_lt_1_05: 10
+- liquidations: 0
+- liquidators: 0
+- per_collateral: []
+- gold_liq_by_weekday_utc: {}
+- gold_liq_by_hour_utc: {}
+
+## 2027-01-02T00:10:06+00:00 — live_ops/script
+### 2027-01-02
 - updated: "2026-12-13T13:01:05.893398+00:00"
 - head_block: 26621501
 - lookback_done: true
