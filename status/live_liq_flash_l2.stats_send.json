@@ -75,11 +75,11 @@
   "scan_missed": 0,
   "old_pool": false
  },
- "updated": 1798858961,
+ "updated": 1798859861,
  "mode": "send",
  "loss_today_usd": 0.041169,
  "polygon": {
-  "blocks": 516283,
+  "blocks": 516883,
   "candidates": 3389,
   "sim_ok": 279,
   "sim_positive": 0,
@@ -93,10 +93,10 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
-  "watching": 165,
+  "watching": 164,
   "last_error": "Invalid pointer in array at location 768 in payload",
-  "seeded_from_dryrun": 161,
-  "borrowers": 5865,
+  "seeded_from_dryrun": 160,
+  "borrowers": 5911,
   "skip_half_dust": 1919,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
@@ -161,17 +161,17 @@
   },
   "skip_no_coll": 1108,
   "backoff_users": 1,
-  "backfill_back": 80391868,
+  "backfill_back": 80351868,
   "last_error_at": 1798858856,
   "zombies_skipped": 17,
   "scan_sec": {
    "p50": 11.3,
-   "p90": 15.9,
+   "p90": 16.1,
    "n": 50
   },
   "loop_ms": {
-   "p50": 28.7,
-   "p90": 199.5,
+   "p50": 30.4,
+   "p90": 204.3,
    "n": 300
   },
   "head_gap": {
@@ -180,17 +180,17 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 145.8,
-   "p90": 295.5,
+   "p50": 144.0,
+   "p90": 411.1,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 412629,
-   "aave_updates": 133329,
-   "update_failed": 5322,
+   "updates": 413345,
+   "aave_updates": 133572,
+   "update_failed": 5324,
    "ready": 8,
    "not_positive": 0,
    "not_cash": 0,
@@ -208,27 +208,27 @@
     {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00144,
-     "est_usd": 27.5767
+     "est_usd": 27.577
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00214,
-     "est_usd": 1.7414
+     "est_usd": 1.7449
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.00235,
-     "est_usd": 8.0325
+     "est_usd": 8.0488
     },
     {
      "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
      "hf": 1.00392,
-     "est_usd": 7.4644
+     "est_usd": 7.4649
     },
     {
      "user": "0xed6fbe4fd5973ee40012840bf7be1910d857018f",
      "hf": 1.00405,
-     "est_usd": 83.1685
+     "est_usd": 83.1693
     }
    ],
    "last_error": "RuntimeError: {\"code\": 3, \"message\": \"execution reverted: pay\", \"data\": \"0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000",
@@ -363,19 +363,19 @@
    ],
    "batch_failed": 152,
    "batch_error": "'str' object has no attribute 'get'",
-   "near_band": 61,
-   "near_max_hf": 1.01232,
+   "near_band": 59,
+   "near_max_hf": 1.01262,
    "sign_ms": {
-    "p50": 17,
-    "p90": 20,
+    "p50": 18,
+    "p90": 22,
     "n": 50
    },
-   "presigned": 11912,
-   "presigned_today": 464,
-   "presign_cached": 96058,
+   "presigned": 11959,
+   "presigned_today": 511,
+   "presign_cached": 96254,
    "presign_failed": 104,
    "presign_error": "TimeoutError: ",
-   "prep_sec": 1.28,
+   "prep_sec": 0.1,
    "presign_used": 1,
    "send_timing": [
     {
@@ -388,13 +388,13 @@
     "on": true,
     "ms": {
      "recv": {
-      "p50": 1.55,
-      "p90": 3.15,
+      "p50": 1.62,
+      "p90": 3.64,
       "n": 50
      },
      "guess": {
-      "p50": 1.19,
-      "p90": 1.52,
+      "p50": 1.16,
+      "p90": 1.44,
       "n": 50
      },
      "drill_light": {
@@ -429,8 +429,8 @@
     "None": 0
    },
    "kms_ping_ms": {
-    "p50": 6,
-    "p90": 12,
+    "p50": 7,
+    "p90": 18,
     "n": 80
    },
    "fell": {
@@ -449,20 +449,8 @@
      6384.36
     ]
    },
-   "drills": 205,
+   "drills": 206,
    "drill": [
-    {
-     "t": 1798853323.6,
-     "recv_ms": 1.4,
-     "guess_ms": 0.9,
-     "light_ms": 104.5,
-     "sign_ms_est": 19,
-     "total_ms_est": 106.8,
-     "hf_guess": 1.00145,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100098522
-    },
     {
      "t": 1798853925.0,
      "recv_ms": 1.5,
@@ -570,6 +558,18 @@
      "ok": false,
      "why": "HealthFactorNotBelowThreshold",
      "block": 100102137
+    },
+    {
+     "t": 1798859350.6,
+     "recv_ms": 1.5,
+     "guess_ms": 1.3,
+     "light_ms": 30.1,
+     "sign_ms_est": 18,
+     "total_ms_est": 32.9,
+     "hf_guess": 1.00144,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100102540
     }
    ],
    "guess": {
@@ -578,12 +578,12 @@
     "right": 4
    },
    "booked": 8,
-   "book_ms": 17,
+   "book_ms": 13,
    "guess_bps": {
     "n": 3000,
     "p50": 0.0,
     "p95": 0.0,
-    "max": 0.49
+    "max": 0.58
    },
    "drill_failed": 3,
    "drill_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=0.4)",
@@ -606,12 +606,12 @@
    },
    "again_old": 1
   },
-  "backfill_seen": 80391868,
-  "debt_seen_usd": 27540794,
+  "backfill_seen": 80351868,
+  "debt_seen_usd": 27543635,
   "watch_over": 0,
-  "watch_small": 60,
-  "warm": 263,
-  "warm_sec": 0.32,
+  "watch_small": 58,
+  "warm": 271,
+  "warm_sec": 0.25,
   "first_watch_sec": 3.0,
   "interest_live": {
    "armed": 0,
@@ -646,7 +646,7 @@
    "probe_at": 1798217360
   },
   "contract_split": true,
-  "warm_promoted": 197,
+  "warm_promoted": 199,
   "v2": {
    "follow": {
     "send": false,
@@ -739,15 +739,15 @@
   "batch": {
    "book": {
     "venues": 71,
-    "ticks": 7029,
-    "load_ms": 14963,
-    "load_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+    "ticks": 7028,
+    "load_ms": 12731,
+    "load_error": "InvalidPointer: Invalid pointer in tuple at location 0 in payload",
     "late": 36,
     "last_error": "TimeoutError: ",
     "rows": 0
    },
-   "rehearse_asked": 6611,
-   "rehearsed": 4611,
+   "rehearse_asked": 6649,
+   "rehearsed": 4643,
    "rehearse_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)",
    "halved": 1,
    "asked": 231,
@@ -762,7 +762,7 @@
    "found_split": 0,
    "chain": 109
   },
-  "behind": 69044,
+  "behind": 69351,
   "quote_late": 24,
   "resent": 39,
   "due_max": 4,

@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 251943,
+  "blocks": 252002,
   "candidates": 2760,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,12 +9,12 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 3790,
+  "errors": 3792,
   "sim_best_net_usd": null,
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
-  "watching": 160,
-  "borrowers": 43099,
-  "last_error": "Invalid pointer in tuple at location 0 in payload",
+  "watching": 166,
+  "borrowers": 43065,
+  "last_error": "{\"code\": -32000, \"message\": \"err: insufficient funds for gas * price + value: address 0x7E57Ab1E0000000000000000000000000000B07A have 100000000000000000000000000 want 350488137400481480666000000000000",
   "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
@@ -81,17 +81,17 @@
   "skip_half_dust": 1764,
   "skip_no_coll": 706,
   "backoff_users": 2,
-  "backfill_back": 80356837,
-  "last_error_at": 1798856402,
-  "zombies_skipped": 207,
+  "backfill_back": 80316837,
+  "last_error_at": 1798859314,
+  "zombies_skipped": 199,
   "lost_liq": {
    "watched": 26,
    "known": 211,
-   "unknown": 13
+   "unknown": 14
   },
   "loop_ms": {
-   "p50": 83.0,
-   "p90": 143.8,
+   "p50": 85.1,
+   "p90": 143.9,
    "n": 300
   },
   "head_gap": {
@@ -100,7 +100,7 @@
    "n": 300
   },
   "scan_sec": {
-   "p50": 116.8,
+   "p50": 117.4,
    "p90": 176.4,
    "n": 50
   },
@@ -143,75 +143,19 @@
     "on": true
    }
   },
-  "backfill_seen": 80356837,
-  "debt_seen_usd": 33993200,
+  "backfill_seen": 80316837,
+  "debt_seen_usd": 41762354,
   "watch_over": 0,
-  "watch_small": 58,
-  "warm": 265,
-  "interest_same": 37,
+  "watch_small": 64,
+  "warm": 261,
+  "interest_same": 10,
   "interest_due": [
-   {
-    "user": "0x8d2b080b013c2e9c07f4476c4ba6b466d85ab0dc",
-    "asset": "0x1bfd67037b42cf73acf2047067bd4f2c47d9bfd6",
-    "debt_usd": 632.76,
-    "hf": 1.00039228,
-    "due_at": 1800584329
-   },
-   {
-    "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
-    "asset": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-    "debt_usd": 25.23,
-    "hf": 1.00213767,
-    "due_at": 1802394596
-   },
-   {
-    "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
-    "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-    "debt_usd": 149.14,
-    "hf": 1.00391637,
-    "due_at": 1802494906
-   },
-   {
-    "user": "0xed6fbe4fd5973ee40012840bf7be1910d857018f",
-    "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 1661.71,
-    "hf": 1.00404955,
-    "due_at": 1802932952
-   },
-   {
-    "user": "0xf610620c4bbbc1634059b5a70601cae79a5167fa",
-    "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 248.83,
-    "hf": 1.00442711,
-    "due_at": 1803311117
-   },
-   {
-    "user": "0x48519686648dd91a74f6f7c96495e365012086e1",
-    "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-    "debt_usd": 6541.47,
-    "hf": 1.0050895,
-    "due_at": 1803578567
-   },
    {
     "user": "0xeac812660156c8d41bf825c7be127a7f92849d7c",
     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-    "debt_usd": 266.27,
-    "hf": 1.00561276,
-    "due_at": 1804061061
-   },
-   {
-    "user": "0x84594e2b268d1eec7604aac35e7d8c47794dd8c5",
-    "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-    "debt_usd": 750.74,
-    "hf": 1.00689951,
-    "due_at": 1805245581
-   },
-   {
-    "user": "0x23c2cc27b330f000fbde559ccda5265c4c7f3dcc",
-    "asset": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_usd": 224.86,
-    "hf": 1.0068859,
-    "due_at": 1805766994
+    "debt_usd": 266.26,
+    "hf": 1.00561213,
+    "due_at": 1804061099
    }
   ],
   "v2": {
@@ -575,7 +519,7 @@
   "old_pool": false,
   "scan_carried": 0
  },
- "updated": 1798858960,
+ "updated": 1798859860,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
