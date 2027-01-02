@@ -75,11 +75,11 @@
   "scan_missed": 0,
   "old_pool": false
  },
- "updated": 1798865262,
+ "updated": 1798866162,
  "mode": "send",
  "loss_today_usd": 0.041169,
  "polygon": {
-  "blocks": 520484,
+  "blocks": 521084,
   "candidates": 3389,
   "sim_ok": 279,
   "sim_positive": 0,
@@ -95,8 +95,8 @@
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 171,
   "last_error": "Invalid pointer in tuple at location 64 in payload",
-  "seeded_from_dryrun": 162,
-  "borrowers": 6214,
+  "seeded_from_dryrun": 166,
+  "borrowers": 6242,
   "skip_half_dust": 1919,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
@@ -161,7 +161,7 @@
   },
   "skip_no_coll": 1108,
   "backoff_users": 1,
-  "backfill_back": 79991868,
+  "backfill_back": 79911868,
   "last_error_at": 1798865232,
   "zombies_skipped": 19,
   "scan_sec": {
@@ -170,8 +170,8 @@
    "n": 50
   },
   "loop_ms": {
-   "p50": 27.5,
-   "p90": 186.9,
+   "p50": 29.1,
+   "p90": 191.2,
    "n": 300
   },
   "head_gap": {
@@ -180,17 +180,17 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 145.3,
-   "p90": 230.2,
+   "p50": 142.1,
+   "p90": 345.9,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 417751,
-   "aave_updates": 135033,
-   "update_failed": 5332,
+   "updates": 418510,
+   "aave_updates": 135292,
+   "update_failed": 5335,
    "ready": 8,
    "not_positive": 0,
    "not_cash": 0,
@@ -208,27 +208,27 @@
     {
      "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
      "hf": 1.00144,
-     "est_usd": 27.5771
+     "est_usd": 27.576
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "hf": 1.00213,
-     "est_usd": 1.7274
+     "est_usd": 1.7286
     },
     {
      "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
      "hf": 1.00235,
-     "est_usd": 7.9683
+     "est_usd": 7.9735
     },
     {
      "user": "0x9d5092fbcaa478034eb8f96c7b95e5c1c9765f5b",
-     "hf": 1.00273,
+     "hf": 1.00323,
      "est_usd": 1.2028
     },
     {
-     "user": "0x74d0ac943f8018afadd5777e7ae2b8e5c86496f8",
-     "hf": 1.00318,
-     "est_usd": 13.1235
+     "user": "0x28fa76642c4b22800e280ca6b8444832e824d461",
+     "hf": 1.00391,
+     "est_usd": 7.4656
     }
    ],
    "last_error": "TypeError: string indices must be integers, not 'str'",
@@ -364,18 +364,18 @@
    "batch_failed": 157,
    "batch_error": "'str' object has no attribute 'get'",
    "near_band": 65,
-   "near_max_hf": 1.01094,
+   "near_max_hf": 1.01099,
    "sign_ms": {
-    "p50": 18,
-    "p90": 24,
+    "p50": 17,
+    "p90": 20,
     "n": 50
    },
-   "presigned": 12156,
-   "presigned_today": 708,
-   "presign_cached": 97518,
+   "presigned": 12217,
+   "presigned_today": 769,
+   "presign_cached": 97716,
    "presign_failed": 104,
    "presign_error": "TimeoutError: ",
-   "prep_sec": 0.06,
+   "prep_sec": 0.84,
    "presign_used": 1,
    "send_timing": [
     {
@@ -388,13 +388,13 @@
     "on": true,
     "ms": {
      "recv": {
-      "p50": 1.46,
-      "p90": 3.46,
+      "p50": 1.53,
+      "p90": 3.54,
       "n": 50
      },
      "guess": {
-      "p50": 1.28,
-      "p90": 1.59,
+      "p50": 1.21,
+      "p90": 1.53,
       "n": 50
      },
      "drill_light": {
@@ -429,8 +429,8 @@
     "None": 0
    },
    "kms_ping_ms": {
-    "p50": 7,
-    "p90": 14,
+    "p50": 8,
+    "p90": 44,
     "n": 80
    },
    "fell": {
@@ -449,32 +449,8 @@
      6384.36
     ]
    },
-   "drills": 215,
+   "drills": 217,
    "drill": [
-    {
-     "t": 1798859350.6,
-     "recv_ms": 1.5,
-     "guess_ms": 1.3,
-     "light_ms": 30.1,
-     "sign_ms_est": 18,
-     "total_ms_est": 32.9,
-     "hf_guess": 1.00144,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100102540
-    },
-    {
-     "t": 1798859952.8,
-     "recv_ms": 4.1,
-     "guess_ms": 1.4,
-     "light_ms": 35.2,
-     "sign_ms_est": 18,
-     "total_ms_est": 40.7,
-     "hf_guess": 1.00144,
-     "ok": false,
-     "why": "HealthFactorNotBelowThreshold",
-     "block": 100102941
-    },
     {
      "t": 1798860554.8,
      "recv_ms": 1.4,
@@ -570,6 +546,30 @@
      "ok": false,
      "why": "HealthFactorNotBelowThreshold",
      "block": 100106157
+    },
+    {
+     "t": 1798865378.0,
+     "recv_ms": 1.4,
+     "guess_ms": 1.3,
+     "light_ms": 97.3,
+     "sign_ms_est": 18,
+     "total_ms_est": 100.0,
+     "hf_guess": 1.00144,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100106558
+    },
+    {
+     "t": 1798865982.1,
+     "recv_ms": 1.3,
+     "guess_ms": 1.1,
+     "light_ms": 87.0,
+     "sign_ms_est": 17,
+     "total_ms_est": 89.4,
+     "hf_guess": 1.00144,
+     "ok": false,
+     "why": "HealthFactorNotBelowThreshold",
+     "block": 100106961
     }
    ],
    "guess": {
@@ -578,7 +578,7 @@
     "right": 4
    },
    "booked": 8,
-   "book_ms": 84,
+   "book_ms": 36,
    "guess_bps": {
     "n": 3000,
     "p50": 0.0,
@@ -606,12 +606,12 @@
    },
    "again_old": 1
   },
-  "backfill_seen": 79991868,
-  "debt_seen_usd": 27596990,
+  "backfill_seen": 79911868,
+  "debt_seen_usd": 27618460,
   "watch_over": 0,
   "watch_small": 62,
   "warm": 282,
-  "warm_sec": 0.32,
+  "warm_sec": 0.28,
   "first_watch_sec": 3.0,
   "interest_live": {
    "armed": 0,
@@ -739,15 +739,15 @@
   "batch": {
    "book": {
     "venues": 71,
-    "ticks": 7029,
-    "load_ms": 12582,
+    "ticks": 7028,
+    "load_ms": 18864,
     "load_error": "InvalidPointer: Invalid pointer in tuple at location 0 in payload",
-    "late": 38,
+    "late": 39,
     "last_error": "TimeoutError: ",
     "rows": 0
    },
-   "rehearse_asked": 7003,
-   "rehearsed": 4889,
+   "rehearse_asked": 7090,
+   "rehearsed": 4944,
    "rehearse_error": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)",
    "halved": 2,
    "asked": 231,
@@ -762,7 +762,7 @@
    "found_split": 0,
    "chain": 109
   },
-  "behind": 70621,
+  "behind": 70886,
   "quote_late": 24,
   "resent": 39,
   "due_max": 4,
